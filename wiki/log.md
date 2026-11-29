@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-11-29 — Chủ repo nhận mười tám điểm máy chọn của quyết định 0139 («Nhận cả mười tám»); trang chuyển sang Accepted, không đổi mã — [0139](decisions/0139-init-detects-drafts-asks-once-and-declares-at-repo-level.md)
 - 2026-11-29 — Lát 14.2 của đề bài 0019 (plugin 0.82.0): lệnh `init` dò repo, phiên và máy không hỏi, trình một bản nháp, đưa lựa chọn «repo khai gì» lên hàng chờ, rồi gộp bộ đã giữ vào `.claude/settings.json` và `.mcp.json` mà không ghi đè gì của đội; bảng năng lực khai hai đích ghi mới; bốn dòng giới hạn mức nhẹ; việc ngoài kế hoạch, giai đoạn 14 chưa vào kế hoạch — [0139](decisions/0139-init-detects-drafts-asks-once-and-declares-at-repo-level.md)
 - 2026-11-29 — Chủ repo nhận tám điểm máy chọn của quyết định 0138 («Nhận cả tám»); trang chuyển sang Accepted, không đổi mã — [0138](decisions/0138-each-plug-file-says-where-to-get-its-plug.md)
 - 2026-11-29 — Lát 14.1 của đề bài 0019 (plugin 0.81.0): mỗi tệp phích nói lấy phích ở đâu bằng khoá `get`, giá trị đọc từ trang chính thức ngày 2026-11-29; bảng phích in dòng `next:` dưới mỗi phích ngoài vắng mặt, bước đăng nhập cho phích chờ đăng nhập; README cài từ marketplace công khai; ba dòng giới hạn mức nhẹ; việc ngoài kế hoạch, giai đoạn 14 chưa vào kế hoạch — [0138](decisions/0138-each-plug-file-says-where-to-get-its-plug.md)
