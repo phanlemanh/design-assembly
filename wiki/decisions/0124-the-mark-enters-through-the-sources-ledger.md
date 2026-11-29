@@ -24,13 +24,16 @@ sources:
   - plugins/design-assembly/tests/test-no-mark.mjs
   - plugins/design-assembly/tests/helpers/no-mark-on-0.69.0.json
   - "phiên điều phối, 2026-11-26: chủ repo đáp «Mở hai lát» cho câu «Anh cho mở lát 1 của 12.1 («Dựng lát 1»), hay mở song song cả lát 1 của 12.1 và 12.2 («Mở hai lát»)?»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0124 Dấu vào sổ nguồn, cổng giữ ghim, và lựa chọn dấu ở tầng nền
 
 ## Status
 
-Proposed, 2026-11-26, plugin 0.71.0 (gộp sau lát 1 của mục 12.1, plugin 0.70.0). Lát 1 của mục 12.2 trong kế hoạch, theo đề bài
+Accepted, 2026-11-29: chủ repo nhận tám điểm của mục Decision, gồm loại nguồn `logo` của hợp đồng sổ bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 2.1 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm. Điểm 3 (dòng chờ câu quyền dùng của người) đã được [0134](0134-three-owner-rules-for-brand-assets.md) thay cho logo dựng trong repo.
+
+Lúc viết: Proposed, 2026-11-26, plugin 0.71.0 (gộp sau lát 1 của mục 12.1, plugin 0.70.0). Lát 1 của mục 12.2 trong kế hoạch, theo đề bài
 [0017](../specs/0017-brand-assets-the-logo-and-the-icon-set.md) (chủ repo duyệt ngày 2026-11-25, «Duyệt cả mười hai»),
 mở song song với lát 1 của mục 12.1 theo lời chủ repo «Mở hai lát». Đổi hợp đồng sổ và giá trị của bản thiết kế, nên
 chờ chủ repo duyệt ở PR. `ontology/` không đổi.

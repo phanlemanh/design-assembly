@@ -28,13 +28,16 @@ sources:
   - plugins/design-assembly/references/capabilities.json
   - plugins/design-assembly/tests/test-mark-held.mjs
   - "phiên điều phối, 2026-11-26: chủ repo đáp «Mở hai lát 2» cho câu «Anh cho mở song song lát 2 của 12.1 và 12.2 («Mở hai lát 2»), hay chưa mở («Chưa mở»)?»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0126 Dấu được giữ, được hỏi và được trình bày
 
 ## Status
 
-Proposed, 2026-11-26, plugin 0.73.0. Lát 2 của mục 12.2, theo đề bài
+Accepted, 2026-11-29: chủ repo nhận bảy điểm của mục Decision bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 2.2 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm.
+
+Lúc viết: Proposed, 2026-11-26, plugin 0.73.0. Lát 2 của mục 12.2, theo đề bài
 [0017](../specs/0017-brand-assets-the-logo-and-the-icon-set.md) (chủ repo duyệt ngày 2026-11-25, «Duyệt cả mười hai»),
 mở song song với lát 2 của mục 12.1 theo lời chủ repo «Mở hai lát 2», và gộp sau nó
 ([0125](0125-the-gate-holds-which-icons-the-code-uses.md), plugin 0.72.0) theo lời chủ repo «Gộp lần lượt». Lát này làm mục 12.2 xong. Đổi hàng chờ (mục thứ

@@ -20,13 +20,16 @@ sources:
   - plugins/design-assembly/skills/decide/SKILL.md
   - plugins/design-assembly/tests/test-mark-choice.mjs
   - "phiên điều phối, 2026-11-26: chủ repo đáp «Mở lát sửa» cho câu «Anh cho mở lát sửa «chọn phương án dấu không đứng đầu» trước lượt đo («Mở lát sửa»), hay chưa mở («Chưa mở»)?»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0128 Chủ repo chọn dấu giữa các phương án
 
 ## Status
 
-Proposed, 2026-11-26, plugin 0.75.0. Lát sửa ngoài các mục của kế hoạch, phục vụ mục 12.3 và không làm chậm mục nào
+Accepted, 2026-11-29: chủ repo nhận sáu điểm của mục Decision bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 2.4 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm.
+
+Lúc viết: Proposed, 2026-11-26, plugin 0.75.0. Lát sửa ngoài các mục của kế hoạch, phục vụ mục 12.3 và không làm chậm mục nào
 khác, mở theo lời chủ repo «Mở lát sửa». Đổi hợp đồng (khoá `candidate` của tờ kê gói dấu, khoá `made.candidate` của
 dòng `logo`) và cách tường `owner-calls` đọc hàng chờ, nên chờ chủ repo duyệt ở PR. `ontology/` không đổi. Mục 12.3
 chưa xong: lát 2 (lượt đo) chưa mở.

@@ -25,13 +25,16 @@ sources:
   - docs/trials/figma-variables-hands-on.md
   - docs/plan/plan.json
   - "chủ repo, 2026-11-28: «Dựng 13.3», đáp câu «Anh cho dựng lát 13.3 (tệp phích Figma, bước `plugs`, skill `bring-in` dẫn lối tệp `.fig` trước) bây giờ chứ?»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0133 Phích Figma có tệp phích, và bản xuất biến mang vào được giữ có ghim
 
 ## Status
 
-Proposed, 2026-11-28, plugin 0.78.0. Mục 13.3 của kế hoạch, tiêu chí 10 đến 13 của đề bài
+Accepted, 2026-11-29: chủ repo nhận sáu chỗ máy chọn kê ở cuối mục Decision, gồm loại nguồn `variables` của hợp đồng sổ bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 3.3 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm.
+
+Lúc viết: Proposed, 2026-11-28, plugin 0.78.0. Mục 13.3 của kế hoạch, tiêu chí 10 đến 13 của đề bài
 [0018](../specs/0018-figma-at-the-foundations-socket.md), cùng tiêu chí 15 và 16. Dựng trên nhánh theo lời chủ repo
 («Dựng 13.3»); lời ấy không gồm đẩy, mở PR hay gộp. **Lát này đổi hợp đồng sổ nguồn, cần người duyệt:** thêm loại nguồn
 `variables` (điểm 4). `ontology/` không đổi. Lối bản xuất sẵn có của Figma (13.2) và lượt đo bốn thước (13.4) không
@@ -100,7 +103,7 @@ Về sổ nguồn, **không hình dạng sẵn có nào vừa** một bản xu�
    như mọi phích có máy chủ, từ tên tệp phích khai. Luật «phích chưa đo không bao giờ được hỏi hay khuyến nghị» đã có;
    lát này thêm bài kiểm giữ nó cho phích này, và bài ấy đỏ nếu một câu hỏi nêu nó.
 
-Những chỗ máy tự chọn trong khuôn đề bài, cần người xác nhận:
+Những chỗ máy tự chọn trong khuôn đề bài (chủ repo nhận cả sáu ngày 2026-11-29):
 
 - tên loại nguồn là `variables`, và dòng không chờ giấy phép;
 - tệp phải nằm sẵn trong repo, lệnh không chép hộ: bản xuất mang giá trị của hệ thiết kế thật, nên chỉ vào repo khi

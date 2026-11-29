@@ -17,13 +17,16 @@ sources:
   - docs/review-queue.md
   - docs/plan/plan.json
   - "chủ repo, 2026-11-15: «Duyệt đề bài»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0043 Lệnh `decide`: câu chờ đọc từ dòng sổ và từ một hàng chờ giữ dạng dữ liệu
 
 ## Status
 
-Máy chọn trong lúc dựng mục 0.7 của kế hoạch, ngày 2026-11-15; chờ chủ repo bác. Phần đề bài 0004 đã
+Accepted, 2026-11-29: chủ repo nhận mười một điểm của mục Decision bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 1.2 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm. Hàng chờ nay là thư mục `design/waiting/`, mỗi câu một tệp ([0054](0054-the-decision-ledger-stands-in-for-the-head-of-design.md)), không còn là tệp `design/waiting-list.json` của điểm 1.
+
+Lúc viết: máy chọn trong lúc dựng mục 0.7 của kế hoạch, ngày 2026-11-15; chờ chủ repo bác. Phần đề bài 0004 đã
 chốt về `decide` (đầu vào, đầu ra, mã thoát) thì đã được duyệt. Mười một điều ở mục Decision là điều
 đề bài không nói tới, hoặc nói khác; hai điều đầu lệch có chủ ý với chữ của đề bài và nêu rõ ở đó.
 

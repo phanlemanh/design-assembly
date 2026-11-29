@@ -2,14 +2,18 @@
 type: decision
 title: Các lựa chọn khi dựng kho
 links: [wiki/specs/0001-design-system-for-claude-code.md]
-sources: [setup-blueprint.yaml]
+sources:
+  - setup-blueprint.yaml
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0002 Các lựa chọn khi dựng kho
 
 ## Status
 
-Proposed. Máy chọn hết theo khuyến nghị của `repo-setup` ngày 2026-11-11 và dựng luôn vì kho mới,
+Accepted, 2026-11-29: chủ repo nhận mười lựa chọn của bảng bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 1.1 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm. Hai câu của trang đã cũ: kho nay ở trên GitHub và CI chạy ở mọi PR; dòng giấy phép đã thay bằng [0059](0059-the-repository-is-public-under-the-mit-licence.md).
+
+Lúc viết: Proposed. Máy chọn hết theo khuyến nghị của `repo-setup` ngày 2026-11-11 và dựng luôn vì kho mới,
 trống, chỉ nằm trên máy, xoá là xong. Chủ kho chưa duyệt và có thể bác từng dòng.
 
 Dòng giấy phép đã được thay ngày 2026-11-19: kho công khai, giấy phép MIT — quyết định 0059.

@@ -19,13 +19,16 @@ sources:
   - tools/plugin_version_test.mjs
   - mk/plugin.mk
   - docs/plan/plan.json
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0047 Dấu bản công cụ, lệnh `upgrade` dừng khi mất mục hay cổng đỏ, và số bản do cổng giữ
 
 ## Status
 
-Máy chọn trong lúc dựng mục 1.2 và 1.3 của kế hoạch, ngày 2026-11-16; chờ chủ repo bác. Phần đề
+Accepted, 2026-11-29: chủ repo nhận chín điểm của mục Decision bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 1.3 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm. Phần «`upgrade` không ghi bước cổng» của điểm 7 đã hết ở bản 0.35.0 ([0086](0086-upgrade-writes-the-gate-step-the-seam-is-pinned-and-a-command-reads-the-screens.md)).
+
+Lúc viết: máy chọn trong lúc dựng mục 1.2 và 1.3 của kế hoạch, ngày 2026-11-16; chờ chủ repo bác. Phần đề
 bài 0004 đã chốt về `upgrade` (đầu vào, đầu ra, mã thoát, những gì nó ghi) thì đã được duyệt. Chín
 điều ở mục Decision là điều đề bài không nói tới; điều 6 và điều 7 bỏ lại một phần đề bài có nêu, và
 mỗi phần bỏ lại có một dòng sổ giới hạn.
