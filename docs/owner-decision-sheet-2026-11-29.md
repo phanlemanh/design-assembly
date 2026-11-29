@@ -1,9 +1,7 @@
 # Phiếu gom cho chủ repo, ngày 2026-11-29: mười bốn bản quyết định còn chờ lời
 
 Trang này **không phải** phiếu quyết định của plugin: phiếu ấy là đầu ra của lệnh `decide`, đọc hàng chờ `design/waiting/`
-của kho, và hôm nay không câu nào chờ ở đó. Trang này gom những chỗ máy tự chọn nằm trong mười bốn bản quyết định của
-`wiki/decisions/` mà chủ repo chưa nhận hay bác bằng lời. Chủ repo cho soạn ngày 2026-11-29 («Soạn phiếu», đáp câu «Anh
-cho tôi gom 14 bản quyết định đang chờ thành một phiếu để anh gạch một lượt chứ?»).
+của kho, và hôm nay không câu nào chờ ở đó. Trang này gom những chỗ máy tự chọn nằm trong mười bốn bản quyết định của `wiki/decisions/` **mà trạng thái chưa là Accepted**: mười một trang Proposed, hai trang chưa từng ghi lời nhận (0043, 0047), và một trang còn bốn điểm chờ (0136). Nó không gom mọi chỗ máy chọn của kho; mục «Không nằm trên trang này» nói phần còn lại. (sửa ngày 2026-11-29, sau lời đáp) Chủ repo cho soạn ngày 2026-11-29 («Soạn phiếu», đáp câu «Anh cho tôi gom 14 bản quyết định đang chờ thành một phiếu để anh gạch một lượt chứ?»).
 
 Trang không trả lời câu nào. Mỗi bản quyết định là một câu, với: điều trang ấy chốt, nói bằng chữ của sản phẩm; điểm
 đáng nhìn trước khi nhận; điều đã đổi từ ngày trang được viết; một khuyến nghị và căn cứ; điều xảy ra nếu chủ repo không
@@ -25,6 +23,7 @@ Nguồn: mười bốn trang, đọc ngày 2026-11-29 trên nhánh chính ở `1
   không phải một chỗ máy chọn. Nó nằm ở phần gác lại của [sổ kế hoạch](plan/plan.json), cùng mục `measured` của phích.
 - **Kế hoạch kế tiếp**, và việc dọn thư mục làm việc cùng nhánh cũ.
 - **Các bản quyết định đã Accepted** (0134 với mười tám điểm, 0135): chủ repo đã đáp.
+- **Ba mươi hai trang đã Accepted mà phần chi tiết ghi «máy chọn, chờ chủ repo bác»** (sửa ngày 2026-11-29, sau lời đáp: phiếu lúc đầu không nêu chúng): 0007 đến 0015, 0025, 0027 đến 0034, 0036 đến 0038, 0040 đến 0042, 0044 đến 0046, và 0089 đến 0093. Chủ repo đã cho hướng hay đã duyệt đề bài của từng trang; phần chi tiết là máy chọn và đứng theo nếp «nhận trừ khi bị bác» từ ngày trang được viết (2026-11-12 tới 2026-11-23). Riêng 0032, mục 2 đến 4 chưa được duyệt riêng. Phiếu này không hỏi lại các trang ấy, và lời «Nhận cả 14» không phủ chúng. Nếu chủ repo muốn, chúng thành một phiếu thứ hai cùng cách viết.
 - **Mức và hướng xử lý của từng dòng giới hạn** mà các phiên dựng đề xuất: 528 dòng đang mở, không ai xét từng dòng.
 
 ## Nhóm 1. Nền của kho và hai lệnh đầu
