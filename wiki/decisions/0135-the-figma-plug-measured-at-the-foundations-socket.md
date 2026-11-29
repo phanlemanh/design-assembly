@@ -19,17 +19,27 @@ sources:
   - docs/plan/plan.json
   - "chủ repo, 2026-11-28, gõ ở phiên điều phối: «Chạy 13.4», đáp câu «Anh cho chạy lượt đo 13.4, trần 600 nghìn token, kèm chạy công cụ đọc `.fig` của bên thứ ba trên bản chép tệp của anh chứ?»"
   - "chủ repo, 2026-11-28, đáp ba câu hỏi của cầu nối trong hộp hỏi của phiên đo: «Giữ «standard»», «Giữ «floor»», «Giữ Geist Variable»"
+  - "chủ repo, 2026-11-28, gõ ở phiên điều phối: «Gộp PR 172», đáp câu «Anh duyệt trang 0135 và cho gộp PR 172 tại đầu 6fbc4fb chứ?»"
+  - "chủ repo, 2026-11-28, gõ ở phiên điều phối: «Đóng giai đoạn 13», đáp câu «Anh cho đóng giai đoạn 13 và chuyển mục 13.2 sang phần gác lại chứ?»"
 ---
 
 # 0135 Phích Figma được đo theo bốn thước ở ổ nền, từ tệp .fig thật của chủ repo
 
 ## Status
 
-Proposed, 2026-11-28. Mục 13.4 của kế hoạch, tiêu chí 14 của đề bài
+Accepted, 2026-11-28. Mục 13.4 của kế hoạch, tiêu chí 14 của đề bài
 [0018](../specs/0018-figma-at-the-foundations-socket.md). Lượt đo chạy theo lời chủ repo («Chạy 13.4»). Phán quyết ở
 mục Decision là máy áp luật chọn của đề bài [0008](../specs/0008-capabilities-sockets-and-plugs.md) lên số đo; chủ repo
 nhận hay bác khi duyệt trang này. Không script hay mẫu nào của plugin đổi, nên plugin giữ bản 0.79.0. `ontology/` và
 hợp đồng sổ không đổi.
+
+**Duyệt ngày 2026-11-28:** chủ repo duyệt trang này khi gộp PR 172, bằng lời «Gộp PR 172», đáp câu «Anh duyệt trang 0135
+và cho gộp PR 172 tại đầu 6fbc4fb chứ?». Lời ấy nhận phán quyết `beats_plugin: false`. Sáu chỗ máy chọn ở mục
+Consequences đã được nêu cho chủ repo trong PR và trước câu hỏi ấy; chúng không được hỏi và xác nhận từng chỗ.
+
+**Giai đoạn 13 đóng cùng ngày,** theo lời chủ repo («Đóng giai đoạn 13», đáp câu «Anh cho đóng giai đoạn 13 và chuyển
+mục 13.2 sang phần gác lại chứ?»): mục 13.2 rời sang phần gác lại của kế hoạch, và chứng cứ đóng ghi ở
+`docs/plan/plan.json`. Câu «Giai đoạn 13 chưa đóng» ở điểm 4 của mục Decision là của lúc đo.
 
 ## Context
 
