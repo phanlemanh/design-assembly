@@ -1,6 +1,6 @@
 // Every word the screens show. Translate here; the tests compare against this file.
 export const LABELS = {
-  appName: "Ứng dụng mẫu",
+  appName: "Sample App",
   navLabel: "Điều hướng chính",
   screenTitle: "Mọi mục",
   overdueTitle: "Quá hạn",

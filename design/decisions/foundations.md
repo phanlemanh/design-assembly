@@ -10,12 +10,13 @@ Status: decided (user).
 - corner radius: `floor`
 - text typeface: `floor` (answered by Manh Phan on 2026-11-21)
 - heading typeface: `text` (answered by Manh Phan on 2026-11-21)
+- mark: `text` (answered by Manh Phan on 2026-11-29)
 - neutral family: `grey` (answered by Manh Phan on 2026-11-22)
 - status tones: not written: its roles are kept from the floor (answered by Manh Phan on 2026-11-22)
 
 ## Why
 
-Chủ kho chọn bằng mắt trên bảng mẫu ngày 2026-11-12, trên màn thật của kho: giữ màu gốc lam #0246ff, thang chữ chuẩn của sàn và bo góc của sàn. Khoảng cách chỉ có một phương án. Ngày 2026-11-21 chủ kho giữ font của sàn («Giữ font của sàn»), đáp câu typeface-of-text-and-headings của hàng chờ: văn bản dùng font của sàn, tiêu đề cùng họ với văn bản.
+Chủ kho chọn bằng mắt trên bảng mẫu ngày 2026-11-12, trên màn thật của kho: giữ màu gốc lam #0246ff, thang chữ chuẩn của sàn và bo góc của sàn. Khoảng cách chỉ có một phương án. Ngày 2026-11-21 chủ kho giữ font của sàn («Giữ font của sàn»), đáp câu typeface-of-text-and-headings của hàng chờ: văn bản dùng font của sàn, tiêu đề cùng họ với văn bản. Ngày 2026-11-29 chủ kho giữ logo chữ của sàn («Giữ logo chữ (Recommended)»), đáp câu mark-of-the-sample-app của hàng chờ, và chọn chữ «Sample App» cho nó (đáp câu mark-words-of-the-sample-app): không tệp logo, không biểu tượng trang.
 
 ## Rejected
 

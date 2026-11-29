@@ -1,0 +1,12 @@
+{
+  "id": "mark-words-of-the-sample-app",
+  "question": "Logo chữ của sàn là tên sản phẩm trên khung ứng dụng; hôm nay nó đọc «Ứng dụng mẫu» (src/lib/labels.ts, có dấu). Theo lời anh, chữ trong logo là tiếng Anh hoặc tiếng Việt không dấu. Logo chữ đọc chữ gì?",
+  "recommendation": "Sample App",
+  "basis": "Lời chủ repo ngày 2026-11-28: chữ trong logo là tiếng Anh (ưu tiên) hoặc tiếng Việt không dấu. «Sample App» là tiếng Anh của tên đang có; «Ung dung mau» là tiếng Việt không dấu của nó. Chữ do chủ repo chọn, máy không chọn.",
+  "hard_to_undo": false,
+  "asked_on": "2026-11-29",
+  "answer": "value",
+  "said": "Sample App",
+  "by": "Manh Phan",
+  "on": "2026-11-29"
+}

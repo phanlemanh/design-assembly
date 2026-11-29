@@ -47,6 +47,10 @@ your recommendation.
 - The neutral family grey writes every neutral role in light and dark mode: never write a grey, a neutral value or an opacity of one in a screen or a component; a surface or a text takes its role.
 - Every pair the table declares is measured in light and dark mode at the threshold of the conformance level: 30 in all.
 
+## Icons
+
+- An icon comes from the icon set of `design/sources/lucide-react.json`: no other icon package, and no svg element written by hand in a screen. An icon the set lacks goes in a folder an icon set row of `design/sources` records, or the set gets a second row with `icon-source`.
+
 ## A table of data
 
 - A column shows a field of the data model. The field names its column type once: a `display` key on its property in `ontology/entities/`, with a type listed in `design/column-types.json`.

@@ -28,6 +28,10 @@ Từ ngày 2026-11-23 có thêm đề [`briefs/component.md`](briefs/component.m
 trên hai bản sao, khối lấy từ kho và khối tự tạo, cùng một nhu cầu. Nó đo phích, không phải vai, nên số của nó nằm ở
 bản ghi của từng phích, không ở `results.tsv`.
 
+Từ ngày 2026-11-29 có thêm một bản ghi chạy trên chính ứng dụng mẫu của kho này, không trên bản sao:
+[`item-12-3-sample-app-brand-assets.md`](item-12-3-sample-app-brand-assets.md) (mục 12.3, dòng «xong khi» thứ nhất
+của giai đoạn 12). Nó đếm lời chủ repo và mã thoát của lệnh, không đếm `guesses`, nên không có dòng ở `results.tsv`.
+
 ## Hai loại đề
 
 - **Đề chuẩn** nằm trong `briefs/`, không đổi giữa các lần. Nó cho chuỗi số so được với nhau. Sửa

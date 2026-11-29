@@ -330,3 +330,8 @@ decisions:
     kind: formula
     source: "the design ledgers, written out by make design-exports"
     check: "tool:tools/design-assembly/check.mjs"
+  - id: icons
+    layer: components
+    kind: standard
+    source: "design/sources/lucide-react.json"
+    check: "tool:tools/design-assembly/check.mjs"

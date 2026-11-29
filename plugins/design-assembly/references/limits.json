@@ -7486,6 +7486,61 @@
       "where": ["d0135", "trials"],
       "status": "open",
       "note": "Once the owner has answered the questions of an outside source by keeping the settled values, running the bridge in again on the same source says that no value of it goes against a value the owner settled, and ends with 0, though the candidate still differs from the ledger in each of them: the report does not tell that nothing differs from that each difference was answered."
+    },
+    {
+      "id": "apply-drops-the-icon-set-pin-check",
+      "area": "guide",
+      "kind": "partial-check",
+      "severity": "high",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["trials"],
+      "status": "open",
+      "note": "Running apply after icon-source writes design/theme.json again without the icon-set-pin check that icon-source laid under the ledger-shapes decision, while the icons decision and its icon-set-use check stay, so the gate stays green and no longer compares the icon set row's pin with the lockfile; any change of the foundations needs apply (the owner's answer on the mark did, for item 12.3 on the reference app), and the only way back is to take the row away and run icon-source again, the way d0134 gives, which lays the check again."
+    },
+    {
+      "id": "floor-text-mark-answer-held-by-nothing",
+      "area": "guide",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["trials"],
+      "status": "open",
+      "note": "Where the sources ledger has no logo row the guide asks no question about the mark and the waiting list has no item for it, so the owner's word to keep the floor's text mark goes on a general question of decide --ask and on answered.mark of the blueprint by hand, and nothing holds it: with both answers and answered.mark taken away and the exports written again, the gate stays green, as the mark text writes no row of the ledger."
+    },
+    {
+      "id": "text-mark-words-not-tied-to-the-mark",
+      "area": "guide",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["trials"],
+      "status": "open",
+      "note": "The words of the floor's text mark are the product's name the frame is given (appName of src/lib/labels.ts on the reference app), and no ledger ties them to the mark: the guide does not ask which words the text mark reads, the owner's rule that the words of a logo are English or Vietnamese without diacritics is not asked for it, and nothing holds them, so on the reference app the name read with diacritics until the owner was asked."
+    },
+    {
+      "id": "decide-ask-needs-a-recommendation-for-the-owners-words",
+      "area": "decide",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["trials"],
+      "status": "open",
+      "note": "The command decide --ask refuses a question without --recommend, so a question whose answer is the owner's own words, such as which words a logo reads, is queued with a recommendation the agent was told not to make, and the file and the sheet show the agent's words as the recommended answer though the owner was asked with no option marked."
+    },
+    {
+      "id": "icon-set-pin-failure-said-under-ledger-shapes",
+      "area": "checks",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["trials"],
+      "status": "open",
+      "note": "When an icon set row's pin no longer matches the lockfile, the gate names the failure ledger-shapes, the decision the icon-set-pin check is laid under, and never says icon-set-pin or the icons decision, so a reader looking for the icon set's check finds no line of it."
     }
   ]
 }

@@ -815,6 +815,12 @@ const PAGE_ITEMS = /^(?:(?:need|before):|decision:typeface$|decision:color-roles
 // proposed. The waiting list has no kind of item for it, so the question names none, and its id
 // names the row, as status reads it.
 const FONT_LICENCE = /^font-licence-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+// From item 12.3 on: the owner's choice of an icon set row of the sources ledger, which icon-source
+// queued as its own item.
+const ICON_SET = /^icon-set:([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+// From item 12.3 on: the owner's word on the floor's text mark and on the words it reads. With no
+// logo row the waiting list has no kind of item for the mark, so these questions name none.
+const TEXT_MARK = ["mark-of-the-sample-app", "mark-words-of-the-sample-app"];
 // The rows of every table of the page, in order: the section heading, then the cells of the row.
 function pageRows(page) {
   const rows = [];
@@ -840,6 +846,15 @@ test("this repository's waiting list is data: 25 questions and 2 permissions, an
     if (font) {
       assert.equal(row.item, undefined, row.id);
       assert.ok(existsSync(path.join(ROOT, `design/sources/${font}.json`)), row.id);
+      continue;
+    }
+    const set = ICON_SET.exec(String(row.item))?.[1];
+    if (set) {
+      assert.ok(existsSync(path.join(ROOT, `design/sources/${set}.json`)), row.id);
+      continue;
+    }
+    if (TEXT_MARK.includes(row.id)) {
+      assert.equal(row.item, undefined, row.id);
       continue;
     }
     assert.match(String(row.item), PAGE_ITEMS, row.id);
