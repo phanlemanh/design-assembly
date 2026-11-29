@@ -6,7 +6,16 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { commitProblems, parkedByGroup, planProblems, position, trailers } from "./plan.mjs";
+import {
+  commitProblems,
+  finished,
+  parkedByGroup,
+  planProblems,
+  position,
+  report,
+  standing,
+  trailers,
+} from "./plan.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const real = () => JSON.parse(readFileSync(path.join(ROOT, "docs/plan/plan.json"), "utf8"));
@@ -27,11 +36,88 @@ const copy = (change) => {
   return plan;
 };
 
-test("the plan of record has no problem, and one stage is the current one", () => {
+// Every stage of the plan closed, each with its items done and its evidence written down.
+const allClosed = () =>
+  copy((plan) => {
+    for (const stage of plan.stages) {
+      stage.state = "done";
+      stage.closed = { on: "2026-11-29", evidence: "each done-when line was shown by a command" };
+      for (const item of stage.items) item.state = "done";
+    }
+  });
+
+test("the plan of record has no problem: one stage is the current one, or every stage is closed", () => {
   const plan = real();
   assert.deepEqual(planProblems(plan), []);
-  assert.equal(plan.stages.filter((stage) => stage.state === "current").length, 1);
-  assert.ok(position(plan).current.items.length > 0);
+  const currents = plan.stages.filter((stage) => stage.state === "current");
+  if (finished(plan)) {
+    assert.equal(currents.length, 0);
+    assert.equal(position(plan).current, null);
+  } else {
+    assert.equal(currents.length, 1);
+    assert.ok(position(plan).current.items.length > 0);
+  }
+});
+
+test("a plan whose every stage is closed is finished, and that is in order", () => {
+  const plan = allClosed();
+  assert.equal(finished(plan), true);
+  assert.deepEqual(planProblems(plan), []);
+  const { current, beside, next } = position(plan);
+  assert.equal(current, null);
+  assert.deepEqual(beside, []);
+  assert.equal(next, null);
+  assert.equal(standing(plan), "every stage is closed");
+  const page = report(plan, 0).join("\n");
+  assert.match(page, /every stage is closed: the plan of record is finished/);
+  assert.match(page, /off-plan/);
+  assert.doesNotMatch(page, /open now/);
+  // The plan that is still running says which stage is open, as before.
+  assert.equal(finished(fresh()), false);
+  assert.equal(standing(fresh()), "stage 0 open");
+  assert.match(report(fresh(), 0).join("\n"), /open now: stage 0/);
+});
+
+test("a plan is not finished while one stage is not closed, and then one stage is the current one", () => {
+  // Every stage closed but the last, which nobody opened: the rule of one current stage holds.
+  const oneLeft = copy((plan) => {
+    const closed = allClosed();
+    plan.stages = closed.stages;
+    const last = plan.stages.at(-1);
+    last.state = "later";
+    delete last.closed;
+    for (const item of last.items) item.state = "todo";
+  });
+  assert.equal(finished(oneLeft), false);
+  assert.match(planProblems(oneLeft).join("\n"), /no stage is current/);
+  // A plan with no stage at all has finished nothing.
+  const empty = copy((plan) => (plan.stages = []));
+  assert.equal(finished(empty), false);
+  assert.match(planProblems(empty).join("\n"), /no stage is current/);
+  // A closed stage still needs its items done and its evidence, finished plan or not.
+  const hollow = copy((plan) => {
+    plan.stages = allClosed().stages;
+    delete plan.stages.at(-1).closed;
+  });
+  assert.match(
+    planProblems(hollow).join("\n"),
+    /is done with no record of when and on what evidence/,
+  );
+});
+
+test("once the plan is finished a branch still says what it serves: off the plan and why, or a closed item", () => {
+  const plan = allClosed();
+  const item = plan.stages.at(-1).items[0].id;
+  assert.match(
+    commitProblems(plan, ["feat: something nice"]).join("\n"),
+    /no commit of this branch names an item of the plan/,
+  );
+  assert.deepEqual(commitProblems(plan, ["feat: x\n\nPlan: off-plan — the owner asked today"]), []);
+  assert.deepEqual(commitProblems(plan, [`docs: the last stage closes\n\nPlan: ${item}`]), []);
+  assert.match(
+    commitProblems(plan, ["feat: x\n\nPlan: 99.9"]).join("\n"),
+    /Plan: 99\.9 names no item of the plan/,
+  );
 });
 
 test("a plan nobody approved, or with no way to say a stage is done, is a problem", () => {

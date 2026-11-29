@@ -1,6 +1,7 @@
 // The plan of record, held by a command instead of by memory. `docs/plan/plan.json` says which
 // stage is open and what each item is; this tool prints where the work stands, and checks that
 // the plan is in order and that a branch says which item it serves.
+// Once every stage is closed the plan is finished, and both commands say so.
 // Usage: node tools/plan.mjs            where the work stands
 //        node tools/plan.mjs --check    problems, for the gate
 import { spawnSync } from "node:child_process";
@@ -29,13 +30,26 @@ export function position(plan) {
   return { current, beside, open, next };
 }
 
+// A plan whose every stage is closed is finished: there is no stage left to open.
+export function finished(plan) {
+  const stages = plan.stages ?? [];
+  return stages.length > 0 && stages.every((stage) => stage.state === "done");
+}
+
+// Where the plan stands, in the few words the gate prints.
+export function standing(plan) {
+  const { current } = position(plan);
+  return current ? `stage ${current.id} open` : "every stage is closed";
+}
+
 // Every way the plan itself is out of order, one line each. Empty means it can be followed.
 export function planProblems(plan) {
   const found = [];
   const stages = plan.stages ?? [];
   if (!plan.approved?.by || !plan.approved?.on) found.push("no person approved this plan");
   const currents = stages.filter((stage) => stage.state === "current");
-  if (currents.length === 0) found.push("no stage is current");
+  // One stage is open at a time, until every stage is closed: a finished plan has none to open.
+  if (currents.length === 0 && !finished(plan)) found.push("no stage is current");
   if (currents.length > 1) found.push(`${currents.length} stages are current; one is`);
   const { current, open } = position(plan);
   const ids = new Set(stages.map((stage) => stage.id));
@@ -180,7 +194,8 @@ function offPlanOnMain(plan) {
     .filter((message) => trailers(message).some((v) => v.startsWith(OFF_PLAN))).length;
 }
 
-function report(plan) {
+// The page `make plan` prints. The count of off-plan commits is read from main unless it is given.
+export function report(plan, off = offPlanOnMain(plan)) {
   const { current, beside, next } = position(plan);
   const lines = [`plan: approved by ${plan.approved?.by} on ${plan.approved?.on}`];
   const show = (stage, label) => {
@@ -198,6 +213,13 @@ function report(plan) {
     for (const text of stage.done_when) lines.push(`    - ${text}`);
     if (stage.needs_owner?.length) lines.push(`  needs the owner: ${stage.needs_owner.join("; ")}`);
   };
+  if (finished(plan)) {
+    lines.push(
+      "",
+      `every stage is closed: the plan of record is finished (${plan.stages.length} stages)`,
+      `  until the owner approves a new plan, a branch says "Plan: ${OFF_PLAN} — <why>"`,
+    );
+  }
   if (current) show(current, "open now");
   for (const stage of beside) show(stage, "may run beside it");
   if (next) lines.push("", `after that: stage ${next.id} — ${next.name}`);
@@ -211,7 +233,6 @@ function report(plan) {
       lines.push(`${indent}stage ${entry.stage}: ${entry.what} (${entry.why_not_now})`);
     }
   }
-  const off = offPlanOnMain(plan);
   lines.push(
     "",
     `commits on main that said they were off the plan: ${off ?? "cannot be read here"}`,
@@ -233,14 +254,13 @@ function main() {
     );
     exit(1);
   }
-  const { current } = position(plan);
   const tie =
     messages === null
       ? "main cannot be seen from here, so the branch's tie to the plan was not checked"
       : messages.length === 0
         ? "no commit of its own on this branch"
         : "this branch names its item";
-  stdout.write(`plan: in order, stage ${current.id} open; ${tie}\n`);
+  stdout.write(`plan: in order, ${standing(plan)}; ${tie}\n`);
 }
 
 if (argv[1] && realpathSync(argv[1]) === realpathSync(SELF)) main();
