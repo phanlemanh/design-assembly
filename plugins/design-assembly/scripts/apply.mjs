@@ -179,12 +179,12 @@ import {
 } from "../templates/tools/design-assembly/tokens.mjs";
 import {
   ICON_USE_CHECK,
-  LOGO_PINS_CHECK,
-  LOGO_USE_CHECK,
   readFontSources,
   readLogoSources,
   sourcedLogo,
   sourceLogoId,
+  sourceRowChecks,
+  SOURCES_FOLDER as SOURCES_LEDGER,
 } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import {
   applyBlock,
@@ -2312,11 +2312,27 @@ export function plan(target, blueprint) {
         ...floating.checks,
         // A repository of a family: the locked answers of the core it pinned.
         ...(readPinnedCore(target) === null ? [] : [FAMILY_CORE_CHECK]),
-        // A repository with a logo row: the pin of every logo row.
-        // and that the page icons and the images of the app frame are files of a logo row.
-        ...(readLogoSources(target).length === 0 ? [] : [LOGO_PINS_CHECK, LOGO_USE_CHECK]),
+        // What the rows of the sources ledger call for: the pins of the mark and the mark's use,
+        // the pin of the icon sets. Asked of the one place that says so, never listed here, so a
+        // check a source command laid is there again when this writes the tool data whole.
+        ...sourceRowChecks(target),
       ],
     };
+    // Each check this run lays under the row that the tool data did not hold, and each it takes
+    // off: said, so that no check comes or goes unsaid. Nothing on a first run.
+    const before = Array.isArray(prior["ledger-shapes"])
+      ? prior["ledger-shapes"].map((check) => check?.kind)
+      : null;
+    const now = item.checks.map((check) => check.kind);
+    const called = sourceRowChecks(target).map((check) => check.kind);
+    item.laid =
+      before === null
+        ? []
+        : [...new Set(now)]
+            .filter((kind) => !before.includes(kind))
+            .map((kind) => ({ kind, called: called.includes(kind) }));
+    item.taken =
+      before === null ? [] : [...new Set(before)].filter((kind) => kind && !now.includes(kind));
     Object.assign(files, floating.files);
     governance.held["ledger-shapes"] = item;
     rows.push({ id: "ledger-shapes", ...item.row });
@@ -2690,7 +2706,18 @@ function main(args) {
     say(`note: ${item.id}: ${item.why}. ${unmet(item.id)}.`);
   }
   for (const note of templates.notes) say(`hint: ${note}.`);
-  for (const [id, item] of Object.entries(governance.held)) say(`${id}: ${item.what}`);
+  for (const [id, item] of Object.entries(governance.held)) {
+    say(`${id}: ${item.what}`);
+    for (const laid of item.laid ?? []) {
+      const why = laid.called ? `: a row of ${SOURCES_LEDGER} calls for it` : "";
+      say(`${id}: the check ${laid.kind} is laid, which the tool data did not hold${why}`);
+    }
+    for (const kind of item.taken ?? []) {
+      say(
+        `note: ${id}: the check ${kind} is taken off: nothing of the repository calls for it now`,
+      );
+    }
+  }
   for (const item of governance.failing) {
     say(`note: ${item.id}: ${item.why}. ${unmet(item.id)}.`);
   }

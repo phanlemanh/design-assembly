@@ -62,6 +62,8 @@ mục 12.1 là: loại nguồn `icon-set` trong hợp đồng; lệnh viết dò
    `icon-set`: bởi `icon-source` khi nó viết dòng, bởi `adopt` ở lần đầu đặt dòng `ledger-shapes`, bởi `upgrade` khi
    thiếu. Tệp khoá ghim phiên bản khác hay không ghim gói, hay một tệp lệch mã băm, làm cổng đỏ, câu đỏ nêu dòng.
    Dòng thiếu ghim, hay thiếu giấy phép mà không do lệnh đề xuất, làm `ledger-shapes` đỏ.
+   (Lối dẫn dắt `apply`, vốn viết lại toàn bộ dữ liệu công cụ, đã không có trong danh sách này và gỡ phép đi; từ plugin
+   0.80.0 nó hỏi một chỗ chung nói dòng nào cần phép nào: [0137](0137-one-place-says-which-checks-the-source-rows-call-for.md).)
 5. **`status` hỏi giấy phép** của dòng do lệnh viết (`icon-set-licence-<id>`), như với font, và không bao giờ điền thay.
 6. **Repo chưa có dòng nào của loại mới không đổi gì.** Bản ghi đầu ra của plugin 0.69.0 trên bốn loại repo (chưa có
    sổ, đã nhận, do lối dẫn dắt dựng, không có Makefile) được giữ trong bài kiểm, và `status`, `audit`, `new --dry-run`,

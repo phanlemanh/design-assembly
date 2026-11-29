@@ -955,3 +955,33 @@ export function markUseProblems(root, build, logos) {
   }
   return problems;
 }
+
+// ---- the checks the rows call for ---------------------------------------------------------------
+// The decision of the ledger whose checks hold the shapes of the ledgers; the checks a row of the
+// sources ledger calls for are laid beside them.
+const SHAPES_ROW = "ledger-shapes";
+
+// The checks the rows of the sources ledger call for beside the shapes of the ledgers, in the order
+// they are laid: the pins of the mark and the mark's use once there is a logo row, the pin of the
+// icon sets once there is an icon set row. The one place that says so: a command that writes the
+// whole of the tool data, or brings it up to the tool, asks here and keeps no list of its own.
+export function sourceRowChecks(root) {
+  return [
+    ...(readLogoSources(root).length > 0 ? [LOGO_PINS_CHECK, LOGO_USE_CHECK] : []),
+    ...(readIconSets(root).length > 0 ? [ICON_SET_CHECK] : []),
+  ];
+}
+
+// The checks the rows call for that the tool data does not hold, each with the rows that call for
+// it. Tool data with no row of the ledgers' shapes lacks none: adopt or the guide lays that row.
+export function sourceChecksLacking(root, theme) {
+  const shapes = theme?.checks?.[SHAPES_ROW];
+  if (!Array.isArray(shapes)) return [];
+  const rowsOf = (kind) =>
+    (kind === ICON_SET_CHECK.kind ? readIconSets(root) : readLogoSources(root)).map(
+      (row) => row.file,
+    );
+  return sourceRowChecks(root)
+    .filter((called) => !shapes.some((check) => check?.kind === called.kind))
+    .map((called) => ({ kind: called.kind, rows: rowsOf(called.kind) }));
+}

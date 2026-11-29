@@ -39,7 +39,7 @@ import {
   LOGO_PINS_CHECK,
   LOGO_USE_CHECK,
   readIconSets,
-  readLogoSources,
+  sourceRowChecks,
 } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import {
   conformRecords,
@@ -434,10 +434,9 @@ export async function upgradePlan(root, accept = {}) {
         ...(floating.change === "none" ? [] : [FLOATING_CHECK]),
         // A repository of a family: the locked answers of the core it pinned.
         ...(readPinnedCore(root) === null ? [] : [FAMILY_CORE_CHECK]),
-        // A repository with a logo row: the pin of every logo row.
-        ...(readLogoSources(root).length === 0 ? [] : [LOGO_PINS_CHECK, LOGO_USE_CHECK]),
-        // A repository with an icon set row: the pin of each icon set (spec 0017).
-        ...(readIconSets(root).length === 0 ? [] : [ICON_SET_CHECK]),
+        // What the rows of the sources ledger call for: the pins of the mark and the mark's use,
+        // the pin of each icon set (spec 0017). Asked of the one place that says so.
+        ...sourceRowChecks(root),
       ].filter((added) => !shapes.some((check) => check?.kind === added.kind))
     : [];
   const checksAdded = missing.map((added) => ({ row: "ledger-shapes", kind: added.kind }));
