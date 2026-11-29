@@ -27,13 +27,16 @@ sources:
   - plugins/design-assembly/tests/test-command-contract.mjs
   - "chủ repo, 2026-11-29: «Duyệt cả tám», đáp câu «Anh duyệt đề bài 0019 theo khuyến nghị cả tám câu chứ?»"
   - "chủ repo, 2026-11-29: «Mở lát 14.2»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả mười tám», đáp câu «Anh nhận cả mười tám điểm của quyết định 0139 chứ?»"
 ---
 
 # 0139 Lệnh init dò không hỏi, trình một bản nháp, hỏi chủ repo một câu, rồi khai ở cấp repo
 
 ## Status
 
-Proposed, 2026-11-29, plugin 0.82.0. Lát 14.2 của đề bài [0019](../specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md)
+Accepted, 2026-11-29: chủ repo nhận mười tám điểm máy chọn kê ở cuối trang («Nhận cả mười tám», đáp câu «Anh nhận cả mười tám điểm của quyết định 0139 chứ?»), sau khi phiên điều phối trình từng nhóm điểm và khuyên nhận cả mười tám. PR 185 đã gộp trước lời này. Mô tả PR 185 nói người dùng gõ hai lệnh; đúng ra skill `init` đi tiếp skill của lối trong cùng lượt (điểm 10), nên người dùng gõ một lệnh.
+
+Lúc viết: Proposed, 2026-11-29, plugin 0.82.0. Lát 14.2 của đề bài [0019](../specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md)
 đã duyệt, tiêu chí 8 đến 17; chủ repo mở lát bằng lời «Mở lát 14.2». Việc ngoài kế hoạch: kế hoạch duyệt đã xong hết,
 giai đoạn 14 chưa vào `docs/plan/plan.json` (câu hỏi 7 của đề bài), nên không mục nào bị chậm. Không đổi hợp đồng sổ,
 không đổi `ontology/`. Đề bài nêu hai đích ghi mới (`.claude/settings.json`, `.mcp.json`) là thay đổi cần người duyệt;
