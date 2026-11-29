@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Vào trong một lượt — lệnh init dò repo, phiên và máy, khai bộ công cụ ở cấp repo, và mỗi phích nói lấy nó ở đâu
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/specs/0008-capabilities-sockets-and-plugs.md
@@ -34,12 +34,13 @@ sources:
   - "tài liệu Claude Code, một tác tử phụ đọc ngày 2026-11-29 và trích kèm địa chỉ: code.claude.com/docs/en/settings-reference.md, plugins/install.md, plugins/loading.md, plugins/marketplace-reference.md, plugins/manifest-reference.md, plugins/cli-reference.md, mcp.md, permissions.md"
   - "chủ repo, 2026-11-29: «Kiểm lại tất cả công cụ được khuyến nghị hoặc có phích cắm từ design assembly, đề xuất cách đơn giản hóa quá trình setup như cách acceptance gate kit init làm tự động cài đặt hoặc được nằm sẵn trong repo tăng trải nghiệm đơn giản nhất cho người dùng.»"
   - "chủ repo, 2026-11-29: «Soạn đề bài», đáp câu «Anh cho soạn đề bài cho mức 1 và 2 chứ?»"
+  - "chủ repo, 2026-11-29: «Duyệt cả tám», đáp câu «Anh duyệt đề bài 0019 theo khuyến nghị cả tám câu chứ?»"
 ---
 
 # 0019 Vào trong một lượt — lệnh init, khai ở cấp repo, và mỗi phích nói lấy nó ở đâu
 
 Máy viết ngày 2026-11-29 theo lời chủ repo («Soạn đề bài»), sau khi kiểm mười một phích ngoài và đọc cách kit nghiệm thu
-làm init. **Đề bài chờ chủ repo duyệt.** Chưa gì được dựng. Kế hoạch duyệt ngày 2026-11-15 đã xong, nên đề bài này cũng
+làm init. **Chủ repo duyệt cùng ngày («Duyệt cả tám»):** cả tám câu hỏi mở nhận theo khuyến nghị; lời đáp ghi dưới từng câu. Lời duyệt không thêm giai đoạn 14 vào `docs/plan/plan.json` và không mở lát nào (câu hỏi 7). Chưa gì được dựng. Kế hoạch duyệt ngày 2026-11-15 đã xong, nên đề bài này cũng
 đề xuất giai đoạn đầu của một kế hoạch mới (mục Plan, câu hỏi 7).
 
 ## Intent
@@ -263,24 +264,39 @@ và việc phát hành.
 
 ## Open questions
 
-Mỗi câu có một khuyến nghị.
+Mỗi câu có một khuyến nghị. Chủ repo đáp ngày 2026-11-29 («Duyệt cả tám»): cả tám câu nhận theo khuyến nghị.
 
 1. **Lệnh vào tên gì?** Khuyến nghị: `init`, cùng tên với lệnh của kit nghiệm thu, vì người dùng hai gói gặp cùng một
    chữ cho cùng một việc. Cách khác: `setup`, `start`.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả tám»).
+
 2. **`init` có khai chính plugin này vào `.claude/settings.json` theo mặc định không?** Khuyến nghị: có, nêu rõ trong
    bản nháp và người dùng gạch bỏ được. Không khai thì người thứ hai mở repo có cổng trong `make check` mà không có lệnh
    nào của plugin.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả tám»).
+
 3. **Thứ phải cài trên máy: chỉ in cách cài, hay chạy lệnh cài khi người dùng đồng ý?** Khuyến nghị: chỉ in. Lệnh cài
    khác nhau theo hệ điều hành, và cài một chương trình lên máy người khác là quyết định an ninh của họ. Xét lại sau
    lượt thử nếu đây là chỗ người dùng mất công nhất.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả tám»).
+
 4. **Phích MCP: khai vào `.mcp.json` của repo, hay chỉ in lệnh thêm máy chủ?** Khuyến nghị: khai khi chủ repo đã giữ
    phích ấy. Mỗi người vẫn được hỏi duyệt từng máy chủ và tự đăng nhập, nên việc khai không cấp quyền gì.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả tám»).
+
 5. **Phích chưa đo có được in bước «lấy ở đâu» không?** Khuyến nghị: có in, vì đó là thông tin; nhưng không bao giờ
    đánh dấu sẵn và không bao giờ là khuyến nghị, đúng luật của 0014.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả tám»).
+
 6. **`init` có khai luôn plugin của hai hàng xóm (Repo Standards, kit nghiệm thu) không?** Khuyến nghị: không. Mỗi gói
    tự khai mình; kit đã làm thế. `init` chỉ nói khi thấy repo có dấu của một hàng xóm mà plugin của nó chưa được khai.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả tám»).
+
 7. **Giai đoạn 14 có mở kế hoạch mới không?** Khuyến nghị: có, và chỉ thêm đúng giai đoạn này; phần còn lại của kế
    hoạch mới là việc chủ repo định sau. Duyệt đề bài không tự mở giai đoạn: mở là một lời riêng.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả tám»).
+
 8. **«Mức 3» đi đâu?** Khuyến nghị: thành hai mục gác lại, không vào giai đoạn này. Đóng gói phụ thuộc của bộ dựng logo
    đụng kho skill và câu hỏi nguồn gốc bộ máy dựng hình còn chờ chủ repo. Lối đọc bản xuất của chính Figma đã là một mục
    gác lại, chờ một bản xuất chủ repo lấy từ Figma.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả tám»).
