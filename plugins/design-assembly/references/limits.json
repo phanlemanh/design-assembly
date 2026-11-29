@@ -21,7 +21,8 @@
     "upgrade": "The command that brings the installed tool into a repository, the stamp it writes, and the version it compares.",
     "capabilities": "The table of what a user of a design system needs done, its sockets and plugs, and the checks that hold it.",
     "review": "The read-only review of one drawn screen: its pictures, the two things it measures on them, the pack it writes for a reviewer and the record it hands over.",
-    "brief": "The read-only brief of one screen: the twelve slots of its sheet, what reads each, and the sheet it hands over."
+    "brief": "The read-only brief of one screen: the twelve slots of its sheet, what reads each, and the sheet it hands over.",
+    "init": "The command to start with: it detects the repository, the session and the machine, shows one draft, asks what the repository declares, and merges that set into its settings and its list of servers."
   },
   "kinds": {
     "partial-check": "A check holds less than the ledger row it proves claims.",
@@ -7631,6 +7632,50 @@
       "where": ["d0138", "trials"],
       "status": "open",
       "note": "The get key of the claude-design plug file gives the service, as its maker's announcement names it; it does not say where a session gets the skill the board matches the tool by, which no page that was read names, so the board can say how to get an account and not how that skill reaches the session."
+    },
+    {
+      "id": "init-plugin-list-shape-not-confirmed",
+      "area": "init",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["d0139"],
+      "status": "open",
+      "note": "The command init reads what Claude Code's own program lists as installed plugins: a list of entries, each an id or a name with its marketplace, or such a list under plugins. The documentation names the command and not the shape of its answer, so the reader takes either shape and says when it cannot read one; the shape was not seen on a real installation, which the trial of a clean profile (slice 14.3) is to show."
+    },
+    {
+      "id": "init-install-line-not-tried",
+      "area": "init",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["d0139", "spec 0019"],
+      "status": "open",
+      "note": "After writing, init prints for whoever opens the repository next one line: trust the folder when Claude Code asks, then install each declared plugin. Two pages of the documentation disagree on whether a plugin declared in the repository's settings is fetched once the folder is trusted or still needs that install, so the line names both steps; which one a person needs was not tried, by d0139, and is the trial of slice 14.3."
+    },
+    {
+      "id": "init-does-not-name-neighbours",
+      "area": "init",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["d0139", "spec 0019"],
+      "status": "open",
+      "note": "Open question 6 of spec 0019 says init speaks when it sees the mark of a neighbouring package in the repository while that package's plugin is not declared. init does not: the core of the plugin may name no outside tool, so where the marks and plugin names of the neighbours would be read from (a reference file beside the plug files) is still to be settled."
+    },
+    {
+      "id": "init-never-takes-a-declaration-out",
+      "area": "init",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["d0139"],
+      "status": "open",
+      "note": "The command init only adds to .claude/settings.json and .mcp.json, never removes. When the owner answers again and declares fewer plugins or servers than before, the row says the smaller set while the files still hold what was declared earlier; the draft shows the row's set and does not say the files hold more. Taking an entry out stays a person's edit."
     }
   ]
 }

@@ -110,6 +110,9 @@ function stepOf(way) {
 // each thing on the machine and each account.
 const GETS = ["plugin", "mcp", "package"];
 const NEEDED = ["machine", "service"];
+// The way a plug is got by: the first of its plug file's ways that is a plugin, a server or a
+// package; the ways after it are other ways, kept in the plug file. Null when it has none.
+export const wayOf = (plug) => list(plug.get).find((way) => GETS.includes(way.kind)) ?? null;
 
 // The next step for a plug from outside that is not here, taken from its plug file's ways, or null
 // for one that is here. A plug whose server waits for a sign-in is given the sign-in step instead.
@@ -120,7 +123,7 @@ export function nextOf(plug, state) {
     const server = ways.find((way) => way.kind === "mcp")?.server ?? list(plug.mcp_servers)[0];
     return `sign in: /mcp, choose ${server}, then Authenticate`;
   }
-  const first = ways.find((way) => GETS.includes(way.kind));
+  const first = wayOf(plug);
   const steps = [first, ...ways.filter((way) => NEEDED.includes(way.kind))].filter(Boolean);
   const own = plug.kind === "skill" && !ways.some((way) => way.kind === "plugin");
   return [

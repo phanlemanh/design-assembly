@@ -212,8 +212,9 @@ const SECRET_KEYS =
 const SECRET_VALUE =
   /bearer\s|authorization|api[_-]?key|token|secret|password|[?&][^=]+=|\/\/[^/@\s]+@/i;
 
-// What one way to get a plug says wrongly, by its place in the list.
-function wayProblems(way, index, where) {
+// What one way to get a plug says wrongly, by its place in the list. This plugin's own way to be
+// got (references/own-plugin.json) is read by the same rule.
+export function wayProblems(way, index, where) {
   const place = `${where}: get way ${index + 1}`;
   if (!isObject(way)) return [`${place} is no object of one kind`];
   if (!(way.kind in WAY_KINDS)) {
@@ -666,6 +667,41 @@ export function unwrittenProblems(table, scripts, limits, ledgers = LEDGERS) {
           `${item.id}: says it writes ${ledger}, and no script of the socket is seen writing it`,
       );
   });
+}
+
+// The files at a repository's root that are no ledger of the contract and that a route of this
+// plugin writes (spec 0019): the settings Claude Code reads for the repository, and its list of
+// servers. A route says which of them it writes, in `repo_files`.
+export const REPO_FILES = [".claude/settings.json", ".mcp.json"];
+
+// Each file of REPO_FILES a script can write and names while no route of that script declares it,
+// and each file a route declares that its script is not seen writing: a static reading, as for the
+// ledgers.
+export function repoFileProblems(table, scripts) {
+  const declared = (script) =>
+    list(table.routes)
+      .filter((route) => route.script === script)
+      .flatMap((route) => list(route.repo_files));
+  const named = (script) =>
+    WRITE_CALL.test(script.text) ? REPO_FILES.filter((file) => script.text.includes(file)) : [];
+  const unseen = list(table.routes).flatMap((route) => {
+    const script = scripts.find((item) => item.path === route.script);
+    return list(route.repo_files)
+      .filter((file) => !script || !named(script).includes(file))
+      .map(
+        (file) =>
+          `${route.id}: declares ${file} in repo_files, and ${route.script} is not seen writing it`,
+      );
+  });
+  const undeclared = scripts.flatMap((script) =>
+    named(script)
+      .filter((file) => !declared(script.path).includes(file))
+      .map(
+        (file) =>
+          `${script.path}: can write and names ${file}, which no route of this script declares in repo_files`,
+      ),
+  );
+  return [...undeclared, ...unseen];
 }
 
 // The files of the core, by path from the plugin's folder: the core folders' own files, the table,
