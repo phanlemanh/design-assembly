@@ -14,13 +14,16 @@ sources:
   - plugins/design-assembly/references/limits.json
   - plugins/design-assembly/tests/test-bring-out.mjs
   - "phiên ở repo sản phẩm đầu tiên gửi gói, 2026-11-26: chủ repo xem trang hệ thiết kế trống ở Colors, Typography, Spacing, Radius và đáp «Sửa rồi gửi lại»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0129 Token của gói hệ thiết kế là danh sách mà công cụ hệ thiết kế đọc được
 
 ## Status
 
-Proposed, 2026-11-26, plugin 0.76.0. Ngoài kế hoạch, theo lời chủ repo «Sửa rồi gửi lại»; thuộc cầu nối ra (đề bài
+Accepted, 2026-11-29: chủ repo nhận bốn điểm của mục Decision bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 3.1 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm.
+
+Lúc viết: Proposed, 2026-11-26, plugin 0.76.0. Ngoài kế hoạch, theo lời chủ repo «Sửa rồi gửi lại»; thuộc cầu nối ra (đề bài
 0014), làm chậm lát 2 của mục 12.3 một PR. `ontology/` và hợp đồng không đổi.
 
 ## Context

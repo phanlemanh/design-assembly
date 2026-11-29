@@ -17,13 +17,16 @@ sources:
   - "chủ repo, 2026-11-27, bốn nhãn anh bấm cho bốn câu của ca B: «cloud-pier (Recommended)», «Geist (Recommended)», «Ben May (Recommended)», «16, 14, 12 (Recommended)»"
   - "chủ repo, 2026-11-28: «Chuyển bốn lời trước», khi hai câu phải tự gõ (quyền dùng dấu, giấy phép bộ biểu tượng) chưa có"
   - "chủ repo, 2026-11-28: «Làm cả hai», đáp câu «Anh chọn «Làm cả hai» hay «Chỉ đẩy và gộp»?» của phiên điều phối, trong đó có việc giữ dòng giới hạn thay thế ở mức nặng"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0132 Skill logo-design 0.4.0 đo lại, vẫn dừng trước dòng dấu
 
 ## Status
 
-Proposed, 2026-11-28. Lượt đo thứ hai của mục 12.3, theo đề bài
+Accepted, 2026-11-29: chủ repo nhận sáu điểm của mục Decision, như một bản ghi số đo bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 4.2 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm. Điểm 4 đã được vượt qua: dòng «xong khi» thứ hai của giai đoạn 12 được cho thấy ngày 2026-11-29 ([bản ghi](../../docs/trials/item-12-3-one-sitting-on-a-fresh-copy.md)) và giai đoạn 12 đã đóng.
+
+Lúc viết: Proposed, 2026-11-28. Lượt đo thứ hai của mục 12.3, theo đề bài
 [0017](../specs/0017-brand-assets-the-logo-and-the-icon-set.md) (tiêu chí 19 và 22), nối tiếp
 [0131](0131-logo-design-measured-at-the-brand-assets-socket.md). Mục 12.3 chưa xong, giai đoạn 12 không đóng.
 `ontology/` không đổi; hợp đồng sổ không đổi; phiên bản plugin không đổi.

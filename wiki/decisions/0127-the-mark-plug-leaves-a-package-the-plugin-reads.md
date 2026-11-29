@@ -24,13 +24,16 @@ sources:
   - plugins/design-assembly/references/limits.json
   - plugins/design-assembly/tests/test-mark-plug.mjs
   - "phiên điều phối, 2026-11-26: chủ repo đáp «Dựng lát 1» cho câu «Anh cho mở lát 1 của mục 12.3 («Dựng lát 1»), hay chưa mở («Chưa mở»)?»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0127 Phích dựng dấu để lại một gói, plugin đọc gói ấy
 
 ## Status
 
-Proposed, 2026-11-26, plugin 0.74.0, PR 162. Lát 1 của mục 12.3, theo đề bài
+Accepted, 2026-11-29: chủ repo nhận bảy điểm của mục Decision, gồm hình dạng tờ kê của gói bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 2.3 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm. Câu «chờ giấy phép của người» ở điểm 2 đã được [0134](0134-three-owner-rules-for-brand-assets.md) thay cho logo dựng trong repo.
+
+Lúc viết: Proposed, 2026-11-26, plugin 0.74.0, PR 162. Lát 1 của mục 12.3, theo đề bài
 [0017](../specs/0017-brand-assets-the-logo-and-the-icon-set.md) (chủ repo duyệt ngày 2026-11-25, «Duyệt cả mười hai»),
 mở theo lời chủ repo «Dựng lát 1». Đổi hợp đồng (hình dạng tờ kê của gói dấu, khoá `drawn` của dòng `icon-set`) và
 khoá của tệp phích (giá trị `machine` của `needs`, khoá `machine`), nên chờ chủ repo duyệt ở PR. `ontology/` không đổi.

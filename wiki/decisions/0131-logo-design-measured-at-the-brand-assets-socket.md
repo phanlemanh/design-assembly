@@ -15,13 +15,16 @@ sources:
   - plugins/design-assembly/references/limits.json
   - "chủ repo, 2026-11-27: «Chạy cả hai ca», đáp câu «Anh chọn «Chạy cả hai ca» (khoảng 1,0 triệu, trần 1,3 triệu) hay «Một ca trước» (ca B, khoảng 550 nghìn, trần 700 nghìn)?»"
   - "chủ repo, 2026-11-27: «Dừng ở đây», đáp câu cho lượt đo kết thúc ở bước chạy thử khi chưa có câu quyền dùng dấu"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0131 Skill logo-design đo ở ổ tài sản thương hiệu theo bốn thước
 
 ## Status
 
-Proposed, 2026-11-27. Lát 2 của mục 12.3, theo đề bài
+Accepted, 2026-11-29: chủ repo nhận sáu điểm của mục Decision, như một bản ghi số đo bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 4.1 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm.
+
+Lúc viết: Proposed, 2026-11-27. Lát 2 của mục 12.3, theo đề bài
 [0017](../specs/0017-brand-assets-the-logo-and-the-icon-set.md) (tiêu chí 19 và 22), chạy theo lời chủ repo «Chạy cả hai
 ca». Lượt đo dừng ở bước chạy thử theo lời chủ repo «Dừng ở đây». Mục 12.3 chưa xong, giai đoạn 12 không đóng.
 `ontology/` không đổi; hợp đồng sổ không đổi.

@@ -14,13 +14,16 @@ sources:
   - plugins/design-assembly/references/contract.md
   - docs/trials/item-12-3-sample-app-brand-assets.md
   - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Mở lát sửa», đáp câu «Anh cho mở lát sửa lỗi lệnh apply gỡ phép giữ ghim bộ biểu tượng chứ?»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0137 Một chỗ nói các dòng của sổ nguồn cần phép kiểm nào; lối dẫn dắt hỏi chỗ ấy mỗi lần viết lại dữ liệu công cụ
 
 ## Status
 
-Proposed, 2026-11-29, plugin 0.80.0. Việc ngoài kế hoạch chủ repo cho mở («Mở lát sửa»), thuộc vùng của giai đoạn 12
+Accepted, 2026-11-29: chủ repo nhận bảy điểm máy chọn kê ở cuối trang bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 5.2 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm.
+
+Lúc viết: Proposed, 2026-11-29, plugin 0.80.0. Việc ngoài kế hoạch chủ repo cho mở («Mở lát sửa»), thuộc vùng của giai đoạn 12
 đã đóng, không làm chậm mục nào vì không giai đoạn nào đang mở. Đóng dòng giới hạn mức nặng
 `apply-drops-the-icon-set-pin-check`. Không đổi hợp đồng sổ (không khoá mới, không loại dòng mới, không đổi phiên bản
 sổ), không đổi `ontology/`. Mọi điểm của mục Decision là máy chọn trong lúc dựng, chờ chủ repo bác; danh sách ở cuối
@@ -89,7 +92,7 @@ tượng.
   ghi `productType` vào dữ liệu công cụ mà bản thiết kế không khai ở chỗ phép `tonal-palette` đọc, nên cổng đỏ
   (`adopt-product-type-reddens-a-guided-repository`).
 
-Các điểm máy chọn, chờ chủ repo bác:
+Các điểm máy chọn (chủ repo nhận cả bảy ngày 2026-11-29):
 
 1. Đặt chỗ chung trong công cụ (`sources-ledger.mjs`), bên cạnh các phép nó kê, chứ không trong thư mục lệnh.
 2. Để `icon-source`, `logo-source` và `adopt` giữ cách đặt riêng, vì chúng chỉ thêm và không gỡ.

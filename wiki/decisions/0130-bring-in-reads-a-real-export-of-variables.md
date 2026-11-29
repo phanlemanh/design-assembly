@@ -18,13 +18,16 @@ sources:
   - docs/trials/figma-fig-real-sample.md
   - docs/plan/plan.json
   - "chủ repo, 2026-11-26: «Dựng 13.1», đáp câu «Anh cho dựng lát 13.1 («Dựng 13.1»), hay chưa mở («Chưa mở»)?»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0130 Cầu nối vào đọc đúng bản xuất biến thật
 
 ## Status
 
-Proposed, 2026-11-26, plugin 0.77.0. Mục 13.1 của kế hoạch, dựng sớm theo lời chủ repo «Dựng 13.1» trong lúc giai đoạn
+Accepted, 2026-11-29: chủ repo nhận tám điểm của mục Decision bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 3.2 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm. Cầu này đã được đo trên tệp thật ở [0135](0135-the-figma-plug-measured-at-the-foundations-socket.md).
+
+Lúc viết: Proposed, 2026-11-26, plugin 0.77.0. Mục 13.1 của kế hoạch, dựng sớm theo lời chủ repo «Dựng 13.1» trong lúc giai đoạn
 12 còn mở, như câu hỏi mở 3 của đề bài [0018](../specs/0018-figma-at-the-foundations-socket.md) cho phép; mục giữ `todo`
 vì giai đoạn 13 chưa mở, commit mang `Plan: off-plan`. `ontology/` và hợp đồng sổ không đổi.
 

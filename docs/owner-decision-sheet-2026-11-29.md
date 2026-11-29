@@ -10,6 +10,8 @@ Trang không trả lời câu nào. Mỗi bản quyết định là một câu, 
 nhận; và tệp nào đổi theo lời đáp. Lời đáp được chép nguyên văn kèm ngày vào dòng «Lời chủ repo»; trang quyết định đổi
 trạng thái trong một commit sau của cùng PR.
 
+**Ngày 2026-11-29, chủ repo đáp cả mười bốn câu bằng một lời, theo khuyến nghị** («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»). Lời ấy không xét riêng từng điểm; mỗi «điểm đáng nhìn» của phiếu đã được nêu trước khi anh đáp. Mười bốn trang đổi trạng thái trong commit sau của cùng PR; không tệp nào của plugin hay của công cụ đổi.
+
 **Mọi thứ trên trang này đã được dựng và đang chạy trên nhánh chính.** Nhận một bản nghĩa là ghi rằng chủ repo đã thấy
 chỗ máy chọn và để nguyên. Bác một điểm nghĩa là mở một việc sửa; việc ấy cần lời riêng, vì kế hoạch đã xong và mọi việc
 mới là ngoài kế hoạch.
@@ -47,7 +49,7 @@ Ba trang cũ nhất. Mọi thứ về sau dựng trên chúng, nên bác một �
   và cài đặt của kho, không chạm plugin.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted, thêm một dòng nói hai câu đã cũ. Bác → trang ghi dòng bị bác và
   lời chủ repo.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ### 1.2 Lệnh `decide` và hàng chờ ([0043](../wiki/decisions/0043-decide-reads-ledger-rows-and-a-waiting-list-kept-as-data.md))
 
@@ -65,7 +67,7 @@ Ba trang cũ nhất. Mọi thứ về sau dựng trên chúng, nên bác một �
   và bộ biểu tượng; đưa các câu ấy vào sổ quyết định thì sổ chứa điều không phải quyết định thiết kế.
 - **Nếu không nhận:** bác điểm 1 hay 2 là viết lại chỗ lệnh ghi lời đáp và nâng mọi repo đã nhận; đó là một lát lớn.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted, thêm một dòng trỏ sang 0054. Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ### 1.3 Dấu bản công cụ, lệnh `upgrade`, và số bản ([0047](../wiki/decisions/0047-tool-stamp-upgrade-and-the-version-rule.md))
 
@@ -84,7 +86,7 @@ Ba trang cũ nhất. Mọi thứ về sau dựng trên chúng, nên bác một �
   giới hạn nói thật.
 - **Nếu không nhận:** bác điểm 8 thì mỗi lần sửa chữ của một skill phải lên số bản; bác điểm 7 là dựng `--remove`.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted, thêm một dòng trỏ sang 0086. Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ## Nhóm 2. Logo vào sổ (giai đoạn 12)
 
@@ -106,7 +108,7 @@ nào nói rõ là nhận phần đổi hợp đồng. Cả bốn đã chạy th�
 - **Khuyến nghị: nhận cả tám điểm.** Phép giữ ghim đã bắt đúng một mã băm bị đổi trong phép thử ngày 2026-11-29.
 - **Nếu không nhận:** bác điểm 6 là thêm một câu hỏi về logo cho mọi repo, kể cả repo không có logo.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted, thêm một dòng trỏ sang 0134. Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ### 2.2 Logo được giữ, được hỏi và được trình bày ([0126](../wiki/decisions/0126-the-mark-is-held-asked-for-and-shown.md))
 
@@ -123,7 +125,7 @@ nào nói rõ là nhận phần đổi hợp đồng. Cả bốn đã chạy th�
   repo một người, điều đó thêm câu hỏi mà ít thêm an toàn.
 - **Nếu không nhận:** bác điểm 3 là một lát sửa tường và hàng chờ, có đổi điều cổng của repo đang có chấp nhận.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted. Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ### 2.3 Phích dựng logo để lại một gói, plugin đọc gói ấy ([0127](../wiki/decisions/0127-the-mark-plug-leaves-a-package-the-plugin-reads.md))
 
@@ -137,7 +139,7 @@ nào nói rõ là nhận phần đổi hợp đồng. Cả bốn đã chạy th�
 - **Khuyến nghị: nhận cả bảy điểm.** Lượt ngày 2026-11-29 ghi một dòng logo từ gói 26 tệp, cả 26 mã băm khớp.
 - **Nếu không nhận:** bác hình dạng tờ kê là sửa cả plugin lẫn skill `logo-design` ở kho của nó.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted, thêm một dòng trỏ sang 0134. Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ### 2.4 Chủ repo chọn logo giữa các phương án ([0128](../wiki/decisions/0128-the-owner-chooses-a-mark-among-candidates.md))
 
@@ -150,7 +152,7 @@ nào nói rõ là nhận phần đổi hợp đồng. Cả bốn đã chạy th�
 - **Khuyến nghị: nhận cả sáu điểm.**
 - **Nếu không nhận:** bác điểm 2 thì mọi câu chọn logo phải được đáp bằng một tên, «giữ» không còn đủ.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted. Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ## Nhóm 3. Cầu nối ra và vào
 
@@ -166,7 +168,7 @@ nào nói rõ là nhận phần đổi hợp đồng. Cả bốn đã chạy th�
 - **Khuyến nghị: nhận cả bốn điểm.**
 - **Nếu không nhận:** gói trở lại dạng cũ, và trang hệ thiết kế của công cụ bên ngoài lại trống.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted. Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ### 3.2 Cầu đọc đúng một bản xuất biến thật ([0130](../wiki/decisions/0130-bring-in-reads-a-real-export-of-variables.md))
 
@@ -181,7 +183,7 @@ nào nói rõ là nhận phần đổi hợp đồng. Cả bốn đã chạy th�
   mode cần một ví dụ thật mà luật hiện tại chọn sai.
 - **Nếu không nhận:** bác điểm 6 là thêm một câu hỏi «lấy mode nào» cho mỗi trục mode, tám câu trên tệp của chủ repo.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted, thêm một dòng trỏ sang 0135. Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ### 3.3 Tệp phích Figma và bản xuất biến có ghim ([0133](../wiki/decisions/0133-the-figma-plug-file-and-the-pinned-export-of-variables.md))
 
@@ -196,7 +198,7 @@ nào nói rõ là nhận phần đổi hợp đồng. Cả bốn đã chạy th�
   repo thật giữ một bản xuất lâu dài.
 - **Nếu không nhận:** bác chỗ cổng không so ghim là một lát thêm phép kiểm, tức một bản plugin mới.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted. Bác → trang ghi chỗ bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ## Nhóm 4. Hai lượt đo phích `logo-design`
 
@@ -215,7 +217,7 @@ Hai trang này là bản ghi số đo, không dựng gì. Nhận chúng là nh�
 - **Khuyến nghị: nhận, như một bản ghi.** Không gì đổi theo lời nhận.
 - **Nếu không nhận:** trang ghi điều chủ repo thấy sai trong số đo hay kết luận.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted. Trang cũng được nối vào mục lục wiki, điều trước giờ còn thiếu.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ### 4.2 Lượt đo thứ hai, skill 0.4.0 ([0132](../wiki/decisions/0132-logo-design-measured-again-short-of-the-row.md))
 
@@ -228,7 +230,7 @@ Hai trang này là bản ghi số đo, không dựng gì. Nhận chúng là nh�
 - **Khuyến nghị: nhận, như một bản ghi,** kèm một dòng nói điểm 4 đã được lượt ngày 2026-11-29 vượt qua.
 - **Nếu không nhận:** trang ghi điều chủ repo thấy sai trong số đo hay kết luận.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted, thêm dòng ấy.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ## Nhóm 5. Hai bản của ngày 2026-11-29
 
@@ -242,7 +244,7 @@ Hai trang này là bản ghi số đo, không dựng gì. Nhận chúng là nh�
 - **Khuyến nghị: nhận cả bốn điểm.**
 - **Nếu không nhận:** sửa `tools/plan.mjs`, không chạm plugin.
 - **Đổi gì:** Nhận → dòng trạng thái của trang bỏ câu «chờ chủ repo bác». Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.
 
 ### 5.2 Một chỗ nói các dòng sổ nguồn cần phép kiểm nào ([0137](../wiki/decisions/0137-one-place-says-which-checks-the-source-rows-call-for.md))
 
@@ -256,4 +258,4 @@ Hai trang này là bản ghi số đo, không dựng gì. Nhận chúng là nh�
   ít cho repo đã dính lỗi, trong khi đổi điều cổng của mọi repo đang có chấp nhận.
 - **Nếu không nhận:** bác điểm 3 là một lát thêm phép kiểm vào cổng, tức một bản plugin mới.
 - **Đổi gì:** Nhận → trạng thái trang thành Accepted. Bác → trang ghi điểm bị bác.
-- **Lời chủ repo:**
+- **Lời chủ repo:** «Nhận cả 14», ngày 2026-11-29: một lời cho cả mười bốn câu của phiếu, theo khuyến nghị. Trang đổi như dòng «Đổi gì» nêu.

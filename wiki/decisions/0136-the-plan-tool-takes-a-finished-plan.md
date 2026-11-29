@@ -12,15 +12,18 @@ sources:
   - docs/trials/item-12-3-one-sitting-on-a-fresh-copy.md
   - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Đóng giai đoạn 12», đáp câu «Anh cho đóng giai đoạn 12 và chuyển phần đo còn lại của phích logo-design sang gác lại chứ?»"
   - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Sửa công cụ», đáp câu «Anh cho sửa công cụ kế hoạch để nó nhận một kế hoạch đã xong hết chứ?»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?», về phiếu docs/owner-decision-sheet-2026-11-29.md"
 ---
 
 # 0136 Công cụ kế hoạch nhận một kế hoạch đã xong hết
 
 ## Status
 
-Accepted, 2026-11-29, cho luật ở điểm 1 của mục Decision: chủ repo cho sửa («Sửa công cụ»). Bổ sung điểm 3 của
+Accepted, 2026-11-29: chủ repo nhận bốn điểm máy chọn (điểm 2 đến 5) bằng một lời cho cả mười bốn bản quyết định của [phiếu gom](../../docs/owner-decision-sheet-2026-11-29.md) («Nhận cả 14», đáp câu «Anh nhận cả 14 bản theo khuyến nghị, hay muốn đáp từng nhóm?»; câu 5.1 của phiếu). Lời ấy theo khuyến nghị của phiếu và không xét riêng từng điểm.
+
+Lúc viết: Accepted, 2026-11-29, cho luật ở điểm 1 của mục Decision: chủ repo cho sửa («Sửa công cụ»). Bổ sung điểm 3 của
 [0040](0040-the-plan-of-record-and-how-it-is-kept.md) («đúng một giai đoạn đang mở»), không thay nó. Các điểm 2 đến 5
-là máy chọn trong lúc dựng, chờ chủ repo bác.
+là máy chọn trong lúc dựng.
 
 ## Context
 
