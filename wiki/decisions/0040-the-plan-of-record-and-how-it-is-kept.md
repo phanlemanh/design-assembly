@@ -23,6 +23,10 @@ Thay [0039](0039-plan-recut-by-rhythm-and-tier.md): tám đợt của 0039 thàn
 của đề bài 0004. Phần «cách giữ» ở mục Decision là máy chọn để trả lời câu hỏi của chủ repo cùng ngày,
 chờ chủ repo bác.
 
+Điểm 3 («đúng một giai đoạn đang mở») được bổ sung ngày 2026-11-29 bởi
+[0136](0136-the-plan-tool-takes-a-finished-plan.md): khi mọi giai đoạn đã đóng thì kế hoạch đã xong và không giai đoạn
+nào mở.
+
 ## Context
 
 Chủ repo hỏi vì sao những lần trước việc làm thường rời kế hoạch. Nhìn lại ngày 2026-11-14 và 15:

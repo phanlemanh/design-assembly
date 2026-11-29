@@ -54,6 +54,15 @@ Máy viết ngày 2026-11-25 theo lời chủ repo («Soạn đề bài»). Ch�
 khuyến nghị cùng ngày («Duyệt cả mười hai»); lời đáp ghi dưới từng câu. Giai đoạn 12 vào kế hoạch cùng lời duyệt ấy và
 chưa mở: giai đoạn 7 đang mở, và giai đoạn 12 mở sau khi mục 7.1 xong (câu hỏi 10). Chưa gì được dựng.
 
+**Giai đoạn 12 đóng ngày 2026-11-29, theo lời chủ repo («Đóng giai đoạn 12»).** Hai dòng «xong khi» (tiêu chí 23) được
+cho thấy bằng lệnh: trên ứng dụng mẫu của kho
+([`docs/trials/item-12-3-sample-app-brand-assets.md`](../../docs/trials/item-12-3-sample-app-brand-assets.md)) và trong
+một lượt ngồi trên bản sao repo trống
+([`docs/trials/item-12-3-one-sitting-on-a-fresh-copy.md`](../../docs/trials/item-12-3-one-sitting-on-a-fresh-copy.md)).
+Tiêu chí 19 mới đạt một phần: phích `logo-design` chưa có mục `measured`, và phần đo còn lại (ca A một lượt ngồi, bản
+quyết định ghi số đo, lời chủ repo về bộ máy dựng hình) nằm ở phần gác lại của
+[sổ kế hoạch](../../docs/plan/plan.json).
+
 ## Intent
 
 Ổ tài sản thương hiệu của bảng năng lực có một phích của plugin, `font-source`, và chỉ cho font

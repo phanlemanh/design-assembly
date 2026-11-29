@@ -29,6 +29,8 @@ Stack: React + TypeScript SPA — Vite, npm, ESLint (react-hooks), Prettier, Vit
   not worked on now.
 - A stage closes only when each "done when" line is shown by a command; write the date and the
   evidence in the stage's `closed`, and set the item states in the same change as the work.
+- When every stage is closed the plan is finished and `make plan` says so. Until the owner approves a
+  new plan, every branch says `Plan: off-plan — <why>`.
 
 ## Before you change code
 
