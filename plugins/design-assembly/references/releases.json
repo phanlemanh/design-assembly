@@ -510,6 +510,12 @@
       "templates": "3046c87e70b87283638d3239008b8cc62923820a",
       "scripts": "7142b474b0b3bcd299a2419bfc7dd8793eeee346",
       "tool": "f1420de4531365473445ce6b5e446e78ed718c09"
+    },
+    {
+      "version": "0.80.0",
+      "templates": "13ae1ce4b7a1de42992145dbadb3390f67f9e6ef",
+      "scripts": "f06a71c71fe05888f4537ec6cad462e126c27a7b",
+      "tool": "4ba08487313c72a5c487f7562f319c3106ecc541"
     }
   ]
 }

@@ -27,6 +27,7 @@ import {
   readFontSources,
   readLogoSources,
   readIconSets,
+  sourceChecksLacking,
 } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import { markChoices, readWaiting } from "../templates/tools/design-assembly/waiting.mjs";
 import {
@@ -705,6 +706,8 @@ function readLedgers(root) {
     unwhole: unwholeOf(root),
     // What the brand assets lack, which no check holds: empty with no row of their kinds.
     brand: brandGaps(root),
+    // The rows of the sources ledger that call for a check the tool data does not hold.
+    unheld: unheldSources(root),
     // Each mark the owner chose among the candidates its question offered (spec 0017).
     chosen: markChoices(listedRows(root, rows)),
     // A repository of a family: where each answer of the core it pinned stands, and whether the
@@ -739,6 +742,18 @@ function unwholeOf(root) {
   return held
     .filter((item) => item.written && item.missing.length > 0)
     .map((item) => item.variable);
+}
+
+// The checks the rows of the sources ledger call for that the tool data does not hold, each with
+// its rows: a row the gate reads as fine and does not hold. Empty where the tool data cannot be
+// read, which status says elsewhere.
+function unheldSources(root) {
+  try {
+    const theme = JSON.parse(readFileSync(path.join(root, "design/theme.json"), "utf8"));
+    return sourceChecksLacking(root, theme);
+  } catch {
+    return [];
+  }
 }
 
 // What the repository lacks before this plugin can build on it, or null: a stylesheet, found where
@@ -787,6 +802,7 @@ function resultOf(
     unwhole,
     core,
     brand = [],
+    unheld = [],
     chosen = [],
   },
   waiting,
@@ -796,6 +812,8 @@ function resultOf(
     ...(chosen.length > 0 ? { marks_chosen: chosen } : {}),
     // Only a repository with brand assets that lack something has this key (spec 0017).
     ...(brand.length > 0 ? { brand_gaps: brand } : {}),
+    // Only a repository with a row whose check the tool data lacks has this key.
+    ...(unheld.length > 0 ? { unheld_sources: unheld } : {}),
     // Only a repository of a family has this key: one that stands alone reads as before.
     ...(core ? { core } : {}),
     tier: audit.tier,
@@ -982,6 +1000,20 @@ export function report(result) {
       "",
       "brand assets lack, which no check holds and the gate does not turn red for:",
       ...gapLines(result.brand_gaps).map((line) => `  ${line}`),
+    );
+  }
+  // A row of the sources ledger whose check the tool data lacks: the gate is green and does not
+  // hold the row, so it is said here, with the command that lays the check.
+  if (result.unheld_sources) {
+    lines.push(
+      "",
+      "rows of the sources ledger the gate does not hold, though a check of this tool would:",
+      ...result.unheld_sources.flatMap((lack) =>
+        lack.rows.map(
+          (row) =>
+            `  ${row}: the check ${lack.kind} is not laid in design/theme.json, so the gate does not compare what the row pins with what the repository holds; next: run ${UPGRADE}, which lays it, or the guide again`,
+        ),
+      ),
     );
   }
   lines.push("", `tool: ${tool.says}`);

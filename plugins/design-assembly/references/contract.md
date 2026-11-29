@@ -435,10 +435,19 @@ more where the item was kept, or a person writes the licence and takes `licence_
 one that says where its licence came from and has no licence. The gate reads no installed package:
 it does not compare the words of the licence with what the package declares.
 Once the repository has a row of the kind, the check `icon-set-pin` is laid under the row that holds
-the ledgers' shapes (by `icon-source`, `adopt` or `upgrade`), and the gate fails when an icon set
+the ledgers' shapes (by `icon-source`, `adopt`, `upgrade` or the guide), and the gate fails when an icon set
 pins what the repository no longer has: the lockfile pins another version or does not pin the
 package, or a file is gone or has another hash. The sentence names the row. A repository with no
 row of the kind has no such check and reads as before.
+
+Which checks the rows of the sources ledger call for beside the shapes of the ledgers is said in one
+place of the tool, `sourceRowChecks`: `icon-set-pin` once there is an icon set row, `logo-pins` and
+`logo-use` once there is a logo row. The guide, which writes the whole of `design/theme.json` on
+every run, and `upgrade` ask there and keep no list of their own, so a check a source command laid
+is there again after either. The guide says each check it lays under `ledger-shapes` that the tool
+data did not hold, and each it takes off. A row whose check the tool data lacks does not turn the
+gate red; `status` names the row, under `unheld_sources` in its JSON, with the command that lays
+the check.
 
 The icon set row answers the standard question `icons` (components layer): a row of the decision
 ledger, `{ id: icons, layer: components, kind: standard, source: design/sources/<id>.json, check:
