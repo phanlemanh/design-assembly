@@ -748,6 +748,11 @@
       "note": "Cùng giai đoạn đang mở và cùng mã của brief, review và trang luật; làm chung với các đợt sửa sau lượt thử."
     },
     {
+      "id": "screen-layout",
+      "name": "Bố cục trong màn và lỗi lọt",
+      "note": "Thấy ngày 2026-11-29 ở một repo đang dùng plugin: audit chấm đủ lõi trong khi bố cục trong màn không có quyết định nào. Chỉ mở sau lát mẫu của repo ấy; chạm quyết định chuẩn, sổ giới hạn, brief, trang luật và bức tường owner-calls."
+    },
+    {
       "id": "reference-repo",
       "name": "Repo kiểm chứng",
       "note": "Cùng cần làm trên repo kiểm chứng; nên đi sau mục 6.1, để một lần lên đời mang theo các sửa của chỗ giáp với repo-standards."
@@ -904,6 +909,34 @@
       "stage": 12,
       "why_not_now": "Không đứng trên đường tới hai dòng «xong khi» của giai đoạn 12, cả hai đã được cho thấy bằng lệnh (PR 175, PR 176). Mục measured còn chờ lời chủ repo về bộ máy dựng hình (theo tệp trên máy: đến từ một tệp zip, không có kho gốc, không tệp nào nêu giấy phép hay tác giả), điều không lượt đo nào thay được; lượt đo ca A tốn token và cần lời riêng của chủ repo. Chủ repo cho chuyển sang phần gác lại ngày 2026-11-29 («Đóng giai đoạn 12», đáp câu «Anh cho đóng giai đoạn 12 và chuyển phần đo còn lại của phích logo-design sang gác lại chứ?»). Dòng giới hạn logo-design-plug-unmeasured vẫn mở.",
       "group": "outside-plugs"
+    },
+    {
+      "on": "2026-11-29",
+      "what": "Lớp bố cục trong màn chưa có trong các quyết định chuẩn (references/standard-decisions.json, 80 quyết định, không quyết định nào về bố cục bên trong một màn; giới hạn decision-sheet-free-layout-not-read để plan: keep): vùng có chỗ trống có tên bên trong một trang (đọc khe_bat_buoc của trang họ màn, hôm nay references/checks.md ghi công cụ không đọc; đỏ khi một phần dựng ngoài chỗ trống), chế độ của khuôn (đọc · sửa · bản nháp), luật xếp ô nhập của biểu mẫu, luồng tạo · sửa · xem; audit tính chúng vào thước đo, để một repo không còn được chấm đủ lõi khi ba ô nhập cạnh nhau trông như ba khối khác nhau.",
+      "stage": 5,
+      "why_not_now": "Mở sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới»). Theo luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»): mỗi lỗi lọt về thiết kế đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ; lời dặn không tính. Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
+      "group": "screen-layout"
+    },
+    {
+      "on": "2026-11-29",
+      "what": "Sổ lỗi lọt không được giữ (giới hạn escapes-ledger-unenforced, plan: keep): không gì buộc một lỗi lọt về thiết kế được đóng. Cần một lối để mỗi lỗi lọt đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ, và cổng đỏ khi một lỗi lọt không có cách đóng nào trong ba.",
+      "stage": 5,
+      "why_not_now": "Mở sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới»). Theo luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»): mỗi lỗi lọt về thiết kế đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ; lời dặn không tính. Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
+      "group": "screen-layout"
+    },
+    {
+      "on": "2026-11-29",
+      "what": "Tờ giao việc một màn (brief) không tới được người dựng ở repo tự giữ sổ màn: trang luật apply viết chỉ dặn «chạy brief trước khi dựng» khi plugin giữ sổ màn (scripts/apply.mjs, điều kiện held(\"screen-ledger\")), nên ở repo giữ sổ màn bằng công cụ của chính nó, lời dặn bị bỏ và người dựng không được giao tờ nào.",
+      "stage": 5,
+      "why_not_now": "Mở sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới»). Theo luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»): mỗi lỗi lọt về thiết kế đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ; lời dặn không tính. Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
+      "group": "screen-layout"
+    },
+    {
+      "on": "2026-11-29",
+      "what": "Câu hỏi «họ màn mới chờ chủ repo» (bức tường owner-calls, item pattern:NAME, references/checks.md) không nhận lời duyệt chủ repo đã cho ở cổng phạm vi của vòng thi công: bức tường chỉ nổ sau, trong make check, nên chủ repo bị hỏi hai lần cho cùng một họ màn.",
+      "stage": 5,
+      "why_not_now": "Mở sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới»). Theo luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»): mỗi lỗi lọt về thiết kế đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ; lời dặn không tính. Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
+      "group": "screen-layout"
     }
   ]
 }
