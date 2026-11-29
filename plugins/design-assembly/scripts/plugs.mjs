@@ -88,6 +88,47 @@ function ladderOf(plug, pinned) {
   };
 }
 
+// The step that gets a plug by one way of its plug file, in words a person runs or follows; a way
+// its maker's page did not confirm says so.
+function stepOf(way) {
+  const steps = {
+    plugin: () =>
+      way.added_for_you === true
+        ? `/plugin install ${way.plugin}@${way.marketplace}`
+        : `/plugin marketplace add ${way.source}, then /plugin install ${way.plugin}@${way.marketplace}`,
+    mcp: () =>
+      `claude mcp add --transport ${way.transport} ${way.server} ${way.url}, then sign in with /mcp`,
+    package: () => `npm install ${way.package}`,
+    machine: () => `on this machine, ${way.thing} (check: ${way.probe}; get it: ${way.install})`,
+    service: () => `an account at ${way.url}`,
+  };
+  const unconfirmed = way.unconfirmed ? " (not confirmed on its maker's page)" : "";
+  return `${steps[way.kind]()}${unconfirmed}`;
+}
+
+// The one way a plug is got by (its first plugin, server or package), and what it needs beside:
+// each thing on the machine and each account.
+const GETS = ["plugin", "mcp", "package"];
+const NEEDED = ["machine", "service"];
+
+// The next step for a plug from outside that is not here, taken from its plug file's ways, or null
+// for one that is here. A plug whose server waits for a sign-in is given the sign-in step instead.
+export function nextOf(plug, state) {
+  if (PRESENT.includes(state)) return null;
+  const ways = list(plug.get);
+  if (state === "needs-sign-in") {
+    const server = ways.find((way) => way.kind === "mcp")?.server ?? list(plug.mcp_servers)[0];
+    return `sign in: /mcp, choose ${server}, then Authenticate`;
+  }
+  const first = ways.find((way) => GETS.includes(way.kind));
+  const steps = [first, ...ways.filter((way) => NEEDED.includes(way.kind))].filter(Boolean);
+  const own = plug.kind === "skill" && !ways.some((way) => way.kind === "plugin");
+  return [
+    ...steps.map(stepOf),
+    ...(own ? ["the skill itself: no place to get it is given here"] : []),
+  ].join("; ");
+}
+
 // Every socket with what the setup step shows of it: the plugin's plug, the plug chosen, and each
 // plug from outside with where it stands here, its measure, the owner's word, and what it needs.
 // At a ladder socket, the ladder of the repository too, and for each plug from outside the rung it
@@ -127,6 +168,8 @@ export function boardOf(
           skills: list(plug.skills),
           mcp_servers: list(plug.mcp_servers),
           ...(ladder ? rungOfPlug(pinned, outside.id) : {}),
+          // Where to get a plug that is not here; a plug that is here carries nothing new.
+          ...(nextOf(plug, outside.state) ? { next: nextOf(plug, outside.state) } : {}),
         };
       }),
       ladder,
@@ -482,6 +525,7 @@ function candidateLine(candidate, socket) {
     `    ${candidate.id.padEnd(22)} ${candidate.state}, ${measure}${owner}${needs}`,
     ...(candidate.sends ? [`      sends: ${candidate.sends}`] : []),
     ...(candidate.machine ? [`      on the machine: ${candidate.machine}`] : []),
+    ...(candidate.next ? [`      next: ${candidate.next}`] : []),
   ];
 }
 

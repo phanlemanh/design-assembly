@@ -115,6 +115,14 @@ test("a plug file that needs the machine says what must be on it, and one that s
     sockets: ["brand-assets"],
     names: ["drawer"],
     skills: ["drawer"],
+    get: [
+      {
+        kind: "service",
+        url: "https://example.com",
+        read_on: "2026-11-29",
+        read_from: "https://example.com",
+      },
+    ],
     file: at,
   };
   assert.deepEqual(

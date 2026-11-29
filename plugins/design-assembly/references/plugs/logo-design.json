@@ -6,5 +6,24 @@
   "names": ["logo-design"],
   "skills": ["logo-design"],
   "needs": ["machine"],
-  "machine": "Python 3 to run the skill's build script, and the drawing library that script imports, installed on this machine; it calls no service and sends nothing out."
+  "machine": "Python 3 to run the skill's build script, and the drawing library that script imports, installed on this machine; it calls no service and sends nothing out.",
+  "get": [
+    {
+      "kind": "machine",
+      "thing": "Python 3",
+      "probe": "python3 --version",
+      "install": "https://www.python.org/downloads/",
+      "read_on": "2026-11-29",
+      "read_from": "https://www.python.org/downloads/"
+    },
+    {
+      "kind": "machine",
+      "thing": "the drawing library cairocffi, over the cairo library",
+      "probe": "python3 -m pip show cairocffi",
+      "install": "pip install cairocffi, with cairo installed through the system's usual mechanisms",
+      "read_on": "2026-11-29",
+      "read_from": "https://doc.courtbouillon.org/cairocffi/stable/overview.html",
+      "unconfirmed": "logo-design-ways-not-public"
+    }
+  ]
 }

@@ -189,6 +189,14 @@ test("criterion 2: a plug file declares its skill names and its server names apa
     sockets: ["handoff"],
     names: ["fixture"],
     needs: [],
+    get: [
+      {
+        kind: "service",
+        url: "https://example.com",
+        read_on: "2026-11-29",
+        read_from: "https://example.com",
+      },
+    ],
     file: at,
   };
   const problems = (change) => plugProblems([{ ...base, ...change }], table);
@@ -332,7 +340,20 @@ test("a plug file that cannot be read is named, not thrown", (t) => {
   writeFileSync(path.join(dir, "references/plugs/broken.json"), "{ not json");
   writeFileSync(
     path.join(dir, "references/plugs/lost.json"),
-    JSON.stringify({ id: "lost", about: "A plug that fills nothing.", names: ["Lost"], needs: [] }),
+    JSON.stringify({
+      id: "lost",
+      about: "A plug that fills nothing.",
+      names: ["Lost"],
+      needs: [],
+      get: [
+        {
+          kind: "service",
+          url: "https://example.com",
+          read_on: "2026-11-29",
+          read_from: "https://example.com",
+        },
+      ],
+    }),
   );
   assert.deepEqual(readCapabilities(dir).problems, [
     "references/plugs/broken.json: not a JSON file",

@@ -6,6 +6,17 @@
   "names": ["frontend-design"],
   "skills": ["frontend-design"],
   "needs": [],
+  "get": [
+    {
+      "kind": "plugin",
+      "plugin": "frontend-design",
+      "marketplace": "claude-plugins-official",
+      "source": "anthropics/claude-plugins-official",
+      "added_for_you": true,
+      "read_on": "2026-11-29",
+      "read_from": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design"
+    }
+  ],
   "measured": {
     "screen-build": {
       "record": "d0097",

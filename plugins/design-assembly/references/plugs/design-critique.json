@@ -6,6 +6,16 @@
   "names": ["design-critique"],
   "skills": ["design-critique"],
   "needs": [],
+  "get": [
+    {
+      "kind": "plugin",
+      "plugin": "design",
+      "marketplace": "knowledge-work-plugins",
+      "source": "anthropics/knowledge-work-plugins",
+      "read_on": "2026-11-29",
+      "read_from": "https://github.com/anthropics/knowledge-work-plugins/tree/main/design"
+    }
+  ],
   "measured": {
     "design-review": {
       "record": "d0073",

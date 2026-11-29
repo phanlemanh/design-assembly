@@ -511,6 +511,14 @@ test("0018 criterion 10: a plug file's ways are held to their shape, each red wi
     sockets: ["direction"],
     names: ["Drafting"],
     needs: [],
+    get: [
+      {
+        kind: "service",
+        url: "https://example.com",
+        read_on: "2026-11-29",
+        read_from: "https://example.com",
+      },
+    ],
     file: at,
   };
   const read = { id: "saved-file", how: "Save it, read it yourself.", reads: "variables" };

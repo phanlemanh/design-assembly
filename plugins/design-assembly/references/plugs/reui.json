@@ -6,6 +6,16 @@
   "mcp_servers": ["reui"],
   "needs": ["account", "network"],
   "sends": "The words it searches for and the names of components, to the ReUI service under the person's account; its install line fetches files from that service and packages from the package registry.",
+  "get": [
+    {
+      "kind": "mcp",
+      "server": "reui",
+      "transport": "http",
+      "url": "https://mcp.reui.io",
+      "read_on": "2026-11-29",
+      "read_from": "https://reui.io/docs/claude"
+    }
+  ],
   "detect": {
     "file": "src/components/reui"
   },
