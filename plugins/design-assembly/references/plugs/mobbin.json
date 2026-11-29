@@ -6,6 +6,30 @@
   "mcp_servers": ["mobbin"],
   "needs": ["account", "network"],
   "sends": "The words it searches for, to the Mobbin service under the person's account.",
+  "get": [
+    {
+      "kind": "mcp",
+      "server": "mobbin",
+      "transport": "http",
+      "url": "https://api.mobbin.com/mcp",
+      "read_on": "2026-11-29",
+      "read_from": "https://mobbin.com/mcp"
+    },
+    {
+      "kind": "plugin",
+      "plugin": "mobbin",
+      "marketplace": "mobbin",
+      "source": "mobbin/skills",
+      "read_on": "2026-11-29",
+      "read_from": "https://docs.mobbin.com/mcp/clients/claude-code-cli"
+    },
+    {
+      "kind": "service",
+      "url": "https://mobbin.com/pricing",
+      "read_on": "2026-11-29",
+      "read_from": "https://mobbin.com/pricing.md"
+    }
+  ],
   "measured": {
     "reference": {
       "record": "d0109",

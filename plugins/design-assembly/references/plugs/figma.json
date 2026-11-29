@@ -5,6 +5,25 @@
   "names": ["Figma", "design-os-studio", "designos-fig", "PolyForm Shield"],
   "mcp_servers": ["figma"],
   "needs": ["account", "network", "machine"],
+  "get": [
+    {
+      "kind": "plugin",
+      "plugin": "figma",
+      "marketplace": "claude-plugins-official",
+      "source": "anthropics/claude-plugins-official",
+      "added_for_you": true,
+      "read_on": "2026-11-29",
+      "read_from": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation"
+    },
+    {
+      "kind": "mcp",
+      "server": "figma",
+      "transport": "http",
+      "url": "https://mcp.figma.com/mcp",
+      "read_on": "2026-11-29",
+      "read_from": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation"
+    }
+  ],
   "measured": {
     "foundations": {
       "record": "d0135",

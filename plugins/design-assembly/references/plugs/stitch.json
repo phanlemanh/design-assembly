@@ -4,5 +4,14 @@
   "sockets": ["direction", "foundations"],
   "names": ["Stitch"],
   "needs": ["account", "network"],
-  "sends": "The prompt and the design description it is given, to the Stitch service under the person's account."
+  "sends": "The prompt and the design description it is given, to the Stitch service under the person's account.",
+  "get": [
+    {
+      "kind": "service",
+      "url": "https://stitch.withgoogle.com",
+      "read_on": "2026-11-29",
+      "read_from": "https://developers.googleblog.com/en/stitch-a-new-way-to-design-uis/",
+      "unconfirmed": "stitch-account-not-confirmed"
+    }
+  ]
 }

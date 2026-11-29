@@ -7598,6 +7598,39 @@
       "where": ["d0137"],
       "status": "open",
       "note": "Run on a repository the guide built, adopt with --product-type writes productType into the inputs of design/theme.json, which the guide's own run leaves out, and the gate turns red under tonal-palette, saying the blueprint decides productType undefined; adopt says nothing of it before writing. Found while measuring which commands keep the checks of the sources ledger, by d0137; not looked at further."
+    },
+    {
+      "id": "stitch-account-not-confirmed",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["d0138", "trials"],
+      "status": "open",
+      "note": "The get key of the stitch plug file gives the address where its maker says the tool is tried, read on its maker's blog; neither that page nor the address, which forwards to another, says what account a person needs, so the way is marked unconfirmed and the board's next line says so."
+    },
+    {
+      "id": "logo-design-ways-not-public",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["d0138", "trials"],
+      "status": "open",
+      "note": "The get key of the logo-design plug file names no place to get the skill itself: its plugin has no public marketplace a plug file may name, so the board's next line says so. Its second way, the drawing library the skill's build script imports, is named from a run of the skill recorded in a trial, not from a page of the skill's maker, and is marked unconfirmed; the typefaces the skill draws a wordmark with are not named at all."
+    },
+    {
+      "id": "claude-design-skill-source-not-given",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["d0138", "trials"],
+      "status": "open",
+      "note": "The get key of the claude-design plug file gives the service, as its maker's announcement names it; it does not say where a session gets the skill the board matches the tool by, which no page that was read names, so the board can say how to get an account and not how that skill reaches the session."
     }
   ]
 }

@@ -50,6 +50,9 @@ scale, shape). Density, elevation, motion and iconography are not.
   name and day. The skill passes the session's skills and servers, matched only to the names the
   plug files declare; a chosen plug that is not here falls back to the plugin's plug, with a line
   that says so. `--out DIR` writes the plugs board, and `new` and `adopt` run the step once.
+  Under each plug from outside that is not here, the board prints one `next:` line: where to get it,
+  taken from the `get` key of its plug file, or, for a server that waits for a sign-in, the sign-in
+  step. `--json` carries the same line as `next`.
 - `/design-assembly:bring-in` reads what a tool from outside made (a token file, a DESIGN.md, an
   export of variables, or a system folder of tokens and a README) into one candidate direction,
   every expression and reference computed to its final value. The candidate is drawn beside the
@@ -285,14 +288,18 @@ Add a folder only when its first real file exists.
 - Every rule ships with a failing example and a passing one.
 - A change that helps one repository is weighed against every repository that installs this.
 
-## Try it locally
+## Install
 
-From a Claude Code session in any repository:
+From a Claude Code session in any repository, add the public marketplace on GitHub and install the
+plugin from it:
 
 ```text
-/plugin marketplace add /absolute/path/to/design-assembly
+/plugin marketplace add phanlemanh/design-assembly
 /plugin install design-assembly@design-assembly
 ```
+
+To try a change of your own before it is pushed, add your checkout of this repository as the
+marketplace instead.
 
 ## Versions
 

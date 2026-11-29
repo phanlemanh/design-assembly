@@ -64,7 +64,7 @@ export function readCapabilities(plugin = PLUGIN) {
 // run, as `sends` says where a plug that needs the network sends what; `ways` lists, for a tool whose
 // system a person brings in as a file, each way to get that file, the first the one a person is led
 // to: how, and either the kind the bridge in reads it as (`reads`) or why it is not read yet
-// (`not_read`).
+// (`not_read`); `get` lists the ways to get the plug itself, each of one kind of WAY_KINDS.
 const PLUG_KEYS = [
   "id",
   "about",
@@ -77,6 +77,7 @@ const PLUG_KEYS = [
   "sends",
   "machine",
   "ways",
+  "get",
   "detect",
   "measured",
   "recommended_by_owner",
@@ -183,6 +184,103 @@ function waysProblems(plug, where) {
   return found;
 }
 
+// The kinds of way a plug is got by, and the fields each must have beside the kind and the day and
+// page it was read on (spec 0019): a plugin of a marketplace, with the marketplace's GitHub source,
+// and whether Claude Code adds that marketplace for the person; a server of the Model Context
+// Protocol, by its name, transport and address only; a package of the package registry; one thing on
+// the machine, with a read-only command that finds it and where to get it; and a service, by the
+// address where a person gets an account.
+export const WAY_KINDS = Object.freeze({
+  plugin: { required: ["plugin", "marketplace", "source"], optional: ["added_for_you"] },
+  mcp: { required: ["server", "transport", "url"], optional: [] },
+  package: { required: ["package", "registry"], optional: [] },
+  machine: { required: ["thing", "probe", "install"], optional: [] },
+  service: { required: ["url"], optional: [] },
+});
+// Every way says when and where it was read, and may name the limit that says it is unconfirmed.
+const WAY_COMMON = { required: ["kind", "read_on", "read_from"], optional: ["unconfirmed"] };
+const TRANSPORTS = ["http", "sse"];
+const REGISTRIES = ["npm"];
+const HTTPS = /^https:\/\/[^\s/?#]+[^\s]*$/;
+const GITHUB = /^[A-Za-z0-9][\w.-]*\/[\w.-]+$/;
+// A probe is one command that only reads: none of the characters a shell chains or redirects with.
+const SHELL_JOIN = /[;|&><$`]/;
+// What an mcp way may never hold: a key that carries a header, an environment value or a secret,
+// and a value that looks like one.
+const SECRET_KEYS =
+  /^(headers?|env|environment|token|secret|password|api[_-]?key|authorization|bearer|credentials?)$/i;
+const SECRET_VALUE =
+  /bearer\s|authorization|api[_-]?key|token|secret|password|[?&][^=]+=|\/\/[^/@\s]+@/i;
+
+// What one way to get a plug says wrongly, by its place in the list.
+function wayProblems(way, index, where) {
+  const place = `${where}: get way ${index + 1}`;
+  if (!isObject(way)) return [`${place} is no object of one kind`];
+  if (!(way.kind in WAY_KINDS)) {
+    return [
+      `${place} is of kind ${way.kind}, which is none of ${Object.keys(WAY_KINDS).join(", ")}`,
+    ];
+  }
+  const at = `${place} (${way.kind})`;
+  const own = WAY_KINDS[way.kind];
+  if (way.kind === "mcp") {
+    const secret = Object.keys(way).find((key) => SECRET_KEYS.test(key));
+    const looks = Object.values(way).some(
+      (value) => typeof value === "string" && SECRET_VALUE.test(value),
+    );
+    if (secret || looks) {
+      return [
+        `${at} carries ${secret ?? "a value that looks like a secret"}: an mcp way holds its server, transport and address, never a header, an environment value or a secret`,
+      ];
+    }
+  }
+  const known = [...WAY_COMMON.required, ...WAY_COMMON.optional, ...own.required, ...own.optional];
+  const found = [];
+  for (const key of Object.keys(way).filter((name) => !known.includes(name))) {
+    found.push(`${at} carries the unknown field '${key}'`);
+  }
+  for (const key of [...WAY_COMMON.required, ...own.required].filter((name) => name !== "kind")) {
+    if (!filled(way[key])) found.push(`${at} lacks ${key}`);
+  }
+  if (found.length > 0) return found;
+  if (!isDay(way.read_on)) found.push(`${at} was read on no day written YYYY-MM-DD`);
+  if (!HTTPS.test(way.read_from)) found.push(`${at} was read from no https address`);
+  if (way.unconfirmed !== undefined && !DASHED.test(String(way.unconfirmed))) {
+    found.push(`${at} unconfirmed names a row of the limits ledger, written in-dashes`);
+  }
+  if (way.kind === "plugin" && !GITHUB.test(way.source)) {
+    found.push(`${at} source is a GitHub repository written owner/name`);
+  }
+  if (
+    way.kind === "plugin" &&
+    way.added_for_you !== undefined &&
+    typeof way.added_for_you !== "boolean"
+  ) {
+    found.push(`${at} added_for_you is true or false`);
+  }
+  if (way.kind === "mcp" && !TRANSPORTS.includes(way.transport)) {
+    found.push(`${at} transport is ${TRANSPORTS.join(" or ")}`);
+  }
+  if ((way.kind === "mcp" || way.kind === "service") && !HTTPS.test(way.url)) {
+    found.push(`${at} url is an https address`);
+  }
+  if (way.kind === "package" && !REGISTRIES.includes(way.registry)) {
+    found.push(`${at} registry is ${REGISTRIES.join(" or ")}`);
+  }
+  if (way.kind === "machine" && SHELL_JOIN.test(way.probe)) {
+    found.push(`${at} probe is one read-only command, with no ; | & > < $ or backtick`);
+  }
+  return found;
+}
+
+// What a plug says wrongly of where to get it: a list of ways, each of one kind.
+function getProblems(plug, where) {
+  if (!Array.isArray(plug.get) || plug.get.length === 0) {
+    return [`${where}: get is a list of the ways to get the plug, each of one kind`];
+  }
+  return plug.get.flatMap((way, index) => wayProblems(way, index, where));
+}
+
 // What a plug says of how it is found, what it needs and what it sends out.
 function plugReachProblems(plug, where) {
   const found = [];
@@ -253,6 +351,7 @@ export function plugProblems(plugs, table) {
       ...found,
       ...plugReachProblems(plug, where),
       ...waysProblems(plug, where),
+      ...getProblems(plug, where),
       ...measureProblems(plug, where),
     ];
   });

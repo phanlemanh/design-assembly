@@ -4,6 +4,15 @@
   "sockets": ["design-review", "accessibility-report"],
   "names": ["axe-core"],
   "needs": [],
+  "get": [
+    {
+      "kind": "package",
+      "package": "@axe-core/playwright",
+      "registry": "npm",
+      "read_on": "2026-11-29",
+      "read_from": "https://raw.githubusercontent.com/dequelabs/axe-core-npm/develop/packages/playwright/README.md"
+    }
+  ],
   "detect": {
     "package": "@axe-core/playwright"
   }

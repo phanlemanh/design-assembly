@@ -6,6 +6,14 @@
   "skills": ["design-sync"],
   "needs": ["account", "network"],
   "sends": "The design values and files of the repository it is given, to a private artifact of the person's Claude account.",
+  "get": [
+    {
+      "kind": "service",
+      "url": "https://claude.com/product/design",
+      "read_on": "2026-11-29",
+      "read_from": "https://www.anthropic.com/news/claude-design-anthropic-labs"
+    }
+  ],
   "measured": {
     "direction": {
       "record": "d0088",

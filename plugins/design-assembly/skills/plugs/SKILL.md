@@ -44,7 +44,11 @@ the plug chosen for it with who chose it and when. Under it, each plug from outs
   a sign-in: tell the user to give it access), `chosen-but-missing` (the ledger chose it and
   neither shows it), or `absent`;
 - `measured in dNNNN`, the decision record that holds its measure, or `unmeasured`;
-- what it needs, what it sends where, and what must be installed on the machine for it to run.
+- what it needs, what it sends where, and what must be installed on the machine for it to run;
+- for a plug that is not here, one `next:` line taken from the `get` key of its plug file: where
+  to get it, what it needs on the machine and the account it needs, or, for `needs-sign-in`, the
+  sign-in step. Pass the line to the user as it is: it is information, never a recommendation,
+  and nothing is installed or signed in for them.
 
 ## 3. The questions
 
