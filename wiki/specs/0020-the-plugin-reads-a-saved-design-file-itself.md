@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Plugin tự đọc tệp thiết kế đã lưu — một bộ đọc biến viết sạch, nằm sẵn trong plugin, thay cho công cụ ngoài phải tải và build
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/specs/0014-outside-plugs-set-up-in-one-sitting.md
@@ -22,11 +22,12 @@ sources:
   - "kiểm trên máy này ngày 2026-11-29: Node v26.7.0 có sẵn `zlib.inflateRawSync` và `zlib.zstdDecompressSync`; thư mục plugin không có `package.json`, tức plugin không phụ thuộc gói chạy nào"
   - "chủ repo, 2026-11-29: «Tôi muốn xây dựng một công cụ đọc .fig để tránh cho ngừoi dùng tải về cả gb, sau đó đính kèm trong design assmbly»"
   - "chủ repo, 2026-11-29: «Soạn đề bài 0020», đáp câu «Anh cho soạn đề bài 0020 cho công cụ đọc .fig tự viết chứ?»"
+  - "chủ repo, 2026-11-29: «Duyệt cả bảy», đáp câu «Anh duyệt đề bài 0020 theo khuyến nghị cả bảy câu chứ?»"
 ---
 
 # 0020 Plugin tự đọc tệp thiết kế đã lưu
 
-Máy viết ngày 2026-11-29 theo lời chủ repo («Soạn đề bài 0020»). **Đề bài chờ chủ repo duyệt.** Chưa gì được dựng.
+Máy viết ngày 2026-11-29 theo lời chủ repo («Soạn đề bài 0020»). **Chủ repo duyệt cùng ngày («Duyệt cả bảy»):** cả bảy câu hỏi mở nhận theo khuyến nghị; lời đáp ghi dưới từng câu. Lời duyệt không thêm giai đoạn 15 vào `docs/plan/plan.json` và không mở lát nào: thêm giai đoạn là một lần chủ repo duyệt kế hoạch mới, mở từng lát là một lời riêng. Chưa gì được dựng.
 
 Đề bài này **đổi một lời chủ repo đã chốt**: câu hỏi 2 của đề bài
 [0018](0018-figma-at-the-foundations-socket.md) nhận «plugin không đóng gói, không tải, không gọi công cụ đọc `.fig`».
@@ -190,23 +191,36 @@ Figma.
 
 ## Open questions
 
-Mỗi câu có một khuyến nghị.
+Mỗi câu có một khuyến nghị. Chủ repo đáp ngày 2026-11-29 («Duyệt cả bảy»): cả bảy câu nhận theo khuyến nghị.
 
 1. **Gọi bộ đọc là gì, khi tên công cụ ngoài chỉ được nằm trong thư mục phích?** Khuyến nghị: gọi bằng việc nó làm, «bộ
    đọc tệp thiết kế đã lưu» (tên tệp kiểu `saved-design-file.mjs`), và để đuôi `.fig` cùng tên Figma chỉ trong tệp phích.
    Căn cứ: luật «lõi sạch» của 0018, tiêu chí 16.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả bảy»).
+
 2. **Ai đọc điều khoản của Figma, và khi nào là đủ?** Khuyến nghị: một phiên đọc các điều khoản công khai của Figma, trích
    ngắn những điều nói về giải mã định dạng và dùng tệp của người dùng, kèm địa chỉ và ngày; anh đọc và quyết. Máy không
    đưa lời khuyên pháp lý; nếu điều khoản không rõ, anh hỏi người hiểu luật. Việc này làm được song song với lát 1, vì lát
    1 không rời máy.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả bảy»).
+
 3. **`bring-in` đọc tệp đã lưu trực tiếp, hay qua một lệnh riêng xuất ra JSON?** Khuyến nghị: đọc trực tiếp, vì người dùng
    bớt một bước và tệp không bao giờ được ghi ra dạng trung gian; bản xuất JSON chỉ được ghi khi người dùng giữ nó.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả bảy»).
+
 4. **Chỉ đọc biến, hay cả kiểu chữ và hiệu ứng?** Khuyến nghị: chỉ biến. Cầu hôm nay chỉ dùng biến; đọc thêm là mở rộng
    phần định dạng phải giải mã, tức thêm rủi ro gãy khi Figma đổi.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả bảy»).
+
 5. **Khi Figma đổi định dạng?** Khuyến nghị: bộ đọc từ chối bằng một câu, không đoán; lối thứ hai (bản xuất của chính
    Figma) là chỗ lùi khi nó được dựng. Không cam kết theo kịp mọi bản định dạng.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả bảy»).
+
 6. **Giai đoạn 15 đứng trước hay sau giai đoạn 14 (đề bài 0019)?** Khuyến nghị: lát 15.1 và việc đọc điều khoản chạy song
    song với giai đoạn 14, vì chúng không đụng cùng tệp. Lát 15.2 đi sau 14.1, vì cả hai đổi tệp phích Figma.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả bảy»).
+
 7. **Có giữ bản chép tệp và bản xuất cũ trên máy để đối chiếu không?** Khuyến nghị: không chép thêm; lúc làm lát 15.3, chép
    lại từ tệp gốc trong Downloads. Bản xuất cũ chỉ tạo lại được bằng cách chạy lại công cụ cũ, việc cần lời anh; nếu nó
    đã mất, lát 15.3 so với số đếm của trang 0135 thay vì từng giá trị.
+   Đã nhận, ngày 2026-11-29 («Duyệt cả bảy»).
