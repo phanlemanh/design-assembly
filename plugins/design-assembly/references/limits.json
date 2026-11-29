@@ -6857,7 +6857,7 @@
       "opened": "2026-11-26",
       "where": ["spec", "d0127", "d0131", "d0132", "trials"],
       "status": "open",
-      "note": "The plug logo-design is declared at the brand assets socket and measured only in part, so it carries no measured entry: plugs lists it and never asks the owner to choose it (spec 0017, criterion 16). On 2026-11-27 (d0131) its remade skill ran the standard brief on two throwaway copies, one with a pinned icon set and one with nothing: it read the repository's answers, offered three marks different in structure, queued the choice as logo:<id> with candidates and stopped, and after the owner chose it left a package that its own verify and logo-source --package --dry-run accepted, every hash matching and the chooser read from the decision sheet, while the letters of its wordmark were drawn with holes that no check saw (logo-package-drawing-unchecked). The run stopped at the dry run by the owner's word, because the sentence of who holds the right to use the mark was not given: the written row, its licence and the gate after the row were never seen. The measure is whole once a run reaches a held row and a green gate on the same copy. On 2026-11-28 (d0132) the skill at 0.4.0 ran again, one fresh copy with nothing and the first run's copy built again by commands: it put its questions in one sitting, the owner chose the mark, the typeface and the text, and both packages passed its verify with the letters looked at and the dry run of logo-source --package; the two sentences only a person writes (the right to use the mark, the licence of the icon set) were asked and not given, so once more no row of a mark was written and the gate after it was not seen. It still carries no measured entry."
+      "note": "The plug logo-design is declared at the brand assets socket and measured only in part, so it carries no measured entry: plugs lists it and never asks the owner to choose it (spec 0017, criterion 16). On 2026-11-27 (d0131) its remade skill ran the standard brief on two throwaway copies, one with a pinned icon set and one with nothing: it read the repository's answers, offered three marks different in structure, queued the choice as logo:<id> with candidates and stopped, and after the owner chose it left a package that its own verify and logo-source --package --dry-run accepted, every hash matching and the chooser read from the decision sheet, while the letters of its wordmark were drawn with holes that no check saw (logo-package-drawing-unchecked). The run stopped at the dry run by the owner's word, because the sentence of who holds the right to use the mark was not given: the written row, its licence and the gate after the row were never seen. The measure is whole once a run reaches a held row and a green gate on the same copy. On 2026-11-28 (d0132) the skill at 0.4.0 ran again, one fresh copy with nothing and the first run's copy built again by commands: it put its questions in one sitting, the owner chose the mark, the typeface and the text, and both packages passed its verify with the letters looked at and the dry run of logo-source --package; the two sentences only a person writes (the right to use the mark, the licence of the icon set) were asked and not given, so once more no row of a mark was written and the gate after it was not seen. It still carries no measured entry. On 2026-11-29 a fresh copy with nothing, cut again from the repository and run in one sitting on plugin 0.79.0 and the skill at 0.4.0, reached what the earlier runs did not: the owner chose among three drawn marks, the package passed the skill's verify with its letters looked at, logo-source --package wrote the row with the licence of the rule, and the gate, status and make check ended 0 on the same copy. One case only was run that way, and the owner has not yet confirmed the origin and licence of the construction engine, so the plug still carries no measured entry."
     },
     {
       "id": "logo-package-drawing-unchecked",
@@ -6940,7 +6940,7 @@
       "opened": "2026-11-27",
       "where": ["d0131", "trials"],
       "status": "open",
-      "note": "The mark package and the files the plug writes beside it lie in the repository, and the repository's formatter check refuses some of them (the manifest, the brand sheet, its README). Formatting them breaks the hashes the package lists, so a builder adds them to the formatter's ignore file by hand; no page says so and no check reads it."
+      "note": "The mark package and the files the plug writes beside it lie in the repository, and the repository's formatter check refuses some of them (the manifest, the brand sheet, its README). Formatting them breaks the hashes the package lists, so a builder adds them to the formatter's ignore file by hand; no page says so and no check reads it. Seen again on 2026-11-29 on a fresh copy: the builder kept four paths from the formatter by hand after make check refused the manifest, the brand sheet and its README."
     },
     {
       "id": "decide-ask-says-red-on-the-main-branch",
@@ -7085,7 +7085,7 @@
       "opened": "2026-11-28",
       "where": ["d0132", "trials"],
       "status": "open",
-      "note": "The plug takes the text of the wordmark and the name of the product as two inputs: when the owner answers a wordmark of other words than the name, the manifest's title keeps the name and logo-source --package titles the row from the manifest, so the row is named by words the logo does not show. Seen in the second measured run on both copies, whose wordmarks read otherwise than the name the row would carry."
+      "note": "The plug takes the text of the wordmark and the name of the product as two inputs: when the owner answers a wordmark of other words than the name, the manifest's title keeps the name and logo-source --package titles the row from the manifest, so the row is named by words the logo does not show. Seen in the second measured run on both copies, whose wordmarks read otherwise than the name the row would carry. Seen again on 2026-11-29 on a fresh copy: the wordmark reads the name without diacritics and the row is titled by the name with them."
     },
     {
       "id": "icon-set-choice-not-asked-of-the-owner",
@@ -7419,7 +7419,7 @@
       "opened": "2026-11-28",
       "where": ["trials"],
       "status": "open",
-      "note": "A question about a licence that an agent queued with decide --ask before the rules of d0134 keeps waiting after the row carries its licence by rule: the decision sheet still lists it, and status ends with 1 and names decide next, though no sentence of a person is waited for, and a sentence written into the row would stand against licence_from. No command withdraws a queued question whose ground is gone, and nothing ties a free question to the row it asks about. Seen on one of the two measured copies of item 12.3; with that file moved aside on a throwaway copy, status ends with 0."
+      "note": "A question about a licence that an agent queued with decide --ask before the rules of d0134 keeps waiting after the row carries its licence by rule: the decision sheet still lists it, and status ends with 1 and names decide next, though no sentence of a person is waited for, and a sentence written into the row would stand against licence_from. No command withdraws a queued question whose ground is gone, and nothing ties a free question to the row it asks about. Seen on one of the two measured copies of item 12.3; with that file moved aside on a throwaway copy, status ends with 0. A fresh copy built on 0.79.0 and run in one sitting on 2026-11-29 queued no such question and status ended 0; the row stays open for copies whose question was queued before the rule."
     },
     {
       "id": "kept-icon-set-not-said-by-the-gate-or-status",
@@ -7541,6 +7541,50 @@
       "where": ["trials"],
       "status": "open",
       "note": "When an icon set row's pin no longer matches the lockfile, the gate names the failure ledger-shapes, the decision the icon-set-pin check is laid under, and never says icon-set-pin or the icons decision, so a reader looking for the icon set's check finds no line of it."
+    },
+    {
+      "id": "status-sends-an-unanswered-owner-call-to-audit",
+      "area": "status",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["trials"],
+      "status": "open",
+      "note": "When the answer that held an owner's call is taken from the waiting list (the owner's keep of an icon set, or his choice of a mark), the gate ends 2 under owner-calls and names the question to ask, but status says nothing waits on the owner in the ledgers or the waiting list, ends 1 and names audit next, not decide. Seen on a throwaway clone of a finished copy, for the icon set and for the mark."
+    },
+    {
+      "id": "logo-plug-page-says-the-row-waits-on-a-licence",
+      "area": "capabilities",
+      "kind": "conflict",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["trials"],
+      "status": "open",
+      "note": "The page of the plug logo-design still says that logo-source --package ends 1 because the row of the mark waits on a person's sentence of who holds the right to use it, and tells the builder never to write it for them. Since the rule of d0134 the command writes the licence by rule and ends 0; a builder on the standard brief found the page and the command disagree and followed the command. The fix belongs to the plug's own page."
+    },
+    {
+      "id": "logo-chosen-concept-redrawn-after-the-choice",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["trials"],
+      "status": "open",
+      "note": "The owner chooses a mark from the concept sheet the plug draws before he is asked. A builder found afterwards that the chosen mark was framed about a sixth smaller than its box at every size, corrected the construction and drew the sheet again: the shape he chose is the same, but the files pinned in the row are not exactly the drawing he saw, and nothing asks him to look again. No check compares the pinned mark with the sheet the choice was made on."
+    },
+    {
+      "id": "icon-set-question-asked-in-english-only",
+      "area": "decide",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["trials"],
+      "status": "open",
+      "note": "The command icon-source writes its question on the waiting list in English whatever language the repository keeps its documents and its other questions in, so the owner of a repository whose waiting list is in Vietnamese reads one question in another language. The builder may not reword a question on the owner's sheet, and the session carrying it does not either."
     }
   ]
 }

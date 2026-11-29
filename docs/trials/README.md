@@ -32,6 +32,10 @@ Từ ngày 2026-11-29 có thêm một bản ghi chạy trên chính ứng dụng
 [`item-12-3-sample-app-brand-assets.md`](item-12-3-sample-app-brand-assets.md) (mục 12.3, dòng «xong khi» thứ nhất
 của giai đoạn 12). Nó đếm lời chủ repo và mã thoát của lệnh, không đếm `guesses`, nên không có dòng ở `results.tsv`.
 
+Cùng ngày có bản ghi lượt «một lượt ngồi» trên bản sao repo trống: [`item-12-3-one-sitting-on-a-fresh-copy.md`](item-12-3-one-sitting-on-a-fresh-copy.md)
+(mục 12.3, dòng «xong khi» thứ hai của giai đoạn 12, đề chuẩn [`briefs/mark.md`](briefs/mark.md) ca B). Nó đo phích, không phải vai,
+nên số của nó nằm ở bản ghi ấy, không ở `results.tsv`.
+
 ## Hai loại đề
 
 - **Đề chuẩn** nằm trong `briefs/`, không đổi giữa các lần. Nó cho chuỗi số so được với nhau. Sửa
