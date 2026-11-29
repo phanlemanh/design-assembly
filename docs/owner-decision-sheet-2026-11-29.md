@@ -24,6 +24,8 @@ Nguồn: mười bốn trang, đọc ngày 2026-11-29 trên nhánh chính ở `1
 - **Kế hoạch kế tiếp**, và việc dọn thư mục làm việc cùng nhánh cũ.
 - **Các bản quyết định đã Accepted** (0134 với mười tám điểm, 0135): chủ repo đã đáp.
 - **Ba mươi hai trang đã Accepted mà phần chi tiết ghi «máy chọn, chờ chủ repo bác»** (sửa ngày 2026-11-29, sau lời đáp: phiếu lúc đầu không nêu chúng): 0007 đến 0015, 0025, 0027 đến 0034, 0036 đến 0038, 0040 đến 0042, 0044 đến 0046, và 0089 đến 0093. Chủ repo đã cho hướng hay đã duyệt đề bài của từng trang; phần chi tiết là máy chọn và đứng theo nếp «nhận trừ khi bị bác» từ ngày trang được viết (2026-11-12 tới 2026-11-23). Riêng 0032, mục 2 đến 4 chưa được duyệt riêng. Phiếu này không hỏi lại các trang ấy, và lời «Nhận cả 14» không phủ chúng. Nếu chủ repo muốn, chúng thành một phiếu thứ hai cùng cách viết.
+- **Trang [0120](../wiki/decisions/0120-a-repository-with-no-makefile-and-a-package-with-no-src-folder.md), phiếu bỏ sót** (thêm ngày 2026-11-29, sau lời đáp): trang ghi «Đã dựng», không ghi Proposed, với ba đoạn đổi hợp đồng «cần người duyệt», nên câu «mười bốn bản mà trạng thái chưa là Accepted» ở đầu phiếu thiếu đúng trang này. Chủ repo nhận cả ba đoạn bằng một lời riêng cùng ngày («Nhận cả ba», đáp câu «Anh có nhận ba đoạn đổi hợp đồng của trang 0120 không?»); trang 0120 nay là Accepted.
+- **Hai trang đã Accepted còn một ghi chú chờ** (thêm ngày 2026-11-29): 0016 (nội dung trang kiểu màn «danh sách» là máy đề xuất, chủ kho chưa xác nhận) và 0083 (tiêu chí 11 ghi là chờ chủ repo lúc viết). Phiếu không hỏi hai trang này.
 - **Mức và hướng xử lý của từng dòng giới hạn** mà các phiên dựng đề xuất: 528 dòng đang mở, không ai xét từng dòng.
 
 ## Nhóm 1. Nền của kho và hai lệnh đầu

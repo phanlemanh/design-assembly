@@ -36,13 +36,16 @@ sources:
   - plugins/design-assembly/tests/test-nothing-moves.mjs
   - "phiên điều phối, 2026-11-25: chủ repo đáp «Mở cả hai» cho câu «Mở hai phiên song song: 7.2 lát 3, và một mục mới sửa hai giới hạn chặn crm-onehub?»"
   - "repo cùng họ thứ hai ở nhánh onehub 4aebb767d, chép bằng git archive vào thư mục tạm; repo kiểm chứng ở 1ea13196, chép như thế; không ghi gì vào hai repo thật"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả ba», đáp câu «Anh có nhận ba đoạn đổi hợp đồng của trang 0120 không?»"
 ---
 
 # 0120 Repo không có Makefile, gói không giữ src/, và gốc của workspace
 
 ## Status
 
-Đã dựng ngày 2026-11-25, mục 7.4 của kế hoạch, plugin 0.66.0. Chủ repo thêm mục bằng lời «Mở cả
+Accepted, 2026-11-29: chủ repo nhận cả ba đoạn đổi hợp đồng kê ở mục Consequences (cổng là một script của gói khi repo không có Makefile; khoá khai thư mục nguồn `source_folder`; khoá `script` của phép kiểm cổng và `source` của phép kiểm linh kiện), bằng một lời («Nhận cả ba», đáp câu «Anh có nhận ba đoạn đổi hợp đồng của trang 0120 không?»). [Phiếu gom ngày 2026-11-29](../../docs/owner-decision-sheet-2026-11-29.md) đã bỏ sót trang này, nên câu hỏi được đưa riêng sau phiếu.
+
+Lúc viết: đã dựng ngày 2026-11-25, mục 7.4 của kế hoạch, plugin 0.66.0. Chủ repo thêm mục bằng lời «Mở cả
 hai». Ba đoạn hợp đồng cần người duyệt (mục «Hệ quả»).
 
 ## Context
