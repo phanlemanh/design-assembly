@@ -1,0 +1,12 @@
+{
+  "id": "mark-of-the-sample-app",
+  "question": "Logo của ứng dụng mẫu: giữ logo chữ của sàn (tên sản phẩm đặt bằng font tiêu đề), mang tệp logo anh đã có (logo-source --file ghi dòng, còn chờ câu quyền dùng của anh), hay dựng logo bằng phích logo-design (lượt tốn token của một phích ngoài chưa đo, cần lời riêng kèm ước lượng và trần)?",
+  "recommendation": "Giữ logo chữ của sàn",
+  "basis": "Repo chưa có tệp logo nào và sổ nguồn chưa có dòng logo (đọc ngày 2026-11-29). Logo chữ không sinh tệp, không vẽ, không tốn token, không cần biểu tượng trang; đây là ứng dụng mẫu của phòng thí nghiệm, và đổi sang một dòng logo sau này vẫn được. Phích logo-design chưa đo, nguồn gốc và giấy phép bộ vẽ chưa được xác nhận.",
+  "hard_to_undo": false,
+  "asked_on": "2026-11-29",
+  "answer": "keep",
+  "said": "logo chữ (Recommended)",
+  "by": "Manh Phan",
+  "on": "2026-11-29"
+}

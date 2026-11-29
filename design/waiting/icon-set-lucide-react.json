@@ -1,0 +1,13 @@
+{
+  "id": "icon-set-lucide-react",
+  "question": "Does the product take the icon set lucide-react, the package lucide-react at 1.72.0?",
+  "recommendation": "Keep lucide-react: the code already imports it (5 file(s)), and the repository keeps one set, not two.",
+  "basis": "design/sources/lucide-react.json was written by icon-source on 2026-11-29 from the package lucide-react at 1.72.0, as the lockfile pins it, and no answer of the owner chose the set before the row was written",
+  "hard_to_undo": true,
+  "item": "icon-set:lucide-react",
+  "asked_on": "2026-11-29",
+  "answer": "keep",
+  "said": "lucide-react (Recommended)",
+  "by": "Manh Phan",
+  "on": "2026-11-29"
+}
