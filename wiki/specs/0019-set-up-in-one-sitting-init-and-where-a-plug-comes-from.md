@@ -9,6 +9,7 @@ links:
   - wiki/specs/0014-outside-plugs-set-up-in-one-sitting.md
   - wiki/specs/0017-brand-assets-the-logo-and-the-icon-set.md
   - wiki/specs/0018-figma-at-the-foundations-socket.md
+  - wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md
   - wiki/decisions/0044-one-contract-for-the-commands-that-exist.md
   - wiki/decisions/0046-one-frame-for-every-document.md
   - wiki/decisions/0047-tool-stamp-upgrade-and-the-version-rule.md
@@ -157,7 +158,9 @@ Sau khi ghi, lệnh in cho người mở repo sau: một dòng lệnh cài, và 
 
 - Không tự đăng nhập, không ghi khoá hay token vào tệp nào của repo.
 - Không tự cấp quyền: không ghi luật cho phép lệnh, không ghi khoá duyệt sẵn máy chủ MCP. Duyệt là việc của từng người.
-- Không tải, cài, build hay chạy công cụ đọc `.fig` (0018, câu hỏi 2).
+- Không tải, cài, build hay chạy công cụ đọc `.fig` của bên thứ ba (0018, câu hỏi 2). Bộ đọc của chính plugin là việc của
+  đề bài [0020](0020-the-plugin-reads-a-saved-design-file-itself.md), đã duyệt cùng ngày; khi nó có, lối `get` của phích
+  Figma đổi theo, và lát 15.2 của đề bài ấy đi sau lát 14.1 (câu hỏi 6 của 0020).
 - Không tự cài thứ gì trên máy; lệnh chỉ dò và in cách cài (câu hỏi 3).
 - Không đóng gói máy chủ MCP của bên khác vào trong plugin: làm vậy là ép chúng lên mọi người dùng.
 - Không làm «mức 3»: đóng gói phụ thuộc của bộ dựng logo, và lối đọc bản xuất của chính Figma (câu hỏi 8).
@@ -233,6 +236,8 @@ Hai thay đổi cần người duyệt:
 | 14.2 | Lệnh `init` và phần khai ở cấp repo                              | 8 đến 17 | duyệt hai đích ghi mới                               |
 | 14.3 | Lượt thử trên hồ sơ sạch, bản ghi, sổ giới hạn                   | 18, 19   | cho phép lượt thử: tải plugin từ mạng, và trần token |
 
+- **Với đề bài 0020:** giai đoạn 15 của nó chạy song song được; riêng lát 15.2 đi sau 14.1, vì cả hai đổi tệp phích
+  Figma.
 - **Thứ tự:** 14.1 trước, vì `init` in bước kế từ chính khoá `get`. 14.1 đứng riêng cũng đã có ích: bảng phích thôi chỉ
   nói «absent».
 - **Xong khi:** trên bản sao một repo trống với một hồ sơ sạch, sau lệnh cài plugin, **một lệnh** đưa người dùng tới
