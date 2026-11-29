@@ -7640,9 +7640,11 @@
       "severity": "low",
       "plan": "fix",
       "opened": "2026-11-29",
-      "where": ["d0139"],
-      "status": "open",
-      "note": "The command init reads what Claude Code's own program lists as installed plugins: a list of entries, each an id or a name with its marketplace, or such a list under plugins. The documentation names the command and not the shape of its answer, so the reader takes either shape and says when it cannot read one; the shape was not seen on a real installation, which the trial of a clean profile (slice 14.3) is to show."
+      "where": ["d0139", "trials"],
+      "status": "closed",
+      "note": "The command init reads what Claude Code's own program lists as installed plugins: a list of entries, each an id or a name with its marketplace, or such a list under plugins. The documentation names the command and not the shape of its answer, so the reader takes either shape and says when it cannot read one; the shape was not seen on a real installation, which the trial of a clean profile (slice 14.3) is to show.",
+      "closed": "2026-11-29",
+      "closed_by": "the trial of slice 14.3 on a clean profile, Claude Code 2.1.332: the answer is a JSON array at the top, one object per plugin with id (name at marketplace), version, scope and enabled, and for a plugin installed from a marketplace also installPath, installedAt, lastUpdated and projectEnabled; the reader of the installed 0.82.0 read it and said 5 plugins installed. What it counts is limit init-plugin-list-counts-built-in-plugins"
     },
     {
       "id": "init-install-line-not-tried",
@@ -7651,9 +7653,9 @@
       "severity": "low",
       "plan": "fix",
       "opened": "2026-11-29",
-      "where": ["d0139", "spec 0019"],
+      "where": ["d0139", "spec 0019", "trials"],
       "status": "open",
-      "note": "After writing, init prints for whoever opens the repository next one line: trust the folder when Claude Code asks, then install each declared plugin. Two pages of the documentation disagree on whether a plugin declared in the repository's settings is fetched once the folder is trusted or still needs that install, so the line names both steps; which one a person needs was not tried, by d0139, and is the trial of slice 14.3."
+      "note": "After writing, init prints for whoever opens the repository next one line: trust the folder when Claude Code asks, then install each declared plugin. Two pages of the documentation disagree on whether a plugin declared in the repository's settings is fetched once the folder is trusted or still needs that install, so the line names both steps. Narrowed by the trial of slice 14.3: before the folder is trusted, a second clean profile in the repository lists neither the declared plugin nor its marketplace, and the install the line names fails there with 'not found in marketplace', so without the trust the person still types the two commands of the README. What happens once the folder is trusted was not tried: the clean profile was not signed in, and the trust is a click that is a person's own; whether the line's install is still needed then is open."
     },
     {
       "id": "init-does-not-name-neighbours",
@@ -7676,6 +7678,72 @@
       "where": ["d0139"],
       "status": "open",
       "note": "The command init only adds to .claude/settings.json and .mcp.json, never removes. When the owner answers again and declares fewer plugins or servers than before, the row says the smaller set while the files still hold what was declared earlier; the draft shows the row's set and does not say the files hold more. Taking an entry out stays a person's edit."
+    },
+    {
+      "id": "init-one-command-session-not-measured",
+      "area": "init",
+      "kind": "unproven",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["spec 0019", "trials"],
+      "status": "open",
+      "note": "Criterion 18 of spec 0019 counts, in one headless session of a clean profile, the commands a person types, the questions they answer and the things they install by hand from nothing installed to a green gate and a plug board with a next step for every absent plug. That session was not run: the clean profile was not signed in to Claude Code, and signing in is a person's own. The trial of slice 14.3 ran the scripts the skill init calls by hand instead (init, the decision sheet, init again; and init with --starter on a copy, which reached a green gate and a next step under every absent plug), so the counts on the trial page are read from the skills and those scripts, not measured in a session with a model."
+    },
+    {
+      "id": "init-plugin-list-counts-built-in-plugins",
+      "area": "init",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["d0139", "trials"],
+      "status": "open",
+      "note": "On a clean profile Claude Code's list of installed plugins also holds the plugins it carries itself, each with an id at the marketplace builtin, and a plugin that is installed and disabled. The reader of init counts every entry, so on a profile where a person installed one plugin the draft says 5 plugins installed. Whether a plug's plugin is on the machine is read by its id and is not changed by this; only the count misleads."
+    },
+    {
+      "id": "init-next-steps-assume-the-marketplace-added-for-you",
+      "area": "init",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["d0138", "trials"],
+      "status": "open",
+      "note": "A way to get a plug whose marketplace is the one Claude Code adds for you prints only the install of the plugin, with no marketplace to add first. On a clean profile set up with the claude plugin commands alone, the list of marketplaces held only the one added by hand. Whether an interactive start adds that marketplace, so that the printed install works on its own, was not tried: it needs a signed-in profile."
+    },
+    {
+      "id": "init-starter-next-says-nothing-while-answers-wait",
+      "area": "init",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-29",
+      "where": ["d0139", "trials"],
+      "status": "open",
+      "note": "Called with --starter on a repository with a floor, init ends with 1 and its route line says three answers wait on the owner, while its last line says next: nothing to run now. The run with a person points at the decision sheet when an answer waits; the run with no one there does not, so a tool that reads only the next line misses the waiting answers."
+    },
+    {
+      "id": "repo-mcp-stdio-server-after-approval-not-tried",
+      "area": "init",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["spec 0019", "trials"],
+      "status": "open",
+      "note": "Unclear point 2 of spec 0019. With the claude mcp commands alone, a server in the repository's .mcp.json of type stdio is read as project scope, shown with its command and arguments and as pending approval, and is not started before a person approves it in an interactive session: a harmless stand-in logged no call. Whether it starts once approved was not tried, since the approval is a person's click. init declares only servers of type http, so no plug of this plugin reaches this today."
+    },
+    {
+      "id": "mcp-sign-in-token-store-not-tried",
+      "area": "init",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-29",
+      "where": ["spec 0019", "trials"],
+      "status": "open",
+      "note": "Unclear point 3 of spec 0019: where Claude Code keeps the token of a server a person signed in to. Not tried on purpose: finding out means signing in to an account, which the trial of slice 14.3 was not allowed to do. The documentation says the token is kept outside the repository's files; init writes only a server's type and address and never a token, so nothing of the plugin rests on where it is kept."
     }
   ]
 }
