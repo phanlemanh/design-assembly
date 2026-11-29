@@ -18,13 +18,16 @@ sources:
   - plugins/design-assembly/tests/helpers/plug-board-on-0.80.0.json
   - docs/trials/where-each-plug-comes-from.md
   - "chủ repo, 2026-11-29: «Duyệt cả tám», đáp câu «Anh duyệt đề bài 0019 theo khuyến nghị cả tám câu chứ?»"
+  - "chủ repo, 2026-11-29, gõ ở phiên điều phối: «Nhận cả tám», đáp câu «Anh nhận cả tám điểm của quyết định 0138 chứ?»"
 ---
 
 # 0138 Mỗi tệp phích nói lấy phích ở đâu, bằng khoá get; bảng phích in bước kế dưới mỗi phích ngoài vắng mặt
 
 ## Status
 
-Proposed, 2026-11-29, plugin 0.81.0. Lát 14.1 của đề bài [0019](../specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md)
+Accepted, 2026-11-29: chủ repo nhận tám điểm máy chọn kê ở cuối trang («Nhận cả tám», đáp câu «Anh nhận cả tám điểm của quyết định 0138 chứ?»), sau khi phiên điều phối trình từng điểm và khuyên nhận cả tám. PR 183 đã gộp trước lời này.
+
+Lúc viết: Proposed, 2026-11-29, plugin 0.81.0. Lát 14.1 của đề bài [0019](../specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md)
 đã duyệt, tiêu chí 1 đến 7. Việc ngoài kế hoạch: giai đoạn 14 chưa vào `docs/plan/plan.json` vì chủ repo chưa duyệt
 kế hoạch mới (câu hỏi 7 của đề bài); không làm chậm mục nào vì kế hoạch đã xong hết. Không đổi hợp đồng sổ, không đổi
 `ontology/`. Khoá `get` là khoá của tệp phích, như khoá `ways` của [0133](0133-the-figma-plug-file-and-the-pinned-export-of-variables.md);

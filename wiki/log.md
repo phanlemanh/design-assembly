@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-11-29 — Chủ repo nhận tám điểm máy chọn của quyết định 0138 («Nhận cả tám»); trang chuyển sang Accepted, không đổi mã — [0138](decisions/0138-each-plug-file-says-where-to-get-its-plug.md)
 - 2026-11-29 — Lát 14.1 của đề bài 0019 (plugin 0.81.0): mỗi tệp phích nói lấy phích ở đâu bằng khoá `get`, giá trị đọc từ trang chính thức ngày 2026-11-29; bảng phích in dòng `next:` dưới mỗi phích ngoài vắng mặt, bước đăng nhập cho phích chờ đăng nhập; README cài từ marketplace công khai; ba dòng giới hạn mức nhẹ; việc ngoài kế hoạch, giai đoạn 14 chưa vào kế hoạch — [0138](decisions/0138-each-plug-file-says-where-to-get-its-plug.md)
 - 2026-11-29 — Chủ repo duyệt đề bài 0019 và cả tám câu hỏi mở theo khuyến nghị («Duyệt cả tám»): lệnh `init` một lượt, khoá `get` của tệp phích, và việc khai plugin cùng máy chủ MCP ở cấp repo. Lời duyệt không thêm giai đoạn 14 vào kế hoạch và không mở lát nào — [0019](specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md)
 - 2026-11-29 — Chủ repo duyệt đề bài 0020 và cả bảy câu hỏi mở theo khuyến nghị («Duyệt cả bảy»): bộ đọc biến của plugin, viết sạch, dựng và thử trên nhánh tại máy cho tới khi có lời về điều khoản của Figma. Lời duyệt không thêm giai đoạn 15 vào kế hoạch và không mở lát nào — [0020](specs/0020-the-plugin-reads-a-saved-design-file-itself.md)
