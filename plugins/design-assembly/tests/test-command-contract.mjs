@@ -18,7 +18,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { cwd, execPath } from "node:process";
+import { cwd, env, execPath } from "node:process";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -27,6 +27,7 @@ import { treeHash } from "../scripts/stamp.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
 
 import { passingFloor, roleWords } from "./helpers/answered-roles.mjs";
+import { fakePath } from "./helpers/init-repo.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -156,6 +157,23 @@ const COMMANDS = [
       { on: "older", exit: EXIT.done, real: EXIT.done, why: "an older stamp, a safe upgrade" },
     ],
   },
+  {
+    name: "init",
+    script: "init.mjs",
+    writes: true,
+    // Its probes run from a folder of stand-in programs, never the machine's own (spec 0019).
+    path: () => fakePath().bin,
+    keys: ["route", "files", "plugs", "machine", "declares", "questions", "next"],
+    cases: [
+      {
+        on: "answered",
+        exit: EXIT.work,
+        real: EXIT.work,
+        why: "what to declare waits on the owner",
+      },
+      { on: "older", exit: EXIT.work, real: EXIT.work, why: "an older copy: upgrade is the route" },
+    ],
+  },
 ];
 
 const made = [];
@@ -176,6 +194,7 @@ const script = (name) => path.join(PLUGIN, "scripts", name);
 const run = (command, args, options = {}) =>
   spawnSync(execPath, [script(command.script), ...(command.args ?? []), ...args], {
     encoding: "utf8",
+    ...(command.path ? { env: { ...env, PATH: command.path() } } : {}),
     ...options,
   });
 

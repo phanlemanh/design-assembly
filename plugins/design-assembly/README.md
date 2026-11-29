@@ -12,6 +12,16 @@ shown there and graded by `make check`.
 Two of the seven layers are built: product context, and foundations (color, type scale, spacing
 scale, shape). Density, elevation, motion and iconography are not.
 
+- `/design-assembly:init` is the one command to start with. It detects the repository, the session
+  and the machine without asking (on the machine only the read-only probes the plug files list),
+  shows one draft: the route (`new`, `adopt`, `upgrade` or nothing) and why, every file it writes,
+  each plug's state and next step, what needs a person, and what the repository will declare. The
+  owner answers one question on the decision sheet, and the set is merged into
+  `.claude/settings.json` (this plugin, by default, and the plugins of kept plugs, with their
+  marketplaces) and `.mcp.json` (the servers of kept plugs, type and address alone), keeping every
+  byte a team wrote there. It never installs, signs in, approves a server or writes a permission or
+  a secret, then hands over to the route and the plugs step. `--starter` is the call with no one
+  there, right after a floor is laid.
 - `/design-assembly:audit` reads any repository without changing it. For each standard decision
   (`references/standard-decisions.json`) it says whether it is held, claimed, recorded, not held,
   bypassed or without a row, then the deliverable tier reached (`references/tiers.json`) and what
