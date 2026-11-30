@@ -7698,8 +7698,10 @@
       "plan": "fix",
       "opened": "2026-11-29",
       "where": ["d0139", "trials"],
-      "status": "open",
-      "note": "On a clean profile Claude Code's list of installed plugins also holds the plugins it carries itself, each with an id at the marketplace builtin, and a plugin that is installed and disabled. The reader of init counts every entry, so on a profile where a person installed one plugin the draft says 5 plugins installed. Whether a plug's plugin is on the machine is read by its id and is not changed by this; only the count misleads."
+      "status": "closed",
+      "note": "On a clean profile Claude Code's list of installed plugins also holds the plugins it carries itself, each with an id at the marketplace builtin, and a plugin that is installed and disabled. The reader of init counts every entry, so on a profile where a person installed one plugin the draft says 5 plugins installed. Whether a plug's plugin is on the machine is read by its id and is not changed by this; only the count misleads.",
+      "closed": "2026-11-30",
+      "closed_by": "plugin 0.83.0 (slice 14.4): the reader of the plugin list counts each id once and says what a person installed, the disabled ones among them apart, and the ones Claude Code carries itself, at the marketplace builtin, by number and not counted, so the profile of the trial now reads 1 plugin installed; 4 built into Claude Code, not counted. Whether a plug's plugin is on the machine is still read by its id over every entry the list gives, disabled or built in. The test of criterion 10 in test-init.mjs gives the shape the trial saw, with one plugin installed and disabled, and was red on 0.82.0, which said 6 plugins installed"
     },
     {
       "id": "init-next-steps-assume-the-marketplace-added-for-you",
@@ -7720,8 +7722,10 @@
       "plan": "fix",
       "opened": "2026-11-29",
       "where": ["d0139", "trials"],
-      "status": "open",
-      "note": "Called with --starter on a repository with a floor, init ends with 1 and its route line says three answers wait on the owner, while its last line says next: nothing to run now. The run with a person points at the decision sheet when an answer waits; the run with no one there does not, so a tool that reads only the next line misses the waiting answers."
+      "status": "closed",
+      "note": "Called with --starter on a repository with a floor, init ends with 1 and its route line says three answers wait on the owner, while its last line says next: nothing to run now. The run with a person points at the decision sheet when an answer waits; the run with no one there does not, so a tool that reads only the next line misses the waiting answers.",
+      "closed": "2026-11-30",
+      "closed_by": "plugin 0.83.0 (slice 14.4): when the call with no one there runs the route that lays the ledgers from birth, init takes what that route left to a person into its first next step, /design-assembly:decide, beside the questions of the waiting list, since the decision sheet lists both; on the repository of the trial it now ends next: /design-assembly:decide, 3 answers wait on the owner (product-type, conformance-level, source-color). The exit codes and the keys of --json stay as they were; questions still names only the questions of the waiting list. Two tests of criterion 17 in test-init.mjs, after the owner answered and on a bare floor, were red on 0.82.0"
     },
     {
       "id": "repo-mcp-stdio-server-after-approval-not-tried",

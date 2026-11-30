@@ -137,6 +137,48 @@ test("criterion 10: on the machine only the read-only probes of the plug files r
   assert.equal(none.calls(), "");
 });
 
+test("criterion 10: the count of plugins says what a person installed, disabled ones apart, and not the ones Claude Code carries itself", () => {
+  // The shape the trial of slice 14.3 saw: a root array, four entries Claude Code carries itself
+  // at the marketplace builtin with the version unknown, and here one plugin installed and
+  // disabled besides this one.
+  const builtIn = ["one", "two", "three", "four"].map((name) => ({
+    id: `${name}@builtin`,
+    version: "unknown",
+    scope: "user",
+    enabled: true,
+  }));
+  const listed = [
+    ...builtIn,
+    { id: SELF, version: "0.82.0", scope: "user", enabled: true },
+    {
+      id: "frontend-design@claude-plugins-official",
+      version: "1.0.0",
+      scope: "user",
+      enabled: false,
+    },
+  ];
+  const fake = fakePath({ claude: listed });
+  const dir = KINDS.latest();
+  const run = init(dir, ["--dry-run", "--on", ON], { path: fake });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(
+    run.stdout,
+    /^ {2}claude plugin list --json: 2 plugins installed \(1 disabled\); 4 built into Claude Code, not counted$/m,
+  );
+  // Whether a plug's plugin is on the machine is still read by its id, disabled or not.
+  const result = data(init(dir, ["--dry-run", "--json", "--on", ON], { path: fake }));
+  const frontend = result.plugs.find((plug) => plug.id === "frontend-design");
+  assert.equal(frontend.on_machine, true);
+  assert.equal(result.plugs.find((plug) => plug.id === "figma").on_machine, false);
+  assert.deepEqual(result.machine.plugins.installed, [...listed.map((entry) => entry.id)].sort());
+  // Only the ones Claude Code carries itself: none installed by a person.
+  const bare = init(dir, ["--dry-run", "--on", ON], { path: fakePath({ claude: builtIn }) });
+  assert.match(
+    bare.stdout,
+    /^ {2}claude plugin list --json: 0 plugins installed; 4 built into Claude Code, not counted$/m,
+  );
+});
+
 // ---- criterion 11 ------------------------------------------------------------------------------
 
 const TEAM_SETTINGS = `{
@@ -413,6 +455,46 @@ test("criterion 17: called with no one there, init asks nothing and every choice
   // The ledgers from birth are laid by the route it handed to, not by init.
   assert.equal(result.handed_off.route.script, "adopt.mjs");
   assert.ok(JSON.parse(text(dir, "design/theme.json")));
+});
+
+test("criterion 17: called with no one there after the owner answered, the next step names the answers the route left waiting", () => {
+  // The trial of slice 14.3: the owner answered repo-declares, then the call with no one there laid
+  // the ledgers from birth, which left three answers waiting on the owner.
+  const dir = answered("nothing", { answer: "keep" });
+  assert.equal(init(dir, ["--on", ON]).status, 1);
+  for (const mode of [["--dry-run"], []]) {
+    const run = init(dir, ["--starter", "--json", "--on", ON, ...mode]);
+    assert.equal(run.status, 1, run.stderr);
+    const result = JSON.parse(run.stdout);
+    assert.equal(result.handed_off.route.script, "adopt.mjs");
+    assert.deepEqual(result.questions, [], "no question of the waiting list was written");
+    assert.equal(result.next.length, 1, JSON.stringify(result.next));
+    const [step] = result.next;
+    assert.equal(step.command, "/design-assembly:decide");
+    for (const id of ["product-type", "conformance-level", "source-color"]) {
+      assert.ok(step.why.includes(id), `${id} is named: ${step.why}`);
+    }
+    assert.match(step.why, /^3 answers wait on the owner \(/);
+  }
+  // The draft a person reads ends on the same step, not on "nothing to run now".
+  const fresh = answered("nothing", { answer: "keep" });
+  assert.equal(init(fresh, ["--on", ON]).status, 1);
+  const shown = init(fresh, ["--starter", "--on", ON]);
+  assert.equal(shown.status, 1, shown.stderr);
+  assert.match(shown.stdout, /^next: \/design-assembly:decide, 3 answers wait on the owner/m);
+  assert.doesNotMatch(shown.stdout, /nothing to run now/);
+});
+
+test("criterion 17: called with no one there on a bare floor, the next step names repo-declares and the route's answers together", () => {
+  const dir = KINDS.nothing();
+  const result = JSON.parse(init(dir, ["--starter", "--json", "--on", ON]).stdout);
+  assert.deepEqual(result.questions, ["repo-declares"]);
+  assert.equal(result.next.length, 1);
+  assert.equal(result.next[0].command, "/design-assembly:decide");
+  assert.match(
+    result.next[0].why,
+    /^4 answers wait on the owner \(repo-declares, [a-z-]+, [a-z-]+, [a-z-]+\); then run this again$/,
+  );
 });
 
 test("init: the draft names this plugin as declared by default, strikable, and every plug's next step", () => {

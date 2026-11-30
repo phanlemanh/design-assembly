@@ -386,6 +386,11 @@ export function carryOut(planned, dryRun) {
     ...questionsIn(list(route?.data.files)),
     ...list(plugs.data.questions).map((question) => question.id),
   ];
+  // What the route run with no one there left waiting on a person: answered with another command,
+  // and listed on the decision sheet beside the questions of the waiting list.
+  const answers = list(route?.data.person)
+    .map((item) => item.id)
+    .filter((id) => !questions.includes(id));
   const work =
     waits ||
     planned.route.name !== "nothing" ||
@@ -413,6 +418,7 @@ export function carryOut(planned, dryRun) {
       route: route ? { script: route.script, exit: route.exit } : null,
     },
     work,
+    answers: [...new Set(answers)],
     dry_run: dryRun,
   };
 }
@@ -437,8 +443,8 @@ function main(args) {
   const on = call.flags["--on"] ?? today();
   if (!isDay(on)) return refuse(`--on ${on} is not a day written YYYY-MM-DD`, USAGE);
   const planned = plan(call.target, { on, flags: call.flags });
-  const { work, ...result } = carryOut(planned, call.flags["--dry-run"] === true);
-  const next = nextSteps(result);
+  const { work, answers, ...result } = carryOut(planned, call.flags["--dry-run"] === true);
+  const next = nextSteps(result, answers);
   return finish({
     json: call.json,
     result: { ...result, next },
@@ -447,13 +453,16 @@ function main(args) {
   });
 }
 
-// The commands to run next, in order: the answers that wait, then the route a person runs.
-function nextSteps(result) {
+// The commands to run next, in order: the answers that wait (the questions of the waiting list and
+// what the route run with no one there left to a person, all on the decision sheet), then the route
+// a person runs.
+function nextSteps(result, answers = []) {
   const steps = [];
-  if (result.questions.length > 0) {
+  const waiting = [...result.questions, ...answers];
+  if (waiting.length > 0) {
     steps.push({
       command: "/design-assembly:decide",
-      why: `${result.questions.length === 1 ? "an answer waits" : `${result.questions.length} answers wait`} on the owner (${result.questions.join(", ")}); then run this again`,
+      why: `${waiting.length === 1 ? "an answer waits" : `${waiting.length} answers wait`} on the owner (${waiting.join(", ")}); then run this again`,
     });
   }
   if (result.declares.predates)

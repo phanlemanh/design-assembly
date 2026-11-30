@@ -528,6 +528,12 @@
       "templates": "13ae1ce4b7a1de42992145dbadb3390f67f9e6ef",
       "scripts": "dedacbb26bffc97db290ef04b7e8b4d9d169c534",
       "tool": "4ba08487313c72a5c487f7562f319c3106ecc541"
+    },
+    {
+      "version": "0.83.0",
+      "templates": "13ae1ce4b7a1de42992145dbadb3390f67f9e6ef",
+      "scripts": "0f156746e1a3393f448835212ce3b130615699a1",
+      "tool": "4ba08487313c72a5c487f7562f319c3106ecc541"
     }
   ]
 }

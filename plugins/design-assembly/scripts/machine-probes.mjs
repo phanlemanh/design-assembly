@@ -63,8 +63,34 @@ function idOf(entry) {
   return null;
 }
 
+// The marketplace of the plugins Claude Code carries itself: nobody installed them.
+const BUILT_IN = "@builtin";
+const plural = (count) => `${count} ${count === 1 ? "plugin" : "plugins"}`;
+
+// What the list says in words: the plugins a person installed, the disabled ones among them apart,
+// and the ones Claude Code carries itself named and not counted. An id listed twice (once per
+// scope) counts once, and is disabled only when no entry of it is enabled.
+function countSaid(entries) {
+  const enabled = new Map();
+  for (const entry of entries) {
+    const id = idOf(entry);
+    if (!id) continue;
+    enabled.set(id, enabled.get(id) === true || entry?.enabled !== false);
+  }
+  const ids = [...enabled.keys()];
+  const builtIn = ids.filter((id) => id.endsWith(BUILT_IN)).length;
+  const own = ids.filter((id) => !id.endsWith(BUILT_IN));
+  const disabled = own.filter((id) => enabled.get(id) === false).length;
+  return [
+    `${plural(own.length)} installed`,
+    disabled > 0 ? ` (${disabled} disabled)` : "",
+    builtIn > 0 ? `; ${builtIn} built into Claude Code, not counted` : "",
+  ].join("");
+}
+
 // What Claude Code's own program lists as installed: `listed` false when the program is not on this
-// machine or its answer cannot be read, with why.
+// machine or its answer cannot be read, with why. `installed` holds every id the list gives, the
+// built-in and disabled ones too: whether a plug's plugin is on the machine is read by its id.
 export function installedPlugins() {
   const result = ran(PLUGIN_LIST);
   if (result.error?.code === "ENOENT") {
@@ -83,10 +109,5 @@ export function installedPlugins() {
   }
   const entries = Array.isArray(data) ? data : list(data?.plugins);
   const installed = [...new Set(entries.map(idOf).filter(Boolean))].sort();
-  const count = installed.length;
-  return {
-    listed: true,
-    installed,
-    said: `${count} ${count === 1 ? "plugin" : "plugins"} installed`,
-  };
+  return { listed: true, installed, said: countSaid(entries) };
 }
