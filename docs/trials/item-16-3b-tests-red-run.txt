@@ -1,0 +1,69 @@
+item 16.3b — tests seen red before the code (stub module exporting empty functions), then green
+
+red run: node --test plugins/design-assembly/tests/test-structure-rules.mjs
+✔ buttons that keep a verb per task are green, the opening and committing words alike
+✖ a button of one task that takes the verb of another task is red, naming both
+✖ a dialog or a panel with no control of its own to close it is red, naming the screen
+✖ a page of one record with no way back is red; a list page is not asked for one
+✖ a repository without a structure ledger has no task for any action
+✖ a route with a part that names one record is not a list; one without is
+✖ both decisions are standard, with an outside source already on record and a layer
+✖ failing tests:
+✖ the browser test the plugin installs names both decisions and calls its adapter
+✖ the committing word of an edit used to commit a create is red too
+✖ the task of each action is the task of the structure ledger's row that lists it
+✖ the verb of a button is the first word of its name, without case or marks around it
+ℹ tests 11
+ℹ pass 1
+ℹ fail 10
+
+green run: same file, after structure-rules.mjs, the two decisions and the template
+✔ the task of each action is the task of the structure ledger's row that lists it
+✔ a repository without a structure ledger has no task for any action
+✔ the verb of a button is the first word of its name, without case or marks around it
+✔ buttons that keep a verb per task are green, the opening and committing words alike
+✔ a button of one task that takes the verb of another task is red, naming both
+✔ the committing word of an edit used to commit a create is red too
+✔ a route with a part that names one record is not a list; one without is
+✔ a dialog or a panel with no control of its own to close it is red, naming the screen
+✔ a page of one record with no way back is red; a list page is not asked for one
+✔ both decisions are standard, with an outside source already on record and a layer
+✔ the browser test the plugin installs names both decisions and calls its adapter
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+
+guard added after the code (green from its first run, not a red-first test):
+✔ no command writes the browser test and the gate does not load the rules, so an upgrade turns no repository red
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+
+fix round (review of 16.3b): red run with the fixes' tests, the module stubbed for the two new exports
+✖ the task of each action is the task of the structure ledger's row that lists it
+✖ a repository without a structure ledger has no task for any action
+✔ the verb of a button is the first word of its name, without case or marks around it
+✔ buttons that keep a verb per task are green, the opening and committing words alike
+✔ a button of one task that takes the verb of another task is red, naming both
+✔ the committing word of an edit used to commit a create is red too
+✔ a route with a part that names one record is not a list; one without is
+✔ a dialog or a panel with no control of its own to close it is red, naming the screen
+✖ a page is not asked for a way back in this slice: only dialogs and panels are read
+✖ an action listed under two rows of two tasks is named, and takes no task
+✖ a first token with no letter or digit is passed over: «+ Add» clashes with «+ Add»
+✖ a control's name is its aria-label, else its text without the hidden icon
+✖ on the adapter's path, a dialog whose only other control sorts is red; a close control is not
+✖ on the adapter's path, a screen whose route names one record is not opened, and says so
+✖ on the adapter's path, the controls' names are read and a clash is red
+✔ both decisions are standard, with an outside source already on record and a layer
+✔ the browser test the plugin installs names both decisions and calls its adapter
+✔ no command writes the browser test and the gate does not load the rules, so an upgrade turns no repository red
+✖ the decision says a shared first word is always a clash, and the release says the core grew
+ℹ tests 19
+ℹ pass 9
+ℹ fail 10
+
+green run after the fixes
+ℹ tests 19
+ℹ pass 19
+ℹ fail 0

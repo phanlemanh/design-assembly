@@ -1,0 +1,9 @@
+// decision:button-verbs-by-task decision:way-back
+// On each built screen as it first shows: the buttons of create, attach and edit keep the verb of
+// their own task, and an open dialog or panel shows a way to close it. Written by design-assembly; the rules live in tools/design-assembly, which upgrades refresh.
+import {
+  rulesCheck,
+  rulesScreens,
+  test,
+} from "../../tools/design-assembly/adapters/playwright-structure-rules.mjs";
+for (const item of rulesScreens()) test(item.title, ({ page }) => rulesCheck(page, item));
