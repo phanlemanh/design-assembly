@@ -621,15 +621,46 @@ nhan_viec: Find one order, then open it or cancel it
 The other keys (`doi_tuong`, `khuon`, `khe_bat_buoc`, `cam_ngoai_khuon`) are the acceptance
 kit's: what the kind is, the component its screens are built from, the parts that component must
 be given, and the components a screen of the kind must not use directly. This tool does not read
-them; keep them so the kit accepts the page. An entry of `ngoai_le` is
-`{ tep: <file>, ly_do: <why> }`.
+them, except the template's machine-read part kept inside `khuon` (`modes`, `slots`, below); keep
+them so the kit accepts the page. An entry of `ngoai_le` is `{ tep: <file>, ly_do: <why> }`.
+
+The machine-read part, optional, for a template that opens in two modes and has two slots:
+
+```yaml
+khuon:
+  ten: RecordPanel
+  nhap: "@/components/record-panel"
+  modes: [read, edit]
+  slots:
+    - name: header
+      place: top
+      files: ["src/records/RecordHeader.tsx"]
+    - name: body
+      place: main
+      files: ["src/records/*Fields.tsx"]
+```
 
 The body is for people and for the agent that builds the next screen: the main task, the order of
 the parts, how the words are written, when to use the kind and when not.
 
 - **`page-layouts`.** Every screen of the registry is of exactly one kind: the file its `load`
   imports matches the globs of one page. Each page names the kind as its file does, a main task
-  and its files.
+  and its files. Where the page declares the template's machine-read part (`khuon.modes`,
+  `khuon.slots`, in `contract.md`), it also fails:
+  - where a screen of the kind builds a part outside the slots. A part is a file that draws
+    (`.tsx`, `.jsx`) which the screen's file loads by a path from its own folder (`./`); it is
+    inside a slot when the globs of a slot match it. What the screen loads through the alias or from
+    a folder above (the frame, shared components, words) is not a part, and neither are the parts
+    of its parts;
+  - where a row of the structure ledger opens the template (`pattern`) in a `mode` the page does
+    not declare, or names a slot (`pattern: name#slot`) the page does not have;
+  - where a mode is not `read`, `edit` or `draft`, a slot has no name or the same name twice, a
+    slot names no file, or the page declares `modes` or `slots` with none in the list (an empty
+    list is read as not declared, so it fails once, on the page).
+
+  A page that declares no slots measures no part and no `#slot`; one that declares no modes
+  measures no mode. Each sentence names the screen or the row, and the template.
+
 - **`reference-implementation`.** The file each page names is the file of a listed screen, of
   that kind, and that screen declares every required state. A screen the floor shipped as its
   sample counts while it is the only one; once the product has a screen of that kind, name one of

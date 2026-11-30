@@ -3063,8 +3063,10 @@
       "plan": "keep",
       "opened": "2026-11-17",
       "where": ["d0054", "spec"],
-      "status": "open",
-      "note": "The total comparison covers the choices a machine reads: values, components, kinds of screen, states, words and column types. How the parts of one screen are laid out, when no rule of the ledger names it, is not a choice it can see: an agent that settles such a layout alone is not caught."
+      "status": "closed",
+      "note": "The total comparison covers the choices a machine reads: values, components, kinds of screen, states, words and column types. How the parts of one screen are laid out, when no rule of the ledger names it, is not a choice it can see: an agent that settles such a layout alone is not caught.",
+      "closed": "2026-11-30",
+      "closed_by": "a template's page declares its modes and named slots, each with its place and files (contract.md, screen-kinds), and page-layouts fails where a screen of the kind builds a part no slot names, or where a structure row opens the template in a mode it does not declare or names a slot it does not have; held by tests/test-pattern-slots.mjs. What it still does not see is limit pattern-slots-read-one-level"
     },
     {
       "id": "decision-sheet-four-scales-gone-around",
@@ -7923,6 +7925,17 @@
       "where": ["spec 0021", "audit"],
       "status": "open",
       "note": "Outside standards hold only the three existing decisions they plainly decide (record-panel, page-layouts, component-level); what they decide beyond those (saving and drafts, button names by task, form rules, the way back) waits for the new decisions of item 16.3. ISO 9241-110 is kept out , and the elements of user experience and the Atlassian form guidance are on record as summaries only: none of them holds a decision."
+    },
+    {
+      "id": "pattern-slots-read-one-level",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0021", "checks.md, page-layouts"],
+      "status": "open",
+      "note": "The check page-layouts measures the slots of a template only where its page declares them, and a part only as a file that draws which the screen's own file loads by a path from its own folder, so a part loaded through the alias or from a folder above, a part of a part, where in the template a slot's part is drawn, a repository whose pages declare no slots and what fills a slot row by row (the fill row of the draft for criterion 10) are not read."
     }
   ]
 }

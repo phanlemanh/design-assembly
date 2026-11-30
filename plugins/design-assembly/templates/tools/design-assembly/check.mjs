@@ -1216,6 +1216,7 @@ const KINDS = {
         sources,
         check.pages,
         state.files?.[check.ledger] ?? null,
+        state.structure ?? null,
       );
     },
     // No page at all: every screen is left without a kind.

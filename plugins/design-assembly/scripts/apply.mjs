@@ -1263,7 +1263,17 @@ export function templatesPlan(target, { starter, code = false, pending = {}, lay
     SCREEN_LEDGER in pending ? pending[SCREEN_LEDGER] : screensText(target, SCREEN_LEDGER);
   const withLedger = ledgerText === null ? {} : { ledger: SCREEN_LEDGER };
   if (registry !== null && Object.keys(pages).length > 0) {
-    propose("page-layouts", kindsProblem(pages, registry, sources, KINDS_FOLDER, ledgerText), {
+    // Read with the structure ledger: a row that opens a template in a mode its page does not
+    // declare, or names a slot it does not have, keeps the row from being laid.
+    const problem = kindsProblem(
+      pages,
+      registry,
+      sources,
+      KINDS_FOLDER,
+      ledgerText,
+      readStructure(target),
+    );
+    propose("page-layouts", problem, {
       what: `every screen of ${SCREENS} is of one kind, and each kind has its page under ${KINDS_FOLDER}`,
       row: {
         layer: "templates",

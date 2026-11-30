@@ -4,8 +4,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { CORE_STATES, listedScreens, readScreens, REGISTRY } from "./patterns.mjs";
-import { builtScreens, readScreenLedger, SCREEN_LEDGER } from "./screen-ledger.mjs";
+import { CORE_STATES, listedScreens, readScreens, REGISTRY, withoutComments } from "./patterns.mjs";
+import { builtScreens, MODES, readScreenLedger, SCREEN_LEDGER } from "./screen-ledger.mjs";
 import { readYaml } from "./yaml.mjs";
 
 // One page per kind of screen. The folder and the front matter are the ones the acceptance kit
@@ -26,7 +26,13 @@ export const KEY = {
   frameImport: "nhap",
   required: "khe_bat_buoc", // what the frame must be given
   forbidden: "cam_ngoai_khuon", // what may not be used outside the frame
+  // The plugin's own machine-read part of a template, kept inside the frame's map so the kit,
+  // which reads only the frame's name, import and presentation layers, reads the page as before.
+  modes: "modes", // [read | edit | draft]: the modes the template opens in
+  slots: "slots", // [{ name, place, files }]: the template's named slots and the files that fill them
 };
+// The keys of one slot.
+export const SLOT_KEY = { name: "name", place: "place", files: "files" };
 // Files in the folder that are not a kind of screen.
 export const NOT_A_KIND = ["README.md", "lech-lot.md"];
 
@@ -59,6 +65,20 @@ export function frontMatter(text) {
 
 const list = (value) => (Array.isArray(value) ? value : value ? [value] : []);
 
+const declared = (frame, key) => list(frame[key]).length > 0;
+
+// One slot of a template: its name, its place in the template, and the globs of the files that
+// fill it.
+const readSlot = (slot) => {
+  const item = slot && typeof slot === "object" ? slot : {};
+  const text = (value) => (typeof value === "string" ? value.trim() : "");
+  return {
+    name: text(item[SLOT_KEY.name]),
+    place: text(item[SLOT_KEY.place]),
+    files: list(item[SLOT_KEY.files]).filter((glob) => typeof glob === "string" && glob.trim()),
+  };
+};
+
 // Each kind of screen a repository describes: its name, its main task, the files of its screens
 // and the file of its reference screen.
 export function readKinds(pages) {
@@ -79,9 +99,16 @@ export function readKinds(pages) {
     const unexplained = exceptions
       .filter((item) => typeof item[KEY.why] !== "string" || item[KEY.why].trim() === "")
       .map((item) => String(item[KEY.file] ?? "an unnamed file"));
+    const frame = data[KEY.frame] && typeof data[KEY.frame] === "object" ? data[KEY.frame] : {};
     return {
       file,
       name: path.posix.basename(file, ".md"),
+      // Null where the page does not declare them: such a page is read as it always was.
+      // An empty list is a fault of the page, not a template with no mode or no slot: it is
+      // read as not declared, so it does not turn every screen and every row red.
+      modes: declared(frame, KEY.modes) ? list(frame[KEY.modes]).map(String) : null,
+      slots: declared(frame, KEY.slots) ? list(frame[KEY.slots]).map(readSlot) : null,
+      empty: [KEY.modes, KEY.slots].filter((key) => key in frame && !declared(frame, key)),
       kind: typeof data[KEY.kind] === "string" ? data[KEY.kind] : "",
       task: typeof data[KEY.task] === "string" ? data[KEY.task].trim() : "",
       globs,
@@ -147,10 +174,11 @@ export function kindsProblem(
   sources,
   folder = KINDS_FOLDER,
   ledgerText = null,
+  structure = null,
 ) {
   const kinds = readKinds(pages);
   if (kinds.length === 0) return `no page under ${folder} describes a kind of screen`;
-  const found = [];
+  const found = kinds.flatMap(templateShapeProblems);
   for (const kind of kinds) {
     const missing = [
       ...(kind.kind ? [] : [KEY.kind]),
@@ -181,9 +209,86 @@ export function kindsProblem(
       );
     } else if (of.length > 1) {
       found.push(`${screen.path} (${screen.file}) is of ${of.map((k) => k.name).join(" and ")}`);
+    } else if (of[0].slots !== null) {
+      const filled = (part) =>
+        of[0].slots.some((slot) => slot.files.some((glob) => globPattern(glob).test(part)));
+      for (const part of screenParts(screen.file, sources).filter((item) => !filled(item))) {
+        found.push(
+          `${screen.path} (${screen.file}) builds ${part} outside the slots of the template ${of[0].name} (${of[0].file}): name it in a slot, or leave it out`,
+        );
+      }
     }
   }
+  found.push(...structurePatternProblems(kinds, structure));
   return found.length > 0 ? found.slice(0, 5).join("; ") : null;
+}
+
+// What is wrong with the machine-read part of one page: a mode outside the three, a slot with no
+// name, twice the same name, or a slot that names no file.
+function templateShapeProblems(kind) {
+  const found = kind.empty.map((key) => `${kind.file} declares ${key} but none`);
+  for (const mode of (kind.modes ?? []).filter((item) => !MODES.includes(item))) {
+    found.push(
+      `${kind.file}: the mode ${mode} is not ${MODES.slice(0, -1).join(", ")} or ${MODES.at(-1)}`,
+    );
+  }
+  const names = [];
+  (kind.slots ?? []).forEach((slot, index) => {
+    if (!slot.name) found.push(`${kind.file}: a slot has no name`);
+    else if (names.includes(slot.name))
+      found.push(`${kind.file}: the slot ${slot.name} is named twice`);
+    names.push(slot.name);
+    if (slot.files.length === 0) {
+      found.push(`${kind.file}: the slot ${slot.name || index + 1} names no file`);
+    }
+  });
+  return found;
+}
+
+// The rows of the structure ledger that open a template in a mode it does not declare, or name a
+// slot it does not have (`pattern: name#slot`). A template whose page declares no modes, or no
+// slots, is not measured on that point.
+function structurePatternProblems(kinds, structure) {
+  const found = [];
+  for (const row of structure?.rows ?? []) {
+    if (!row || typeof row.pattern !== "string") continue;
+    const [name, slot] = row.pattern.split("#");
+    const kind = kinds.find((item) => item.name === name);
+    if (!kind) continue;
+    const which = `the structure row ${row.entity} × ${row.task}`;
+    if (kind.modes !== null && row.mode && !kind.modes.includes(String(row.mode))) {
+      found.push(
+        `${which} opens the template ${name} in the mode ${row.mode}, which ${kind.file} does not declare (it declares ${kind.modes.join(", ") || "none"})`,
+      );
+    }
+    if (
+      kind.slots !== null &&
+      slot !== undefined &&
+      !kind.slots.some((item) => item.name === slot)
+    ) {
+      found.push(
+        `${which} names the slot ${slot} of the template ${name}, which ${kind.file} does not have (it has ${kind.slots.map((item) => item.name).join(", ") || "none"})`,
+      );
+    }
+  }
+  return found;
+}
+
+// The parts of a screen: the files that draw (.tsx, .jsx) which its file loads by a path from its
+// own folder (`./`). What it loads through the alias or from a folder above is shared, not a part
+// of its own, and is not read; nor are the parts of its parts.
+export function screenParts(file, sources) {
+  const text = withoutComments(sources?.[file] ?? "");
+  const folder = path.posix.dirname(file);
+  const parts = new Set();
+  for (const found of text.matchAll(/\b(?:from|import\()\s*["'](\.\/[^"']+)["']/g)) {
+    // `./Part.js` is how ECMAScript modules in TypeScript name `./Part.tsx`.
+    const base = path.posix.join(folder, found[1]).replace(/\.jsx?$/, "");
+    const tries = [base, `${base}.tsx`, `${base}.jsx`, `${base}/index.tsx`, `${base}/index.jsx`];
+    const hit = tries.find((item) => item in sources && /\.[jt]sx$/.test(item));
+    if (hit && hit !== file) parts.add(hit);
+  }
+  return [...parts].sort();
 }
 
 // Why a kind's reference screen cannot stand as one, or null. It is a real screen of the registry,

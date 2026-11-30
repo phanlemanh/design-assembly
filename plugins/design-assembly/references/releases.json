@@ -565,6 +565,13 @@
       "scripts": "0958e5c3a6c1fafdeecb6a9720a7f009982d6aa2",
       "tool": "c406f802f174b848560e5d0ef320c770ecfe0e5c",
       "note": "Outside standards are now sources of the standard decisions, so component-level and page-layouts become core and an audit counts 42 core decisions instead of 40. A repository that reached the core-components or templates tier without answering them drops a tier after this upgrade; none of the sample repositories the plugin's tests pin drops, as all stop below those tiers. A repository with screens is not core-complete while its structure ledger lacks an entity and task."
+    },
+    {
+      "version": "0.89.0",
+      "templates": "d1b3300a61a46de0d89a0e18aa475cb036d91c80",
+      "scripts": "c9cf0a9e824768b23c737c973072cbb826a4b86a",
+      "tool": "6e46bb64f015f9e0596ee45520633273afff66ef",
+      "note": "A template's page may declare, inside khuon, the modes it opens in and its named slots with their places and files; page-layouts then fails where a screen of the kind builds a part no slot names, or where a structure row opens the template in a mode it does not declare or names a slot it does not have. A page without them is read as before, so no repository turns red by upgrading."
     }
   ]
 }
