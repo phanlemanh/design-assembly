@@ -1,12 +1,13 @@
 # Lệnh init trên một hồ sơ Claude Code sạch (lát 14.3)
 
-Lượt thử ngày 2026-11-29 cho lát 14.3 của đề bài [0019](../../wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md),
+Lượt thử ngày 2026-11-29, phần C nối thêm ngày 2026-11-30, cho lát 14.3 của đề bài [0019](../../wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md),
 tiêu chí 18 và 19. Quyết định của lệnh đem thử: [0139](../../wiki/decisions/0139-init-detects-drafts-asks-once-and-declares-at-repo-level.md).
 
 **Kết quả ngắn:** phần cài (A) chạy trọn và cho thấy hình thật của danh sách plugin. Phiên có mô hình của phần B **không
 chạy được**: hồ sơ sạch chưa đăng nhập Claude Code, và lượt thử không được đăng nhập thay ai. Nửa không mô hình của B (các
-script mà skill `init` gọi) chạy bằng tay. Phần C và điều chưa rõ 2 đi được tới chỗ cần một cú bấm của người, rồi dừng.
-Điều chưa rõ 3 không thử, có chủ ý. Tiêu chí 18 vì thế **chưa đạt trọn**; điều còn thiếu là các dòng giới hạn kê cuối trang.
+script mà skill `init` gọi) chạy bằng tay. Phần C và điều chưa rõ 2 đi được tới chỗ cần một cú bấm của người, rồi dừng;
+ngày hôm sau chủ repo tự bấm, và điều chưa rõ 1 có câu trả lời: **tin thư mục không cài plugin đã khai**, vẫn cần một lệnh
+cài. Điều chưa rõ 3 không thử, có chủ ý. Tiêu chí 18 vì thế **chưa đạt trọn**; điều còn thiếu là các dòng giới hạn kê cuối trang.
 
 ## Lời cho phép và giới hạn
 
@@ -17,6 +18,10 @@ script mà skill `init` gọi) chạy bằng tay. Phần C và điều chưa rõ
   thư mục rỗng mới đặt vào `CLAUDE_CONFIG_DIR` cho từng lời gọi `claude`. Hồ sơ thật của chủ repo không bị đọc hay ghi.
 - Không đăng nhập, không chép tệp xác thực, không bấm hộp thoại tin thư mục hay duyệt máy chủ nào, không dùng
   `--dangerously-skip-permissions`.
+- Ngày 2026-11-30 chủ repo tự chạy lệnh chờ tay ở cuối trang, trong panel terminal của ứng dụng: tự đăng nhập hồ sơ bỏ đi
+  `profile-2`, rồi tự mở `claude` một lần nữa trong repo bỏ đi **không** kèm `CLAUDE_CONFIG_DIR`, tức trên hồ sơ thường ngày
+  của mình, và tự bấm hộp thoại tin thư mục ở đó. Phiên điều khiển chỉ đọc màn hình terminal và các tệp của `profile-2` (không
+  đọc mục tài khoản), không bấm gì, không đọc hồ sơ thường ngày.
 
 ## Chạy trên gì
 
@@ -97,14 +102,14 @@ skill: không lệnh nào nói bắt đầu bằng lệnh nào, nên người ph
 bảng phích. Đường có `init` đọc từ `skills/init/SKILL.md` và điểm 10 của 0139 (skill `init` đi tiếp `decide` và skill của
 lối trong cùng lượt), đối chiếu với các mã thoát đo ở trên. **Cột «có init» chưa đo trong một phiên có mô hình.**
 
-| Đếm                                      | Hôm nay, không `init`                                                 | Có `init`                                                                               | Nguồn của con số                  |
-| ---------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------- |
-| Lệnh cài plugin                          | 2 (`/plugin marketplace add …`, `/plugin install …`)                  | 2, như nhau                                                                             | đo ở phần A (bản dòng lệnh)       |
-| Lệnh của plugin                          | 2: `/design-assembly:new` (tự biết mà chọn), `/design-assembly:plugs` | 1: `/design-assembly:init`                                                              | đọc từ skill; chưa đo trong phiên |
-| Câu phải đáp                             | các câu của lối `new`                                                 | các câu ấy, cộng 1 (`repo-declares`)                                                    | đo bằng script: đúng 1 câu thêm   |
-| Tự cài trên máy để tới cổng xanh và bảng | 0                                                                     | 0                                                                                       | đo ở bản sao `--starter`          |
-| Máy quyết thay người                     | —                                                                     | 0: không gì được khai trước lời đáp                                                     | đo bằng script                    |
-| Người thứ hai: lệnh để có plugin         | 2, như người đầu (repo không khai gì)                                 | chưa biết sau khi tin thư mục; **trước** khi tin, vẫn 2 (cài một lệnh thất bại, phần C) | đo một nửa ở phần C               |
+| Đếm                                      | Hôm nay, không `init`                                                 | Có `init`                                                                                       | Nguồn của con số                  |
+| ---------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------- |
+| Lệnh cài plugin                          | 2 (`/plugin marketplace add …`, `/plugin install …`)                  | 2, như nhau                                                                                     | đo ở phần A (bản dòng lệnh)       |
+| Lệnh của plugin                          | 2: `/design-assembly:new` (tự biết mà chọn), `/design-assembly:plugs` | 1: `/design-assembly:init`                                                                      | đọc từ skill; chưa đo trong phiên |
+| Câu phải đáp                             | các câu của lối `new`                                                 | các câu ấy, cộng 1 (`repo-declares`)                                                            | đo bằng script: đúng 1 câu thêm   |
+| Tự cài trên máy để tới cổng xanh và bảng | 0                                                                     | 0                                                                                               | đo ở bản sao `--starter`          |
+| Máy quyết thay người                     | —                                                                     | 0: không gì được khai trước lời đáp                                                             | đo bằng script                    |
+| Người thứ hai: lệnh để có plugin         | 2, như người đầu (repo không khai gì)                                 | 1 trên hồ sơ đã biết marketplace (tin thư mục không cài); 2 trên hồ sơ chưa biết, trước khi tin | đo ở phần C                       |
 
 Số câu của lối `new` (bộ dẫn) như nhau ở hai đường và không đếm được khi không có phiên; lối không người cho thấy ba câu
 chủ repo chờ ở một repo chỉ có sàn.
@@ -121,14 +126,36 @@ Repo bỏ đi đã khai plugin (sau lời đáp đóng thế ở phần B, commi
 
 Vậy **trước khi tin thư mục**, khai ở cấp repo không cho người thứ hai gì: dòng cài một lệnh mà `init` in không chạy được,
 người vẫn gõ hai lệnh của README. Điều chưa rõ 1 nằm ở **sau** hộp thoại tin thư mục, và hộp thoại ấy chỉ hiện ở phiên
-tương tác, sau khi hồ sơ đăng nhập. Cả hai là việc tay của người; lượt dừng ở đây. `profile-2` để nguyên cho lệnh của chủ
-repo ở cuối trang.
+tương tác, sau khi hồ sơ đăng nhập. Cả hai là việc tay của người; lượt ngày đầu dừng ở đây.
+
+### Sau khi tin thư mục (chủ repo tự bấm, 2026-11-30)
+
+Phiên tương tác chủ repo bấm chạy trên hồ sơ thường ngày của chủ repo, không phải `profile-2` (xem «Lời cho phép»). Hồ sơ
+ấy **đã biết** marketplace `design-assembly` từ trước và chưa cài plugin trong repo này. Chủ repo đọc màn hình và chép lại:
+
+| Bước                          | Thấy gì                                                                                                                                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hộp thoại tin thư mục         | chỉ nói tin thư mục sẽ nạp `.claude/settings.json`; không nhắc plugin hay marketplace nào                                                                                                 |
+| Ngay sau khi tin              | không có câu hỏi nào về plugin hay marketplace của repo                                                                                                                                   |
+| `/plugin list`, tab Installed | không có dòng `design-assembly` nào: plugin đã khai **không** được cài, không được bật                                                                                                    |
+| tab Marketplaces              | `design-assembly` có (hồ sơ đã biết nó từ trước, không do tin thư mục)                                                                                                                    |
+| tab Errors                    | «Plugin "design-assembly" is on in project settings but isn't installed here», kèm gợi ý chạy `claude plugin install design-assembly@design-assembly --scope project` để cài cho repo này |
+
+Còn `profile-2`, xem lại bằng dòng lệnh sau khi chủ repo thoát: đã đăng nhập, không có repo nào được tin, `claude plugin
+list --json` vẫn chỉ bốn plugin `@builtin`, danh sách marketplace chỉ có thư mục dựng sẵn của Anthropic.
+
+Vậy: **tin thư mục không cài plugin đã khai.** Claude Code biết repo khai nó, nhưng chỉ báo trong tab Errors của `/plugin`,
+không hỏi khi mở phiên. Người thứ hai có hồ sơ đã biết marketplace gõ đúng 1 lệnh cài; dòng `init` in («trust the folder
+when Claude Code asks, then `/plugin install design-assembly@design-assembly`») nêu đúng hai bước ấy. Gợi ý của Claude Code
+kèm `--scope project`, dòng `init` thì không; cài không kèm phạm vi có đủ không thì chưa thử. Trên hồ sơ **chưa** biết
+marketplace, tin thư mục có thêm marketplace khai trong `extraKnownMarketplaces` không thì chưa thử (hồ sơ được tin đã biết
+nó); nếu không, dòng `init` thiếu bước `marketplace add` và lệnh cài thất bại như ở `profile-3`.
 
 ## Ba điều tài liệu chưa rõ
 
 | Điều                                                                                          | Kết quả                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Tin thư mục có tải plugin khai trong `enabledPlugins` không, hay còn cần `/plugin install` | **Chưa trả lời.** Trước khi tin: không tải, không thấy marketplace, lệnh cài một mình thất bại (phần C). Sau khi tin: chờ chủ repo đăng nhập hồ sơ bỏ đi và tự bấm. Dòng `init-install-line-not-tried` được thu hẹp, vẫn mở                                                                                                                                                                                                                                                                                                                                                         |
+| 1. Tin thư mục có tải plugin khai trong `enabledPlugins` không, hay còn cần `/plugin install` | **Đã trả lời: vẫn cần `/plugin install`.** Trước khi tin: không tải, không thấy marketplace, lệnh cài một mình thất bại. Sau khi tin, trên hồ sơ đã biết marketplace: không cài, không hỏi; tab Errors của `/plugin` báo plugin bật ở repo mà chưa cài và gợi ý lệnh cài `--scope project` (phần C). Còn mở: tin thư mục có thêm marketplace cho hồ sơ chưa biết nó không. Dòng `init-install-line-not-tried` thu hẹp lần nữa, vẫn mở                                                                                                                                               |
 | 2. `.mcp.json` ở cấp repo cho máy chủ chạy tại máy (stdio)                                    | **Một nửa.** Bản sao `<nháp>/trial/repo-mcp` có `.mcp.json` một mục `"type": "stdio"`, lệnh `node` chạy một máy chủ đóng thế vô hại (chỉ đáp `initialize` và danh sách công cụ rỗng, ghi mỗi lời gọi). `claude mcp list` và `claude mcp get` thoát 0, đọc mục ấy là «Project config (shared via .mcp.json)», «Type: stdio», trạng thái «⏸ Pending approval (run `claude` to approve)»; máy chủ đóng thế **không được khởi động** (tệp ghi lời gọi không được tạo). Sau khi duyệt: chưa thử, vì duyệt là cú bấm của người. Dòng mới `repo-mcp-stdio-server-after-approval-not-tried` |
 | 3. Token đăng nhập của máy chủ MCP được giữ ở đâu                                             | **Không thử, có chủ ý:** muốn biết phải đăng nhập một tài khoản, điều lượt này không được làm. `init` không ghi token nào nên không gì của plugin dựa vào chỗ giữ ấy. Dòng mới `mcp-sign-in-token-store-not-tried`                                                                                                                                                                                                                                                                                                                                                                  |
 
@@ -144,28 +171,32 @@ repo ở cuối trang.
 ## Điều không thử
 
 - Phiên có mô hình của phần B và mọi con số «gõ mấy lệnh» đo trong phiên: hồ sơ chưa đăng nhập.
-- Sau hộp thoại tin thư mục (điều chưa rõ 1) và sau khi duyệt máy chủ stdio (điều chưa rõ 2): cú bấm của người.
+- Tin thư mục trên một hồ sơ **chưa** biết marketplace (nửa còn lại của điều chưa rõ 1): hồ sơ chủ repo bấm đã biết nó.
+- Sau khi duyệt máy chủ stdio (điều chưa rõ 2): cú bấm của người.
 - Chỗ giữ token MCP (điều chưa rõ 3): cần đăng nhập.
 - Lệnh cài một phích của marketplace Claude Code tự thêm (`/plugin install …` không kèm `marketplace add`) trên hồ sơ sạch:
   cần tải một plugin khác, lời cho phép không gồm việc ấy, và cần hồ sơ đã đăng nhập để biết marketplace ấy có được tự thêm
   không (dòng mới `init-next-steps-assume-the-marketplace-added-for-you`).
-- Không sửa mã: dòng cài mà `init` in chưa được chứng là sai (chỉ thấy nó không chạy khi chưa tin thư mục), và bộ đọc danh
+- Không sửa mã: dòng cài mà `init` in chưa được chứng là sai (sau khi tin, trên hồ sơ đã biết marketplace, nó nêu đúng lệnh
+  còn cần; chỉ thấy nó không chạy khi hồ sơ chưa biết marketplace và chưa tin), và bộ đọc danh
   sách plugin đọc đúng hình thật; hai chỗ lệch nhỏ thấy được thành dòng giới hạn, việc sửa là một lát chủ repo mở.
 
 ## Việc chờ tay chủ repo
 
-Một lệnh, chạy trong Terminal của máy (thay `<nháp>` bằng đường dẫn báo cáo của phiên nêu). Nó mở Claude Code tương tác
-trên hồ sơ bỏ đi `profile-2`, trong repo bỏ đi; chủ repo tự đăng nhập (nếu muốn), tự nhận hộp thoại tin thư mục, gõ
-`/plugin` xem plugin `design-assembly` đã có chưa, rồi thoát; sau đó lệnh in danh sách plugin của hồ sơ ấy:
+Ngày đầu, lượt để lại một lệnh mở Claude Code tương tác trên `profile-2` trong repo bỏ đi. Ngày 2026-11-30 chủ repo chạy
+nó và đăng nhập `profile-2`, nhưng hộp thoại tin thư mục được bấm ở lần mở `claude` sau, trên hồ sơ thường ngày (phần C).
+Còn lại một việc, cùng lệnh ấy, chạy lại (thay `<nháp>` bằng đường dẫn báo cáo của phiên nêu); `profile-2` nay đã đăng nhập
+và chưa tin repo nào:
 
 ```bash
-cd "<nháp>/trial/repo" && CLAUDE_CONFIG_DIR="<nháp>/trial/profile-2" claude; CLAUDE_CONFIG_DIR="<nháp>/trial/profile-2" claude plugin list --json
+cd "<nháp>/trial/repo" && CLAUDE_CONFIG_DIR="<nháp>/trial/profile-2" claude; CLAUDE_CONFIG_DIR="<nháp>/trial/profile-2" claude plugin marketplace list
 ```
 
-Đăng nhập vào hồ sơ bỏ đi là quyết định của chủ repo: trên macOS nó để lại một mục xác thực riêng cho hồ sơ ấy. Nếu
-`design-assembly@design-assembly` có trong danh sách in ra mà chủ repo không gõ `/plugin install`, thì tin thư mục là đủ
-(một bước, không lệnh); nếu không, cần thêm đúng dòng `init` in. Kết quả ấy đóng hay sửa dòng `init-install-line-not-tried`,
-và hồ sơ đã đăng nhập cũng cho phép chạy phần B có mô hình ở một lượt sau.
+Chủ repo tự bấm hộp thoại tin thư mục, mở `/plugin`, xem tab Marketplaces có `design-assembly` không và tab Errors báo
+gì, không cài gì, rồi `/exit`; lệnh sau in danh sách marketplace của chính `profile-2`. Có `design-assembly` thì dòng
+`init` in là đủ cho cả người chưa có marketplace và dòng `init-install-line-not-tried` đóng; không có thì dòng ấy thiếu
+bước `marketplace add` và thành một lỗi cần sửa. Hồ sơ đã đăng nhập cũng cho phép chạy phần B có mô hình ở một lượt sau,
+nếu chủ repo cho.
 
 ## Sổ giới hạn sau ba lát (tiêu chí 19)
 
@@ -175,8 +206,9 @@ và hồ sơ đã đăng nhập cũng cho phép chạy phần B có mô hình �
 
 Thu hẹp, vẫn mở:
 
-- `init-install-line-not-tried`: trước khi tin thư mục, khai ở cấp repo không cho gì và cài một lệnh thất bại; sau khi tin
-  chưa thử.
+- `init-install-line-not-tried`: trước khi tin thư mục, khai ở cấp repo không cho gì và cài một lệnh thất bại; sau khi tin,
+  trên hồ sơ đã biết marketplace, plugin vẫn không được cài và dòng `init` nêu đúng lệnh còn cần; còn mở: hồ sơ chưa biết
+  marketplace có được thêm nó khi tin không, và cài không kèm `--scope project` có đủ không.
 
 Thêm, mỗi điều một dòng:
 
