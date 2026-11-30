@@ -869,7 +869,7 @@
         {
           "id": "16.2",
           "what": "Sổ tầng cấu trúc: mỗi đối tượng, mỗi việc ở bề mặt nào, chế độ nào, khuôn nào; phép kiểm «đã phủ chưa» và lệnh đọc cho vòng thi công",
-          "state": "todo",
+          "state": "doing",
           "ref": "Đổi hợp đồng sổ, cần người duyệt. Dựng trên phép screen-actions đã có (đề bài 0003): plugin đã đọc entity và kind của mỗi thao tác và biết màn nào mang thao tác nào; phần mới là bề mặt, chế độ và khuôn của từng việc, là cột chủ repo quyết. Repo không có bảng thao tác thì không có gì để suy: phụ thuộc đề xuất 1 và 2 của Repo Standards (trang ranh giới ba kho của Repo Standards, mục «Nguồn đối tượng × việc: soát ngày 2026-11-30» (gộp vào nhánh chính của kho ấy ở PR 95))"
         },
         {

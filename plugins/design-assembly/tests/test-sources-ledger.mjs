@@ -109,7 +109,7 @@ const healthy = () =>
 
 test("the sources are a ledger of the contract, one file per source, and settled", () => {
   // Thirteen ledgers until spec 0015 added the conform records.
-  assert.equal(Object.keys(LEDGERS).length, 14);
+  assert.equal(Object.keys(LEDGERS).length, 15);
   assert.equal(LEDGERS.sources.folder, SOURCES_FOLDER);
   assert.equal(SOURCES_FOLDER, "design/sources");
   assert.equal(LEDGERS.sources.version, 1);

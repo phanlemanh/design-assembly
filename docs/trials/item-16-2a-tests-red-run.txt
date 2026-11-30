@@ -1,0 +1,22 @@
+# Item 16.2a: tests/test-structure.mjs, run before the code (stub module exporting empty answers)
+# node --test plugins/design-assembly/tests/test-structure.mjs, result lines only
+ℹ fail 7
+ℹ pass 0
+ℹ tests 7
+✖ a ledger that answers every pair is covered; never and later need no row; via is in-parent
+✖ a pair a screen carries with no row is red, naming entity, task and screen
+✖ a repository with screens and no table of actions is told once, its rows read, not covered
+✖ a row without a surface or a mode is red
+✖ a value outside the approved lists is red, at the gate and in the ledger's shape
+✖ the contract has the ledger structure, version 1, with the ten keys of the spec
+✖ the ledger may be a folder, one file per entity, like the screens
+# Fix round (review Should-fix 1 and 2): two tests added, run before the fix
+✔ a ledger that answers every pair is covered; never and later need no row; via is in-parent
+✔ a pair a screen carries with no row is red, naming entity, task and screen
+✔ a repository with screens and no table of actions is told once, its rows read, not covered
+✔ a row without a surface or a mode is red
+✔ a value outside the approved lists is red, at the gate and in the ledger's shape
+✔ the contract has the ledger structure, version 1, with the ten keys of the spec
+✔ the ledger may be a folder, one file per entity, like the screens
+✖ a second row for one entity and task is red, and every row is held
+✖ rows that are not a list fail the shape, in one file and in a part of the folder

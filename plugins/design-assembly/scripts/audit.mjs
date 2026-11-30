@@ -46,6 +46,16 @@ import {
 } from "../templates/tools/design-assembly/source-folders.mjs";
 import { workspaceOf, workspaceLines } from "./workspace.mjs";
 import { brandGaps, gapLines } from "./brand-assets.mjs";
+import {
+  readModel,
+  structureCoverage,
+} from "../templates/tools/design-assembly/screen-actions.mjs";
+import { ledgerText as screensLedgerText } from "../templates/tools/design-assembly/screen-fragments.mjs";
+import {
+  readScreenLedger,
+  readStructure,
+  SCREEN_LEDGER,
+} from "../templates/tools/design-assembly/screen-ledger.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const reference = (name) =>
@@ -507,6 +517,8 @@ export function audit(root) {
     slips: slips(root),
     // What the brand assets lack, which no check holds: only where there is something to say.
     ...brandKey(root),
+    // The structure tier (spec 0021): only for a repository with screens.
+    ...structureKey(root),
     limits: {
       open: open.length,
       high: open.filter((limit) => limit.severity === "high").map((limit) => limit.id),
@@ -514,6 +526,28 @@ export function audit(root) {
     },
     // Where this plugin is blind: every open row of its limits ledger, in the ledger's own words.
     blind: open.map(({ id, area, severity, note }) => ({ id, area, severity, note })),
+  };
+}
+
+// Whether the structure ledger covers what the screens carry. A repository with screens and no
+// table of actions is not covered, however its rows read: nothing says which pairs it needs.
+function structureKey(root) {
+  const screens = screensLedgerText(root, SCREEN_LEDGER);
+  if ((readScreenLedger(screens)?.screens ?? []).length === 0) return {};
+  const structure = readStructure(root);
+  const { source, problems, notes } = structureCoverage({
+    screens,
+    model: readModel(root),
+    structure,
+  });
+  return {
+    structure: {
+      source,
+      covered: source !== null && problems.length === 0,
+      rows: structure?.rows.length ?? 0,
+      open: problems,
+      ...(source === null ? { why: notes[0] } : {}),
+    },
   };
 }
 

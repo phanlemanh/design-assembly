@@ -7877,6 +7877,28 @@
       "where": ["spec 0020", "trials"],
       "status": "open",
       "note": "The reader counts every object, list and list item it keeps and refuses past two million, and keeps at most 200 000 variable and collection nodes. The two numbers were set by hand: a flood of tiny nodes and a hundred thousand variables in one collection were tried, the flood in a process with a heap of 256 MB, but not every shape a hostile file could take, so a file that stays under both counts with heavier values may still need more memory than a small machine has."
+    },
+    {
+      "id": "structure-coverage-not-laid-by-adopt",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0021", "checks"],
+      "status": "open",
+      "note": "The gate runs the row structure-coverage once a repository's tool data names it; adopt and the guide do not lay it yet, and no command reads or writes the structure ledger. Both come with the second half of item 16.2 (spec 0021, criteria 7 to 9)."
+    },
+    {
+      "id": "structure-pairs-from-buttons-only",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0021", "checks"],
+      "status": "open",
+      "note": "A screen carries an entity and a task only through the actions it opens with and offers: an entity a screen shows with no action named on it carries no pair, attach is read only from an action of kind attach, and a repository whose table of actions spells its keys its own way is read in the contract's keys until the read command takes a table of keys."
     }
   ]
 }

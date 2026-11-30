@@ -41,6 +41,17 @@ import { parseLedger } from "./ledger.mjs";
 import { ledgerText, readFragments } from "./screen-fragments.mjs";
 import { FRAGMENTS_SHARED, fragmentsFolder, readScreenLedger } from "./screen-ledger.mjs";
 import { frontMatter } from "./screens.mjs";
+import {
+  MODES,
+  SAVE,
+  STRUCTURE_FOLDER,
+  STRUCTURE_LEDGER,
+  STRUCTURE_SHARED,
+  readStructure,
+  structureOfText,
+  SURFACES,
+  THEN,
+} from "./screen-ledger.mjs";
 
 // A field: its type, whether it must be there, the values it may take, and what it holds.
 // `fields` describes an object's own keys; `open: true` lets it carry keys of its own besides.
@@ -277,6 +288,40 @@ export const LEDGERS = {
     },
     // And keys of its own beside the screens.
     open: true,
+  },
+  // The structure tier of a screen (spec 0021): for each entity and task, the surface it happens
+  // on, its mode, the screen and template that carry it, where the person lands after it and how
+  // it is saved. Kept as one file or as a folder of one file per entity, like the screens.
+  structure: {
+    file: STRUCTURE_LEDGER,
+    question:
+      "on which surface, in which mode and on which screen each task on each entity happens",
+    born: BORN.firstEntry,
+    writer: "a person, the owner's word row by row",
+    version: 1,
+    format: "yaml-structure",
+    fragments: { folder: STRUCTURE_FOLDER, shared: STRUCTURE_SHARED, named_by: "entity" },
+    root: {
+      version: required({ type: "number|string" }),
+      rows: required(
+        list({
+          type: "object",
+          fields: {
+            entity: required(text),
+            // view, create, attach, edit, remove, or the name of a command.
+            task: required(text),
+            actions: list(text),
+            surface: { ...text, values: SURFACES },
+            mode: { ...text, values: MODES },
+            screen: text,
+            pattern: { type: "string|null" },
+            then: { ...text, values: THEN },
+            save: { ...text, values: SAVE },
+            decided: text,
+          },
+        }),
+      ),
+    },
   },
   intake: {
     file: INTAKE_LEDGER,
@@ -2072,7 +2117,14 @@ export function shapeProblems(kind, textOfFile, file = LEDGERS[kind]?.file) {
   if (ledger.format === "json-sources") return sourceProblems(textOfFile, file);
   if (ledger.format === "json-conform") return conformProblems(textOfFile, file);
   let data;
-  if (ledger.format === "yaml-screens") {
+  if (ledger.format === "yaml-structure") {
+    const { version, rows, faults } = structureOfText(textOfFile, file);
+    if (faults.length > 0) return faults;
+    data = {
+      ...(version === undefined ? {} : { version }),
+      ...(/^rows:/m.test(textOfFile) ? { rows } : {}),
+    };
+  } else if (ledger.format === "yaml-screens") {
     const { screens, ...rest } = readScreenLedger(textOfFile);
     data = { ...rest, ...(/^screens:/m.test(textOfFile) ? { screens } : {}) };
   } else if (ledger.format === "yaml-ledger") {
@@ -2244,6 +2296,24 @@ export function presentLedgers(root) {
   const found = [];
   for (const [kind, ledger] of Object.entries(LEDGERS)) {
     const files = [];
+    if (ledger.format === "yaml-structure") {
+      // One file or a folder of one file per entity: one ledger, read as data.
+      const read = readStructure(root);
+      if (read) {
+        const { file, faults, ...data } = read;
+        found.push({
+          kind,
+          file,
+          problems: [
+            ...(newerProblem(kind, data)
+              ? [newerProblem(kind, data)]
+              : objectProblems(data, ledger.root, ledger.open, file)),
+            ...faults,
+          ],
+        });
+      }
+      continue;
+    }
     if (ledger.folder) {
       const full = path.join(root, ledger.folder);
       if (existsSync(full)) {
