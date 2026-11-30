@@ -7855,6 +7855,17 @@
       "note": "To keep the variables of a saved design file, the skill has the reader's command print the export and a shell redirect write it into the repository: no command checks where it lands (inside the repository, outside design/sources/) before the pin does, and the export is one line of JSON, which a formatter of the repository may rewrite before it is pinned. variables-source then refuses a wrong place, by criterion 11 of spec 0020, but only after the file is written."
     },
     {
+      "id": "saved-design-file-library-copy-picked-differently",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "When a file holds more than one copy of the same library variable, under one key, the reader takes the copy the key and version point to, and the outside reader took another: on the one real file measured, 199 aliases of library copies reach a different copy of the same variable, and 264 variables of library copies sit in a different copy of the same collection. No value of the file's own collections differs. Which copy is right is not known without the design tool's own export of the file."
+    },
+    {
       "id": "saved-design-file-value-budget-sized-by-hand",
       "area": "capabilities",
       "kind": "unproven",

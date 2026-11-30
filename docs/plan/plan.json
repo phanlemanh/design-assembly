@@ -822,8 +822,8 @@
         {
           "id": "15.3",
           "what": "Thử trên tệp thật, đối chiếu với bản xuất cũ",
-          "state": "todo",
-          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 14 đến 16. Cần chủ repo cho đọc tệp của anh, và trần token"
+          "state": "done",
+          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 14 đến 16. Xong ngày 2026-11-30 trên nhánh tại máy, chưa đẩy, với lời chủ repo cho đọc cả tệp («Mở lát 15.3»): docs/trials/item-15-3-reader-on-the-real-file.md"
         },
         {
           "id": "15.4",
