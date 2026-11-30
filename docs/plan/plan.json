@@ -810,8 +810,8 @@
         {
           "id": "15.1",
           "what": "Bộ đọc viết sạch, tệp mẫu tự dựng, soát an toàn",
-          "state": "todo",
-          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 1 đến 8. Viết sạch bởi một phiên mới, không đọc mã của công cụ đọc bên thứ ba hay bản sao nào của nó. Cần chủ repo cho đọc phần đầu và cấu trúc tệp của anh"
+          "state": "done",
+          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 1 đến 8. Viết sạch bởi một phiên mới, không đọc mã của công cụ đọc bên thứ ba hay bản sao nào của nó. Xong ngày 2026-11-30 trên nhánh tại máy, chưa đẩy: docs/trials/saved-design-file-shape-as-read.md; plugins/design-assembly/tests/test-saved-design-file.mjs và test-saved-design-file-hostile.mjs; lượt soát an toàn độc lập duyệt sau vòng sửa"
         },
         {
           "id": "15.2",
