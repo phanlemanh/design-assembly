@@ -31,6 +31,9 @@ Stack: React + TypeScript SPA — Vite, npm, ESLint (react-hooks), Prettier, Vit
   evidence in the stage's `closed`, and set the item states in the same change as the work.
 - When every stage is closed the plan is finished and `make plan` says so. Until the owner approves a
   new plan, every branch says `Plan: off-plan — <why>`.
+- The acceptance kit (delivery-loop) is installed here only so that it can read this repo's design
+  ledgers. Work in this repo does not run through the kit's loop, its gates or its roadmap: the plan
+  of record and `make check` are the gates (decision 0141).
 
 ## Before you change code
 
