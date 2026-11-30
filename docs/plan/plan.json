@@ -16,7 +16,11 @@
     "wiki/decisions/0050-a-repository-may-keep-the-ledger-of-screens-one-file-per-screen.md",
     "wiki/decisions/0051-derived-files-are-written-before-the-repositorys-own-readers.md",
     "wiki/decisions/0052-the-intake-ledger-joins-the-contract-one-file-per-block.md",
-    "wiki/decisions/0053-a-command-says-which-screens-a-change-reaches.md"
+    "wiki/decisions/0053-a-command-says-which-screens-a-change-reaches.md",
+    "wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md",
+    "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md",
+    "wiki/decisions/0140-the-next-plan-stages-14-15-and-16.md",
+    "docs/trials/how-outside-standards-settle-screen-structure.md"
   ],
   "stages": [
     {
@@ -739,6 +743,164 @@
         "on": "2026-11-29",
         "evidence": "Chứng cứ đối chiếu trên nhánh chính 5ad778e (sau PR 176), plugin 0.79.0. Dòng một, ở ứng dụng mẫu của kho này (PR 175, docs/trials/item-12-3-sample-app-brand-assets.md): sổ nguồn có dòng bộ biểu tượng lucide-react ghim 1.72.0, giấy phép ISC gói tự khai cùng nơi đọc, và hàng chờ giữ lời chủ repo giữ bộ ấy («Giữ lucide-react (Recommended)»); lựa chọn logo là logo chữ của sàn với chữ «Sample App», theo lời chủ repo («Giữ logo chữ (Recommended)», «Sample App»); cổng thoát 0 (44 quyết định, 88 phép kiểm), status và make check thoát 0. Dòng hai, trên một bản sao dựng lại từ đầu (PR 176, docs/trials/item-12-3-one-sitting-on-a-fresh-copy.md): trong một lượt ngồi 25 phút ngày 2026-11-29, một tác tử dựng theo đề chuẩn để lại dòng bộ biểu tượng đã ghim do chủ repo giữ và dòng logo ghim 26 tệp với phương án chủ repo chọn (cloud-gap), giấy phép theo luật tài sản của repo; chủ repo được hỏi hai lần, bấm sáu nhãn, không gõ tay câu nào; số lần máy quyết thay bằng 0 theo cách đếm của trang ấy; cổng, status và make check của bản sao thoát 0. Phiên điều phối kiểm độc lập trước khi mỗi PR gộp: make check thoát 0 (107 bài đơn vị, 80 bài trình duyệt, 1 699 bài của plugin); trên bản nhân của ứng dụng mẫu và trên bản chép của bản sao, cổng đỏ khi gỡ lời chủ repo giữ bộ biểu tượng, khi gỡ lời chọn logo (ở bản sao) và khi đổi một giá trị ghim; 26 mã băm của dòng logo khớp tệp; các lời đáp của chủ repo có trong bản ghi của hai phiên. Còn biết khi đóng. Ở ứng dụng mẫu: không phép kiểm nào giữ lời giữ logo chữ (dòng giới hạn floor-text-mark-answer-held-by-nothing); lệnh apply gỡ phép giữ ghim bộ biểu tượng và cổng vẫn xanh (apply-drops-the-icon-set-pin-check, mức nặng, chưa sửa; kho này đã ghi lại dòng nên phép kiểm có mặt); chưa ai xem khung ứng dụng bằng mắt sau khi đổi chữ. Ở lượt một lượt ngồi: tác tử dựng thấy ghi chú bộ nhớ của dự án mang hai luật của chủ repo; chữ của logo có hai lời khác nhau của chủ repo («Cloud Pier» ở câu mở lượt, «Ben May» ở hàng chờ, bản sao ghi lời sau); hai điều sát ranh giới quyết thay không tính vào số 0 (độ đậm chữ lấy mức sàn của skill; tờ phương án vẽ lại sau lời chọn, hình không đổi); mã thoát của lần ghi dòng logo thật không được ghi lại; biểu tượng trang chưa được xem trong trình duyệt; bản sao chưa thử trên một nhánh hay sau khi commit. Phích logo-design chưa có mục measured: phần đo còn lại nằm ở phần gác lại. Chủ repo cho đóng ngày 2026-11-29 («Đóng giai đoạn 12», đáp câu «Anh cho đóng giai đoạn 12 và chuyển phần đo còn lại của phích logo-design sang gác lại chứ?»). Đây là giai đoạn cuối của kế hoạch duyệt ngày 2026-11-15: mọi giai đoạn đã đóng. Công cụ kế hoạch nhận một kế hoạch đã xong hết theo lời chủ repo cùng ngày («Sửa công cụ», đáp câu «Anh cho sửa công cụ kế hoạch để nó nhận một kế hoạch đã xong hết chứ?»), wiki/decisions/0136-the-plan-tool-takes-a-finished-plan.md."
       }
+    },
+    {
+      "id": 14,
+      "name": "Vào trong một lượt",
+      "state": "current",
+      "parallel": [15],
+      "items": [
+        {
+          "id": "14.0",
+          "what": "Đề bài chi tiết cho cả giai đoạn, chủ repo duyệt",
+          "state": "done",
+          "ref": "wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md, đã duyệt ngày 2026-11-29 («Duyệt cả tám»): lệnh init một lượt, khoá get của tệp phích, khai plugin và máy chủ MCP ở cấp repo. Giai đoạn vào kế hoạch theo wiki/decisions/0140-the-next-plan-stages-14-15-and-16.md"
+        },
+        {
+          "id": "14.1",
+          "what": "Khoá get của mười một tệp phích, bảng phích in bước kế, README",
+          "state": "done",
+          "ref": "wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md, tiêu chí 1 đến 7. PR 183, plugin 0.81.0, wiki/decisions/0138-each-plug-file-says-where-to-get-its-plug.md; chủ repo nhận tám điểm máy chọn ngày 2026-11-29 («Nhận cả tám», PR 184). Làm khi kế hoạch chưa có giai đoạn này, commit ghi off-plan"
+        },
+        {
+          "id": "14.2",
+          "what": "Lệnh init và phần khai ở cấp repo",
+          "state": "done",
+          "ref": "wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md, tiêu chí 8 đến 17. PR 185, plugin 0.82.0, wiki/decisions/0139-init-detects-drafts-asks-once-and-declares-at-repo-level.md; chủ repo nhận mười tám điểm máy chọn ngày 2026-11-29 («Nhận cả mười tám», PR 187). Làm khi kế hoạch chưa có giai đoạn này, commit ghi off-plan"
+        },
+        {
+          "id": "14.3",
+          "what": "Lượt thử trên hồ sơ sạch, bản ghi, sổ giới hạn",
+          "state": "doing",
+          "ref": "wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md, tiêu chí 18 và 19. Lượt thử chạy ngày 2026-11-29 theo lời chủ repo («Cho chạy 14.3»), bản ghi docs/trials/init-on-a-clean-profile.md (PR 188). Tiêu chí 18 chưa đạt trọn: phiên một lệnh có mô hình chưa chạy vì hồ sơ sạch chưa đăng nhập (giới hạn init-one-command-session-not-measured), và điều sau hộp thoại tin thư mục chờ tay chủ repo (giới hạn init-install-line-not-tried)"
+        },
+        {
+          "id": "14.4",
+          "what": "Sửa điều lượt thử 14.3 chỉ ra ở lệnh init",
+          "state": "todo",
+          "ref": "Ba dòng giới hạn mở từ lượt thử: init-plugin-list-counts-built-in-plugins, init-starter-next-says-nothing-while-answers-wait, và dòng cài cho người mở repo sau (init-install-line-not-tried), dòng cuối tuỳ kết quả sau hộp thoại tin thư mục. Mở bằng lời chủ repo"
+        }
+      ],
+      "done_when": [
+        "Trên bản sao một repo trống với một hồ sơ sạch, sau lệnh cài plugin, một lệnh đưa người dùng tới cổng xanh và một bảng phích nêu bước kế cho mọi phích vắng, số lần máy quyết thay bằng 0",
+        "Một người mở repo ấy trên hồ sơ sạch thứ hai được đúng bộ plugin đã khai bằng không quá một lệnh"
+      ],
+      "needs_owner": [
+        "Tự đăng nhập hồ sơ bỏ đi và nhận hộp thoại tin thư mục trong lượt thử",
+        "Cho phép từng lượt thử tốn token, kèm trần",
+        "Mở từng lát"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Plugin tự đọc tệp thiết kế đã lưu",
+      "state": "next",
+      "parallel": [],
+      "items": [
+        {
+          "id": "15.0",
+          "what": "Đề bài chi tiết cho cả giai đoạn, chủ repo duyệt",
+          "state": "done",
+          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, đã duyệt ngày 2026-11-29 («Duyệt cả bảy»): bộ đọc biến của plugin, viết sạch, dựng và thử trên nhánh tại máy cho tới khi có lời về điều khoản của Figma. Giai đoạn vào kế hoạch theo wiki/decisions/0140-the-next-plan-stages-14-15-and-16.md"
+        },
+        {
+          "id": "15.1",
+          "what": "Bộ đọc viết sạch, tệp mẫu tự dựng, soát an toàn",
+          "state": "todo",
+          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 1 đến 8. Viết sạch bởi một phiên mới, không đọc mã của công cụ đọc bên thứ ba hay bản sao nào của nó. Cần chủ repo cho đọc phần đầu và cấu trúc tệp của anh"
+        },
+        {
+          "id": "15.2",
+          "what": "bring-in đọc tệp đã lưu, tệp phích, skill",
+          "state": "todo",
+          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 9 đến 13. Đi sau mục 14.1, đã xong, vì cả hai đổi tệp phích Figma"
+        },
+        {
+          "id": "15.3",
+          "what": "Thử trên tệp thật, đối chiếu với bản xuất cũ",
+          "state": "todo",
+          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 14 đến 16. Cần chủ repo cho đọc tệp của anh, và trần token"
+        },
+        {
+          "id": "15.4",
+          "what": "Điều khoản của Figma, lời phát hành, đẩy và gộp",
+          "state": "todo",
+          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 17 và 18. Mã của lát 1 đến 3 ở trên nhánh tại máy cho tới khi mục này có lời chủ repo"
+        }
+      ],
+      "done_when": [
+        "Từ một tệp .fig thật, một người mang biến vào bằng một lệnh của plugin, không tải, cài hay build gì ngoài plugin",
+        "Giá trị đọc được khớp bản xuất cũ, hay mỗi chỗ khác có lời giải thích",
+        "Lời chủ repo về điều khoản của Figma đã ghi trước khi mã rời máy"
+      ],
+      "needs_owner": [
+        "Cho đọc phần đầu và cấu trúc tệp .fig của anh, rồi cho đọc cả tệp ở lượt thử",
+        "Cho phép từng lượt tốn token, kèm trần",
+        "Đọc điều khoản của Figma và quyết",
+        "Cho đẩy mã bộ đọc"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Tầng cấu trúc của màn",
+      "state": "later",
+      "parallel": [],
+      "items": [
+        {
+          "id": "16.0",
+          "what": "Đề bài chi tiết cho cả giai đoạn, chủ repo duyệt",
+          "state": "todo",
+          "ref": "Năm mục gác lại của nhóm «Bố cục trong màn và lỗi lọt», docs/trials/how-outside-standards-settle-screen-structure.md, và trang ranh giới ba kho của Repo Standards, mục «Nguồn đối tượng × việc: soát ngày 2026-11-30» (lúc ghi còn ở nhánh docs/object-task-source-review của kho ấy, chưa gộp). Đề bài nêu: chủ repo nhận hay gạt từng ứng viên trong tám chỗ thiếu; điều giai đoạn này cần ở Repo Standards (bảng thao tác có mặt ở repo có màn, hợp đồng mối nối cho các khoá plugin đọc ở mô hình nghiệp vụ, trạng thái của bản ghi); lệnh đọc mà vòng thi công gọi ở cổng phạm vi; và đối chiếu với lát mẫu của repo đang dùng plugin"
+        },
+        {
+          "id": "16.1",
+          "what": "Chuẩn bên ngoài thành nguồn của quyết định chuẩn; audit tính tầng cấu trúc",
+          "state": "todo",
+          "ref": "Hôm nay 80 quyết định chuẩn rút từ bốn nguồn nội bộ (references/standard-decisions.json, mục sources), nên audit chấm đủ lõi khi tầng cấu trúc trống"
+        },
+        {
+          "id": "16.2",
+          "what": "Sổ tầng cấu trúc: mỗi đối tượng, mỗi việc ở bề mặt nào, chế độ nào, khuôn nào; phép kiểm «đã phủ chưa» và lệnh đọc cho vòng thi công",
+          "state": "todo",
+          "ref": "Đổi hợp đồng sổ, cần người duyệt. Dựng trên phép screen-actions đã có (đề bài 0003): plugin đã đọc entity và kind của mỗi thao tác và biết màn nào mang thao tác nào; phần mới là bề mặt, chế độ và khuôn của từng việc, là cột chủ repo quyết. Repo không có bảng thao tác thì không có gì để suy: phụ thuộc đề xuất 1 và 2 của Repo Standards (trang ranh giới ba kho của Repo Standards, mục «Nguồn đối tượng × việc: soát ngày 2026-11-30» (lúc ghi còn ở nhánh docs/object-task-source-review của kho ấy, chưa gộp))"
+        },
+        {
+          "id": "16.3",
+          "what": "Trang khuôn có chỗ trống và chế độ máy đọc; luật biểu mẫu, cách lưu và bản nháp, tên nút theo việc thành quyết định chuẩn",
+          "state": "todo",
+          "ref": "Mục gác lại thứ nhất của nhóm (chỗ trống có tên, chế độ đọc · sửa · bản nháp, luật xếp ô nhập) và các ứng viên 2, 3, 5, 6 của trang ghi. Luật trường và chế độ bản nháp thuộc kho này, không vào sàn của Repo Standards (kho ấy ghi «không mang»). Bản nháp và nút đổi theo trạng thái dựa trên trạng thái của bản ghi, việc Repo Standards chưa làm (đề xuất 3 của trang ranh giới)"
+        },
+        {
+          "id": "16.4",
+          "what": "Tờ giao việc một màn có ô bố cục, và tới được repo tự giữ sổ màn",
+          "state": "todo",
+          "ref": "Mục gác lại về tờ giao việc: lời dặn chạy brief chỉ được ghi khi plugin giữ sổ màn; 12 ô của tờ không ô nào hỏi về bố cục"
+        },
+        {
+          "id": "16.5",
+          "what": "Lỗi lọt về thiết kế đóng bằng một trong ba cách; câu «họ màn mới» đọc lời duyệt ở cổng phạm vi",
+          "state": "todo",
+          "ref": "Hai mục gác lại: giới hạn escapes-ledger-unenforced, và bức tường owner-calls hỏi chủ repo lần hai. Luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»)"
+        },
+        {
+          "id": "16.6",
+          "what": "Một lượt thử độc lập trên đề có màn tạo mới hay sửa, đo số chỗ phải đoán về bề mặt, chế độ và bố cục",
+          "state": "todo",
+          "ref": "Đề chuẩn của lượt thử 14 (giai đoạn 5) là việc lưu trữ trên ba màn kiểu danh sách, không có màn tạo mới. Cần chủ repo cho chạy"
+        }
+      ],
+      "done_when": [
+        "Trên một repo đã có quyết định ở tầng cấu trúc, một tác tử độc lập dựng một luồng tạo mới chỉ từ tờ giao việc, và không phải đoán bề mặt, chế độ hay cách xếp ô nhập",
+        "Trên một repo chưa có quyết định ấy, cổng đỏ trước khi dựng và câu hỏi tới chủ repo đúng một lần",
+        "Audit không chấm đủ lõi khi một đối tượng có việc mà chưa bề mặt nào được quyết"
+      ],
+      "needs_owner": [
+        "Mở giai đoạn sau khi một repo đang dùng plugin gộp lát mẫu («Sau lát Tạo mới»)",
+        "Nhận hay gạt từng ứng viên trong tám chỗ thiếu",
+        "Quyết cột bề mặt và chế độ của sổ tầng cấu trúc",
+        "Duyệt mỗi thay đổi hợp đồng sổ",
+        "Cho phép từng lượt thử tốn token"
+      ]
     }
   ],
   "parked_groups": [
@@ -912,36 +1074,36 @@
     },
     {
       "on": "2026-11-30",
-      "what": "Tầng cấu trúc của màn chưa có chỗ ghi và chưa có phép kiểm, đứng trên cả khuôn và luật xếp ô nhập: kiến trúc thông tin (mỗi đối tượng, mỗi việc xem · thêm · sửa · gỡ diễn ra ở bề mặt nào, chế độ nào; hôm nay vòng đời của đối tượng nằm ở ontology, màn và nút nằm ở sổ màn, không dòng nào nối hai bên; primary-task và information-order là phán đoán không có phép kiểm), cùng bảy chỗ thiếu cùng loại thấy khi đặt 80 quyết định chuẩn cạnh các chuẩn bên ngoài: cách lưu và bản nháp, ngữ pháp tên nút theo việc, luồng qua nhiều màn và điểm đến sau khi xong, đối tượng lồng nhau, luật biểu mẫu ngoài chuyện xếp ô (lúc báo lỗi, chỗ đặt nút, khoá nút gửi), đường về, và dễ học. Gốc chung: 80 quyết định chỉ rút từ bốn nguồn nội bộ (references/standard-decisions.json, mục sources), không chuẩn bên ngoài nào là nguồn, nên audit không thấy được tầng này. Bức tranh năm tầng, từng chuẩn đã đọc (SAP Fiori, Carbon, Shopify, Material, GOV.UK, Atlassian, NN/g, Atomic Design, Garrett, ISO 9241-110, OOUX), ngày đọc và điều chưa kiểm được nằm ở docs/trials/how-outside-standards-settle-screen-structure.md. Tám chỗ là ứng viên để chủ repo nhận hay gạt, không phải việc đã quyết. Khi mở: bắt đầu từ tầng này, rồi mới tới khuôn (mục dưới).",
-      "stage": 5,
+      "what": "Tầng cấu trúc của màn chưa có chỗ ghi và chưa có phép kiểm, đứng trên cả khuôn và luật xếp ô nhập: kiến trúc thông tin (mỗi đối tượng, mỗi việc xem · thêm · sửa · gỡ diễn ra ở bề mặt nào, chế độ nào; hôm nay mô hình nghiệp vụ nói thao tác nào thuộc đối tượng nào, và phép screen-actions nối thao tác với màn mang nó (đề bài 0003), nhưng không dòng nào nói việc ấy mở ra bề mặt nào, ở chế độ nào; primary-task và information-order là phán đoán không có phép kiểm), cùng bảy chỗ thiếu cùng loại thấy khi đặt 80 quyết định chuẩn cạnh các chuẩn bên ngoài: cách lưu và bản nháp, ngữ pháp tên nút theo việc, luồng qua nhiều màn và điểm đến sau khi xong, đối tượng lồng nhau, luật biểu mẫu ngoài chuyện xếp ô (lúc báo lỗi, chỗ đặt nút, khoá nút gửi), đường về, và dễ học. Gốc chung: 80 quyết định chỉ rút từ bốn nguồn nội bộ (references/standard-decisions.json, mục sources), không chuẩn bên ngoài nào là nguồn, nên audit không thấy được tầng này. Bức tranh năm tầng, từng chuẩn đã đọc (SAP Fiori, Carbon, Shopify, Material, GOV.UK, Atlassian, NN/g, Atomic Design, Garrett, ISO 9241-110, OOUX), ngày đọc và điều chưa kiểm được nằm ở docs/trials/how-outside-standards-settle-screen-structure.md. Tám chỗ là ứng viên để chủ repo nhận hay gạt, không phải việc đã quyết. Khi mở: bắt đầu từ tầng này, rồi mới tới khuôn (mục dưới).",
+      "stage": 16,
       "why_not_now": "Mở cùng điều kiện với bốn mục kia của nhóm: sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới») và cho ghi mục này ngày 2026-11-30 («Ghi và gác lại», đáp câu «Anh cho tôi ghi bức tranh này và các chỗ thiếu, kèm nguồn, vào phần gác lại chứ?»). Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
       "group": "screen-layout"
     },
     {
       "on": "2026-11-29",
       "what": "Lớp bố cục trong màn chưa có trong các quyết định chuẩn (references/standard-decisions.json, 80 quyết định, không quyết định nào về bố cục bên trong một màn; giới hạn decision-sheet-free-layout-not-read để plan: keep): vùng có chỗ trống có tên bên trong một trang (đọc khe_bat_buoc của trang họ màn, hôm nay references/checks.md ghi công cụ không đọc; đỏ khi một phần dựng ngoài chỗ trống), chế độ của khuôn (đọc · sửa · bản nháp), luật xếp ô nhập của biểu mẫu, luồng tạo · sửa · xem; audit tính chúng vào thước đo, để một repo không còn được chấm đủ lõi khi ba ô nhập cạnh nhau trông như ba khối khác nhau. Phiên điều phối đối chiếu thêm ngày 2026-11-29, chủ repo cho ghi («Bổ sung rồi gộp»), ba điều thuộc cùng mục này: (a) tờ giao việc một màn không có ô nào hỏi về bố cục (references/brief-slots.json, 12 ô: loại màn, bản ghi, việc, trạng thái, khối, chữ, luật, nguyên tắc, khổ và phép kiểm, mô hình, điều hướng, màn đổi theo), nên dù tờ ấy được chạy, người dựng một luồng tạo mới vẫn không được nói màn nằm trong ngăn, hộp hay trang, ở chế độ nào, điền chỗ trống nào; cần một ô bố cục đọc chỗ trống và chế độ của khuôn, và hỏi chủ repo khi bề mặt chưa có khuôn; (b) đơn vị của khuôn hôm nay là cả trang (phép page-layouts: mỗi màn thuộc đúng một họ, nhận theo tệp của trang), chưa có chỗ khai một phần của màn (như ngăn hồ sơ cạnh danh sách) hay một chế độ của phần ấy; (c) thước đo «số chỗ phải đoán» của giai đoạn 5 đo trên một đề chưa có màn tạo mới: đề chuẩn của lượt thử 14 (docs/trials/screen-trial-14-after-the-second-fixes.md) là việc lưu trữ trên ba màn kiểu danh sách, và trong 26 chỗ tác tử khai không chỗ nào về bố cục biểu mẫu, chế độ của khuôn hay nơi đặt luồng tạo mới; lượt đo sau cần một đề có màn tạo mới hay sửa.",
-      "stage": 5,
+      "stage": 16,
       "why_not_now": "Mở sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới»). Theo luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»): mỗi lỗi lọt về thiết kế đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ; lời dặn không tính. Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
       "group": "screen-layout"
     },
     {
       "on": "2026-11-29",
       "what": "Sổ lỗi lọt không được giữ (giới hạn escapes-ledger-unenforced, plan: keep): không gì buộc một lỗi lọt về thiết kế được đóng. Cần một lối để mỗi lỗi lọt đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ, và cổng đỏ khi một lỗi lọt không có cách đóng nào trong ba.",
-      "stage": 5,
+      "stage": 16,
       "why_not_now": "Mở sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới»). Theo luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»): mỗi lỗi lọt về thiết kế đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ; lời dặn không tính. Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
       "group": "screen-layout"
     },
     {
       "on": "2026-11-29",
       "what": "Tờ giao việc một màn (brief) không tới được người dựng ở repo tự giữ sổ màn: trang luật apply viết chỉ dặn «chạy brief trước khi dựng» khi plugin giữ sổ màn (scripts/apply.mjs, điều kiện held(\"screen-ledger\")), nên ở repo giữ sổ màn bằng công cụ của chính nó, lời dặn bị bỏ và người dựng không được giao tờ nào.",
-      "stage": 5,
+      "stage": 16,
       "why_not_now": "Mở sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới»). Theo luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»): mỗi lỗi lọt về thiết kế đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ; lời dặn không tính. Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
       "group": "screen-layout"
     },
     {
       "on": "2026-11-29",
       "what": "Câu hỏi «họ màn mới chờ chủ repo» (bức tường owner-calls, item pattern:NAME, references/checks.md) không nhận lời duyệt chủ repo đã cho ở cổng phạm vi của vòng thi công: bức tường chỉ nổ sau, trong make check, nên chủ repo bị hỏi hai lần cho cùng một họ màn.",
-      "stage": 5,
+      "stage": 16,
       "why_not_now": "Mở sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới»). Theo luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»): mỗi lỗi lọt về thiết kế đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ; lời dặn không tính. Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
       "group": "screen-layout"
     }
