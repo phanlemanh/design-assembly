@@ -106,10 +106,12 @@ Standards đặt repo rồi gọi plugin; vòng thi công chỉ đọc sổ.
 - **Vòng thi công, giữ thời điểm.** Ở cổng phạm vi, mỗi hàng việc khai bề mặt và chế độ nó chạm, rồi gọi lệnh đọc của
   plugin; chưa phủ thì cổng đỏ và việc đầu tiên của hàng là chốt khuôn. Khi cần khuôn mới, bày ứng viên ngay trước cổng.
   Lời duyệt ở cổng được ghi theo cách plugin đọc được, để chủ repo không bị hỏi lần hai. Không ghi sổ thiết kế.
-- **Repo Standards, giữ nguồn «đối tượng × việc».** Vòng đời của đối tượng (thêm, xem, sửa, gỡ) hôm nay chỉ có ở một
-  repo đang dùng plugin, do repo ấy tự đặt; Repo Standards không có hình ấy (tìm trong kho ấy ngày 2026-11-30: không tệp
-  nào). Nó cần thành hình chuẩn của ontology, nếu không ở repo khác sổ cấu trúc không có gì để suy ra. Nếu
-  `design/behaviors.md` vẫn do Repo Standards dựng thì mục luật trường cần chỗ trong sàn. Không quyết thiết kế.
+- **Repo Standards, giữ nguồn «đối tượng × việc».** _Sửa ngày 2026-11-30, sau lượt soát của chính kho ấy (xem mục «Sửa
+  sau lượt soát của Repo Standards» ở dưới): câu trước của trang này, «Repo Standards không có hình ấy», là sai._ Kho ấy
+  có hình này từ bản 0.6.0: bảng thao tác khai thao tác nào thuộc đối tượng nào và là loại việc gì, và một phép kiểm buộc
+  mỗi đối tượng đủ tạo, xem, sửa, gỡ hay nêu lý do. Điều còn thiếu là: repo mặc định, kể cả repo có màn, không có bảng
+  thao tác; các khoá plugin đọc ở mô hình chưa có hợp đồng mối nối; và trạng thái của bản ghi, nền cho bản nháp, chưa
+  làm. Luật trường và chế độ bản nháp không vào sàn của kho ấy. Không quyết thiết kế.
 - **Repo sản phẩm, là dữ liệu và ca mẫu.** Gộp lát mẫu (luật trường và chế độ bản nháp); điền sổ cấu trúc cho từng đối
   tượng, là phần chủ repo quyết; sửa dữ liệu lệch, nâng bản công cụ, đóng các dòng lỗi lọt. Không tự vá công cụ tại chỗ:
   bộ kiểm repo ấy đã phải tự viết (vòng đời của đối tượng, cổng chứng minh màn) nên được nâng lên công cụ chung.
@@ -118,13 +120,40 @@ Standards đặt repo rồi gọi plugin; vòng thi công chỉ đọc sổ.
 việc đã có sẵn mà không phiên nào chạy. Chỉ sửa vòng thi công: cổng muốn hỏi nhưng không có sổ để hỏi. Chỉ sửa repo sản
 phẩm: chữa được một repo, repo sau lặp lại, và thước đo khép kín vẫn nguyên.
 
-**Thứ tự.** (1) Repo sản phẩm gộp lát mẫu. (2) Plugin viết đề bài cho tầng cấu trúc và chốt với Repo Standards hình của
-vòng đời đối tượng. (3) Plugin dựng sổ, phép kiểm và lệnh đọc. (4) Vòng thi công nối cổng vào lệnh đọc. (5) Repo sản phẩm
+**Thứ tự.** (1) Repo sản phẩm gộp lát mẫu. (2) Plugin viết đề bài cho tầng cấu trúc; Repo Standards đưa bảng thao tác
+tới repo có màn và ghi hợp đồng mối nối cho mô hình. (3) Plugin dựng sổ, phép kiểm và lệnh đọc. (4) Vòng thi công nối cổng vào lệnh đọc. (5) Repo sản phẩm
 nâng bản công cụ và điền sổ, rồi một lượt thử có màn tạo mới đo đúng định nghĩa «tận gốc» ở trên.
 
 **Chỗ chưa chắc.** Phiên điều phối chưa đọc mã của vòng thi công và Repo Standards cho việc này; phạm vi của hai kho ấy
-suy từ vai đã chốt và từ sổ lỗi lọt của repo sản phẩm, mỗi kho cần đề bài riêng để xác nhận. Chưa kiểm plugin đã có dữ
-liệu «hành động thuộc đối tượng nào» hay chưa; điều ấy quyết định bước 2 nặng hay nhẹ.
+suy từ vai đã chốt và từ sổ lỗi lọt của repo sản phẩm, mỗi kho cần đề bài riêng để xác nhận. Phần của Repo Standards
+đã được chính kho ấy soát lại (mục dưới); phần của vòng thi công thì chưa.
+
+### Sửa sau lượt soát của Repo Standards
+
+Ngày 2026-11-30 phiên của Repo Standards soát lại phần của nó và ghi vào trang ranh giới ba kho của kho ấy, mục «Nguồn
+đối tượng × việc: soát ngày 2026-11-30» (lúc trang này sửa, mục ấy còn ở nhánh `docs/object-task-source-review`, chưa
+gộp). Chủ repo bảo phiên điều phối đọc lại trước khi duyệt kế hoạch («Đọc lại từ phiên Repo Standards trước khi tôi duyệt
+kế hoạch»). Phiên điều phối tự kiểm lại hai điều chính ở hai kho rồi mới sửa.
+
+- **Sai, đã sửa ở trên:** «Repo Standards không có hình ấy». Lượt tìm khi ấy dùng tên khoá riêng của repo sản phẩm
+  (`vong_doi`), không dùng tên khoá của Repo Standards (`lifecycle`), nên ra «không tệp nào». Kho ấy có bảng thao tác
+  (`entity`, `kind`, `roles`), phép kiểm bốn việc, và tách «tạo» (trên đối tượng) khỏi «thêm» cái đã có (trên quan hệ).
+- **Đã có câu trả lời:** «chưa kiểm plugin đã có dữ liệu hành động thuộc đối tượng nào». Plugin đã có: công cụ đọc
+  `entity`, `kind` và `lifecycle` của mô hình (`templates/tools/design-assembly/screen-actions.mjs`, đề bài 0003), và
+  phép `screen-actions` nối thao tác với màn mang nó. Phần chưa có là bề mặt, chế độ và khuôn của từng việc.
+- **Điều trang ấy thêm vào bức tranh:**
+  - trang ranh giới đã xếp từ ngày 2026-11-15 rằng phần «đối tượng hiện ở màn nào, có giống nhau không» của OOUX thuộc
+    kho này, và đã đề xuất «một thực thể hiện giống nhau ở mọi màn»; việc này vì thế không mới, nó là đề xuất chưa ai
+    nhận;
+  - repo mặc định của Repo Standards không có bảng thao tác (chỉ có khi bật lớp và bậc riêng), nên ở repo có màn plugin
+    báo «nothing is joined» và phép kiểm bốn việc im lặng;
+  - plugin đọc ba thứ kho ấy không định nghĩa hay chỉ định nghĩa một nửa (`scope` theo vai, `status: planned`, `display`
+    trên thuộc tính), và không hợp đồng mối nối nào ghim các khoá ấy;
+  - repo sản phẩm dùng hình riêng và một bản rẽ nhánh của bộ kiểm;
+  - năm việc kho ấy đề xuất nhận, ba việc chờ chủ repo quyết: bảng thao tác có mặt ở repo có màn; hợp đồng mối nối cho
+    mô hình; nhận hay gạt ba khoá của repo sản phẩm, trong đó trạng thái của bản ghi là nền cho bản nháp; phần con lưu
+    cùng cha và việc ngoài bốn việc; một bộ kiểm cho repo sản phẩm.
+- **Bài học về cách đọc:** một lượt tìm «không thấy» ở kho khác chỉ đáng tin khi đã tìm bằng chữ của chính kho ấy.
 
 ## Trang đã đọc
 
