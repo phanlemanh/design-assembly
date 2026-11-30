@@ -772,13 +772,13 @@
           "id": "14.3",
           "what": "Lượt thử trên hồ sơ sạch, bản ghi, sổ giới hạn",
           "state": "doing",
-          "ref": "wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md, tiêu chí 18 và 19. Lượt thử chạy ngày 2026-11-29 theo lời chủ repo («Cho chạy 14.3»), bản ghi docs/trials/init-on-a-clean-profile.md (PR 188). Tiêu chí 18 chưa đạt trọn: phiên một lệnh có mô hình chưa chạy vì hồ sơ sạch chưa đăng nhập (giới hạn init-one-command-session-not-measured), và điều sau hộp thoại tin thư mục chờ tay chủ repo (giới hạn init-install-line-not-tried)"
+          "ref": "wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md, tiêu chí 18 và 19. Lượt thử chạy ngày 2026-11-29 theo lời chủ repo («Cho chạy 14.3»), bản ghi docs/trials/init-on-a-clean-profile.md (PR 188). Tiêu chí 18 chưa đạt trọn: phiên một lệnh có mô hình chưa chạy vì hồ sơ sạch chưa đăng nhập (giới hạn init-one-command-session-not-measured), và điều sau hộp thoại tin thư mục đã có câu trả lời ngày 2026-11-30 khi chủ repo tự bấm: tin thư mục không cài plugin đã khai, người thứ hai trên hồ sơ đã biết marketplace vẫn gõ một lệnh cài, đúng như dòng init in; còn mở việc tin thư mục có thêm marketplace cho hồ sơ chưa biết nó không (giới hạn init-install-line-not-tried)"
         },
         {
           "id": "14.4",
           "what": "Sửa điều lượt thử 14.3 chỉ ra ở lệnh init",
           "state": "todo",
-          "ref": "Ba dòng giới hạn mở từ lượt thử: init-plugin-list-counts-built-in-plugins, init-starter-next-says-nothing-while-answers-wait, và dòng cài cho người mở repo sau (init-install-line-not-tried), dòng cuối tuỳ kết quả sau hộp thoại tin thư mục. Mở bằng lời chủ repo"
+          "ref": "Ba dòng giới hạn mở từ lượt thử: init-plugin-list-counts-built-in-plugins, init-starter-next-says-nothing-while-answers-wait, và dòng cài cho người mở repo sau (init-install-line-not-tried): sau khi tin, trên hồ sơ đã biết marketplace, dòng ấy đúng; nó chỉ cần sửa nếu tin thư mục không thêm marketplace cho hồ sơ chưa biết nó. Mở bằng lời chủ repo"
         }
       ],
       "done_when": [
