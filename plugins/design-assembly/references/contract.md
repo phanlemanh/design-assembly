@@ -667,6 +667,13 @@ required: `nhom`, `doi_tuong`, `khuon` (with `ten`), `nhan_dien`, `mau_dang_chay
 `thanh_phan_tang_ngan`. No other key. The keys are in the kit's own language: they are its format,
 which this plugin reads and does not rename.
 
+The template's machine-read part is the plugin's own, kept inside `khuon`, whose other keys the kit
+does not read, and both are optional: `modes`, a list of `read`, `edit` and `draft`, the modes the
+template opens in; and `slots`, a list of its named slots, each with `name`, `place` (where in the
+template it sits, in the page's own words) and `files` (a glob or a list of globs of the files that
+fill it). A page without them is read as before; `page-layouts` reads them where they are, as
+`checks.md` says.
+
 ## From birth
 
 A ledger marked **yes** is there from the day a repository is born: once the floor is laid,

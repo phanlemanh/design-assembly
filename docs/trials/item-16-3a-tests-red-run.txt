@@ -1,0 +1,41 @@
+# Item 16.3a: plugins/design-assembly/tests/test-pattern-slots.mjs before the code (screenParts stubbed to return nothing), 2026-11-30
+# The two passing tests are the ones that must hold before and after: a screen whose parts fill the slots, and a page without the machine-read part.
+✖ a page's machine-read part gives the template's modes and its slots
+✖ the parts of a screen are the drawing files it loads from its own folder
+✔ a screen whose parts each fill a slot holds
+✖ a part built outside the template's slots fails, naming the screen and the template
+✔ a page without the machine-read part reads every screen as before
+✖ a structure row in a mode the template does not declare fails, naming the row and the template
+✖ a structure row naming a slot the template does not have fails; one it has holds
+✖ a machine-read part out of shape fails, naming the page
+✖ on a repository on disk, the pages and the structure ledger are read together
+ℹ tests 9
+ℹ pass 2
+ℹ fail 7
+
+# After the code
+✔ a page's machine-read part gives the template's modes and its slots
+✔ the parts of a screen are the drawing files it loads from its own folder
+✔ a screen whose parts each fill a slot holds
+✔ a part built outside the template's slots fails, naming the screen and the template
+✔ a page without the machine-read part reads every screen as before
+✔ a structure row in a mode the template does not declare fails, naming the row and the template
+✔ a structure row naming a slot the template does not have fails; one it has holds
+✔ a machine-read part out of shape fails, naming the page
+✔ on a repository on disk, the pages and the structure ledger are read together
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+
+# Fix round after the independent review: three tests added before the code
+✖ an empty list of modes or slots is a fault of the page, and measures nothing else
+✖ an import inside a comment is not a part, and a URL in a string does not hide one
+✖ an import written with the .js ending of ECMAScript modules finds the file that draws
+ℹ tests 12
+ℹ pass 9
+ℹ fail 3
+
+# After the fix
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0

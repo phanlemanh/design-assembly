@@ -727,7 +727,12 @@ export const LEDGERS = {
     head: {
       nhom: required(text),
       doi_tuong: required(text),
-      khuon: required({ type: "object", fields: { ten: required(text) }, open: true }),
+      // `modes` and `slots` are the plugin's own machine-read part of the template.
+      khuon: required({
+        type: "object",
+        fields: { ten: required(text), modes: { type: "array" }, slots: { type: "array" } },
+        open: true,
+      }),
       nhan_dien: required({ type: "array|string|object" }),
       mau_dang_chay: required({ type: "object", open: true }),
       khe_bat_buoc: required({ type: "array" }),
