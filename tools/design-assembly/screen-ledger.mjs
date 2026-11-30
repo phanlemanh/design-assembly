@@ -2,6 +2,9 @@
 // data every tool reads alike. The code says how each state is reached; this file says what there
 // is. The gate holds that the two list the same screens, and the repository's own test that they
 // list the same states and titles.
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+
 import { readYaml } from "./yaml.mjs";
 
 export const SCREEN_LEDGER = "design/screens.yaml";
@@ -342,4 +345,75 @@ export function lostEntries(before, after, spec = SCREENS_LIST) {
   const was = valuesOf(before, spec);
   const now = valuesOf(after, spec);
   return [...was.keys()].filter((key) => now.get(key) !== was.get(key)).sort();
+}
+
+// The structure ledger (spec 0021) as data: one row per entity and task, kept as one file or as a
+// folder of one file per entity, like the screens. Its shape is the contract's; the check of what
+// the screens carry is in screen-actions.mjs.
+export const STRUCTURE_LEDGER = "design/structure.yaml";
+export const STRUCTURE_FOLDER = "design/structure";
+export const STRUCTURE_SHARED = "_shared.yaml";
+// The values the owner approved (spec 0021, open question 2), and those of the spec's table.
+export const SURFACES = ["page", "panel", "dialog", "inline", "steps", "in-parent"];
+export const MODES = ["read", "edit", "draft"];
+export const THEN = ["same-surface-read", "back", "next-step"];
+export const SAVE = ["whole", "part", "with-parent"];
+
+const readText = (full) => (existsSync(full) ? readFileSync(full, "utf8") : null);
+const versionOf = (value) =>
+  value === undefined ? {} : { version: /^\d+$/.test(String(value)) ? Number(value) : value };
+
+// The ledger as data: `file` is the one file or the folder it was read from, `version`, `rows`, and
+// `faults`, the rows of the folder kept in a file named after another entity. Null when the
+// repository has neither. The folder is the ledger when it holds its shared part, as the screens'.
+export function readStructure(root) {
+  const folder = path.join(root, STRUCTURE_FOLDER);
+  const shared = readText(path.join(folder, STRUCTURE_SHARED));
+  if (shared !== null) {
+    const names = readdirSync(folder)
+      .filter((name) => /^[^_.].*\.yaml$/.test(name))
+      .filter((name) => statSync(path.join(folder, name)).isFile())
+      .sort();
+    const parts = names.map((name) => {
+      const file = `${STRUCTURE_FOLDER}/${name}`;
+      const read = structureOfText(readFileSync(path.join(folder, name), "utf8"), file);
+      // A part is nothing but its rows: without them it is a fault, never dropped in silence.
+      const lacking = read.rows.length === 0 && read.faults.length === 0 && !read.listed;
+      return {
+        name,
+        file,
+        rows: read.rows,
+        faults: lacking ? [`${file}: rows must be a list`] : read.faults,
+      };
+    });
+    return {
+      file: STRUCTURE_FOLDER,
+      ...versionOf(readYaml(shared)?.version),
+      rows: parts.flatMap((part) => part.rows),
+      faults: parts.flatMap((part) => [
+        ...part.faults,
+        ...part.rows
+          .filter((row) => String(row?.entity ?? "") !== part.name.replace(/\.yaml$/, ""))
+          .map((row) => `${part.file} holds a row of ${row?.entity}`),
+      ]),
+    };
+  }
+  const text = readText(path.join(root, STRUCTURE_LEDGER));
+  if (text === null) return null;
+  const { version, rows, faults } = structureOfText(text);
+  return { file: STRUCTURE_LEDGER, ...(version === undefined ? {} : { version }), rows, faults };
+}
+
+// One file's text as data: `faults` says a `rows` that is there and is not a list, which is read
+// as no rows; `listed` says `rows` is there as a list.
+export function structureOfText(text, file = STRUCTURE_LEDGER) {
+  const data = readYaml(text);
+  const there = data && typeof data === "object" && "rows" in data;
+  const listed = Array.isArray(data?.rows);
+  return {
+    ...versionOf(data?.version),
+    rows: listed ? data.rows : [],
+    faults: there && !listed ? [`${file}: rows must be a list`] : [],
+    listed,
+  };
 }

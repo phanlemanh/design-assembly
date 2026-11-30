@@ -19,22 +19,23 @@ a screen kind, must have its shape.
 
 ## The ledgers
 
-| Ledger         | File                             | Question                                                            | Writer                                     | From birth  | Shape |
-| -------------- | -------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ | ----------- | ----- |
-| `decisions`    | `design/decisions.yaml`          | What the repository decided, and what holds each decision           | People, and the guide for its own rows     | yes         | 1     |
-| `blueprint`    | `design/blueprint.json`          | What the person answered, layer by layer                            | The person, through the guide              | first entry | 1     |
-| `tokens`       | `design/tokens.json`             | Which values exist                                                  | `make design-tokens`                       | yes         | none  |
-| `components`   | `design/component-registry.json` | Which components exist, where, and of what                          | `make design-components`                   | yes         | 2     |
-| `column-types` | `design/column-types.json`       | Which column types the repository has                               | A person                                   | yes         | 1     |
-| `columns`      | `design/columns.json`            | How each column type is aligned and sized, and each field's type    | `make design-columns`                      | first entry | 1     |
-| `states`       | `design/states.json`             | Which states every screen declares, and which are excused           | A person                                   | yes         | 1     |
-| `screen-sizes` | `design/screen-sizes.json`       | The widths every page is checked at                                 | A person                                   | yes         | 1     |
-| `parts`        | `design/parts.json`              | The parts of the code from the top down                             | A person                                   | first entry | 1     |
-| `screens`      | `design/screens.yaml`            | Which screens exist, of which kind, with which states               | A person or an agent, with each new screen | yes         | 1     |
-| `intake`       | `design/intake.yaml`             | Which need got which block, from where, approved by whom, when      | The round that takes the block in, once    | first entry | 1     |
-| `sources`      | `design/sources/<id>.json`       | Which outside libraries and fonts come in, at which pin             | A person, the pinning tool, `font-source`  | first entry | 1     |
-| `conform`      | `design/conform/<need>.json`     | What an outside item brought, how it was conformed, what is let off | A person, until the conform command        | first entry | 1     |
-| `screen-kinds` | `design/patterns/<kind>.md`      | How a screen of each kind is built                                  | A person                                   | first entry | none  |
+| Ledger         | File                             | Question                                                                             | Writer                                     | From birth  | Shape |
+| -------------- | -------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------ | ----------- | ----- |
+| `decisions`    | `design/decisions.yaml`          | What the repository decided, and what holds each decision                            | People, and the guide for its own rows     | yes         | 1     |
+| `blueprint`    | `design/blueprint.json`          | What the person answered, layer by layer                                             | The person, through the guide              | first entry | 1     |
+| `tokens`       | `design/tokens.json`             | Which values exist                                                                   | `make design-tokens`                       | yes         | none  |
+| `components`   | `design/component-registry.json` | Which components exist, where, and of what                                           | `make design-components`                   | yes         | 2     |
+| `column-types` | `design/column-types.json`       | Which column types the repository has                                                | A person                                   | yes         | 1     |
+| `columns`      | `design/columns.json`            | How each column type is aligned and sized, and each field's type                     | `make design-columns`                      | first entry | 1     |
+| `states`       | `design/states.json`             | Which states every screen declares, and which are excused                            | A person                                   | yes         | 1     |
+| `screen-sizes` | `design/screen-sizes.json`       | The widths every page is checked at                                                  | A person                                   | yes         | 1     |
+| `parts`        | `design/parts.json`              | The parts of the code from the top down                                              | A person                                   | first entry | 1     |
+| `screens`      | `design/screens.yaml`            | Which screens exist, of which kind, with which states                                | A person or an agent, with each new screen | yes         | 1     |
+| `structure`    | `design/structure.yaml`          | On which surface, in which mode and on which screen each task on each entity happens | A person, the owner's word row by row      | first entry | 1     |
+| `intake`       | `design/intake.yaml`             | Which need got which block, from where, approved by whom, when                       | The round that takes the block in, once    | first entry | 1     |
+| `sources`      | `design/sources/<id>.json`       | Which outside libraries and fonts come in, at which pin                              | A person, the pinning tool, `font-source`  | first entry | 1     |
+| `conform`      | `design/conform/<need>.json`     | What an outside item brought, how it was conformed, what is let off                  | A person, until the conform command        | first entry | 1     |
+| `screen-kinds` | `design/patterns/<kind>.md`      | How a screen of each kind is built                                                   | A person                                   | first entry | none  |
 
 ### decisions
 
@@ -182,6 +183,32 @@ gate holds that both list the same built screens, that no id or route is listed 
 each family is the kind of a page; the screen checks read the states from the ledger. The
 repository's own test, installed once, reads both while the code runs and holds that each screen's
 title and states are the code's, so states built by a function are read too.
+
+### structure
+
+Block-style YAML: `version`, then `rows`, a list, one row per entity and task. A row has `entity`
+(the name of an entity of the repository's domain model) and `task` (`view`, `create`, `attach`,
+`edit`, `remove`, or the name of a command), and may have `actions` (the names of the actions of
+the table of actions the row covers), `surface` (`page`, `panel`, `dialog`, `inline`, `steps` or
+`in-parent`, a part edited in its parent's record), `mode` (`read`, `edit` or `draft`), `screen`
+(the id of the screen of the ledger of screens that carries the surface), `pattern` (the template,
+`design/patterns/<name>.md`, or null), `then` (where the person lands when it is done:
+`same-surface-read`, `back` or `next-step`), `save` (how it is saved: `whole`, `part` or
+`with-parent`) and `decided` (the source and day of the decision: the owner's words as said, or the
+id of a gate's row). No other key. Adding a value to a list is a change of the contract.
+
+The kind of an action gives its task: `create` is `create`, `query` is `view`, `update` is `edit`,
+`delete` is `remove`, `attach` on a relation is `attach`, and a `command` is a task of its own
+name. A task the entity's `lifecycle` says is `never` or `later` needs no row; an entity that lives
+by another (`lifecycle: { via: … }`) has `in-parent` for its surface when its row names none.
+
+Like the screens, the ledger may be kept as a folder, `design/structure`: `_shared.yaml` holds
+`version`, and each other file holds the `rows` of the entity it is named after,
+`design/structure/<entity>.yaml`. Every reader takes both: the folder when it holds `_shared.yaml`,
+else the one file. The rows are then read in the order of the files' names; a row kept in the file
+of another entity fails the shape.
+
+The gate holds the ledger through the row `structure-coverage`, which `checks.md` describes.
 
 ### intake
 

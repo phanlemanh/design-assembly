@@ -546,6 +546,12 @@
       "templates": "13ae1ce4b7a1de42992145dbadb3390f67f9e6ef",
       "scripts": "fad560e3b17b2bc021490fe361449fb1e4632a52",
       "tool": "4ba08487313c72a5c487f7562f319c3106ecc541"
+    },
+    {
+      "version": "0.86.0",
+      "templates": "632e668c77a69905b725ccfd07f8daba02b43fd3",
+      "scripts": "2c3427b6e8c2cdbaf5da000d0ed9c20ada3cbe70",
+      "tool": "34a876cb960ad7950f811f3b27e6fe05d1595e2a"
     }
   ]
 }

@@ -667,6 +667,26 @@ while the screen runs, which the browser test by role checks where the repositor
 which attributes an update changes; the difference between a right over one's own records and over
 every record.
 
+## Is it covered: the structure ledger
+
+The structure ledger, `design/structure.yaml` or the folder `design/structure` (`contract.md`), says
+for each entity and task the surface it happens on and its mode. The row `structure-coverage` reads
+it against the ledger of screens and `ontology/actions.yaml`: a screen carries each entity and task
+of the actions it opens with (`entry`) and offers (`actions`), the kind of each action giving the
+task. It fails, naming the entity, the task and the screens, where a pair has no row, where a row
+has no `surface` or no `mode`, and where a value is not one of the contract's lists. A task the
+entity's `lifecycle` says is `never` or `later` needs no row; an entity that lives by another
+(`via`) has `in-parent` for its surface when its row names none. A row no screen carries is held
+the same way.
+
+A repository with screens and no `ontology/actions.yaml` has nothing that says which pairs its
+screens carry. The row then says once, without failing, "no object × task source", reads the rows
+written by hand and fails on those the same way; the audit counts such a repository as not covered
+for the structure tier (`structure.covered`), whatever its rows say.
+
+Not checked here: whether a surface fits its task; the template a row names; that the built screen
+uses the surface the row says.
+
 ## What each role sees in a browser
 
 A control that runs an action a screen's row lists in `actions` carries the action's name on itself,

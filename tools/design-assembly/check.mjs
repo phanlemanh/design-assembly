@@ -79,6 +79,8 @@ import {
   readModel,
   screenActionsDebts,
   screenActionsProblem,
+  structureCoverage,
+  structureCoverageProblem,
 } from "./screen-actions.mjs";
 import { seenFilesProblem } from "./screen-actions-seen.mjs";
 import { floatingFilesProblem } from "./floating-parts.mjs";
@@ -97,6 +99,7 @@ import {
   listLine,
   readScreenLedger,
   twinNames,
+  readStructure,
 } from "./screen-ledger.mjs";
 import { DEFAULT_STYLESHEET, findStylesheet, loadStyles, resolve } from "./styles.mjs";
 import { lintProbes } from "./lint.mjs";
@@ -1085,6 +1088,26 @@ const KINDS = {
       return { ...state, files: { ...state.files, [check.file]: text } };
     },
   },
+  // Is it covered (spec 0021): every entity and task a screen carries through the actions it opens
+  // with and offers has a row of the structure ledger with a surface and a mode. A repository
+  // without a table of actions is told so once, and its rows written by hand are read.
+  "structure-coverage": {
+    run(state, check) {
+      return structureCoverageProblem(structureInput(state, check));
+    },
+    notes(state, check) {
+      return structureCoverage(structureInput(state, check)).notes;
+    },
+    // One more row, which says neither a surface nor a mode. No screen carries it, yet it is caught:
+    // every row is held to its surface and mode, whether or not a screen carries its pair.
+    change(state) {
+      const rows = [...(state.structure?.rows ?? []), { entity: "ChangedCopy", task: "create" }];
+      return {
+        ...state,
+        structure: { file: "design/structure.yaml", faults: [], ...state.structure, rows },
+      };
+    },
+  },
   // Each role sees in a browser the buttons the ledger of screens and the model give it: the
   // browser test that walks the screens as each role is there, reads the gate's own plan and
   // enters by the repository's file of ways in, and that file is there. The test itself runs with
@@ -1648,6 +1671,13 @@ function readLedgerFolder(root, folder, ending) {
   );
 }
 
+// What the check of the structure ledger reads: the ledger of screens, the model, the ledger.
+const structureInput = (state, check) => ({
+  screens: state.files?.[check.file],
+  model: state.models?.[check.model],
+  structure: state.structure ?? null,
+});
+
 export function readState(root) {
   const read = (file) => {
     const full = path.join(root, file);
@@ -1767,6 +1797,8 @@ export function readState(root) {
     ),
     sources: Object.fromEntries(sources),
     models: Object.fromEntries(models),
+    // The structure ledger, one file or a folder of one file per entity.
+    structure: readStructure(root),
     // The column type each field of the data model names.
     displays: readDisplays(root),
     gate: read(FILES.gate),

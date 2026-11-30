@@ -87,6 +87,7 @@ test("the contract says of every ledger whether a repository has it from birth",
     "parts",
     "screen-kinds",
     "sources",
+    "structure",
   ]);
 });
 

@@ -14,7 +14,14 @@ import { argv, cwd, exit, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { ledgerText } from "./screen-fragments.mjs";
-import { readScreenLedger } from "./screen-ledger.mjs";
+import {
+  MODES,
+  readScreenLedger,
+  SAVE,
+  STRUCTURE_LEDGER,
+  SURFACES,
+  THEN,
+} from "./screen-ledger.mjs";
 import { readYaml } from "./yaml.mjs";
 
 export const MODEL = "ontology";
@@ -450,4 +457,146 @@ function main(args) {
 
 if (argv[1] && realpathSync(argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   exit(main(argv.slice(2)));
+}
+
+// The structure ledger against what the screens carry (spec 0021): a screen carries a pair through
+// the actions it opens with and offers, the kind of each action giving the task. A repository with
+// screens and no table of actions is told so once, and only its hand-written rows are read.
+// The task each kind of action is; a command is a task of its own name.
+export const TASK_OF_KIND = {
+  create: "create",
+  query: "view",
+  update: "edit",
+  delete: "remove",
+  attach: "attach",
+};
+export const NO_SOURCE = "no object × task source";
+const ACTIONS_FILE = `${MODEL}/actions.yaml`;
+// The keys a row's value is checked against a list for.
+const LISTED = { surface: SURFACES, mode: MODES, then: THEN, save: SAVE };
+
+const empty = (value) => value === null || value === undefined || value === "" || value === "null";
+
+// The pairs the screens carry: each entity and task, the screens that carry it, and whether the
+// entity lives by another (`via`). A kind its entity's lifecycle says is never done, or done later,
+// carries no pair.
+function structurePairsOf(screensText, model) {
+  const offers = offersOf(readScreenLedger(screensText));
+  const byName = Object.fromEntries(model.actions.map((action) => [action.name, action]));
+  const pairs = new Map();
+  for (const screen of offers.screens) {
+    for (const name of [screen.entry, ...screen.actions].filter(Boolean)) {
+      const action = byName[name];
+      if (!action?.entity) continue;
+      const lifecycle = model.entities[action.entity]?.lifecycle ?? {};
+      const answer = lifecycle[action.kind];
+      if (answer && (answer.never !== undefined || answer.later !== undefined)) continue;
+      const task = TASK_OF_KIND[action.kind] ?? action.name;
+      const key = `${action.entity}\u0000${task}`;
+      const pair = pairs.get(key) ?? {
+        entity: action.entity,
+        task,
+        via: empty(lifecycle.via) ? null : String(lifecycle.via),
+        screens: [],
+        actions: [],
+      };
+      if (!pair.screens.includes(screen.id)) pair.screens.push(screen.id);
+      if (!pair.actions.includes(name)) pair.actions.push(name);
+      pairs.set(key, pair);
+    }
+  }
+  return [...pairs.values()];
+}
+
+// What is wrong with one row as an answer: its surface and mode, each there and in its list.
+function rowProblems(row, via) {
+  const problems = [];
+  const surface = empty(row.surface) && via ? "in-parent" : row.surface;
+  for (const key of ["surface", "mode"]) {
+    const value = key === "surface" ? surface : row[key];
+    if (empty(value)) problems.push(`the row has no ${key}`);
+  }
+  for (const [key, values] of Object.entries(LISTED)) {
+    const value = key === "surface" ? surface : row[key];
+    if (!empty(value) && !values.includes(String(value))) {
+      problems.push(`${key} "${value}" is not one of ${values.join(", ")}`);
+    }
+  }
+  return { surface: empty(surface) ? null : String(surface), problems };
+}
+
+// Whether the ledger covers what the screens carry. `screens` is the text of the ledger of screens,
+// `model` the repository's domain model as `readModel` reads it, `structure` the ledger as
+// `readStructure` reads it, or null. Gives `source` (the table of actions, or null), `pairs`
+// (each with its row's surface, via defaulting to in-parent), `problems` (lines naming entity,
+// task and screen) and `notes` (said once, never failing).
+export function structureCoverage({ screens, model, structure }) {
+  const rows = (structure?.rows ?? []).filter((row) => row && typeof row === "object");
+  const file = structure?.file ?? STRUCTURE_LEDGER;
+  const problems = [...(structure?.faults ?? []), ...twinRows(rows)];
+  if (!model?.present) {
+    // Nothing says which pairs the screens carry: the rows written by hand are all there is.
+    for (const row of rows) {
+      const { problems: wrong } = rowProblems(row, null);
+      for (const line of wrong) problems.push(`${row.entity} × ${row.task}: ${line}`);
+    }
+    return {
+      source: null,
+      pairs: [],
+      problems,
+      notes: [
+        `${NO_SOURCE}: ${ACTIONS_FILE} is missing, so only the ${rows.length} row(s) written by hand in ${file} are read`,
+      ],
+    };
+  }
+  const pairs = structurePairsOf(screens, modelOf(model)).map((pair) => {
+    const where = `${pair.entity} × ${pair.task} on ${pair.screens.join(", ")}`;
+    const matching = rows.filter(
+      (item) => String(item.entity) === pair.entity && String(item.task) === pair.task,
+    );
+    if (matching.length === 0) {
+      problems.push(`${where}: no row in ${file}`);
+      return { ...pair, surface: null, mode: null };
+    }
+    // Every row of the pair is held, not only the first: a twin is named above as well.
+    for (const item of matching) {
+      for (const line of rowProblems(item, pair.via).problems) problems.push(`${where}: ${line}`);
+    }
+    const [row] = matching;
+    const { surface } = rowProblems(row, pair.via);
+    return { ...pair, surface, mode: empty(row.mode) ? null : String(row.mode) };
+  });
+  // A row no screen carries yet is still an answer: it too needs its surface and mode.
+  const entities = modelOf(model).entities;
+  for (const row of rows) {
+    if (
+      pairs.some((pair) => pair.entity === String(row.entity) && pair.task === String(row.task))
+    ) {
+      continue;
+    }
+    const via = entities[String(row.entity)]?.lifecycle?.via;
+    const { problems: wrong } = rowProblems(row, empty(via) ? null : via);
+    for (const line of wrong) problems.push(`${row.entity} × ${row.task}: ${line}`);
+  }
+  return { source: ACTIONS_FILE, pairs, problems, notes: [] };
+}
+
+// One line for each entity and task that more than one row answers.
+function twinRows(rows) {
+  const counts = new Map();
+  for (const row of rows) {
+    const key = `${row.entity} × ${row.task}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts]
+    .filter(([, count]) => count > 1)
+    .map(([key, count]) => `${key}: ${count} rows; keep one`);
+}
+
+// For the gate: what is wrong, in one line, or null.
+export function structureCoverageProblem(input) {
+  const { problems } = structureCoverage(input);
+  if (problems.length === 0) return null;
+  const more = problems.length > 3 ? `; and ${problems.length - 3} more` : "";
+  return `not covered: ${problems.slice(0, 3).join("; ")}${more}`;
 }
