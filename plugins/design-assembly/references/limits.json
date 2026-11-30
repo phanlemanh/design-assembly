@@ -7936,6 +7936,39 @@
       "where": ["spec 0021", "checks.md, page-layouts"],
       "status": "open",
       "note": "The check page-layouts measures the slots of a template only where its page declares them, and a part only as a file that draws which the screen's own file loads by a path from its own folder, so a part loaded through the alias or from a folder above, a part of a part, where in the template a slot's part is drawn, a repository whose pages declare no slots and what fills a slot row by row (the fill row of the draft for criterion 10) are not read."
+    },
+    {
+      "id": "structure-rules-installed-by-hand",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0021", "checks.md, structure rules in a browser"],
+      "status": "open",
+      "note": "The browser test of the structure rules is a template of the plugin; no command writes it into a repository yet and no gate row holds that it is there. The way it is to reach a repository is the one the floating parts take: a file of two lines that calls the plugin's tool, written by the guide with new code and named by status for a repository that adopted, never written by an upgrade, so no repository turns red by upgrading; that row and that writing come with a later slice of item 16.3."
+    },
+    {
+      "id": "structure-rules-first-view-only",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0021", "checks.md, structure rules in a browser"],
+      "status": "open",
+      "note": "The structure rules read each built screen as it first shows, at one width: verbs are compared among the buttons of one screen, not across screens; a dialog or panel is read only when it is open as the screen loads; a screen whose route names one record is not opened, so its page's way back is not read in a browser; a control of an action that lacks its mark is not seen. The rules themselves are tested on what such a walk collects, not in a browser."
+    },
+    {
+      "id": "structure-rules-record-pages-not-read",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0021", "checks.md, structure rules in a browser"],
+      "status": "open",
+      "note": "The way back of the page of one record is not read: the browser test opens no screen whose route names a record, having no record to open it with, so only open dialogs and panels are read. It needs a sample record for each such route."
     }
   ]
 }

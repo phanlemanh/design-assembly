@@ -481,6 +481,20 @@
       "sources": ["design-assembly"]
     },
     {
+      "id": "button-verbs-by-task",
+      "layer": "content",
+      "kind": "standard",
+      "question": "Do the button that opens and the button that commits create, attach and edit each take the verb of their own task, never the verb of another task, where a shared first word always counts as a clash?",
+      "sources": ["sap-fiori", "carbon", "design-assembly"]
+    },
+    {
+      "id": "way-back",
+      "layer": "templates",
+      "kind": "standard",
+      "question": "Does every dialog or panel show a way to close it or go back, not only the Escape key or the browser's back button?",
+      "sources": ["shopify-app-design", "design-assembly"]
+    },
+    {
       "id": "feedback-by-delay",
       "layer": "patterns",
       "kind": "standard",

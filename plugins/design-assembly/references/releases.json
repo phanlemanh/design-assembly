@@ -572,6 +572,13 @@
       "scripts": "c9cf0a9e824768b23c737c973072cbb826a4b86a",
       "tool": "6e46bb64f015f9e0596ee45520633273afff66ef",
       "note": "A template's page may declare, inside khuon, the modes it opens in and its named slots with their places and files; page-layouts then fails where a screen of the kind builds a part no slot names, or where a structure row opens the template in a mode it does not declare or names a slot it does not have. A page without them is read as before, so no repository turns red by upgrading."
+    },
+    {
+      "version": "0.90.0",
+      "templates": "cb926964e8318354c1850c7a0b1701e0c24ecea4",
+      "scripts": "c9cf0a9e824768b23c737c973072cbb826a4b86a",
+      "tool": "48eb0b55eb8cfd2116291b10dbde7854bd3f34ca",
+      "note": "Two standard decisions of the structure tier, button-verbs-by-task and way-back (dialogs and panels; single-record pages are not read yet), with their rules in the tool (structure-rules.mjs) and a browser test template that calls them. Both are seen in two sources, so the core count rose from 42 to 44 and an audit may score a repository lower. No command installs the test and the gate does not load the rules, so no repository's checks turn red by upgrading."
     }
   ]
 }

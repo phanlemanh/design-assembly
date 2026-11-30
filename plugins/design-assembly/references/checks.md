@@ -718,6 +718,38 @@ for the structure tier (`structure.covered`), whatever its rows say.
 Not checked here: whether a surface fits its task; the template a row names; that the built screen
 uses the surface the row says.
 
+## Structure rules in a browser
+
+Two standard decisions of the structure tier are read in a browser, by a test the plugin owns,
+`tests/e2e/structure-rules.spec.ts`: two lines that call the plugin's tool
+(`structure-rules.mjs`, through `adapters/playwright-structure-rules.mjs`), so the rules change with
+the tool when a repository upgrades while the file stays as it was written. The test names
+`decision:button-verbs-by-task` and `decision:way-back`. It opens each built screen of the ledger of
+screens as it first shows.
+
+- **The verb of a task** (`button-verbs-by-task`, after SAP Fiori and Carbon). The button that
+  opens create, attach or edit and the button that commits it take the verb of their own task. The
+  test reads the name a person sees on each control marked with an action (`data-model-action`), and
+  the task of that action from the structure ledger's row that lists it. The verb is the first word
+  of the name that holds a letter or a digit; the name is the control's `aria-label`, else its text
+  without icons. An action two rows list under two tasks is named and not read. It fails, naming
+  the screen, the surface and both buttons, where a button of one of
+  the three tasks begins with the word a button of another begins with: «Add» for a new record and
+  «Add» for attaching one that exists, or «Save» for committing a create and an edit. No list of
+  verbs is kept: the verbs are the repository's own, in its own language, and only their clash is
+  red.
+- **The way back** (`way-back`, after Shopify). An open dialog or panel (an `aside` or
+  `complementary` region with a name) shows a way to close it. The test fails, naming the screen and
+  the surface, where none of its own visible controls that run no action is marked `data-close`,
+  says close, cancel, back or dismiss in its name, or is drawn as an icon alone with a name. A
+  control named in another language is marked or drawn as an icon.
+
+Not checked: verbs across screens; a dialog or panel that opens only after a press; the page of
+one record, which the test does not open, having no record to open it with (limit
+`structure-rules-record-pages-not-read`); a control of an action
+that lacks its mark; whether the words are good ones. No command writes the test yet (limit
+`structure-rules-installed-by-hand`).
+
 ## What each role sees in a browser
 
 A control that runs an action a screen's row lists in `actions` carries the action's name on itself,
