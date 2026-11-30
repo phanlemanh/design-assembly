@@ -777,8 +777,8 @@
         {
           "id": "14.4",
           "what": "Sửa điều lượt thử 14.3 chỉ ra ở lệnh init",
-          "state": "todo",
-          "ref": "Ba dòng giới hạn mở từ lượt thử: init-plugin-list-counts-built-in-plugins, init-starter-next-says-nothing-while-answers-wait, và dòng cài cho người mở repo sau (init-install-line-not-tried): sau khi tin, trên hồ sơ đã biết marketplace, dòng ấy đúng; nó chỉ cần sửa nếu tin thư mục không thêm marketplace cho hồ sơ chưa biết nó. Mở bằng lời chủ repo"
+          "state": "doing",
+          "ref": "Ba dòng giới hạn mở từ lượt thử: init-plugin-list-counts-built-in-plugins, init-starter-next-says-nothing-while-answers-wait, và dòng cài cho người mở repo sau (init-install-line-not-tried): sau khi tin, trên hồ sơ đã biết marketplace, dòng ấy đúng; nó chỉ cần sửa nếu tin thư mục không thêm marketplace cho hồ sơ chưa biết nó. Chủ repo mở lát ngày 2026-11-30 («Mở lát 14.4»). Plugin 0.83.0 sửa hai điều đầu và đóng hai dòng ấy: số plugin trong bản nháp chỉ đếm cái người cài, nêu riêng cái đang tắt và không đếm cái Claude Code tự mang (@builtin); lối không người --starter nêu ở bước kế /design-assembly:decide cùng các câu lối ấy để lại cho chủ repo. Phần dòng cài cho người mở repo sau còn chờ: chưa biết tin thư mục có thêm marketplace đã khai cho hồ sơ chưa biết nó không, nên dòng init-install-line-not-tried vẫn mở"
         }
       ],
       "done_when": [
