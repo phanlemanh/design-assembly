@@ -715,6 +715,17 @@ screens carry. The row then says once, without failing, "no object × task sourc
 written by hand and fails on those the same way; the audit counts such a repository as not covered
 for the structure tier (`structure.covered`), whatever its rows say.
 
+The row `one-save-per-entity` (kind `structure-save`) reads the same ledger alone: no entity names
+both `whole` and `part` for its `save` (spec 0021, candidate 2). `with-parent` may stand beside one
+other way: a child made inside its parent may be edited on a surface of its own. It fails with one
+line naming each entity that saves two ways, each value with the tasks that name it, as in `two ways
+to save: Order saves "whole" for create and "part" for edit; keep one`. A row with no `save`, or with
+no `entity` (the shape and `structure-coverage` name it), never clashes. A part of the ledger that
+cannot be read is named first (`the structure ledger cannot be read whole: …`), since its rows are not
+read. Adopt and the guide lay it wherever the ledger was born, screens or not, and only where it
+holds today; a clash or a fault is said under `failing`, so adopting or upgrading never turns a gate
+red.
+
 Not checked here: whether a surface fits its task; the template a row names; that the built screen
 uses the surface the row says.
 

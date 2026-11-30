@@ -24,7 +24,8 @@
         "https://v10.carbondesignsystem.com/community/patterns/create-flows/",
         "https://carbondesignsystem.com/patterns/overview/",
         "https://carbondesignsystem.com/patterns/forms-pattern/",
-        "https://carbondesignsystem.com/patterns/read-only-states-pattern/"
+        "https://carbondesignsystem.com/patterns/read-only-states-pattern/",
+        "https://carbondesignsystem.com/patterns/disabled-states/"
       ],
       "read": "2026-11-30",
       "reading": "page"
@@ -32,7 +33,10 @@
     "shopify-app-design": {
       "name": "Shopify app design patterns",
       "outside": true,
-      "pages": ["https://shopify.dev/docs/api/app-home/latest/patterns/templates/details"],
+      "pages": [
+        "https://shopify.dev/docs/api/app-home/latest/patterns/templates/details",
+        "https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/save-bar-api"
+      ],
       "read": "2026-11-30",
       "reading": "page"
     },
@@ -50,7 +54,8 @@
         "https://design-system.service.gov.uk/patterns/",
         "https://design-system.service.gov.uk/components/button/",
         "https://design-system.service.gov.uk/patterns/question-pages/",
-        "https://design-system.service.gov.uk/components/error-message/"
+        "https://design-system.service.gov.uk/components/error-message/",
+        "https://design-system.service.gov.uk/patterns/complete-multiple-tasks/"
       ],
       "read": "2026-11-30",
       "reading": "page"
@@ -92,6 +97,17 @@
       "pages": ["https://pressbooks.bccampus.ca/technicalwriting2ed/chapter/6-3/"],
       "read": "2026-11-30",
       "reading": "secondary"
+    },
+    "cloudscape": {
+      "name": "Cloudscape Design System",
+      "outside": true,
+      "pages": [
+        "https://cloudscape.design/patterns/general/unsaved-changes/",
+        "https://cloudscape.design/patterns/resource-management/create/sub-resource-create/",
+        "https://cloudscape.design/patterns/general/disabled-and-read-only-states/"
+      ],
+      "read": "2026-12-01",
+      "reading": "page"
     }
   },
   "layers": {
@@ -520,6 +536,35 @@
       "kind": "standard",
       "question": "Does the button that sends a form sit where the repository chose for the container the form is in (a page, a dialog, a panel): at the start of the form, at its end or across it?",
       "sources": ["carbon", "gov-uk", "design-assembly"]
+    },
+    {
+      "id": "one-save-per-entity",
+      "layer": "patterns",
+      "kind": "standard",
+      "question": "Does each entity save one way, the whole record at once or a part at a time, never both, so that a person never learns two ways to keep the same kind of record, saving with its parent standing beside either one for a child made inside its parent?",
+      "sources": ["sap-fiori", "design-assembly"]
+    },
+    {
+      "id": "leave-unsaved-asks",
+      "layer": "patterns",
+      "kind": "standard",
+      "question": "What happens when a person leaves or closes a page, dialog or panel with input not yet saved: does it ask first, keep the input as a draft, or let it go, and which of these on which surface?",
+      "sources": ["sap-fiori", "shopify-app-design", "cloudscape"],
+      "note": "undo-or-confirm is about an action that destroys something; this one is about leaving or closing with input not yet saved. The standards agree that something must be decided, not on the answer."
+    },
+    {
+      "id": "child-saved-with-parent",
+      "layer": "patterns",
+      "kind": "standard",
+      "question": "Is an object that lives inside another (a line of an order, a photo of a listing) saved with its parent, or validated and saved on its own, and where is it made: in the parent's form, in a panel beside it, or on a page of its own?",
+      "sources": ["sap-fiori", "cloudscape"]
+    },
+    {
+      "id": "actions-follow-record-state",
+      "layer": "patterns",
+      "kind": "standard",
+      "question": "Do the actions a screen offers follow the state of the record, and is an action not available in that state disabled with a reason, disabled alone, or hidden?",
+      "sources": ["cloudscape", "carbon", "gov-uk"]
     },
     {
       "id": "feedback-by-delay",
