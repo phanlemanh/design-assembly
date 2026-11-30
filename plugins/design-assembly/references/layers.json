@@ -160,6 +160,39 @@
             "over": "The record opens in a side sheet over the list, as a dialog: the list stays as it was behind it.",
             "in-place": "The record takes the list's place at every width, and Back returns to the list."
           }
+        },
+        {
+          "key": "commit_on_page",
+          "name": "commit place on a page",
+          "unset": "any",
+          "options": {
+            "start": "The button that sends a form on a page sits at the start of the form, under its fields.",
+            "end": "The button that sends a form on a page sits at the end of the form, under its fields.",
+            "full": "The button that sends a form on a page spans the form.",
+            "any": "Not chosen: where the button that sends a form on a page sits is not checked."
+          }
+        },
+        {
+          "key": "commit_in_dialog",
+          "name": "commit place in a dialog",
+          "unset": "any",
+          "options": {
+            "start": "The button that sends a form in a dialog sits at the start of the form, under its fields.",
+            "end": "The button that sends a form in a dialog sits at the end of the form, under its fields.",
+            "full": "The button that sends a form in a dialog spans the form.",
+            "any": "Not chosen: where the button that sends a form in a dialog sits is not checked."
+          }
+        },
+        {
+          "key": "commit_in_panel",
+          "name": "commit place in a panel",
+          "unset": "any",
+          "options": {
+            "start": "The button that sends a form in a panel sits at the start of the form, under its fields.",
+            "end": "The button that sends a form in a panel sits at the end of the form, under its fields.",
+            "full": "The button that sends a form in a panel spans the form.",
+            "any": "Not chosen: where the button that sends a form in a panel sits is not checked."
+          }
         }
       ]
     },

@@ -7945,8 +7945,10 @@
       "plan": "fix",
       "opened": "2026-11-30",
       "where": ["spec 0021", "checks.md, structure rules in a browser"],
-      "status": "open",
-      "note": "The browser test of the structure rules is a template of the plugin; no command writes it into a repository yet and no gate row holds that it is there. The way it is to reach a repository is the one the floating parts take: a file of two lines that calls the plugin's tool, written by the guide with new code and named by status for a repository that adopted, never written by an upgrade, so no repository turns red by upgrading; that row and that writing come with a later slice of item 16.3."
+      "status": "closed",
+      "note": "The browser test of the structure rules is a template of the plugin; no command writes it into a repository yet and no gate row holds that it is there. The way it is to reach a repository is the one the floating parts take: a file of two lines that calls the plugin's tool, written by the guide with new code and named by status for a repository that adopted, never written by an upgrade, so no repository turns red by upgrading; that row and that writing come with a later slice of item 16.3.",
+      "closed": "2026-11-30",
+      "closed_by": "the guide writes tests/e2e/structure-rules.spec.ts with its code where the structure ledger, the ledger of screens and the adapter's test browser are there, and lays one row per decision it holds with the gate check structure-rules; adopting holds a row only where the test is there and names its decision; status names the template for a repository that adopted; upgrading never writes it (plugins/design-assembly/tests/test-form-rules.mjs)"
     },
     {
       "id": "structure-rules-first-view-only",
@@ -7969,6 +7971,53 @@
       "where": ["spec 0021", "checks.md, structure rules in a browser"],
       "status": "open",
       "note": "The way back of the page of one record is not read: the browser test opens no screen whose route names a record, having no record to open it with, so only open dialogs and panels are read. It needs a sample record for each such route."
+    },
+    {
+      "id": "form-optional-marks-not-decided",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": [
+        "spec 0021, candidate 6",
+        "docs/trials/how-outside-standards-settle-screen-structure.md"
+      ],
+      "status": "open",
+      "note": "How a form marks its fields is not a standard decision yet: GOV.UK's question pages mark optional fields and never star the required ones, Carbon marks whichever of the two is fewer. The trial page records only Carbon's rule, so the owner chooses before a rule is written."
+    },
+    {
+      "id": "form-labels-by-container-not-read",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0021, candidate 6", "references/layers.json, patterns"],
+      "status": "open",
+      "note": "Where a field's label sits (above it, or beside it) is neither chosen by container nor read: Carbon and GOV.UK both put it above, a repository may put it beside the field in a panel. It can take the form of the commit place: a choice per container in the blueprint's patterns layer, read in a browser."
+    },
+    {
+      "id": "form-rules-read-on-first-show",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0021, candidate 6", "checks.md, structure rules in a browser"],
+      "status": "open",
+      "note": "The form rules read a built screen only as it first shows: an error shown while the person types, a button that sends the form disabled once a field is filled, and a form in a dialog that opens on a press are not read. A field is known wrong only by aria-invalid, and a button sends its form only as a submit button of that form."
+    },
+    {
+      "id": "form-errors-stored-data-false-red",
+      "area": "checks",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0021, candidate 6", "checks.md, structure rules in a browser"],
+      "status": "open",
+      "note": "An edit form that opens with stored data the server already found wrong shows its fields marked wrong, or an alert, as the screen first shows: errors-after-input reads that as red, though the person was told rightly. Such a screen is a known false red; the rule cannot tell a stored error from an early one."
     }
   ]
 }

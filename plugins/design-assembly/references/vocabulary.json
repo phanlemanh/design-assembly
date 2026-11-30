@@ -750,6 +750,24 @@
       "meaning": "The four questions a person answers before a family core is built: the family's name, the answers locked, the answers left as defaults, and where the core lives.",
       "source": "The specification of the family core born through the plugin, 2026-11-25",
       "trust": "coined"
+    },
+    {
+      "term": "commit place on a page",
+      "meaning": "Where the button that sends a form on a page sits: at the start of the form, at its end or across it, as the repository chose.",
+      "source": "Carbon forms pattern and GOV.UK button guidance, read 2026-11-30",
+      "trust": "coined"
+    },
+    {
+      "term": "commit place in a dialog",
+      "meaning": "Where the button that sends a form in a dialog sits: at the start of the form, at its end or across it, as the repository chose.",
+      "source": "Carbon forms pattern and GOV.UK button guidance, read 2026-11-30",
+      "trust": "coined"
+    },
+    {
+      "term": "commit place in a panel",
+      "meaning": "Where the button that sends a form in a panel sits: at the start of the form, at its end or across it, as the repository chose.",
+      "source": "Carbon forms pattern and GOV.UK button guidance, read 2026-11-30",
+      "trust": "coined"
     }
   ]
 }

@@ -165,6 +165,13 @@ import {
   seenFilesProblem,
 } from "../templates/tools/design-assembly/screen-actions-seen.mjs";
 import {
+  RULES_CHECK,
+  RULES_DECISIONS,
+  RULES_TEMPLATE,
+  RULES_TEST,
+  rulesFilesProblem,
+} from "../templates/tools/design-assembly/structure-rules.mjs";
+import {
   FLOATING_CHECK,
   FLOATING_TEST,
   hasTestBrowser,
@@ -217,6 +224,12 @@ export function floatingParts(target) {
   return { checks: [FLOATING_CHECK], files: there ? {} : { [FLOATING_TEST]: floatingTest() } };
 }
 export const BLUEPRINT = "design/blueprint.json";
+// The layer of each standard decision, as references/standard-decisions.json says.
+const STANDARD_LAYERS = Object.fromEntries(
+  JSON.parse(
+    readFileSync(path.join(PLUGIN, "references/standard-decisions.json"), "utf8"),
+  ).decisions.map((decision) => [decision.id, decision.layer]),
+);
 const LAYER_STATUSES = ["pending", "decided", "planned"];
 const SOURCES = ["user", "proposed", "repo"];
 
@@ -1072,6 +1085,30 @@ export function patternsPlan(target, { starter, code = false }) {
           ],
         },
       );
+    }
+  }
+  // The structure rules read in a browser (spec 0021, slice 16.3c), once the structure ledger is
+  // there with the ledger of screens and the repository has the adapter's test browser. The guide
+  // installs the test with its code; adopting holds a row only where the test is there and names its
+  // decision, and says where the test comes from; upgrading never writes it.
+  if (structure !== null && ledgerText !== null && hasTestBrowser(target)) {
+    let test = read(RULES_TEST);
+    if (test === null && code) {
+      test = readFileSync(path.join(PLUGIN, RULES_TEMPLATE), "utf8");
+      files[RULES_TEST] = test;
+    }
+    for (const id of RULES_DECISIONS) {
+      propose(id, rulesFilesProblem(test, id), {
+        what: `${RULES_TEST} holds ${id} on each built screen of ${SCREEN_LEDGER} as it first shows`,
+        row: {
+          layer: STANDARD_LAYERS[id],
+          kind: "closed",
+          source: `${RULES_TEST}, the plugin's browser test, which calls tools/design-assembly/structure-rules.mjs`,
+          check: TOOL,
+          note: "that the browser test is there, names the decision and calls the plugin's rules; the test itself runs with the repository's browser checks. A screen whose route names one record is not opened",
+        },
+        checks: [{ ...RULES_CHECK, decision: id }],
+      });
     }
   }
   let statesText = read(STATES_FILE);

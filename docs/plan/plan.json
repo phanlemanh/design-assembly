@@ -876,7 +876,7 @@
           "id": "16.3",
           "what": "Trang khuôn có chỗ trống và chế độ máy đọc; luật biểu mẫu, cách lưu và bản nháp, tên nút theo việc thành quyết định chuẩn",
           "state": "doing",
-          "ref": "Mục gác lại thứ nhất của nhóm (chỗ trống có tên, chế độ đọc · sửa · bản nháp, luật xếp ô nhập) và các ứng viên 2, 3, 5, 6 của trang ghi. Luật trường và chế độ bản nháp thuộc kho này, không vào sàn của Repo Standards (kho ấy ghi «không mang»). Bản nháp và nút đổi theo trạng thái dựa trên trạng thái của bản ghi, việc Repo Standards chưa làm (đề xuất 3 của trang ranh giới) Lát 16.3a (tiêu chí 10, «Mở lát 16.3a», 2026-11-30): trang khuôn khai chế độ và chỗ trống máy đọc, phép page-layouts đọc chúng (plugin 0.89.0, plugins/design-assembly/tests/test-pattern-slots.mjs); 16.3b và 16.3c chưa mở."
+          "ref": "Mục gác lại thứ nhất của nhóm (chỗ trống có tên, chế độ đọc · sửa · bản nháp, luật xếp ô nhập) và các ứng viên 2, 3, 5, 6 của trang ghi. Luật trường và chế độ bản nháp thuộc kho này, không vào sàn của Repo Standards (kho ấy ghi «không mang»). Bản nháp và nút đổi theo trạng thái dựa trên trạng thái của bản ghi, việc Repo Standards chưa làm (đề xuất 3 của trang ranh giới) Lát 16.3a (tiêu chí 10, «Mở lát 16.3a», 2026-11-30): trang khuôn khai chế độ và chỗ trống máy đọc, phép page-layouts đọc chúng (plugin 0.89.0, plugins/design-assembly/tests/test-pattern-slots.mjs); Lát 16.3c (tiêu chí 11, ứng viên 6, «Mở lát 16.3c theo bản bàn giao, ngân sách mới», 2026-11-30): luật biểu mẫu theo chỗ chứa và đường cài tệp kiểm trình duyệt của luật cấu trúc (plugin 0.91.0, plugins/design-assembly/tests/test-form-rules.mjs)."
         },
         {
           "id": "16.4",

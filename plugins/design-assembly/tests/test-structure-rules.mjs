@@ -262,15 +262,20 @@ test("the browser test the plugin installs names both decisions and calls its ad
   assert.match(text, /adapters\/playwright-structure-rules\.mjs/);
 });
 
-test("no command writes the browser test and the gate does not load the rules, so an upgrade turns no repository red", async () => {
+test("only the guide, adopting and status read the browser test, upgrading never writes it, and the gate never loads the adapter", async () => {
   const { readdirSync } = await import("node:fs");
   const scripts = readdirSync(path.join(PLUGIN, "scripts")).filter((name) => name.endsWith(".mjs"));
-  for (const name of scripts) {
-    const text = readFileSync(path.join(PLUGIN, "scripts", name), "utf8");
-    assert.doesNotMatch(text, /structure-rules/, `${name} does not install the structure rules`);
-  }
+  const naming = scripts.filter((name) =>
+    /structure-rules/.test(readFileSync(path.join(PLUGIN, "scripts", name), "utf8")),
+  );
+  assert.deepEqual(naming, ["apply.mjs", "status.mjs"]);
   const gate = readFileSync(path.join(PLUGIN, "templates/tools/design-assembly/check.mjs"), "utf8");
-  assert.doesNotMatch(gate, /structure-rules/);
+  assert.doesNotMatch(gate, /playwright-structure-rules/);
+  const rules = readFileSync(
+    path.join(PLUGIN, "templates/tools/design-assembly/structure-rules.mjs"),
+    "utf8",
+  );
+  assert.doesNotMatch(rules, /@playwright\/test/);
 });
 
 test("the decision says a shared first word is always a clash, and the release says the core grew", () => {

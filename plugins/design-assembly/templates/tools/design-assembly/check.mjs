@@ -83,6 +83,7 @@ import {
   structureCoverageProblem,
 } from "./screen-actions.mjs";
 import { seenFilesProblem } from "./screen-actions-seen.mjs";
+import { rulesFilesProblem } from "./structure-rules.mjs";
 import { floatingFilesProblem } from "./floating-parts.mjs";
 import { drawDerived, keptOutOfGit } from "./derived.mjs";
 import {
@@ -1125,6 +1126,18 @@ const KINDS = {
     // The file of ways in is gone.
     change(state, check) {
       return { ...state, files: { ...state.files, [check.door]: null } };
+    },
+  },
+  // The structure rules read in a browser (spec 0021): the plugin's browser test is there, names
+  // the decision and calls the plugin's rules. The test itself runs with the repository's browser
+  // checks.
+  "structure-rules": {
+    run(state, check) {
+      return rulesFilesProblem(state.files?.[check.test] ?? null, check.decision, check.test);
+    },
+    // The browser test is gone.
+    change(state, check) {
+      return { ...state, files: { ...state.files, [check.test]: null } };
     },
   },
   // No screen writes its own words.
