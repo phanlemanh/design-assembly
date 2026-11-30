@@ -857,8 +857,8 @@
         {
           "id": "16.0",
           "what": "Đề bài chi tiết cho cả giai đoạn, chủ repo duyệt",
-          "state": "todo",
-          "ref": "Năm mục gác lại của nhóm «Bố cục trong màn và lỗi lọt», docs/trials/how-outside-standards-settle-screen-structure.md, và trang ranh giới ba kho của Repo Standards, mục «Nguồn đối tượng × việc: soát ngày 2026-11-30» (gộp vào nhánh chính của kho ấy ở PR 95). Đề bài nêu: chủ repo nhận hay gạt từng ứng viên trong tám chỗ thiếu; điều giai đoạn này cần ở Repo Standards (bảng thao tác có mặt ở repo có màn, hợp đồng mối nối cho các khoá plugin đọc ở mô hình nghiệp vụ, trạng thái của bản ghi); lệnh đọc mà vòng thi công gọi ở cổng phạm vi; và đối chiếu với lát mẫu của repo đang dùng plugin; và lượt soát của vòng thi công ghi ở trang ấy, mục «Sửa sau lượt soát của vòng thi công»: phần của vòng thi công là một câu hỏi trên thẻ cổng đã có, lúc cắt hàng việc và ở cổng phạm vi, còn câu trả lời do lệnh của plugin ghi vào sổ thiết kế"
+          "state": "done",
+          "ref": "wiki/specs/0021-the-structure-tier-of-a-screen.md, chủ repo duyệt ngày 2026-11-30 («Nhận cả mười một»). Nguồn: Năm mục gác lại của nhóm «Bố cục trong màn và lỗi lọt», docs/trials/how-outside-standards-settle-screen-structure.md, và trang ranh giới ba kho của Repo Standards, mục «Nguồn đối tượng × việc: soát ngày 2026-11-30» (gộp vào nhánh chính của kho ấy ở PR 95). Đề bài nêu: chủ repo nhận hay gạt từng ứng viên trong tám chỗ thiếu; điều giai đoạn này cần ở Repo Standards (bảng thao tác có mặt ở repo có màn, hợp đồng mối nối cho các khoá plugin đọc ở mô hình nghiệp vụ, trạng thái của bản ghi); lệnh đọc mà vòng thi công gọi ở cổng phạm vi; và đối chiếu với lát mẫu của repo đang dùng plugin; và lượt soát của vòng thi công ghi ở trang ấy, mục «Sửa sau lượt soát của vòng thi công»: phần của vòng thi công là một câu hỏi trên thẻ cổng đã có, lúc cắt hàng việc và ở cổng phạm vi, còn câu trả lời do lệnh của plugin ghi vào sổ thiết kế"
         },
         {
           "id": "16.1",
@@ -951,6 +951,11 @@
       "id": "outside-plugs",
       "name": "Phích ngoài gác lại",
       "note": "Chủ repo gác lại ngày 2026-11-25 khi tạm đóng mục 10.2; chỉ đo lại khi chủ repo mở lại hạng mục."
+    },
+    {
+      "id": "structure-later",
+      "name": "Tầng cấu trúc, để sau giai đoạn 16",
+      "note": "Phần chủ repo gạt hay để sau khi duyệt đề bài 0021 ngày 2026-11-30 («Nhận cả mười một»). Mở khi một repo có ca để đo."
     }
   ],
   "parked": [
@@ -1114,6 +1119,34 @@
       "stage": 16,
       "why_not_now": "Mở sau khi một repo đang dùng plugin gộp bộ luật xếp ô nhập và trạng thái bản nháp của một khuôn, dùng lát ấy làm ca mẫu; chủ repo chốt ngày 2026-11-29 («Sau lát Tạo mới»). Theo luật chủ repo nhận ngày 2026-11-29 («Nhận luật này»): mỗi lỗi lọt về thiết kế đóng bằng một phép kiểm có thể đỏ, một dòng sổ quyết định, hoặc một dòng chủ repo chấp nhận không giữ; lời dặn không tính. Không chặn gì: kế hoạch đã xong cả 14 giai đoạn; việc này cần một kế hoạch mới hoặc lời chủ repo.",
       "group": "screen-layout"
+    },
+    {
+      "on": "2026-11-30",
+      "what": "Dễ học: trợ giúp, gợi ý, lần đầu dùng (ISO 9241-110), ứng viên 8 của đề bài 0021. Nguồn duy nhất là bản tóm thứ cấp của một tiêu chuẩn chưa đọc ở trang gốc; chưa chuẩn nào đã đọc cho một luật kiểm được.",
+      "stage": 16,
+      "why_not_now": "Đề bài 0021 để sau, chủ repo duyệt ngày 2026-11-30 («Nhận cả mười một»): chưa repo nào có ca để đo, và không dòng «xong khi» nào của giai đoạn 16 cần nó.",
+      "group": "structure-later"
+    },
+    {
+      "on": "2026-11-30",
+      "what": "Hai người cùng sửa một bản ghi và khoá khi đang sửa, phần để sau của ứng viên 2 (cách lưu và bản nháp) của đề bài 0021: cần trạng thái của bản ghi ở Repo Standards (điều 3).",
+      "stage": 16,
+      "why_not_now": "Đề bài 0021 để sau, chủ repo duyệt ngày 2026-11-30 («Nhận cả mười một»): chưa repo nào có ca để đo, và không dòng «xong khi» nào của giai đoạn 16 cần nó.",
+      "group": "structure-later"
+    },
+    {
+      "on": "2026-11-30",
+      "what": "Luồng qua nhiều trang có danh sách việc và trang soát lại (GOV.UK), phần để sau của ứng viên 4 của đề bài 0021; điểm đến sau khi xong (cột then) đã vào giai đoạn 16.",
+      "stage": 16,
+      "why_not_now": "Đề bài 0021 để sau, chủ repo duyệt ngày 2026-11-30 («Nhận cả mười một»): chưa repo nào có ca để đo, và không dòng «xong khi» nào của giai đoạn 16 cần nó.",
+      "group": "structure-later"
+    },
+    {
+      "on": "2026-11-30",
+      "what": "Lối vào của việc tạo (nút «+ Tạo» chung trên khung ứng dụng, lệnh trong bảng lệnh) thành một cột của sổ tầng cấu trúc, câu hỏi 9 của đề bài 0021: lát mẫu VP10-4 cũng để nó sau.",
+      "stage": 16,
+      "why_not_now": "Đề bài 0021 để sau, chủ repo duyệt ngày 2026-11-30 («Nhận cả mười một»): chưa repo nào có ca để đo, và không dòng «xong khi» nào của giai đoạn 16 cần nó.",
+      "group": "structure-later"
     }
   ]
 }
