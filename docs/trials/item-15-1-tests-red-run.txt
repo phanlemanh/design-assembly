@@ -1,0 +1,47 @@
+# Item 15.1: the reader's tests, seen red before the reader was written (2026-11-30)
+# node --test --test-reporter=spec plugins/design-assembly/tests/test-saved-design-file.mjs
+# 1. Against a stub whose two functions only throw (scripts/saved-design-file.mjs before the reader):
+✖ criteria 2 and 3: a written sample reads back as the export of variables the bridge reads (1.777334ms)
+✖ the data part is found by its header, not by its name, inside or outside an archive (0.521ms)
+✖ the command prints the export and a line of what it left, and ends with 0 (27.500875ms)
+✔ criterion 4: the reader imports only Node's own modules, starts no process, calls no network, and stays under 100 KB (1.409958ms)
+✖ criterion 5: a cut file is refused at every length tried, with one sentence, in time (0.765625ms)
+✖ criterion 5: bytes changed at many places are refused or read, never a crash or a hang (0.389666ms)
+✖ criterion 5: an unknown header, an empty or random file and an archive with no design data are refused (0.069542ms)
+✖ criterion 5: a file that swells past the limit when unpacked, or is too big, is refused (1.764792ms)
+✖ criterion 5: a schema or message that would loop, nest without end or claim more than it holds is refused (0.390916ms)
+✖ criterion 6: a version of the format the reader does not know is refused with a sentence that says it may have changed (0.277166ms)
+✖ criteria 5 and 6 through the command: exit 2, one sentence, no stack, in time (28.788666ms)
+✔ criterion 7: the reader and its tests name neither the outside tool nor its file's ending (0.944459ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 2
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.404334
+ℹ tests 12
+ℹ pass 2
+ℹ fail 10
+# Criteria 4 and 7 hold a property, so the stub passes them; each is seen to bite:
+# 2. The stub with a line naming the outside tool's file ending added, criterion 7 only:
+✖ criterion 7: the reader and its tests name neither the outside tool nor its file's ending (1.216041ms)
+# 3. The stub with an import of an outside package added, criterion 4 only (the test file fails to load):
+✖ tests/test-saved-design-file.mjs (33.396041ms)
+#    criterion 4 also holds four injected faults in its own body (an outside package, a child process, a socket, a fetch).
+# 4. A test added after a self-review, seen red with the reader's two fixes taken out (a plain object for decoded values,
+#    a lookup of value kinds that reached inherited names), criterion 5, names that an object holds on its own:
+✖ criterion 5: names the file gives that an object holds on its own are read as plain names (5.256375ms)
+#    With the two fixes back it went red once more on the count of left-out kinds, fixed with an own-property check.
+# 5. Fix round after the independent security review: the new tests of tests/test-saved-design-file-hostile.mjs, run against
+#    the reader as it stood before the fixes (each child process with --max-old-space-size=256):
+✖ finding 1: a small schema that lists millions of definitions is refused, not run out of memory (563.164125ms)
+✖ finding 2: content of millions of tiny variable nodes is refused, or read past when they have no id (515.027667ms)
+✖ finding 3: a hundred thousand variables in one collection read in linear time (11278.911791ms)
+✖ finding 4: a needed field of another type or shape says the format may have changed (0.900917ms)
+✖ finding 4: a long chain of structs is refused with a sentence, never a stack overflow (304.233375ms)
+✖ finding 5: a name the file gives reaches the terminal without control characters (30.2845ms)
+#    Failures: two SIGABRT (out of memory), 11.1 s for 100 000 variables, no refusal for a retyped field, a stack
+#    overflow named instead of a refusal, a control character on the terminal. The test of a path that is not a
+#    regular file was added with its fix (a directory gave EISDIR, exit 2, before it too).

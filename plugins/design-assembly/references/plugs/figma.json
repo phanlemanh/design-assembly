@@ -31,11 +31,11 @@
     }
   },
   "sends": "The file key and node ids, to Figma under the person's account, when read through its MCP server; the file path sends nothing.",
-  "machine": "For the .fig path: the right to save the file to this machine (File > Save local copy, which the person's seat must allow), and a .fig reader the person runs themself, which leaves the file's variables as JSON. The reader that was tried is the designos-fig crate of design-os-studio (at a26f09a), under the PolyForm Shield 1.0.0 licence, which the person reads before running it; reading a .fig file decodes a format its maker does not publish, so a reader may break when the format changes. The plugin does not bundle, download, build or call any reader.",
+  "machine": "For the .fig path: the right to save the file to this machine (File > Save local copy, which the person's seat must allow), and Node, which the plugin already needs. The plugin reads the .fig file itself, in memory, with its own reader (scripts/saved-design-file.mjs); nothing else is downloaded, installed or built. Reading a .fig file decodes a format its maker does not publish, so the reader may refuse a file once the format changes, and says so in one sentence.",
   "ways": [
     {
       "id": "saved-file",
-      "how": "In Figma, save the file to this machine (File > Save local copy), which gives a .fig file. Run a .fig reader yourself to export its variables as JSON in the shape of the REST endpoint for local variables (meta.variables and meta.variableCollections), and hand that JSON to bring-in. The .fig file stays on the machine: it never enters a repository.",
+      "how": "In Figma, save the file to this machine (File > Save local copy), which gives a .fig file, and hand its path to bring-in: bring-in reads the .fig file itself, in memory, and takes its variables as it takes an export of them. The .fig file stays on the machine: it never enters a repository.",
       "reads": "variables"
     },
     {

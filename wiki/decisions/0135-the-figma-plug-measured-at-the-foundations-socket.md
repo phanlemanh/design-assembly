@@ -144,3 +144,4 @@ không nói được cách lấy tệp, và người mang hệ vào phải tự 
   - Chưa ai nhìn bảng mẫu có hướng ứng viên bằng mắt.
   - Số chỗ tự quyết là tự khai của một tác tử; phiên đo chỉ đối chiếu lệnh, tệp và trạng thái nó để lại.
   - Lối thứ hai (bản xuất sẵn có của Figma, mục 13.2) và ổ hướng đi không nằm trong lượt này.
+- Ngày 2026-11-30, lát 15.3 đo bộ đọc của chính plugin trên cùng tệp và so với bản xuất của công cụ cũ: [bản ghi](../../docs/trials/item-15-3-reader-on-the-real-file.md). Không mục `measured` nào của tệp phích đổi theo bản ghi ấy.

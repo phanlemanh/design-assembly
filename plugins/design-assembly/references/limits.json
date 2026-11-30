@@ -7154,9 +7154,11 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-28",
-      "where": ["spec", "d0133", "d0135"],
-      "status": "open",
-      "note": "The plug file names the reader of a saved design file that was tried, with its licence, and tells the person to read the licence before running it. Whether that licence allows the use, whether decoding the file's unpublished format is allowed by the terms of the tool's maker, and whether the reader loses values on the way, were not checked by this plugin, which never runs a reader. The measured run of d0135 ran that reader once on a real file and checked none of the three."
+      "where": ["spec", "d0133", "d0135", "trials"],
+      "status": "closed",
+      "note": "The plug file names the reader of a saved design file that was tried, with its licence, and tells the person to read the licence before running it. Whether that licence allows the use, whether decoding the file's unpublished format is allowed by the terms of the tool's maker, and whether the reader loses values on the way, were not checked by this plugin, which never runs a reader. The measured run of d0135 ran that reader once on a real file and checked none of the three.",
+      "closed": "2026-11-30",
+      "closed_by": "item 15.4 of the plan, on the owner's word: the public terms of the design tool's maker that bear on decoding the saved file were read on 2026-11-30 and quoted with their addresses, and the owner's own words on publishing are recorded verbatim on that page before the code left the machine («Cho phát hành», «Làm hết và đẩy»); the page gives no legal advice. The outside reader and its licence are no longer used: the plugin has a reader of its own, written clean-room (slice 15.1), and what it reads was compared with the outside reader's export of the same real file (docs/trials/item-15-3-reader-on-the-real-file.md)."
     },
     {
       "id": "design-tool-server-matched-by-declared-name",
@@ -7763,6 +7765,118 @@
       "where": ["spec 0019", "trials"],
       "status": "open",
       "note": "In the final trial of stage 14 the session that ran the new guide reported that some answers of the guide's final review have no row on the decision sheet: the four questions of the colour roles and the approval of the blueprint. The stand-in wrote them into design/blueprint.json by hand. It also reported that recording the confirmation of the source colour on the sheet did not write answered.source_color in the blueprint, which the guide needs before the primary colour, the text on it and the focus ring count as having the owner's word, so it wrote that entry by hand too. A person in the same place would answer outside the sheet, and the count of questions on the sheet would be short. The report was not checked against the scripts in the trial; whether each of these should be a row on the sheet is open."
+    },
+    {
+      "id": "saved-design-file-one-format-version",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "The reader of a saved design file reads one version of the file's format, the one it was checked on, and refuses any other with a sentence that says the format may have changed. Nothing tells when the design tool starts saving a new version, and the reader does not follow it: a person with a newer file has no way in through it until the reader is changed."
+    },
+    {
+      "id": "saved-design-file-deleted-left-out",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "The reader leaves out collections and variables the file marks as deleted, and the variables of a deleted collection, and counts them. The tool's own export keeps a deleted variable a layer still uses, flagged deletedButReferenced; the reader does not read layers, so it cannot tell which deleted ones are still used, and an export of the same file can hold more variables than the reader gives. Whether the counts agree is item 15.3 of the plan."
+    },
+    {
+      "id": "saved-design-file-default-mode-guessed",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "The saved file says no mode is a collection's default. The reader takes the first mode by the order the file sorts modes in, and that was not checked against an export of the same file: the bridge carries the default mode as a collection's base, so a wrong guess moves which mode a token reads as its plain value. Checking it is item 15.3 of the plan."
+    },
+    {
+      "id": "saved-design-file-kinds-not-read",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "The reader reads variables of the four types the tool's export of local variables has (colour, number, text, true or false) and values written as one of them or as an alias. A variable of another type, such as a timing, and a value written as an expression are left out and counted in its line. It does not read a variable's description, scopes or code syntax, which the bridge does not read either."
+    },
+    {
+      "id": "saved-design-file-remote-read-from-one-field",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "The reader marks a collection or variable remote when the file names the library it came from, and hidden from publishing when the file does not mark it publishable. Both were seen to agree with the shapes of one real file that uses libraries; neither was tried on the own file of a published library, whose collections might name a library too."
+    },
+    {
+      "id": "saved-design-file-large-archive-unread",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "The reader refuses a saved file over 1 GiB, an archive entry that unpacks past 512 MB, a schema past 4 MB, content past 512 MB, more than 200 000 kept variable and collection nodes, and an archive in the large-archive layout, and holds the whole file and its unpacked content in memory: a file of 219 MB, whose content unpacks to 295 MB, took about 0.9 GB of memory when it was read on this machine. The content's limit leaves room for a file almost twice that size; a bigger one has no way in through it."
+    },
+    {
+      "id": "saved-design-file-reader-not-wired",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "closed",
+      "note": "The reader of a saved design file is a module and a command of its own: bring-in does not call it yet, so the plug file's first way still tells a person to run an outside reader and hand its JSON to bring-in. Wiring it in is item 15.2 of the plan, and comparing what it reads with an export of the same real file is item 15.3.",
+      "closed": "2026-11-30",
+      "closed_by": "plugin 0.85.0 (slice 15.2): bring-in and the sheet know a saved design file by its leading bytes and read it in memory through the plugin's reader, then go the way of an export of variables; bring-in refuses such a file inside the repository; the plug file's first way and the skill say the plugin reads the file itself (tests/test-bring-in-saved-file.mjs). Comparing what it reads with an export of the same real file stays item 15.3."
+    },
+    {
+      "id": "saved-design-kept-export-written-by-redirect",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "To keep the variables of a saved design file, the skill has the reader's command print the export and a shell redirect write it into the repository: no command checks where it lands (inside the repository, outside design/sources/) before the pin does, and the export is one line of JSON, which a formatter of the repository may rewrite before it is pinned. variables-source then refuses a wrong place, by criterion 11 of spec 0020, but only after the file is written."
+    },
+    {
+      "id": "saved-design-file-library-copy-picked-differently",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "When a file holds more than one copy of the same library variable, under one key, the reader takes the copy the key and version point to, and the outside reader took another: on the one real file measured, 199 aliases of library copies reach a different copy of the same variable, and 264 variables of library copies sit in a different copy of the same collection. No value of the file's own collections differs. Which copy is right is not known without the design tool's own export of the file."
+    },
+    {
+      "id": "saved-design-file-value-budget-sized-by-hand",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
+      "status": "open",
+      "note": "The reader counts every object, list and list item it keeps and refuses past two million, and keeps at most 200 000 variable and collection nodes. The two numbers were set by hand: a flood of tiny nodes and a hundred thousand variables in one collection were tried, the flood in a process with a heap of 256 MB, but not every shape a hostile file could take, so a file that stays under both counts with heavier values may still need more memory than a small machine has."
     }
   ]
 }

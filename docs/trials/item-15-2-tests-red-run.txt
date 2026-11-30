@@ -1,0 +1,17 @@
+# Item 15.2: the bridge's new tests, seen red before the wiring was written (2026-11-30)
+# Copied from the build session's notes; only the result lines are kept (no stack traces, no local paths).
+✖ bring-in knows a saved design file by its leading bytes and reads it as the export of its variables (7.275375ms)
+✖ bring-in refuses a saved design file inside the repository, saying it should not be there (54.694916ms)
+✔ a saved design file that cannot be read is refused by the reader's sentence (52.4365ms)
+✖ a kept export of a saved design file is the JSON of its variables, naming the reader that read it (35.237375ms)
+✖ the sheet draws a saved design file as it draws the export of its variables (12.313375ms)
+✖ the plug file's first way says the plugin reads the saved file itself, and needs no reader built (0.197417ms)
+✖ the skill says the plugin reads the saved design file itself, and keeps the export as JSON (0.269167ms)
+✔ the three samples of the bridge print, byte for byte, what plugin 0.80.0 printed (981.611208ms)
+✖ failing tests:
+✖ bring-in knows a saved design file by its leading bytes and reads it as the export of its variables (7.275375ms)
+✖ bring-in refuses a saved design file inside the repository, saying it should not be there (54.694916ms)
+✖ a kept export of a saved design file is the JSON of its variables, naming the reader that read it (35.237375ms)
+✖ the sheet draws a saved design file as it draws the export of its variables (12.313375ms)
+✖ the plug file's first way says the plugin reads the saved file itself, and needs no reader built (0.197417ms)
+✖ the skill says the plugin reads the saved design file itself, and keeps the export as JSON (0.269167ms)

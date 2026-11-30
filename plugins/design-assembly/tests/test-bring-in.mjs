@@ -475,11 +475,11 @@ test("0018 criterion 10: the plug file fills direction and foundations, says how
   assert.deepEqual(plug.needs, ["account", "network", "machine"]);
   assert.match(plug.sends, /file key and node ids/);
   assert.match(plug.sends, /the file path sends nothing/);
-  // The two things the saved-file way needs, and the reader that was tried with its licence.
+  // What the saved-file way needs: the right to save the file, and the plugin, which reads it
+  // itself (spec 0020, criterion 12); nothing else is downloaded, installed or built.
   assert.match(plug.machine, /right to save the file to (this|the) machine/);
-  assert.match(plug.machine, /reader the person runs themself/);
-  assert.match(plug.machine, /licence/);
-  assert.match(plug.machine, /does not bundle, download, build or call/);
+  assert.match(plug.machine, /The plugin reads the \.fig file itself/);
+  assert.match(plug.machine, /nothing else is downloaded, installed or built/);
   // Measured on the four measures at the foundations socket, where the run of item 13.4 took the
   // numbers from a real saved file; the direction socket was not measured, so it has no entry
   // there. It did not beat the plugin's plug, and no word of the owner recommends it.
@@ -494,8 +494,8 @@ test("0018 criterion 10: the saved file is the first way and the bridge reads it
   const [first, second] = ways;
   assert.equal(first.reads, "variables");
   assert.equal(first.not_read, undefined);
-  // The person runs the reader: the plug file says so in the way itself.
-  assert.match(first.how, /yourself|themself/);
+  // The plugin reads the saved file: the plug file says so in the way itself (spec 0020).
+  assert.match(first.how, /bring-in reads the \.fig file itself/);
   assert.match(first.how, /never enters a repository/);
   assert.equal(second.reads, undefined);
   assert.match(second.not_read, /does not read (that|this|the) folder yet/);
@@ -554,13 +554,13 @@ test("0018 criterion 10: a plug file's ways are held to their shape, each red wi
 test("0018 criterion 16: the tool, the reader that was tried and its licence are named in the plug's folder only", () => {
   const plug = filePlug();
   const [tool, ...reader] = plug.names;
-  // The reader and its licence are names the clean-core check looks for too, and the plug file
-  // says them where it says what must be on the machine.
+  // The reader that was tried and its licence stay names the clean-core check looks for, though
+  // the plug file no longer sends a person to them (spec 0020, criterion 12).
   assert.ok(
     reader.length >= 2,
     "the reader that was tried and its licence are not among the names",
   );
-  for (const name of reader) assert.ok(plug.machine.includes(name), name);
+  for (const name of reader) assert.ok(!plug.machine.includes(name), name);
   const core = coreFiles().map((file) => ({
     path: file,
     text: readFileSync(path.join(PLUGIN, file), "utf8"),
@@ -750,9 +750,9 @@ test("0018 criterion 12: the skill says each way as the plug file gives it, runs
   // A way the bridge does not read yet is said as that, never passed off as read.
   assert.match(skill, /`not read yet`/);
   assert.match(skill, /Do not say the bridge reads it/);
-  // The reader of a saved design file is the person's to get and to run.
-  assert.match(skill, /Never download, install, build or run a reader/);
-  assert.match(skill, /The user runs it themself and hands over the JSON it leaves/);
+  // The plugin reads a saved design file itself; no other reader is got for it (spec 0020).
+  assert.match(skill, /the\s+plugin reads the saved design file itself/);
+  assert.match(skill, /never\s+download, install or build another reader/);
   // Before any call to the tool's service: what is sent, where, and what it costs.
   assert.match(skill, /Before each call to a tool's service, say what is sent and where/);
   assert.match(skill, /costs one call of the account's quota/);

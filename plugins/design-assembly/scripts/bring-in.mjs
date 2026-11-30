@@ -14,7 +14,7 @@
 // Exit: 0 nothing waits on the owner from this source; 1 a question from it waits; 2 a wrong call,
 // or a source or a repository that cannot be read. On 2 nothing is written.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { stdout } from "node:process";
 
@@ -375,7 +375,9 @@ export function candidateFrom(file, kind = null, { collection = null } = {}) {
   return {
     id: `outside-${slug(name) || "source"}`,
     name,
-    source: { kind: read.kind, file },
+    // A saved design file was read as the export of its variables; it says so, as nothing else
+    // tells it apart once read.
+    source: { kind: read.kind, file, ...(read.saved ? { saved: true } : {}) },
     values: { source_color: colour.hex, ...shape.values },
     picked: { source_color: colour.token },
     dark: dark ? { source_color: dark.hex } : null,
@@ -510,6 +512,14 @@ export function sourceOf(root, file) {
   return { shown: `${name}, outside the repository`, key: `outside:${name}` };
 }
 
+// Whether a file is inside the repository once every link on the way is followed, from either
+// side: a link outside to a file inside, a link inside to a file outside, a target given by a link.
+// The name the ledgers keep stays sourceOf's.
+function insideReally(root, file) {
+  const relative = path.relative(realpathSync(root), realpathSync(file));
+  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+}
+
 // A short hash of a source's name in the repository, the same in every checkout.
 const sourceHash = (source) => createHash("sha256").update(source.key).digest("hex").slice(0, 6);
 
@@ -555,8 +565,15 @@ export function bringIn(
   { on = today(), dryRun = false, kind = null, collection = null } = {},
 ) {
   const candidate = candidateFrom(from, kind, { collection });
-  const waiting = readWaiting(root, []);
   const source = sourceOf(root, from);
+  // A saved design file holds the whole design, not only its values: it stays where the person
+  // saved it (spec 0020, criterion 10).
+  if (candidate.source.saved && insideReally(root, from)) {
+    throw new Refusal(
+      `${source.shown} is a saved design file, and such a file should not be in the repository: move it out of the repository and bring it in from there; keep the export of its variables instead, if it is to be kept. Nothing was written`,
+    );
+  }
+  const waiting = readWaiting(root, []);
   const asked = conflictsOf(root, candidate).map((conflict) =>
     questionOf(candidate, conflict, on, source),
   );

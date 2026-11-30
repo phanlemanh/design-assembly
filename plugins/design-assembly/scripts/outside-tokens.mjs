@@ -8,6 +8,7 @@ import path from "node:path";
 
 import { readYaml } from "../templates/tools/design-assembly/yaml.mjs";
 import { readVariables } from "./outside-variables.mjs";
+import { isSavedDesign, readSavedDesign } from "./saved-design-file.mjs";
 
 export const KINDS = ["tokens", "design-md", "variables", "system"];
 // The pixels of one rem, as a browser reads a length when nothing changes its root size.
@@ -311,10 +312,7 @@ export function kindOf(file, text) {
 // An export of variables is read by its own reader (outside-variables.mjs), which also says what it
 // counted and set aside.
 export function readTokens(kind, text) {
-  if (kind === "variables") {
-    const { tokens, unread, summary } = readVariables(JSON.parse(text), evaluate);
-    return { tokens, unread, name: null, variables: summary };
-  }
+  if (kind === "variables") return variablesOf(JSON.parse(text));
   let name = null;
   let raw;
   if (kind === "design-md") ({ tokens: raw, name } = fromDesignMd(text));
@@ -356,11 +354,26 @@ export function readTokens(kind, text) {
   return { tokens, unread, name };
 }
 
-// Reads what a path holds: a file of one kind, or a system folder (its tokens.json, and the first
+// The tokens of an export of variables, already parsed.
+function variablesOf(data) {
+  const { tokens, unread, summary } = readVariables(data, evaluate);
+  return { tokens, unread, name: null, variables: summary };
+}
+
+// Reads what a path holds: a saved design file, known by its leading bytes and read in memory
+// into the export of its variables, which then goes the way of any export (spec 0020, criterion 9);
+// else a file of one kind, or a system folder (its tokens.json, and the first
 // heading of its README.md as its name). Throws with why when it cannot be read.
 export function readOutside(file, kind = null) {
-  const folder = statSync(file).isDirectory();
-  const text = folder ? null : readFileSync(file, "utf8");
+  const status = statSync(file);
+  const folder = status.isDirectory();
+  // A named pipe or a device would be waited on, not read.
+  if (!folder && !status.isFile()) throw new Error("it is neither a file nor a folder");
+  const bytes = folder ? null : readFileSync(file);
+  if (bytes && isSavedDesign(bytes)) {
+    return { kind: "variables", saved: true, ...variablesOf(readSavedDesign(bytes).data) };
+  }
+  const text = folder ? null : bytes.toString("utf8");
   const found = kind ?? kindOf(file, text);
   if (!KINDS.includes(found)) throw new Error(`--kind is one of ${KINDS.join(", ")}`);
   if (found !== "system") return { kind: found, ...readTokens(found, text) };

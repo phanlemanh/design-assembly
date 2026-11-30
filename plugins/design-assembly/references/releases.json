@@ -534,6 +534,18 @@
       "templates": "13ae1ce4b7a1de42992145dbadb3390f67f9e6ef",
       "scripts": "0f156746e1a3393f448835212ce3b130615699a1",
       "tool": "4ba08487313c72a5c487f7562f319c3106ecc541"
+    },
+    {
+      "version": "0.84.0",
+      "templates": "13ae1ce4b7a1de42992145dbadb3390f67f9e6ef",
+      "scripts": "7850045861983d607bdd7aebddbe75a68266d8a2",
+      "tool": "4ba08487313c72a5c487f7562f319c3106ecc541"
+    },
+    {
+      "version": "0.85.0",
+      "templates": "13ae1ce4b7a1de42992145dbadb3390f67f9e6ef",
+      "scripts": "fad560e3b17b2bc021490fe361449fb1e4632a52",
+      "tool": "4ba08487313c72a5c487f7562f319c3106ecc541"
     }
   ]
 }
