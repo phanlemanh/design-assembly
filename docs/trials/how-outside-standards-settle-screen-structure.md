@@ -88,12 +88,12 @@ cục: đã có quyết định thì dựng mà không phải đoán màn nằm 
 chặn ở cổng trước khi dựng, và câu hỏi tới chủ repo một lần. Kết cục thứ ba, tự đoán rồi dựng mà mọi cổng vẫn xanh,
 không còn xảy ra được.
 
-| Nguyên nhân                      | Cơ chế chữa                                                             | Kho giữ                                 |
-| -------------------------------- | ----------------------------------------------------------------------- | --------------------------------------- |
-| Quyết định không có chỗ ghi      | một sổ cho tầng cấu trúc: đối tượng × việc → bề mặt, chế độ, khuôn      | plugin                                  |
-| Không gì buộc đọc trước khi dựng | cổng phạm vi của vòng thi công hỏi sổ ấy trước khi mở hàng việc         | vòng thi công                           |
-| Chỗ trống vẫn xanh               | phép kiểm «đã phủ chưa»; audit tính cả tầng này                         | plugin cấp phép kiểm, vòng thi công gọi |
-| Thước đo khép kín                | chuẩn bên ngoài thành nguồn của quyết định chuẩn; đề thử có màn tạo mới | plugin                                  |
+| Nguyên nhân                     | Cơ chế chữa                                                             | Kho giữ                                 |
+| ------------------------------- | ----------------------------------------------------------------------- | --------------------------------------- |
+| Quyết định không có chỗ ghi     | một sổ cho tầng cấu trúc: đối tượng × việc → bề mặt, chế độ, khuôn      | plugin                                  |
+| Không gì buộc đọc tầng cấu trúc | vòng thi công hỏi sổ ấy lúc cắt hàng việc và ở cổng phạm vi             | vòng thi công                           |
+| Chỗ trống vẫn xanh              | phép kiểm «đã phủ chưa»; audit tính cả tầng này                         | plugin cấp phép kiểm, vòng thi công gọi |
+| Thước đo khép kín               | chuẩn bên ngoài thành nguồn của quyết định chuẩn; đề thử có màn tạo mới | plugin                                  |
 
 Vai ba kho đã chốt ở đề bài [0002](../../wiki/specs/0002-meta-layer-for-many-repositories.md) và
 [0013](../../wiki/specs/0013-the-two-neighbours-call-and-read.md): plugin là bên duy nhất ghi bộ sổ thiết kế; Repo
@@ -103,9 +103,13 @@ Standards đặt repo rồi gọi plugin; vòng thi công chỉ đọc sổ.
   máy đọc cho chỗ trống và chế độ; luật biểu mẫu, cách lưu, tên nút thành quyết định chuẩn; một lệnh đọc cho vòng thi
   công («hàng việc này chạm đối tượng và việc nào; đã có bề mặt và khuôn chưa»); tờ giao việc thêm ô bố cục và tới được
   mọi kho; audit thôi báo đủ lõi; lỗi lọt đóng bằng một trong ba cách. Không chạy cổng, không quyết thay chủ repo.
-- **Vòng thi công, giữ thời điểm.** Ở cổng phạm vi, mỗi hàng việc khai bề mặt và chế độ nó chạm, rồi gọi lệnh đọc của
-  plugin; chưa phủ thì cổng đỏ và việc đầu tiên của hàng là chốt khuôn. Khi cần khuôn mới, bày ứng viên ngay trước cổng.
-  Lời duyệt ở cổng được ghi theo cách plugin đọc được, để chủ repo không bị hỏi lần hai. Không ghi sổ thiết kế.
+- **Vòng thi công, giữ thời điểm.** _Sửa ngày 2026-11-30, sau lượt soát của chính kho ấy (xem mục «Sửa sau lượt soát của
+  vòng thi công» ở dưới): bản trước của dòng này sai ở bốn chỗ._ Vòng thi công đã buộc đọc sổ màn và bảng trạng thái
+  trước cổng phạm vi; phần của nó ở đây là nối thêm một lệnh đọc của plugin vào khe đã có, cho tầng «đối tượng × việc →
+  bề mặt, chế độ». Bề mặt chưa có quyết định thì thành **một câu hỏi trên thẻ cổng đã có**, không thành một lượt gọi
+  mới. Câu trả lời được **lệnh của plugin ghi vào sổ thiết kế** ngay trong vòng; không kho nào đọc sổ của vòng thi công.
+  Chỗ cần hỏi có hai thời điểm: lúc cắt hàng việc, và cổng phạm vi. Khi cần khuôn mới, bày ứng viên ngay trước cổng.
+  Không ghi sổ thiết kế.
 - **Repo Standards, giữ nguồn «đối tượng × việc».** _Sửa ngày 2026-11-30, sau lượt soát của chính kho ấy (xem mục «Sửa
   sau lượt soát của Repo Standards» ở dưới): câu trước của trang này, «Repo Standards không có hình ấy», là sai._ Kho ấy
   có hình này từ bản 0.6.0: bảng thao tác khai thao tác nào thuộc đối tượng nào và là loại việc gì, và một phép kiểm buộc
@@ -125,14 +129,13 @@ tới repo có màn và ghi hợp đồng mối nối cho mô hình. (3) Plugin 
 nâng bản công cụ và điền sổ, rồi một lượt thử có màn tạo mới đo đúng định nghĩa «tận gốc» ở trên.
 
 **Chỗ chưa chắc.** Phiên điều phối chưa đọc mã của vòng thi công và Repo Standards cho việc này; phạm vi của hai kho ấy
-suy từ vai đã chốt và từ sổ lỗi lọt của repo sản phẩm, mỗi kho cần đề bài riêng để xác nhận. Phần của Repo Standards
-đã được chính kho ấy soát lại (mục dưới); phần của vòng thi công thì chưa.
+suy từ vai đã chốt và từ sổ lỗi lọt của repo sản phẩm, mỗi kho cần đề bài riêng để xác nhận. Cả hai phần sau đó đã được
+chính kho ấy soát lại (hai mục dưới), và bản trên đã sửa theo.
 
 ### Sửa sau lượt soát của Repo Standards
 
 Ngày 2026-11-30 phiên của Repo Standards soát lại phần của nó và ghi vào trang ranh giới ba kho của kho ấy, mục «Nguồn
-đối tượng × việc: soát ngày 2026-11-30» (lúc trang này sửa, mục ấy còn ở nhánh `docs/object-task-source-review`, chưa
-gộp). Chủ repo bảo phiên điều phối đọc lại trước khi duyệt kế hoạch («Đọc lại từ phiên Repo Standards trước khi tôi duyệt
+đối tượng × việc: soát ngày 2026-11-30» (gộp vào nhánh chính của kho ấy ở PR 95, commit `79c0dcc`, cùng ngày). Chủ repo bảo phiên điều phối đọc lại trước khi duyệt kế hoạch («Đọc lại từ phiên Repo Standards trước khi tôi duyệt
 kế hoạch»). Phiên điều phối tự kiểm lại hai điều chính ở hai kho rồi mới sửa.
 
 - **Sai, đã sửa ở trên:** «Repo Standards không có hình ấy». Lượt tìm khi ấy dùng tên khoá riêng của repo sản phẩm
@@ -154,6 +157,33 @@ kế hoạch»). Phiên điều phối tự kiểm lại hai điều chính ở 
     mô hình; nhận hay gạt ba khoá của repo sản phẩm, trong đó trạng thái của bản ghi là nền cho bản nháp; phần con lưu
     cùng cha và việc ngoài bốn việc; một bộ kiểm cho repo sản phẩm.
 - **Bài học về cách đọc:** một lượt tìm «không thấy» ở kho khác chỉ đáng tin khi đã tìm bằng chữ của chính kho ấy.
+
+### Sửa sau lượt soát của vòng thi công
+
+Ngày 2026-11-30 phiên của vòng thi công đối chiếu phần của nó với mã của kit ở thẻ `v3.3.0` và nêu bốn chỗ trang này
+cần sửa. Lượt soát ấy lúc trang này sửa mới nằm trong phiên của kho đó, chưa ghi vào tệp nào của kho ấy. Chủ repo cho
+sửa («Sửa trang trước», đáp câu «Anh cho tôi sửa trang ghi theo hai lượt soát của Repo Standards và delivery-loop trước
+chứ?»). Phiên điều phối tự kiểm một điều ở thẻ ấy: kit có hồ sơ «đặc tả UX đọc sổ màn»
+(`_acceptance/dac-ta-ux-doc-so-man/`), tức đã đọc sổ màn của plugin; ba điều còn lại ghi theo lời phiên của kho ấy.
+
+- **«Không gì buộc đọc trước khi dựng» chỉ đúng một nửa.** Từ bản 3.2.0, ở bước soạn trước cổng phạm vi, kit gọi lệnh
+  đọc màn của plugin, điền sẵn bảng trạng thái rồi so lại với sổ màn; repo không có lệnh đọc thì kit im, lệnh đọc lỗi
+  thì ghi một dòng lên thẻ và không dừng vòng. Chỗ trống thật là tầng «đối tượng × việc → bề mặt, chế độ», vì plugin
+  chưa có sổ và lệnh đọc cho tầng ấy.
+- **«Cổng đỏ» phải là một câu hỏi trên thẻ cổng phạm vi, không phải một lượt gọi mới.** Chọn bề mặt và chế độ là đánh
+  đổi chỉ chủ repo quyết được; kit có trần số lượt gọi mỗi vòng, nên câu ấy nằm trong lượt đã có.
+- **«Lời duyệt ghi theo cách plugin đọc được» đảo chiều đọc.** Chiều đọc đi một hướng: vòng thi công đọc hai kho kia,
+  không ai đọc vòng thi công. Lối giữ đúng luật «mỗi sổ một bên ghi» là lệnh của plugin tự ghi câu trả lời vào sổ thiết
+  kế ngay trong vòng. Mục 16.5 của kế hoạch («câu họ màn mới đọc lời duyệt ở cổng phạm vi») vì thế phải đọc theo chiều
+  này khi đề bài 16.0 viết lại nó.
+- **Thời điểm có hai, không phải một.** Ca ở repo sản phẩm (bốn hàng cùng thêm giao diện vào một màn chưa có khuôn) lộ
+  từ lúc cắt hàng việc, sớm hơn cổng phạm vi một tầng; kit đã có một ghi chú về «bảng bề mặt lúc cắt lượt».
+- **Điều lượt soát ấy thêm:** phần của kit ở giai đoạn 16 là nối thêm một lệnh đọc vào khe đã có, không dựng cơ chế mới,
+  và đứng sau khi plugin có sổ và lệnh đọc; kit hôm nay chỉ đọc sổ màn của plugin, không đọc mô hình nghiệp vụ, khác câu
+  «đọc cả hai sổ» của trang ranh giới ba kho; bộ đọc sổ màn của kit ghi cứng đường dẫn lệnh của plugin, nên lệnh đọc mới
+  cần một hợp đồng mối nối, như lượt soát của Repo Standards đã thấy giữa plugin và mô hình.
+- **Chưa kiểm ở phía ấy:** khuôn đầu ra của lệnh đọc (plugin chưa có); hai repo sản phẩm khác có dùng plugin không; và
+  «ba luật của vòng» của trang ranh giới đã có phép kiểm nào buộc chưa.
 
 ## Trang đã đọc
 
