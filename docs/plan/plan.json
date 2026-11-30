@@ -798,7 +798,7 @@
     {
       "id": 15,
       "name": "Plugin tự đọc tệp thiết kế đã lưu",
-      "state": "current",
+      "state": "done",
       "parallel": [],
       "items": [
         {
@@ -828,8 +828,8 @@
         {
           "id": "15.4",
           "what": "Điều khoản của Figma, lời phát hành, đẩy và gộp",
-          "state": "todo",
-          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 17 và 18. Mã của lát 1 đến 3 ở trên nhánh tại máy cho tới khi mục này có lời chủ repo"
+          "state": "done",
+          "ref": "wiki/specs/0020-the-plugin-reads-a-saved-design-file-itself.md, tiêu chí 17 và 18. Mã của lát 1 đến 3 ở trên nhánh tại máy cho tới khi mục này có lời chủ repo. Xong ngày 2026-11-30: docs/trials/figma-terms-read-for-the-reader.md (sáu trang của Figma, chín câu hỏi còn mở, lời chủ repo nguyên văn); dòng design-file-reader-terms-unread đóng; hai dòng tiêu chí 18 cần (saved-design-file-one-format-version, saved-design-file-kinds-not-read) đã mở ở lát 15.1; chủ repo cho đẩy («Làm hết và đẩy»)"
         }
       ],
       "done_when": [
@@ -842,12 +842,16 @@
         "Cho phép từng lượt tốn token, kèm trần",
         "Đọc điều khoản của Figma và quyết",
         "Cho đẩy mã bộ đọc"
-      ]
+      ],
+      "closed": {
+        "on": "2026-11-30",
+        "evidence": "Chứng cứ trên nhánh claude/item-15-4-figma-terms-c67582 (lát 15.1 đến 15.3 ở 980f800, d6968d6, 6a18f4b), plugin 0.85.0. Dòng một: docs/trials/item-15-3-reader-on-the-real-file.md — trên tệp thiết kế thật của chủ repo (219 256 009 byte), lệnh bring-in --dry-run của plugin đọc tệp đã lưu trong 5,3 giây, 864 MB, mạng bị chặn, không tải, cài hay build gì ngoài plugin; bộ đọc chạy ba lần cho ba đầu ra trùng từng byte. Dòng hai: cùng trang — ghép theo id, 39/39 collection và 1 535/1 535 biến của bộ đọc có trong bản xuất cũ; 2 814 giá trị ghép được, khớp 2 615, 199 alias khác đích, tất cả ở bản sao thư viện, có lời giải thích và dòng giới hạn saved-design-file-library-copy-picked-differently; trong 8 collection của chính tệp, 1 326 giá trị khớp hết; phần chỉ có ở bản xuất cũ (đã xoá, kiểu TIMING) được kê theo loại. Dòng ba: docs/trials/figma-terms-read-for-the-reader.md — sáu trang công khai của Figma đọc ngày 2026-11-30, trích ngắn kèm địa chỉ; lời chủ repo ghi nguyên văn ở mục «Lời chủ repo» trước khi nhánh được đẩy, và chủ repo cho đẩy ngày 2026-11-30 («Làm hết và đẩy»). Lệnh cho thấy: node tools/plan.mjs in 5 trên 5 mục xong; dòng design-file-reader-terms-unread đóng ở plugins/design-assembly/references/limits.json; make check xanh."
+      }
     },
     {
       "id": 16,
       "name": "Tầng cấu trúc của màn",
-      "state": "later",
+      "state": "current",
       "parallel": [],
       "items": [
         {
