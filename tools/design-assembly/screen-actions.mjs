@@ -524,6 +524,8 @@ function rowProblems(row, via) {
   }
   return { surface: empty(surface) ? null : String(surface), problems };
 }
+// The same, for the command that reads the ledger for a delivery loop: one rule for both.
+export const structureRowProblems = rowProblems;
 
 // Whether the ledger covers what the screens carry. `screens` is the text of the ledger of screens,
 // `model` the repository's domain model as `readModel` reads it, `structure` the ledger as

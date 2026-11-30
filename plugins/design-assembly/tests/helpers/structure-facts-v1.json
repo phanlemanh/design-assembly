@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "ledger": "design/structure.yaml",
+  "source": "ontology/actions.yaml",
+  "note": null,
+  "pairs": [
+    {
+      "entity": "Listing",
+      "task": "view",
+      "actions": ["viewListings"],
+      "screens": ["inventory"],
+      "status": "decided",
+      "row": {
+        "surface": "page",
+        "mode": "read",
+        "screen": "inventory",
+        "pattern": null,
+        "then": null,
+        "save": null,
+        "decided": "«a page of its own», 2026-11-29"
+      },
+      "question": null,
+      "candidates": null
+    },
+    {
+      "entity": "Listing",
+      "task": "create",
+      "actions": ["createListing"],
+      "screens": ["inventory"],
+      "status": "undecided",
+      "row": null,
+      "question": "Listing × create (createListing, on inventory): on which surface does it happen, and in which mode? Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Others already create on: panel, draft (Owner). Templates in the repository: record-panel.",
+      "candidates": {
+        "patterns": ["record-panel"],
+        "surfaces": [
+          {
+            "surface": "panel",
+            "mode": "draft",
+            "used_by": ["Owner"]
+          }
+        ]
+      }
+    },
+    {
+      "entity": "Listing",
+      "task": "publishListing",
+      "actions": ["publishListing"],
+      "screens": ["inventory"],
+      "status": "undecided",
+      "row": null,
+      "question": "Listing × publishListing (publishListing, on inventory): on which surface does it happen, and in which mode? Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Templates in the repository: record-panel.",
+      "candidates": {
+        "patterns": ["record-panel"],
+        "surfaces": []
+      }
+    },
+    {
+      "entity": "Photo",
+      "task": "create",
+      "actions": ["addPhoto"],
+      "screens": ["inventory"],
+      "status": "undecided",
+      "row": null,
+      "question": "Photo × create (addPhoto, on inventory): on which surface does it happen, and in which mode? Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Photo lives by Listing: in-parent unless said otherwise. Others already create on: panel, draft (Owner). Templates in the repository: record-panel.",
+      "candidates": {
+        "patterns": ["record-panel"],
+        "surfaces": [
+          {
+            "surface": "panel",
+            "mode": "draft",
+            "used_by": ["Owner"]
+          }
+        ]
+      }
+    },
+    {
+      "entity": "Owner",
+      "task": "view",
+      "actions": ["viewOwners"],
+      "screens": ["owners"],
+      "status": "undecided",
+      "row": null,
+      "question": "Owner × view (viewOwners, on owners): on which surface does it happen, and in which mode? Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Others already view on: page, read (Listing). Templates in the repository: record-panel.",
+      "candidates": {
+        "patterns": ["record-panel"],
+        "surfaces": [
+          {
+            "surface": "page",
+            "mode": "read",
+            "used_by": ["Listing"]
+          }
+        ]
+      }
+    },
+    {
+      "entity": "Owner",
+      "task": "create",
+      "actions": ["createOwner"],
+      "screens": ["owners"],
+      "status": "decided",
+      "row": {
+        "surface": "panel",
+        "mode": "draft",
+        "screen": "owners",
+        "pattern": null,
+        "then": null,
+        "save": null,
+        "decided": null
+      },
+      "question": null,
+      "candidates": null
+    }
+  ],
+  "unknown": {
+    "screens": [],
+    "entities": [],
+    "actions": []
+  },
+  "keys_not_found": []
+}

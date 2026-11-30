@@ -417,3 +417,80 @@ export function structureOfText(text, file = STRUCTURE_LEDGER) {
     listed,
   };
 }
+
+// The shape of the structure ledger this plugin knows; a newer one is never written over.
+export const STRUCTURE_VERSION = 1;
+// The keys of a row, in the order a row is written.
+export const STRUCTURE_ROW_KEYS = [
+  "entity",
+  "task",
+  "actions",
+  "surface",
+  "mode",
+  "screen",
+  "pattern",
+  "then",
+  "save",
+  "decided",
+];
+
+// One row as block-style YAML, two spaces in under `rows:`. The owner's words are a double-quoted
+// scalar with `\` and `"` escaped, so that whatever they say reads back as written; a key with no value is left out.
+export function renderStructureRow(row) {
+  const lines = [];
+  for (const key of STRUCTURE_ROW_KEYS) {
+    const value = row[key];
+    if (value === undefined || value === null || value === "") continue;
+    const lead = lines.length === 0 ? "  - " : "    ";
+    if (Array.isArray(value)) {
+      if (value.length === 0) continue;
+      lines.push(`${lead}${key}:`, ...value.map((item) => `      - ${item}`));
+    } else
+      lines.push(`${lead}${key}: ${key === "decided" ? JSON.stringify(String(value)) : value}`);
+  }
+  return lines;
+}
+
+// Puts `row` into the text of one file of the structure ledger: the row of the same entity and
+// task is replaced (a twin of it goes too, so the pair keeps one row), a new pair is added at the
+// end of `rows`, and every other byte is kept. Gives the text and how many rows were replaced.
+export function mergeStructureRow(text, row) {
+  const lines = String(text ?? "")
+    .replace(/\n+$/, "")
+    .split("\n")
+    .filter((line, index, all) => !(all.length === 1 && line === ""));
+  let at = lines.findIndex((line) => /^rows:\s*(\[\s*\])?\s*$/.test(line));
+  if (at === -1) {
+    lines.push("rows:");
+    at = lines.length - 1;
+  } else lines[at] = "rows:";
+  const head = lines.slice(0, at + 1);
+  const blocks = [];
+  const tail = [];
+  let indent = null;
+  for (const line of lines.slice(at + 1)) {
+    if (tail.length > 0 || /^\S/.test(line)) {
+      tail.push(line);
+      continue;
+    }
+    const item = /^(\s*)-\s/.exec(line);
+    if (item && (indent === null || item[1].length === indent)) {
+      indent = item[1].length;
+      blocks.push([line]);
+    } else if (blocks.length > 0) blocks.at(-1).push(line);
+    else head.push(line);
+  }
+  const same = (block) => {
+    const [found] = readYaml(`rows:\n${block.join("\n")}`)?.rows ?? [];
+    return String(found?.entity) === String(row.entity) && String(found?.task) === String(row.task);
+  };
+  const rendered = renderStructureRow(row);
+  let replaced = 0;
+  const kept = [];
+  for (const block of blocks) {
+    if (!same(block)) kept.push(block);
+    else if ((replaced += 1) === 1) kept.push(rendered);
+  }
+  if (replaced === 0) kept.push(rendered);
+  return { text: `${[...head, ...kept.flat(), ...tail].join("\n")}\n`, replaced };
+}
