@@ -1,11 +1,13 @@
-// Covers 0.90.0 too (slice 16.3b), under its old name.
+// Covers 0.90.0 and 0.91.0 too (slices 16.3b and 16.3c), under its old name.
 // The one allowance the recordings of older versions get for item 16.1 (plugin 0.88.0): outside
 // standards became sources, so page-layouts and component-level became core and the count of core
 // decisions moved from 40 to 42; slice 16.3b (plugin 0.90.0) added button-verbs-by-task and
-// way-back, each seen in two sources, so it moved on to 44. `beforeCoreShift` takes what a command prints now and gives back
-// what it printed before that shift: the two decisions' lines leave, the count of the tier they sat
-// in goes down by one, and 44 core decisions read 40. Anything else that moved stays, so a recording
-// still turns red on it. The shift holds only while the standard has exactly 44 core decisions.
+// way-back, each seen in two sources, so it moved on to 44; slice 16.3c (plugin 0.91.0) added
+// errors-after-input, submit-not-disabled and commit-place-by-container, so it moved on to 47.
+// `beforeCoreShift` takes what a command prints now and gives back
+// what it printed before that shift: the line of each of the seven decisions leaves, the count of
+// the tier it sat in goes down by one for each, and 47 core decisions read 40. Anything else that moved stays, so a recording
+// still turns red on it. The shift holds only while the standard has exactly 47 core decisions.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,9 +20,17 @@ const STANDARD = JSON.parse(
 export const CORE_SHIFT = {
   version: "0.88.0",
   from: 40,
-  to: 44,
-  gained: ["page-layouts", "component-level", "button-verbs-by-task", "way-back"],
-  why: "outside standards became sources of the standard decisions (spec 0021, item 16.1), and slice 16.3b added two standard decisions seen in two sources",
+  to: 47,
+  gained: [
+    "page-layouts",
+    "component-level",
+    "button-verbs-by-task",
+    "way-back",
+    "errors-after-input",
+    "submit-not-disabled",
+    "commit-place-by-container",
+  ],
+  why: "outside standards became sources of the standard decisions (spec 0021, item 16.1), and slices 16.3b and 16.3c added five standard decisions seen in two sources",
 };
 
 export const coreCount = (standard = STANDARD) =>

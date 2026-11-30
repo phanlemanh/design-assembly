@@ -720,12 +720,12 @@ uses the surface the row says.
 
 ## Structure rules in a browser
 
-Two standard decisions of the structure tier are read in a browser, by a test the plugin owns,
+Five standard decisions of the structure tier are read in a browser, by a test the plugin owns,
 `tests/e2e/structure-rules.spec.ts`: two lines that call the plugin's tool
 (`structure-rules.mjs`, through `adapters/playwright-structure-rules.mjs`), so the rules change with
-the tool when a repository upgrades while the file stays as it was written. The test names
-`decision:button-verbs-by-task` and `decision:way-back`. It opens each built screen of the ledger of
-screens as it first shows.
+the tool when a repository upgrades while the file stays as it was written. The test names each
+decision it holds as `decision:<id>`. It opens each built screen of the ledger of screens as it
+first shows.
 
 - **The verb of a task** (`button-verbs-by-task`, after SAP Fiori and Carbon). The button that
   opens create, attach or edit and the button that commits it take the verb of their own task. The
@@ -744,11 +744,42 @@ screens as it first shows.
   says close, cancel, back or dismiss in its name, or is drawn as an icon alone with a name. A
   control named in another language is marked or drawn as an icon.
 
+- **Errors after input** (`errors-after-input`, after Carbon). No field is marked wrong
+  (`aria-invalid="true"`), and no form shows an alert (`role="alert"`), as a screen first shows: an
+  error waits until the person typed in the field and left it, or sent the form. It fails naming the
+  screen, the surface and the field or the message. An edit form opened with stored data the server
+  found wrong is a known false red (limit `form-errors-stored-data-false-red`).
+- **The button that sends a form can be pressed** (`submit-not-disabled`, after GOV.UK; Carbon
+  allows disabling it on a short form sent to a server). The button that sends a form is its last
+  submit button, inside it or joined to it by the `form` attribute, as in a dialog's footer; a form
+  sent by GET or marked `role="search"` is a search or filter bar and is not read. That button is
+  neither disabled (a disabled fieldset counts) nor `aria-disabled="true"` as the screen first shows. It fails naming the screen, the
+  surface and the button.
+- **The commit button's place by container** (`commit-place-by-container`, after Carbon and GOV.UK).
+  The blueprint's patterns layer says, for a page, a dialog and a panel (`commit_on_page`,
+  `commit_in_dialog`, `commit_in_panel`), whether the button that sends a form sits at the `start`
+  of the form, at its `end` or across it (`full`, nine tenths of its width or more). The start is the
+  side the form's writing starts on (the right in a right-to-left form), and a side counts only when
+  its margin is smaller than the other's by 4px or a twentieth of the form, whichever is larger, so a
+  button in the middle has no place and is not judged; `any`, the value
+  of a blueprint that does not name it, holds no place. It fails naming the screen, the container,
+  the button, where it sits and what was chosen.
+
+The guide installs the test with its code where the structure ledger, the ledger of screens and the
+adapter's test browser are there, and lays one row per decision, each with the check
+`structure-rules` (`test`, `decision`): the gate fails where the test is gone, does not name the
+row's decision, or does not call the plugin's rules. The gate never starts a browser: the test runs
+with the repository's browser checks. Adopting writes no test and holds a row only where the test
+is there and names its decision, so a test copied before a decision was added holds only the ones it
+names; status names the template for a repository that adopted. Upgrading never writes the test, so
+no repository turns red by upgrading.
+
 Not checked: verbs across screens; a dialog or panel that opens only after a press; the page of
 one record, which the test does not open, having no record to open it with (limit
 `structure-rules-record-pages-not-read`); a control of an action
-that lacks its mark; whether the words are good ones. No command writes the test yet (limit
-`structure-rules-installed-by-hand`).
+that lacks its mark; whether the words are good ones; forms after the first show (limit
+`form-rules-read-on-first-show`); how fields are marked optional or required (limit
+`form-optional-marks-not-decided`); where a label sits (limit `form-labels-by-container-not-read`).
 
 ## What each role sees in a browser
 

@@ -61,6 +61,13 @@ import { socketsOf } from "./capabilities.mjs";
 import { brandGaps, gapLines } from "./brand-assets.mjs";
 import { pushedLines } from "./send-out.mjs";
 import { gateProblem, seenMissing } from "./apply.mjs";
+import {
+  RULES_DECISIONS,
+  RULES_TEMPLATE,
+  RULES_TEST,
+} from "../templates/tools/design-assembly/structure-rules.mjs";
+import { hasTestBrowser } from "../templates/tools/design-assembly/floating-parts.mjs";
+import { readStructure } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import { memberLines, memberStatus, readMember } from "./core-marks.mjs";
 import { graduationLine, graduationsCopied, graduationsIn } from "./core-graduate.mjs";
 import { coreQuestionId, movedLines, movedOf } from "./core-moved.mjs";
@@ -606,11 +613,39 @@ export function seenStepOf(root, rows, audited) {
   return { command, why: `${SEEN_DECISION} has no row: ${missing.join("; ")}. ${then}` };
 }
 
+// Where the repository keeps a structure ledger and runs browser tests but has no browser test of
+// the structure rules, nor a row of them: the guide installs it with its code; adopting installs none,
+// so for a repository that adopted the step says where the test comes from. Null otherwise.
+export function rulesStepOf(root, rows, audited) {
+  const ids = new Set(rows.map((row) => String(row.id)));
+  if (RULES_DECISIONS.some((id) => ids.has(id))) return null;
+  if (readStructure(root) === null || !hasTestBrowser(root)) return null;
+  if (existsSync(path.join(root, RULES_TEST))) return null;
+  return audited.values === "generated"
+    ? {
+        command: "/design-assembly:new",
+        why: `the structure rules have no row: ${RULES_TEST} is not installed yet. Run /design-assembly:new again: it installs the browser test of the structure rules, and holds it`,
+      }
+    : {
+        command: "/design-assembly:adopt",
+        why: `the structure rules have no row: ${RULES_TEST} is not there, and adopting installs no test: copy it from this plugin's ${RULES_TEMPLATE}, then run /design-assembly:adopt again: it holds the rows once the test is there`,
+      };
+}
+
 // The commands to run next, in order: what is broken first, then what answers the owner, then what
 // the audit decides from the files, then what the browser test by role still lacks. Only commands
 // this plugin has. On a repository with no floor, the guide and adopting would refuse, so the
 // audit's command is not offered: what is missing is said instead.
-function nextOf(audit, waiting, broken, tool, seen = null, missing = null, unwhole = []) {
+function nextOf(
+  audit,
+  waiting,
+  broken,
+  tool,
+  seen = null,
+  missing = null,
+  unwhole = [],
+  rules = null,
+) {
   const next = [];
   if (broken.length > 0) {
     next.push({
@@ -657,6 +692,7 @@ function nextOf(audit, waiting, broken, tool, seen = null, missing = null, unwho
     next.push({ command: named[1], why: named[2] });
   }
   if (seen) next.push(seen);
+  if (rules && !next.some((step) => step.why === rules.why)) next.push(rules);
   return next;
 }
 
@@ -700,6 +736,7 @@ function readLedgers(root) {
     tool: toolOf(root),
     sockets: socketsOf(root),
     seen: seenStepOf(root, rows, audited),
+    rules: rulesStepOf(root, rows, audited),
     birth: birthOf(root),
     missing: missingFloor(root),
     pushed: pushedLines(root),
@@ -796,6 +833,7 @@ function resultOf(
     tool,
     sockets,
     seen,
+    rules,
     birth,
     missing,
     pushed,
@@ -823,7 +861,7 @@ function resultOf(
     rhythms: rhythmsOf(audit, broken, birth, core),
     waiting,
     tool,
-    next: nextOf(audit, waiting, broken, tool, seen, missing, unwhole),
+    next: nextOf(audit, waiting, broken, tool, seen, missing, unwhole, rules),
     // The socket board: which plug fills each socket of the capability table, and which is empty.
     sockets,
     // What the repository lacks before this plugin can build on it: its design floor, or the

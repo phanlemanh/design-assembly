@@ -61,23 +61,32 @@ test("the core rule stands; the outside sources make two decisions core", () => 
   assert.equal(before.length, 40);
   assert.deepEqual(
     after.filter((id) => !before.includes(id)),
-    // Item 16.1 made two decisions core; slice 16.3b added two new ones its outside sources hold.
-    ["component-level", "button-verbs-by-task", "way-back", "page-layouts"],
+    // Item 16.1 made two decisions core; slices 16.3b and 16.3c added five new ones their outside
+    // sources hold.
+    [
+      "component-level",
+      "button-verbs-by-task",
+      "way-back",
+      "errors-after-input",
+      "submit-not-disabled",
+      "commit-place-by-container",
+      "page-layouts",
+    ],
   );
   // On a repository the test builds, the audit counts the core the rule gives.
   const dir = mkdtempSync(path.join(tmpdir(), "outside-sources-"));
   made.push(dir);
   const result = audit(dir);
   assert.equal(result.coverage.core, after.length);
-  assert.equal(result.coverage.core, 44);
+  assert.equal(result.coverage.core, 47);
 });
 
-test("the recordings' allowance covers the move from 40 to 44 and nothing else", async () => {
+test("the recordings' allowance covers the move from 40 to 47 and nothing else", async () => {
   const { CORE_SHIFT, beforeCoreShift, coreCount } =
     await import("./helpers/core-shift-0.88.0.mjs");
   assert.equal(coreCount(), CORE_SHIFT.to);
   const now = [
-    "coverage: 3 of 44 core decisions answered",
+    "coverage: 3 of 47 core decisions answered",
     "      0 of 11 core decisions answered",
     "      no row    page-layouts: Which page layouts exist?",
     "      no row    wcag-aa: Does every page pass the automated accessibility checks?",

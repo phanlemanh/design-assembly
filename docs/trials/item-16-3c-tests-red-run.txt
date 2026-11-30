@@ -1,0 +1,46 @@
+Item 16.3c — tests seen red before the code (stub exports in structure-rules.mjs returning nothing), then green
+
+red run: node --test plugins/design-assembly/tests/test-form-rules.mjs
+✖ three form decisions are standard, each with its layer and an outside source on record
+✖ on the adapter's path, a field shown as wrong as the screen first shows is red, naming it
+✖ on the adapter's path, a disabled button that sends a form is red; one that can be pressed is not
+✖ the place of a button is read against its form: start, end or full width
+✖ on the adapter's path, the button sits where the repository chose for its container
+✖ the choices are read from the blueprint's patterns layer; any, or no blueprint, holds none
+✔ the patterns layer offers the three choices, each read as any when a blueprint does not name it
+✖ the browser test names every decision it holds, and the gate's reading says what is missing
+✖ the guide installs the browser test with the structure ledger, holds a row per decision, and the gate holds it
+✔ without the structure ledger the guide installs nothing
+✖ adopting writes no test, names the template, and holds only the decisions an earlier test names
+✖ upgrading never writes the browser test, so a repository that has none is not turned red
+ℹ tests 12
+ℹ pass 2
+ℹ fail 10
+  (without the structure ledger the guide installs nothing: a guard, green before and after)
+  (the patterns-layer test passed on the stub's empty list; a line naming the three containers was added and it was seen red:)
+✖ the patterns layer offers the three choices, each read as any when a blueprint does not name it
+
+red run, after the code, with the status step forced to return nothing:
+✖ status names the template for a repository that adopted, and the guide for one it guided
+
+green run: node --test plugins/design-assembly/tests/test-form-rules.mjs
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+
+Fix round after the independent review: new tests seen red before the code
+
+red run: node --test plugins/design-assembly/tests/test-form-rules.mjs
+✖ a centred button has no place, and a right-to-left form reads its sides the other way
+✖ in a page, the form's last submit button is judged, a footer button joined by its form attribute counts, and a disabled fieldset disables it
+✖ an alert shown in a form as the screen first shows is red, as a field marked wrong is
+✔ after a real upgrade the gate holds: with no test and no rows, and with an earlier test naming two decisions
+✔ a blueprint that names a place outside the list is refused
+  (the upgrade test proves behaviour already built: seen red with the gate made to ask every row for commit-place-by-container:)
+✖ after a real upgrade the gate holds: with no test and no rows, and with an earlier test naming two decisions
+  (the blueprint test is a guard: the guide's check of a choice's options already refused «middle»)
+
+green run: node --test plugins/design-assembly/tests/test-form-rules.mjs
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0

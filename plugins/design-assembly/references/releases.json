@@ -579,6 +579,13 @@
       "scripts": "c9cf0a9e824768b23c737c973072cbb826a4b86a",
       "tool": "48eb0b55eb8cfd2116291b10dbde7854bd3f34ca",
       "note": "Two standard decisions of the structure tier, button-verbs-by-task and way-back (dialogs and panels; single-record pages are not read yet), with their rules in the tool (structure-rules.mjs) and a browser test template that calls them. Both are seen in two sources, so the core count rose from 42 to 44 and an audit may score a repository lower. No command installs the test and the gate does not load the rules, so no repository's checks turn red by upgrading."
+    },
+    {
+      "version": "0.91.0",
+      "templates": "8104730aa7c4425c1bf047dcd6a21613c65954b8",
+      "scripts": "d5404eb4eadcc63c63477f6ebbe52c07b0b84b0b",
+      "tool": "42e6118bb927910e5e4390c4e4ff85e7c3f11422",
+      "note": "Three standard decisions of forms by container, read by the browser test of the structure rules: errors-after-input (no field is marked wrong as a screen first shows), submit-not-disabled (the button that sends a form is never disabled to say the input is wrong) and commit-place-by-container (that button sits where the repository chose for a page, a dialog and a panel, in three new choices of the blueprint's patterns layer, each read as any until chosen). All three are seen in two sources, so the core count rose from 44 to 47 and an audit may score a repository lower. The guide now installs tests/e2e/structure-rules.spec.ts with its code where the structure ledger and the test browser are there, with one row per decision and the gate check structure-rules; adopting writes no test and holds only the decisions a test already there names; status names the template; upgrading never writes it, so no repository's checks turn red by upgrading. How fields are marked optional, and where a label sits, are not decided yet."
     }
   ]
 }
