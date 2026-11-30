@@ -747,7 +747,7 @@
     {
       "id": 14,
       "name": "Vào trong một lượt",
-      "state": "current",
+      "state": "done",
       "parallel": [15],
       "items": [
         {
@@ -789,12 +789,16 @@
         "Tự đăng nhập hồ sơ bỏ đi và nhận hộp thoại tin thư mục trong lượt thử",
         "Cho phép từng lượt thử tốn token, kèm trần",
         "Mở từng lát"
-      ]
+      ],
+      "closed": {
+        "on": "2026-11-30",
+        "evidence": "Chứng cứ đối chiếu trên nhánh chính 9cf8ca9 (sau PR 194), plugin 0.83.0; bản ghi docs/trials/init-on-a-clean-profile.md, phần lượt cuối. Dòng một: trên một repo bỏ đi mới chỉ có sàn thiết kế, với hồ sơ Claude Code bỏ đi do chủ repo tự đăng nhập, sau lệnh cài plugin, một phiên claude -p bắt đầu bằng /design-assembly:init chạy tới cuối, không lời gọi nào bị từ chối; phiên điều phối tự chạy lại trên repo ấy: make check thoát 0 («16 decisions held by 51 checks»), bảng phích của plugin 0.83.0 có 17 phích vắng và 17 dòng next:; một lệnh người gõ, không cài tay gì, các script của plugin không quyết thay người lần nào; 13 câu được đáp bằng lời đóng thế «trial stand-in», không phải lời chủ repo. Dòng hai: trên hồ sơ bỏ đi chưa biết marketplace, chủ repo tự bấm hộp thoại tin thư mục; phiên điều phối tự đọc hồ sơ: marketplace từ [] thành hai mục gồm design-assembly, plugin chưa được cài; đúng dòng cài init in ra (claude plugin install design-assembly@design-assembly) cài được 0.83.0. Người thứ hai vì thế có bộ plugin đã khai bằng một cú bấm tin thư mục và một lệnh cài. Lệnh cho thấy: node tools/plan.mjs in 5 trên 5 mục xong; dòng init-install-line-not-tried và init-one-command-session-not-measured của plugins/design-assembly/references/limits.json ở trạng thái closed. Token của phiên một lệnh: 113.204 token mới, 3.178.290 token đọc lại từ đệm; dưới trần 400 nghìn nếu tính theo kích thước ngữ cảnh, vượt nếu tính cả phần đọc lại, bản ghi nêu cả hai. Còn mở, ghi ở sổ giới hạn: guide-review-answers-outside-the-sheet (bộ dẫn của lối new có năm câu ở bước duyệt cuối ngoài trang quyết định, và xác nhận source-color không ghi vào design/blueprint.json). Chủ repo cho đóng ngày 2026-11-30 («Đóng giai đoạn 14», đáp câu «Anh cho đóng giai đoạn 14 với chứng cứ của lượt thử cuối chứ?»), sau khi được nêu rằng cú bấm tin thư mục không tính là lệnh và rằng bộ dẫn còn chỗ hở ấy."
+      }
     },
     {
       "id": 15,
       "name": "Plugin tự đọc tệp thiết kế đã lưu",
-      "state": "next",
+      "state": "current",
       "parallel": [],
       "items": [
         {
