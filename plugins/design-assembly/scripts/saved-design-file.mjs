@@ -6,7 +6,10 @@
 // big, of an unknown header or version, cut, damaged, or would unpack past a limit. Node's own
 // modules only: no package, no child process, no network. The shape of the file it reads, and
 // where each point comes from, is docs/trials/saved-design-file-shape-as-read.md.
-// Usage: node saved-design-file.mjs FILE   prints the export as JSON; ends with 0, or 2 when refused
+// The bridge in knows such a file by its leading bytes (isSavedDesign) and reads it here, in memory.
+// Usage: node saved-design-file.mjs FILE   prints the export as JSON, with the line `read_by` that
+//        names this reader and the plugin's version, for a person who keeps the export; ends with
+//        0, or 2 when refused
 import { Buffer } from "node:buffer";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -91,6 +94,12 @@ const refuse = (sentence) => {
 };
 const startsWithPrelude = (bytes) =>
   bytes.length >= PRELUDE.length && PRELUDE.equals(bytes.subarray(0, PRELUDE.length));
+
+// Whether the leading bytes are those of a saved design file: its prelude, or an archive, which is
+// how the tool saves one with its images; the name of the file is never looked at. An archive that
+// holds no design data is then refused by the reader, in one sentence.
+export const isSavedDesign = (bytes) =>
+  startsWithPrelude(bytes) || (bytes.length >= 4 && bytes.readUInt32LE(0) === ZIP.local);
 
 // The entries of a ZIP archive, from its central directory.
 function entriesOf(bytes) {
@@ -503,6 +512,14 @@ export function leftLine({ data, left }) {
   return parts.length ? `${kept}; left out: ${parts.join(", ")}` : kept;
 }
 
+// The line a kept export carries: which reader read it, of which version of the plugin.
+const PLUGIN_FILE = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../.claude-plugin/plugin.json",
+);
+export const readByLine = () =>
+  `the saved design file reader of design-assembly ${JSON.parse(readFileSync(PLUGIN_FILE, "utf8")).version}`;
+
 function main(args) {
   if (args.length !== 1 || args[0].startsWith("-")) {
     stderr.write(
@@ -512,7 +529,7 @@ function main(args) {
   }
   try {
     const read = readSavedDesignFile(args[0]);
-    stdout.write(`${JSON.stringify(read.data)}\n`);
+    stdout.write(`${JSON.stringify({ read_by: readByLine(), ...read.data })}\n`);
     stderr.write(`${clean(leftLine(read), Infinity)}\n`);
     return 0;
   } catch (error) {

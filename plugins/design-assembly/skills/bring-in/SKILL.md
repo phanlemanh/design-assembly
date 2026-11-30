@@ -27,12 +27,13 @@ after it. A way marked `not read yet` is one this command cannot read today: say
 reason printed beside it. Do not say the bridge reads it, and do not turn its files by hand into a
 shape the command reads.
 
-A way that starts from the design file saved to the machine needs a reader of that file, which is
-somebody else's program. Never download, install, build or run a reader of a design file for the
-user, and do not look for one on their machine. The user runs it themself and hands over the JSON it
-leaves. The line `on the machine:` under the ways says what must be there, and names the reader
-that was tried and its licence, which the user reads before running it. The design file itself
-stays where the user saved it: it never enters a repository.
+A way that starts from the design file saved to the machine needs nothing but the plugin: the
+plugin reads the saved design file itself, in memory, with its own reader, and takes its variables
+as it takes an export of them. Hand the path of the saved file to this command as it is; never
+download, install or build another reader for it. The line `on the machine:` under the ways says
+what must be there. The design file itself stays where the user saved it: it should not be in the
+repository, and the command refuses one that is. When the reader refuses a file, repeat its
+sentence: the format may have changed, and nothing is guessed.
 
 A tool's server in the session is not a way to bring a system in: it tells the setup step
 (`/design-assembly:plugs`) that the tool is there, and this command asks nothing more of it. If the
@@ -44,7 +45,8 @@ writes to the design file or changes anything in the tool.
 ## 2. Run it
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/bring-in.mjs --from <path> --target <repo>`. The kind is read
-from the path: a folder is a system of `tokens.json` and `README.md`, a `.md` file is a DESIGN.md,
+from the path: a saved design file is known by its first bytes, whatever its name, and read as an
+export of variables; a folder is a system of `tokens.json` and `README.md`, a `.md` file is a DESIGN.md,
 a JSON file of variables by collection is an export of variables, any other JSON file is a token
 file; `--kind tokens|design-md|variables|system` says it when that guess is wrong. Add `--json` for
 the data, `--dry-run` to write no question. When an export of variables holds its source colour in
@@ -89,7 +91,10 @@ An export of variables that was brought in is kept in the repository with a pin,
 change of it is seen. The export holds the values of the user's design system: it enters the
 repository only when the user puts it there. The user puts the JSON file in the repository, in a
 folder other than `design/sources/` (such as `design/outside/`); never the design file it was read
-from. Then run
+from. When the variables were read from a saved design file, the JSON is written with
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/saved-design-file.mjs <saved file> > design/outside/<name>.json`,
+once the user says to keep it: its line `read_by` names the plugin's reader and version that read
+it, and is pinned with the rest. Then run
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/variables-source.mjs --target <repo> --file <path> --plug <id>`,
 with the id of the plug the export came through, as `--ways` printed it (leave `--plug` out when it
 came through none), and `--on <day>` when it was taken on another day than today. It writes one row

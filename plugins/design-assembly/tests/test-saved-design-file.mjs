@@ -102,7 +102,11 @@ test("the data part is found by its header, not by its name, inside or outside a
 test("the command prints the export and a line of what it left, and ends with 0", () => {
   const result = run(put(savedFile(SAMPLE)));
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout), EXPECTED);
+  // The export, after the line that names the reader and the plugin's version (spec 0020,
+  // criterion 11).
+  const { read_by: readBy, ...printed } = JSON.parse(result.stdout);
+  assert.match(readBy, /^the saved design file reader of design-assembly \d+\.\d+\.\d+$/);
+  assert.deepEqual(printed, EXPECTED);
   assert.equal(result.stderr.trim().split("\n").length, 1, result.stderr);
   assert.match(result.stderr, /6 collections, 12 variables/);
 });

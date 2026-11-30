@@ -7838,8 +7838,21 @@
       "plan": "fix",
       "opened": "2026-11-30",
       "where": ["spec 0020", "trials"],
+      "status": "closed",
+      "note": "The reader of a saved design file is a module and a command of its own: bring-in does not call it yet, so the plug file's first way still tells a person to run an outside reader and hand its JSON to bring-in. Wiring it in is item 15.2 of the plan, and comparing what it reads with an export of the same real file is item 15.3.",
+      "closed": "2026-11-30",
+      "closed_by": "plugin 0.85.0 (slice 15.2): bring-in and the sheet know a saved design file by its leading bytes and read it in memory through the plugin's reader, then go the way of an export of variables; bring-in refuses such a file inside the repository; the plug file's first way and the skill say the plugin reads the file itself (tests/test-bring-in-saved-file.mjs). Comparing what it reads with an export of the same real file stays item 15.3."
+    },
+    {
+      "id": "saved-design-kept-export-written-by-redirect",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0020", "trials"],
       "status": "open",
-      "note": "The reader of a saved design file is a module and a command of its own: bring-in does not call it yet, so the plug file's first way still tells a person to run an outside reader and hand its JSON to bring-in. Wiring it in is item 15.2 of the plan, and comparing what it reads with an export of the same real file is item 15.3."
+      "note": "To keep the variables of a saved design file, the skill has the reader's command print the export and a shell redirect write it into the repository: no command checks where it lands (inside the repository, outside design/sources/) before the pin does, and the export is one line of JSON, which a formatter of the repository may rewrite before it is pinned. variables-source then refuses a wrong place, by criterion 11 of spec 0020, but only after the file is written."
     },
     {
       "id": "saved-design-file-value-budget-sized-by-hand",

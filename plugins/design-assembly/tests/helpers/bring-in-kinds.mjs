@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { specimenPlan } from "../../scripts/specimen.mjs";
 import { withoutBlock } from "../../templates/tools/design-assembly/theme.mjs";
-import { DESIGN_MD, TOKENS } from "./bring-in-samples.mjs";
+import { DESIGN_MD, TOKENS, VARIABLES } from "./bring-in-samples.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "../..");
@@ -24,6 +24,9 @@ const NO_NETWORK = path.join(HERE, "no-network.mjs");
 const ON = "2026-11-23";
 
 export const RECORD = path.join(HERE, "bring-in-kinds-on-0.76.0.json");
+// The record of what plugin 0.80.0 printed for the three samples of the bridge (spec 0020,
+// criterion 13), made with this module before the bridge read a saved design file.
+export const SAMPLES_RECORD = path.join(HERE, "bring-in-samples-on-0.80.0.json");
 
 const put = (dir, file, text) => {
   mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
@@ -57,6 +60,7 @@ function repository(made, settled) {
   }
   put(dir, "outside/tokens.json", JSON.stringify(TOKENS));
   put(dir, "outside/DESIGN.md", DESIGN_MD);
+  put(dir, "outside/variables.json", JSON.stringify(VARIABLES));
   put(dir, "outside/system/tokens.json", JSON.stringify(TOKENS));
   put(dir, "outside/system/README.md", "# Clay Studio\n\nA warm system for a studio.\n");
   return dir;
@@ -67,11 +71,19 @@ const SOURCES = {
   "design-md": "outside/DESIGN.md",
   system: "outside/system",
 };
+// The three samples of the bridge: a token file, a DESIGN.md and an export of variables.
+export const THREE_SAMPLES = {
+  tokens: "outside/tokens.json",
+  "design-md": "outside/DESIGN.md",
+  variables: "outside/variables.json",
+};
 
 const plain = (text, dir) => String(text).replaceAll(dir, "<repo>");
 
 // What each kind prints on each repository, as text and as JSON, and how it ends; then the sheet.
-export function observe(made) {
+// The bridge run is the plugin's own unless `bringIn` names another copy's; the sheet is drawn only
+// when `sheet` is true.
+export function observe(made, { bringIn = BRING_IN, kinds = SOURCES, sheet = true } = {}) {
   const seen = {};
   for (const [state, settled] of [
     ["nothing settled", false],
@@ -79,14 +91,14 @@ export function observe(made) {
     ["owner settled a typeface", "typeface"],
   ]) {
     const dir = repository(made, settled);
-    for (const [kind, file] of Object.entries(SOURCES)) {
+    for (const [kind, file] of Object.entries(kinds)) {
       for (const json of [false, true]) {
         const run = spawnSync(
           execPath,
           [
             "--import",
             NO_NETWORK,
-            BRING_IN,
+            bringIn,
             "--target",
             dir,
             "--from",
@@ -105,7 +117,7 @@ export function observe(made) {
         };
       }
     }
-    if (settled === true) {
+    if (sheet && settled === true) {
       seen["sheet, nothing brought in"] = JSON.parse(
         plain(JSON.stringify(specimenPlan(dir, { section: "direction" })), dir),
       );
@@ -123,4 +135,6 @@ export function observe(made) {
 }
 
 export const readRecord = () => JSON.parse(readFileSync(RECORD, "utf8"));
-export const writeRecord = (data) => writeFileSync(RECORD, `${JSON.stringify(data, null, 2)}\n`);
+export const writeRecord = (data, file = RECORD) =>
+  writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+export const readSamplesRecord = () => JSON.parse(readFileSync(SAMPLES_RECORD, "utf8"));
