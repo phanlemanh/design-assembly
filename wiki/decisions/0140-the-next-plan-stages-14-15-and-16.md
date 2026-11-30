@@ -71,6 +71,9 @@ không còn cho thấy việc đang đứng ở đâu.
   bảng thao tác phải có mặt ở repo có màn, nếu không sổ tầng cấu trúc không có gì để suy; các khoá plugin đọc ở mô hình
   nghiệp vụ cần một hợp đồng mối nối; và trạng thái của bản ghi, nền cho bản nháp, kho ấy chưa làm. Cả ba là việc của
   kho ấy, chờ chủ repo quyết ở đó; kế hoạch này không mở chúng.
+- Lượt soát của vòng thi công cùng ngày sửa thêm bốn chỗ ở phần của kho ấy trong trang ghi lượt đọc (câu hỏi trên thẻ cổng
+  đã có thay vì cổng đỏ; câu trả lời do lệnh của plugin ghi vào sổ thiết kế, không ai đọc sổ của vòng thi công; hai thời
+  điểm, lúc cắt hàng việc và ở cổng phạm vi). Mục 16.0 và 16.5 của kế hoạch nêu điều ấy; bản sửa trang đi sau lời duyệt.
 - Lượt soát ấy cũng sửa hai điều trang ghi lượt đọc của kho này viết sai hay bỏ ngỏ (Repo Standards đã có hình «đối
   tượng × việc»; plugin đã đọc thao tác nào thuộc đối tượng nào). Bản sửa đi cùng thay đổi này, ở mục «Sửa sau lượt soát
   của Repo Standards» của trang ấy.
