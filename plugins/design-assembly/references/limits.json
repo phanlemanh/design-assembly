@@ -7901,6 +7901,28 @@
       "where": ["spec 0021", "checks"],
       "status": "open",
       "note": "A screen carries an entity and a task only through the actions it opens with and offers: an entity a screen shows with no action named on it carries no pair, attach is read only from an action of kind attach, and a repository whose table of actions spells its keys its own way is read in the contract's keys until the read command takes a table of keys."
+    },
+    {
+      "id": "structure-gap-not-in-tier",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0021", "audit"],
+      "status": "open",
+      "note": "A missing row of the structure ledger keeps the audit from calling the core complete and names the entity and the task, yet it lowers no tier: the tiers still count the standard decisions only, until the structure tier has decisions of its own."
+    },
+    {
+      "id": "outside-sources-hold-few-decisions",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-11-30",
+      "where": ["spec 0021", "audit"],
+      "status": "open",
+      "note": "Outside standards hold only the three existing decisions they plainly decide (record-panel, page-layouts, component-level); what they decide beyond those (saving and drafts, button names by task, form rules, the way back) waits for the new decisions of item 16.3. ISO 9241-110 is kept out , and the elements of user experience and the Atlassian form guidance are on record as summaries only: none of them holds a decision."
     }
   ]
 }

@@ -333,7 +333,8 @@ const withoutVersions = (value) =>
     : value !== null && typeof value === "object"
       ? Object.fromEntries(
           Object.entries(value)
-            .filter(([key]) => key !== "version")
+            // Item 16.1 added two keys of coverage the script before the rename never had.
+            .filter(([key]) => !["version", "complete", "structure_open"].includes(key))
             .map(([key, inner]) => [key, withoutVersions(inner)]),
         )
       : value;

@@ -1,10 +1,93 @@
 {
-  "about": "The decisions a design system has to answer, so that coverage can be measured instead of claimed. A repository's ledger (design/decisions.yaml) reuses these ids and may add its own. `layer` is the artifact a decision constrains: the thing you would have to change to break it. `sources` says where the question was seen: a decision seen in two or more is core, the rest are candidates. `tier` overrides the tier of its layer. `note` marks a decision that could sit elsewhere.",
+  "about": "The decisions a design system has to answer, so that coverage can be measured instead of claimed. A repository's ledger (design/decisions.yaml) reuses these ids and may add its own. `layer` is the artifact a decision constrains: the thing you would have to change to break it. `sources` says where the question was seen: a decision seen in two or more is core, the rest are candidates. An outside standard names the pages read and the day; one read only through someone else's summary is on record and holds no decision. `tier` overrides the tier of its layer. `note` marks a decision that could sit elsewhere.",
   "sources": {
     "reference-ledger": "A working ledger of 50 decisions in one of the owner's product repositories, read 2026-11-12.",
     "component-audit": "The owner's audit of 49 design-system components in another product repository, and the target table of the architecture note, 2026-11-09.",
     "repo-standards-floor": "What the design floor of repo-setup decides, generates or checks.",
-    "design-assembly": "What this plugin decides and checks today."
+    "design-assembly": "What this plugin decides and checks today.",
+    "sap-fiori": {
+      "name": "SAP Fiori design guidelines",
+      "outside": true,
+      "pages": [
+        "https://www.sap.com/design-system/fiori-design-web/v1-154/foundations/best-practices/global-patterns/object-handling/manage-objects",
+        "https://www.sap.com/design-system/fiori-design-web/v1-154/page-types/floorplans/when-to-use-which-floorplan",
+        "https://www.sap.com/design-system/fiori-design-web/v1-154/foundations/best-practices/global-patterns/object-handling/draft-handling",
+        "https://www.sap.com/design-system/fiori-design-web/v1-154/page-types/floorplan-overview"
+      ],
+      "read": "2026-11-30",
+      "reading": "page"
+    },
+    "carbon": {
+      "name": "Carbon Design System",
+      "outside": true,
+      "pages": [
+        "https://v10.carbondesignsystem.com/community/patterns/create-flows/",
+        "https://carbondesignsystem.com/patterns/overview/",
+        "https://carbondesignsystem.com/patterns/forms-pattern/",
+        "https://carbondesignsystem.com/patterns/read-only-states-pattern/"
+      ],
+      "read": "2026-11-30",
+      "reading": "page"
+    },
+    "shopify-app-design": {
+      "name": "Shopify app design patterns",
+      "outside": true,
+      "pages": ["https://shopify.dev/docs/api/app-home/latest/patterns/templates/details"],
+      "read": "2026-11-30",
+      "reading": "page"
+    },
+    "material-3": {
+      "name": "Material Design 3",
+      "outside": true,
+      "pages": ["https://m3.material.io/foundations/layout/canonical-examples/overview"],
+      "read": "2026-11-30",
+      "reading": "page"
+    },
+    "gov-uk": {
+      "name": "GOV.UK Design System",
+      "outside": true,
+      "pages": ["https://design-system.service.gov.uk/patterns/"],
+      "read": "2026-11-30",
+      "reading": "page"
+    },
+    "atlassian": {
+      "name": "Atlassian Design System",
+      "outside": true,
+      "pages": ["https://atlassian.design/components/form/usage"],
+      "read": "2026-11-30",
+      "reading": "secondary"
+    },
+    "nngroup": {
+      "name": "Nielsen Norman Group",
+      "outside": true,
+      "pages": ["https://www.nngroup.com/articles/ia-vs-navigation/"],
+      "read": "2026-11-30",
+      "reading": "page"
+    },
+    "atomic-design": {
+      "name": "Atomic Design",
+      "outside": true,
+      "pages": ["https://atomicdesign.bradfrost.com/chapter-2/"],
+      "read": "2026-11-30",
+      "reading": "page"
+    },
+    "ooux": {
+      "name": "Object-oriented UX",
+      "outside": true,
+      "pages": [
+        "https://alistapart.com/article/object-oriented-ux/",
+        "https://www.infoq.com/podcasts/object-oriented-ux-sophia-prater/"
+      ],
+      "read": "2026-11-30",
+      "reading": "page"
+    },
+    "garrett-elements": {
+      "name": "The elements of user experience, read through an open textbook's summary",
+      "outside": true,
+      "pages": ["https://pressbooks.bccampus.ca/technicalwriting2ed/chapter/6-3/"],
+      "read": "2026-11-30",
+      "reading": "secondary"
+    }
   },
   "layers": {
     "context": {
@@ -274,7 +357,7 @@
       "layer": "components",
       "kind": "formula",
       "question": "How is a component's size on the atoms-to-organisms scale determined?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "atomic-design"]
     },
     {
       "id": "display-kind",
@@ -332,7 +415,7 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "How does a record open beside a list?",
-      "sources": ["reference-ledger", "component-audit"]
+      "sources": ["reference-ledger", "component-audit", "sap-fiori", "material-3"]
     },
     {
       "id": "read-only-cell",
@@ -515,7 +598,7 @@
       "layer": "templates",
       "kind": "closed",
       "question": "Which page layouts exist?",
-      "sources": ["component-audit"]
+      "sources": ["component-audit", "sap-fiori", "material-3"]
     },
     {
       "id": "reference-implementation",

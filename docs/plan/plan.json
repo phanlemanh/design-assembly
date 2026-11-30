@@ -863,8 +863,8 @@
         {
           "id": "16.1",
           "what": "Chuẩn bên ngoài thành nguồn của quyết định chuẩn; audit tính tầng cấu trúc",
-          "state": "todo",
-          "ref": "Hôm nay 80 quyết định chuẩn rút từ bốn nguồn nội bộ (references/standard-decisions.json, mục sources), nên audit chấm đủ lõi khi tầng cấu trúc trống"
+          "state": "done",
+          "ref": "Xong ngày 2026-11-30, tiêu chí 1 đến 3 của wiki/specs/0021-the-structure-tier-of-a-screen.md (plugin 0.88.0). Mười nguồn bên ngoài có địa chỉ và ngày đọc ở plugins/design-assembly/references/standard-decisions.json, bài kiểm plugins/design-assembly/tests/test-outside-sources.mjs; lõi từ 40 lên 42 (component-level, page-layouts); bảng gắn ở docs/trials/item-16-1-outside-sources-mapped.md; audit không chấm đủ lõi khi sổ cấu trúc thiếu một cặp (tests/test-structure.mjs); lượt đỏ docs/trials/item-16-1-tests-red-run.txt."
         },
         {
           "id": "16.2",

@@ -14,6 +14,7 @@ import { after, test } from "node:test";
 
 import { cleanup, PLUGIN } from "./helpers/core-family.mjs";
 import { KINDS, observe, readRecord, steady } from "./helpers/no-mark.mjs";
+import { beforeCoreShift } from "./helpers/core-shift-0.88.0.mjs";
 
 after(cleanup);
 
@@ -29,7 +30,7 @@ for (const kind of Object.keys(KINDS)) {
     for (const command of Object.keys(before)) {
       assert.equal(now[command].exit, before[command].exit, `${kind}, ${command}: exit`);
       assert.equal(
-        steady(now[command].out),
+        steady(beforeCoreShift(now[command].out)),
         steady(before[command].out),
         `${kind}, ${command}: output`,
       );

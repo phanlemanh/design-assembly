@@ -558,6 +558,13 @@
       "templates": "3e291d54ef609d0afde447bc6b3ba722af6c8fd7",
       "scripts": "48e247cc165122ec9b4ce14634c33ccaa609acc7",
       "tool": "c406f802f174b848560e5d0ef320c770ecfe0e5c"
+    },
+    {
+      "version": "0.88.0",
+      "templates": "3e291d54ef609d0afde447bc6b3ba722af6c8fd7",
+      "scripts": "0958e5c3a6c1fafdeecb6a9720a7f009982d6aa2",
+      "tool": "c406f802f174b848560e5d0ef320c770ecfe0e5c",
+      "note": "Outside standards are now sources of the standard decisions, so component-level and page-layouts become core and an audit counts 42 core decisions instead of 40. A repository that reached the core-components or templates tier without answering them drops a tier after this upgrade; none of the sample repositories the plugin's tests pin drops, as all stop below those tiers. A repository with screens is not core-complete while its structure ledger lacks an entity and task."
     }
   ]
 }
