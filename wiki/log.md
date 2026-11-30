@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-11-30 — Kit nghiệm thu ở kho này chỉ để đọc sổ («Giữ để đọc sổ»): gỡ gói `roadmap`, khoá `lo_trinh` và ba lệnh trỏ tới kit 3.0.0 bằng đường dẫn tuyệt đối; `AGENTS.md` nói việc của kho không chạy qua vòng của kit — [0141](decisions/0141-the-kit-only-reads-the-ledgers-here.md)
 - 2026-11-30 — Giai đoạn 14 «Vào trong một lượt» đóng theo lời chủ repo («Đóng giai đoạn 14»): một lệnh init tới cổng xanh và bước kế cho 17 phích vắng; người thứ hai có plugin bằng một cú bấm tin thư mục và một lệnh cài; giai đoạn 15 «Plugin tự đọc tệp thiết kế đã lưu» thành giai đoạn mở — [plan](../docs/plan/plan.json)
 - 2026-11-30 — Lượt thử cuối của giai đoạn 14 (chủ repo: «Cho chạy lượt cuối»): trên hồ sơ sạch chưa biết marketplace, tin thư mục thêm marketplace đã khai mà không cài plugin, rồi đúng dòng cài `init` in cài được 0.83.0; một phiên `claude -p` bắt đầu bằng `/design-assembly:init` trên repo chỉ có sàn tới `make check` xanh và bước kế dưới cả 17 phích vắng; đóng `init-install-line-not-tried` và `init-one-command-session-not-measured`, mở `guide-review-answers-outside-the-sheet`; mục 14.3 và 14.4 xong, giai đoạn 14 chờ lời chủ repo — [lượt thử](../docs/trials/init-on-a-clean-profile.md)
 
