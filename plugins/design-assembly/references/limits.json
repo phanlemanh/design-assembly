@@ -7654,8 +7654,10 @@
       "plan": "fix",
       "opened": "2026-11-29",
       "where": ["d0139", "spec 0019", "trials"],
-      "status": "open",
-      "note": "After writing, init prints for whoever opens the repository next one line: trust the folder when Claude Code asks, then install each declared plugin. Two pages of the documentation disagree on whether a plugin declared in the repository's settings is fetched once the folder is trusted or still needs that install, so the line names both steps. Narrowed by the trial of slice 14.3: before the folder is trusted, a second clean profile in the repository lists neither the declared plugin nor its marketplace, and the install the line names fails there with 'not found in marketplace', so without the trust the person still types the two commands of the README. Narrowed again when the owner trusted the folder by hand, on a profile that already knew the marketplace: the trust dialog names only the repository's settings file, nothing asks about the declared plugin, and the plugin is neither installed nor turned on; Claude Code says so only under the errors of /plugin ('on in project settings but isn't installed here') and suggests claude plugin install design-assembly@design-assembly --scope project. So the install the line names is still needed after the trust, as the line says. Two things are open: whether trusting adds the declared marketplace for a profile that does not know it (if not, the line lacks the marketplace step and its install fails), and whether an install without the project scope is enough."
+      "status": "closed",
+      "note": "After writing, init prints for whoever opens the repository next one line: trust the folder when Claude Code asks, then install each declared plugin. Two pages of the documentation disagree on whether a plugin declared in the repository's settings is fetched once the folder is trusted or still needs that install, so the line names both steps. Narrowed by the trial of slice 14.3: before the folder is trusted, a second clean profile in the repository lists neither the declared plugin nor its marketplace, and the install the line names fails there with 'not found in marketplace', so without the trust the person still types the two commands of the README. Narrowed again when the owner trusted the folder by hand, on a profile that already knew the marketplace: the trust dialog names only the repository's settings file, nothing asks about the declared plugin, and the plugin is neither installed nor turned on; Claude Code says so only under the errors of /plugin ('on in project settings but isn't installed here') and suggests claude plugin install design-assembly@design-assembly --scope project. So the install the line names is still needed after the trust, as the line says. Two things are open: whether trusting adds the declared marketplace for a profile that does not know it (if not, the line lacks the marketplace step and its install fails), and whether an install without the project scope is enough.",
+      "closed": "2026-11-30",
+      "closed_by": "the final trial of stage 14, Claude Code 2.1.332, plugin 0.83.0: a clean profile that was signed in and knew no marketplace was opened in a repository that declares the plugin and its marketplace, and the owner trusted the folder by hand; the trust added the declared marketplace (and the official one) to the profile and fetched the plugin into its cache, but recorded no install, so claude plugin list still had no entry for it. The install the line names, run alone with no marketplace step and no scope, then succeeded at user scope with the plugin enabled and enabled by the project. So the line is right for a profile that does not know the marketplace too: trust the folder, then one install"
     },
     {
       "id": "init-does-not-name-neighbours",
@@ -7687,8 +7689,10 @@
       "plan": "fix",
       "opened": "2026-11-29",
       "where": ["spec 0019", "trials"],
-      "status": "open",
-      "note": "Criterion 18 of spec 0019 counts, in one headless session of a clean profile, the commands a person types, the questions they answer and the things they install by hand from nothing installed to a green gate and a plug board with a next step for every absent plug. That session was not run: the clean profile was not signed in to Claude Code, and signing in is a person's own. The trial of slice 14.3 ran the scripts the skill init calls by hand instead (init, the decision sheet, init again; and init with --starter on a copy, which reached a green gate and a next step under every absent plug), so the counts on the trial page are read from the skills and those scripts, not measured in a session with a model."
+      "status": "closed",
+      "note": "Criterion 18 of spec 0019 counts, in one headless session of a clean profile, the commands a person types, the questions they answer and the things they install by hand from nothing installed to a green gate and a plug board with a next step for every absent plug. That session was not run: the clean profile was not signed in to Claude Code, and signing in is a person's own. The trial of slice 14.3 ran the scripts the skill init calls by hand instead (init, the decision sheet, init again; and init with --starter on a copy, which reached a green gate and a next step under every absent plug), so the counts on the trial page are read from the skills and those scripts, not measured in a session with a model.",
+      "closed": "2026-11-30",
+      "closed_by": "the final trial of stage 14: one headless claude -p session on a signed-in clean profile with the plugin 0.83.0 installed, in a new throwaway repository with only a design floor, started with /design-assembly:init and ran init, decide and the new guide to the end in 50 turns. The repository's make check exited 0 (16 decisions held by 51 checks) and the plugs board named a next step under each of the 17 absent plugs. Nothing was installed by hand and nothing was asked of a person in the session; every question was answered by the trial's stand-in, as the trial page counts"
     },
     {
       "id": "init-plugin-list-counts-built-in-plugins",
@@ -7748,6 +7752,17 @@
       "where": ["spec 0019", "trials"],
       "status": "open",
       "note": "Unclear point 3 of spec 0019: where Claude Code keeps the token of a server a person signed in to. Not tried on purpose: finding out means signing in to an account, which the trial of slice 14.3 was not allowed to do. The documentation says the token is kept outside the repository's files; init writes only a server's type and address and never a token, so nothing of the plugin rests on where it is kept."
+    },
+    {
+      "id": "guide-review-answers-outside-the-sheet",
+      "area": "guide",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-11-30",
+      "where": ["spec 0019", "trials"],
+      "status": "open",
+      "note": "In the final trial of stage 14 the session that ran the new guide reported that some answers of the guide's final review have no row on the decision sheet: the four questions of the colour roles and the approval of the blueprint. The stand-in wrote them into design/blueprint.json by hand. It also reported that recording the confirmation of the source colour on the sheet did not write answered.source_color in the blueprint, which the guide needs before the primary colour, the text on it and the focus ring count as having the owner's word, so it wrote that entry by hand too. A person in the same place would answer outside the sheet, and the count of questions on the sheet would be short. The report was not checked against the scripts in the trial; whether each of these should be a row on the sheet is open."
     }
   ]
 }

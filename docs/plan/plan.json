@@ -771,14 +771,14 @@
         {
           "id": "14.3",
           "what": "Lượt thử trên hồ sơ sạch, bản ghi, sổ giới hạn",
-          "state": "doing",
-          "ref": "wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md, tiêu chí 18 và 19. Lượt thử chạy ngày 2026-11-29 theo lời chủ repo («Cho chạy 14.3»), bản ghi docs/trials/init-on-a-clean-profile.md (PR 188). Tiêu chí 18 chưa đạt trọn: phiên một lệnh có mô hình chưa chạy vì hồ sơ sạch chưa đăng nhập (giới hạn init-one-command-session-not-measured), và điều sau hộp thoại tin thư mục đã có câu trả lời ngày 2026-11-30 khi chủ repo tự bấm: tin thư mục không cài plugin đã khai, người thứ hai trên hồ sơ đã biết marketplace vẫn gõ một lệnh cài, đúng như dòng init in; còn mở việc tin thư mục có thêm marketplace cho hồ sơ chưa biết nó không (giới hạn init-install-line-not-tried)"
+          "state": "done",
+          "ref": "wiki/specs/0019-set-up-in-one-sitting-init-and-where-a-plug-comes-from.md, tiêu chí 18 và 19. Lượt thử chạy ngày 2026-11-29 theo lời chủ repo («Cho chạy 14.3»), bản ghi docs/trials/init-on-a-clean-profile.md (PR 188); điều sau hộp thoại tin thư mục trả lời ngày 2026-11-30 khi chủ repo tự bấm (PR 192). Lượt cuối của giai đoạn 14 ngày 2026-11-30 («Cho chạy lượt cuối»): một phiên claude -p trên hồ sơ sạch đã đăng nhập, plugin 0.83.0, bắt đầu bằng /design-assembly:init trên một repo chỉ có sàn, tới make check thoát 0 và bảng phích nêu bước kế dưới cả 17 phích vắng; không cài tay gì, mọi câu do lời đóng thế của lượt thử đáp. Đóng init-one-command-session-not-measured; mở guide-review-answers-outside-the-sheet"
         },
         {
           "id": "14.4",
           "what": "Sửa điều lượt thử 14.3 chỉ ra ở lệnh init",
-          "state": "doing",
-          "ref": "Ba dòng giới hạn mở từ lượt thử: init-plugin-list-counts-built-in-plugins, init-starter-next-says-nothing-while-answers-wait, và dòng cài cho người mở repo sau (init-install-line-not-tried): sau khi tin, trên hồ sơ đã biết marketplace, dòng ấy đúng; nó chỉ cần sửa nếu tin thư mục không thêm marketplace cho hồ sơ chưa biết nó. Chủ repo mở lát ngày 2026-11-30 («Mở lát 14.4»). Plugin 0.83.0 sửa hai điều đầu và đóng hai dòng ấy: số plugin trong bản nháp chỉ đếm cái người cài, nêu riêng cái đang tắt và không đếm cái Claude Code tự mang (@builtin); lối không người --starter nêu ở bước kế /design-assembly:decide cùng các câu lối ấy để lại cho chủ repo. Phần dòng cài cho người mở repo sau còn chờ: chưa biết tin thư mục có thêm marketplace đã khai cho hồ sơ chưa biết nó không, nên dòng init-install-line-not-tried vẫn mở"
+          "state": "done",
+          "ref": "Ba dòng giới hạn mở từ lượt thử: init-plugin-list-counts-built-in-plugins, init-starter-next-says-nothing-while-answers-wait, và dòng cài cho người mở repo sau (init-install-line-not-tried): sau khi tin, trên hồ sơ đã biết marketplace, dòng ấy đúng; nó chỉ cần sửa nếu tin thư mục không thêm marketplace cho hồ sơ chưa biết nó. Chủ repo mở lát ngày 2026-11-30 («Mở lát 14.4»). Plugin 0.83.0 sửa hai điều đầu và đóng hai dòng ấy: số plugin trong bản nháp chỉ đếm cái người cài, nêu riêng cái đang tắt và không đếm cái Claude Code tự mang (@builtin); lối không người --starter nêu ở bước kế /design-assembly:decide cùng các câu lối ấy để lại cho chủ repo. Phần dòng cài cho người mở repo sau: lượt cuối của giai đoạn 14 (2026-11-30) cho thấy trên hồ sơ sạch chưa biết marketplace, chủ repo tự bấm tin thư mục thì marketplace đã khai được thêm, plugin chưa được cài, và đúng dòng cài init in (không kèm marketplace add, không kèm phạm vi) cài được 0.83.0; dòng ấy đúng, không cần sửa, init-install-line-not-tried đóng"
         }
       ],
       "done_when": [

@@ -221,3 +221,86 @@ Thêm, mỗi điều một dòng:
 - `mcp-sign-in-token-store-not-tried`: điều chưa rõ 3.
 
 Hai dòng mở từ 14.2 không đổi vì lượt không chạm tới: `init-does-not-name-neighbours`, `init-never-takes-a-declaration-out`.
+
+## Lượt cuối của giai đoạn 14 (2026-11-30)
+
+### Lời cho phép
+
+Chủ repo: «Cho chạy lượt cuối», đáp câu «Anh cho chạy lượt thử cuối của giai đoạn 14 với trần 400 nghìn token chứ?». Lời
+ấy cho: một phiên có mô hình trên hồ sơ bỏ đi `profile-2` (chủ repo tự đăng nhập từ trước); cài plugin này vào `profile-2`
+từ marketplace công khai; gói npm vào bản sao bỏ đi nếu cổng cần (lượt không cần gói nào); một cú bấm của chủ repo vào hộp
+thoại tin thư mục của `profile-2`; trần 400 000 token cho cả lượt, tính cả phiên điều khiển. Chạy trên `main` ở `9f9724d`,
+plugin **0.83.0**, Claude Code 2.1.332.
+
+### C2. Tin thư mục trên hồ sơ chưa biết marketplace
+
+Trước cú bấm, `profile-2` đã đăng nhập, `claude plugin marketplace list --json` là `[]`, chỉ có plugin `@builtin`. Chủ repo
+mở `claude` với `CLAUDE_CONFIG_DIR` trỏ vào `profile-2` trong `<nháp>/trial/repo` (repo đã khai plugin và marketplace) và tự
+bấm tin thư mục. Lời chủ repo kể lại ba tab của `/plugin`, nguyên văn: «Đều có» — không rõ tab nào hiện gì. Đọc lại
+`profile-2` bằng dòng lệnh ngay sau đó:
+
+| Đọc                              | Thấy                                                                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| tin cậy trong `profile-2`        | repo được ghi là đã tin                                                                                                                                       |
+| `claude plugin marketplace list` | hai mục mới: `design-assembly` (github `phanlemanh/design-assembly`) và `claude-plugins-official`                                                             |
+| `claude plugin list --json`      | chỉ plugin `@builtin`; không có `design-assembly`; sổ cài (`installed_plugins.json`) rỗng                                                                     |
+| thư mục đệm của plugin           | bản `design-assembly` 0.83.0 đã được tải về, dù không được ghi là đã cài                                                                                      |
+| cài bằng đúng dòng `init` in     | `claude plugin install design-assembly@design-assembly`, không `marketplace add`, không phạm vi: thoát 0, 0.83.0, phạm vi user, `enabled` và `projectEnabled` |
+
+Vậy **tin thư mục thêm marketplace đã khai** cho hồ sơ chưa biết nó, và **không cài** plugin. Người thứ hai trên hồ sơ
+sạch: một cú bấm tin thư mục, rồi đúng một lệnh cài, như dòng `init` in. Dòng ấy đúng, không cần sửa; mốc thứ hai của giai
+đoạn 14 («không quá một lệnh») được chứng ở đây.
+
+### B. Phiên một lệnh
+
+Một repo bỏ đi mới `<nháp>/trial/repo-b2`: chỉ có sàn thiết kế dựng như phần đầu, `Makefile` tối thiểu và `package.json`
+không phụ thuộc. Một phiên `claude -p` trên `profile-2` trong repo ấy, mô hình Opus 5.5, `--max-turns 60`, công cụ hẹp
+(`Skill`, `Read`, `Glob`, `Grep`, `Write`, `Edit`, và `Bash` chỉ cho `node`, `make`, `git`, `npm`, `ls`, `cat`). Lời mở đầu
+là `/design-assembly:init` kèm lời dặn của lượt thử: không ai ở đó; mỗi câu chờ người thì phiên tự đáp **như lời đóng thế
+của lượt thử**, lấy khuyến nghị nếu có, ghi bằng `decide.mjs --by "trial stand-in"`; không cài, không đăng nhập, không duyệt
+máy chủ. Không lời đáp nào là lời chủ repo.
+
+Phiên chạy 50 lượt, thoát 0, không một lời gọi nào bị từ chối. Nó chạy `init` (nháp, ghi, ghi lại sau lời đáp), `decide`,
+rồi theo `next:` sang `/design-assembly:new` tới bước dựng (`audit`, `apply`, `adopt`, `specimen`, `icon-source`, `plugs`,
+`status --roles`, `make design-assembly`, `make check`). Kiểm lại bằng tay sau phiên:
+
+- `make check` trong repo thoát 0: «16 decisions held by 51 checks, each seen failing on a changed copy».
+- `plugs.mjs`: 17 phích vắng, 17 dòng `next:`, mỗi phích vắng một dòng.
+- `.claude/settings.json` khai đúng plugin và marketplace của nó; sổ quyết định ghi mọi lời đáp là của «trial stand-in».
+- Phiên ghi hai tệp lời đáp vào thư mục tạm của chính nó dưới `/private/tmp/claude-501/`, ngoài thư mục nháp của phiên điều
+  khiển; mọi tệp khác nằm trong repo bỏ đi.
+
+Hai dòng của tiêu chí 18 đạt: cổng xanh, và bảng phích nêu bước kế cho mọi phích vắng.
+
+### Con số, đặt cạnh bảng ngày đầu
+
+| Đếm                         | Bảng ngày đầu (đọc từ skill và script) | Lượt cuối (đo trong phiên)                                                                                                                                                                              |
+| --------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lệnh cài plugin             | 2                                      | 1 ở lượt này (marketplace có từ C2); người đầu trên hồ sơ chưa biết marketplace, repo chưa khai gì: vẫn 2                                                                                               |
+| Lệnh người gõ               | 1: `/design-assembly:init`             | 1: `/design-assembly:init`; phiên tự gọi `/design-assembly:decide` và `/design-assembly:new` theo các dòng `next:`                                                                                      |
+| Câu phải đáp                | các câu của lối `new`, cộng 1          | 13: 8 trên phiếu (`repo-declares`, `product-type`, `conformance-level`, ba nguyên tắc, `source-color`, `typeface`) và 5 ở bước duyệt cuối của bộ dẫn, ngoài phiếu (bốn câu vai màu, duyệt bản thiết kế) |
+| Tự cài trên máy             | 0                                      | 0: không gói npm nào; bộ biểu tượng được khuyến nghị không được cài, nên không dòng nào được ghi                                                                                                        |
+| Máy quyết thay người        | 0                                      | 0 từ các script của plugin; 13 lời đáp là của lời đóng thế, theo lời dặn của lượt thử                                                                                                                   |
+| Người thứ hai: để có plugin | chưa biết                              | một cú bấm tin thư mục, rồi 1 lệnh (C2)                                                                                                                                                                 |
+
+Phiên báo thêm: năm lời đáp ở bước duyệt cuối không có dòng trên phiếu, và ghi xác nhận `source-color` trên phiếu không
+ghi `answered.source_color` vào bản thiết kế, nên lời đóng thế sửa `design/blueprint.json` bằng tay. Lượt không đối chiếu
+lời báo ấy với script; nó thành dòng giới hạn `guide-review-answers-outside-the-sheet`.
+
+### Token so với trần 400 000
+
+| Phần                         | Con số                                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Phiên `claude -p` (theo CLI) | ngữ cảnh lớn nhất một lượt 119 707; token mới: vào 80, ghi đệm 93 395, ra 19 729 (cộng 113 204); đọc lại từ đệm 3 178 290 qua 50 lượt; `total_cost_usd` 1,78 |
+| Phiên điều khiển             | ngữ cảnh khoảng 203 000 lúc nhận việc, khoảng 240 000 lúc xong                                                                                               |
+
+Tính như phần đầu (kích thước ngữ cảnh), cả lượt dưới trần: khoảng 240 000 của phiên điều khiển cộng 119 707 của phiên một
+lệnh. Nếu tính cả token đọc lại từ đệm của phiên một lệnh, con số vượt xa trần; lượt ghi cả hai để chủ repo chọn cách tính.
+
+### Sổ giới hạn sau lượt cuối
+
+- Đóng `init-install-line-not-tried`: tin thư mục thêm marketplace, dòng cài của `init` chạy một mình.
+- Đóng `init-one-command-session-not-measured`: phiên một lệnh đã chạy và đạt hai dòng của tiêu chí 18.
+- Thêm `guide-review-answers-outside-the-sheet`: lời đáp ở bước duyệt cuối của bộ dẫn nằm ngoài phiếu.
+
+Không đổi mã, không đổi phiên bản. Giai đoạn 14 chưa đóng trong kế hoạch: việc ấy cần lời chủ repo.
