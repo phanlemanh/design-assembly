@@ -1,0 +1,27 @@
+# Item 16.2b: tests/test-structure-facts.mjs, run before the code (no structure-facts.mjs, no structure-record.mjs, adopt without the row)
+# node --test plugins/design-assembly/tests/test-structure-facts.mjs, result lines only
+✖ the work is named by screen, entity or action; names it does not know are listed, still 0
+✖ structure-record writes one row with the owner's words and the day; the question does not repeat
+✖ structure-record writes a ledger kept as a folder into the file of the entity
+✖ structure-record refuses a value outside the approved lists and empty words, and writes nothing
+✖ structure-facts --json gives the shape the seam pins, the same answer as the fixture
+✖ failing tests:
+✖ adopt lays structure-coverage where the repository has screens, and only when it holds today
+✖ a repository with no object × task source is told so once; it ends with 2 only when it cannot read
+✖ a pair not yet decided carries a question for the gate's card and candidates, and ends with 0
+✖ --keys reads a model that spells object × task its own way
+ℹ tests 9
+ℹ pass 0
+ℹ fail 9
+# Fix round after the first make check (20 tests of earlier pinned behaviour red: the guide and adopt laid
+# structure-coverage in repositories with screens and no structure ledger). The rule became "laid once the
+# ledger is born"; one assertion was added to the adopt test with it, and the pinned records gained the
+# two new tool files' lines. Result of the files that were red, after the fix:
+ℹ fail 0
+# Review round (three should-fix points): three tests added, run before the fix
+✖ the owner's words survive verbatim: a quote, a backslash, ': ' and '#' read back exactly
+✖ in a ledger kept as a folder, an entity whose file would be the shared one is refused
+✖ a screen or a template that is not a name is refused even with no ledger of screens
+ℹ tests 12
+ℹ pass 9
+ℹ fail 3

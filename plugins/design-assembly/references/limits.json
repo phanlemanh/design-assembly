@@ -7886,8 +7886,10 @@
       "plan": "fix",
       "opened": "2026-11-30",
       "where": ["spec 0021", "checks"],
-      "status": "open",
-      "note": "The gate runs the row structure-coverage once a repository's tool data names it; adopt and the guide do not lay it yet, and no command reads or writes the structure ledger. Both come with the second half of item 16.2 (spec 0021, criteria 7 to 9)."
+      "status": "closed",
+      "note": "The gate runs the row structure-coverage once a repository's tool data names it; adopt and the guide do not lay it yet, and no command reads or writes the structure ledger. Both come with the second half of item 16.2 (spec 0021, criteria 7 to 9).",
+      "closed": "2026-11-30",
+      "closed_by": "plugin 0.87.0 (slice 16.2b): adopt and the guide lay structure-coverage where the repository has screens and its structure ledger was born with its first entry, only where the row holds today, and say it under failing with the pairs named otherwise, so adopting or upgrading never turns a gate red (before the first entry nothing is laid and the audit counts the tier as not covered); structure-facts.mjs reads the ledger for a delivery loop and structure-record.mjs writes the owner's answer, both held to the seam in contract.md (tests/test-structure-facts.mjs)."
     },
     {
       "id": "structure-pairs-from-buttons-only",

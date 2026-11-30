@@ -5,7 +5,17 @@
 const scalar = (text) => {
   const value = text.trim();
   const quoted = /^(["'])(.*)\1$/.exec(value);
-  return quoted ? quoted[2] : value.replace(/\s+#.*$/, "");
+  if (!quoted) return value.replace(/\s+#.*$/, "");
+  // A double-quoted scalar with escapes reads as YAML reads it; one that is not valid as such is
+  // kept as written, as before.
+  if (quoted[1] === '"' && quoted[2].includes("\\")) {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return quoted[2];
+    }
+  }
+  return quoted[2];
 };
 
 // Splits `a, "b, c", {d: e}` at the commas that are not inside quotes or brackets.

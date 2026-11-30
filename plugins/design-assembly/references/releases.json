@@ -552,6 +552,12 @@
       "templates": "632e668c77a69905b725ccfd07f8daba02b43fd3",
       "scripts": "2c3427b6e8c2cdbaf5da000d0ed9c20ada3cbe70",
       "tool": "34a876cb960ad7950f811f3b27e6fe05d1595e2a"
+    },
+    {
+      "version": "0.87.0",
+      "templates": "3e291d54ef609d0afde447bc6b3ba722af6c8fd7",
+      "scripts": "48e247cc165122ec9b4ce14634c33ccaa609acc7",
+      "tool": "c406f802f174b848560e5d0ef320c770ecfe0e5c"
     }
   ]
 }

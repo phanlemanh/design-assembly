@@ -31,7 +31,7 @@ a screen kind, must have its shape.
 | `screen-sizes` | `design/screen-sizes.json`       | The widths every page is checked at                                                  | A person                                   | yes         | 1     |
 | `parts`        | `design/parts.json`              | The parts of the code from the top down                                              | A person                                   | first entry | 1     |
 | `screens`      | `design/screens.yaml`            | Which screens exist, of which kind, with which states                                | A person or an agent, with each new screen | yes         | 1     |
-| `structure`    | `design/structure.yaml`          | On which surface, in which mode and on which screen each task on each entity happens | A person, the owner's word row by row      | first entry | 1     |
+| `structure`    | `design/structure.yaml`          | On which surface, in which mode and on which screen each task on each entity happens | A person, or `structure-record.mjs`        | first entry | 1     |
 | `intake`       | `design/intake.yaml`             | Which need got which block, from where, approved by whom, when                       | The round that takes the block in, once    | first entry | 1     |
 | `sources`      | `design/sources/<id>.json`       | Which outside libraries and fonts come in, at which pin                              | A person, the pinning tool, `font-source`  | first entry | 1     |
 | `conform`      | `design/conform/<need>.json`     | What an outside item brought, how it was conformed, what is let off                  | A person, until the conform command        | first entry | 1     |
@@ -209,6 +209,13 @@ else the one file. The rows are then read in the order of the files' names; a ro
 of another entity fails the shape.
 
 The gate holds the ledger through the row `structure-coverage`, which `checks.md` describes.
+
+A delivery loop reads the ledger through `structure-facts.mjs` and writes the owner's answer given
+at its gate through `structure-record.mjs`, the one way a word said at the gate gets into the
+ledger; both are seams, below. Adopt and the guide lay the row `structure-coverage` where the
+repository has screens and the ledger was born (with its first entry), and only where the row holds
+today: a pair with no row is said, never laid red. Before the first entry nothing is laid, and the
+audit counts the tier as not covered.
 
 ### intake
 
@@ -908,3 +915,52 @@ lint's own comment that sets it below an error inside the file, or by a lint con
 file that sets a folder of the item apart. The base library's own
 folder, set apart by the repository, is the repository's, not the item's. A record written before
 keeps the gate green; `conform`'s plain check and the inventory name the exemption.
+
+## Seams: the commands a delivery loop calls
+
+A seam is a command another tool calls instead of reading a ledger's file itself, so the caller
+writes down no path and no key. Each seam has a version; a change to its flags or its JSON is a
+change of the contract, approved by the owner, and the version goes up. A test holds each shape
+with a pinned answer (`tests/helpers/structure-facts-v1.json`).
+
+### structure-facts, version 1
+
+`node tools/design-assembly/structure-facts.mjs [--screens ID|ROUTE,...] [--entities NAME,...]
+[--actions NAME,...] [--keys key=spelling,...] [--json] [--target DIR]`. It only reads. The work is
+named by screen, entity or action (each repeated or split by commas); a pair is given when any name
+touches it; nothing named is every pair. The pairs are read from `ontology/actions.yaml` (the kind of
+each action gives its task, as the structure ledger says) and from a block of each entity whose
+cells name the actions of each task; a cell that says `never` or `later` gives no pair. `--keys`
+spells otherwise, for a model that does: `entry` and `actions` of a screen, `lifecycle` (the block),
+and the cells `create`, `view` (`query`), `edit` (`update`), `remove` (`delete`), `attach` and
+`command` (each action named in it a task of its own name).
+
+With `--json`: `version` (1), `ledger` (the file or folder read, or null), `source`
+(`ontology/actions.yaml`, `ontology/entities` when only the blocks name pairs, or null), `note` (null,
+or the one line `no object × task source: …` when nothing says which pairs there are; then the rows
+written by hand are the pairs), `pairs`, `unknown` (`screens`, `entities`, `actions`: names asked for
+that the repository lacks) and `keys_not_found` (each `key` and `looked_for`, when nothing carries
+the key as spelled). Each pair has `entity`, `task`, `actions`, `screens` (those that open with or
+offer one of its actions), `status` (`decided` or `undecided`), `row` (`surface`, `mode`, `screen`,
+`pattern`, `then`, `save`, `decided`, each null when unsaid; null when there is no row), `question`
+(null when decided; else the question for the gate's card, in English: the pair, its actions and
+screens, the approved surfaces and modes, the parent of a part that lives by another, what the row
+lacks, and the candidates) and `candidates` (null when decided; else `patterns`, the templates of
+`design/patterns/`, and `surfaces`, each `surface`, `mode` and `used_by`, the other entities whose
+row for the same task has them). A pair is decided when its row has a surface and a mode from the
+approved lists. It ends with 0 whatever is decided or unknown, and with 2 on a wrong call, a
+structure ledger of a newer shape, or a repository it cannot read.
+
+### structure-record, version 1
+
+`node tools/design-assembly/structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode
+MODE [--pattern NAME[#SLOT]] [--then THEN] [--save SAVE] [--screen ID] [--keys key=spelling,...]
+--said "<the owner's words as said>" [--json] [--target DIR]`. It writes one row of the structure
+ledger: the row of the pair is replaced, a twin of it removed, a new pair added at the end, and every
+other byte kept. In a ledger kept as a folder it writes `design/structure/<entity>.yaml`. The row's
+`actions` are those `structure-facts` gives the pair, and `decided` is `«<words>», <day>`, the words
+as said, quoted in the file. It refuses, writing nothing, a surface, mode, `then` or `save` outside
+the lists of the structure ledger, a screen not in the ledger of screens, a name that is not one,
+words that are empty or not on one line, and a ledger of a newer shape. With `--json`: `version`
+(1), `file`, `row` (the keys of a row of the structure ledger) and `replaced` (how many rows it
+replaced). It ends with 0 once the row is written, and with 2 on a refusal or a wrong call.

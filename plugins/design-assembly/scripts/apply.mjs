@@ -145,14 +145,18 @@ import {
   FRAGMENTS_SHARED,
   fragmentsFolder,
   readScreenLedger,
+  readStructure,
   renderScreenLedger,
   SCREEN_LEDGER,
+  STRUCTURE_LEDGER,
 } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import {
   MODEL,
+  NO_SOURCE,
   offersOf,
   readModel,
   screenActionsProblem,
+  structureCoverageProblem,
 } from "../templates/tools/design-assembly/screen-actions.mjs";
 import {
   MARK,
@@ -1010,6 +1014,31 @@ export function patternsPlan(target, { starter, code = false }) {
         note: "reads the ledger and the model as written: where a button sits is not checked, and that a role without the right does not see it while the screen runs is checked only by the browser test of the row screen-actions-seen, where the repository has it",
       },
       checks: [{ kind: "screen-actions", file: SCREEN_LEDGER, model: MODEL }],
+    });
+  }
+  // The structure tier (spec 0021): where the repository has screens and its structure ledger was
+  // born (with its first entry, such as the first answer structure-record.mjs writes), every entity
+  // and task the screens carry has a row with a surface and a mode. Laid only where it holds today,
+  // so adopting never turns the gate red: a pair without a row is said under `failing`. A
+  // repository with no table of actions holds it, the gate saying once that nothing says which
+  // pairs its screens carry. Before the first entry the audit counts the tier as not covered.
+  const structure = readStructure(target);
+  if (
+    structure !== null &&
+    ledgerText !== null &&
+    shapeProblems("screens", ledgerText, SCREEN_LEDGER).length === 0
+  ) {
+    const problem = structureCoverageProblem({ screens: ledgerText, model, structure });
+    propose("structure-coverage", problem, {
+      what: `every entity and task a screen of ${SCREEN_LEDGER} carries has a row of ${STRUCTURE_LEDGER} with a surface and a mode`,
+      row: {
+        layer: "templates",
+        kind: "closed",
+        source: `${STRUCTURE_LEDGER}, the owner's answer for each entity and task, against ${SCREEN_LEDGER} and ${MODEL}/`,
+        check: TOOL,
+        note: `pairs are read from the actions each screen opens with and offers; ${model.present ? "" : `here ${NO_SOURCE}, so only the rows written by hand are held; `}whether a surface fits its task, and that the built screen uses it, are not checked`,
+      },
+      checks: [{ kind: "structure-coverage", file: SCREEN_LEDGER, model: MODEL }],
     });
   }
   // What each role sees in a browser, once the join above is held and the repository has the
