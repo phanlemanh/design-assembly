@@ -595,6 +595,41 @@ function twinRows(rows) {
     .map(([key, count]) => `${key}: ${count} rows; keep one`);
 }
 
+// One way to save per entity (spec 0021, candidate 2): no entity names both `whole` and `part`.
+// `with-parent` may stand beside one other way: a child made inside its parent may be edited on a
+// surface of its own. A row with no `save`, or no `entity` (another check names it), never clashes.
+// `structure` is the ledger as `readStructure` reads it, or null. Gives one line, or null: a part of
+// the ledger that cannot be read is named first, since its rows are not read at all; then each
+// entity that saves two ways, with the tasks under each value.
+const CLASHING = ["whole", "part"];
+export function saveClashProblem(structure) {
+  const byEntity = new Map();
+  for (const row of structure?.rows ?? []) {
+    if (!row || typeof row !== "object" || empty(row.entity) || empty(row.save)) continue;
+    if (!CLASHING.includes(String(row.save))) continue;
+    const values = byEntity.get(String(row.entity)) ?? new Map();
+    const tasks = values.get(String(row.save)) ?? [];
+    byEntity.set(
+      String(row.entity),
+      new Map(values).set(String(row.save), [...tasks, String(row.task)]),
+    );
+  }
+  const clashes = [...byEntity]
+    .filter(([, values]) => values.size > 1)
+    .map(
+      ([entity, values]) =>
+        `${entity} saves ${[...values].map(([save, tasks]) => `"${save}" for ${tasks.join(", ")}`).join(" and ")}`,
+    );
+  const faults = structure?.faults ?? [];
+  const lines = [
+    ...(faults.length > 0
+      ? [`the structure ledger cannot be read whole: ${faults.join("; ")}`]
+      : []),
+    ...(clashes.length > 0 ? [`two ways to save: ${clashes.join("; ")}; keep one`] : []),
+  ];
+  return lines.length === 0 ? null : lines.join("; ");
+}
+
 // For the gate: what is wrong, in one line, or null.
 export function structureCoverageProblem(input) {
   const { problems } = structureCoverage(input);

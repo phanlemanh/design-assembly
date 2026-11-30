@@ -156,6 +156,7 @@ import {
   offersOf,
   readModel,
   screenActionsProblem,
+  saveClashProblem,
   structureCoverageProblem,
 } from "../templates/tools/design-assembly/screen-actions.mjs";
 import {
@@ -1052,6 +1053,22 @@ export function patternsPlan(target, { starter, code = false }) {
         note: `pairs are read from the actions each screen opens with and offers; ${model.present ? "" : `here ${NO_SOURCE}, so only the rows written by hand are held; `}whether a surface fits its task, and that the built screen uses it, are not checked`,
       },
       checks: [{ kind: "structure-coverage", file: SCREEN_LEDGER, model: MODEL }],
+    });
+  }
+  // One way to save per entity (spec 0021, candidate 2): wherever the structure ledger was born,
+  // with or without screens. Laid only where it holds today, so adopting or upgrading never turns
+  // the gate red: a clash is said under `failing`, naming the entity, its tasks and both values.
+  if (structure !== null) {
+    propose("one-save-per-entity", saveClashProblem(structure), {
+      what: `the rows of ${STRUCTURE_LEDGER} that name a save for one entity all name the same one`,
+      row: {
+        layer: "patterns",
+        kind: "closed",
+        source: `${STRUCTURE_LEDGER}, the save of each entity and task`,
+        check: TOOL,
+        note: "reads the ledger as written: only whole beside part on one entity clashes, with-parent may stand beside either, a row with no save or no entity never clashes, and that the built screen saves that way is not checked",
+      },
+      checks: [{ kind: "structure-save" }],
     });
   }
   // What each role sees in a browser, once the join above is held and the repository has the

@@ -586,6 +586,13 @@
       "scripts": "d5404eb4eadcc63c63477f6ebbe52c07b0b84b0b",
       "tool": "42e6118bb927910e5e4390c4e4ff85e7c3f11422",
       "note": "Three standard decisions of forms by container, read by the browser test of the structure rules: errors-after-input (no field is marked wrong as a screen first shows), submit-not-disabled (the button that sends a form is never disabled to say the input is wrong) and commit-place-by-container (that button sits where the repository chose for a page, a dialog and a panel, in three new choices of the blueprint's patterns layer, each read as any until chosen). All three are seen in two sources, so the core count rose from 44 to 47 and an audit may score a repository lower. The guide now installs tests/e2e/structure-rules.spec.ts with its code where the structure ledger and the test browser are there, with one row per decision and the gate check structure-rules; adopting writes no test and holds only the decisions a test already there names; status names the template; upgrading never writes it, so no repository's checks turn red by upgrading. How fields are marked optional, and where a label sits, are not decided yet."
+    },
+    {
+      "version": "0.92.0",
+      "templates": "ede15cd042c6b6cd6ee45e01b0b43c5f32760d53",
+      "scripts": "8f97ff0458f0153b0005b21a59d1aaa02fc98577",
+      "tool": "c8bcdac1e88e7f6cec0675a86e19b1b1661952b9",
+      "note": "Four standard decisions of the structure tier. one-save-per-entity (SAP Fiori): no entity names both whole and part in the structure ledger, with-parent standing beside either for a child made inside its parent, and a row with no save or no entity never clashing; the gate reads it through the new check kind structure-save, which adopt and the guide lay wherever the structure ledger was born, only where it holds today. leave-unsaved-asks, child-saved-with-parent and actions-follow-record-state are judgements a repository records, each seen in two or more outside standards (Cloudscape is a new source) and each with an open row of limits. The core count rose from 47 to 51 in this release: an audit shows up to four more open core decisions until a repository records its answers. No gate row turns red by upgrading: a save clash, or a part of the ledger that cannot be read, is said under failing, and the three judgements have no check."
     }
   ]
 }

@@ -80,6 +80,7 @@ import {
   screenActionsDebts,
   screenActionsProblem,
   structureCoverage,
+  saveClashProblem,
   structureCoverageProblem,
 } from "./screen-actions.mjs";
 import { seenFilesProblem } from "./screen-actions-seen.mjs";
@@ -1103,6 +1104,25 @@ const KINDS = {
     // every row is held to its surface and mode, whether or not a screen carries its pair.
     change(state) {
       const rows = [...(state.structure?.rows ?? []), { entity: "ChangedCopy", task: "create" }];
+      return {
+        ...state,
+        structure: { file: "design/structure.yaml", faults: [], ...state.structure, rows },
+      };
+    },
+  },
+  // One way to save per entity (spec 0021, candidate 2): the rows of the structure ledger that name
+  // a save for one entity all name the same one; a row with no save never clashes.
+  "structure-save": {
+    run(state) {
+      return saveClashProblem(state.structure ?? null);
+    },
+    // Two rows of one entity that save two ways.
+    change(state) {
+      const rows = [
+        ...(state.structure?.rows ?? []),
+        { entity: "ChangedCopy", task: "create", save: "whole" },
+        { entity: "ChangedCopy", task: "edit", save: "part" },
+      ];
       return {
         ...state,
         structure: { file: "design/structure.yaml", faults: [], ...state.structure, rows },

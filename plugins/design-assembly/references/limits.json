@@ -8018,6 +8018,41 @@
       "where": ["spec 0021, candidate 6", "checks.md, structure rules in a browser"],
       "status": "open",
       "note": "An edit form that opens with stored data the server already found wrong shows its fields marked wrong, or an alert, as the screen first shows: errors-after-input reads that as red, though the person was told rightly. Such a screen is a known false red; the rule cannot tell a stored error from an early one."
+    },
+    {
+      "id": "leave-unsaved-not-checked",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["spec 0021, candidate 2", "standard decision leave-unsaved-asks"],
+      "status": "open",
+      "note": "What happens when a person leaves or closes a surface with input not yet saved is a judgement a repository records: nothing holds it. A browser rule needs an interaction (type into a field, then leave or close), which the structure rules do not do yet; it is later work."
+    },
+    {
+      "id": "child-save-waits-on-floor",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "hand-off",
+      "repo": "repo-standards",
+      "opened": "2026-12-01",
+      "where": ["spec 0021, candidate 5", "standard decision child-saved-with-parent"],
+      "status": "open",
+      "note": "Whether an object that lives inside another is saved with its parent or on its own is a judgement a repository records: the structure ledger's save with-parent says it per row, and one-save-per-entity holds only that no entity saves both whole and part, with-parent being allowed beside either. Nothing reads whether the built screen saves the child with its parent; that waits on the floor's proposal 4, children saved with their parent."
+    },
+    {
+      "id": "record-state-waits-on-floor",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "hand-off",
+      "repo": "repo-standards",
+      "opened": "2026-12-01",
+      "where": ["spec 0021, criterion 12", "standard decision actions-follow-record-state"],
+      "status": "open",
+      "note": "Whether the actions a screen offers follow the state of the record, draft included, is a judgement a repository records: nothing names a record's states in a form this plugin can read. It waits on the floor's item 3, record states."
     }
   ]
 }

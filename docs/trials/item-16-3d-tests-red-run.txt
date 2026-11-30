@@ -1,0 +1,79 @@
+Item 16.3d — tests seen red before the code (saveClashProblem not yet exported, so the whole file failed to load), then green
+
+red run: node --test plugins/design-assembly/tests/test-save-per-entity.mjs
+SyntaxError: The requested module '../templates/tools/design-assembly/screen-actions.mjs' does not provide an export named 'saveClashProblem'
+ℹ fail: every test of the file (the module did not load)
+
+after the check and before the standard decision:
+✖ one way to save per entity is a standard decision of the patterns layer, seen in SAP Fiori
+
+green run of the first part, when the core was 48: node --test plugins/design-assembly/tests/test-save-per-entity.mjs plugins/design-assembly/tests/test-outside-sources.mjs
+✔ the outside standards are sources, each with the pages read and the day
+✔ a source without an address or without a day is red
+✔ a standard read only through someone else's summary holds no decision
+✔ the core rule stands; the outside sources make two decisions core
+✔ the recordings' allowance covers the move from 40 to 48 and nothing else
+✔ the allowance swallows only a no-row line of the two decisions, under their own tier
+✔ one way to save per entity is a standard decision of the patterns layer, seen in SAP Fiori
+✔ two rows of one entity that name different saves are red, naming entity, tasks and values
+✔ an unset save never clashes, and two entities may save differently
+✔ the gate's check structure-save turns red on a clash and holds otherwise
+✔ the guide lays the row where the ledger holds, and says a clash under failing instead
+✔ a real upgrade of a repository green before the row existed keeps it green
+ℹ pass 12
+ℹ fail 0
+
+second part (three judgement decisions), red run before the decisions and limits rows: node --test plugins/design-assembly/tests/test-save-per-entity.mjs
+✖ the three judgement decisions are standard and core by outside sources, none by this plugin
+✖ each judgement decision has an open row of limits, two handed to the floor
+then, red until the allowance moved to 51 (the test still carried its name of the first part, 40 to 48): node --test plugins/design-assembly/tests/test-outside-sources.mjs
+✖ the core rule stands; the outside sources make two decisions core
+✖ the recordings' allowance covers the move from 40 to 48 and nothing else
+
+green run: node --test plugins/design-assembly/tests/test-save-per-entity.mjs plugins/design-assembly/tests/test-outside-sources.mjs
+✔ the outside standards are sources, each with the pages read and the day
+✔ a source without an address or without a day is red
+✔ a standard read only through someone else's summary holds no decision
+✔ the core rule stands; the outside sources make two decisions core
+✔ the recordings' allowance covers the move from 40 to 51 and nothing else
+✔ the allowance swallows only a no-row line of the two decisions, under their own tier
+✔ one way to save per entity is a standard decision of the patterns layer, seen in SAP Fiori
+✔ two rows of one entity that name different saves are red, naming entity, tasks and values
+✔ an unset save never clashes, and two entities may save differently
+✔ the gate's check structure-save turns red on a clash and holds otherwise
+✔ the guide lays the row where the ledger holds, and says a clash under failing instead
+✔ a real upgrade of a repository green before the row existed keeps it green
+✔ the three judgement decisions are standard and core by outside sources, none by this plugin
+✔ each judgement decision has an open row of limits, two handed to the floor
+ℹ pass 14
+ℹ fail 0
+
+fix round after the independent review, red run before the fix: node --test plugins/design-assembly/tests/test-save-per-entity.mjs
+✖ a row with no entity is left to the other checks, never read as an entity
+✖ saved with its parent beside one other way is no clash; whole beside part stays red
+✖ a ledger part that cannot be read is said by the check, naming the fault
+✖ with a part that cannot be read, the guide lays no row and an upgrade turns no gate red
+ℹ pass 8
+ℹ fail 4
+
+green run: node --test plugins/design-assembly/tests/test-save-per-entity.mjs plugins/design-assembly/tests/test-outside-sources.mjs
+✔ the outside standards are sources, each with the pages read and the day
+✔ a source without an address or without a day is red
+✔ a standard read only through someone else's summary holds no decision
+✔ the core rule stands; the outside sources make two decisions core
+✔ the recordings' allowance covers the move from 40 to 51 and nothing else
+✔ the allowance swallows only a no-row line of the two decisions, under their own tier
+✔ one way to save per entity is a standard decision of the patterns layer, seen in SAP Fiori
+✔ two rows of one entity that name different saves are red, naming entity, tasks and values
+✔ an unset save never clashes, and two entities may save differently
+✔ the gate's check structure-save turns red on a clash and holds otherwise
+✔ the guide lays the row where the ledger holds, and says a clash under failing instead
+✔ a real upgrade of a repository green before the row existed keeps it green
+✔ the three judgement decisions are standard and core by outside sources, none by this plugin
+✔ each judgement decision has an open row of limits, two handed to the floor
+✔ a row with no entity is left to the other checks, never read as an entity
+✔ saved with its parent beside one other way is no clash; whole beside part stays red
+✔ a ledger part that cannot be read is said by the check, naming the fault
+✔ with a part that cannot be read, the guide lays no row and an upgrade turns no gate red
+ℹ pass 18
+ℹ fail 0
