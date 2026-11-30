@@ -53,6 +53,7 @@ import {
 } from "./helpers/family-needs.mjs";
 import { KINDS, observe, readRecord } from "./helpers/four-kinds.mjs";
 import { healthyFiles, source } from "./helpers/store-repo.mjs";
+import { beforeCoreShift } from "./helpers/core-shift-0.88.0.mjs";
 
 after(cleanUp);
 after(cleanup);
@@ -650,7 +651,7 @@ for (const kind of Object.keys(KINDS)) {
     const now = observe(dir, VERSION);
     for (const command of ["find", "status", "inventory"]) {
       assert.equal(now[command].exit, record[command].exit, command);
-      assert.equal(now[command].out, record[command].out, command);
+      assert.equal(beforeCoreShift(now[command].out), record[command].out, command);
     }
     const data = found(dir, list, ["button"]);
     assert.ok(!("family_needs" in data));

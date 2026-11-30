@@ -21,6 +21,7 @@ import {
 import { boardOf, carryOut, plan, report } from "../scripts/plugs.mjs";
 import { cleanup, empty, PLUGIN, ROOT } from "./helpers/core-family.mjs";
 import { KINDS, observe, readRecord } from "./helpers/plug-board.mjs";
+import { beforeCoreShift } from "./helpers/core-shift-0.88.0.mjs";
 
 after(cleanup);
 
@@ -270,7 +271,7 @@ for (const kind of Object.keys(KINDS)) {
       if (command.endsWith("--json")) {
         assert.deepEqual(withoutNextKeys(now[command].out), JSON.parse(before[command].out), label);
       } else {
-        assert.equal(withoutNext(now[command].out), before[command].out, label);
+        assert.equal(withoutNext(beforeCoreShift(now[command].out)), before[command].out, label);
       }
     }
     // The board did gain its lines.

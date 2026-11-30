@@ -1,0 +1,29 @@
+== tests/test-outside-sources.mjs (before scripts/standard-sources.mjs exists)
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'plugins/design-assembly/scripts/standard-sources.mjs'
+not ok 1 - tests/test-outside-sources.mjs
+# pass 0
+# fail 1
+== tests/test-structure.mjs
+ok 1 - the contract has the ledger structure, version 1, with the ten keys of the spec
+ok 2 - a ledger that answers every pair is covered; never and later need no row; via is in-parent
+ok 3 - a pair a screen carries with no row is red, naming entity, task and screen
+ok 4 - a row without a surface or a mode is red
+ok 5 - a value outside the approved lists is red, at the gate and in the ledger's shape
+ok 6 - the ledger may be a folder, one file per entity, like the screens
+ok 7 - a repository with screens and no table of actions is told once, its rows read, not covered
+ok 8 - rows that are not a list fail the shape, in one file and in a part of the folder
+ok 9 - a second row for one entity and task is red, and every row is held
+not ok 10 - a create task with no structure row keeps the core from complete, naming entity and task
+# pass 9
+# fail 1
+== tests/test-outside-sources.mjs (with an empty sourceProblems, before the sources are added)
+not ok 1 - the outside standards are sources, each with the pages read and the day
+not ok 2 - a source without an address or without a day is red
+not ok 3 - a standard read only through someone else's summary holds no decision
+not ok 4 - the core rule stands; the outside sources make two decisions core
+# pass 0
+# fail 4
+== tests/test-outside-sources.mjs (review round: before the allowance is anchored on «no row» and its tier)
+not ok 6 - the allowance swallows only a no-row line of the two decisions, under their own tier
+# pass 5
+# fail 1

@@ -1,0 +1,115 @@
+// Spec 0021, item 16.1: outside standards are sources of the standard decisions. Each names the
+// pages read and the day; one read only through someone else's summary holds no decision; the rule
+// "core when seen in two or more sources" stays, so the count of core decisions moves.
+import "./helpers/own-cores.mjs";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { audit } from "../scripts/audit.mjs";
+import { sourceProblems } from "../scripts/standard-sources.mjs";
+
+const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const STANDARD = JSON.parse(
+  readFileSync(path.join(PLUGIN, "references/standard-decisions.json"), "utf8"),
+);
+const made = [];
+after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+
+const outside = Object.entries(STANDARD.sources).filter(([, source]) => source?.outside);
+const copy = () => JSON.parse(JSON.stringify(STANDARD));
+
+test("the outside standards are sources, each with the pages read and the day", () => {
+  assert.ok(outside.length >= 9, `only ${outside.length} outside sources`);
+  assert.deepEqual(sourceProblems(STANDARD), []);
+  for (const [, source] of outside) {
+    assert.ok(
+      source.pages.every((page) => page.startsWith("https://")),
+      source.name,
+    );
+    assert.match(source.read, /^\d{4}-\d{2}-\d{2}$/, source.name);
+  }
+});
+
+test("a source without an address or without a day is red", () => {
+  const [id] = outside[0];
+  const noPage = copy();
+  noPage.sources[id].pages = [];
+  assert.match(sourceProblems(noPage).join("\n"), new RegExp(`${id}: no page`));
+  const noDay = copy();
+  delete noDay.sources[id].read;
+  assert.match(sourceProblems(noDay).join("\n"), new RegExp(`${id}: no day`));
+});
+
+test("a standard read only through someone else's summary holds no decision", () => {
+  const secondary = outside.filter(([, source]) => source.reading === "secondary");
+  assert.ok(secondary.length > 0);
+  const [id] = secondary[0];
+  const leaned = copy();
+  leaned.decisions[0].sources.push(id);
+  assert.match(sourceProblems(leaned).join("\n"), new RegExp(`${leaned.decisions[0].id}: ${id}`));
+});
+
+test("the core rule stands; the outside sources make two decisions core", () => {
+  const internal = (decision) =>
+    decision.sources.filter((id) => typeof STANDARD.sources[id] === "string");
+  const before = STANDARD.decisions.filter((d) => internal(d).length >= 2).map((d) => d.id);
+  const after = STANDARD.decisions.filter((d) => d.sources.length >= 2).map((d) => d.id);
+  assert.equal(before.length, 40);
+  assert.deepEqual(
+    after.filter((id) => !before.includes(id)),
+    ["component-level", "page-layouts"],
+  );
+  // On a repository the test builds, the audit counts the core the rule gives.
+  const dir = mkdtempSync(path.join(tmpdir(), "outside-sources-"));
+  made.push(dir);
+  const result = audit(dir);
+  assert.equal(result.coverage.core, after.length);
+  assert.equal(result.coverage.core, 42);
+});
+
+test("the recordings' allowance covers the move from 40 to 42 and nothing else", async () => {
+  const { CORE_SHIFT, beforeCoreShift, coreCount } =
+    await import("./helpers/core-shift-0.88.0.mjs");
+  assert.equal(coreCount(), CORE_SHIFT.to);
+  const now = [
+    "coverage: 3 of 42 core decisions answered",
+    "      0 of 11 core decisions answered",
+    "      no row    page-layouts: Which page layouts exist?",
+    "      no row    wcag-aa: Does every page pass the automated accessibility checks?",
+  ].join("\n");
+  assert.equal(
+    beforeCoreShift(now),
+    [
+      "coverage: 3 of 40 core decisions answered",
+      "      0 of 10 core decisions answered",
+      "      no row    wcag-aa: Does every page pass the automated accessibility checks?",
+    ].join("\n"),
+  );
+  // Any other count is left as it is, so the recording still turns red on it.
+  assert.equal(
+    beforeCoreShift("coverage: 3 of 43 core decisions answered"),
+    "coverage: 3 of 43 core decisions answered",
+  );
+  // A standard whose core moved by anything else gets no allowance at all.
+  const moved = { decisions: [...STANDARD.decisions, { id: "x", sources: ["a", "b"] }] };
+  assert.notEqual(coreCount(moved), CORE_SHIFT.to);
+});
+
+test("the allowance swallows only a no-row line of the two decisions, under their own tier", async () => {
+  const { beforeCoreShift } = await import("./helpers/core-shift-0.88.0.mjs");
+  for (const state of ["held", "claimed", "recorded"]) {
+    const now = `      0 of 11 core decisions answered\n      ${state}      page-layouts: Which page layouts exist?`;
+    assert.equal(beforeCoreShift(now), now, state);
+  }
+  // Under a count whose rows belong to another tier, the line stays and the count is not touched.
+  const elsewhere = [
+    "      0 of 5 core decisions answered",
+    "      no row    color-role: Does the source use color roles only, never a raw colour?",
+    "      no row    page-layouts: Which page layouts exist?",
+  ].join("\n");
+  assert.equal(beforeCoreShift(elsewhere), elsewhere);
+});

@@ -12,6 +12,7 @@ import { after, test } from "node:test";
 
 import { cleanup, PLUGIN } from "./helpers/core-family.mjs";
 import { KINDS, observe, readRecord } from "./helpers/four-kinds.mjs";
+import { beforeCoreShift } from "./helpers/core-shift-0.88.0.mjs";
 
 after(cleanup);
 
@@ -25,7 +26,11 @@ for (const kind of Object.keys(KINDS)) {
     const now = observe(KINDS[kind](), VERSION);
     for (const command of Object.keys(before)) {
       assert.equal(now[command].exit, before[command].exit, `${kind}, ${command}: exit`);
-      assert.equal(now[command].out, before[command].out, `${kind}, ${command}: output`);
+      assert.equal(
+        beforeCoreShift(now[command].out),
+        before[command].out,
+        `${kind}, ${command}: output`,
+      );
       assert.equal(now[command].err, before[command].err, `${kind}, ${command}: errors`);
     }
   });

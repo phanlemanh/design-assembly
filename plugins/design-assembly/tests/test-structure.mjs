@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { audit } from "../scripts/audit.mjs";
+import { audit, report } from "../scripts/audit.mjs";
 import { runChecks } from "../templates/tools/design-assembly/check.mjs";
 import {
   LEDGERS,
@@ -300,4 +300,17 @@ test("a second row for one entity and task is red, and every row is held", () =>
   const problem = gate(root).problem;
   assert.match(problem, /Listing × create: 2 rows; keep one/);
   assert.match(problem, /Listing × create on inventory: the row has no mode/);
+});
+
+// Item 16.1, criterion 3: the audit does not call the core complete while the structure tier lacks
+// a pair, and names the entity and the task; with every row it is as before.
+test("a create task with no structure row keeps the core from complete, naming entity and task", () => {
+  const lacking = audit(repo({ structure: ledgerOf([VIEW, PUBLISH, PHOTO_CREATE]) }));
+  assert.equal(lacking.coverage.complete, false);
+  assert.deepEqual(lacking.coverage.structure_open, [{ entity: "Listing", task: "create" }]);
+  assert.match(report(lacking), /core not complete: the structure tier lacks Listing × create/);
+  const whole = audit(repo());
+  assert.deepEqual(whole.coverage.structure_open, []);
+  assert.equal(whole.coverage.complete, whole.coverage.answered === whole.coverage.core);
+  assert.doesNotMatch(report(whole), /structure tier lacks/);
 });

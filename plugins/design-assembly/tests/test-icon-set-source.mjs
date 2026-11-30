@@ -25,6 +25,7 @@ import { readState, runChecks } from "../templates/tools/design-assembly/check.m
 import { LEDGERS, shapeProblems } from "../templates/tools/design-assembly/contract.mjs";
 import * as ledger from "../templates/tools/design-assembly/sources-ledger.mjs";
 
+import { beforeCoreShift } from "./helpers/core-shift-0.88.0.mjs";
 import { KINDS, observe, readRecord } from "./helpers/brand-free.mjs";
 import {
   adopted,
@@ -117,7 +118,7 @@ for (const kind of Object.keys(KINDS)) {
     assert.deepEqual(Object.keys(now), Object.keys(before), `${kind}: the commands asked`);
     for (const name of Object.keys(before)) {
       assert.equal(now[name].exit, before[name].exit, `${kind}, ${name}: exit`);
-      assert.equal(now[name].out, before[name].out, `${kind}, ${name}: output`);
+      assert.equal(beforeCoreShift(now[name].out), before[name].out, `${kind}, ${name}: output`);
       assert.equal(now[name].err, before[name].err, `${kind}, ${name}: errors`);
     }
   });

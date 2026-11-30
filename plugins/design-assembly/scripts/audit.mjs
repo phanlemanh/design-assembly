@@ -452,6 +452,8 @@ export function audit(root) {
   const standardIds = new Set(STANDARD.decisions.map((d) => d.id));
   const tier = tierOf(tiers);
   const open = LIMITS.filter((limit) => limit.status === "open");
+  const structured = structureKey(root);
+  const lacking = structured.structure?.lacking ?? [];
   return {
     stylesheets: sheets,
     source_files: sources.length,
@@ -475,6 +477,10 @@ export function audit(root) {
       held: count(core, "held"),
       claimed: count(core, "claimed"),
       recorded: count(core, "recorded"),
+      // The structure tier counts too (spec 0021): the core is not complete while it lacks a pair.
+      complete:
+        core.every((d) => ANSWERED.includes(d.state)) && (structured.structure?.covered ?? true),
+      structure_open: lacking,
     },
     // Rows of the ledger for standard decisions that are not core: one source names them.
     beyond_core: {
@@ -518,7 +524,7 @@ export function audit(root) {
     // What the brand assets lack, which no check holds: only where there is something to say.
     ...brandKey(root),
     // The structure tier (spec 0021): only for a repository with screens.
-    ...structureKey(root),
+    ...structured,
     limits: {
       open: open.length,
       high: open.filter((limit) => limit.severity === "high").map((limit) => limit.id),
@@ -535,7 +541,7 @@ function structureKey(root) {
   const screens = screensLedgerText(root, SCREEN_LEDGER);
   if ((readScreenLedger(screens)?.screens ?? []).length === 0) return {};
   const structure = readStructure(root);
-  const { source, problems, notes } = structureCoverage({
+  const { source, pairs, problems, notes } = structureCoverage({
     screens,
     model: readModel(root),
     structure,
@@ -546,6 +552,10 @@ function structureKey(root) {
       covered: source !== null && problems.length === 0,
       rows: structure?.rows.length ?? 0,
       open: problems,
+      // Each entity and task the screens carry whose row is missing or lacks a surface or a mode.
+      lacking: pairs
+        .filter((pair) => pair.surface === null || pair.mode === null)
+        .map(({ entity, task }) => ({ entity, task })),
       ...(source === null ? { why: notes[0] } : {}),
     },
   };
@@ -624,6 +634,14 @@ export function report(result, { all = false } = {}) {
     "",
     `coverage: ${c.answered} of ${c.core} core decisions answered (${c.held} held and re-run here, ${c.claimed} claimed and not re-run, ${c.recorded} recorded)`,
   );
+  if ((c.structure_open ?? []).length > 0) {
+    const pairs = c.structure_open.map((pair) => `${pair.entity} × ${pair.task}`).join(", ");
+    lines.push(`  core not complete: the structure tier lacks ${pairs}`);
+  } else if (result.structure && !result.structure.covered) {
+    lines.push(
+      `  core not complete: the structure tier is not covered (${result.structure.why ?? result.structure.open[0]})`,
+    );
+  }
   const b = result.beyond_core;
   if (b.held + b.claimed + b.recorded > 0) {
     lines.push(
