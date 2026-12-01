@@ -231,6 +231,109 @@ test("something set aside in a group the plan does not have, or a group named tw
   assert.match(planProblems(unnamed).join("\n"), /the group seam of what is set aside has no name/);
 });
 
+// Stage 19, item 19.3: what is set aside ends with an outcome, handed off or waiting on the owner,
+// and what reopens it; a word that is neither is a problem, and the report counts what has none.
+test("something set aside carries an outcome and what reopens it, or the report counts it as without", () => {
+  const plan = copy((plan) => {
+    plan.parked = [
+      {
+        what: "one",
+        stage: 0,
+        why_not_now: "later",
+        outcome: "handed-off",
+        outcome_note: "to the other repository",
+        reopen_when: "it reports back",
+      },
+      {
+        what: "two",
+        stage: 0,
+        why_not_now: "later",
+        outcome: "waits-on-owner",
+        outcome_note: "he would allow a sitting",
+        reopen_when: "a repository asks for it",
+      },
+      { what: "three", stage: 0, why_not_now: "later" },
+    ];
+  });
+  assert.deepEqual(planProblems(plan), []);
+  const lines = report(plan, 0);
+  assert.ok(
+    lines.includes("set aside, not lost: 3 (2 with an outcome and what reopens it, 1 without)"),
+    lines.join("\n"),
+  );
+  assert.ok(
+    lines.some((line) =>
+      line.includes(
+        "one (later) — handed off: to the other repository; reopens when it reports back",
+      ),
+    ),
+    lines.join("\n"),
+  );
+  assert.ok(
+    lines.some((line) =>
+      line.includes(
+        "two (later) — waits on the owner: he would allow a sitting; reopens when a repository asks for it",
+      ),
+    ),
+    lines.join("\n"),
+  );
+  // Every entry with an outcome: the report says the line the stage's third done-when asks for.
+  const whole = copy((plan) => {
+    plan.parked = [
+      {
+        what: "one",
+        stage: 0,
+        why_not_now: "later",
+        outcome: "handed-off",
+        outcome_note: "x",
+        reopen_when: "y",
+      },
+    ];
+  });
+  assert.ok(
+    report(whole, 0).includes(
+      "set aside, not lost: 1 (each with a stage, an outcome and what reopens it)",
+    ),
+  );
+  // A word that is no outcome, or an outcome with nothing that reopens it, is a problem.
+  const wrong = copy((plan) => {
+    plan.parked[0].outcome = "later";
+    plan.parked[0].reopen_when = "y";
+    plan.parked[1].outcome = "handed-off";
+    plan.parked[1].outcome_note = "x";
+    delete plan.parked[1].reopen_when;
+  });
+  const found = planProblems(wrong).join("\n");
+  assert.match(
+    found,
+    /is set aside with the outcome later, which is neither handed-off nor waits-on-owner/,
+  );
+  assert.match(found, /is set aside as handed-off with nothing that says what reopens it/);
+  // An outcome that says neither to whom nor what it waits on is a problem too.
+  const unsaid = copy((plan) => {
+    plan.parked[0].outcome = "handed-off";
+    plan.parked[0].reopen_when = "y";
+    plan.parked[0].outcome_note = " ";
+    plan.parked[1].outcome = "constructor";
+    plan.parked[1].reopen_when = "y";
+  });
+  const said = planProblems(unsaid).join("\n");
+  assert.match(
+    said,
+    /is set aside as handed-off with nothing that says to whom or what it waits on/,
+  );
+  assert.match(
+    said,
+    /with the outcome constructor, which is neither handed-off nor waits-on-owner/,
+  );
+});
+
+test("the plan of record: every entry set aside names a stage the plan has", () => {
+  const plan = real();
+  const ids = new Set(plan.stages.map((stage) => stage.id));
+  for (const entry of plan.parked) assert.ok(ids.has(entry.stage), entry.what);
+});
+
 test("a commit's trailer is read from its last lines", () => {
   assert.deepEqual(trailers("fix: a thing\n\nBody.\n\nPlan: 0.1\nCo-Authored-By: someone"), [
     "0.1",

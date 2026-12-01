@@ -17,6 +17,13 @@ export const PLAN_FILE = "docs/plan/plan.json";
 const STAGE_STATES = ["done", "current", "next", "later"];
 const ITEM_STATES = ["todo", "doing", "done"];
 const OFF_PLAN = "off-plan";
+// How something set aside ends (stage 19, item 19.3): handed off to another repository or kind of
+// work, or waiting on the owner's word or sitting; each with what reopens it.
+const OUTCOMES = { "handed-off": "handed off", "waits-on-owner": "waits on the owner" };
+const hasText = (value) => typeof value === "string" && value.trim() !== "";
+const isOutcome = (word) => typeof word === "string" && Object.hasOwn(OUTCOMES, word);
+const settled = (entry) =>
+  isOutcome(entry.outcome) && hasText(entry.outcome_note) && hasText(entry.reopen_when);
 
 // The stage that is open, the ones allowed to run beside it, and what comes after.
 export function position(plan) {
@@ -101,6 +108,21 @@ export function planProblems(plan) {
     if (entry.group !== undefined && !groups.has(entry.group)) {
       found.push(
         `"${entry.what}" is set aside in the group ${entry.group}, which the plan does not have`,
+      );
+    }
+    if (entry.outcome === undefined) continue;
+    if (!isOutcome(entry.outcome)) {
+      found.push(
+        `"${entry.what}" is set aside with the outcome ${entry.outcome}, which is neither ${Object.keys(OUTCOMES).join(" nor ")}`,
+      );
+    } else if (!hasText(entry.reopen_when)) {
+      found.push(
+        `"${entry.what}" is set aside as ${entry.outcome} with nothing that says what reopens it`,
+      );
+    }
+    if (isOutcome(entry.outcome) && !hasText(entry.outcome_note)) {
+      found.push(
+        `"${entry.what}" is set aside as ${entry.outcome} with nothing that says to whom or what it waits on`,
       );
     }
   }
@@ -223,14 +245,25 @@ export function report(plan, off = offPlanOnMain(plan)) {
   if (current) show(current, "open now");
   for (const stage of beside) show(stage, "may run beside it");
   if (next) lines.push("", `after that: stage ${next.id} — ${next.name}`);
-  lines.push("", `set aside, not lost: ${(plan.parked ?? []).length}`);
+  const parked = plan.parked ?? [];
+  const without = parked.filter((entry) => !settled(entry)).length;
+  const counted =
+    parked.length === 0
+      ? ""
+      : without === 0
+        ? " (each with a stage, an outcome and what reopens it)"
+        : ` (${parked.length - without} with an outcome and what reopens it, ${without} without)`;
+  lines.push("", `set aside, not lost: ${parked.length}${counted}`);
   for (const group of parkedByGroup(plan)) {
     if (group.name !== null) lines.push(`  ${group.name} (${group.entries.length})`);
     else if ((plan.parked_groups ?? []).length > 0)
       lines.push(`  in no group (${group.entries.length})`);
     const indent = (plan.parked_groups ?? []).length > 0 ? "    " : "  ";
     for (const entry of group.entries) {
-      lines.push(`${indent}stage ${entry.stage}: ${entry.what} (${entry.why_not_now})`);
+      const end = settled(entry)
+        ? ` — ${OUTCOMES[entry.outcome]}: ${entry.outcome_note}; reopens when ${entry.reopen_when}`
+        : "";
+      lines.push(`${indent}stage ${entry.stage}: ${entry.what} (${entry.why_not_now})${end}`);
     }
   }
   lines.push(
