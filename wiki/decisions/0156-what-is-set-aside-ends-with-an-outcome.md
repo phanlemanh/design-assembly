@@ -62,6 +62,6 @@ Không lượt đo nào cần tài khoản hay lượt ngồi của chủ repo �
 
 ## Consequences
 
-- `make plan` cho thấy dòng «xong khi» thứ ba bằng lệnh, khi mục Figma (rời ở mục 19.1) và các mục chờ câu hỏi gộp đã có
-  kết cục.
+- `make plan` cho thấy dòng «xong khi» thứ ba bằng lệnh: sau khi mục Figma rời phần gác lại ở mục 19.1, nó in «set aside,
+  not lost: 10 (each with a stage, an outcome and what reopens it)».
 - Mỗi mục «chờ chủ repo» chỉ đổi khi chủ repo nói; mỗi mục «giao đi» mở lại ở kho này theo `reopen_when` của nó.
