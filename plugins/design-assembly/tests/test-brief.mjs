@@ -271,7 +271,7 @@ const SOURCED = [
     says: /Order × view \(listOrders\): surface page, mode read/,
     edit: ["design/structure.yaml", "surface: page", "surface: panel"],
     drop: DROPS.layout,
-    why: /Order × view \(listOrders[^)]*\): on which surface does it happen/,
+    why: /Order × view \(listOrders[^)]*\): keep this row, or change any cell of it\?/,
   },
 ];
 

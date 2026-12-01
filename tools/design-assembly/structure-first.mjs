@@ -34,9 +34,11 @@ export const WHAT_TO_DO =
   "put the question structure-facts.mjs gives for the pair to the owner and write the answer with structure-record.mjs; an agent never writes or infers the owner's words";
 
 const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-// A value with the keys of each of its objects in one order: two ways of writing the same thing
+// What a person fills in to run an action, as one text: what its form asks.
+const inputsOf = (action) => JSON.stringify(ordered(action?.inputs ?? action?.input ?? null));
+// A value with the keys of each of its objects in one order: two ways of writing the same input
 // are then the same text.
-const ordered = (value) => {
+function ordered(value) {
   if (Array.isArray(value)) return value.map(ordered);
   if (!object(value)) return value ?? null;
   return Object.fromEntries(
@@ -44,8 +46,7 @@ const ordered = (value) => {
       .sort()
       .map((key) => [key, ordered(value[key])]),
   );
-};
-const same = (a, b) => JSON.stringify(ordered(a)) === JSON.stringify(ordered(b));
+}
 
 // The keys as the check's row of the tool data spells them, over the contract's own: only keys
 // `structure-facts.mjs` knows, each a plain word.
@@ -58,8 +59,8 @@ export const keysOf = (check) => ({
   ),
 });
 
-// One side of the comparison: the pairs the model gives, each action of the table by its name,
-// and what each screen opens with and offers. A ledger of screens that cannot be read gives no
+// One side of the comparison: the pairs the model gives, and what each screen opens with and
+// offers. A ledger of screens that cannot be read gives no
 // screen here; the check of its shape names it.
 function sideOf(model, screensText, keys) {
   const raw = model ?? { actions: [], entities: {} };
@@ -114,10 +115,12 @@ export function structureTouched({ base, screens, model, keys = STRUCTURE_KEYS }
         }
       }
     }
+    // An action new to its pair (a new name, or one moved to another entity or kind), or one whose
+    // inputs change, so its form does. An edit of its roles, its states or its words asks nothing.
     for (const name of pair.actions) {
       if (!knewAction(pair, name)) bring(name, `adds the action ${name}`);
-      else if (is.table.has(name) && !same(was.table.get(name), is.table.get(name))) {
-        bring(name, `changes the action ${name}`);
+      else if (inputsOf(was.table.get(name)) !== inputsOf(is.table.get(name))) {
+        bring(name, `changes the action ${name} (its inputs)`);
       }
     }
     return why.length === 0
@@ -150,6 +153,17 @@ export function structureUndecided({ base, screens, model, structure, keys, said
 // For the gate: what is wrong, in one line, or null. Each pair with its screens, its actions and
 // what the branch did, then what to do, once.
 export function structureFirstProblem(input) {
+  // Only what this branch made unreadable: a table the main branch already cannot read is that
+  // branch's fault, and a branch that leaves it so, or mends it, is not held to it here.
+  const before = input.base?.model?.unreadable ?? [];
+  const unread = (input.model?.unreadable ?? [])
+    .filter((file) => !before.includes(file))
+    .map((file) => `${file} on this branch`);
+  if (unread.length > 0) {
+    return unreadLine(
+      `${unread.join(" and ")} cannot be read as a table of actions: its actions key holds something other than a list, or the line that opens it is not the key`,
+    );
+  }
   const open = structureUndecided(input);
   if (open.length === 0) return null;
   const line = (pair) =>

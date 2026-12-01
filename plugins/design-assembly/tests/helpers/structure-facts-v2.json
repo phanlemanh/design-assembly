@@ -1,0 +1,157 @@
+{
+  "version": 2,
+  "ledger": "design/structure.yaml",
+  "source": "ontology/actions.yaml",
+  "note": null,
+  "pairs": [
+    {
+      "entity": "Listing",
+      "task": "view",
+      "actions": ["viewListings"],
+      "screens": ["inventory"],
+      "status": "decided",
+      "row": {
+        "surface": "page",
+        "mode": "read",
+        "screen": "inventory",
+        "pattern": null,
+        "then": null,
+        "save": null,
+        "entry": null,
+        "decided": "«a page of its own», 2026-11-29"
+      },
+      "question": null,
+      "candidates": null,
+      "proposal": null
+    },
+    {
+      "entity": "Listing",
+      "task": "create",
+      "actions": ["createListing"],
+      "screens": ["inventory"],
+      "status": "undecided",
+      "row": null,
+      "question": "Listing × create (createListing, on inventory): keep this row, or change any cell of it? Proposed: surface panel; mode draft; template record-panel; then same-surface-read; save whole; entry screen. Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Entry, one or more: screen, frame, command or parent. Others already create on: panel, draft (Owner). Templates in the repository: record-panel.",
+      "candidates": {
+        "patterns": ["record-panel"],
+        "surfaces": [
+          {
+            "surface": "panel",
+            "mode": "draft",
+            "used_by": ["Owner"]
+          }
+        ]
+      },
+      "proposal": {
+        "surface": "panel",
+        "mode": "draft",
+        "pattern": "record-panel",
+        "then": "same-surface-read",
+        "save": "whole",
+        "entry": ["screen"]
+      }
+    },
+    {
+      "entity": "Listing",
+      "task": "publishListing",
+      "actions": ["publishListing"],
+      "screens": ["inventory"],
+      "status": "undecided",
+      "row": null,
+      "question": "Listing × publishListing (publishListing, on inventory): keep this row, or change any cell of it? Proposed: surface open; mode open; template record-panel; then open; save open. There is no surface to propose: no other entity has a row for publishListing yet. Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Templates in the repository: record-panel.",
+      "candidates": {
+        "patterns": ["record-panel"],
+        "surfaces": []
+      },
+      "proposal": {
+        "surface": null,
+        "mode": null,
+        "pattern": "record-panel",
+        "then": null,
+        "save": null,
+        "entry": null
+      }
+    },
+    {
+      "entity": "Photo",
+      "task": "create",
+      "actions": ["addPhoto"],
+      "screens": ["inventory"],
+      "status": "undecided",
+      "row": null,
+      "question": "Photo × create (addPhoto, on inventory): keep this row, or change any cell of it? Proposed: surface in-parent; mode open; template record-panel; then same-surface-read; save with-parent; entry parent. Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Entry, one or more: screen, frame, command or parent. Photo lives by Listing: in-parent unless said otherwise. Others already create on: panel, draft (Owner). Templates in the repository: record-panel.",
+      "candidates": {
+        "patterns": ["record-panel"],
+        "surfaces": [
+          {
+            "surface": "panel",
+            "mode": "draft",
+            "used_by": ["Owner"]
+          }
+        ]
+      },
+      "proposal": {
+        "surface": "in-parent",
+        "mode": null,
+        "pattern": "record-panel",
+        "then": "same-surface-read",
+        "save": "with-parent",
+        "entry": ["parent"]
+      }
+    },
+    {
+      "entity": "Owner",
+      "task": "view",
+      "actions": ["viewOwners"],
+      "screens": ["owners"],
+      "status": "undecided",
+      "row": null,
+      "question": "Owner × view (viewOwners, on owners): keep this row, or change any cell of it? Proposed: surface page; mode read; template record-panel; then open; save open. Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Others already view on: page, read (Listing). Templates in the repository: record-panel.",
+      "candidates": {
+        "patterns": ["record-panel"],
+        "surfaces": [
+          {
+            "surface": "page",
+            "mode": "read",
+            "used_by": ["Listing"]
+          }
+        ]
+      },
+      "proposal": {
+        "surface": "page",
+        "mode": "read",
+        "pattern": "record-panel",
+        "then": null,
+        "save": null,
+        "entry": null
+      }
+    },
+    {
+      "entity": "Owner",
+      "task": "create",
+      "actions": ["createOwner"],
+      "screens": ["owners"],
+      "status": "decided",
+      "row": {
+        "surface": "panel",
+        "mode": "draft",
+        "screen": "owners",
+        "pattern": null,
+        "then": null,
+        "save": null,
+        "entry": null,
+        "decided": null
+      },
+      "question": null,
+      "candidates": null,
+      "proposal": null
+    }
+  ],
+  "unknown": {
+    "screens": [],
+    "entities": [],
+    "actions": []
+  },
+  "keys_not_found": [],
+  "faults": []
+}

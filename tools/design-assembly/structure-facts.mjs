@@ -27,16 +27,19 @@ import {
 } from "./screen-actions.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
+  ENTRIES,
   MODES,
   readScreenLedger,
   readStructure,
   STRUCTURE_LEDGER,
   STRUCTURE_VERSION,
+  SAVE,
   SURFACES,
+  THEN,
 } from "./screen-ledger.mjs";
 
 // The shape of the answer, as the seam in references/contract.md states it.
-export const STRUCTURE_FACTS_VERSION = 1;
+export const STRUCTURE_FACTS_VERSION = 2;
 // The keys this command reads, as the contract spells them: those of a screen, the block of an
 // entity that says what is done to it, and the cell of that block for each task (named after the
 // kinds of the table of actions).
@@ -63,7 +66,7 @@ const empty = (value) => value === null || value === undefined || value === "" |
 const named = (value) => (empty(value) ? null : String(value));
 const object = (value) => value && typeof value === "object" && !Array.isArray(value);
 const orList = (values) => `${values.slice(0, -1).join(", ")} or ${values.at(-1)}`;
-const ROW_KEYS = ["surface", "mode", "screen", "pattern", "then", "save", "decided"];
+const ROW_KEYS = ["surface", "mode", "screen", "pattern", "then", "save", "entry", "decided"];
 
 // A cell that says the task is never done, or later: no pair.
 const exempt = (cell) =>
@@ -140,7 +143,10 @@ function patternsOf(root) {
 function rowOf(row, via) {
   const { surface } = structureRowProblems(row, via);
   return Object.fromEntries(
-    ROW_KEYS.map((key) => [key, key === "surface" ? surface : named(row[key])]),
+    ROW_KEYS.map((key) => [
+      key,
+      key === "surface" ? surface : key === "entry" ? entryOf(row.entry) : named(row[key]),
+    ]),
   );
 }
 
@@ -163,14 +169,86 @@ function surfacesFor(pair, rows) {
   return found;
 }
 
-// The question for the gate's card: what is asked, the values it may take, and what is known.
-function questionOf(pair, problems, candidates) {
+// Where creating starts, as a row writes it: a list, or one place, or nothing said.
+function entryOf(value) {
+  const list = (Array.isArray(value) ? value : empty(value) ? [] : [value]).map(String);
+  return list.length === 0 ? null : list;
+}
+
+// Where the person lands, and how it is saved, as the surface makes them likely: a part edited in
+// its parent is saved with it, a thing done in place is saved alone and read where it was done,
+// steps go to the next one, and a page, panel or dialog goes back, saved whole.
+const THEN_BY_SURFACE = {
+  inline: "same-surface-read",
+  "in-parent": "same-surface-read",
+  panel: "same-surface-read",
+  steps: "next-step",
+  page: "back",
+  dialog: "back",
+};
+const SAVE_BY_SURFACE = { inline: "part", "in-parent": "with-parent" };
+
+// The row this tool proposes for a pair not decided: what the row already says, else what the
+// entity's parent or the other entities doing the same task have, and what follows from the
+// surface; creating starts on the screen, or in the parent's record for a part that lives by it;
+// nothing where there is nothing to go by. Only a proposal: the owner keeps or changes it.
+export function proposalOf(pair, row, candidates) {
+  const listed = (key, values) =>
+    row && values.includes(String(row[key])) ? String(row[key]) : null;
+  const first = candidates.surfaces[0] ?? null;
+  const surface =
+    listed("surface", SURFACES) ?? (pair.via ? "in-parent" : (first?.surface ?? null));
+  const mode = listed("mode", MODES) ?? (first && first.surface === surface ? first.mode : null);
+  const changes = ["create", "edit"].includes(pair.task);
+  const known = (name) => candidates.patterns.includes(String(name).split("#")[0]);
+  const pattern =
+    row && !empty(row.pattern) && known(row.pattern)
+      ? String(row.pattern)
+      : candidates.patterns.length === 1
+        ? candidates.patterns[0]
+        : null;
+  return {
+    surface,
+    mode,
+    pattern,
+    // Where the person lands and how it is saved follow only for what changes a record.
+    then: listed("then", THEN) ?? (changes && surface ? (THEN_BY_SURFACE[surface] ?? null) : null),
+    save:
+      listed("save", SAVE) ?? (changes && surface ? (SAVE_BY_SURFACE[surface] ?? "whole") : null),
+    entry:
+      entryOf(row?.entry) ?? (pair.task === "create" ? [pair.via ? "parent" : "screen"] : null),
+  };
+}
+
+// The question for the gate's card: one question for the whole row, its proposal to keep or
+// change, the values each cell may take, and what is known.
+function questionOf(pair, problems, candidates, proposal) {
   const said = [...pair.actions];
   if (pair.screens.length > 0) said.push(`on ${pair.screens.join(", ")}`);
+  const shown = (value) =>
+    value === null ? "open" : Array.isArray(value) ? value.join(" and ") : value;
+  const proposed = [
+    `surface ${shown(proposal.surface)}`,
+    `mode ${shown(proposal.mode)}`,
+    `template ${shown(proposal.pattern)}`,
+    `then ${shown(proposal.then)}`,
+    `save ${shown(proposal.save)}`,
+    ...(pair.task === "create" ? [`entry ${shown(proposal.entry)}`] : []),
+  ];
   const parts = [
-    `${pair.entity} × ${pair.task}${said.length > 0 ? ` (${said.join(", ")})` : ""}: on which surface does it happen, and in which mode?`,
+    `${pair.entity} × ${pair.task}${said.length > 0 ? ` (${said.join(", ")})` : ""}: keep this row, or change any cell of it? Proposed: ${proposed.join("; ")}.`,
+    ...(proposal.surface === null
+      ? [
+          problems.some((line) => line.startsWith("surface"))
+            ? "There is no surface to propose: the row's own is not one of the list."
+            : `There is no surface to propose: no other entity has a row for ${pair.task} yet.`,
+        ]
+      : []),
     `Surface: ${orList(SURFACES)}.`,
     `Mode: ${orList(MODES)}.`,
+    `Then: ${orList(THEN)}.`,
+    `Save: ${orList(SAVE)}.`,
+    ...(pair.task === "create" ? [`Entry, one or more: ${orList(ENTRIES)}.`] : []),
   ];
   if (pair.via) parts.push(`${pair.entity} lives by ${pair.via}: in-parent unless said otherwise.`);
   if (problems.length > 0) parts.push(`The row says: ${problems.join("; ")}.`);
@@ -273,15 +351,18 @@ export function structureFactsOf(root, asked = {}, callKeys = {}) {
         row: rowOf(row, pair.via),
         question: null,
         candidates: null,
+        proposal: null,
       };
     }
     const candidates = { patterns, surfaces: surfacesFor(pair, rows) };
+    const proposal = proposalOf(pair, row ?? null, candidates);
     return {
       ...base,
       status: "undecided",
       row: row ? rowOf(row, pair.via) : null,
-      question: questionOf(pair, problems, candidates),
+      question: questionOf(pair, problems, candidates, proposal),
       candidates,
+      proposal,
     };
   });
   const keysNotFound = [];
@@ -308,6 +389,8 @@ export function structureFactsOf(root, asked = {}, callKeys = {}) {
     pairs,
     unknown,
     keys_not_found: keysNotFound,
+    // What the ledger's reader found wrong with the ledger itself, for the caller to say.
+    faults: structure?.faults ?? [],
   };
 }
 

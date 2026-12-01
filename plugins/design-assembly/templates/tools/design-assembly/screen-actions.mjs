@@ -18,6 +18,7 @@ import {
   MODES,
   readScreenLedger,
   SAVE,
+  ENTRIES,
   STRUCTURE_LEDGER,
   SURFACES,
   THEN,
@@ -55,8 +56,20 @@ export function modelOfFiles(files) {
   );
   const actions = read("actions.yaml");
   const roles = read("roles.yaml");
+  // A table of actions that means to list actions and cannot be read: its actions key holds
+  // something other than a list, or a line opens it that the reader could not take as the key. A
+  // table that is empty, a comment, or has no actions key reads as no action, as before.
+  const text = typeof files["actions.yaml"] === "string" ? files["actions.yaml"] : "";
+  const listed = actions?.actions;
+  // A comment after the key is read as text by this reader: it is a list not read, as before.
+  const comment = typeof listed === "string" && listed.trim().startsWith("#");
+  const broken =
+    (![undefined, null, ""].includes(listed) && !Array.isArray(listed) && !comment) ||
+    (/^actions\s*(:|$)/m.test(text) && !(actions && "actions" in actions));
+  const unreadable = broken ? ["actions.yaml"] : [];
   return {
     present: actions !== null,
+    unreadable,
     actions: Array.isArray(actions?.actions) ? actions.actions : [],
     roles: Array.isArray(roles?.roles) ? roles.roles : [],
     entities,
@@ -520,6 +533,14 @@ function rowProblems(row, via) {
     const value = key === "surface" ? surface : row[key];
     if (!empty(value) && !values.includes(String(value))) {
       problems.push(`${key} "${value}" is not one of ${values.join(", ")}`);
+    }
+  }
+  if (!empty(row.entry) && !Array.isArray(row.entry)) {
+    problems.push(`entry must be a list, as "entry: [${row.entry}]"`);
+  }
+  for (const value of Array.isArray(row.entry) ? row.entry : []) {
+    if (!ENTRIES.includes(String(value))) {
+      problems.push(`entry "${value}" is not one of ${ENTRIES.join(", ")}`);
     }
   }
   return { surface: empty(surface) ? null : String(surface), problems };
