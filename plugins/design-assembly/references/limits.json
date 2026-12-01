@@ -1014,9 +1014,9 @@
       "severity": "medium",
       "plan": "hand-off",
       "opened": "2026-11-12",
-      "where": ["d0006", "d0007", "d0016", "spec", "handoff"],
+      "where": ["d0006", "d0007", "d0016", "spec", "handoff", "d0154"],
       "status": "open",
-      "note": "The floor's three browser tests carry no decision tag, so no ledger row can point at them and the accessibility check runs twice here.",
+      "note": "The floor's three browser tests carry no decision tag, so no ledger row can point at them and the accessibility check runs twice here. On the owner's word (d0154) the three tags go to the repository that owns the floor, not to a looser pointer rule here; a repository born from the floor gets the three rows once its own tests/e2e/floor.spec.ts carries decision:one-main-one-h1, decision:no-sideways-scroll and decision:wcag-aa and adopt runs again, as a run on a repository built from the floor showed.",
       "repo": "repo-standards"
     },
     {

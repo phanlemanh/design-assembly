@@ -1166,10 +1166,10 @@
     },
     {
       "on": "2026-11-23",
-      "what": "Một bằng chứng của sàn mà adopt --starter không giữ được, thấy ở lượt thử tiêu chí 11 (docs/trials/born-through-repo-standards.md): phép kiểm trình duyệt của sàn (tests/e2e/floor.spec.ts) không nêu decision:one-main-one-h1, decision:no-sideways-scroll, decision:wcag-aa, nên ba quyết định không vào sổ (sửa ở sàn của Repo Standards hay nhận tệp ấy ở known-proofs.json là lời chủ repo); hai việc kia của lượt thử ấy (color-role gắn sai luật lint trong known-proofs.json, mẫu của whole-class-names ngoài phạm vi luật) đã sửa ở plugin 0.49.0 ngày 2026-11-24",
-      "stage": 18,
-      "why_not_now": "Không chặn dòng «xong khi» của giai đoạn 6: bộ sổ lúc ra đời đủ và cổng xanh; việc này chạm sàn của Repo Standards, cần lời cho phép ở kho ấy, hoặc lời chủ repo để nhận tệp ấy ở known-proofs.json",
-      "group": "small"
+      "what": "Một bằng chứng của sàn mà adopt --starter không giữ được, thấy ở lượt thử tiêu chí 11 (docs/trials/born-through-repo-standards.md): phép kiểm trình duyệt của sàn (tests/e2e/floor.spec.ts) không nêu decision:one-main-one-h1, decision:no-sideways-scroll, decision:wcag-aa, nên ba quyết định không vào sổ (sửa ở sàn của Repo Standards hay nhận tệp ấy ở known-proofs.json là lời chủ repo); hai việc kia của lượt thử ấy (color-role gắn sai luật lint trong known-proofs.json, mẫu của whole-class-names ngoài phạm vi luật) đã sửa ở plugin 0.49.0 ngày 2026-11-24. Kết cục ngày 2026-12-01: bàn giao cho kho chuẩn repo, theo lời chủ repo «Bàn giao», đáp câu «Dòng 7: bàn giao việc gắn nhãn cho kho chuẩn repo, hay nới luật của cổng?». Kho ấy thêm ba nhãn decision:one-main-one-h1, decision:no-sideways-scroll và decision:wcag-aa vào tệp kiểm trình duyệt của sàn (capabilities/design/starter/tests/e2e/floor.spec.ts, ra repo thành tests/e2e/floor.spec.ts). Plugin không đổi quy tắc con trỏ của cổng, không đổi known-proofs.json. Repo đã ra đời từ sàn cũ có ba dòng ấy khi chính nó thêm ba nhãn vào tests/e2e/floor.spec.ts của mình rồi chạy lại adopt (đã thử trên một repo dựng từ sàn: không nhãn thì không dòng nào, có nhãn thì cả ba).",
+      "stage": 19,
+      "why_not_now": "Việc của kho chuẩn repo, không phải của kho này; chủ repo chọn bàn giao ngày 2026-12-01 («Bàn giao»). Đứng ở giai đoạn 19 cạnh việc chuyển sàn, mục 19.3 ghi nó là «giao đi» kèm điều kiện mở lại: kho ấy thêm ba nhãn.",
+      "group": "floor-move"
     },
     {
       "on": "2026-11-25",
