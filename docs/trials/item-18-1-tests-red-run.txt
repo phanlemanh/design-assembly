@@ -1,0 +1,30 @@
+Item 18.1 (contrast in the dark scheme and under the pointer): the new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly, and by npx playwright test, from the repository.
+
+== Run 1: node --test tests/test-contrast-states.mjs (the measure a stub that measures what the pages test measures today: the page at rest, in the scheme it is in; the template of the pages test not yet changed)
+✖ a control whose colour fails only under the pointer is found, in each scheme, by its name (194.440541ms)
+✖ text that fails only in the dark scheme is found there, and the light scheme stays clean (192.8685ms)
+✖ the browser test of the pages measures every state in both schemes, and under the pointer at its widest width (1.240458ms)
+
+Three tests of the file were never seen red against that stub, which neither points nor changes the scheme:
+«a page whose every pair passes, in both schemes and under the pointer, has no problem», «the colour scheme the page had
+is given back after the measure» and the test of the upgrade, «a real upgrade of a repository the previous release left
+keeps its own pages test, and its gate green». They hold what the measure must not do, and a stub that does nothing cannot
+do it.
+
+== Run 2: node --test tests/test-contrast-states.mjs (after the independent review: the measure with its test of what is on top, its line for a page where nothing can be pointed at, its marking of the row and its once-for-alike taken out)
+✖ a control behind an open dialog is not pointed at, so its hover colour is not a problem (1048.076833ms)
+✖ where controls are drawn and none can be pointed at, that is said, never a silent pass (729.897083ms)
+✖ the text of the row a pointed control sits in is measured with it, once for buttons alike (1029.639292ms)
+
+== Run 3: npx playwright test tests/e2e/templates.spec.ts -g "/ (confirm-delete|delete-failed|add-failed) at 1440" (the measure in place; the sample app's button and toast as main had them)
+1) tests/e2e/templates.spec.ts:23:5 › page / delete-failed at 1440px
+2) tests/e2e/templates.spec.ts:23:5 › page / add-failed at 1440px
+
+The lines of contrast it printed, each cut after the start of the element:
++   "dark, at rest: color-contrast: Fix any of the following: Element has insufficient color contrast of 1.7 (foreground color: #3f3f3f, background color: #171717, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1 (<div data-description=\"\" class=\"\">Kiểm …
++   "dark, at rest: color-contrast: Fix any of the following: Element has insufficient color contrast of 1.7 (foreground color: #3f3f3f, background color: #171717, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1 (<div data-description=\"\" class=\"\">Kiểm …
++   "dark, pointer on «Thêm mụcĐ‌a‌n‌g‌ ‌t‌h‌ê‌m»: color-contrast: Fix any of the following: Element has insufficient color contrast of 3.8 (foreground color: #171717, background color: #386ce6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1 (<span class=\"col-start-1 row-start-1\">Thêm …
+
+The third state, confirm-delete, passed: the delete button of the dialog, which the parked entry of 2026-11-20 measured
+at 4.25:1 in dark, passes once the dialog has finished opening, so its colours were left as they were.
