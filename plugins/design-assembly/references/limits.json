@@ -2591,7 +2591,7 @@
       "opened": "2026-11-15",
       "where": ["d0043"],
       "status": "open",
-      "note": "Decide does not read what a newer version of the plugin would ask a person before it is taken in, because the command that upgrades a repository is not built, so nothing of that kind reaches the sheet.",
+      "note": "Decide does not read what a newer version of the plugin would ask a person before it is taken in: the upgrade command says it in its own preview, and nothing of that kind reaches the decision sheet.",
       "slice": "upgrade-offers-new-checks"
     },
     {

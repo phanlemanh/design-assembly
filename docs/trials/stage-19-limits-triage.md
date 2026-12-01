@@ -12,6 +12,8 @@ Máy soát ngày 2026-12-01, trên `plugins/design-assembly/references/limits.js
 | bỏ                 |       1 | không còn đúng hôm nay; đóng ngay trong PR này, kèm điều cho thấy                   |
 | chưa chắc          |       7 | ghi sẵn theo khuyến nghị của mỗi dòng (5 vào lát, 2 giữ); chủ repo có thể chọn khác |
 
+Bảng trên và các mục bên dưới đếm bảy dòng chưa chắc riêng; cộng chúng theo khuyến nghị thì sổ có 230 dòng vào lát, 40 dòng giữ, 6 gộp và 1 bỏ, đúng như câu hỏi cuối trang.
+
 ## Các lát có tên
 
 | Lát                             | Việc                                                                                                                          | Số dòng |
