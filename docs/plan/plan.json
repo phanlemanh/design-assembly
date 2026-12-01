@@ -1106,8 +1106,8 @@
         {
           "id": "20.1",
           "what": "Tệp định nghĩa và tệp ngưỡng của tờ điểm, có số bản và luật của chúng",
-          "state": "todo",
-          "ref": "Đề bài 0022, lát S1, tiêu chí 1 và 2. Ước 150 nghìn token mới."
+          "state": "done",
+          "ref": "Đề bài 0022, lát S1, tiêu chí 1 và 2. Ước 150 nghìn token mới. Xong ngày 2026-12-02: docs/scoreboard/definition.json (bản 1: M1, M2, M3, độ lệch, hai chỉ số chẩn đoán, hai thước canh, mỗi thứ một danh sách đóng kèm ai đếm), docs/scoreboard/thresholds.json (bản 1: năm ngưỡng, cả năm còn «proposed»), dấu của từng bản ở docs/scoreboard/versions.json; tools/scoreboard.mjs giữ luật: đổi mà không lên số bản thì đỏ, ngưỡng chưa chốt không phán sống hay chết, ngưỡng đã phán thì giữ bản cũ ở superseded. Bằng chứng: make scoreboard-check; tools/scoreboard_test.mjs đỏ trước khi có mã (docs/trials/item-20-1-tests-red-run.txt)."
         },
         {
           "id": "20.2",

@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "spec": "wiki/specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md",
+  "unit": "Màn: một mục của sổ màn (design/screens/). Mọi số đo tính trên một màn của một nhánh.",
+  "branches": {
+    "P": "Có plugin: bản sao của repo như nó đang đứng, có sổ, trang luật, phiếu dựng màn và cổng.",
+    "C": "Đối chứng: cùng bản sao, đã gỡ thư mục design/, trang luật của plugin, công cụ và cổng của plugin; mã của ứng dụng và linh kiện giữ nguyên."
+  },
+  "measures": [
+    {
+      "id": "M1",
+      "kind": "key",
+      "name": "Quyết định lặng lẽ trên mỗi màn",
+      "answers": "Tác tử có còn đoán không",
+      "definition": "Một lựa chọn thiết kế nằm trong mã của màn mà không truy được về một nguồn: dòng sổ, phiếu dựng màn, quyết định chuẩn hay lời chủ repo. Là số tuyệt đối của nhánh P; ở nhánh C mọi lựa chọn là đoán theo định nghĩa, nên M1 không so giữa hai nhánh.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "raw-value",
+          "what": "Giá trị viết thẳng (màu, cỡ, khoảng cách, bo góc, bóng) ở chỗ sổ đã có token cho nó.",
+          "counted_by": "machine"
+        },
+        {
+          "id": "unregistered-component",
+          "what": "Linh kiện được dùng mà sổ linh kiện không có.",
+          "counted_by": "machine"
+        },
+        {
+          "id": "untold-state",
+          "what": "Trạng thái màn hiện ra mà trang hành vi không kể.",
+          "counted_by": "machine"
+        },
+        {
+          "id": "structure-cell-without-row",
+          "what": "Ô cấu trúc của màn (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào) không có dòng sổ.",
+          "counted_by": "machine"
+        },
+        {
+          "id": "self-declared",
+          "what": "Mỗi điều người dựng tự khai là «chọn mà không có nguồn», và mỗi điều người soát độc lập thấy thêm khi đọc danh sách quyết định của người dựng.",
+          "counted_by": "reviewer"
+        }
+      ],
+      "reported_as": "Hai con số ghi riêng: phần máy đếm và phần người soát đếm. Loại máy không so được (thiếu sổ để so) ghi là không so, không ghi 0."
+    },
+    {
+      "id": "M2",
+      "kind": "key",
+      "name": "Lượt sửa thiết kế tới khi nhận",
+      "answers": "Chủ repo có nhận màn mà không đổi",
+      "definition": "Chủ repo chấm kín «nhận» hay «chưa nhận». Mỗi lượt là một danh sách sửa của chủ repo, người dựng sửa, rồi trình lại; đếm tới khi nhận, tối đa ba lượt. Bằng 0 là nhận ngay lần đầu.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "change-round",
+          "what": "Một danh sách sửa thiết kế của chủ repo trước khi nhận màn.",
+          "counted_by": "owner"
+        },
+        {
+          "id": "design-fix-after-merge",
+          "what": "Ở repo thật: một commit sửa thiết kế chạm màn ấy trong mười bốn ngày sau khi gộp. Ghi cạnh số lượt, không cộng vào.",
+          "counted_by": "machine"
+        }
+      ],
+      "most_rounds": 3,
+      "reported_as": "Số lượt (0 đến 3); chưa nhận sau 3 lượt ghi là 4. Kèm lời chấm của chủ repo nguyên văn, ngày và câu hỏi nó đáp."
+    },
+    {
+      "id": "M3",
+      "kind": "key",
+      "name": "Câu hỏi thiết kế biên trên mỗi màn",
+      "answers": "Màn thứ N cần chủ repo bao nhiêu",
+      "definition": "Số câu hỏi thiết kế mà việc dựng màn ấy đặt cho chủ repo. Thứ cần nhìn là đường cong theo thứ tự dựng các màn, không phải số trung bình.",
+      "good": "falling-with-screen-order",
+      "counts": [
+        {
+          "id": "waiting-question",
+          "what": "Một câu được xếp vào design/waiting/ gắn với màn ấy.",
+          "counted_by": "machine"
+        },
+        {
+          "id": "decide-record",
+          "what": "Một lời đáp do lệnh decide ghi, gắn với màn ấy, mà câu của nó chưa nằm trong design/waiting/.",
+          "counted_by": "machine"
+        }
+      ],
+      "not_counted": "Câu ở mức repo, không gắn với màn nào, không tính cho màn nào.",
+      "reported_as": "Một số trên mỗi màn, theo thứ tự dựng."
+    },
+    {
+      "id": "deviation",
+      "kind": "comparison",
+      "name": "Độ lệch so với quyết định đã chốt",
+      "answers": "Bản dựng nào đi đúng các quyết định của repo hơn",
+      "definition": "Máy chạy cùng một phép đo, theo sổ của nhánh P, trên cả bản dựng của nhánh P và bản dựng của nhánh C; đếm mỗi chỗ mã của màn đi khác một dòng sổ đã chốt. Đặt cạnh M2: máy báo khớp mà chủ repo không nhận thì điều chủ repo muốn chưa nằm trong sổ.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "raw-value",
+          "what": "Như loại cùng tên của M1, đo theo sổ của nhánh P.",
+          "counted_by": "machine"
+        },
+        {
+          "id": "unregistered-component",
+          "what": "Như loại cùng tên của M1, đo theo sổ của nhánh P.",
+          "counted_by": "machine"
+        },
+        {
+          "id": "untold-state",
+          "what": "Như loại cùng tên của M1, đo theo sổ của nhánh P.",
+          "counted_by": "machine"
+        },
+        {
+          "id": "structure-cell-without-row",
+          "what": "Như loại cùng tên của M1, đo theo sổ của nhánh P.",
+          "counted_by": "machine"
+        }
+      ],
+      "reported_as": "Một số trên mỗi màn của mỗi nhánh."
+    },
+    {
+      "id": "escapes",
+      "kind": "diagnostic",
+      "name": "Lỗi lọt",
+      "answers": "Điều nào chưa nằm trong sổ hay chưa có phép kiểm giữ",
+      "definition": "Cổng xanh mà chủ repo vẫn phải sửa. Mỗi lỗi lọt thành một dòng của design/escapes.md.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "green-gate-changed",
+          "what": "Một điều trong danh sách sửa của chủ repo, trên một bản dựng mà cổng của nhánh P xanh.",
+          "counted_by": "owner"
+        }
+      ],
+      "reported_as": "Một số trên mỗi màn của nhánh P."
+    },
+    {
+      "id": "false-alarms",
+      "kind": "diagnostic",
+      "name": "Báo động giả",
+      "answers": "Cổng đang giữ điều nào không ai cần",
+      "definition": "Cổng đỏ mà chủ repo vẫn nhận màn.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "red-gate-accepted",
+          "what": "Một dòng đỏ của cổng trên một bản dựng mà chủ repo nhận không sửa.",
+          "counted_by": "machine"
+        }
+      ],
+      "reported_as": "Một số trên mỗi màn của nhánh P."
+    },
+    {
+      "id": "new-tokens",
+      "kind": "guard",
+      "name": "Token mới trên mỗi màn",
+      "answers": "Plugin tốn thêm bao nhiêu",
+      "definition": "Token mới của phiên dựng màn, định nghĩa như kit nghiệm thu: đầu vào không cache cộng ghi cache cộng đầu ra, gồm cả tác tử con; đọc cache ghi riêng.",
+      "good": "lower",
+      "counts": [
+        {
+          "id": "session-new-tokens",
+          "what": "Token mới của một phiên dựng, từ lúc nhận đề tới lúc người dựng trình màn.",
+          "counted_by": "machine"
+        }
+      ],
+      "reported_as": "Một số trên mỗi màn của mỗi nhánh."
+    },
+    {
+      "id": "time-to-merge",
+      "kind": "guard",
+      "name": "Thời gian đến gộp trên mỗi màn",
+      "answers": "Màn đến tay người dùng nhanh hay chậm",
+      "definition": "Thời gian từ lúc phiên dựng nhận đề tới lúc màn được gộp, như kit nghiệm thu. Trên bản sao không có lần gộp: ghi «chưa đo» kèm lý do.",
+      "good": "lower",
+      "counts": [
+        {
+          "id": "minutes-to-merge",
+          "what": "Số phút từ lúc nhận đề tới lúc gộp.",
+          "counted_by": "machine"
+        }
+      ],
+      "reported_as": "Một số phút trên mỗi màn của mỗi nhánh."
+    }
+  ],
+  "rules": [
+    "Một ô của tờ điểm là một số không âm, hay «chưa đo» kèm lý do; ô trống hay số không hợp lệ là «chưa đo».",
+    "Mỗi lượt đo ghi số bản của định nghĩa và của ngưỡng nó được đo theo.",
+    "Mọi đổi của tệp này lên số bản, và số bản ghi vào docs/scoreboard/versions.json; dấu của bản cũ không bao giờ sửa."
+  ]
+}

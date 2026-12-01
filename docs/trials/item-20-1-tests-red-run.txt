@@ -1,0 +1,51 @@
+== tools/scoreboard_test.mjs (before tools/scoreboard.mjs exists)
+#     throw new ERR_MODULE_NOT_FOUND(
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'tools/scoreboard.mjs' imported from tools/scoreboard_test.mjs
+#   code: 'ERR_MODULE_NOT_FOUND',
+not ok 1 - tools/scoreboard_test.mjs
+# pass 0
+== tools/scoreboard_test.mjs (with every check of tools/scoreboard.mjs empty, only the fingerprint written)
+ok 1 - the definition and the thresholds as they stand are in order
+not ok 2 - the definition names three key measures, two diagnostics and two guards
+not ok 3 - each measure has a closed list of what it counts, each line saying who counts it
+not ok 4 - changing a definition without raising its version is red
+not ok 5 - an older version's fingerprint is never rewritten to fit
+not ok 6 - changing the thresholds without raising their version is red
+not ok 7 - a settled threshold carries the owner's words, the day and the question they answered
+not ok 8 - a proposed threshold carries no settled words, and only known statuses and rules pass
+not ok 9 - a run refuses to judge with a proposed threshold, and says which one is not settled
+not ok 10 - a settled threshold judges a run: sống when it holds, chết when it does not
+not ok 11 - a threshold whose cell is not measured gets no verdict, and the reason is kept
+not ok 12 - a threshold that judged a run is not changed in place: the old one stays as superseded
+not ok 13 - a superseded line keeps its day and its reason
+# pass 1
+# fail 12
+== tools/scoreboard_test.mjs (review round: the tests the review asked for, on the first code, with historyProblems and runProblems empty)
+not ok 1 - the definition and the thresholds as they stand are in order
+ok 2 - the definition names three key measures, two diagnostics and two guards
+ok 3 - each measure has a closed list of what it counts, each line saying who counts it
+ok 4 - changing a definition without raising its version is red
+ok 5 - an older version's fingerprint is never rewritten to fit
+ok 6 - changing the thresholds without raising their version is red
+not ok 7 - a settled threshold carries the owner's words, the day and the question they answered
+ok 8 - a proposed threshold carries no settled words, and only known statuses and rules pass
+ok 9 - a run refuses to judge with a proposed threshold, and says which one is not settled
+not ok 10 - a settled threshold judges a run: sống when it holds, chết when it does not
+ok 11 - a threshold whose cell is not measured gets no verdict, and the reason is kept
+not ok 12 - a threshold that judged a run is not changed in place: the old one stays as superseded
+not ok 13 - a superseded line keeps its day and its reason
+not ok 14 - a fingerprint on the main branch is never rewritten, even to match an edited definition
+not ok 15 - versions run 1, 2, 3 with none left out
+not ok 16 - each run says which definition and threshold versions it was measured by
+not ok 17 - a threshold marked settled without the owner's words still does not judge
+ok 18 - a book of settled and proposed thresholds judges only the settled ones
+not ok 19 - every judged measure has a threshold
+not ok 20 - a rule's branches are P or C and its values are numbers
+not ok 21 - a cell that is blank, not a number or below zero is not measured
+ok 22 - each threshold lives on its edge and dies just past it, as the spec's lines on dying say
+not ok 23 - equal branches die: no deviation on either, no fall in questions, a tie in first-time takes
+ok 24 - first-time takes need two thirds of the screens on their own, whatever the other branch does
+ok 25 - screens are judged in the order they were built, not the order they are written
+# pass 12
+# fail 13
+# 18, 22, 24 and 25 already held on the first code: they pin the edges, the mixed book and the order of building that the review asked to see held, so a later slip (< for <=, a sort left out) turns them red.

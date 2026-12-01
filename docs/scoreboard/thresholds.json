@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "definition_version": 1,
+  "rules": [
+    "Ngưỡng «proposed» là số của máy. Lượt đo không in sống hay chết cạnh nó, và nói nó chưa chốt.",
+    "Ngưỡng «settled» mang lời chủ repo nguyên văn, ngày và câu hỏi lời ấy đáp; máy không viết lời ấy.",
+    "Một ngưỡng đã được dùng để phán ở một lượt đo thì không sửa tại chỗ, kể cả lời, trạng thái hay chữ của nó: bản cũ nguyên vẹn sang «superseded» (trường old) kèm ngày và lý do.",
+    "Mọi đổi của tệp này lên số bản, và số bản ghi vào docs/scoreboard/versions.json.",
+    "Mỗi ngưỡng phán sống hay chết, không có ô giữa: điều không làm ngưỡng sống là chết."
+  ],
+  "thresholds": [
+    {
+      "id": "silent-decisions",
+      "measure": "M1",
+      "says": "Sống khi nhánh P không quá 5 quyết định lặng lẽ ở mọi màn (lượt thử 17 đếm 13 chỗ lặng lẽ sau khi kiểm); một màn quá 5 là chết.",
+      "rule": {
+        "type": "each-screen-at-most",
+        "measure": "M1",
+        "branch": "P",
+        "value": 5
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "deviation",
+      "measure": "deviation",
+      "says": "Sống khi nhánh P lệch không quá một nửa nhánh C, cộng trên các màn của lượt đo. Mọi trường hợp khác là chết: nhánh P lệch bằng hay hơn nhánh C (kể cả khi cả hai đều không lệch), và cả khoảng giữa một nửa và bằng.",
+      "rule": {
+        "type": "sum-ratio-at-most",
+        "measure": "deviation",
+        "branch": "P",
+        "against": "C",
+        "value": 0.5
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "accepted-first-time",
+      "measure": "M2",
+      "says": "Sống khi nhánh P được nhận ngay lần đầu ở ít nhất hai phần ba số màn (2 trên 3) và ở nhiều màn hơn nhánh C. Chết khi nhánh C được nhận ngay nhiều bằng hay hơn nhánh P, hay nhánh P dưới hai phần ba.",
+      "rule": {
+        "type": "accepted-first-time",
+        "measure": "M2",
+        "branch": "P",
+        "against": "C",
+        "at_least_share": 0.66
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "questions-fall",
+      "measure": "M3",
+      "says": "Sống khi màn cuối theo thứ tự dựng cần không quá một nửa số câu của màn đầu, ở nhánh P, và ít hơn màn đầu. Không giảm (kể cả không câu nào ở cả hai màn) là chết.",
+      "rule": {
+        "type": "last-to-first-at-most",
+        "measure": "M3",
+        "branch": "P",
+        "value": 0.5
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "token-cost",
+      "measure": "new-tokens",
+      "says": "Sống khi token mới của nhánh P không quá gấp đôi nhánh C, cộng trên các màn của lượt đo; quá gấp đôi là chết.",
+      "rule": {
+        "type": "sum-ratio-at-most",
+        "measure": "new-tokens",
+        "branch": "P",
+        "against": "C",
+        "value": 2
+      },
+      "status": "proposed"
+    }
+  ],
+  "superseded": []
+}
