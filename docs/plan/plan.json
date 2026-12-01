@@ -1014,8 +1014,8 @@
         {
           "id": "18.3",
           "what": "Tiêu điểm và trạng thái lỗi: phép kiểm tiêu điểm, ép trạng thái thất bại, thử màu đỏ thay vì suy ra",
-          "state": "todo",
-          "ref": "Giới hạn mức nặng focus-check-any-element, failure-state-not-forced, redness-inferred-not-tested."
+          "state": "done",
+          "ref": "Giới hạn mức nặng focus-check-any-element, failure-state-not-forced, redness-inferred-not-tested. Xong ngày 2026-12-01, plugin 0.104.0: khi một dòng rời, bài kiểm trình duyệt của các trang nêu chỗ tiêu điểm phải đến theo thứ tự của design/behaviors.md (tools/design-assembly/adapters/playwright-focus.mjs); cổng có phép kiểm failure-states trên dòng screen-actions, đặt nơi repo đã giữ được (quyết định 0151). Hai dòng giới hạn đóng, hai dòng mức vừa mở cho phần còn lại; dòng 27 của design/escapes.md đóng bằng decision:focus-after-action, và với dòng 2 và 27 đã đóng, dòng cổng escapes-closed được đặt ở repo này. redness-inferred-not-tested không đóng được bằng một thay đổi chung của plugin; nó vào câu hỏi gửi chủ repo ở mục 18.4. Bằng chứng: plugins/design-assembly/tests/test-focus-and-failure.mjs, đỏ trước khi có mã (docs/trials/item-18-3-tests-red-run.txt)."
         },
         {
           "id": "18.4",

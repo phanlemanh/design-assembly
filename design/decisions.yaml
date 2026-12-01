@@ -359,3 +359,9 @@ decisions:
     source: "design/blueprint.json, theme modes light and dark: :root and .dark"
     check: "tool:tools/design-assembly/check.mjs"
     note: "answered by Manh Phan on 2026-12-01; both modes as the floor ships them; the gate holds one contrast pair in each mode, so a mode taken out turns it red"
+  - id: escapes-closed
+    layer: governance
+    kind: closed
+    source: "design/escapes.md, the mark in the last cell of each line: `check:NAME` (a check of the gate), `decision:ID` (a row of the decision ledger) or `accepted:YYYY-MM-DD` «the owner's words»"
+    check: "tool:tools/design-assembly/check.mjs"
+    note: "that each named check and decision exists, and that an acceptance has a day and words; that the words are the owner's own is not checked"

@@ -76,6 +76,7 @@ import {
   sizesProblem,
 } from "./screens.mjs";
 import {
+  failureStatesProblem,
   offersOf,
   readModel,
   screenActionsDebts,
@@ -1070,6 +1071,28 @@ const KINDS = {
   // The ledger of screens agrees with the domain model: every action is offered to every role that
   // may run it, no screen shows a record to a role that may not view it, and no button is one no
   // role that opens its screen may press.
+  // Each built screen offering an action that changes data declares a state of its failure.
+  "failure-states": {
+    run(state, check) {
+      const text = state.files?.[check.file];
+      if (text === null || text === undefined) return `${check.file} is missing`;
+      return failureStatesProblem(text, state.models?.[check.model], check.file);
+    },
+    // One more built screen, offering the first action that changes data, with its ready state only.
+    change(state, check) {
+      const action = (state.models?.[check.model]?.actions ?? []).find(
+        (item) => String(item.kind ?? "command") !== "query",
+      );
+      if (!action) return state;
+      const added = `  - id: changed-copy\n    route: /changed-copy\n    title: null\n    family: null\n    status: built\n    actions:\n      - ${action.name}\n    states:\n      - ready\n`;
+      // First in the list, so that keys written after the screens stay where they are.
+      const before = state.files?.[check.file] ?? "";
+      const text = /^screens:\n/m.test(before)
+        ? before.replace(/^screens:\n/m, `screens:\n${added}`)
+        : `${before}screens:\n${added}`;
+      return { ...state, files: { ...state.files, [check.file]: text } };
+    },
+  },
   "screen-actions": {
     run(state, check) {
       const text = state.files?.[check.file];

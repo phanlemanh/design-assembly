@@ -87,6 +87,7 @@ your recommendation.
 
 ## Telling a person
 
+- Each built screen with a button for an action that changes data lists, in its entry of the ledger of screens, a state named `<what>-failed` for each such action, reached the way its failure reaches a person: the gate fails when one is missing.
 - The result of an action is told through `notifyDone` in `src/lib/notify.ts`; pass it the undo when the action can be taken back.
 - An action done at once that fails is told through `notifyFailed` in the same module: what was not done, what to do next, and a button that tries again. Never drop a failure, and never tell a failed undo as done.
 - A failure where the dialog or form is still open is shown in it, not in a toast. What the person typed is kept.
@@ -121,6 +122,7 @@ your recommendation.
 
 - The code has parts, listed from the top down in `design/parts.json`. A file imports only its own part and the parts listed after it: a component never imports a screen. What two screens share: logic and data move down a part; a piece of drawing they share becomes a component of the repository's own, in the part between the screens and the component library (named `shared` where the guide wrote the list). One screen's own drawing stays in that screen. This holds for what screens of one kind copy from its reference screen too: loading, trying again and filtering that two list screens do alike are one shared piece, not two copies.
 - When you find a fault that every check let through, add a line to `design/escapes.md` before you fix it: the date, what slipped, the layer that should have caught it, and what was done.
+- Close each line of `design/escapes.md` in its last cell: `check:NAME` for a check of the gate that now catches it, or `decision:ID` for a row of the decision ledger. Only the owner accepts not to hold a fault (`accepted:YYYY-MM-DD` «the owner's words»): never write that line yourself; ask.
 - A departure on purpose stays beside the rule it bends, with its reason: a lint exception, a screen excused from the states, a file left out of its kind.
 
 ## Questions only the owner answers

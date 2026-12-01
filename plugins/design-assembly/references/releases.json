@@ -670,6 +670,13 @@
       "scripts": "6ff173ad8a9fd7650f75f211265c9e5c01583632",
       "tool": "2b9298095b9a7d4bb3bf2005f3efbc846e435a0a",
       "note": "The browser test of the pages the guide lays measures each control's box in both directions against the target size the gate holds for the conformance level (WCAG 2.5.8, with its spacing and inline-link exceptions), and holds the controls of every row of every table inside the window (item 18.2, tools/design-assembly/adapters/playwright-targets.mjs). Where the typed table's own test names column-width or table-density, the guide adds a gate check, test-names, that is red when that test is gone or no longer names the decision, and the rows say which part the test proves. RowActions puts its waiting words on the page as text only a screen reader reads. For a repository in operation nothing it checks changes on upgrade: the measure comes into the copy of the tool, no test is written, and test-names is added only when the guide runs again, where the test names the decision. The core count stays 71."
+    },
+    {
+      "version": "0.104.0",
+      "templates": "2e6568d78ffb9aed031052914c0ed73412bf0523",
+      "scripts": "9321100912759e891e9eef497ea352240296c870",
+      "tool": "3849c3e2867e09c0a3956e045a075960658e4ed7",
+      "note": "When a row leaves after an action, the browser test of the pages the guide lays names where focus must be, as the behaviour page orders it: a control of the row that took its place, or of the row before; with no row left, a button of what shows instead of the table; with none, the screen's heading (item 18.3, tools/design-assembly/adapters/playwright-focus.mjs). A new gate check, failure-states, rides on the row screen-actions: each built screen offering actions that change data declares at least as many states named <what>-failed; the guide lays it only where the repository holds it as it stands, and says so on the rules page. The guide also lays escapes-closed wherever every line of the record of escapes is closed. For a repository in operation nothing it checks changes on upgrade: the measure comes into the copy of the tool, no test is written, and failure-states is laid only when the guide runs again where it holds. The core count stays 71."
     }
   ]
 }
