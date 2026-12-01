@@ -962,8 +962,8 @@
         {
           "id": "17.5",
           "what": "Luồng qua nhiều trang: danh sách việc và trang soát lại",
-          "state": "todo",
-          "ref": "Phần để sau của ứng viên 4 của đề bài 0021 (GOV.UK)."
+          "state": "done",
+          "ref": "Phần để sau của ứng viên 4 của đề bài 0021 (GOV.UK). Xong ngày 2026-12-01: hai trang gốc của GOV.UK đọc lại (complete-multiple-tasks, check-answers); chưa repo nào có luồng qua nhiều trang nên không dựng khoá, cột sổ hay phép kiểm đoán, mà thêm quyết định chuẩn multi-page-flow (một nguồn ngoài, không vào lõi, số lõi không đổi) và giới hạn multi-page-flow-unchecked, mở lại khi một repo có ca (docs/trials/item-17-5-tests-red-run.txt)."
         },
         {
           "id": "17.6",

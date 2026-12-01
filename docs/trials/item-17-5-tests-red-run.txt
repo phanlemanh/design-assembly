@@ -1,0 +1,6 @@
+Item 17.5 (a task over several pages, spec 0021 candidate 4): the plugin's new tests, run before the change, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-multi-page-flow.mjs (no decision multi-page-flow, no source page, no row of limits yet)
+✖ a task over several pages is a standard question of GOV.UK, read at its two pages, and not core (0.605958ms)
+✖ an open row of limits says nothing checks it until a repository has such a flow (2.629625ms)

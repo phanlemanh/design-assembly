@@ -8283,6 +8283,17 @@
       "where": ["templates/tools/design-assembly/structure-rules.mjs"],
       "status": "open",
       "note": "Where a field's label sits is read only for a field joined to a label element it does not wrap: a field named by aria-label alone, a label that wraps its field, a checkbox or a radio button is not read for it, and a screen is read as wide or not at the one width the test opens it at."
+    },
+    {
+      "id": "multi-page-flow-unchecked",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["standard decision multi-page-flow", "spec 0021, candidate 4"],
+      "status": "open",
+      "note": "A task over several pages, with its task list and its page to check answers, is a question a repository answers and nothing checks: no repository has such a flow, so no key, ledger column or browser check is made for it until one does."
     }
   ]
 }

@@ -69,7 +69,8 @@
         "https://design-system.service.gov.uk/patterns/question-pages/",
         "https://design-system.service.gov.uk/components/error-message/",
         "https://design-system.service.gov.uk/patterns/complete-multiple-tasks/",
-        "https://design-system.service.gov.uk/components/text-input/"
+        "https://design-system.service.gov.uk/components/text-input/",
+        "https://design-system.service.gov.uk/patterns/check-answers/"
       ],
       "read": "2026-11-30",
       "reading": "page"
@@ -579,6 +580,14 @@
       "kind": "standard",
       "question": "How are the fields of a form laid out: in one column, or two only from a wide screen; with each label above its field, or beside it in a panel; and with a field's help beneath its label rather than as placeholder text?",
       "sources": ["carbon", "gov-uk"]
+    },
+    {
+      "id": "multi-page-flow",
+      "layer": "templates",
+      "kind": "standard",
+      "question": "When a task takes several pages, does it show a task list with the status of each part, and, before the task is sent, a page to check the answers with a way to change each one?",
+      "sources": ["gov-uk"],
+      "note": "No repository has a flow over several pages yet: nothing checks it, and the statuses, their words and whether a part that cannot start yet is linked are the repository's own answer."
     },
     {
       "id": "one-save-per-entity",
