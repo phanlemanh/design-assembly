@@ -296,7 +296,11 @@ Câu 10 và 11, ngày 2026-12-01: chủ repo gõ «Gộp cả năm», do phiên 
 tờ này (cột `entry`, vắng thì đọc là `screen`; một câu cho mỗi cặp, đề xuất cả dòng), cùng thay đổi hợp đồng đi với chúng.
 Lời ấy không đáp câu nào khác trong 25 câu.
 
-Hai mươi ba câu còn lại chưa có lời đáp. Lời đáp của chủ repo được chép vào đây nguyên văn, kèm ngày và nơi gõ.
+Câu 25, ngày 2026-12-01: chủ repo gõ «Cho lượt thử, 150k», do phiên điều phối chuyển lại, đáp câu phiên điều phối đặt «Cho chạy lượt thử của
+dòng «xong khi» thứ ba, khoảng 150k token?». Lời ấy không đáp câu nào khác. Lượt thử ấy là
+[lượt thử 18](screen-trial-18-create-questions-counted.md).
+
+Hai mươi hai câu còn lại chưa có lời đáp. Lời đáp của chủ repo được chép vào đây nguyên văn, kèm ngày và nơi gõ.
 
 Một lời khác, không phải lời đáp của tờ này: ngày 2026-12-01, chủ repo gõ «Gộp, chạy đủ 7 mục», do phiên điều phối chuyển
 lại, đáp câu hỏi gộp mục 17.0 rồi chạy bốn mục (khoảng 2,5 triệu token) hay đủ bảy mục (khoảng 3,1 triệu). Lời ấy cho gộp
