@@ -1021,7 +1021,7 @@
           "id": "18.4",
           "what": "Các dòng mức nặng còn lại ghi «sẽ sửa»: sửa, hoặc chủ repo chuyển thành «giữ» kèm lý do",
           "state": "done",
-          "ref": "adopted-repo-token-staleness, book-out-inside-target, lint-tool-the-adapter-does-not-know, decide-cannot-tell-who-wrote-the-answers, brief-not-tried-by-a-builder, brief-run-before-building-unheld, trials-on-this-repository-only, logo-package-drawing-checked-by-the-plug-only. Xong phần plugin làm được ngày 2026-12-01, plugin 0.107.0: book-out-inside-target sửa (thư mục --out của cuốn sổ đọc từ nơi chạy lệnh); brief-run-before-building-unheld giữ bằng một hook PreToolUse của plugin (quyết định 0152); adopted-repo-token-staleness thấy đã được giữ, thêm bài kiểm. Năm dòng không đóng được bằng một thay đổi của plugin (decide-cannot-tell-who-wrote-the-answers, brief-not-tried-by-a-builder, trials-on-this-repository-only, logo-package-drawing-checked-by-the-plug-only, lint-tool-the-adapter-does-not-know), cùng redness-inferred-not-tested của mục 18.3 và mục gác lại về bằng chứng của sàn, đã gom thành một câu hỏi gửi chủ repo ngày 2026-12-01, mỗi dòng một lý do và điều kiện mở lại; chúng chờ lời chủ repo. Bằng chứng: plugins/design-assembly/tests/test-high-rows.mjs, đỏ trước khi có mã (docs/trials/item-18-4-tests-red-run.txt)."
+          "ref": "adopted-repo-token-staleness, book-out-inside-target, lint-tool-the-adapter-does-not-know, decide-cannot-tell-who-wrote-the-answers, brief-not-tried-by-a-builder, brief-run-before-building-unheld, trials-on-this-repository-only, logo-package-drawing-checked-by-the-plug-only. Xong phần plugin làm được ngày 2026-12-01, plugin 0.107.0: book-out-inside-target sửa (thư mục --out của cuốn sổ đọc từ nơi chạy lệnh); brief-run-before-building-unheld giữ bằng một hook PreToolUse của plugin (quyết định 0152); adopted-repo-token-staleness thấy đã được giữ, thêm bài kiểm. Năm dòng không đóng được bằng một thay đổi của plugin (decide-cannot-tell-who-wrote-the-answers, brief-not-tried-by-a-builder, trials-on-this-repository-only, logo-package-drawing-checked-by-the-plug-only, lint-tool-the-adapter-does-not-know), cùng redness-inferred-not-tested của mục 18.3 và mục gác lại về bằng chứng của sàn, đã gom thành một câu hỏi gửi chủ repo ngày 2026-12-01, mỗi dòng một lý do và điều kiện mở lại; chúng chờ lời chủ repo. Bằng chứng: plugins/design-assembly/tests/test-high-rows.mjs, đỏ trước khi có mã (docs/trials/item-18-4-tests-red-run.txt). Chủ repo đáp câu hỏi ấy ngày 2026-12-01: «Giữ cả sáu và dòng 2» (đáp câu «Chuyển sáu dòng mức nặng thành «giữ», còn dòng 2 thì sao?»); sáu dòng chuyển thành «giữ», mỗi dòng ghi lý do và điều kiện mở lại (quyết định 0154). Mục bằng chứng của sàn chưa làm: «nhận tệp ở known-proofs.json» hoá ra là đổi quy tắc con trỏ của cổng, đã hỏi lại qua phiên điều phối."
         },
         {
           "id": "18.5",
@@ -1136,13 +1136,6 @@
     }
   ],
   "parked": [
-    {
-      "on": "2026-11-15",
-      "what": "Mười chín giới hạn mức nặng đang mở (đếm ngày 2026-11-18)",
-      "stage": 18,
-      "why_not_now": "Chỉ sửa khi một repo thật đụng tới",
-      "group": "screen-build"
-    },
     {
       "on": "2026-11-18",
       "what": "Bảy điều tác tử của lần chạy thử 11 báo đã được kiểm ngày 2026-11-18, cả bảy đứng vững, và mỗi điều đã nằm ở một dòng sổ giới hạn: bốn dòng mới (state-words-present-before-the-state, row-waiting-words-need-a-second-clock, empty-state-link-fails-the-gate, unused-words-unflagged) và bốn dòng đã có (spoken-only-state-unlisted, row-change-logic-not-shipped, post-action-rules-uncheck, decide-ask-trusts-the-agent-to-ask); chưa điều nào được sửa",

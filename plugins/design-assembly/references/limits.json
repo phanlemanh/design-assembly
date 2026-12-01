@@ -211,11 +211,11 @@
       "area": "checks",
       "kind": "unproven",
       "severity": "high",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-12",
-      "where": ["d0006"],
+      "where": ["d0006", "d0154"],
       "status": "open",
-      "note": "For rows pointing at a repository's own lint rule or test, that the check can go red is inferred from its shape, never tried."
+      "note": "For rows pointing at a repository's own lint rule or test, that the check can go red is inferred from its shape, never tried. Kept on the owner's word (d0154): trying a repository's own test red needs a change to that repository's code that the test must catch, which this plugin cannot write for every repository; reopened when the plugin carries a known break for each decision whose test it lays, or a repository opts in."
     },
     {
       "id": "row-actions-first-row-only",
@@ -2210,11 +2210,11 @@
       "area": "trials",
       "kind": "unproven",
       "severity": "high",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-15",
-      "where": ["d0039"],
+      "where": ["d0039", "d0154"],
       "status": "open",
-      "note": "All ten independent trials ran on copies of this repository; the one other repository the plugin worked on was handled by the session that built the plugin, and no repository outside the family has been audited at all."
+      "note": "The read-only commands have run on copies of a repository outside the family and of a second repository of the family (docs/trials/breadth-on-two-repositories.md), and adopt and core --join have run on copies of the family's two products (docs/trials/stage-7-done-when-second.md); what is still unproven is a session independent of the one building the plugin running the commands that write, adopt and apply, for real on a copy of a repository outside the family. Kept on the owner's word (d0154): the run it needs is on a repository this project does not touch without the owner; reopened when the owner names such a repository and allows a session that did not build the plugin to run the commands that write on a copy of it."
     },
     {
       "id": "ladder-replays-adoption",
@@ -2573,11 +2573,11 @@
       "area": "decide",
       "kind": "unproven",
       "severity": "high",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-15",
-      "where": ["d0043"],
+      "where": ["d0043", "d0154"],
       "status": "open",
-      "note": "Decide cannot tell whether a person wrote the answers file it is given, so an agent that writes the file itself records answers under a person's name, and only the rule in the skill stands against it."
+      "note": "Decide cannot tell whether a person wrote the answers file it is given, so an agent that writes the file itself records answers under a person's name, and only the rule in the skill stands against it. Kept on the owner's word (d0154): this plugin cannot tell an answers file a person wrote from one an agent wrote, and only a channel an agent cannot write to could; reopened when such a channel exists, such as answers carried by a commit the owner signs or a form of the app."
     },
     {
       "id": "decide-does-not-record-a-call-without-a-row",
@@ -3990,11 +3990,11 @@
       "area": "brief",
       "kind": "unproven",
       "severity": "high",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-21",
-      "where": ["spec", "d0074", "trials"],
+      "where": ["spec", "d0074", "trials", "d0154"],
       "status": "open",
-      "note": "No run of an independent builder has shown yet that a builder who builds a screen from the sheet has to guess in fewer places than one who builds it without the sheet, and only such runs can show it."
+      "note": "No run of an independent builder has shown yet that a builder who builds a screen from the sheet has to guess in fewer places than one who builds it without the sheet, and only such runs can show it. Kept on the owner's word (d0154): only a run in which someone who did not write the sheet makes a screen with it and without it, and counts what was guessed each way, can show it, and none runs in stage 18; reopened when the owner allows that run."
     },
     {
       "id": "brief-sheet-look-unseen-by-the-owner",
@@ -6351,11 +6351,11 @@
       "area": "checks",
       "kind": "stack-bound",
       "severity": "high",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-25",
-      "where": ["d0120", "trials", "d0122"],
+      "where": ["d0120", "trials", "d0122", "d0154"],
       "status": "open",
-      "note": "A repository whose lint and format tools are not the one the lint adapter knows (the second product of the family lints and formats with other tools) has no lint-kind check: a ledger row that points at a lint rule waits, is recorded as not held with why, and status counts it, but nothing holds it until an adapter for that tool is written. No adapter is written in item 7.4. A block taken from the family's store is copied byte for byte (core --take), so in such a repository it can fail the repository's own lint and format while this plugin's gate, which does not run that tool, stays green: in the first trial of the done-when line of stage 7 the member's own tool reported the block's indentation and one rule of its own, and the conform record held no patch for either."
+      "note": "A repository whose lint and format tools are not the one the lint adapter knows (the second product of the family lints and formats with other tools) has no lint-kind check: a ledger row that points at a lint rule waits, is recorded as not held with why, and status counts it, but nothing holds it until an adapter for that tool is written. No adapter is written in item 7.4. A block taken from the family's store is copied byte for byte (core --take), so in such a repository it can fail the repository's own lint and format while this plugin's gate, which does not run that tool, stays green: in the first trial of the done-when line of stage 7 the member's own tool reported the block's indentation and one rule of its own, and the conform record held no patch for either. Kept on the owner's word (d0154): an adapter for another lint tool can be tried only with that tool installed and a repository that uses it; reopened when the owner allows installing that tool here or a trial on such a repository."
     },
     {
       "id": "workspace-read-from-the-package-file-only",
@@ -7266,11 +7266,11 @@
       "area": "capabilities",
       "kind": "partial-check",
       "severity": "high",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-28",
-      "where": ["d0132", "trials"],
+      "where": ["d0132", "trials", "d0154"],
       "status": "open",
-      "note": "The drawing of a mark package is looked at by the plug's own verify only, and only for holes in the letters of the wordmark: logo-source --package compares each file with the hash the manifest lists and looks at no drawing, so the first run's package, which the plug's verify now refuses for its letters, still passes the dry run of logo-source with every hash matching. Nothing looks at the mark itself, at the simpler mark drawn for small sizes, or at how the mark and the wordmark sit together."
+      "note": "The drawing of a mark package is looked at by the plug's own verify only, and only for holes in the letters of the wordmark: logo-source --package compares each file with the hash the manifest lists and looks at no drawing, so the first run's package, which the plug's verify now refuses for its letters, still passes the dry run of logo-source with every hash matching. Nothing looks at the mark itself, at the simpler mark drawn for small sizes, or at how the mark and the wordmark sit together. Kept on the owner's word (d0154): this plugin compares the hashes of a mark's files and looks at no drawing, and only a person, or a check of the drawing in the logo plug, can look at one; reopened when the plug has such a check or the owner looks at the drawing."
     },
     {
       "id": "logo-row-titled-by-the-name-not-the-wordmark",
