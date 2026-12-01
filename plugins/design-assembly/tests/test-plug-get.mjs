@@ -271,7 +271,11 @@ for (const kind of Object.keys(KINDS)) {
       if (command.endsWith("--json")) {
         assert.deepEqual(withoutNextKeys(now[command].out), JSON.parse(before[command].out), label);
       } else {
-        assert.equal(withoutNext(beforeCoreShift(now[command].out)), before[command].out, label);
+        assert.equal(
+          withoutNext(beforeCoreShift(now[command].out, kind)),
+          before[command].out,
+          label,
+        );
       }
     }
     // The board did gain its lines.

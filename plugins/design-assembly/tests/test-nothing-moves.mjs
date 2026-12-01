@@ -27,7 +27,7 @@ for (const kind of Object.keys(KINDS)) {
     for (const command of Object.keys(before)) {
       assert.equal(now[command].exit, before[command].exit, `${kind}, ${command}: exit`);
       assert.equal(
-        beforeCoreShift(now[command].out),
+        beforeCoreShift(now[command].out, kind),
         before[command].out,
         `${kind}, ${command}: output`,
       );

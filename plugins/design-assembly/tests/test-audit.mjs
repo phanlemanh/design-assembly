@@ -211,6 +211,12 @@ test("a tier is reached only with every core decision answered and its artifact 
   assert.equal(before.state, "missing");
   const open = before.needs.find((need) => need.missing !== undefined);
   assert.ok(open.missing.length > 0);
+  // Exactly these foundations decisions are open on a freshly guided repository. typeface,
+  // status-tone, motion and theme-modes stay candidates (plugin 0.94.0), so none of them is here.
+  assert.deepEqual(
+    open.missing.map((line) => line.split(":")[0]),
+    ["color-role", "color-palette", "type-scale", "spacing", "radius"],
+  );
   assert.ok(
     open.missing.every((line) => / (no-row|not-held|undecided)$/.test(line)),
     open.missing.join("; "),

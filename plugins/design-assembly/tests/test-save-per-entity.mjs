@@ -167,7 +167,9 @@ test("the three judgement decisions are standard and core by outside sources, no
   const leave = standard.decisions.find((item) => item.id === "leave-unsaved-asks");
   assert.match(leave.note, /undo-or-confirm/);
   assert.equal(standard.sources.cloudscape.read, "2026-12-01");
-  assert.equal(standard.sources.cloudscape.pages.length, 3);
+  // The fourth page, the table, was read on the same day for read-only-cell and
+  // search-filter-pagination (plugin 0.94.0).
+  assert.equal(standard.sources.cloudscape.pages.length, 4);
 });
 
 test("each judgement decision has an open row of limits, two handed to the floor", () => {

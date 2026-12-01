@@ -118,7 +118,11 @@ for (const kind of Object.keys(KINDS)) {
     assert.deepEqual(Object.keys(now), Object.keys(before), `${kind}: the commands asked`);
     for (const name of Object.keys(before)) {
       assert.equal(now[name].exit, before[name].exit, `${kind}, ${name}: exit`);
-      assert.equal(beforeCoreShift(now[name].out), before[name].out, `${kind}, ${name}: output`);
+      assert.equal(
+        beforeCoreShift(now[name].out, kind),
+        before[name].out,
+        `${kind}, ${name}: output`,
+      );
       assert.equal(now[name].err, before[name].err, `${kind}, ${name}: errors`);
     }
   });

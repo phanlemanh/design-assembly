@@ -8086,6 +8086,20 @@
       "where": ["spec 0021", "brief", "structure-facts"],
       "status": "open",
       "note": "Where the structure ledger has two rows for one entity and task, the layout slot and structure-facts read the first and say nothing of the second; a row that names a template with no page under design/patterns still reads as decided, its template named and no slot of it said."
+    },
+    {
+      "id": "four-foundations-held-as-candidates",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": [
+        "standard decisions typeface, status-tone, motion, theme-modes",
+        "docs/trials/candidate-decisions-read-against-outside-standards.md"
+      ],
+      "status": "open",
+      "note": "Four foundations decisions have two sources on record (this plugin or the reference ledger, and an outside page read for plugin 0.94.0) and are held as candidates: every tier is gated on the one below, so a repository without their rows would lose the foundations tier and every tier above it, while the guide never asks motion or theme-modes and writes typeface and status-tone only once chosen. They are attached once the guide asks the first two and always writes the other two."
     }
   ]
 }
