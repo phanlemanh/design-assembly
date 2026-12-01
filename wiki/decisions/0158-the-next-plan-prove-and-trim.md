@@ -13,15 +13,17 @@ sources:
   - plugins/design-assembly/references/limits.json
   - "chủ repo, 2026-12-02, gõ ở phiên điều phối: «Tôi nghĩ nên có hệ thống đo lường như cách delivery loop thực hiện từ đó mới có thể trả lời được câu hỏi design assembly có thật sự giúp claude code ko đoán hay không và giúp người dùng đáp ứng đúng design mà không cần thay đổi hãy không?»"
   - "chủ repo, 2026-12-02, gõ ở phiên điều phối: «Lập kế hoạch», đáp câu «Lập kế hoạch kế tiếp với tờ điểm làm giai đoạn đầu?»"
+  - "chủ repo, 2026-12-02, gõ ở phiên điều phối: «Duyệt kế hoạch», đáp câu «Duyệt kế hoạch 20–23 và ba luật đi kèm, gộp PR 239 khi CI xanh?»"
 ---
 
 # 0158 Kế hoạch tiếp «Chứng và gọn»
 
 ## Status
 
-Đề xuất, 2026-12-02. Máy soạn theo lời chủ repo «Lập kế hoạch»; **chờ chủ repo duyệt**. Nhánh mang kế hoạch này không được
-gộp trước lời duyệt: gộp là duyệt. Cho tới khi ấy, kế hoạch 20 giai đoạn vẫn là kế hoạch đã hoàn tất và mọi nhánh khác ghi
-«ngoài kế hoạch».
+Accepted, 2026-12-02. Máy soạn theo lời chủ repo «Lập kế hoạch»; chủ repo duyệt cùng ngày bằng câu «Duyệt kế hoạch»,
+đáp câu «Duyệt kế hoạch 20–23 và ba luật đi kèm, gộp PR 239 khi CI xanh?». Lời duyệt nhận bốn giai đoạn và ba luật đi kèm như trang này tả. Nó không chốt ngưỡng nào
+của tờ điểm, không mở việc nào ở kho khác và không duyệt trước một thay đổi hợp đồng nào: mỗi điều ấy vẫn là một lời
+riêng của chủ repo.
 
 ## Context
 
