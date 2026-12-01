@@ -1116,8 +1116,8 @@ function heldBack(id, by, known) {
   const other = known > by.length ? " or another" : "";
   const why =
     by.length === 1
-      ? `the family core ${by[0].family} answers it (${by[0].hold}): not asked if this repository joins that family, asked as before if it joins none${other}`
-      : `the family cores ${by.map((core) => `${core.family} (${core.hold})`).join(", ")} answer it: not asked if this repository joins one of them, asked as before if it joins none${other}`;
+      ? `the family core ${by[0].family} answers it (${by[0].hold}): not asked again if this repository joins that family, though a value of its own that differs is then asked once (follow the core, or keep its own); asked as before if it joins none${other}`
+      : `the family cores ${by.map((core) => `${core.family} (${core.hold})`).join(", ")} answer it: not asked again if this repository joins one of them, though a value of its own that differs is then asked once (follow the core, or keep its own); asked as before if it joins none${other}`;
   return { id, answered_by: by, why };
 }
 

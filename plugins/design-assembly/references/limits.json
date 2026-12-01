@@ -3250,8 +3250,65 @@
       "plan": "fix",
       "opened": "2026-11-17",
       "where": ["trials"],
+      "status": "closed",
+      "note": "The specimen and the guide's writer look for the stylesheet at src/index.css only, not at the one design/theme.json or the component settings name, so on an adopted repository whose stylesheet is src/app/globals.css they end with 2 saying there is no screen to draw and no design floor to build on.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.6 (plugin 0.105.0): the guide and the specimen sheet build on the stylesheet the tool data names, taken as it is as the gate takes it, else the one the component settings name, else src/index.css (stylesheetOf in scripts/apply.mjs); a repository whose stylesheet is src/app/globals.css gets its block written there, its gate green and its sheet drawn; with no stylesheet both still end saying so, and a block an earlier run left in src/index.css is named for the person to take away, not moved. Held by tests/test-breadth-findings.mjs, seen red before the code"
+    },
+    {
+      "id": "core-join-preview-omits-package-report",
+      "area": "core",
+      "kind": "wrong-signal",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["trials"],
       "status": "open",
-      "note": "The specimen and the guide's writer look for the stylesheet at src/index.css only, not at the one design/theme.json or the component settings name, so on an adopted repository whose stylesheet is src/app/globals.css they end with 2 saying there is no screen to draw and no design floor to build on."
+      "note": "The skill core says the preview of joining a family prints the package report of the core whole; the breadth trial of 2026-11-26 (finding 2 of docs/trials/stage-7-done-when-second.md) saw neither --dry-run nor the real run print it, so a person agrees to join without reading what the core holds. Not tried again since."
+    },
+    {
+      "id": "core-take-dry-run-before-intake-answer",
+      "area": "core",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["trials"],
+      "status": "open",
+      "note": "The dry run of core --take ends with 0 before the owner has answered the intake question it depends on (finding 5 of the same trial), and what the real run does before that answer has not been tried."
+    },
+    {
+      "id": "machine-core-ledger-built-becomes-pinned",
+      "area": "core",
+      "kind": "unproven",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["trials"],
+      "status": "open",
+      "note": "When a member on the same machine joins a family, the machine's core ledger rewrites how the core was had from built to pinned (finding 6 of the same trial, seen on both runs); what that changes for the next take or report is not known."
+    },
+    {
+      "id": "hand-made-candidate-reason-hard-to-read",
+      "area": "core",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["trials"],
+      "status": "open",
+      "note": "The reason given for a hand-made candidate reads poorly, as the trial printed it: nothing in starter, family answers followed by the truncated text of the answer (finding 7 of the same trial); a person cannot tell from it why the candidate is one."
+    },
+    {
+      "id": "gate-skips-floating-parts-without-test",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["trials"],
+      "status": "open",
+      "note": "Where a repository took a block of a core and has no browser test of floating parts, the gate does not open the floating parts of the block and says only that the test is missing and an upgrade writes it (finding 8 of the same trial); until then, the full text a part shows under the pointer is not checked."
     },
     {
       "id": "values-under-a-cascade-layer-unread",
@@ -3274,8 +3331,10 @@
       "plan": "fix",
       "opened": "2026-11-17",
       "where": ["trials"],
-      "status": "open",
-      "note": "The check for words written into a screen reads a type parameter in a .tsx file, such as <TData extends Omit<...>>, as a tag that holds text, so adopting reports the labels decision as failing today in files that put no words on a screen."
+      "status": "closed",
+      "note": "The check for words written into a screen reads a type parameter in a .tsx file, such as <TData extends Omit<...>>, as a tag that holds text, so adopting reports the labels decision as failing today in files that put no words on a screen.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.6 (plugin 0.105.0): the check of words passes over a < that follows a name at once (Options<TData, Base<TData>) and a tag whose attributes begin with extends (<TItem extends object>), which are type parameters and arguments, not tags; the case the breadth trial met, interface Options<TData extends RowData> extends Base<TData>, no longer reads as a tag holding the text extends Base, and words between real tags beside a type parameter are still found. Held by tests/test-breadth-findings.mjs, seen red before the code"
     },
     {
       "id": "library-folder-not-read-from-settings",

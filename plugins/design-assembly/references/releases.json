@@ -677,6 +677,13 @@
       "scripts": "9321100912759e891e9eef497ea352240296c870",
       "tool": "3849c3e2867e09c0a3956e045a075960658e4ed7",
       "note": "When a row leaves after an action, the browser test of the pages the guide lays names where focus must be, as the behaviour page orders it: a control of the row that took its place, or of the row before; with no row left, a button of what shows instead of the table; with none, the screen's heading (item 18.3, tools/design-assembly/adapters/playwright-focus.mjs). A new gate check, failure-states, rides on the row screen-actions: each built screen offering actions that change data declares at least as many states named <what>-failed; the guide lays it only where the repository holds it as it stands, and says so on the rules page. The guide also lays escapes-closed wherever every line of the record of escapes is closed. For a repository in operation nothing it checks changes on upgrade: the measure comes into the copy of the tool, no test is written, and failure-states is laid only when the guide runs again where it holds. The core count stays 71."
+    },
+    {
+      "version": "0.105.0",
+      "templates": "2e24335fb71c044cef93b9f0a5972aac92a87120",
+      "scripts": "1503954a3ceddbb52dbbd388a27d618917bb73ae",
+      "tool": "162eb5267c33398915980378f969b185e668405f",
+      "note": "The check of words passes over type parameters and arguments of a .tsx file, which it read as tags holding text (item 18.6). The guide and the specimen sheet build on the stylesheet the tool data names, else the one the component settings name, else src/index.css. The line adopt writes for a question a family core answers now says that a value of the repository's own that differs is asked once after joining. For a repository in operation nothing it checks changes, except that the check of words no longer reports a type parameter as words on a screen. The core count stays 71."
     }
   ]
 }
