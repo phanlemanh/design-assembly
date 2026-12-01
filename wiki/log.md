@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-01 — Mục 17.1 (plugin 0.100.0): người dẫn hỏi chuyển động và chế độ chủ đề, viết hàng `typeface`, `status-tone`, `motion`, `theme-modes` từ câu trả lời; bốn quyết định có nguồn ngoài, lõi 67 lên 71; repo do người dẫn dựng tới bậc nền — [0147](decisions/0147-the-guide-asks-motion-and-theme-modes.md), [bản ghi](../docs/trials/item-17-1-foundations-asked.md).
 - 2026-12-01 — Mục 17.3 (plugin 0.99.0): câu hỏi của một cặp đề xuất cả dòng (bề mặt, chế độ, khuôn, điểm đến, cách lưu, lối vào) và hỏi giữ hay sửa; cột `entry` của sổ cấu trúc; `structure-facts` và `structure-record` lên bản 2, `faults` ra ngoài; `structure-first` không còn coi mọi sửa ở hành động là đổi, và đỏ khi bảng hành động không đọc được — [0146](decisions/0146-the-question-of-a-pair-proposes-a-whole-row.md).
 - 2026-12-01 — Mục 17.5: luồng qua nhiều trang (danh sách việc có trạng thái, trang soát lại trước khi gửi) thành quyết định chuẩn `multi-page-flow`, đọc ở hai trang gốc của GOV.UK; một nguồn nên không vào lõi; chưa repo nào có ca nên không phép kiểm nào, giới hạn `multi-page-flow-unchecked` — [kế hoạch](../docs/plan/plan.json).
 - 2026-12-01 — Mục 17.2 (plugin 0.98.0): cách xếp ô nhập có ba khoá ở tầng patterns (`form_columns`, `form_labels`, `field_hints`) và quyết định chuẩn `form-field-layout`, kiểm trong trình duyệt; hai giới hạn đóng, hai dòng mới; số lõi tăng một — [0145](decisions/0145-the-layout-of-a-forms-fields-is-a-key-of-the-blueprint.md).

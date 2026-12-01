@@ -786,6 +786,12 @@
       "meaning": "Text that helps a person fill in a field, shown beneath its label at all times rather than as placeholder text that goes when they type.",
       "source": "Carbon and GOV.UK text-input pages, read 2026-12-01",
       "trust": "coined"
+    },
+    {
+      "term": "theme modes",
+      "meaning": "The modes a theme has, such as light and dark, each with every colour role written.",
+      "source": "Carbon «Motion» and «Themes», read 2026-12-01",
+      "trust": "coined"
     }
   ]
 }

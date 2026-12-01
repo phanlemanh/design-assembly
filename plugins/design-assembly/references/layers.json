@@ -137,6 +137,22 @@
             "warning": "Something needs attention before it becomes a fault.",
             "information": "Something a person should know, with nothing wrong."
           }
+        },
+        {
+          "key": "motion",
+          "name": "motion",
+          "options": {
+            "floor": "The floor's own motion: the durations and easings its components and its animation library ship; the stylesheet declares none of the framework's duration and easing variables of its own."
+          },
+          "unset": "floor"
+        },
+        {
+          "key": "theme_modes",
+          "name": "theme modes",
+          "options": {
+            "light-and-dark": "Both modes, as the floor ships them: every colour role is written and measured in light and in dark."
+          },
+          "unset": "light-and-dark"
         }
       ]
     },

@@ -938,8 +938,8 @@
         {
           "id": "17.1",
           "what": "Hướng dẫn hỏi chuyển động và chế độ chủ đề, luôn ghi kiểu chữ và màu trạng thái; rồi gắn bốn quyết định bậc nền",
-          "state": "todo",
-          "ref": "Giới hạn four-foundations-held-as-candidates; docs/trials/candidate-decisions-read-against-outside-standards.md. Gắn nguồn làm số lõi đổi: chủ repo duyệt ở PR. Repo do hướng dẫn dựng phải vẫn tới bậc nền."
+          "state": "done",
+          "ref": "Giới hạn four-foundations-held-as-candidates; docs/trials/candidate-decisions-read-against-outside-standards.md. Gắn nguồn làm số lõi đổi: chủ repo duyệt ở PR. Repo do hướng dẫn dựng phải vẫn tới bậc nền. Xong ngày 2026-12-01, plugin 0.100.0: người dẫn hỏi motion và theme_modes (giá trị duy nhất hôm nay là của sàn) và viết hàng typeface, status-tone, motion, theme-modes từ câu trả lời của bản thiết kế; bốn quyết định có nguồn ngoài (Material 3 cho typeface, Carbon cho ba quyết định kia), lõi từ 67 lên 71. Trên một bản sao của kho này, chạy lại người dẫn với hai câu trả lời thử đưa bậc foundations từ missing lên claimed (docs/trials/item-17-1-foundations-asked.md, wiki/decisions/0147-the-guide-asks-motion-and-theme-modes.md, docs/trials/item-17-1-tests-red-run.txt). Giới hạn four-foundations-held-as-candidates chưa từng được viết vào sổ giới hạn."
         },
         {
           "id": "17.2",

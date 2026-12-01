@@ -1,0 +1,18 @@
+Item 17.1 (the stage's first done-when line): the plugin's new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-foundations-asked.mjs (the four decisions have no outside source, the guide has no key for motion or theme modes and writes the typeface and status tones only when chosen)
+✖ the four foundation decisions are core by their outside sources (0.618792ms)
+✖ the guide asks motion and theme modes, each with the floor's own as what it recommends (1.595625ms)
+✖ a repository the guide builds has the four rows, its gate green, and reaches the foundations tier (119.975375ms)
+✖ the floor's motion is held: a duration or easing of the repository's own turns the row red (266.665958ms)
+
+== Run 2: node --test tests/test-foundations-asked.mjs (after the independent review: a stylesheet with no family, before the fix)
+✖ a stylesheet that declares no family gets no typeface row: a check that cannot fail is not one (60.962459ms)
+
+The test of run 2 was taken out after it: its premise was wrong. With the typeface answered as the floor's, the guide writes
+the families into its own block of the stylesheet, so the typeface row is held by their values even where the stylesheet
+declared none, and no row is to be left out. In its place, «the typeface row is held by the families' values, never by a
+check that cannot fail» holds what the review asked: the row is held by values, and a floor that declares no family is refused by
+the guide before any row is written. It was never seen red: the branch of floorRows that could build a check that cannot
+fail was never reached, and it was taken out.

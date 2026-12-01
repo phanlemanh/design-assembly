@@ -309,7 +309,7 @@
       "layer": "foundations",
       "kind": "closed",
       "question": "Which typeface does running text use, and which do headings use?",
-      "sources": ["design-assembly"]
+      "sources": ["design-assembly", "material-3"]
     },
     {
       "id": "font-loaded",
@@ -323,21 +323,21 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Which durations and easings may motion use?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "carbon"]
     },
     {
       "id": "theme-modes",
       "layer": "foundations",
       "kind": "closed",
       "question": "Which modes does the theme have: light, dark?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "carbon"]
     },
     {
       "id": "status-tone",
       "layer": "foundations",
       "kind": "closed",
       "question": "Which status tones exist, and what colour does each take?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "carbon"]
     },
     {
       "id": "brand-exceptions",

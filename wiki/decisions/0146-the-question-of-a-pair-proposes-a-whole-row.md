@@ -16,7 +16,7 @@ sources:
 
 Máy chọn, 2026-12-01 (plugin 0.99.0, mục 17.3). Đổi hợp đồng sổ cấu trúc và hai mối nối (`structure-facts` và
 `structure-record` lên bản 2): chủ repo duyệt ở PR. Phương án khuyến nghị là câu 10a và 11a của
-[tờ quyết](../../docs/trials/stage-17-decision-sheet.md); lời đáp của chủ repo chưa tới.
+[tờ quyết](../../docs/trials/stage-17-decision-sheet.md); lời đáp của chủ repo chưa tới. Chủ repo cho gộp ngày 2026-12-01, gõ «Gộp cả năm» đáp câu «Gộp cả chồng năm PR 213–217, gồm thay đổi hợp đồng của 217?». Lời ấy nhận phương án 10a và 11a của tờ quyết.
 
 ## Context
 
