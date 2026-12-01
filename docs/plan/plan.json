@@ -1059,7 +1059,7 @@
     {
       "id": 19,
       "name": "Phích ngoài và soát sổ giới hạn",
-      "state": "current",
+      "state": "done",
       "parallel": [],
       "items": [
         {
@@ -1089,7 +1089,11 @@
       "needs_owner": [
         "Duyệt kết quả lượt soát sổ giới hạn",
         "Ngồi cùng cho các lượt đo phích cần tài khoản của chủ repo, nếu chủ repo chọn làm"
-      ]
+      ],
+      "closed": {
+        "on": "2026-12-01",
+        "evidence": "Chủ repo cho đóng ngày 2026-12-01 («Đóng giai đoạn 19», đáp câu «Đóng giai đoạn 19 và kết thúc kế hoạch?»), plugin 0.109.0, 71 quyết định lõi, ba PR 234, 235 và 236. Dòng một: mục 19.1 (PR 234, quyết định 0155) — plugins/design-assembly/tests/test-bring-in-export-folder.mjs, 11 bài cho tiêu chí 8 và 9 của đề bài 0018, cả 11 qua, đỏ trước khi có mã (docs/trials/item-19-1-tests-red-run.txt). Dòng hai: mục 19.2 (PR 236, quyết định 0157) — trong plugins/design-assembly/references/limits.json, 277 dòng mức vừa và nhẹ ghi «sẽ sửa» lúc soát đã được xếp: 230 dòng vào 13 lát có tên (không dòng nào thiếu lát; plugins/design-assembly/tests/test-limits.mjs giữ điều ấy), 40 dòng chuyển thành «giữ», 6 dòng gộp, 1 dòng bỏ; chủ repo duyệt cả bảng một lần bằng lời «Theo khuyến nghị» (docs/trials/stage-19-limits-triage.md). Lượt soát không sửa lỗi nào: 230 dòng ấy vẫn mở. Dòng ba: mục 19.3 (PR 235, quyết định 0156) — make plan in mỗi mục gác lại kèm giai đoạn, kết cục và điều kiện mở lại, không mục nào thiếu. Việc đổi các khoá tiếng Việt của trang họ màn chờ kit nghiệm thu nhận bộ khoá tiếng Anh, theo cùng lời «Theo khuyến nghị»; không dòng nào của contract.md đổi. Chi phí: khoảng 1,03 triệu token mới, trong ước tính 0,9–1,2 triệu và dưới trần 1,3 triệu. Với giai đoạn này, mọi giai đoạn của kế hoạch đã đóng. Khi đóng, sổ giới hạn còn 573 dòng mở trên 745: 230 «sẽ sửa» đã vào lát, 330 «giữ» (12 mức nặng), 13 «giao đi»."
+      }
     }
   ],
   "parked_groups": [
@@ -1228,6 +1232,16 @@
       "outcome": "waits-on-owner",
       "outcome_note": "chủ repo chọn chờ ngày 2026-12-01: «Theo khuyến nghị», đáp câu «Duyệt cả bảng soát 277 dòng và để việc đổi khoá tiếng Việt chờ kit nghiệm thu?»; không dựng gì, không đổi dòng nào của contract.md. Khoá là định dạng của kit nghiệm thu, nên kit đổi trước, plugin sau (docs/trials/stage-19-contract-keys-proposal.md)",
       "reopen_when": "kit nghiệm thu nhận bộ khoá tiếng Anh, hay chủ repo mở một giai đoạn có việc này cho cả hai kho"
+    },
+    {
+      "on": "2026-12-01",
+      "what": "Bước cài trình duyệt của bài kiểm trên CI (make ui-floor, mk/design.mk, lệnh playwright install --with-deps) không có thử lại. Ngày 2026-12-01 nó làm đỏ năm lượt chạy trên bốn commit, lần nào cũng vì máy chạy CI không tải được gói phông chữ từ máy chủ gói của Ubuntu, không lần nào vì mã: lượt đầu của PR 234, lượt đầu của PR 235, hai lượt đầu của PR 236, và lượt của main ở 4f079e9 (lượt ấy chưa được chạy lại). Mỗi lần mất một lượt chạy lại, và PR 236 chạm cờ dừng «đỏ hai lần liền». Việc sửa là thêm vài lần thử lại cho riêng bước ấy ở mk/design.mk, không chạm .github/workflows/.",
+      "stage": 19,
+      "why_not_now": "Không dòng «xong khi» nào cần; là việc ngoài kế hoạch và đổi một tệp mà CI chạy, nên không chen vào PR đang chờ của giai đoạn 19.",
+      "group": "small",
+      "outcome": "waits-on-owner",
+      "outcome_note": "chủ repo chọn để sau ngày 2026-12-01: «Để sau», đáp câu «Thêm thử lại cho bước cài trình duyệt trong mk/design.mk, làm ngoài kế hoạch?»; lối kia là «Có, sửa ngay», một PR riêng ngoài kế hoạch",
+      "reopen_when": "chủ repo duyệt một kế hoạch có việc này hay cho làm ngoài kế hoạch, hay bước ấy lại làm đỏ CI hai lần liền trên một PR"
     }
   ]
 }
