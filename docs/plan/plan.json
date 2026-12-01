@@ -1023,12 +1023,7 @@
           "state": "done",
           "ref": "adopted-repo-token-staleness, book-out-inside-target, lint-tool-the-adapter-does-not-know, decide-cannot-tell-who-wrote-the-answers, brief-not-tried-by-a-builder, brief-run-before-building-unheld, trials-on-this-repository-only, logo-package-drawing-checked-by-the-plug-only. Xong phần plugin làm được ngày 2026-12-01, plugin 0.107.0: book-out-inside-target sửa (thư mục --out của cuốn sổ đọc từ nơi chạy lệnh); brief-run-before-building-unheld giữ bằng một hook PreToolUse của plugin (quyết định 0152); adopted-repo-token-staleness thấy đã được giữ, thêm bài kiểm. Năm dòng không đóng được bằng một thay đổi của plugin (decide-cannot-tell-who-wrote-the-answers, brief-not-tried-by-a-builder, trials-on-this-repository-only, logo-package-drawing-checked-by-the-plug-only, lint-tool-the-adapter-does-not-know), cùng redness-inferred-not-tested của mục 18.3 và mục gác lại về bằng chứng của sàn, đã gom thành một câu hỏi gửi chủ repo ngày 2026-12-01, mỗi dòng một lý do và điều kiện mở lại; chúng chờ lời chủ repo. Bằng chứng: plugins/design-assembly/tests/test-high-rows.mjs, đỏ trước khi có mã (docs/trials/item-18-4-tests-red-run.txt)."
         },
-        {
-          "id": "18.5",
-          "what": "Lệnh change: --to (đổi một quyết định đã chốt) và --migrate (đưa giá trị viết vòng về giá trị của hệ)",
-          "state": "todo",
-          "ref": "Đề bài 0004; đề bài 0006 mới dựng --retire và --merge-into."
-        },
+
         {
           "id": "18.6",
           "what": "Lượt đo độ rộng: hai giới hạn còn mở và sáu điều chưa có dòng",

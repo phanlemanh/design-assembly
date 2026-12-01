@@ -36,6 +36,7 @@ import { finish, readCall, Refusal, start } from "./command.mjs";
 import { DOCUMENT_FLAGS, handOver, plural, requested } from "./document.mjs";
 import { ledgerWithChange, yamlValue } from "./intake-write.mjs";
 import { VERSION } from "./stamp.mjs";
+import { decisionCall, decisionReport, migrateCall, settledChoice } from "./change-decision.mjs";
 import { componentsOf, fileOf, text } from "./store.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -449,7 +450,7 @@ export function documentOf(result, origin) {
 // ---- the call as given ----------------------------------------------------------------------------
 
 const CALL =
-  "usage: node change.mjs <need or name of a block> (--retire --why SENTENCE | --merge-into NEED [--why SENTENCE] | --widen --why SENTENCE) [--dry-run] [--target DIR] [--json] [--out DIR [--format html|pdf]]\n";
+  "usage: node change.mjs <need or name of a block> (--retire --why SENTENCE | --merge-into NEED [--why SENTENCE] | --widen --why SENTENCE) [--dry-run] [--target DIR] [--json] [--out DIR [--format html|pdf]]\n       node change.mjs <decision> (--to VALUE --why SENTENCE | --migrate) [--dry-run] [--target DIR] [--json]\n";
 
 function optionsOf(call) {
   const flags = call.flags;
@@ -459,15 +460,19 @@ function optionsOf(call) {
   const retire = flags["--retire"] === true;
   const widen = flags["--widen"] === true;
   const into = flags["--merge-into"];
-  if ([retire, widen, into !== undefined].filter(Boolean).length > 1)
-    throw wrong("--retire, --merge-into and --widen are three changes: give one");
+  const to = flags["--to"];
+  const migrate = flags["--migrate"] === true;
+  if ([retire, widen, into !== undefined, to !== undefined, migrate].filter(Boolean).length > 1)
+    throw wrong("--retire, --merge-into, --widen, --to and --migrate are five changes: give one");
+  if (to !== undefined && to.trim() === "") throw wrong("--to is a value");
   if (into !== undefined && !NEED.test(into)) throw wrong(`${into} is not a need key`);
   const why = flags["--why"];
   if (why !== undefined && why.trim() === "") throw wrong("--why is a sentence");
   if (retire && why === undefined) throw wrong("--retire says why with --why SENTENCE");
   if (widen && why === undefined) throw wrong("--widen says why with --why SENTENCE");
-  if (why !== undefined && !retire && !widen && into === undefined) {
-    throw wrong("--why goes with --retire, --merge-into or --widen");
+  if (to !== undefined && why === undefined) throw wrong("--to says why with --why SENTENCE");
+  if (why !== undefined && !retire && !widen && into === undefined && to === undefined) {
+    throw wrong("--why goes with --retire, --merge-into, --widen or --to");
   }
   if (why !== undefined) {
     try {
@@ -476,7 +481,15 @@ function optionsOf(call) {
       throw wrong(`--why is written to the ledger, and ${error.message}`);
     }
   }
-  return { named, retire, widen, into: into ?? null, why: why?.trim() ?? null };
+  return {
+    named,
+    retire,
+    widen,
+    into: into ?? null,
+    to: to?.trim() ?? null,
+    migrate,
+    why: why?.trim() ?? null,
+  };
 }
 
 async function main(args) {
@@ -486,6 +499,8 @@ async function main(args) {
       "--retire": "switch",
       "--widen": "switch",
       "--merge-into": "value",
+      "--to": "value",
+      "--migrate": "switch",
       "--why": "value",
       "--dry-run": "switch",
       ...DOCUMENT_FLAGS,
@@ -501,6 +516,34 @@ async function main(args) {
   const asked = requested(call);
   const dryRun = call.flags["--dry-run"] === true;
   const root = call.target;
+  // A decision the blueprint settled is changed with --to or --migrate, and carried out by its name
+  // alone once the owner answered; a block of the store, by the other three.
+  const blockFlag = options.retire || options.widen || options.into !== null;
+  const decision =
+    options.to !== null || options.migrate || (!blockFlag && settledChoice(root, options.named));
+  if (decision) {
+    if (asked) {
+      throw new Refusal(
+        `--out and --format hand over the sheet of a change of a block; a change of a decision is said here. Nothing was written\n${CALL.trimEnd()}`,
+      );
+    }
+    const state = readStore(root, { since: QUESTIONS_SINCE, none: true });
+    const { writes, work, ...result } = options.migrate
+      ? migrateCall(root, options)
+      : decisionCall(root, state, options);
+    const lines = writeFiles(root, writes, dryRun);
+    const answer = { ...result, files: writtenFiles(lines), dry_run: dryRun };
+    finish({
+      json: call.json,
+      result: answer,
+      text: decisionReport(
+        answer,
+        lines.filter((line) => !line.startsWith("unchanged")),
+      ),
+      work,
+    });
+    return;
+  }
   const state = readStore(root, { since: QUESTIONS_SINCE, none: false });
   const { writes, work, ...result } = changeCall(root, state, options);
   const lines = writeFiles(root, writes, dryRun);

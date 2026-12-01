@@ -1,0 +1,17 @@
+Item 18.5 (change --to and --migrate): the new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-change-decision.mjs (change.mjs knows neither --to nor --migrate, and refuses both as unknown flags)
+✖ --migrate brings the spacing written around the scale back to its nearest step, and says each (52.281792ms)
+✖ --migrate of a scale it cannot move by itself says so and writes nothing (54.759333ms)
+✖ --to on a settled decision says the impact and asks the owner, changing nothing yet (52.479667ms)
+✖ a refusal leaves the decision as it was (54.590792ms)
+✖ a value the choice does not offer, or a thing that is neither a block nor a settled choice, is refused (52.655833ms)
+✖ once the owner keeps it, the next call writes the value into the blueprint, with who and when (52.380167ms)
+
+The test of --to was first written with the value over, which this repository's blueprint already holds; it was moved to beside before the code was written, and the lines above are of that first run, every test red as the command refused the flag.
+
+== Run 2: node --test tests/test-change-decision.mjs (after the independent review: change-decision.mjs as it stood before it, which replaced the first text that read like the class, rounded a length below one step to none, carried out a kept answer from any value and again, and left a proposed layer's choice unconfirmed)
+✖ --migrate moves the class it found, never another that ends the same, and keeps a value below one step (55.223666ms)
+✖ a choice the guide proposed and the owner changed through --to is the owner's, so the guide keeps it (117.555542ms)
+✖ a kept answer is carried out only from the value it was asked from, and only once (172.7955ms)

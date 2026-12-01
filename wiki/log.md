@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-01 — Mục 18.5 (plugin 0.108.0): lệnh change có --to (đổi một quyết định đã chốt, qua câu hỏi của chủ repo) và --migrate (đưa khoảng cách viết vòng về thang) — [0153](decisions/0153-change-to-and-migrate.md).
 - 2026-12-01 — Mục 18.4 (plugin 0.107.0): thư mục --out của cuốn sổ đọc từ nơi chạy lệnh; một hook của plugin chặn lần sửa tệp của một màn cho tới khi phiếu của màn ấy được đọc; dòng token cũ ở repo đã adopt thấy đã được giữ; năm dòng mức nặng chờ lời chủ repo — [0152](decisions/0152-the-brief-before-a-screen-is-built-held-by-a-hook.md).
 - 2026-12-01 — Mục 18.7 (plugin 0.106.0): bức tường owner-calls tách đổi tên trang họ màn khỏi thêm họ mới; các bài kiểm vẽ vào repo mẫu ghi vào thư mục riêng của mỗi lần chạy; tiêu chí 2 đến 5 của đề bài 0002 viết lại thành «một repo đã có» theo lời đáp ở câu C7 — [bằng chứng](../docs/trials/item-18-7-tests-red-run.txt).
 - 2026-12-01 — Mục 18.6 (plugin 0.105.0): phép kiểm chữ không đọc tham số kiểu là thẻ; người dẫn và tờ mẫu dựng trên tệp kiểu mà repo nêu; dòng giữ lại của adopt nói đúng câu còn hỏi sau khi vào họ; năm điều khác của lượt thử thứ hai ở giai đoạn 7 có dòng giới hạn — [bằng chứng](../docs/trials/item-18-6-tests-red-run.txt).
