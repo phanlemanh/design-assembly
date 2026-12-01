@@ -881,8 +881,8 @@
         {
           "id": "16.4",
           "what": "Tờ giao việc một màn có ô bố cục, và tới được repo tự giữ sổ màn",
-          "state": "todo",
-          "ref": "Mục gác lại về tờ giao việc: lời dặn chạy brief chỉ được ghi khi plugin giữ sổ màn; 12 ô của tờ không ô nào hỏi về bố cục"
+          "state": "done",
+          "ref": "Xong ngày 2026-12-01, tiêu chí 13 và 14 của wiki/specs/0021-the-structure-tier-of-a-screen.md (plugin 0.93.0; chủ repo mở mục: «Mở mục 16.4»). Tiêu chí 13: ô thứ mười ba `layout` ở plugins/design-assembly/references/brief-slots.json, bộ đọc `layout` trong plugins/design-assembly/scripts/brief-readers.mjs đọc qua structureFactsOf của structure-facts (không bộ đọc thứ hai); cặp đã quyết thành dòng có bề mặt, chế độ, khuôn và chỗ trống có tên của khuôn, then, save; cặp chưa quyết để ô mở với câu hỏi structure-facts viết và ứng viên; màn không mang cặp nào thì không có gì để quyết. Tiêu chí 14: trang luật ghi lời dặn chạy brief cả khi repo tự giữ sổ màn (scripts/apply.mjs, scripts/adopt.mjs). Bài kiểm plugins/design-assembly/tests/test-brief-layout.mjs (11 bài, gồm một lượt nâng cấp thật trên repo một bản cũ để lại, cổng vẫn xanh; sổ cấu trúc hỏng được nói trước); lượt đỏ docs/trials/item-16-4-tests-red-run.txt. Mục gác lại cũ: lời dặn chạy brief chỉ được ghi khi plugin giữ sổ màn; 12 ô của tờ không ô nào hỏi về bố cục"
         },
         {
           "id": "16.5",

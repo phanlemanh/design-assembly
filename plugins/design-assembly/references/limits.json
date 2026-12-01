@@ -21,7 +21,7 @@
     "upgrade": "The command that brings the installed tool into a repository, the stamp it writes, and the version it compares.",
     "capabilities": "The table of what a user of a design system needs done, its sockets and plugs, and the checks that hold it.",
     "review": "The read-only review of one drawn screen: its pictures, the two things it measures on them, the pack it writes for a reviewer and the record it hands over.",
-    "brief": "The read-only brief of one screen: the twelve slots of its sheet, what reads each, and the sheet it hands over.",
+    "brief": "The read-only brief of one screen: the slots of its sheet, what reads each, and the sheet it hands over.",
     "init": "The command to start with: it detects the repository, the session and the machine, shows one draft, asks what the repository declares, and merges that set into its settings and its list of servers."
   },
   "kinds": {
@@ -3891,7 +3891,7 @@
       "opened": "2026-11-21",
       "where": ["trials", "d0076", "d0077"],
       "status": "open",
-      "note": "A builder that runs the brief may queue the open slots of the sheet and decide the rest alone. The sheet and the rules page say that the twelve slots are not every question of a screen, and the sheet names where other choices hide and what they are: the name, the shape and the words of a new concept, the look of a control, whether a toast's button counts among the actions of the screen's row, the name each button behind a row's actions button is heard by, and the words of a row's waiting state, which is put to the owner. What is still open: nothing sees what is chosen outside the twelve slots and the places the sheet names, such as the sample data a screen starts with, a state listed only so that the checks see something, or where an item lands in a list it comes back to from another screen, and such a choice reaches the owner only where whoever builds the screen asks it."
+      "note": "A builder that runs the brief may queue the open slots of the sheet and decide the rest alone. The sheet and the rules page say that the slots are not every question of a screen, and the sheet names where other choices hide and what they are: the name, the shape and the words of a new concept, the look of a control, whether a toast's button counts among the actions of the screen's row, the name each button behind a row's actions button is heard by, and the words of a row's waiting state, which is put to the owner. What is still open: nothing sees what is chosen outside the slots and the places the sheet names, such as the sample data a screen starts with, a state listed only so that the checks see something, or where an item lands in a list it comes back to from another screen, and such a choice reaches the owner only where whoever builds the screen asks it."
     },
     {
       "id": "brief-settled-by-rows-the-builder-wrote",
@@ -8053,6 +8053,39 @@
       "where": ["spec 0021, criterion 12", "standard decision actions-follow-record-state"],
       "status": "open",
       "note": "Whether the actions a screen offers follow the state of the record, draft included, is a judgement a repository records: nothing names a record's states in a form this plugin can read. It waits on the floor's item 3, record states."
+    },
+    {
+      "id": "brief-layout-asked-per-screen",
+      "area": "brief",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["spec 0021", "brief"],
+      "status": "open",
+      "note": "The layout slot is asked under each screen's own item: where one entity and task is carried by two screens and the sheet of each is queued, the same question of the structure ledger waits on the waiting list once for each screen. The gate's card, through structure-facts, asks it once; the sheet does not yet ask it once for every screen it concerns, as it does for the slot of changes to the data model."
+    },
+    {
+      "id": "brief-queue-waits-for-layout-tool",
+      "area": "brief",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["spec 0021", "brief"],
+      "status": "open",
+      "note": "Where the layout slot is open, --queue refuses the whole sheet on a repository whose tool is older than the one that reads a question about the layout of a screen, the other open slots with it, until the repository upgrades; the call the sheet prints for that slot is the decision sheet's own, which has no such refusal. Run there, that call writes a question under screen:<id>:layout, which the gate of a repository whose tool is older reads as a broken entry until the tool is upgraded."
+    },
+    {
+      "id": "structure-rows-read-first-wins",
+      "area": "brief",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["spec 0021", "brief", "structure-facts"],
+      "status": "open",
+      "note": "Where the structure ledger has two rows for one entity and task, the layout slot and structure-facts read the first and say nothing of the second; a row that names a template with no page under design/patterns still reads as decided, its template named and no slot of it said."
     }
   ]
 }

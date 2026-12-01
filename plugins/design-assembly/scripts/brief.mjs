@@ -1,10 +1,10 @@
 // The screen brief (specification 0010): one sheet for the builder of one screen, read once. It
-// takes a screen of the ledger of screens, built or declared ahead, and says of each of twelve
+// takes a screen of the ledger of screens, built or declared ahead, and says of each of its
 // slots, a closed list, one of three things. Settled: the repository answers it, with the file and
 // the row or line the answer comes from, or the owner answered a question about it, with their
 // name and the day the answer carries. Asked: a question about that slot of that screen waits on
 // the owner, with its recommendation. Open: nothing says, and the sheet gives the very call of the
-// decision sheet that asks it, with a recommendation and what it rests on. The twelve slots are
+// decision sheet that asks it, with a recommendation and what it rests on. The slots are
 // the choices every screen meets and not every question of one screen: the sheet says so, names
 // where other choices of this screen hide, and gives the call that asks any of them. What the
 // working tree says is compared with where the branch left the main one: a line read from a row
@@ -19,12 +19,12 @@
 // over a file that is there; that file carries the day the question was asked, as every question
 // of the waiting list does.
 // Usage: node brief.mjs <screen id> [--target DIR] [--queue] [--json] [--out DIR [--format html|pdf]]
-// Exit: 0 all twelve slots are settled; 1 a slot is asked or open, or the document was written in
+// Exit: 0 all the slots are settled; 1 a slot is asked or open, or the document was written in
 // fewer formats than asked; 2 a wrong call, a screen the ledger does not have, a question that
 // cannot be asked, or a repository that cannot be read.
 import { stdout } from "node:process";
 
-import { writeFiles, writtenFiles } from "./apply.mjs";
+import { SLOTS_IN_WORDS, writeFiles, writtenFiles } from "./apply.mjs";
 import { older } from "./asking.mjs";
 import {
   ASK,
@@ -47,6 +47,8 @@ const USAGE =
 const FLAGS = { ...DOCUMENT_FLAGS, "--queue": "switch" };
 // The first version of the tool whose waiting list reads a question about a slot of a screen.
 const QUESTIONS_SINCE = "0.24.0";
+// The release whose tool first reads a question about the layout of a screen.
+const LAYOUT_SINCE = "0.93.0";
 
 // How the slots of a sheet stand, counted: how many are settled, asked and open, how many of the
 // settled ones the owner's answer settled, and how many hold a line that waits on another slot.
@@ -92,7 +94,7 @@ function beyondOf(target, rules, places) {
 }
 
 // The brief of one screen, as data: the screen, what the readers found for the keys a machine is
-// promised, the twelve slots, how they stand, the ones that are asked and the ones still open.
+// promised, the slots, how they stand, the ones that are asked and the ones still open.
 // Nothing is written. `catalogue` is the list of slots to read, the plugin's own when not given;
 // `waiting` is the waiting list to look questions up on, the repository's own when not given.
 export function brief(target, id, { catalogue, waiting } = {}) {
@@ -134,6 +136,9 @@ export function brief(target, id, { catalogue, waiting } = {}) {
     widths: facts.widths,
     widths_declared: facts.declared,
     model_changes: data.model_changes ?? { actions: [], entities: [], written: [] },
+    // Each entity and task of the screen with its row of the structure ledger, or the question
+    // and the candidates of one no row decides.
+    layout: data.layout ?? [],
     // How the sheet stands against the main branch: whether anything was compared, and why not.
     branch,
     summary: summaryOf(slots),
@@ -158,9 +163,10 @@ export function queueOf(target, id, { catalogue, on } = {}) {
   // A tool copied in before the item kind was known reads such a question as broken, and its gate
   // would then read no question at all: none is written there until the repository upgrades.
   const stamp = asking.length > 0 ? readStamp(target) : null;
-  if (stamp && older(stamp.version, QUESTIONS_SINCE)) {
+  const since = asking.some((slot) => slot.id === "layout") ? LAYOUT_SINCE : QUESTIONS_SINCE;
+  if (stamp && older(stamp.version, since)) {
     throw new Refusal(
-      `the tool of this repository is ${stamp.version}, which reads a question about a slot of a screen as broken: bring it up to ${QUESTIONS_SINCE} or later with upgrade first, then ask again. Nothing was written`,
+      `the tool of this repository is ${stamp.version}, which reads a question about ${since === LAYOUT_SINCE ? "the layout of a screen" : "a slot of a screen"} as broken: bring it up to ${since} or later with upgrade first, then ask again. Nothing was written`,
     );
   }
   const { files, list, queued } = askAll(
@@ -237,7 +243,7 @@ function placeQuestion(place) {
 // hide on this screen.
 function beyondLines({ beyond }) {
   return [
-    "beyond the twelve slots:",
+    `beyond the ${SLOTS_IN_WORDS} slots:`,
     `  ${beyond.note}`,
     `  ask it: ${beyond.call}`,
     "  (--hard-to-undo in place of --easy-to-undo where the choice is costly to go back on)",

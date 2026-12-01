@@ -617,7 +617,7 @@ function placeAsked(place, waiting, where) {
   };
 }
 
-// The twelve slots of one screen, in the catalogue's order, with what the readers found beside
+// The slots of one screen, in the catalogue's order, with what the readers found beside
 // their answers, for the answer a machine reads, how the sheet stands against the main branch,
 // and the places beyond the slots where a choice of this screen hides. A slot no ledger holds, on every sheet or while
 // the screen is not built, is not read: the catalogue's own reason says why the repository does

@@ -109,16 +109,17 @@ scale, shape). Density, elevation, motion and iconography are not.
   never removes a file and never changes a screen's code.
 - `/design-assembly:brief` hands the builder of one screen one sheet, read once before the screen
   is built or changed. The screen is one of the ledger of screens, built or declared ahead
-  (`status: planned`). The sheet has twelve slots, a closed list: the kind and the reference
+  (`status: planned`). The sheet has thirteen slots, a closed list: the kind and the reference
   screen, what the screen shows, its actions and roles, its states, its components, its words, the
   rules that apply, the principles and the direction, the widths and the checks, changes to the
-  data model, its place in the navigation, and the other screens it touches. Each slot is settled,
+  data model, its place in the navigation, the other screens it touches, and its layout (for each entity
+  and task, its row of the structure ledger, or the owner's question where no row decides it). Each slot is settled,
   with the file and the row or line the answer comes from, or the owner's answer with their name
   and the day; asked, with the question that waits and its recommendation; or open, with the very
   call of the decision sheet that asks it. It asks nothing itself and answers nothing: with
   `--queue` each open slot becomes one new file of the waiting list (item
   `screen:<screen id>:<slot>`), all of them or none, and nothing else is written. It ends with 0
-  once all twelve are settled. The twelve slots are the choices every screen meets and not every
+  once all thirteen are settled. The thirteen slots are the choices every screen meets and not every
   question of one screen: the sheet says so, names where other choices of this screen hide (read
   from the repository), and gives the call that asks one. It compares the working tree with where
   the branch left the main one: a line read from what the branch wrote says so, what the branch

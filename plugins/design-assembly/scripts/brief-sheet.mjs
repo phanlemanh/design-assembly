@@ -1,4 +1,4 @@
-// The screen brief as a document: the twelve slots of one screen set on the frame every document
+// The screen brief as a document: the slots of one screen set on the frame every document
 // of this plugin shares. The page for the person who decides lists the slots that are open or
 // asked, one thing to decide each; each open slot's recommendation stands with what it rests on;
 // the slots stand in a table, each with its state and where every answer was read; and the last
@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { SLOTS_IN_WORDS } from "./apply.mjs";
 import { plural } from "./document.mjs";
 import { REVIEW } from "./review-record.mjs";
 import { VERSION } from "./stamp.mjs";
@@ -29,7 +30,7 @@ export function beyondNote(rules) {
   const section = rules.some((line) => line.section === QUESTIONS_SECTION)
     ? `, as the rules page says under «${QUESTIONS_SECTION}»`
     : "";
-  return `The twelve slots are the choices every screen meets: they are not every question of this screen, and nothing open on this sheet does not mean nothing is left to ask. Any other choice of this screen that no ledger, component or page of a kind settles is still the owner's: ask it on the decision sheet with decide --ask, with what you recommend and what it rests on, and go on with your recommendation${section}.`;
+  return `The ${SLOTS_IN_WORDS} slots are the choices every screen meets: they are not every question of this screen, and nothing open on this sheet does not mean nothing is left to ask. Any other choice of this screen that no ledger, component or page of a kind settles is still the owner's: ask it on the decision sheet with decide --ask, with what you recommend and what it rests on, and go on with your recommendation${section}.`;
 }
 
 const capital = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -119,11 +120,11 @@ const standRows = (question) =>
       ]
     : [];
 
-// The twelve slots as the table under the findings: one group a slot, a row for each answer with
+// The slots as the table under the findings: one group a slot, a row for each answer with
 // where it was read, and for an open slot a row for each reason.
 function registerOf(result) {
   return {
-    title: "The twelve slots, each with where its answers were read",
+    title: `The ${SLOTS_IN_WORDS} slots, each with where its answers were read`,
     lede: "A settled slot gives the file and the row or line of every answer, or the owner's answer with their name and the day. An asked slot gives the question that waits. An open slot says why nothing answers it.",
     columns: ["Read from", "What the repository says"],
     groups: result.slots.map((slot) => ({
@@ -164,7 +165,7 @@ function registerOf(result) {
 function blindOf({ beyond }) {
   const group = (title, rows) => rows.map(({ id, note }) => ({ group: title, id, note }));
   return [
-    ...group("Beyond the twelve slots", [
+    ...group(`Beyond the ${SLOTS_IN_WORDS} slots`, [
       { id: "other-choices", note: beyond.note },
       ...beyond.places.map((place) => ({
         id: `near-slot-${place.number}`,
@@ -215,7 +216,7 @@ function nextOf(result) {
       : []),
     {
       command: ASK,
-      why: "Ask each other choice of this screen that no slot holds and no page settles, one question each: the twelve slots are not every question of this screen.",
+      why: "Ask each other choice of this screen that no slot holds and no page settles, one question each: the slots are not every question of this screen.",
     },
     {
       command: null,

@@ -98,6 +98,7 @@ import {
   readFolder,
 } from "../templates/tools/design-assembly/components.mjs";
 import { KINDS_FOLDER, readPages } from "../templates/tools/design-assembly/screens.mjs";
+import { SCREEN_LEDGER } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import { TOKENS, TOKENS_DECISION } from "../templates/tools/design-assembly/tokens.mjs";
 import {
   BLUEPRINT,
@@ -987,6 +988,8 @@ export function adoption(
       fixed.blueprint,
       {
         buttons: ledgerButtons(root),
+        // A ledger of screens the repository keeps itself, which the brief reads all the same.
+        screens: screensText(root, SCREEN_LEDGER) !== null,
         stylesheet: result.stylesheet,
         // What loads a typeface the stylesheet leaves to the build, as the adapter reads it.
         fonts: styles ? readLoads(root, styles.css, result.stylesheet).loads : [],

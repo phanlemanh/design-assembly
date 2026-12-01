@@ -68,6 +68,7 @@ export const SCREEN_SLOTS = [
   "model-changes",
   "navigation",
   "touched-screens",
+  "layout",
 ];
 
 // The slots whose question is one for every screen it concerns, by their ids, and whether the
