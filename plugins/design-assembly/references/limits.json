@@ -8121,6 +8121,39 @@
       "where": ["spec 0021", "checks.md, escapes-closed", "upgrade"],
       "status": "open",
       "note": "The row escapes-closed is laid only by the guide or adopt, and only where the record has lines and every one is already closed. Three kinds of repository get no row, and nothing makes a fault get a closed line there: one that only upgrades (an upgrade lays nothing, so no repository turns red by upgrading); one whose record keeps an open line, until every line is closed and the guide or adopt runs again; and one with an empty record, a repository's first included, where an empty file passes the governance tier as before. The repository this plugin is built in keeps 27 of its 30 lines open until the owner answers them (docs/trials/item-16-5-escapes-waiting-for-the-owner.md there), so its gate does not hold this row yet."
+    },
+    {
+      "id": "structure-rules-test-untyped",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["checks.md, structure rules in a browser", "apply"],
+      "status": "open",
+      "note": "The guide writes tests/e2e/structure-rules.spec.ts beside the browser adapter playwright-structure-rules.mjs, which ships without a declaration file, while the adapter of the floating parts ships one. In a repository whose strict type check reads its browser tests, the written test fails the type check (an implicit any on the module and on page) and the gate is red the moment the guide lays the rows; the plugin's own tests run the test without a type check, so none saw it. The independent run of docs/trials/screen-trial-17-create-flow-with-the-structure-tier.md met it on a copy and added the declaration by hand."
+    },
+    {
+      "id": "form-field-layout-unheld",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["spec 0021", "contract.md, structure", "checks.md, structure rules in a browser"],
+      "status": "open",
+      "note": "How the fields of a form are laid out (one column or more, the label above or beside its field, their order) has no key in the structure ledger, the blueprint or a template's machine-read part, and no check reads it: a repository can only say it in the words of a template's page. A builder reads it there or guesses it, and nothing turns red when a built form lays its fields otherwise."
+    },
+    {
+      "id": "structure-gate-silent-before-first-row",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "high",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["spec 0021", "contract.md, structure", "checks.md, structure-coverage", "upgrade"],
+      "status": "open",
+      "note": "A repository with screens and no structure ledger has no row structure-coverage, since adopt and the guide lay it only once the ledger has its first entry and an upgrade lays nothing: its gate is green while no pair of an entity and a task has a surface decided. There only the layout slot of the brief asks, for a builder that runs the brief, and the audit says the core is not complete; nothing red stands before a screen is built. The gate turns red for a missing row only after the owner's first answer was written with structure-record and the guide or adopt ran again. Seen by the run of docs/trials/screen-trial-17-create-flow-with-the-structure-tier.md."
     }
   ]
 }
