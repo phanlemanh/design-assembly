@@ -2220,8 +2220,100 @@ function decisions(blueprint, theme, foundations, styles, before = []) {
         .map((value) => ({ kind: "font-row", value })),
     ];
   }
+  rows.push(
+    ...floorRows({ blueprint, foundations, theme, checks, contrastChecks, proposed, styles }),
+  );
   rows.push(...markRows(blueprint, checks));
   return { rows, inputs: foundations.inputs, checks };
+}
+
+// The motion variables a repository that keeps the floor's motion declares none of: the
+// framework's own durations and easings stand.
+const MOTION_VARIABLES = [
+  "--default-transition-duration",
+  "--default-transition-timing-function",
+  "--ease-in",
+  "--ease-out",
+  "--ease-in-out",
+];
+
+// The rows the guide writes for the four foundation decisions a repository answers by keeping the
+// floor (item 17.1), so that every repository it builds has them once they are core: the status
+// tones where the owner kept the floor's, the floor's motion, and both theme modes. The typeface
+// needs none here: an answer of the floor's writes its families into the block, and its row with
+// them, and a floor that declares no family is refused before. Only an answer the blueprint holds writes
+// a row: a blueprint written before these questions were asked writes none, and reads as before.
+// Each says whether a person confirmed it, as the other rows of the layer do.
+function floorRows({ blueprint, foundations, theme, checks, contrastChecks, proposed, styles }) {
+  const choice = foundations.choice ?? {};
+  const rows = [];
+  const noteOf = (key) => proposed("foundations", key).note;
+  // Who answered, where the blueprint says, before what the gate holds.
+  const answeredNote = (key, held) => {
+    const said = blueprint.layers.foundations.answered?.[key];
+    return said?.by && said?.on ? `answered by ${said.by} on ${said.on}; ${held}` : held;
+  };
+  const kept = blueprint.layers.foundations.roles?.["color-roles-status"];
+  if ((foundations.inputs.statusTones ?? []).length === 0 && kept?.source === "floor") {
+    rows.push({
+      id: "status-tone",
+      layer: "foundations",
+      kind: "closed",
+      source: `${BLUEPRINT}, no status tone chosen: the floor's own error tone (--destructive) stands`,
+      check: TOOL,
+      // The owner's word that the floor's tones are kept, as the table of colour roles takes it.
+      note: "the owner kept the floor's status colours on the table of colour roles (color-roles-status), and the guide counts that as the answer to status-tone; the gate holds that the tones the floor declares stay colours and no other is declared",
+    });
+    checks["status-tone"] = [
+      {
+        kind: "tones",
+        scopes: theme.modes.map((mode) => mode.selector),
+        // The tones the floor already declares (its error tone) stay colours; no other is added.
+        chosen: STATUS_TONES.filter((entry) => resolve(styles, ":root", entry.role)).map(
+          (entry) => entry.role,
+        ),
+        absent: STATUS_TONES.filter((entry) => !resolve(styles, ":root", entry.role)).map(
+          (entry) => ({ role: entry.role, tone: entry.tone }),
+        ),
+      },
+    ];
+  }
+  if (choice.motion === "floor") {
+    rows.push({
+      id: "motion",
+      layer: "foundations",
+      kind: "closed",
+      source: `${BLUEPRINT}, motion floor: the framework's own durations and easings`,
+      check: TOOL,
+      note:
+        noteOf("motion") ??
+        answeredNote(
+          "motion",
+          `the floor's own motion; the gate holds only that the stylesheet declares none of ${MOTION_VARIABLES.join(", ")}: other durations, easings or keyframes of the repository's own are not read`,
+        ),
+    });
+    checks.motion = [{ kind: "absent", variables: MOTION_VARIABLES }];
+  }
+  const measured = theme.modes
+    .map((mode) => contrastChecks.find((check) => check.scope === mode.selector))
+    .filter(Boolean);
+  if (choice.theme_modes === "light-and-dark" && measured.length > 1) {
+    rows.push({
+      id: "theme-modes",
+      layer: "foundations",
+      kind: "closed",
+      source: `${BLUEPRINT}, theme modes light and dark: ${theme.modes.map((mode) => mode.selector).join(" and ")}`,
+      check: TOOL,
+      note:
+        noteOf("theme_modes") ??
+        answeredNote(
+          "theme_modes",
+          "both modes as the floor ships them; the gate holds one contrast pair in each mode, so a mode taken out turns it red",
+        ),
+    });
+    checks["theme-modes"] = measured;
+  }
+  return rows;
 }
 
 // The row of the mark the foundations layer chose from the sources ledger, with the check that holds

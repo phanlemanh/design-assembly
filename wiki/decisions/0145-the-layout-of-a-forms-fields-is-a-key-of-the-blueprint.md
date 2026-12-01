@@ -18,7 +18,7 @@ sources:
 
 Máy chọn, 2026-12-01 (plugin 0.98.0, mục 17.2). Thêm một quyết định chuẩn có hai nguồn ngoài, nên số lõi đổi: chủ repo
 duyệt ở PR. Các phương án và giá trị khuyến nghị là câu 12 đến 16 của [tờ quyết](../../docs/trials/stage-17-decision-sheet.md);
-lời đáp của chủ repo chưa tới.
+lời đáp của chủ repo chưa tới. Chủ repo cho gộp ngày 2026-12-01, gõ «Gộp cả năm» đáp câu «Gộp cả chồng năm PR 213–217, gồm thay đổi hợp đồng của 217?».
 
 ## Context
 

@@ -8294,6 +8294,31 @@
       "where": ["standard decision multi-page-flow", "spec 0021, candidate 4"],
       "status": "open",
       "note": "A task over several pages, with its task list and its page to check answers, is a question a repository answers and nothing checks: no repository has such a flow, so no key, ledger column or browser check is made for it until one does."
+    },
+    {
+      "id": "motion-and-modes-offer-the-floor-only",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": [
+        "references/layers.json, foundations",
+        "docs/trials/stage-17-decision-sheet.md, questions 4 to 8"
+      ],
+      "status": "open",
+      "note": "The keys motion and theme_modes offer only what the floor ships (floor, light-and-dark): named durations and easings of the repository's own, a light or a dark theme alone, and how the mode is chosen (the device's setting or a switch) have no value, no row and no check until the owner answers questions 4 to 8 of the decision sheet; and a repository with one mode gets no theme-modes row, and the motion row reads only the framework's five duration and easing variables, not a duration, easing or keyframes of other names."
+    },
+    {
+      "id": "foundation-rows-need-an-answered-blueprint",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["scripts/apply.mjs, floorRows"],
+      "status": "open",
+      "note": "The guide writes the rows of typeface, status-tone, motion and theme-modes only from an answer the blueprint holds: a repository the guide built before these four were core, or one that only upgrades, has no row for those it never answered, and its audit says them as not answered and its foundations tier not reached until the guide runs again."
     }
   ]
 }

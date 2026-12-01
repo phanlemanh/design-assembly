@@ -52,13 +52,30 @@ function applied() {
       type_scale: "standard",
       spacing_unit: "4px",
       corner_radius: "small",
+      // Since item 17.1 the guide asks these four too, and writes their rows from the answers.
+      text_font: "floor",
+      heading_font: "text",
+      motion: "floor",
+      theme_modes: "light-and-dark",
     },
   };
   const layers = Object.fromEntries(
     LAYERS.map((layer) => [
       layer.id,
       layer.built
-        ? { status: "decided", source: "proposed", choice: choices[layer.id], why: "For the test." }
+        ? {
+            status: "decided",
+            source: "proposed",
+            choice: choices[layer.id],
+            why: "For the test.",
+            ...(layer.id === "foundations"
+              ? {
+                  roles: {
+                    "color-roles-status": { source: "floor", by: "Test", on: "2026-12-01" },
+                  },
+                }
+              : {}),
+          }
         : { status: "planned" },
     ]),
   );
@@ -211,8 +228,8 @@ test("a tier is reached only with every core decision answered and its artifact 
   assert.equal(before.state, "missing");
   const open = before.needs.find((need) => need.missing !== undefined);
   assert.ok(open.missing.length > 0);
-  // Exactly these foundations decisions are open on a freshly guided repository. typeface,
-  // status-tone, motion and theme-modes stay candidates (plugin 0.94.0), so none of them is here.
+  // Exactly these foundations decisions are open on a freshly guided repository: the guide
+  // answers typeface, status-tone, motion and theme-modes (item 17.1), the floor's lint the rest.
   assert.deepEqual(
     open.missing.map((line) => line.split(":")[0]),
     ["color-role", "color-palette", "type-scale", "spacing", "radius"],

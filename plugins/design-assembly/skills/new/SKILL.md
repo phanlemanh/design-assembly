@@ -188,11 +188,11 @@ choose. Only a principle with `source: user` settles anything. The preview print
 each value of the blueprint that goes against a principle the owner fixed: read it out; the person
 may keep the value knowingly.
 
-Ten answers belong to the person, because they are taste or brand: the product type, when the
+Twelve answers belong to the person, because they are taste or brand: the product type, when the
 repository does not already record it; the source color; the type scale; the corner radius; the
-typeface of text and of headings; the neutral family; the status tones; whether the sidebar
-follows the primary colour; whether the chart roles are kept from the floor; and the list-detail
-layout. The
+typeface of text and of headings; the neutral family; the status tones; the motion; the theme
+modes; whether the sidebar follows the primary colour; whether the chart roles are kept from the
+floor; and the list-detail layout. The
 conformance level is theirs too when a contract or a regulator sets it; otherwise it is AA. In
 **review each layer**, ask for them. In **hand it to Claude**, propose them, record
 `source: proposed`, and put them first in the final review so the person can replace them. Never
@@ -345,6 +345,16 @@ and the owner's word that the formula writes those roles under
 "by": "<their name>", "on": "<today>" }`. Kept from the floor is `"source": "floor"` with no value
 under `choice`. The guide refuses a value without that word, a word without its value, and a list
 of tones without the error tone.
+
+Then the motion and the theme modes, the foundations layer's keys `motion` and `theme_modes`: each
+offers what the floor ships (`floor`, `light-and-dark`), the only value each has today. Write the
+answer under `layers.foundations.choice` as the other keys are, even when it is the floor's, and a
+person's answer under `layers.foundations.answered.motion` and `.theme_modes` with `by` and `on`, as
+for the typeface; a proposal has no `answered`. The guide writes the row of `motion` and
+`theme-modes` only for an answer the blueprint holds, and a repository needs both rows to reach the
+foundations tier. The row of `status-tone` comes from the owner's word on the status colours
+(`color-roles-status`, with `by` and `on`): in **hand it to Claude**, without that word, there is no
+such row and the foundations tier waits on it; say so in the final review.
 
 A brand that has its own colour for a status tone gives it under
 `layers.foundations.brand_exceptions`, keyed by the tone's role: `{ "--success": { "light":
