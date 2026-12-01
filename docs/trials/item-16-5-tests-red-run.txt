@@ -1,0 +1,73 @@
+Item 16.5 (spec 0021, criteria 15 and 16): the plugin's new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-escapes-closed.mjs (governance.mjs has no slipsClosedProblem yet)
+✖ tests/test-escapes-closed.mjs (52.6065ms)
+ℹ pass 0
+ℹ fail 1
+SyntaxError: The requested module '../templates/tools/design-assembly/governance.mjs' does not provide an export named 'slipsClosedProblem'
+
+== Run 2: the same file, with a stub slipsClosedProblem that returns null (removed afterwards)
+✔ a line closed by a check of the gate, a decision row or the owner's acceptance holds (0.381666ms)
+✖ a line closed none of the three ways is red, naming its day and first words (0.366833ms)
+✖ a check or a decision that does not exist is said as such, and words are needed (0.086125ms)
+✖ the gate's check slips-closed turns red on an unclosed line and holds otherwise (0.219666ms)
+✖ the guide lays the row where every line is closed, and says the open line under failing (110.22025ms)
+✔ a real upgrade of a repository left by 0.93.0 with an open line keeps its gate green (822.538666ms)
+✖ the limit escapes-ledger-unenforced is closed, naming what closes it (1.55475ms)
+ℹ pass 2
+ℹ fail 5
+
+== Run 3: node --test tests/test-new-kind-once.mjs (the wall does not read the structure ledger yet)
+✖ the owner answers once through structure-record, and the wall does not ask again (542.644084ms)
+✔ a row of another template, or a row with no words, opens nothing (846.789208ms)
+✖ a structure ledger that cannot be read opens nothing, and the wall says its fault (268.1055ms)
+✔ the owner's refusal in the waiting list stands over a row of the structure ledger (303.023291ms)
+✖ the root colour stays the owner's call however the structure ledger reads (343.773ms)
+ℹ pass 2
+ℹ fail 3
+
+Never red, because they hold what was already true:
+- 'a real upgrade of a repository left by 0.93.0 with an open line keeps its gate green': no upgrade lays the row; it guards that none will.
+- 'a line closed by a check of the gate, a decision row or the owner's acceptance holds': green only against the stub that returns null; it is the green side of the check.
+- 'a row of another template, or a row with no words, opens nothing' and 'the owner's refusal in the waiting list stands over a row of the structure ledger': the wall did not read the structure ledger, so nothing opened it; they guard the cases that must stay shut.
+
+== Run 4, written after adopt's lines: node --test --test-name-pattern="adopt holds" tests/test-escapes-closed.mjs, with those lines of scripts/adopt.mjs taken out, then put back
+✖ adopt holds the row where every line is closed, and says an open line under failing (46.869ms)
+ℹ pass 0
+ℹ fail 1
+
+Changed after it was seen red: 'the gate's check slips-closed turns red on an unclosed line and holds otherwise' first ran the contrast check of its sample gate as well, which needs a stylesheet the sample has none of; the sample gate now holds only the record's two checks. Its result line is unchanged.
+
+== After the independent review of item 16.5 (2026-12-01), before the code of its six points.
+== Run 5: node --test tests/test-escapes-closed.mjs tests/test-new-kind-once.mjs (the new tests are the five red ones)
+✔ a line closed by a check of the gate, a decision row or the owner's acceptance holds (0.798916ms)
+✔ a line closed none of the three ways is red, naming its day and first words (0.103875ms)
+✔ a check or a decision that does not exist is said as such, and words are needed (0.170792ms)
+✔ the gate's check slips-closed turns red on an unclosed line and holds otherwise (0.468ms)
+✔ the guide lays the row where every line is closed, and says the open line under failing (859.412166ms)
+✔ a real upgrade of a repository left by 0.93.0 with an open line keeps its gate green (805.238291ms)
+✔ the limit escapes-ledger-unenforced is closed, naming what closes it (0.974875ms)
+✔ adopt holds the row where every line is closed, and says an open line under failing (46.815959ms)
+✖ a mark inside the words of the last cell, or in another cell, closes nothing (0.404375ms)
+✖ an acceptance takes a real day, not later than today (0.125166ms)
+✖ the owner's words follow the acceptance directly, in «» (0.119041ms)
+✖ this repository's marked lines hold under the grammar, by the row's name where one exists (1.504209ms)
+✔ the owner answers once through structure-record, and the wall does not ask again (510.256709ms)
+✔ a row of another template, or a row with no words, opens nothing (850.926084ms)
+✔ a structure ledger that cannot be read opens nothing, and the wall says its fault (305.951917ms)
+✔ the owner's refusal in the waiting list stands over a row of the structure ledger (307.291208ms)
+✔ the root colour stays the owner's call however the structure ledger reads (289.776791ms)
+✖ a decided day that is not a real day up to today, or words with a stray », open nothing (298.767625ms)
+ℹ pass 13
+ℹ fail 5
+
+== Run 6: node --test --test-name-pattern="closed limit says" tests/test-escapes-closed.mjs (point 4, before the limits text)
+✖ the closed limit says where the row is not laid, and the open one covers the rest (1.322083ms)
+
+== Run 7: the two limits rows split back (point 6), with tests/helpers/four-kinds.mjs and its recorded output as on main:
+node --test --test-name-pattern="guided repository reads as it did before item 7.4" tests/test-nothing-moves.mjs
+✖ the guided repository reads as it did before item 7.4 (672.070042ms)
+The pin: tests/helpers/four-kinds.mjs line 92 put the list of high limits back to one word but kept their count, and the recorded outputs (four-kinds-on-0.65.0.json, no-mark-on-0.69.0.json, brand-free-on-0.69.0.json, 4 lines each) held 21. The count is now put back to one word like the list, and the 12 recorded lines read <count>.
+
+Changed after it was seen red: 'this repository's marked lines hold under the grammar, by the row's name where one exists' matched the mark followed by one space and a bar; the formatter pads the cell, so it now matches the mark followed by spaces and a bar. Its result line is unchanged.

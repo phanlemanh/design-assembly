@@ -860,6 +860,20 @@ Two rules about the system, and one about how it is bent on purpose.
   the date, what slipped, the layer that should have caught it, what was done. The tool checks
   that every line has all four and names a real layer. It cannot know that a fault was left out:
   an empty record passes, and the audit says that an empty record is not proof.
+- **`escapes-closed`: each line of that record is closed one of three ways.** Only the last cell
+  of a line is read, and it closes the line when it ends with one or more marks, each after a
+  space, with nothing after them: `` `check:NAME` ``, a check of the gate that can turn red, named
+  by a row of the repository's tool data or by a kind of check one of its rows lays (a row's name
+  is the one to prefer where it exists); `` `decision:ID` ``, a row of the decision ledger; or
+  `` `accepted:YYYY-MM-DD` «the owner's words» ``, the owner's acceptance not to hold it, the
+  words in «» directly after the mark, on a real day not later than today. A mark among the words
+  of the cell, or in another cell, closes nothing, and the gate says where a closing mark stands. A
+  line with no closing mark fails, named by its day and its first words; a check or a decision that
+  does not exist is said as such, and an acceptance needs its day and words. That the words are the
+  owner's own is not checked: an agent never writes them. The guide and adopt lay the row only
+  where the record has lines and every one is already closed, and say an open line under
+  `failing`; an upgrade lays nothing, and an empty record gets no row, so those repositories hold
+  nothing here yet.
 - **What the gate cannot hold, the rules page says.** A concept or an action a screen needs that
   the data model does not name is added to the data model first; an agent that may not change it
   stops and asks. A row of the ledger is for a rule a second screen must follow; one screen's own
@@ -908,6 +922,14 @@ or `origin/master`, the first git knows), with what is not committed yet.
   candidate, or one that names none for a candidate after the first, fails and says which. A
   question asked and not answered, or answered with a refusal or other words, leaves it failing
   and says so. Raising a pull request's rank on the hosting service is not this tool's.
+- **A new kind of screen the owner decided at the scope gate is not asked again.** Where the
+  waiting list holds no answer for `pattern:NAME`, a row of the structure ledger whose `pattern` is
+  NAME and whose `decided` keeps the owner's words and day, as `structure-record.mjs` writes them
+  (`«words», YYYY-MM-DD`, the words holding no « or », the day a real one not later than today), opens the wall for that kind, and on a pass the wall says the words, the
+  day and the ledger. A row of another template, a row with no words, or a structure ledger that
+  cannot be read opens nothing, and the fault is said; a refusal or other words in the waiting list
+  stand over the row. The root colour, a mark and an icon set are held as before. The plugin reads
+  its own ledger only, never a file of a delivery loop.
 - **What is not compared.** Outside git, nothing: both pass, and the gate prints that it did not
   compare. A branch whose base has no decision ledger is where the repository meets the plugin,
   with the person, in the guide or while adopting: nothing it writes is compared, and nor is
@@ -1008,6 +1030,7 @@ passes: a check that cannot fail proves nothing.
 | `screen-sizes`      | The widths reach down to 320 CSS pixels, and the browser test reads them                                                                                   |
 | `import-direction`  | No source file imports a file of a part listed above its own                                                                                               |
 | `slips`             | Every line of the record names a date, what slipped, a layer and what was done                                                                             |
+| `slips-closed`      | Every line of the record is closed by a check of the gate, a row of the decision ledger, or the owner's acceptance with a day and words                    |
 | `decision-sheet`    | Every judgment the branch writes is answered or asked; nothing goes around a decision                                                                      |
 | `owner-calls`       | A new kind of screen, root colour, mark or icon set on the branch has the owner's kept answer                                                              |
 | `gate`              | `make check` runs the tool in a way that can fail; with `script`, that script of `package.json` runs the check and nothing else                            |

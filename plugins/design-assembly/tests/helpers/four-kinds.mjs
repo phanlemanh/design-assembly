@@ -81,7 +81,8 @@ export const READS = {
 
 // What changes from one version of the plugin to the next without any reading having moved: the
 // folder the repository sits in, the plugin's version, and the counts and lists of its known
-// limits, which grow with every version. Each is put back to one word.
+// limits, which grow with every version, the count of the high ones as well. Each is put back to
+// one word.
 export function plain(text, dir, version) {
   return String(text)
     .split(dir)
@@ -89,7 +90,7 @@ export function plain(text, dir, version) {
     .split(version)
     .join("<version>")
     .replace(/\d+ open, \d+ closed/g, "<limits>")
-    .replace(/(\d+ of the open ones can leave a check green[^:]*:).*/g, "$1 <list>")
+    .replace(/\d+ (of the open ones can leave a check green[^:]*:).*/g, "<count> $1 <list>")
     .replace(/^(status does not see|upgrade does not see|audit does not see): .*/gm, "$1: <list>")
     .replace(/\b20\d\d-\d\d-\d\d\b/g, "<day>");
 }

@@ -169,8 +169,10 @@
       "plan": "keep",
       "opened": "2026-11-12",
       "where": ["d0018", "handoff"],
-      "status": "open",
-      "note": "Nothing can make a person write a line in the escapes ledger, so the governance tier passes on an empty file."
+      "status": "closed",
+      "note": "Nothing can make a person write a line in the escapes ledger, so the governance tier passes on an empty file.",
+      "closed": "2026-12-01",
+      "closed_by": "item 16.5 (plugin 0.95.0): the gate row escapes-closed and its check slips-closed hold, where the row is laid, that every line of design/escapes.md is closed one of three ways, a mark at the end of its last cell: `check:NAME`, a check of the gate that exists, `decision:ID`, a row of the decision ledger that exists, or `accepted:YYYY-MM-DD` on a real day not later than today, followed directly by the owner's words in «»; a line with none is red, named by its day and first words. The row is laid only by the guide or adopt, and only where the record has lines and every one is closed. Where it is not laid, what this row said still holds: a repository that upgrades, one whose record keeps an open line, and one with an empty record get no row, and its governance tier still passes on an empty file. Held by plugin tests seen red before the code. What it does not hold is limits escapes-closed-waits-for-every-line and escapes-acceptance-trusts-written-words"
     },
     {
       "id": "unconfirmed-note-removable",
@@ -8088,18 +8090,37 @@
       "note": "Where the structure ledger has two rows for one entity and task, the layout slot and structure-facts read the first and say nothing of the second; a row that names a template with no page under design/patterns still reads as decided, its template named and no slot of it said."
     },
     {
-      "id": "four-foundations-held-as-candidates",
+      "id": "escapes-acceptance-trusts-written-words",
       "area": "checks",
-      "kind": "no-check",
-      "severity": "low",
+      "kind": "wrong-signal",
+      "severity": "high",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["spec 0021", "checks.md, escapes-closed"],
+      "status": "open",
+      "note": "A line of the record of escapes closed by `accepted:YYYY-MM-DD` «words» passes on any words with a real past day: the check cannot tell whether the owner or an agent wrote them, as the wall cannot for an answered question (owner-calls-trusts-a-written-answer). The rules page forbids an agent to write the owner's acceptance, and nothing holds it."
+    },
+    {
+      "id": "new-kind-decided-at-gate-trusts-written-words",
+      "area": "checks",
+      "kind": "wrong-signal",
+      "severity": "high",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["spec 0021", "checks.md, owner-calls", "structure-record"],
+      "status": "open",
+      "note": "The wall owner-calls opens for a new kind of screen on a row of the structure ledger whose pattern names it and whose decided keeps words and a real past day in the form structure-record writes; a row written by hand in that form opens it too: the check cannot tell whether the owner's words reached the ledger through structure-record at the scope gate. Like owner-calls-trusts-a-written-answer, the rules page forbids an agent to write the owner's words, and nothing holds it."
+    },
+    {
+      "id": "escapes-closed-waits-for-every-line",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
       "plan": "fix",
       "opened": "2026-12-01",
-      "where": [
-        "standard decisions typeface, status-tone, motion, theme-modes",
-        "docs/trials/candidate-decisions-read-against-outside-standards.md"
-      ],
+      "where": ["spec 0021", "checks.md, escapes-closed", "upgrade"],
       "status": "open",
-      "note": "Four foundations decisions have two sources on record (this plugin or the reference ledger, and an outside page read for plugin 0.94.0) and are held as candidates: every tier is gated on the one below, so a repository without their rows would lose the foundations tier and every tier above it, while the guide never asks motion or theme-modes and writes typeface and status-tone only once chosen. They are attached once the guide asks the first two and always writes the other two."
+      "note": "The row escapes-closed is laid only by the guide or adopt, and only where the record has lines and every one is already closed. Three kinds of repository get no row, and nothing makes a fault get a closed line there: one that only upgrades (an upgrade lays nothing, so no repository turns red by upgrading); one whose record keeps an open line, until every line is closed and the guide or adopt runs again; and one with an empty record, a repository's first included, where an empty file passes the governance tier as before. The repository this plugin is built in keeps 27 of its 30 lines open until the owner answers them (docs/trials/item-16-5-escapes-waiting-for-the-owner.md there), so its gate does not hold this row yet."
     }
   ]
 }
