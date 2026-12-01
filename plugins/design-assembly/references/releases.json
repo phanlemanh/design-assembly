@@ -628,6 +628,13 @@
       "scripts": "9ef4dacd435b4497ed69de164fb56bd95b76a79a",
       "tool": "e839af5e7375064eda92ac20c7ac5e83ee13e2cb",
       "note": "Actions by the state of the record (item 17.4), now that Repo Standards declares record states: an entity's states block (property, initial, draft, moves) and the states an action runs in. The browser test by role, as the guide writes it, reads the state of the record each control sits on, from data-record-state on the element that shows the record, and fails when the control of an action that runs only in some states can be pressed on a record in another state, or sits on no element that says the state; the frame's actions and the queries of an entity a screen shows are read too. A new gate row, record-states, holds that a row of the structure ledger in draft mode names an entity whose model names its draft states, and that where a built screen offers an action that runs only in some states, the browser test reads the state. The guide and adopt lay it only where the model declares record states and it holds today, and say it under failing otherwise. For a repository in operation an upgrade changes nothing it checks: no row is laid, and its own browser test is not rewritten, so it reads no record state until the guide writes the test again. The core count stays 66."
+    },
+    {
+      "version": "0.98.0",
+      "templates": "8eeaa96b7b04b16884e3621b3909adbee4d27be4",
+      "scripts": "9ef4dacd435b4497ed69de164fb56bd95b76a79a",
+      "tool": "c5cab959f9a04997ee6ecdb7b68f1e994448053f",
+      "note": "The layout of a form's fields (item 17.2): a new standard decision, form-field-layout, after Carbon and GOV.UK read at their text-input pages, held by the structure rules' browser test. Three new keys of the blueprint's patterns layer say how many columns a form's fields stand in (form_columns: one, or two-from-wide), where a field's label sits (form_labels: above, or beside-in-panel) and where a field's help goes (field_hints: beneath, so no field carries placeholder text); each is any, and checks nothing, until chosen. The columns are the most fields side by side in one row, the parts of one fieldset counting as one, and a label is placed only where it can be seen. For a repository in operation an upgrade turns nothing red: no key is chosen for it, and its own copy of the browser test does not name the new decision, so no row for it is laid until the guide writes the test again. The guide asks the three new keys. The core count moves from 66 to 67, so the audit of a repository shows one more question not yet answered."
     }
   ]
 }

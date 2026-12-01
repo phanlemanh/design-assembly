@@ -823,6 +823,18 @@ first shows.
   button in the middle has no place and is not judged; `any`, the value
   of a blueprint that does not name it, holds no place. It fails naming the screen, the container,
   the button, where it sits and what was chosen.
+- **The layout of a form's fields** (`form-field-layout`, after Carbon and GOV.UK, read at their
+  text-input pages). The blueprint's patterns layer says how many columns a form's fields stand in
+  (`form_columns`: `one`, or `two-from-wide`, two only from 1024px), where a field's label sits
+  (`form_labels`: `above` everywhere, or `beside-in-panel`, beside it only in a panel), and where a
+  field's help goes (`field_hints`: `beneath`, text beneath its label, so no field carries
+  placeholder text). The fields are the form's own and those joined to it by the `form` attribute, on
+  the screen and outside `inert` or `aria-hidden`. The columns are the most fields side by side in one
+  row, the parts of one fieldset (a date in three parts) counting as one; whether a screen is wide is
+  read at the width the test opens it at. A label is above when it ends before its field starts and
+  overlaps it from side to side, beside when they share a row; a label too small to see, one that
+  wraps its field, a checkbox or radio button, and a field without a `label` element are not read for
+  it. `any` holds nothing. It fails naming the screen, the container, the field and what was chosen.
 
 The guide installs the test with its code where the structure ledger, the ledger of screens and the
 adapter's test browser are there, and lays one row per decision, each with the check

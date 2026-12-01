@@ -162,7 +162,8 @@ test("the patterns layer offers the three choices, each read as any when a bluep
 });
 
 test("the browser test names every decision it holds, and the gate's reading says what is missing", () => {
-  assert.deepEqual(RULES_DECISIONS.slice(2), FORM_DECISIONS);
+  assert.deepEqual(RULES_DECISIONS.slice(2, 5), FORM_DECISIONS);
+  assert.deepEqual(RULES_DECISIONS.slice(5), ["form-field-layout"]);
   for (const id of RULES_DECISIONS) {
     assert.match(TEMPLATE, new RegExp(`decision:${id}(?![\\w-])`));
     assert.equal(rulesFilesProblem(TEMPLATE, id), null);

@@ -7996,8 +7996,10 @@
       "plan": "fix",
       "opened": "2026-11-30",
       "where": ["spec 0021, candidate 6", "references/layers.json, patterns"],
-      "status": "open",
-      "note": "Where a field's label sits (above it, or beside it) is neither chosen by container nor read: Carbon and GOV.UK both put it above, a repository may put it beside the field in a panel. It can take the form of the commit place: a choice per container in the blueprint's patterns layer, read in a browser."
+      "status": "closed",
+      "note": "Where a field's label sits (above it, or beside it) is neither chosen by container nor read: Carbon and GOV.UK both put it above, a repository may put it beside the field in a panel. It can take the form of the commit place: a choice per container in the blueprint's patterns layer, read in a browser.",
+      "closed": "2026-12-01",
+      "closed_by": "item 17.2 (plugin 0.98.0): form_labels chooses above everywhere or beside in a panel, and the structure rules' browser test reads where each label sits, tests/test-form-layout.mjs, seen red before the code"
     },
     {
       "id": "form-rules-read-on-first-show",
@@ -8147,8 +8149,10 @@
       "plan": "fix",
       "opened": "2026-12-01",
       "where": ["spec 0021", "contract.md, structure", "checks.md, structure rules in a browser"],
-      "status": "open",
-      "note": "How the fields of a form are laid out (one column or more, the label above or beside its field, their order) has no key in the structure ledger, the blueprint or a template's machine-read part, and no check reads it: a repository can only say it in the words of a template's page. A builder reads it there or guesses it, and nothing turns red when a built form lays its fields otherwise."
+      "status": "closed",
+      "note": "How the fields of a form are laid out (one column or more, the label above or beside its field, their order) has no key in the structure ledger, the blueprint or a template's machine-read part, and no check reads it: a repository can only say it in the words of a template's page. A builder reads it there or guesses it, and nothing turns red when a built form lays its fields otherwise.",
+      "closed": "2026-12-01",
+      "closed_by": "item 17.2 (plugin 0.98.0): the blueprint's patterns layer has form_columns, form_labels and field_hints, and the structure rules' browser test holds form-field-layout against them, tests/test-form-layout.mjs, seen red before the code; the order of the fields is left to form-field-order-unread"
     },
     {
       "id": "structure-gate-silent-before-first-row",
@@ -8257,6 +8261,28 @@
       ],
       "status": "open",
       "note": "Help for a product as a whole and its first use, such as a first-run guide or help in context, have no decision and no check: no standard read at its own page gives a rule that can be checked, and ISO 9241-110 was not read, since its preview asks for terms of use to be accepted first."
+    },
+    {
+      "id": "form-field-order-unread",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["spec 0021, candidate 6", "templates/tools/design-assembly/structure-rules.mjs"],
+      "status": "open",
+      "note": "The order of a form's fields, such as the order of the columns of the entity's table, has no key and no check: the layout key holds columns, labels and help only."
+    },
+    {
+      "id": "form-layout-unlabelled-fields-unread",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["templates/tools/design-assembly/structure-rules.mjs"],
+      "status": "open",
+      "note": "Where a field's label sits is read only for a field joined to a label element it does not wrap: a field named by aria-label alone, a label that wraps its field, a checkbox or a radio button is not read for it, and a screen is read as wide or not at the one width the test opens it at."
     }
   ]
 }
