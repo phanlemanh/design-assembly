@@ -1023,7 +1023,12 @@
           "state": "done",
           "ref": "adopted-repo-token-staleness, book-out-inside-target, lint-tool-the-adapter-does-not-know, decide-cannot-tell-who-wrote-the-answers, brief-not-tried-by-a-builder, brief-run-before-building-unheld, trials-on-this-repository-only, logo-package-drawing-checked-by-the-plug-only. Xong phần plugin làm được ngày 2026-12-01, plugin 0.107.0: book-out-inside-target sửa (thư mục --out của cuốn sổ đọc từ nơi chạy lệnh); brief-run-before-building-unheld giữ bằng một hook PreToolUse của plugin (quyết định 0152); adopted-repo-token-staleness thấy đã được giữ, thêm bài kiểm. Năm dòng không đóng được bằng một thay đổi của plugin (decide-cannot-tell-who-wrote-the-answers, brief-not-tried-by-a-builder, trials-on-this-repository-only, logo-package-drawing-checked-by-the-plug-only, lint-tool-the-adapter-does-not-know), cùng redness-inferred-not-tested của mục 18.3 và mục gác lại về bằng chứng của sàn, đã gom thành một câu hỏi gửi chủ repo ngày 2026-12-01, mỗi dòng một lý do và điều kiện mở lại; chúng chờ lời chủ repo. Bằng chứng: plugins/design-assembly/tests/test-high-rows.mjs, đỏ trước khi có mã (docs/trials/item-18-4-tests-red-run.txt)."
         },
-
+        {
+          "id": "18.5",
+          "what": "Lệnh change: --to (đổi một quyết định đã chốt) và --migrate (đưa giá trị viết vòng về giá trị của hệ)",
+          "state": "done",
+          "ref": "Đề bài 0004; đề bài 0006 mới dựng --retire và --merge-into. Xong ngày 2026-12-01, plugin 0.108.0: change <quyết định> --to GIÁ-TRỊ --why CÂU nói tác động (các phép kiểm của quyết định và mọi màn), đặt một câu hỏi vào hàng chờ, và khi chủ repo giữ thì ghi giá trị vào bản thiết kế kèm tên và ngày, rồi bảo chạy người dẫn; change spacing --migrate đưa mỗi giá trị khoảng cách viết vòng (px, rem) về bậc gần nhất của thang 4px (quyết định 0153, scripts/change-decision.mjs). Bằng chứng: plugins/design-assembly/tests/test-change-decision.mjs, đỏ trước khi có mã (docs/trials/item-18-5-tests-red-run.txt)."
+        },
         {
           "id": "18.6",
           "what": "Lượt đo độ rộng: hai giới hạn còn mở và sáu điều chưa có dòng",
@@ -1138,7 +1143,6 @@
       "why_not_now": "Chỉ sửa khi một repo thật đụng tới",
       "group": "screen-build"
     },
-
     {
       "on": "2026-11-18",
       "what": "Bảy điều tác tử của lần chạy thử 11 báo đã được kiểm ngày 2026-11-18, cả bảy đứng vững, và mỗi điều đã nằm ở một dòng sổ giới hạn: bốn dòng mới (state-words-present-before-the-state, row-waiting-words-need-a-second-clock, empty-state-link-fails-the-gate, unused-words-unflagged) và bốn dòng đã có (spoken-only-state-unlisted, row-change-logic-not-shipped, post-action-rules-uncheck, decide-ask-trusts-the-agent-to-ask); chưa điều nào được sửa",
@@ -1146,14 +1150,6 @@
       "why_not_now": "Không chặn điều kiện đóng của giai đoạn 8; thuộc việc dựng màn không phải đoán",
       "group": "screen-build"
     },
-    {
-      "on": "2026-11-19",
-      "what": "Lệnh change: --to (đổi một quyết định đã chốt) và --migrate (đưa giá trị viết vòng về giá trị của hệ), theo đề bài 0004; đề bài 0006 chỉ dựng --retire và --merge-into",
-      "stage": 18,
-      "why_not_now": "Đổi quyết định và sửa mã màn, không thuộc kho dùng lại; không chặn điều kiện đóng của giai đoạn 3 (đề bài 0006, câu hỏi 8); giai đoạn 4 đóng mà không mang việc này, chủ repo dời sang giai đoạn 5 ngày 2026-11-20 (đề bài 0007, câu 2)",
-      "group": "screen-build"
-    },
-
     {
       "on": "2026-11-21",
       "what": "Đo lại sau khi sổ thiết kế rời PR: tiêu chí 11 của đề bài 0005 (30 PR gộp kế tiếp ở repo kiểm chứng) chưa chạy, và việc tách mảnh design/behaviors.md còn chờ phép đo ấy; phiên giám sát của repo-standards nêu ngày 2026-11-21 (docs/reports/2026-11-20-decision-to-merge-trace.md của kho ấy); phía kho này đã đối chiếu, phía kho kia chưa kiểm ở đây",
@@ -1168,7 +1164,6 @@
       "why_not_now": "Không chặn điều kiện đóng của giai đoạn 5; lên đời ở repo kiểm chứng. Chủ repo cho phép ngày 2026-11-21 («Tôi cho phép», sau khi được báo mục này cần lời cho phép); mỗi bước ở repo ấy vẫn nêu trước khi làm.",
       "group": "reference-repo"
     },
-
     {
       "on": "2026-11-22",
       "what": "Sàn thiết kế chuyển từ Repo Standards sang plugin, như trang ranh giới ba kho hứa: năm tệp của sàn, câu hỏi màu thương hiệu và loại bề mặt, cùng việc ai ghi design/behaviors.md và design/terms.json (hôm nay Repo Standards dựng, trang ranh giới gọi là sổ của plugin)",
@@ -1197,7 +1192,6 @@
       "why_not_now": "Chủ repo gác lại, gõ ở phiên điều phối ngày 2026-11-25: «Đo Mobbin xong rồi tạm đóng hạng mục này.» Không chặn dòng «xong khi» của giai đoạn 10.",
       "group": "outside-plugs"
     },
-
     {
       "on": "2026-11-26",
       "what": "Khung dựng của kho đứng ở bản 0.4.0 của repo-setup, trong khi repo-setup đã lên 0.10.5: phép khám (doctor) chấm 93 ở mức starter và đỏ hai dòng vì thế. Dòng design_guards_bite (nặng 3) đỏ vì tests/App.test.tsx đã mang bài kiểm của riêng kho này và tools/ui_select.mjs chưa từng được ghi; bản thân các guard vẫn bắt lỗi (node tools/design_guards.mjs --only guards xanh). Dòng upgrade_wall (nặng 1) đỏ vì make check chưa chạy tools/upgrade_markers.py. Chạy thử apply.py --dry-run: thêm 18 tệp, cập nhật 16, gắn dấu xung đột ở 11 tệp (có tests/App.test.tsx và màn mẫu), tách ba sổ glossary, wiki/index và wiki/log thành thư mục. Kèm một điều ở phía Repo Standards: doctor báo thiếu design/screens.yaml, trong khi sổ màn đã tách thành design/screens/.",
