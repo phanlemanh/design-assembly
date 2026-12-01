@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-01 — Bằng chứng của sàn mà adopt --starter không giữ: bàn giao cho kho chuẩn repo theo lời chủ repo «Bàn giao»; mục gác lại dời sang giai đoạn 19; quy tắc con trỏ của cổng không đổi — [0154](decisions/0154-six-high-rows-kept-by-the-owner.md).
 - 2026-12-01 — Sáu dòng giới hạn mức nặng chuyển thành «giữ» theo lời chủ repo «Giữ cả sáu và dòng 2»; lời ghi của trials-on-this-repository-only viết lại cho đúng; không còn dòng mức nặng nào ghi «sẽ sửa» mà đang mở — [0154](decisions/0154-six-high-rows-kept-by-the-owner.md).
 - 2026-12-01 — Mục 18.5 (plugin 0.108.0): lệnh change có --to (đổi một quyết định đã chốt, qua câu hỏi của chủ repo) và --migrate (đưa khoảng cách viết vòng về thang) — [0153](decisions/0153-change-to-and-migrate.md).
 - 2026-12-01 — Mục 18.4 (plugin 0.107.0): thư mục --out của cuốn sổ đọc từ nơi chạy lệnh; một hook của plugin chặn lần sửa tệp của một màn cho tới khi phiếu của màn ấy được đọc; dòng token cũ ở repo đã adopt thấy đã được giữ; năm dòng mức nặng chờ lời chủ repo — [0152](decisions/0152-the-brief-before-a-screen-is-built-held-by-a-hook.md).

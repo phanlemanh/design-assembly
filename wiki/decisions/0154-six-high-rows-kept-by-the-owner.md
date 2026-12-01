@@ -8,6 +8,7 @@ links:
   - plugins/design-assembly/references/limits.json
 sources:
   - "chủ repo, 2026-12-01, gõ ở phiên điều phối: «Giữ cả sáu và dòng 2», đáp câu «Chuyển sáu dòng mức nặng thành «giữ», còn dòng 2 thì sao?»"
+  - "chủ repo, 2026-12-01, gõ ở phiên điều phối: «Bàn giao», đáp câu «Dòng 7: bàn giao việc gắn nhãn cho kho chuẩn repo, hay nới luật của cổng?»"
   - "chủ repo, 2026-12-01, gõ ở phiên điều phối: «Chạy giai đoạn 18»"
 ---
 
@@ -37,10 +38,12 @@ lập trong giai đoạn này không.
    của một repo ngoài họ và một repo cùng họ thứ hai; `adopt` và `core --join` đã chạy trên bản sao của hai sản phẩm trong
    họ; điều chưa chứng là một phiên độc lập với phiên dựng plugin chạy thật các lệnh ghi trên bản sao của một repo ngoài
    họ.
-3. **Mục bằng chứng của sàn (mục 7 của câu hỏi) chưa làm.** Ba dòng của `known-proofs.json` cho
-   `tests/e2e/floor.spec.ts` đã có từ trước; `adopt --starter` không nhận chúng vì quy tắc con trỏ của cổng đòi tệp
-   `e2e:` nêu `decision:<id>`, mà tệp của sàn không nêu. «Nhận tệp ở known-proofs.json» vì thế là đổi quy tắc con trỏ của
-   cổng, khác điều mục gác lại tả; phiên chạy dừng ở đó và hỏi lại qua phiên điều phối, không tự suy ý chủ repo.
+3. **Mục bằng chứng của sàn (mục 7 của câu hỏi) được bàn giao.** Ba dòng của `known-proofs.json` cho
+   `tests/e2e/floor.spec.ts` đã có từ trước; `adopt --starter` không nhận chúng vì quy tắc con trỏ của cổng đòi tệp `e2e:`
+   nêu `decision:<id>`, mà tệp của sàn không nêu. Hỏi lại, chủ repo đáp «Bàn giao» ngày 2026-12-01, cho câu «Dòng 7: bàn
+   giao việc gắn nhãn cho kho chuẩn repo, hay nới luật của cổng?»: kho chuẩn repo thêm ba nhãn vào tệp kiểm trình duyệt
+   của sàn; plugin không nới quy tắc con trỏ, không đổi `known-proofs.json`. Mục gác lại dời sang giai đoạn 19, cạnh việc
+   chuyển sàn. Repo đã ra đời từ sàn cũ có ba dòng khi chính nó thêm ba nhãn rồi chạy lại `adopt`.
 
 ## Consequences
 
