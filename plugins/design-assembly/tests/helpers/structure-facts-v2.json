@@ -31,7 +31,7 @@
       "screens": ["inventory"],
       "status": "undecided",
       "row": null,
-      "question": "Listing × create (createListing, on inventory): keep this row, or change any cell of it? Proposed: surface panel; mode draft; template record-panel; then same-surface-read; save whole; entry screen. Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Entry, one or more: screen, frame, command or parent. Others already create on: panel, draft (Owner). Templates in the repository: record-panel.",
+      "question": "Listing × create (createListing, on inventory): keep this row, or change any cell of it? Proposed: surface panel (as Owner already create on it); mode draft (as the others on that surface); template record-panel (the one template of the repository); then same-surface-read (what follows from a panel); save whole (what follows from a panel); entry screen (the button on the screen that offers it, this tool's default). Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Entry, one or more: screen, frame, command or parent. Others already create on: panel, draft (Owner). Templates in the repository: record-panel.",
       "candidates": {
         "patterns": ["record-panel"],
         "surfaces": [
@@ -58,7 +58,7 @@
       "screens": ["inventory"],
       "status": "undecided",
       "row": null,
-      "question": "Listing × publishListing (publishListing, on inventory): keep this row, or change any cell of it? Proposed: surface open; mode open; template record-panel; then open; save open. There is no surface to propose: no other entity has a row for publishListing yet. Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Templates in the repository: record-panel.",
+      "question": "Listing × publishListing (publishListing, on inventory): keep this row, or change any cell of it? Proposed: surface open (nothing in the repository or the model says which); mode open (nothing in the repository or the model says which); template record-panel (the one template of the repository). There is no surface to propose: nothing in the repository or the model says which. Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Templates in the repository: record-panel.",
       "candidates": {
         "patterns": ["record-panel"],
         "surfaces": []
@@ -79,7 +79,7 @@
       "screens": ["inventory"],
       "status": "undecided",
       "row": null,
-      "question": "Photo × create (addPhoto, on inventory): keep this row, or change any cell of it? Proposed: surface in-parent; mode open; template record-panel; then same-surface-read; save with-parent; entry parent. Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Entry, one or more: screen, frame, command or parent. Photo lives by Listing: in-parent unless said otherwise. Others already create on: panel, draft (Owner). Templates in the repository: record-panel.",
+      "question": "Photo × create (addPhoto, on inventory): keep this row, or change any cell of it? Proposed: surface in-parent (Photo lives by Listing); mode edit (to create is to fill in a new record); template record-panel (the one template of the repository); then same-surface-read (what follows from an in-parent); save with-parent (what follows from an in-parent); entry parent (a Photo is made from its Listing). Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Entry, one or more: screen, frame, command or parent. Photo lives by Listing: in-parent unless said otherwise. Others already create on: panel, draft (Owner). Templates in the repository: record-panel.",
       "candidates": {
         "patterns": ["record-panel"],
         "surfaces": [
@@ -92,7 +92,7 @@
       },
       "proposal": {
         "surface": "in-parent",
-        "mode": null,
+        "mode": "edit",
         "pattern": "record-panel",
         "then": "same-surface-read",
         "save": "with-parent",
@@ -106,7 +106,7 @@
       "screens": ["owners"],
       "status": "undecided",
       "row": null,
-      "question": "Owner × view (viewOwners, on owners): keep this row, or change any cell of it? Proposed: surface page; mode read; template record-panel; then open; save open. Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Others already view on: page, read (Listing). Templates in the repository: record-panel.",
+      "question": "Owner × view (viewOwners, on owners): keep this row, or change any cell of it? Proposed: surface page (as Listing already view on it); mode read (as the others on that surface); template record-panel (the one template of the repository). Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Others already view on: page, read (Listing). Templates in the repository: record-panel.",
       "candidates": {
         "patterns": ["record-panel"],
         "surfaces": [

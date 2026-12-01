@@ -1,0 +1,24 @@
+Item 17.7 (a recommended value for each open cell of a pair's proposal): the plugin's new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-recommended-row.mjs (structure-facts.mjs exports no recommendedRow yet)
+SyntaxError: The requested module '../templates/tools/design-assembly/structure-facts.mjs' does not provide an export named 'recommendedRow'
+✖ tests/test-recommended-row.mjs (45.160375ms)
+
+== Run 2: node --test tests/test-recommended-row.mjs (recommendedRow wraps the proposal of plugin 0.100.0 with no reasons: nothing yet rests on the inputs, the kind of task or the outside sources)
+✖ a create with few inputs, on a repository with no rows: a dialog, by the outside sources, and what follows (1.658125ms)
+✖ an action with many inputs gets a page, and one between the two standards a panel, each said (0.4685ms)
+✖ the repository's own rows come first: a create follows the entity's edit row (0.134084ms)
+✖ a record that has draft states is created in draft mode (0.092667ms)
+✖ a view is read on a page, a remove is done in place, by the kind of task (0.096958ms)
+✖ a task with nothing to rest on keeps its cells open and says so (0.10975ms)
+✖ a recommendation is never a decision: the pair stays undecided and asks its question (39.88875ms)
+
+== Run 3: node --test tests/test-recommended-row.mjs (found by the recount: the sentence on an open surface still gave the reason of plugin 0.100.0)
+✖ an open surface is said with its own reason, not another one (44.572167ms)
+
+== Run 4: node --test tests/test-recommended-row.mjs (after the independent review: a sibling row mixed with another entity's candidate, and reasons that claimed more than the sources say)
+✖ when the entity's own row wins, the whole row follows it, not another entity's (0.673917ms)
+✖ a hint of the outside standards says it is one, and names only what the source says (0.212375ms)
+
+The last test, «a sibling row whose mode is not on the list gives its surface and nothing of another entity's», was added after the second, narrow review, against code that already held it: it was never seen red.

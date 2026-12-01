@@ -8319,6 +8319,34 @@
       "where": ["scripts/apply.mjs, floorRows"],
       "status": "open",
       "note": "The guide writes the rows of typeface, status-tone, motion and theme-modes only from an answer the blueprint holds: a repository the guide built before these four were core, or one that only upgrades, has no row for those it never answered, and its audit says them as not answered and its foundations tier not reached until the guide runs again."
+    },
+    {
+      "id": "recommended-surface-counts-inputs-only",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": [
+        "templates/tools/design-assembly/structure-facts.mjs, recommendedRow",
+        "spec 0021, open question 7"
+      ],
+      "status": "open",
+      "note": "The surface recommended for a create or an edit counts the inputs of its action against the hints of two outside standards that disagree (fewer than five for a dialog by carbon, up to eight by sap-fiori): what the inputs are, whether the person must see the page behind, and how long the task is are not weighed, and an action that lists no inputs gets no surface."
+    },
+    {
+      "id": "template-slot-not-proposed",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": [
+        "templates/tools/design-assembly/structure-facts.mjs",
+        "docs/trials/screen-trial-18-create-questions-counted.md"
+      ],
+      "status": "open",
+      "note": "The proposal names a template but not its slot, and nothing asks the machine-read part of a template's page (its modes and slots): those two questions of a create screen are still written by hand."
     }
   ]
 }
