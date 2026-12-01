@@ -9,7 +9,7 @@ import { LABELS } from "@/lib/labels";
 import { useList } from "@/lib/list";
 import { useOpenRecord } from "@/lib/open-record";
 
-// The second screen of the list kind (design/patterns/danh-sach.md). Loading, retrying, filtering
+// The second screen of the list kind (design/patterns/list.md). Loading, retrying, filtering
 // and the table are the kind's, shared with the reference screen (`useList`, `ItemList`), so a
 // person reads the two lists as one thing; this screen gives its source and its words.
 //

@@ -9,7 +9,7 @@ sources:
   - plugins/design-assembly/scripts/apply.mjs
   - plugins/design-assembly/references/checks.md
   - design/behaviors.md
-  - design/patterns/danh-sach.md
+  - design/patterns/list.md
   - docs/trials/results.tsv
   - "chủ repo, 2026-11-13: «Sửa hai chỗ đó», chọn «Từ hai thì gom» và «Thêm luôn, người duyệt sau»"
 ---

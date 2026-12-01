@@ -12,7 +12,7 @@ sources:
   - src/example/ReferenceScreen.tsx
   - tests/e2e/templates.spec.ts
   - design/behaviors.md
-  - design/patterns/danh-sach.md
+  - design/patterns/list.md
   - design/parts.json
   - ontology/actions.yaml
   - ontology/roles.yaml

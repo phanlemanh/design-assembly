@@ -119,7 +119,7 @@ test("each rule of a shape has a failing example and a passing one", () => {
   assert.match(ledger("  - id: a\n    layer: b\n    kind: closed\n")[0], /source is missing/);
 
   // A page of a screen kind: the acceptance kit's eight keys, and no key it does not read.
-  const page = readFileSync(path.join(ROOT, "design/patterns/danh-sach.md"), "utf8");
+  const page = readFileSync(path.join(ROOT, "design/patterns/list.md"), "utf8");
   assert.deepEqual(shapeProblems("screen-kinds", page, "page.md"), []);
   assert.match(
     shapeProblems("screen-kinds", page.replace(/^nhan_dien:/m, "nhan_dang:"), "page.md")[0],
