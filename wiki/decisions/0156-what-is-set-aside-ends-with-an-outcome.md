@@ -31,7 +31,7 @@ kiện mở lại. Sổ kế hoạch chỉ có `stage` và `why_not_now`; kết 
 1. **Ba trường mới của một mục gác lại:** `outcome` là `handed-off` (giao đi) hay `waits-on-owner` (chờ chủ repo);
    `outcome_note` nói giao cho ai và họ phải làm gì, hay chủ repo phải làm hay cho phép gì, kèm lời của chủ repo; và
    `reopen_when`. `make plan` in kết cục ở mỗi mục và đếm mục chưa có; khi không còn mục nào thiếu, nó in «each with a
-   stage, an outcome and what reopens it». Kết cục ngoài hai từ ấy, hay kết cục không có điều kiện mở lại, là lỗi của
+   stage, an outcome and what reopens it». Kết cục ngoài hai từ ấy, kết cục không có lời giải thích, hay kết cục không có điều kiện mở lại, là lỗi của
    `make plan-check`. Mục chưa có kết cục không làm cổng đỏ: nó được đếm.
 2. **Kết cục của mười mục**, theo tờ quyết giai đoạn 17 (lời «Theo khuyến nghị») và lời «Bàn giao»:
 

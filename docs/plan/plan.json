@@ -1217,7 +1217,7 @@
       "why_not_now": "Không dòng «xong khi» nào cần; chạy thử nâng gắn dấu xung đột ở 11 tệp và có thể chạm tệp chạy CI. Chủ repo chọn gác lại ngày 2026-11-26 («Ghi để riêng») và chọn để chờ ngày 2026-12-01 (câu 24a). Dời sang giai đoạn 19 khi giai đoạn 18 đóng; mục 19.3 ghi nó là «chờ chủ repo» kèm điều kiện mở lại trên.",
       "group": "small",
       "outcome": "waits-on-owner",
-      "outcome_note": "theo câu 24 (24a) của tờ quyết giai đoạn 17 (docs/trials/stage-17-decision-sheet.md), chủ repo đáp «Theo khuyến nghị» ngày 2026-12-01 (đáp câu «Hai mươi câu có chữ cái của tờ quyết: đáp theo khuyến nghị?»): phần nâng để chờ, vì nó có thể chạm .github/workflows/ nơi phiên chạy không được chạm; muốn nâng thì chủ repo cho một PR riêng ngoài kế hoạch. Điều về design/screens.yaml giao cho kho chuẩn repo",
+      "outcome_note": "theo câu 24 (24a) của tờ quyết giai đoạn 17 (docs/trials/stage-17-decision-sheet.md), chủ repo đáp «Theo khuyến nghị» ngày 2026-12-01 (đáp câu «Hai mươi câu có chữ cái của tờ quyết: đáp theo khuyến nghị?»): phần nâng để chờ, vì nó có thể chạm .github/workflows/ nơi phiên chạy không được chạm; lối kia của câu ấy (24b) là một PR riêng ngoài kế hoạch, chủ repo duyệt ở PR. Điều về design/screens.yaml giao cho kho chuẩn repo",
       "reopen_when": "công cụ dựng khung ra một thay đổi về an toàn hay CI mà kho này cần, phép khám tụt dưới 90, hay đỏ thêm một dòng nặng"
     },
     {

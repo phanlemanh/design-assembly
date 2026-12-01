@@ -279,18 +279,16 @@ test("something set aside carries an outcome and what reopens it, or the report 
   );
   // Every entry with an outcome: the report says the line the stage's third done-when asks for.
   const whole = copy((plan) => {
-    plan.parked = plan.parked
-      .slice(0, 0)
-      .concat([
-        {
-          what: "one",
-          stage: 0,
-          why_not_now: "later",
-          outcome: "handed-off",
-          outcome_note: "x",
-          reopen_when: "y",
-        },
-      ]);
+    plan.parked = [
+      {
+        what: "one",
+        stage: 0,
+        why_not_now: "later",
+        outcome: "handed-off",
+        outcome_note: "x",
+        reopen_when: "y",
+      },
+    ];
   });
   assert.ok(
     report(whole, 0).includes(
@@ -311,6 +309,23 @@ test("something set aside carries an outcome and what reopens it, or the report 
     /is set aside with the outcome later, which is neither handed-off nor waits-on-owner/,
   );
   assert.match(found, /is set aside as handed-off with nothing that says what reopens it/);
+  // An outcome that says neither to whom nor what it waits on is a problem too.
+  const unsaid = copy((plan) => {
+    plan.parked[0].outcome = "handed-off";
+    plan.parked[0].reopen_when = "y";
+    plan.parked[0].outcome_note = " ";
+    plan.parked[1].outcome = "constructor";
+    plan.parked[1].reopen_when = "y";
+  });
+  const said = planProblems(unsaid).join("\n");
+  assert.match(
+    said,
+    /is set aside as handed-off with nothing that says to whom or what it waits on/,
+  );
+  assert.match(
+    said,
+    /with the outcome constructor, which is neither handed-off nor waits-on-owner/,
+  );
 });
 
 test("the plan of record: every entry set aside names a stage the plan has", () => {

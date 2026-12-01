@@ -21,7 +21,9 @@ const OFF_PLAN = "off-plan";
 // work, or waiting on the owner's word or sitting; each with what reopens it.
 const OUTCOMES = { "handed-off": "handed off", "waits-on-owner": "waits on the owner" };
 const hasText = (value) => typeof value === "string" && value.trim() !== "";
-const settled = (entry) => entry.outcome in OUTCOMES && hasText(entry.reopen_when);
+const isOutcome = (word) => typeof word === "string" && Object.hasOwn(OUTCOMES, word);
+const settled = (entry) =>
+  isOutcome(entry.outcome) && hasText(entry.outcome_note) && hasText(entry.reopen_when);
 
 // The stage that is open, the ones allowed to run beside it, and what comes after.
 export function position(plan) {
@@ -109,13 +111,18 @@ export function planProblems(plan) {
       );
     }
     if (entry.outcome === undefined) continue;
-    if (!(entry.outcome in OUTCOMES)) {
+    if (!isOutcome(entry.outcome)) {
       found.push(
         `"${entry.what}" is set aside with the outcome ${entry.outcome}, which is neither ${Object.keys(OUTCOMES).join(" nor ")}`,
       );
     } else if (!hasText(entry.reopen_when)) {
       found.push(
         `"${entry.what}" is set aside as ${entry.outcome} with nothing that says what reopens it`,
+      );
+    }
+    if (isOutcome(entry.outcome) && !hasText(entry.outcome_note)) {
+      found.push(
+        `"${entry.what}" is set aside as ${entry.outcome} with nothing that says to whom or what it waits on`,
       );
     }
   }
@@ -254,7 +261,7 @@ export function report(plan, off = offPlanOnMain(plan)) {
     const indent = (plan.parked_groups ?? []).length > 0 ? "    " : "  ";
     for (const entry of group.entries) {
       const end = settled(entry)
-        ? ` — ${OUTCOMES[entry.outcome]}${hasText(entry.outcome_note) ? `: ${entry.outcome_note}` : ""}; reopens when ${entry.reopen_when}`
+        ? ` — ${OUTCOMES[entry.outcome]}: ${entry.outcome_note}; reopens when ${entry.reopen_when}`
         : "";
       lines.push(`${indent}stage ${entry.stage}: ${entry.what} (${entry.why_not_now})${end}`);
     }
