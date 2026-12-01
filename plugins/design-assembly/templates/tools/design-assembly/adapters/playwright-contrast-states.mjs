@@ -8,8 +8,8 @@
 
 // The colour schemes a device may ask for.
 export const SCHEMES = ["light", "dark"];
-// What a person can point at.
-const POINTED = [
+// What a person can point at, and press.
+export const POINTED = [
   "button",
   "a[href]",
   "summary",

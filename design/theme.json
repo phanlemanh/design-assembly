@@ -406,6 +406,11 @@
         "folder": "src",
         "skip": ["src/components/ui/", "src/generated/"],
         "rule": "width"
+      },
+      {
+        "kind": "test-names",
+        "test": "tests/typed-table.test.tsx",
+        "decision": "column-width"
       }
     ],
     "table-density": [
@@ -414,6 +419,11 @@
         "folder": "src",
         "skip": ["src/components/ui/", "src/generated/"],
         "rule": "density"
+      },
+      {
+        "kind": "test-names",
+        "test": "tests/typed-table.test.tsx",
+        "decision": "table-density"
       }
     ],
     "screen-ledger": [

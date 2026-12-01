@@ -1229,6 +1229,25 @@ const KINDS = {
       return { ...state, files: { ...state.files, [check.test]: null } };
     },
   },
+  // The repository's own test that proves the part of a rule this tool cannot read from source is
+  // there and names the decision; that the test proves it is the test's own, run with the repository's
+  // tests.
+  "test-names": {
+    run(state, check) {
+      const test = state.files?.[check.test];
+      if (test === null || test === undefined) {
+        return `${check.test} is missing: it is the test that proves what ${check.decision} holds beyond the source. Run the guide again to install it, or take the decision's row away`;
+      }
+      if (!namesDecision(test, check.decision)) {
+        return `${check.test} does not name decision:${check.decision}: put the mark back, or run the guide again so the row holds only what this tool reads`;
+      }
+      return null;
+    },
+    // The test is gone.
+    change(state, check) {
+      return { ...state, files: { ...state.files, [check.test]: null } };
+    },
+  },
   // No screen writes its own words.
   words: {
     run(state, check) {
@@ -2013,6 +2032,11 @@ export function noteLines(results) {
     ...(r.done ?? []).map((line) => `  ${r.id}: ${line}`),
     ...r.notes.map((note) => `  ${r.id}, debt: ${note}`),
   ]);
+}
+
+// Whether a test's text carries the mark of a decision, `decision:ID`, as a word of its own.
+export function namesDecision(text, id) {
+  return new RegExp(`(?<![\\w-])decision:${id}(?![\\w-])`).test(text);
 }
 
 // The ledger and this tool must agree in both directions.

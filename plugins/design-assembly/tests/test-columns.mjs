@@ -26,6 +26,12 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
 const ROOT = path.resolve(PLUGIN, "../..");
 const APPLY = path.join(PLUGIN, "scripts/apply.mjs");
+const TYPED_TEST = "tests/typed-table.test.tsx";
+// Whether the gate holds that the typed table's own test names the decision.
+const namesOf = (dir, id) =>
+  (JSON.parse(readFileSync(path.join(dir, "design/theme.json"), "utf8")).checks[id] ?? []).some(
+    (item) => item.kind === "test-names" && item.test === TYPED_TEST,
+  );
 const ADOPT = path.join(PLUGIN, "scripts/adopt.mjs");
 const LAYERS = JSON.parse(readFileSync(path.join(PLUGIN, "references/layers.json"), "utf8")).layers;
 const TYPES = "design/column-types.json";
@@ -200,9 +206,12 @@ test("the guide installs the layer: the table, the derived file, four rows and t
     assert.equal(rows[id].check, TOOL, id);
     assert.equal(rows[id].layer, "components", id);
   }
-  // The rows that hold only part of the rule say which part.
-  assert.match(rows["column-width"].note, /the sum itself is done by whatever draws the table/);
-  assert.match(rows["table-density"].note, /the choice between the two densities/);
+  // The rows whose sum and density the typed table's own test proves say so, and the gate holds
+  // that the test is there and names them (item 18.2).
+  for (const id of ["column-width", "table-density"]) {
+    assert.match(rows[id].note, /names this decision for that part/, id);
+    assert.ok(namesOf(dir, id), id);
+  }
   assert.equal(check(dir).status, 0, check(dir).stderr);
 
   // What a person owns is never written again: the table, and the code once it is there.
@@ -394,4 +403,67 @@ test("the guide leaves a page of rules for the agent that builds next, naming on
   const plain = text(bare, ".claude/rules/design-assembly.md");
   assert.doesNotMatch(plain, /TypedTable|display` key on its property/);
   assert.match(plain, /Alignment and width come from the column type of the field/);
+});
+
+// Item 18.2, limit table-rows-partially-held: the tool holds only that no screen sets a width or a
+// row height; the sum of the widths and the choice of density are proved by the typed table's own
+// test, so where it names them the gate holds that it is there, and the rows say which part is
+// whose; where none does, the rows say they hold only the source.
+test("where no test names them, the rows of width and density say they hold only that no screen sets them", () => {
+  const dir = floor();
+  assert.equal(run(APPLY, "--target", dir).status, 0);
+  // The repository's own test, which is its from then on, names neither decision any more.
+  edit(dir, TYPED_TEST, (source) =>
+    source.replace(/decision:(column-width|table-density)\s*/g, ""),
+  );
+  assert.equal(run(APPLY, "--target", dir).status, 0);
+  const rows = rowsOf(dir);
+  for (const id of ["column-width", "table-density"]) {
+    assert.equal(rows[id].check, TOOL, id);
+    assert.match(rows[id].note, /no test of the repository names this decision/, id);
+    assert.ok(!namesOf(dir, id), id);
+  }
+  assert.equal(check(dir).status, 0, check(dir).stderr);
+});
+
+test("the typed table's test gone, or no longer naming the decision, turns the gate red and says which", () => {
+  const dir = floor();
+  assert.equal(run(APPLY, "--target", dir).status, 0);
+  edit(dir, TYPED_TEST, (source) => source.replace(/decision:column-width\s*/, ""));
+  const named = check(dir);
+  assert.equal(named.status, 1);
+  assert.match(
+    named.stdout + named.stderr,
+    /tests\/typed-table\.test\.tsx does not name decision:column-width/,
+  );
+  rmSync(path.join(dir, TYPED_TEST));
+  const gone = check(dir);
+  assert.equal(gone.status, 1);
+  assert.match(gone.stdout + gone.stderr, /tests\/typed-table\.test\.tsx is missing/);
+  // The guide run again lays the test again where it is gone, and the gate is green.
+  assert.equal(run(APPLY, "--target", dir).status, 0);
+  assert.ok(namesOf(dir, "column-width") && namesOf(dir, "table-density"));
+  assert.equal(check(dir).status, 0, check(dir).stderr);
+});
+
+test("a real upgrade of a repository the previous release left lays nothing and stays green; the guide run again adds the check", () => {
+  const dir = floor();
+  assert.equal(run(APPLY, "--target", dir).status, 0);
+  // As the previous release left it: both rows held by the source alone.
+  edit(dir, "design/theme.json", (theme) => {
+    const data = JSON.parse(theme);
+    for (const id of ["column-width", "table-density"]) {
+      data.checks[id] = data.checks[id].filter((item) => item.kind !== "test-names");
+    }
+    return `${JSON.stringify(data, null, 2)}\n`;
+  });
+  assert.ok(!namesOf(dir, "column-width"));
+  assert.equal(check(dir).status, 0, check(dir).stderr);
+  const done = run(path.join(PLUGIN, "scripts/upgrade.mjs"), "--target", dir);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.ok(!namesOf(dir, "column-width"), "the upgrade laid a check");
+  assert.equal(check(dir).status, 0, check(dir).stdout + check(dir).stderr);
+  assert.equal(run(APPLY, "--target", dir).status, 0);
+  assert.ok(namesOf(dir, "column-width") && namesOf(dir, "table-density"));
+  assert.equal(check(dir).status, 0, check(dir).stdout + check(dir).stderr);
 });

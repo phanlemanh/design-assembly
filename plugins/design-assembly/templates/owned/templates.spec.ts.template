@@ -4,17 +4,31 @@
 // top heading, no sideways scroll, and the automated accessibility checks, with contrast measured in
 // the light and the dark colour scheme and, at the widest width, under the pointer. The widths are a
 // person's list; the narrowest is the reflow width of WCAG 2.2.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { contrastProblems } from "../../tools/design-assembly/adapters/playwright-contrast-states.mjs";
+import {
+  rowControlsOutside,
+  smallTargets,
+} from "../../tools/design-assembly/adapters/playwright-targets.mjs";
 import { ROUTES } from "./routes.ts";
 
 const sizes = JSON.parse(
   readFileSync(new URL("../../design/screen-sizes.json", import.meta.url), "utf8"),
 ) as { widths: number[] };
+// The target size the conformance level asks, as the gate holds it (design/theme.json); none where
+// the repository has decided none.
+const themeFile = new URL("../../design/theme.json", import.meta.url);
+const theme = (existsSync(themeFile) ? JSON.parse(readFileSync(themeFile, "utf8")) : {}) as {
+  checks?: Record<string, { kind: string; min?: number }[]>;
+};
+const target =
+  Object.values(theme.checks ?? {})
+    .flat()
+    .find((check) => check.kind === "target-size")?.min ?? null;
 // A pointer is a thing of the wide screen: the colours under it are measured there.
 const widest = Math.max(...sizes.widths);
 
@@ -76,41 +90,35 @@ for (const route of ROUTES) {
         "wcag-aa: the automated accessibility checks found these",
       ).toEqual([]);
       // A table may scroll sideways inside itself, but what a person does with a row stays in
-      // view: the controls of the first row are inside the window at every width.
-      const row = page.locator("table tbody tr").first();
-      if ((await row.count()) > 0 && (await row.isVisible())) {
-        const outside = await row
-          .getByRole("button")
-          .evaluateAll(
-            (buttons, edge) =>
-              buttons
-                .map((button) => button.getBoundingClientRect())
-                .filter((box) => box.width > 0 && (box.left < 0 || box.right > edge)).length,
-            width,
-          );
+      // view: the controls of every row of every table are inside the window at every width.
+      expect(
+        await rowControlsOutside(page, width),
+        `row-actions-in-view: these controls of a row are outside a ${width}px window. Keep the column of actions in place when the table scrolls sideways`,
+      ).toEqual([]);
+      // What stays in place leaves room for what scrolls: in every table, the band between the
+      // pinned columns is at least as wide as the widest column that scrolls through it.
+      const cramped = await page.locator("table thead tr:first-child").evaluateAll((heads) =>
+        heads.map((head) => {
+          const place = head.closest("table")?.parentElement?.getBoundingClientRect().width ?? 0;
+          const cells = [...head.children].map((cell) => ({
+            width: cell.getBoundingClientRect().width,
+            pinned: getComputedStyle(cell).position === "sticky",
+          }));
+          const pinned = cells.filter((cell) => cell.pinned).reduce((sum, c) => sum + c.width, 0);
+          const widest = Math.max(0, ...cells.filter((c) => !c.pinned).map((c) => c.width));
+          return head.checkVisibility() ? Math.ceil(widest - (place - pinned)) : 0;
+        }),
+      );
+      expect(
+        Math.max(0, ...cramped),
+        `row-actions-in-view: at ${width}px the pinned columns leave too little room to read the widest column that scrolls between them. Make the pinned columns narrower, or pin fewer, on a narrow screen`,
+      ).toBeLessThanOrEqual(0);
+      // What a person presses is large enough both ways, or has room around it (WCAG 2.5.8).
+      if (target !== null) {
         expect(
-          outside,
-          `row-actions-in-view: ${outside} control(s) of the first row are outside a ${width}px window. Keep the column of actions in place when the table scrolls sideways`,
-        ).toBe(0);
-        // What stays in place leaves room for what scrolls: the band between the pinned columns
-        // is at least as wide as the widest column that scrolls through it.
-        const cramped = await page
-          .locator("table thead tr")
-          .first()
-          .evaluate((head) => {
-            const place = head.closest("table")?.parentElement?.getBoundingClientRect().width ?? 0;
-            const cells = [...head.children].map((cell) => ({
-              width: cell.getBoundingClientRect().width,
-              pinned: getComputedStyle(cell).position === "sticky",
-            }));
-            const pinned = cells.filter((cell) => cell.pinned).reduce((sum, c) => sum + c.width, 0);
-            const widest = Math.max(0, ...cells.filter((c) => !c.pinned).map((c) => c.width));
-            return Math.ceil(widest - (place - pinned));
-          });
-        expect(
-          cramped,
-          `row-actions-in-view: at ${width}px the pinned columns leave ${cramped}px too little to read the widest column that scrolls between them. Make the pinned columns narrower, or pin fewer, on a narrow screen`,
-        ).toBeLessThanOrEqual(0);
+          await smallTargets(page, target),
+          `target-size: these controls are smaller than ${target}×${target}px with another too close. Make them larger, or leave room around them`,
+        ).toEqual([]);
       }
       // A record opens the way the person chose (design/blueprint.json, record panel; the gate's
       // record-panel row holds the choice, this measures what it draws): beside the
