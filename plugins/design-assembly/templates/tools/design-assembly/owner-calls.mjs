@@ -21,6 +21,7 @@ import path from "node:path";
 import { env } from "node:process";
 
 import { inLibrary, VENDOR } from "./components.mjs";
+import { pastDay } from "./governance.mjs";
 import { parseLedger } from "./ledger.mjs";
 import { NOT_A_KIND } from "./screens.mjs";
 import { ICON_SET_KIND, LOGO_KIND, SOURCES_FOLDER } from "./sources-ledger.mjs";
@@ -552,8 +553,32 @@ export function ownersItems(branch) {
   return items;
 }
 
-// Why the wall is shut, or null. `branch` and `waiting` as for sheetProblem.
-export function wallProblem({ branch, waiting }) {
+// The owner's words given at the scope gate of a delivery loop, as structure-record writes them
+// into the structure ledger: «the words as said», then a real day not later than today. The words
+// hold no « or ».
+const DECIDED = /^«([^«»]*[^«»\s][^«»]*)», (\d{4}-\d{2}-\d{2})$/;
+const decidedAtGateRow = (value) => {
+  const found = String(value ?? "").match(DECIDED);
+  return found !== null && pastDay(found[2]);
+};
+
+// The row of the structure ledger in which the owner decided the template `name` at the scope gate,
+// or why none can be read: a row naming that template and keeping the owner's words and day. A
+// ledger with a fault opens nothing, whatever its rows say.
+export function decidedAtGate(structure, name) {
+  if (!structure) return { row: null };
+  const faults = [...(structure.problem ? [structure.problem] : []), ...(structure.faults ?? [])];
+  if (faults.length > 0) return { row: null, fault: faults.slice(0, 2).join("; ") };
+  const row = (structure.rows ?? []).find(
+    (item) => String(item?.pattern ?? "") === name && decidedAtGateRow(item?.decided),
+  );
+  return { row: row ?? null };
+}
+
+// Why the wall is shut, or null. `branch` and `waiting` as for sheetProblem; `structure` the
+// structure ledger as the tool reads it, where the owner's word on a new kind of screen given at the
+// scope gate is kept.
+export function wallProblem({ branch, waiting, structure = null }) {
   const problems = [];
   const unread = waitingProblem(waiting);
   if (unread) problems.push(unread);
@@ -575,6 +600,13 @@ export function wallProblem({ branch, waiting }) {
     }
     if (asked.some((row) => row.answer === "keep")) continue;
     const answered = asked.find((row) => row.answer);
+    // A new kind of screen the owner decided at the scope gate is not asked again, unless the
+    // waiting list holds the owner's other answer to it.
+    const gate = kind === "pattern" ? decidedAtGate(structure, rest.join(":")) : { row: null };
+    if (gate.row && !answered) continue;
+    const unread = gate.fault
+      ? `; the structure ledger, where an answer at the scope gate is kept, cannot be read: ${gate.fault}`
+      : "";
     if (answered) {
       const said = answered.said ? `: ${answered.said}` : "";
       const none = kind === "logo" && answered.answer === "value" ? noChoice(answered) : "";
@@ -587,7 +619,7 @@ export function wallProblem({ branch, waiting }) {
       );
     } else {
       problems.push(
-        `${item}: ${what} is the owner's call, and the waiting list holds no answer for it: ask with decide --ask --item ${item}, and build on it once the owner keeps it`,
+        `${item}: ${what} is the owner's call, and the waiting list holds no answer for it: ask with decide --ask --item ${item}, and build on it once the owner keeps it${unread}`,
       );
     }
   }
@@ -627,6 +659,21 @@ export function choiceLines({ branch, waiting }) {
       return markChoiceProblem(choice.item.slice("logo:".length), row, branch) === null;
     })
     .map((choice) => `${choice.item}: ${choiceSaid(choice)}`);
+}
+
+// What the wall says on a pass about a new kind of screen the owner decided at the scope gate: the
+// words, the day and the ledger they were read from.
+export function gateLines({ branch, waiting, structure = null }) {
+  if (!branch || branch.problem || waiting?.problem) return [];
+  return ownersItems(branch)
+    .filter((item) => item.startsWith("pattern:"))
+    .filter((item) => !(waiting?.rows ?? []).some((row) => row.item === item && row.answer))
+    .map((item) => [item, decidedAtGate(structure, item.slice("pattern:".length)).row])
+    .filter(([, row]) => row)
+    .map(
+      ([item, row]) =>
+        `${item}: the owner decided it at the scope gate, ${row.decided} (${structure.file})`,
+    );
 }
 
 // What the checks say on a pass that did not compare. History fetched to compare is work done, not

@@ -104,6 +104,8 @@ import {
   BLUEPRINT,
   columnsPlan,
   componentsPlan,
+  ESCAPES_CLOSED,
+  governancePlan,
   patternsPlan,
   RULES_PAGE,
   ledgerButtons,
@@ -542,6 +544,17 @@ export function adoption(
       candidates[id] = { what: item.what, row, checks: item.checks };
     }
     for (const item of patterns.failing) if (open(item.id)) result.failing.push(item);
+    // Every line of the record of escapes closed one of three ways: held only where every line
+    // already is; an open line is said under failing, and nothing is added.
+    const governance = governancePlan(root, { starter: false });
+    const closing = governance.held[ESCAPES_CLOSED];
+    if (closing && open(ESCAPES_CLOSED)) {
+      const row = { kind: closing.row.kind, source: closing.row.source, note: closing.row.note };
+      candidates[ESCAPES_CLOSED] = { what: closing.what, row, checks: closing.checks };
+    }
+    for (const item of governance.failing.filter((found) => found.id === ESCAPES_CLOSED)) {
+      if (open(item.id)) result.failing.push(item);
+    }
     // The repository's own typefaces: held as found. That each one the stylesheet names is
     // loaded, as the build loads one; and, where no guide wrote the block, that text and headings
     // keep the typefaces they name today. In a repository the guide wrote, which typeface is the

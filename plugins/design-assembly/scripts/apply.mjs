@@ -75,8 +75,11 @@ import {
 import {
   importsProblem,
   PARTS_FILE,
+  readSlips,
   readSources,
   SLIPS_FILE,
+  CLOSE_WAYS,
+  slipsClosedProblem,
   slipsProblem,
   SOURCE_FOLDER,
   starterParts,
@@ -1454,6 +1457,9 @@ export function templatesPlan(target, { starter, code = false, pending = {}, lay
 
 // The record a repository starts with: a table and no line. A line is added when a fault is found
 // that every check let through.
+// The row of the gate that holds every line of the record of escapes closed.
+export const ESCAPES_CLOSED = "escapes-closed";
+
 const STARTER_SLIPS = [
   "# What slipped past the checks",
   "",
@@ -1524,6 +1530,37 @@ export function governancePlan(target, { starter, pending = {} }) {
       },
       checks: [{ kind: "slips", file: SLIPS_FILE }],
     });
+    // Every line closed one of three ways, laid only where the record has lines and every one
+    // already is, so that no repository turns red, or reads otherwise, by meeting it: an open line
+    // is said under `failing`. The names a line may give are read from the tool data and the
+    // decision ledger as they are, with the rows this plan lays.
+    const lines = readSlips(slips).length;
+    let gate;
+    try {
+      gate = JSON.parse(read(FILES.theme) ?? "{}")?.checks ?? {};
+    } catch {
+      gate = {};
+    }
+    const laid = Object.fromEntries(
+      Object.entries(held).map(([id, item]) => [id, item.checks ?? []]),
+    );
+    const ledger = [
+      ...parseLedger(read(FILES.ledger) ?? ""),
+      ...Object.keys(held).map((id) => ({ id })),
+    ];
+    const closing = slipsClosedProblem(slips, { gate: { ...gate, ...laid }, ledger });
+    if (lines > 0)
+      propose(ESCAPES_CLOSED, closing, {
+        what: `every line of ${SLIPS_FILE} is closed by a check of the gate, a row of the decision ledger, or the owner's acceptance`,
+        row: {
+          layer: "governance",
+          kind: "closed",
+          source: `${SLIPS_FILE}, the mark in the last cell of each line: ${CLOSE_WAYS}`,
+          check: TOOL,
+          note: "that each named check and decision exists, and that an acceptance has a day and words; that the words are the owner's own is not checked",
+        },
+        checks: [{ kind: "slips-closed", file: SLIPS_FILE }],
+      });
   }
   // The decision sheet stands in for the head of design: every choice points at a row, every
   // judgment nobody confirmed waits on the sheet, and a new kind of screen and the brand colour
@@ -1937,6 +1974,8 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
       "The code has parts, listed from the top down in `design/parts.json`. A file imports only its own part and the parts listed after it: a component never imports a screen. What two screens share: logic and data move down a part; a piece of drawing they share becomes a component of the repository's own, in the part between the screens and the component library (named `shared` where the guide wrote the list). One screen's own drawing stays in that screen. This holds for what screens of one kind copy from its reference screen too: loading, trying again and filtering that two list screens do alike are one shared piece, not two copies.",
     held("escapes") &&
       "When you find a fault that every check let through, add a line to `design/escapes.md` before you fix it: the date, what slipped, the layer that should have caught it, and what was done.",
+    held(ESCAPES_CLOSED) &&
+      "Close each line of `design/escapes.md` in its last cell: `check:NAME` for a check of the gate that now catches it, or `decision:ID` for a row of the decision ledger. Only the owner accepts not to hold a fault (`accepted:YYYY-MM-DD` «the owner's words»): never write that line yourself; ask.",
     (held("tier-direction") || held("escapes")) &&
       "A departure on purpose stays beside the rule it bends, with its reason: a lint exception, a screen excused from the states, a file left out of its kind.",
   ]);

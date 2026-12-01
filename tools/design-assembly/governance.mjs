@@ -305,3 +305,85 @@ export function slipsProblem(text, file = SLIPS_FILE, layers = LAYERS) {
   });
   return found.length > 0 ? found.slice(0, 5).join("; ") : null;
 }
+
+// How a line of the record says it is closed: its last cell ends with one or more marks, each
+// after a space, and nothing after them: `check:NAME`, a check of the gate that can turn red (a row
+// of the tool data, or a kind of check one of its rows holds), `decision:ID`, a row of the decision
+// ledger, or `accepted:YYYY-MM-DD` followed directly by the owner's words in «», the owner's
+// acceptance not to hold it, on a real day not later than today. A mark among the words, or in
+// another cell, closes nothing. Each mark must name something that exists.
+const ONE = "`(?:check|decision):[^`\\s]*`|`accepted:[^`\\s]*`\\s*«[^«»]*»";
+const TAIL = new RegExp(`(?:^|\\s)((?:${ONE})(?:\\s+(?:${ONE}))*)\\s*$`);
+const MARK = /`(check|decision):([^`\s]*)`|`accepted:([^`\s]*)`\s*«([^«»]*)»/g;
+const ANY_MARK = /`(?:check|decision|accepted):/;
+const LOOSE_ACCEPTED = /`accepted:[^`]*`(?!\s*«[^«»]*»)/;
+
+// Whether `day` is a real calendar day written YYYY-MM-DD, not later than `today`.
+export function pastDay(day, today = new Date().toISOString().slice(0, 10)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const [year, month, date] = day.split("-").map(Number);
+  const real = new Date(Date.UTC(year, month - 1, date));
+  return real.toISOString().slice(0, 10) === day && day <= today;
+}
+export const CLOSE_WAYS =
+  "`check:NAME` (a check of the gate), `decision:ID` (a row of the decision ledger) or `accepted:YYYY-MM-DD` «the owner's words»";
+
+// The first words of what slipped, to name a line by.
+const firstWords = (what) => {
+  const words = what.split(/\s+/).filter(Boolean);
+  return `${words.slice(0, 6).join(" ")}${words.length > 6 ? "…" : ""}`;
+};
+
+// Why a line of the record is not closed one of the three ways, or null. `gate` is the tool data's
+// checks, row by row; `ledger` the rows of the decision ledger. The names a check may go by are the
+// rows of the gate and the kinds of check they hold.
+export function slipsClosedProblem(text, { gate = {}, ledger = [] } = {}, file = SLIPS_FILE) {
+  if (text === null || text === undefined) return `${file} is missing`;
+  const checks = new Set([
+    ...Object.keys(gate ?? {}),
+    ...Object.values(gate ?? {})
+      .flat()
+      .map((check) => check?.kind)
+      .filter(Boolean),
+  ]);
+  const decisions = new Set((ledger ?? []).map((row) => String(row?.id ?? "")));
+  const found = [];
+  for (const cells of readSlips(text)) {
+    const [date = "", what = ""] = cells;
+    const last = cells.length > 3 ? cells.at(-1) : "";
+    const line = `${file}, the line of ${date || "no date"} «${firstWords(what)}»`;
+    const tail = last.match(TAIL)?.[1] ?? null;
+    if (tail === null) {
+      if (LOOSE_ACCEPTED.test(last)) {
+        found.push(`${line} is accepted without «the owner's words» directly after its mark`);
+      } else if (ANY_MARK.test(last)) {
+        found.push(
+          `${line} names a mark among its words, which closes nothing: a closing mark stands at the end of its last cell`,
+        );
+      } else {
+        found.push(`${line} is not closed: write ${CLOSE_WAYS} at the end of its last cell`);
+      }
+      continue;
+    }
+    for (const [, way, name, day, words] of tail.matchAll(MARK)) {
+      if (way === "check" && !checks.has(name)) {
+        found.push(
+          `${line} names check ${name || "(none)"}, and the gate holds no check by that name`,
+        );
+      } else if (way === "decision" && !decisions.has(name)) {
+        found.push(
+          `${line} names decision ${name || "(none)"}, and the decision ledger has no row ${name}`,
+        );
+      } else if (way === undefined && !pastDay(day)) {
+        found.push(
+          `${line} is accepted on ${day || "no day"}, which is not a real day up to today`,
+        );
+      } else if (way === undefined && !words.trim()) {
+        found.push(`${line} is accepted without the owner's words in «»`);
+      }
+    }
+  }
+  if (found.length === 0) return null;
+  const more = found.length > 5 ? `; and ${found.length - 5} more` : "";
+  return `${found.slice(0, 5).join("; ")}${more}`;
+}

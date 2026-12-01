@@ -770,6 +770,13 @@
       "sources": ["component-audit"]
     },
     {
+      "id": "escapes-closed",
+      "layer": "governance",
+      "kind": "closed",
+      "question": "Is every escape closed by a check that can fail, a row of the decision ledger, or the owner's own acceptance not to hold it, with its day and words?",
+      "sources": ["component-audit"]
+    },
+    {
       "id": "screen-ledger",
       "layer": "templates",
       "kind": "closed",

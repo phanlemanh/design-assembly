@@ -56,6 +56,7 @@ import {
   importsProblem,
   readSources,
   resolveImport,
+  slipsClosedProblem,
   slipsProblem,
 } from "./governance.mjs";
 import {
@@ -146,6 +147,7 @@ import {
   choiceLines,
   sheetProblem,
   taggedTests,
+  gateLines,
   wallProblem,
 } from "./owner-calls.mjs";
 import { readWaiting } from "./waiting.mjs";
@@ -1347,6 +1349,22 @@ const KINDS = {
       return { ...state, files: { ...state.files, [check.file]: text } };
     },
   },
+  // Every line of that record is closed: by a check of the gate, a row of the decision ledger, or
+  // the owner's acceptance not to hold it.
+  "slips-closed": {
+    run(state, check) {
+      return slipsClosedProblem(
+        state.files?.[check.file],
+        { gate: state.theme?.checks, ledger: state.ledger },
+        check.file,
+      );
+    },
+    // One more line, closed none of the three ways.
+    change(state, check) {
+      const text = `${state.files?.[check.file] ?? "| a | b | c | d |\n| - | - | - | - |"}\n| 2000-01-01 | a changed copy | governance | nothing |\n`;
+      return { ...state, files: { ...state.files, [check.file]: text } };
+    },
+  },
   // Every choice points at a row, and every judgment nobody confirmed waits on the decision sheet:
   // a judgment this branch writes that no person answered and no question asks, source that goes
   // around a decided scale, and a test that proves a decision the ledger has no row for, fail.
@@ -1394,13 +1412,22 @@ const KINDS = {
   // list holds the owner's answer that keeps that very item.
   "owner-calls": {
     run(state) {
-      return wallProblem({ branch: state.branch ?? null, waiting: state.waiting });
+      return wallProblem({
+        branch: state.branch ?? null,
+        waiting: state.waiting,
+        structure: state.structure ?? null,
+      });
     },
     notes: (state) => branchNotes(state.branch ?? null),
     // What the wall read, beside the history fetched: the mark the owner chose among candidates.
     done: (state) => [
       ...branchDone(state.branch ?? null),
       ...choiceLines({ branch: state.branch ?? null, waiting: state.waiting }),
+      ...gateLines({
+        branch: state.branch ?? null,
+        waiting: state.waiting,
+        structure: state.structure ?? null,
+      }),
     ],
     // The branch adds a page of a kind of screen that nobody asked the owner about.
     change(state) {
