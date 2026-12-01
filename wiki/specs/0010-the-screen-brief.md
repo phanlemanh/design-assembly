@@ -25,7 +25,7 @@ sources:
   - plugins/design-assembly/templates/tools/design-assembly/screen-ledger.mjs
   - plugins/design-assembly/templates/tools/design-assembly/waiting.mjs
   - design/screens/reference.yaml
-  - design/patterns/danh-sach.md
+  - design/patterns/list.md
   - ontology/actions.yaml
   - "chủ repo, 2026-11-21: «Có, viết đề bài», đáp câu «Viết đề bài cho mục 5.1 (lệnh brief) để anh duyệt?»"
   - "chủ repo, 2026-11-21: «Duyệt cả năm», đáp câu «Duyệt đề bài 0010 theo cả năm khuyến nghị?»"

@@ -14,7 +14,7 @@ sources:
   - tests/e2e/templates.spec.ts
   - design/blueprint.json
   - design/behaviors.md
-  - design/patterns/danh-sach.md
+  - design/patterns/list.md
   - plugins/design-assembly/references/layers.json
   - plugins/design-assembly/references/layers/patterns.md
   - plugins/design-assembly/scripts/specimen.mjs

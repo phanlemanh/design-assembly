@@ -185,10 +185,7 @@ test("this repository's ledger has its shape and agrees with its code", () => {
   assert.deepEqual(shapeProblems("screens", text), []);
   const code = readFileSync(path.join(ROOT, "src/screens.ts"), "utf8");
   const pages = {
-    "design/patterns/danh-sach.md": readFileSync(
-      path.join(ROOT, "design/patterns/danh-sach.md"),
-      "utf8",
-    ),
+    "design/patterns/list.md": readFileSync(path.join(ROOT, "design/patterns/list.md"), "utf8"),
   };
   assert.equal(screenLedgerProblem(text, code, pages), null);
   assert.ok(builtScreens(readScreenLedger(text)).length >= 2);

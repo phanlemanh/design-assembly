@@ -809,8 +809,11 @@ const REFRESHED = ["B1", "B5", "C1", "C3", "C6"];
 // an item of its own.
 const fromPage = (row) => /^[A-D]\d+$/.test(row.id);
 // A question asked since the page: about a block to take in, or, from item 9.1 on, about a row of
-// the ledger a new choice of the plugin writes once the owner answers it (the typeface).
-const PAGE_ITEMS = /^(?:(?:need|before):|decision:typeface$|decision:color-roles-[a-z]+$)/;
+// the ledger a new choice of the plugin writes once the owner answers it (the typeface). And one
+// kind of screen: the list kind, asked again on 2026-12-01 when its page took an English name,
+// since the wall owner-calls reads a renamed page as a new kind.
+const PAGE_ITEMS =
+  /^(?:(?:need|before):|decision:typeface$|decision:color-roles-[a-z]+$|pattern:list$)/;
 // From item 9.1, slice 2, on: the licence of a font row of the sources ledger that a command
 // proposed. The waiting list has no kind of item for it, so the question names none, and its id
 // names the row, as status reads it.

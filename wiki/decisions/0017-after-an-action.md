@@ -11,7 +11,7 @@ sources:
   - tests/focus-after-action.test.tsx
   - plugins/design-assembly/templates/owned/templates.spec.ts.template
   - design/behaviors.md
-  - design/patterns/danh-sach.md
+  - design/patterns/list.md
 ---
 
 # 0017 Sau một thao tác: tiêu điểm, danh sách đổi tại chỗ, trạng thái trống, đi lại giữa các màn

@@ -1,7 +1,7 @@
 id: reference
 route: /
 title: screenTitle
-family: danh-sach
+family: list
 status: built
 shows:
   - Item

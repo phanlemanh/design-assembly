@@ -1299,6 +1299,19 @@
       "stage": 17,
       "why_not_now": "Đổi hình JSON đã ghim của structure-facts là đổi hợp đồng; đi cùng mục 17.3, nơi câu hỏi của mỗi cặp cũng đổi",
       "group": "structure-later"
+    },
+    {
+      "on": "2026-12-01",
+      "what": "Các khoá của trang họ màn trong hợp đồng của plugin là tiếng Việt không dấu (nhom, doi_tuong, khuon, ten, nhap, nhan_dien, mau_dang_chay, khe_bat_buoc, cam_ngoai_khuon, ngoai_le, don_vi, nhan_viec), trong khi mọi định danh khác là tiếng Anh; chủ repo thấy chữ tiếng Việt lọt vào đầu ra tiếng Anh và chọn «Đổi tên, gác khoá» ngày 2026-12-01. Việc cần làm: khoá tiếng Anh, đọc được cả hai bộ, ghi ra bộ tiếng Anh; kèm một lượt quét các định danh tiếng Việt khác.",
+      "stage": 19,
+      "why_not_now": "Đổi hợp đồng sổ; hình trang dùng chung với kit nghiệm thu và mọi repo đã có trang họ màn, nên cần đề bài riêng và lời chủ repo ở từng kho"
+    },
+    {
+      "on": "2026-12-01",
+      "what": "Bức tường owner-calls đọc việc đổi tên một trang họ màn là một họ màn mới: nhánh đổi design/patterns/danh-sach.md thành list.md bị chặn cho tới khi chủ repo đáp câu pattern:list, dù không có họ màn nào mới.",
+      "stage": 18,
+      "why_not_now": "Hiếm gặp; lần đổi tên này chủ repo đáp một câu là qua",
+      "group": "small"
     }
   ]
 }

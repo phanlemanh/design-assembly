@@ -1,5 +1,5 @@
 ---
-nhom: danh-sach
+nhom: list
 doi_tuong: Màn cho thấy nhiều mục cùng loại trong một bảng, để người dùng tìm một mục rồi làm việc với nó.
 khuon:
   ten: TypedTable
