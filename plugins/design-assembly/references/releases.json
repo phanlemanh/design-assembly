@@ -698,6 +698,13 @@
       "scripts": "1b1d7cf325b374cbcf6eb00e3b61687570edf369",
       "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456",
       "note": "A folder named with --out for the book is read from where the command runs, as every document's is; with none, the book still goes to coverage/design-book of the target (item 18.4). The plugin now declares a PreToolUse hook (scripts/brief-first.mjs): in a Claude Code session with the plugin, an edit of the file that draws a screen of the ledger of screens is stopped until the brief of that screen was read within a working day, with the call that reads it; the brief leaves its mark in the machine's temporary files, never in the repository. For a repository in operation nothing its gate checks changes; a builder that edits a screen's file without reading its brief is now stopped once and told the call. The core count stays 71."
+    },
+    {
+      "version": "0.108.0",
+      "templates": "8c41e307626072d4364bcc3e8f9ce63a4c142bb6",
+      "scripts": "fe9f73c41ceca0ad4e56d974687bad4673f7833e",
+      "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456",
+      "note": "The change command gains the two changes specification 0004 gave it (item 18.5): change <decision> --to VALUE --why SENTENCE changes a choice the blueprint settled only on the owner's answer, saying first the checks held under the decision and every screen, then asking once on the waiting list; kept, the next call writes the value into the blueprint with the owner's name and day, and the guide writes what follows. change spacing --migrate moves each spacing value a screen writes in px or rem to the nearest whole step of the settled unit; a type size, a radius or a colour is refused, as a person chooses those. For a repository in operation nothing it checks changes. The core count stays 71."
     }
   ]
 }

@@ -3616,8 +3616,21 @@
       "plan": "fix",
       "opened": "2026-11-19",
       "where": ["d0063", "spec"],
+      "status": "closed",
+      "note": "The change command retires and merges blocks only: changing a decision of the decision ledger (--to) and moving a screen to the values of the system (--migrate), which specification 0004 gave it, are set aside for stage 4 (specification 0006, question 8).",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.5 (plugin 0.108.0): change --to VALUE --why SENTENCE changes a choice the blueprint settled only on the owner's answer: it says the checks of the tool data held under the decision and every screen of the ledger, puts one question on the waiting list (item decision:<id>), and once the owner keeps it writes the value into the blueprint with the owner's name and day and says to run the guide, once and only from the value it was asked from, adding the choice to the layer's confirmed list where the guide proposed the layer; a refusal leaves it as it was, and a value the choice does not offer is refused. change spacing --migrate moves each arbitrary spacing value in px or rem a screen writes to the nearest whole step of the settled unit of 4px, rebuilding the text from the places it matched, lists what it cannot read as a length or what is below one step, and writes code only there (scripts/change-decision.mjs). Held by tests/test-change-decision.mjs, seen red before the code. What is left is limit change-migrate-spacing-only"
+    },
+    {
+      "id": "change-migrate-spacing-only",
+      "area": "change",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["d0153"],
       "status": "open",
-      "note": "The change command retires and merges blocks only: changing a decision of the decision ledger (--to) and moving a screen to the values of the system (--migrate), which specification 0004 gave it, are set aside for stage 4 (specification 0006, question 8)."
+      "note": "The command change --migrate moves the spacing scale only, and only where the unit is the framework's own step of 4px: a type size, a radius or a colour written around the system has no step a machine can choose without a person (which size of the scale, which role a raw colour stands for), so --migrate refuses them, and the gate still names them. It reads every class the detector of the gate finds in a screen's source, inside a comment or a plain string too, and keeps a length below one step as it is. change --to changes a choice of the blueprint only, not a row of the decision ledger that no blueprint choice holds; the guide is run by a person after it, so what follows from the new value is written only then."
     },
     {
       "id": "capability-reference-has-no-plug",
