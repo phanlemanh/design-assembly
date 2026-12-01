@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-02 — `bring-in` trên kho đã adopt đọc kiểu chữ từ lời gọi bộ nạp phông của bản dựng (phông hosted theo tên hàm, phông tệp theo tên tệp), so cả màu chính chế độ tối (tính được hỗn hợp màu trong oklch), và nói rõ dòng «not compared» khi không đọc được thay vì im lặng; font-source chưa ghi được phông tải lúc dựng, gác lại ở giai đoạn 21. Plugin 0.111.0 — `plugins/design-assembly/scripts/bring-in.mjs`, `plugins/design-assembly/skills/bring-in/SKILL.md`.
 - 2026-12-02 — Mục 20.2: lệnh đếm M1 và M3 của tờ điểm (`tools/scoreboard_count.mjs`); máy đếm ba loại của M1, hai loại còn lại về người soát; định nghĩa và ngưỡng lên bản 2 — [0022](specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md), `docs/scoreboard/`.
 - 2026-12-02 — Mục 20.1: tệp định nghĩa và tệp ngưỡng của tờ điểm, mỗi tệp mang số bản và dấu, năm ngưỡng còn là đề xuất; `make scoreboard-check` giữ luật của chúng — [0022](specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md), `docs/scoreboard/`, `tools/scoreboard.mjs`.
 - 2026-12-02 — `bring-in` so cả với kho đã adopt (không có blueprint): màu chính đã ghi là màu thương hiệu, bo góc, thang chữ và kiểu chữ kho đang giữ; trước đó kho như onehub-inventory nhận câu «không giá trị nào trái» dù nguồn ngoài lệch. Plugin 0.110.0 — `plugins/design-assembly/scripts/bring-in.mjs`, `plugins/design-assembly/skills/bring-in/SKILL.md`.

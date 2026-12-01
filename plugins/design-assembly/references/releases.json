@@ -718,6 +718,12 @@
       "templates": "8c41e307626072d4364bcc3e8f9ce63a4c142bb6",
       "scripts": "47594d3f182118f4eb5fc72931ddb93479f08f78",
       "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456"
+    },
+    {
+      "version": "0.111.0",
+      "templates": "8c41e307626072d4364bcc3e8f9ce63a4c142bb6",
+      "scripts": "81fb72b4c5bcb2806e55317eeac3b81da1535a15",
+      "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456"
     }
   ]
 }
