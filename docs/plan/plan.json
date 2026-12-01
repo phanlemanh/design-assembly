@@ -926,7 +926,7 @@
     {
       "id": 17,
       "name": "Tầng cấu trúc cho trọn",
-      "state": "current",
+      "state": "done",
       "parallel": [],
       "items": [
         {
@@ -987,12 +987,16 @@
         "Đáp tờ quyết một lượt (mục 17.0)",
         "Duyệt mỗi thay đổi hợp đồng sổ và mỗi lần số lõi đổi",
         "Cho phép mỗi lượt thử tốn token ngoài trần của mục"
-      ]
+      ],
+      "closed": {
+        "on": "2026-12-01",
+        "evidence": "Chủ repo cho đóng ngày 2026-12-01 («Đóng giai đoạn 17»), plugin 0.101.0, 71 quyết định lõi. Dòng một: mục 17.1 (PR 218) — plugins/design-assembly/tests/test-foundations-asked.mjs và docs/trials/item-17-1-foundations-asked.md: trên một bản sao của kho này, chạy lại hướng dẫn với hai câu trả lời thử thì bậc nền đi từ thiếu lên đạt, khi bốn quyết định kiểu chữ, màu trạng thái, chuyển động và chế độ chủ đề đã là lõi. Dòng hai: mục 17.2 (PR 215) — ba khoá form_columns, form_labels, field_hints của blueprint và phép kiểm trình duyệt của luật cấu trúc, plugins/design-assembly/tests/test-form-layout.mjs. Dòng ba: chủ repo nhận ở mức một phần. Đã cho thấy bằng lệnh (docs/trials/screen-trial-18-create-questions-counted.md và phần đếm lại của mục 17.7, PR 220): cùng màn tạo mới của lượt thử 17, chủ repo được hỏi 9 câu thay vì 10, và khi thao tác có khai ô nhập thì đề xuất điền mọi ô của cặp, chủ repo tự điền 0 ô thay vì 4. Còn hở, mỗi điều có dòng giới hạn: hai câu về trang khuôn vẫn soạn tay; bốn khoá chung của repo chưa có khuyến nghị; vế «người dựng không phải đoán» chỉ đứng ở mức lượt thử 17 và phép kiểm của mục 17.2, không có lượt dựng mới. Tờ quyết docs/trials/stage-17-decision-sheet.md có lời chủ repo cho cả 25 câu; 28 trên 30 dòng lỗi lọt của kho đã đóng, hai dòng chờ phép kiểm của giai đoạn 18."
+      }
     },
     {
       "id": 18,
       "name": "Nợ dựng màn",
-      "state": "next",
+      "state": "current",
       "parallel": [],
       "items": [
         {
@@ -1051,7 +1055,7 @@
     {
       "id": 19,
       "name": "Phích ngoài và soát sổ giới hạn",
-      "state": "later",
+      "state": "next",
       "parallel": [],
       "items": [
         {
