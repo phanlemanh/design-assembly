@@ -62,9 +62,22 @@ test("the core rule stands; the outside sources make two decisions core", () => 
   assert.deepEqual(
     after.filter((id) => !before.includes(id)),
     // Item 16.1 made two decisions core; slices 16.3b, 16.3c and 16.3d added nine new ones their
-    // outside sources hold.
+    // outside sources hold; the reading of 2026-12-01 found outside pages for nineteen candidates.
     [
+      "tonal-palette",
+      "type-scale-values",
+      "spacing-values",
+      "radius-value",
+      "typeface",
+      "motion",
+      "theme-modes",
+      "status-tone",
+      "icons",
       "component-level",
+      "read-only-cell",
+      "empty-state-actions",
+      "navigation-in-frame",
+      "focus-after-action",
       "button-verbs-by-task",
       "way-back",
       "errors-after-input",
@@ -74,6 +87,12 @@ test("the core rule stands; the outside sources make two decisions core", () => 
       "leave-unsaved-asks",
       "child-saved-with-parent",
       "actions-follow-record-state",
+      "feedback-by-delay",
+      "paste-login-code",
+      "search-filter-pagination",
+      "focus-not-obscured",
+      "mobile-navigation",
+      "web-vitals",
       "page-layouts",
     ],
   );
@@ -82,15 +101,15 @@ test("the core rule stands; the outside sources make two decisions core", () => 
   made.push(dir);
   const result = audit(dir);
   assert.equal(result.coverage.core, after.length);
-  assert.equal(result.coverage.core, 51);
+  assert.equal(result.coverage.core, 70);
 });
 
-test("the recordings' allowance covers the move from 40 to 51 and nothing else", async () => {
+test("the recordings' allowance covers the move from 40 to 70 and nothing else", async () => {
   const { CORE_SHIFT, beforeCoreShift, coreCount } =
     await import("./helpers/core-shift-0.88.0.mjs");
   assert.equal(coreCount(), CORE_SHIFT.to);
   const now = [
-    "coverage: 3 of 51 core decisions answered",
+    "coverage: 3 of 70 core decisions answered",
     "      0 of 11 core decisions answered",
     "      no row    page-layouts: Which page layouts exist?",
     "      no row    wcag-aa: Does every page pass the automated accessibility checks?",

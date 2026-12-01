@@ -25,12 +25,13 @@ const VERSION = JSON.parse(
 for (const kind of Object.keys(KINDS)) {
   test(`the ${kind} repository, with no mark, reads, asks and ends as it did before item 12.2`, () => {
     const before = readRecord().kinds[kind];
-    const now = observe(KINDS[kind](), VERSION);
+    const dir = KINDS[kind]();
+    const now = observe(dir, VERSION);
     assert.deepEqual(Object.keys(now), Object.keys(before), `${kind}: the commands run`);
     for (const command of Object.keys(before)) {
       assert.equal(now[command].exit, before[command].exit, `${kind}, ${command}: exit`);
       assert.equal(
-        steady(beforeCoreShift(now[command].out)),
+        steady(beforeCoreShift(now[command].out, dir)),
         steady(before[command].out),
         `${kind}, ${command}: output`,
       );

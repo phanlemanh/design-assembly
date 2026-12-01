@@ -25,7 +25,12 @@
         "https://carbondesignsystem.com/patterns/overview/",
         "https://carbondesignsystem.com/patterns/forms-pattern/",
         "https://carbondesignsystem.com/patterns/read-only-states-pattern/",
-        "https://carbondesignsystem.com/patterns/disabled-states/"
+        "https://carbondesignsystem.com/patterns/disabled-states/",
+        "https://carbondesignsystem.com/elements/spacing/overview/",
+        "https://carbondesignsystem.com/elements/motion/overview/",
+        "https://carbondesignsystem.com/elements/themes/overview/",
+        "https://carbondesignsystem.com/patterns/status-indicator-pattern/",
+        "https://carbondesignsystem.com/patterns/empty-states-pattern/"
       ],
       "read": "2026-11-30",
       "reading": "page"
@@ -43,7 +48,14 @@
     "material-3": {
       "name": "Material Design 3",
       "outside": true,
-      "pages": ["https://m3.material.io/foundations/layout/canonical-examples/overview"],
+      "pages": [
+        "https://m3.material.io/foundations/layout/canonical-examples/overview",
+        "https://m3.material.io/styles/color/system/how-the-system-works",
+        "https://m3.material.io/styles/typography/type-scale-tokens",
+        "https://m3.material.io/styles/shape/corner-radius-scale",
+        "https://m3.material.io/styles/icons/applying-icons",
+        "https://m3.material.io/components/navigation-bar/guidelines"
+      ],
       "read": "2026-11-30",
       "reading": "page"
     },
@@ -70,7 +82,10 @@
     "nngroup": {
       "name": "Nielsen Norman Group",
       "outside": true,
-      "pages": ["https://www.nngroup.com/articles/ia-vs-navigation/"],
+      "pages": [
+        "https://www.nngroup.com/articles/ia-vs-navigation/",
+        "https://www.nngroup.com/articles/response-times-3-important-limits/"
+      ],
       "read": "2026-11-30",
       "reading": "page"
     },
@@ -104,7 +119,26 @@
       "pages": [
         "https://cloudscape.design/patterns/general/unsaved-changes/",
         "https://cloudscape.design/patterns/resource-management/create/sub-resource-create/",
-        "https://cloudscape.design/patterns/general/disabled-and-read-only-states/"
+        "https://cloudscape.design/patterns/general/disabled-and-read-only-states/",
+        "https://cloudscape.design/components/table/?tabId=usage"
+      ],
+      "read": "2026-12-01",
+      "reading": "page"
+    },
+    "web-dev": {
+      "name": "web.dev, Core Web Vitals",
+      "outside": true,
+      "pages": ["https://web.dev/articles/vitals"],
+      "read": "2026-12-01",
+      "reading": "page"
+    },
+    "w3c-wai": {
+      "name": "W3C WCAG 2.2 and WAI-ARIA Authoring Practices, read from the W3C source repositories w3c/wcag and w3c/aria-practices (branch main) because w3.org refuses automated readers; the owner accepted this reading on 2026-12-01",
+      "outside": true,
+      "pages": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+        "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html",
+        "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
       ],
       "read": "2026-12-01",
       "reading": "page"
@@ -216,7 +250,7 @@
       "layer": "foundations",
       "kind": "formula",
       "question": "Is the tonal palette exactly what the source color gives?",
-      "sources": ["design-assembly"]
+      "sources": ["design-assembly", "material-3"]
     },
     {
       "id": "design-tokens",
@@ -237,7 +271,7 @@
       "layer": "foundations",
       "kind": "formula",
       "question": "Are the sizes and line heights of the type scale the decided ones?",
-      "sources": ["design-assembly"]
+      "sources": ["design-assembly", "material-3"]
     },
     {
       "id": "spacing",
@@ -251,7 +285,7 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Is the unit of the spacing scale the decided one?",
-      "sources": ["design-assembly"]
+      "sources": ["design-assembly", "carbon"]
     },
     {
       "id": "radius",
@@ -265,14 +299,14 @@
       "layer": "foundations",
       "kind": "closed",
       "question": "Is the corner radius the decided step of the shape scale?",
-      "sources": ["design-assembly"]
+      "sources": ["design-assembly", "material-3"]
     },
     {
       "id": "typeface",
       "layer": "foundations",
       "kind": "closed",
       "question": "Which typeface does running text use, and which do headings use?",
-      "sources": ["design-assembly"]
+      "sources": ["design-assembly", "material-3"]
     },
     {
       "id": "font-loaded",
@@ -286,21 +320,21 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Which durations and easings may motion use?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "carbon"]
     },
     {
       "id": "theme-modes",
       "layer": "foundations",
       "kind": "closed",
       "question": "Which modes does the theme have: light, dark?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "carbon"]
     },
     {
       "id": "status-tone",
       "layer": "foundations",
       "kind": "closed",
       "question": "Which status tones exist, and what colour does each take?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "carbon"]
     },
     {
       "id": "brand-exceptions",
@@ -343,7 +377,7 @@
       "layer": "components",
       "kind": "standard",
       "question": "Which icon set is used, at which sizes and stroke?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "material-3"]
     },
     {
       "id": "no-restyled-component",
@@ -443,7 +477,7 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "How does a cell that cannot be edited show it?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "cloudscape"]
     },
     {
       "id": "edit-in-cell",
@@ -471,14 +505,14 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "What may an empty state offer a person: a button, a link, or nothing?",
-      "sources": ["design-assembly"]
+      "sources": ["design-assembly", "carbon"]
     },
     {
       "id": "navigation-in-frame",
       "layer": "templates",
       "kind": "closed",
       "question": "Where does a person move between screens?",
-      "sources": ["design-assembly"]
+      "sources": ["design-assembly", "material-3"]
     },
     {
       "id": "asked-action-closes",
@@ -492,7 +526,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Where does focus go when the control a person just used leaves the page?",
-      "sources": ["design-assembly"]
+      "sources": ["design-assembly", "w3c-wai"]
     },
     {
       "id": "row-actions-in-view",
@@ -571,21 +605,21 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "What feedback does a wait of each length get?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "nngroup"]
     },
     {
       "id": "paste-login-code",
       "layer": "patterns",
       "kind": "standard",
       "question": "Can a login code be pasted?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "w3c-wai"]
     },
     {
       "id": "search-filter-pagination",
       "layer": "patterns",
       "kind": "closed",
       "question": "How do search, filters and paging behave on a list?",
-      "sources": ["component-audit"]
+      "sources": ["component-audit", "cloudscape"]
     },
     {
       "id": "labels",
@@ -663,21 +697,21 @@
       "layer": "templates",
       "kind": "standard",
       "question": "Is the focused element never hidden by another?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "w3c-wai"]
     },
     {
       "id": "mobile-navigation",
       "layer": "templates",
       "kind": "closed",
       "question": "How does navigation change on a small screen?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "material-3"]
     },
     {
       "id": "web-vitals",
       "layer": "templates",
       "kind": "standard",
       "question": "Which loading and responsiveness thresholds must pages meet?",
-      "sources": ["reference-ledger"]
+      "sources": ["reference-ledger", "web-dev"]
     },
     {
       "id": "page-layouts",

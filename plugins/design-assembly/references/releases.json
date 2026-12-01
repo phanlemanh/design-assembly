@@ -600,6 +600,13 @@
       "scripts": "8c701db489d13977e823f0c3b98dae4f40e4c045",
       "tool": "c5228d5563207c653484bf99e6f54ff8d4b08a01",
       "note": "The screen brief has a thirteenth slot, layout (spec 0021, criterion 13): for each entity and task the screen opens with or offers, its row of the structure ledger (surface, mode, template and the template's named slots, then, save), read through the code of structure-facts; a pair no row decides leaves the slot open with the question structure-facts writes and its candidates, and a screen that carries no pair has nothing to decide; a part of the structure ledger that cannot be read is said first, and no pair is then asked. The brief's answer for a machine has a new key, layout. The waiting list takes the item screen:<id>:layout, so --queue refuses a repository whose tool is older than this release until it upgrades. The rules page tells a builder to run the brief wherever a ledger of screens is there, the repository's own as well (criterion 14), and counts the slots from the list of slots. No gate row turns red by upgrading: no check reads the brief's exit, which is now 1 for a screen whose entity and task no row decides."
+    },
+    {
+      "version": "0.94.0",
+      "templates": "4c3a6e5db32ec90ac77aab4fd9494fde2d65f1f7",
+      "scripts": "8c701db489d13977e823f0c3b98dae4f40e4c045",
+      "tool": "c5228d5563207c653484bf99e6f54ff8d4b08a01",
+      "note": "Nineteen candidate decisions become core, by outside pages read on 2026-12-01 (docs/trials/candidate-decisions-read-against-outside-standards.md): tonal-palette, type-scale-values, radius-value, typeface, icons, navigation-in-frame and mobile-navigation (Material 3); spacing-values, motion, theme-modes, status-tone and empty-state-actions (Carbon); read-only-cell and search-filter-pagination (Cloudscape); feedback-by-delay (NN/g); focus-after-action, paste-login-code and focus-not-obscured (W3C, a new source read from its own source repositories, which the owner accepted); web-vitals (web.dev, a new source). The core count rises from 51 to 70 with no change to the core rule and no new check: an audit shows up to nineteen more open core decisions until a repository records its answers, eight of them in the foundations tier. The guide writes typeface only once a font is chosen and status-tone only once tones are chosen, and asks nothing about motion or theme-modes: a repository records those itself before it reaches the foundations tier. The templates and scripts are those of 0.93.0."
     }
   ]
 }
