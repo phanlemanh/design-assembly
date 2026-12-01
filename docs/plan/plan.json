@@ -1071,8 +1071,8 @@
         {
           "id": "19.2",
           "what": "Soát mọi dòng giới hạn mức vừa và nhẹ ghi «sẽ sửa»: gộp, bỏ, giữ, hay xếp vào một lát; chủ repo duyệt kết quả một lần",
-          "state": "doing",
-          "ref": "Ngày 2026-12-01 có 562 dòng đang mở, 275 dòng ghi «sẽ sửa», trong đó 259 dòng mức vừa và nhẹ. Mục này không sửa từng dòng. Soát ngày 2026-12-01: 277 dòng (sau mục 19.1) được đọc và xếp trong docs/trials/stage-19-limits-triage.md: 230 dòng vào 13 lát có tên, 6 gộp, 40 giữ (cần lời chủ repo), 1 bỏ; bảy dòng chưa chắc ghi sẵn theo khuyến nghị; sổ khai slices và mỗi dòng vào lát mang slice, phép kiểm ở tests/test-limits.mjs (đỏ trước khi có mã, docs/trials/item-19-2-tests-red-run.txt; quyết định 0157). Thay đổi của sổ chờ lời duyệt của chủ repo, một lần."
+          "state": "done",
+          "ref": "Ngày 2026-12-01 có 562 dòng đang mở, 275 dòng ghi «sẽ sửa», trong đó 259 dòng mức vừa và nhẹ. Mục này không sửa từng dòng. Soát ngày 2026-12-01: 277 dòng (sau mục 19.1) được đọc và xếp trong docs/trials/stage-19-limits-triage.md: 230 dòng vào 13 lát có tên, 6 gộp, 40 giữ (cần lời chủ repo), 1 bỏ; bảy dòng chưa chắc ghi sẵn theo khuyến nghị; sổ khai slices và mỗi dòng vào lát mang slice, phép kiểm ở tests/test-limits.mjs (đỏ trước khi có mã, docs/trials/item-19-2-tests-red-run.txt; quyết định 0157). Thay đổi của sổ chờ lời duyệt của chủ repo, một lần. Chủ repo duyệt cả bảng ngày 2026-12-01: «Theo khuyến nghị», đáp câu «Duyệt cả bảng soát 277 dòng và để việc đổi khoá tiếng Việt chờ kit nghiệm thu?»; sổ đổi đúng theo bảng (PR 236), dòng 26 của design/escapes.md ghi là chờ lát held-controls-and-row-changes, không mở lại. Mục gác lại của lần chạy thử 11 rời phần gác lại: sáu dòng của nó đều vào lát."
         },
         {
           "id": "19.3",
@@ -1140,16 +1140,6 @@
     }
   ],
   "parked": [
-    {
-      "on": "2026-11-18",
-      "what": "Bảy điều tác tử của lần chạy thử 11 báo đã được kiểm ngày 2026-11-18, cả bảy đứng vững, và mỗi điều đã nằm ở một dòng sổ giới hạn: bốn dòng mới (state-words-present-before-the-state, row-waiting-words-need-a-second-clock, empty-state-link-fails-the-gate, unused-words-unflagged) và bốn dòng đã có (spoken-only-state-unlisted, row-change-logic-not-shipped, post-action-rules-uncheck, decide-ask-trusts-the-agent-to-ask); chưa điều nào được sửa. Kết cục ngày 2026-12-01, khi giai đoạn 18 đóng: sáu dòng còn ghi «sẽ sửa» (năm mức vừa: state-words-present-before-the-state, row-waiting-words-need-a-second-clock, empty-state-link-fails-the-gate, spoken-only-state-unlisted, row-change-logic-not-shipped; một mức nhẹ: unused-words-unflagged) vào lượt soát của mục 19.2; hai dòng kia (post-action-rules-uncheck, decide-ask-trusts-the-agent-to-ask) đã ghi «giữ». Giai đoạn 18 không sửa điều nào trong bảy điều.",
-      "stage": 19,
-      "why_not_now": "Không dòng nào ở mức nặng, nên không thuộc dòng «xong khi» thứ nhất của giai đoạn 18; chủ repo cho dời khi đóng giai đoạn 18 ngày 2026-12-01 («Đóng giai đoạn 18»). Mục 19.2 xếp từng dòng: gộp, bỏ, giữ, hay vào một lát có tên.",
-      "group": "screen-build",
-      "outcome": "waits-on-owner",
-      "outcome_note": "sáu dòng giới hạn còn ghi «sẽ sửa» của nó nằm trong bảng soát của mục 19.2 (docs/trials/stage-19-limits-triage.md); chủ repo duyệt bảng ấy một lần",
-      "reopen_when": "chủ repo duyệt bảng soát của mục 19.2: mỗi dòng theo kết cục của nó, và mục này rời phần gác lại"
-    },
     {
       "on": "2026-11-21",
       "what": "Đo lại sau khi sổ thiết kế rời PR: tiêu chí 11 của đề bài 0005 (30 PR gộp kế tiếp ở repo kiểm chứng) chưa chạy, và việc tách mảnh design/behaviors.md còn chờ phép đo ấy; phiên giám sát của repo-standards nêu ngày 2026-11-21 (docs/reports/2026-11-20-decision-to-merge-trace.md của kho ấy); phía kho này đã đối chiếu, phía kho kia chưa kiểm ở đây",
@@ -1236,8 +1226,8 @@
       "stage": 19,
       "why_not_now": "Đổi hợp đồng sổ; hình trang dùng chung với kit nghiệm thu và mọi repo đã có trang họ màn, nên cần đề bài riêng và lời chủ repo ở từng kho",
       "outcome": "waits-on-owner",
-      "outcome_note": "chưa có lời chủ repo về lúc làm: dựng ngay thành một PR có cờ đổi hợp đồng, hay chờ; đề xuất ở docs/trials/stage-19-contract-keys-proposal.md, vào câu hỏi gộp của giai đoạn 19",
-      "reopen_when": "chủ repo đáp câu hỏi gộp của giai đoạn 19, hay kit nghiệm thu nhận khoá tiếng Anh"
+      "outcome_note": "chủ repo chọn chờ ngày 2026-12-01: «Theo khuyến nghị», đáp câu «Duyệt cả bảng soát 277 dòng và để việc đổi khoá tiếng Việt chờ kit nghiệm thu?»; không dựng gì, không đổi dòng nào của contract.md. Khoá là định dạng của kit nghiệm thu, nên kit đổi trước, plugin sau (docs/trials/stage-19-contract-keys-proposal.md)",
+      "reopen_when": "kit nghiệm thu nhận bộ khoá tiếng Anh, hay chủ repo mở một giai đoạn có việc này cho cả hai kho"
     }
   ]
 }

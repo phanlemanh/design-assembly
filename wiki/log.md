@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-01 — Chủ repo duyệt cả bảng soát 19.2 («Theo khuyến nghị»): sổ giới hạn đổi theo bảng, dòng 26 của sổ lỗi lọt chờ lát của nó; việc đổi khoá tiếng Việt của trang họ màn chờ kit nghiệm thu — [0157](decisions/0157-the-limits-triage-of-stage-19.md).
 - 2026-12-01 — Mục 19.2: soát 277 dòng giới hạn mức vừa và nhẹ ghi «sẽ sửa» — 230 dòng vào 13 lát có tên, 6 gộp, 40 giữ, 1 bỏ; sổ khai lát; chờ lời duyệt một lần của chủ repo — [0157](decisions/0157-the-limits-triage-of-stage-19.md).
 - 2026-12-01 — Mục 19.3: mỗi mục gác lại mang kết cục (giao đi hay chờ chủ repo) và điều kiện mở lại theo lời chủ repo đã ghi; `make plan` đếm mục chưa có; sáu mục của giai đoạn 17 rời phần gác lại; đề xuất khoá tiếng Anh cho trang họ màn chờ câu hỏi gộp — [0156](decisions/0156-what-is-set-aside-ends-with-an-outcome.md).
 - 2026-12-01 — Mục 19.1 (plugin 0.109.0): cầu nối vào đọc thư mục bản xuất sẵn có của Figma (tệp `.tokens.json`, mỗi tệp một collection và một mode) như một bản xuất biến; thiếu tệp sáng hay tối mà collection khác có thì từ chối và nêu tệp; mục gác lại 13.2 rời phần gác lại — [0155](decisions/0155-the-bridge-reads-a-folder-of-the-tools-own-export.md).

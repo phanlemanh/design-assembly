@@ -42,3 +42,8 @@ riêng, khoảng 150 tới 200 nghìn. Mỗi repo: một lần chạy lệnh.
 - **Chờ, kèm điều kiện mở lại (khuyến nghị):** mở lại khi kit nghiệm thu nhận bộ khoá tiếng Anh, hay chủ repo mở một giai
   đoạn có việc này cho cả hai kho. Lý do: đổi một mình phía plugin không bớt được chữ tiếng Việt nào ở đầu ra; thứ tự đúng
   là kit trước, plugin sau, mỗi bên một PR.
+
+## Lời đáp
+
+Ngày 2026-12-01, chủ repo gõ «Theo khuyến nghị» ở phiên điều phối, đáp câu «Duyệt cả bảng soát 277 dòng và để việc đổi khoá tiếng Việt chờ kit nghiệm thu?» Lời ấy chọn lối chờ: không dựng gì;
+mở lại khi kit nghiệm thu nhận bộ khoá tiếng Anh, hay chủ repo mở một giai đoạn có việc này cho cả hai kho.

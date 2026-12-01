@@ -8,14 +8,19 @@ links:
 sources:
   - docs/trials/item-19-2-tests-red-run.txt
   - "chủ repo, 2026-12-01, gõ ở phiên điều phối: «Chạy giai đoạn 19»"
+  - "chủ repo, 2026-12-01, gõ ở phiên điều phối: «Theo khuyến nghị», đáp câu «Duyệt cả bảng soát 277 dòng và để việc đổi khoá tiếng Việt chờ kit nghiệm thu?»"
 ---
 
 # 0157 Soát sổ giới hạn của giai đoạn 19
 
 ## Status
 
-Máy đề xuất, 2026-12-01 (mục 19.2). **Chờ lời chủ repo**: thay đổi của sổ chỉ gộp khi chủ repo duyệt bảng một lần. Không
-đổi dòng nào của hợp đồng, không đổi số lõi.
+Máy đề xuất, 2026-12-01 (mục 19.2). **Chủ repo duyệt cả bảng ngày 2026-12-01: «Theo khuyến nghị»**, gõ ở phiên điều phối, đáp câu «Duyệt cả bảng soát 277 dòng và để việc đổi khoá tiếng Việt chờ kit nghiệm thu?»
+Hai lựa chọn đưa ra là «Theo khuyến nghị» (duyệt cả bảng, việc đổi khoá chờ kit nghiệm thu) và «Duyệt trừ phần giữ» (40 dòng ở lại
+`fix`). Trước câu hỏi chủ repo được cho xem số đếm (230 dòng vào 13 lát, 40 giữ, 6 gộp, 1 bỏ), rằng lượt soát không sửa dòng
+nào, ba loại lý do của 40 dòng giữ, rằng bảy dòng chưa chắc ghi theo khuyến nghị của mỗi dòng (5 vào lát, 2 giữ), và ý của
+đề xuất khoá: khoá là định dạng của kit nghiệm thu, nên kit đổi trước, plugin sau. Lời «on the owner's word (d0157)» ở các
+dòng giữ của sổ giới hạn trỏ về lời này. Không đổi dòng nào của hợp đồng, không đổi số lõi.
 
 ## Context
 
@@ -43,4 +48,6 @@ một lát có tên.
 
 - Khi duyệt: 230 dòng mang lát, 6 dòng gộp, 40 dòng thành `keep`, 1 dòng đóng.
 - Mục gác lại của lần chạy thử 11 rời phần gác lại: sáu dòng của nó đều vào lát.
-- Dòng 26 của `design/escapes.md` tới điều kiện mở lại của nó; bảng nêu cách để cổng không đỏ vì lời duyệt.
+- Dòng 26 của `design/escapes.md` ghi rằng nó chờ lát `held-controls-and-row-changes`, không mở lại; dấu `accepted` vẫn đứng cuối
+  ô nên cổng `escapes-closed` vẫn xanh. Nó mở lại khi lát bắt đầu.
+- Khoá tiếng Việt của trang họ màn không đổi: mục gác lại của nó chờ, theo cùng lời.
