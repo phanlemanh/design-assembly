@@ -143,7 +143,7 @@ test("criterion 9: the rules page tells a builder to run the brief before a scre
   // sheet does not hold, and the ledger's own lines.
   const lines = held.split("\n");
   const from = lines.findIndex((line) => line.startsWith("Before you build or change a screen"));
-  const second = lines.findIndex((line) => line.startsWith("The twelve slots are the choices"));
+  const second = lines.findIndex((line) => line.startsWith("The thirteen slots are the choices"));
   assert.equal(lines[second - 1], "");
   const to = lines.findIndex((line, index) => index > second && line === "");
   const without = [...lines.slice(0, from - 1), ...lines.slice(to)].join("\n");
@@ -159,7 +159,7 @@ test("criterion 10: the brief command is the default plug of the screen brief so
   assert.deepEqual(plug.scripts, ["scripts/brief.mjs"]);
   assert.ok(socket.socket.checks.includes("/design-assembly:brief"));
   // The two faces say what is true now: what a person is shown and asked, and what holds the rule.
-  assert.match(socket.socket.human.shows, /twelve slots/);
+  assert.match(socket.socket.human.shows, /thirteen slots/);
   assert.match(socket.socket.human.asks, /open slot/);
   assert.equal(socket.socket.human.reason, undefined);
   assert.equal(socket.socket.machine.held_by, "/design-assembly:brief");

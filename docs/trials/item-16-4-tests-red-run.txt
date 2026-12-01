@@ -1,0 +1,38 @@
+# Item 16.4: the new tests, run before the code (spec 0021, criteria 13 and 14)
+# node --test --test-reporter=tap plugins/design-assembly/tests/test-brief-layout.mjs, on 2026-12-01
+
+not ok 1 - the catalogue has a layout slot that reads the structure ledger, and the waiting list can name it
+not ok 2 - a decided pair is settled with its row's values, read where structure-facts reads them
+not ok 3 - an undecided pair is open with the question structure-facts writes and its candidates, never a guess
+not ok 4 - a repository with no structure ledger has each pair of the screen open, asked by entity and task
+not ok 5 - a screen that carries no entity and task has nothing to decide, and the slot is settled
+not ok 6 - the rules page says to run the brief where the plugin holds the ledger of screens and where the repository holds its own
+not ok 7 - apply writes the reminder for a repository that keeps its own ledger of screens, and none where there is no ledger
+not ok 8 - after a real upgrade a repository that was green stays green at the gate, and its page counts the slots
+# tests 8
+# pass 0
+# fail 8
+
+# Fix round after the independent review (owner: «Cho sửa, thêm 40k»), run before the fixes, on 2026-12-01
+# node --test --test-reporter=tap plugins/design-assembly/tests/test-brief-layout.mjs
+# Tests 8 (an upgrade over what an older release left) and 9 (--queue against an older tool) hold code that was already there and passed at once; test 9 was then run with the guard of brief.mjs set to 0.24.0, below.
+ok 1 - the catalogue has a layout slot that reads the structure ledger, and the waiting list can name it
+ok 2 - a decided pair is settled with its row's values, read where structure-facts reads them
+ok 3 - an undecided pair is open with the question structure-facts writes and its candidates, never a guess
+ok 4 - a repository with no structure ledger has each pair of the screen open, asked by entity and task
+ok 5 - a screen that carries no entity and task has nothing to decide, and the slot is settled
+ok 6 - the rules page says to run the brief where the plugin holds the ledger of screens and where the repository holds its own
+ok 7 - apply writes the reminder for a repository that keeps its own ledger of screens, and none where there is no ledger
+ok 8 - a real upgrade of a repository an older release left keeps its rules page as it is, and its gate green
+ok 9 - --queue refuses a tool older than the layout question only where the layout slot is asked
+not ok 10 - a faulty structure ledger is said first, and no pair a faulty part may decide is asked
+not ok 11 - a screen structure-facts does not know, and a repository with no source of pairs, are not said to carry none
+# tests 11
+# pass 9
+# fail 2
+
+# node --test --test-reporter=tap --test-name-pattern="refuses a tool older" plugins/design-assembly/tests/test-brief-layout.mjs, with LAYOUT_SINCE set to 0.24.0
+not ok 1 - --queue refuses a tool older than the layout question only where the layout slot is asked
+# tests 1
+# pass 0
+# fail 1

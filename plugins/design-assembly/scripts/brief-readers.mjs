@@ -29,8 +29,15 @@ import {
 import {
   KEY as PAGE,
   KINDS_FOLDER,
+  readKinds,
+  readPages,
   SIZES_FILE,
 } from "../templates/tools/design-assembly/screens.mjs";
+import { readStructure } from "../templates/tools/design-assembly/screen-ledger.mjs";
+import {
+  Refusal as StructureRefusal,
+  structureFactsOf,
+} from "../templates/tools/design-assembly/structure-facts.mjs";
 import { ACTION_MARK, NO_NAME_EACH, TOAST_BUTTON, WAITING_WORDS } from "./apply.mjs";
 import { MARK } from "../templates/tools/design-assembly/screen-actions-seen.mjs";
 import { Refusal } from "./command.mjs";
@@ -1177,6 +1184,90 @@ function statesPlace(context) {
 // row's actions button.
 const componentPlaces = (context) => [...componentsPlace(context), ...namesPlace(context)];
 
+// The named slots of a template, as its page declares them, in words: none where the page
+// declares none or the repository has no page of that name.
+function slotsWords(kinds, pattern) {
+  const slots = kinds.find((page) => page.name === pattern)?.slots ?? [];
+  const named = slots.filter((slot) => slot.name);
+  if (named.length === 0) return "";
+  const each = named.map((slot) => (slot.place ? `${slot.name} (${slot.place})` : slot.name));
+  return `, slot${named.length === 1 ? "" : "s"} ${each.join(", ")}`;
+}
+
+// What the row of one decided pair says, as one line that names the entity and the task.
+function pairLine(pair, kinds) {
+  const { surface, mode, pattern, screen, then, save, decided } = pair.row;
+  return [
+    `${pair.entity} × ${pair.task}`,
+    pair.actions.length > 0 ? ` (${pair.actions.join(", ")})` : "",
+    `: surface ${surface}, mode ${mode}`,
+    pattern ? `, template ${pattern}${slotsWords(kinds, pattern)}` : "",
+    screen ? `, on ${screen}` : "",
+    then ? `; then ${then}` : "",
+    save ? `; saved ${save}` : "",
+    decided ? `; decided ${decided}` : "",
+  ].join("");
+}
+
+// The layout of the screen: for each entity and task it opens with or offers, the row of the
+// structure ledger, read by the very code structure-facts reads it with. A pair no row decides
+// leaves the slot open with the question structure-facts writes for the owner, with what the
+// repository already has; a screen that carries no pair has nothing to decide. A part of the
+// ledger that cannot be read is said first, and no pair is then asked: that part may decide it.
+// The answer of structure-facts is a pinned seam with no room for the ledger's faults, so they
+// are read here, from the ledger's own reader.
+function layout({ target, screen, at, keys }) {
+  let facts;
+  try {
+    facts = structureFactsOf(target, { screens: [screen.id] });
+  } catch (error) {
+    if (error instanceof StructureRefusal) return { answer: [], why: [String(error.message)] };
+    throw error;
+  }
+  if (facts.unknown.screens.includes(screen.id)) {
+    return {
+      answer: [],
+      why: [`${screen.id} is not a screen structure-facts knows in the ledger of screens`],
+    };
+  }
+  const pairs = facts.pairs.map(({ entity, task, actions, screens, status, row, candidates }) => ({
+    entity,
+    task,
+    actions,
+    screens,
+    status,
+    row,
+    candidates,
+  }));
+  const data = { layout: pairs };
+  const faults = readStructure(target)?.faults ?? [];
+  if (pairs.length === 0 && faults.length === 0) {
+    const says =
+      facts.source === null
+        ? `Nothing in the repository says which entities and tasks the screen ${screen.id} carries (${facts.note}), so there is no layout to decide`
+        : `The screen ${screen.id} carries no entity and task: its row opens with and offers no action the data model gives a task, so there is no layout to decide`;
+    return settled([answer(says, at(keys.actions))], data);
+  }
+  const kinds = readKinds(readPages(target));
+  const file = facts.ledger ?? "the structure ledger";
+  const decided = facts.pairs.filter((pair) => pair.status === "decided");
+  const said = decided.map((pair) =>
+    answer(pairLine(pair, kinds), { file, row: pair.entity, key: pair.task }),
+  );
+  if (faults.length > 0) {
+    return {
+      answer: said,
+      why: [
+        ...faults,
+        "until every part of the structure ledger reads, no entity and task of the screen is asked: a part that cannot be read may already decide it",
+      ],
+      data,
+    };
+  }
+  const why = facts.pairs.filter((pair) => pair.status !== "decided").map((pair) => pair.question);
+  return { answer: said, why, data };
+}
+
 export const PLACES = {
   kind: kindPlace,
   actions: actionsPlace,
@@ -1198,4 +1289,5 @@ export const READERS = {
   "widths-and-checks": widthsAndChecks,
   "model-changes": modelChanges,
   navigation,
+  layout,
 };

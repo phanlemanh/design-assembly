@@ -593,6 +593,13 @@
       "scripts": "8f97ff0458f0153b0005b21a59d1aaa02fc98577",
       "tool": "c8bcdac1e88e7f6cec0675a86e19b1b1661952b9",
       "note": "Four standard decisions of the structure tier. one-save-per-entity (SAP Fiori): no entity names both whole and part in the structure ledger, with-parent standing beside either for a child made inside its parent, and a row with no save or no entity never clashing; the gate reads it through the new check kind structure-save, which adopt and the guide lay wherever the structure ledger was born, only where it holds today. leave-unsaved-asks, child-saved-with-parent and actions-follow-record-state are judgements a repository records, each seen in two or more outside standards (Cloudscape is a new source) and each with an open row of limits. The core count rose from 47 to 51 in this release: an audit shows up to four more open core decisions until a repository records its answers. No gate row turns red by upgrading: a save clash, or a part of the ledger that cannot be read, is said under failing, and the three judgements have no check."
+    },
+    {
+      "version": "0.93.0",
+      "templates": "4c3a6e5db32ec90ac77aab4fd9494fde2d65f1f7",
+      "scripts": "8c701db489d13977e823f0c3b98dae4f40e4c045",
+      "tool": "c5228d5563207c653484bf99e6f54ff8d4b08a01",
+      "note": "The screen brief has a thirteenth slot, layout (spec 0021, criterion 13): for each entity and task the screen opens with or offers, its row of the structure ledger (surface, mode, template and the template's named slots, then, save), read through the code of structure-facts; a pair no row decides leaves the slot open with the question structure-facts writes and its candidates, and a screen that carries no pair has nothing to decide; a part of the structure ledger that cannot be read is said first, and no pair is then asked. The brief's answer for a machine has a new key, layout. The waiting list takes the item screen:<id>:layout, so --queue refuses a repository whose tool is older than this release until it upgrades. The rules page tells a builder to run the brief wherever a ledger of screens is there, the repository's own as well (criterion 14), and counts the slots from the list of slots. No gate row turns red by upgrading: no check reads the brief's exit, which is now 1 for a screen whose entity and task no row decides."
     }
   ]
 }

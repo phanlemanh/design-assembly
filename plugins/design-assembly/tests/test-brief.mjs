@@ -1,5 +1,5 @@
 // The screen brief (specification 0010, slice 1): one sheet for one screen of the ledger of
-// screens, built or declared ahead, with twelve slots. Each slot is settled, with the file and the
+// screens, built or declared ahead, with thirteen slots. Each slot is settled, with the file and the
 // row or line its answer comes from, or open, with why. The repository is never written to, and the
 // same repository gives the same sheet on any day. Each test runs the command on a throwaway
 // repository that is only read.
@@ -121,12 +121,12 @@ test("criterion 1: a screen the ledger does not have ends with 2 and names the s
   assert.match(none.stderr, /no ledger of screens/);
 });
 
-test("criterion 2: every sheet has the twelve slots of the catalogue, in its order, each in one state", () => {
+test("criterion 2: every sheet has the thirteen slots of the catalogue, in its order, each in one state", () => {
   const dir = sample();
-  assert.equal(CATALOGUE.slots.length, 12);
+  assert.equal(CATALOGUE.slots.length, 13);
   assert.deepEqual(
     CATALOGUE.slots.map((slot) => slot.number),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
   );
   for (const id of [BUILT, PLANNED]) {
     const result = sheet(dir, id);
@@ -156,7 +156,7 @@ test("criterion 2: a slot of the catalogue that no reader reads, and that no led
   }
   const added = copy(CATALOGUE);
   added.slots.push({
-    number: 13,
+    number: CATALOGUE.slots.length + 1,
     id: "motion",
     name: "motion",
     question: "How does the screen move?",
@@ -265,6 +265,13 @@ const SOURCED = [
     edit: ["src/screens.ts", 'path: "/archive"', 'path: "/old"'],
     drop: DROPS.navigation,
     why: /keeps no screen list/,
+  },
+  {
+    slot: "layout",
+    says: /Order × view \(listOrders\): surface page, mode read/,
+    edit: ["design/structure.yaml", "surface: page", "surface: panel"],
+    drop: DROPS.layout,
+    why: /Order × view \(listOrders[^)]*\): on which surface does it happen/,
   },
 ];
 
@@ -646,7 +653,7 @@ test("criterion 7: the same repository on two different days gives the same answ
   }
 });
 
-test("criterion 8: exit 1 while a slot is open, 2 for a wrong call, and 0 once all twelve are settled", () => {
+test("criterion 8: exit 1 while a slot is open, 2 for a wrong call, and 0 once all thirteen are settled", () => {
   const dir = sample();
   // 1: slot 12 is open on every sheet of this slice, so every sheet leaves work for a person.
   for (const mode of [["--json"], []]) {
@@ -685,7 +692,7 @@ test("criterion 8: exit 1 while a slot is open, 2 for a wrong call, and 0 once a
   const done = spawnSync(execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
   assert.equal(done.status, EXIT.done, done.stderr);
   const result = JSON.parse(done.stdout);
-  assert.equal(result.slots.length, 11);
+  assert.equal(result.slots.length, 12);
   assert.deepEqual(result.open, []);
   assert.ok(result.slots.every((slot) => slot.state === "settled"));
   // With the whole catalogue the same screen leaves work, and the answer says which slot.
@@ -720,7 +727,7 @@ test("criterion 11: the sheet is set on the six-part frame, asks the owner for e
   for (const slot of result.open) {
     assert.ok(part("decision").includes(`Slot ${slot.number}`), `slot ${slot.number}`);
   }
-  // The twelve slots stand on the page, each with its state.
+  // The thirteen slots stand on the page, each with its state.
   for (const slot of result.slots) {
     assert.ok(part("findings").includes(`${slot.number} · `), `slot ${slot.number}`);
   }

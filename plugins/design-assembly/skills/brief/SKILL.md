@@ -1,6 +1,6 @@
 ---
 name: brief
-description: Hand the builder of one screen one sheet to read once, before the screen is built or changed — twelve slots, every choice that builder meets (the kind and the reference screen, what the screen shows, its actions and roles, its states, its components, its words, the rules that apply, the principles and the direction, the widths and the checks, changes to the data model, its place in the navigation, the other screens it touches), each one settled with the file and line it comes from, asked with the question that waits on the owner, or open with the very call that asks it. Use before building a new screen or changing one, when the user says "brief this screen", "what do I need to build this screen", "what is decided for this screen", "what is still open", or when the rules page of the repository tells you to run it. Read-only unless the user asks for the open slots to be queued. Not a review of a screen that is built (that is the review), and it does not build the screen.
+description: Hand the builder of one screen one sheet to read once, before the screen is built or changed — thirteen slots, every choice that builder meets (the kind and the reference screen, what the screen shows, its actions and roles, its states, its components, its words, the rules that apply, the principles and the direction, the widths and the checks, changes to the data model, its place in the navigation, the other screens it touches), each one settled with the file and line it comes from, asked with the question that waits on the owner, or open with the very call that asks it. Use before building a new screen or changing one, when the user says "brief this screen", "what do I need to build this screen", "what is decided for this screen", "what is still open", or when the rules page of the repository tells you to run it. Read-only unless the user asks for the open slots to be queued. Not a review of a screen that is built (that is the review), and it does not build the screen.
 ---
 
 # The brief of one screen
@@ -14,7 +14,7 @@ The sheet asks no question itself and answers none. What is open is the owner's 
 question goes through the decision sheet, `/design-assembly:decide`.
 Never answer a slot for the owner, and never fill an open slot with your own choice unasked.
 
-The twelve slots are the choices every screen meets. They are not every question of this screen:
+The thirteen slots are the choices every screen meets. They are not every question of this screen:
 a sheet with nothing open does not mean nothing is left to ask (section 5).
 
 Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts/` (if the variable is not expanded, use the `scripts/`
@@ -40,20 +40,28 @@ folder two levels above this file).
 
 It ends with:
 
-- `0`: all twelve slots are settled. Build from the sheet.
+- `0`: all thirteen slots are settled. Build from the sheet.
 - `1`: a slot is asked or open. Not an error: it is what the sheet is for.
 - `2`: a wrong call, a screen the ledger does not have, a question that cannot be asked, or a
   repository that cannot be read. The reason is on the error stream and nothing is printed as an
   answer. Repeat the reason; do not put a sheet together by hand instead.
 
-## 2. The twelve slots
+## 2. The thirteen slots
 
 A closed list, the same on every sheet, in this order: `kind`, `shows`, `actions`, `states`,
 `components`, `words`, `rules`, `principles`, `widths-and-checks`, `model-changes`, `navigation`,
-`touched-screens`. Each slot says where its answer is read from: the screen's own row, the page of
+`touched-screens`, `layout`. Each slot says where its answer is read from: the screen's own row, the page of
 its kind, the data model, the state table, the component ledger, the decisions ledger, the rules
-page, the blueprint, the screen list of the application. No ledger holds the last one, nor the
-place in the navigation of a screen that is not built yet: those two are open until they are asked.
+page, the blueprint, the screen list of the application, the structure ledger. No ledger holds
+which other screens a screen touches, nor the place in the navigation of a screen that is not built
+yet: those two are open until they are asked.
+
+The layout slot reads each entity and task the screen opens with or offers, and its row of the
+structure ledger, through the code of `structure-facts`: surface, mode, template and its named
+slots, `then` and `save`. A pair no row decides leaves the slot open, with the question
+`structure-facts` writes for the owner and the candidates the repository has: never pick a surface
+or a mode for the owner; once they answer, `structure-record` writes the row. A screen that carries
+no entity and task has nothing to decide there, and the slot is settled.
 
 The rules, the principles and the direction on the sheet are the ones the review reads for the
 same screen: one reader gives both.
@@ -143,7 +151,7 @@ before the screen is built, and that is what you do.
 - A repository whose copied tool is older than the one that reads this kind of question refuses
   `--queue` and says so: run the upgrade first.
 
-## 5. Beyond the twelve slots
+## 5. Beyond the thirteen slots
 
 `beyond` says it on every sheet, and so does the text: the slots are not every question of this
 screen. Any other choice that no ledger, component or page of a kind settles is still the owner's.

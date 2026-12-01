@@ -49,6 +49,22 @@ export const FILES = {
       actions: "refundOrder",
     }),
   ),
+  // The structure ledger decides each entity and task the screens carry, so that the layout slot
+  // is settled unless a test takes a row away.
+  "design/structure.yaml": lines(
+    "version: 1",
+    "rows:",
+    "  - entity: Order",
+    "    task: view",
+    "    surface: page",
+    "    mode: read",
+    `    screen: ${BUILT}`,
+    "  - entity: Order",
+    "    task: edit",
+    "    surface: dialog",
+    "    mode: edit",
+    `    screen: ${BUILT}`,
+  ),
   "design/patterns/list.md": lines(
     "---",
     "nhom: list",
@@ -211,6 +227,8 @@ export const FILES = {
 // What takes the source of one slot away from the built screen of the sample, by the slot's id: the
 // slot is then open. The two slots no ledger holds have none: they are open as they stand.
 export const DROPS = {
+  // With no structure ledger, no row decides an entity and task of the screen.
+  layout: { "design/structure.yaml": null },
   kind: { "design/patterns/list.md": null },
   shows: { "design/screens.yaml": (text) => text.replace("    shows:\n      - Order\n", "") },
   actions: {

@@ -1607,15 +1607,45 @@ function fixedFirst(blueprint, asks) {
   ];
 }
 
+// How many slots a screen brief has, in words, counted in the list of slots: the rules page, the
+// brief and its sheet say the number the list holds, never one written by hand.
+const NUMBER_WORDS = [
+  "no",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+  "twenty",
+];
+const SLOT_COUNT = JSON.parse(
+  readFileSync(path.join(PLUGIN, "references/brief-slots.json"), "utf8"),
+).slots.length;
+export const SLOTS_IN_WORDS = NUMBER_WORDS[SLOT_COUNT] ?? String(SLOT_COUNT);
+
 // What the rules page tells a builder to do before it builds or changes a screen: run the brief
-// of that screen and build from its sheet, and ask what the sheet does not hold. The twelve slots
+// of that screen and build from its sheet, and ask what the sheet does not hold. The slots
 // are not every question of a screen: a builder that queues the open ones and asks nothing else
 // decides the rest alone. `asks` is whether the page has the section on the owner's questions to
 // point at; without it the call is named.
 const briefFirst = (asks) => [
-  ...BRIEF_FIRST,
+  ...briefFirstLines(),
   "",
-  "The twelve slots are the choices every screen meets. They are not every question of the screen:",
+  `The ${SLOTS_IN_WORDS} slots are the choices every screen meets. They are not every question of the screen:`,
   "a sheet with nothing open does not mean nothing is left to ask. Any other choice that no ledger,",
   "component or page of a kind settles is still the owner's, and is asked one question each: the",
   "name and the shape of a new concept, the word a reader sees for it, which look a control takes,",
@@ -1630,10 +1660,10 @@ const briefFirst = (asks) => [
         "it rests on, and go on with your recommendation.",
       ]),
 ];
-const BRIEF_FIRST = [
+const briefFirstLines = () => [
   "Before you build or change a screen, run `/design-assembly:brief <screen id>`, with the screen's",
   "`id` in the ledger of screens; a screen that is not built yet is entered there first, with",
-  "`status: planned`. It gives one sheet of twelve slots, every choice the screen's builder meets.",
+  `\`status: planned\`. It gives one sheet of ${SLOTS_IN_WORDS} slots, every choice the screen's builder meets.`,
   "A settled slot names the file and the line its answer comes from, or the owner's answer: build",
   "from it. An asked slot has a question that waits on the owner: go on with its recommendation,",
   "unless it says it is hard to undo. An open slot has nothing behind it: ask it before you choose",
@@ -1757,7 +1787,7 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     "it.",
     // Where the repository keeps a ledger of screens, a builder is handed one sheet for its screen.
     // It stands before the rules, to be read first, and is no rule itself: no check holds it.
-    ...(held("screen-ledger") ? ["", ...briefFirst(held("decision-sheet"))] : []),
+    ...(held("screen-ledger") || facts.screens ? ["", ...briefFirst(held("decision-sheet"))] : []),
   ];
   const section = (title, items) => {
     const shown = items.filter(Boolean);
@@ -2463,6 +2493,8 @@ export function plan(target, blueprint) {
   files[FILES.theme] = renderJson(data, lineWidth(target));
   files[RULES_PAGE] = rulesPage(checks, (file) => file in files || read(file) !== null, blueprint, {
     buttons: ledgerButtons(target),
+    // A ledger of screens the repository keeps itself, which the brief reads all the same.
+    screens: screensText(target, SCREEN_LEDGER) !== null,
   });
   // The ledger may hold rows this plugin did not write: they are kept exactly as they are.
   // A principle the blueprint no longer lists leaves the ledger with it; a row another hand wrote

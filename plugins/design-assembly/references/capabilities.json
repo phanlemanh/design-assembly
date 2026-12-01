@@ -511,17 +511,17 @@
       "socket": {
         "writes": [],
         "outputs": [
-          "one sheet for one screen of the ledger of screens, built or declared ahead: twelve slots, each settled with where it says so, asked with the question that waits, or open with the call that asks it",
+          "one sheet for one screen of the ledger of screens, built or declared ahead: thirteen slots, each settled with where it says so, asked with the question that waits, or open with the call that asks it",
           "with --queue, each open slot as one new question of the waiting list"
         ],
         "checks": ["/design-assembly:brief", "make design-assembly"],
         "decides": "machine",
         "human": {
-          "shows": "the twelve slots of one screen: what is settled and where it says so, what waits on the owner, and what is still open",
+          "shows": "the thirteen slots of one screen: what is settled and where it says so, what waits on the owner, and what is still open",
           "asks": "each open slot, as a question of the decision sheet with a recommendation and what it rests on; the brief asks none itself and answers none"
         },
         "machine": {
-          "rules": "a builder has one answer for each choice of its screen: the command ends with 1 while a slot is asked or open, and with 0 once all twelve are settled",
+          "rules": "a builder has one answer for each choice of its screen: the command ends with 1 while a slot is asked or open, and with 0 once all thirteen are settled",
           "held_by": "/design-assembly:brief"
         }
       },

@@ -231,6 +231,23 @@
         },
         "hard_to_undo": false
       }
+    },
+    {
+      "number": 13,
+      "id": "layout",
+      "name": "layout",
+      "question": "For each entity and task the screen carries, on which surface and in which mode does it happen, with which template and slot, where does a person land after, and how is it saved?",
+      "reads": [
+        "computed: each entity × task pair the screen opens with or offers, and its row in the structure ledger, as structure-facts reads them"
+      ],
+      "ask": {
+        "recommend": "Do not build the part of the screen that does a task no row decides, and never choose its surface or its mode alone: put the question the sheet gives to the owner, and once they answer, write their answer into the structure ledger with structure-record, then run the brief again.",
+        "basis": {
+          "kind": "standard",
+          "text": "The structure tier of a screen: on which surface and in which mode an entity's task happens is the owner's call, written as one row of the structure ledger, and a surface once built is hard to change."
+        },
+        "hard_to_undo": true
+      }
     }
   ]
 }

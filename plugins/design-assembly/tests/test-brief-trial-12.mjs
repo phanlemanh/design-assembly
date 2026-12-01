@@ -1,5 +1,5 @@
 // What the first builder trial with the brief pointed at (trial 12 of the screen role), each as
-// the trial's own situation on a throwaway repository. The sheet says that its twelve slots are
+// the trial's own situation on a throwaway repository. The sheet says that its thirteen slots are
 // not every question of the screen, and names where other choices hide, read from the repository.
 // A slot is not settled by what the branch has just written: the sheet compares with where the
 // branch left the main one, and says what it could not compare. The other screens a screen touches
@@ -104,12 +104,12 @@ const trial = (change) => {
 
 // --- 1. The sheet does not narrow what a builder asks -------------------------------------------
 
-test("the sheet says its twelve slots are not every question of the screen, for a person, for a machine and on the page", () => {
+test("the sheet says its thirteen slots are not every question of the screen, for a person, for a machine and on the page", () => {
   const dir = trial();
   const result = sheet(dir, NEW);
   // For a machine: the statement, the call that asks any other choice, and where such choices
   // hide on this screen.
-  assert.match(result.beyond.note, /twelve slots/);
+  assert.match(result.beyond.note, /thirteen slots/);
   assert.match(result.beyond.note, /not every question of this screen/);
   assert.match(result.beyond.note, /decide --ask/);
   assert.match(result.beyond.ask, /^\/design-assembly:decide --ask /);
@@ -118,7 +118,7 @@ test("the sheet says its twelve slots are not every question of the screen, for 
   assert.ok(Array.isArray(result.beyond.places));
   // For a person at a terminal.
   const shown = told(dir, NEW);
-  assert.match(shown, /beyond the twelve slots/);
+  assert.match(shown, /beyond the thirteen slots/);
   assert.ok(shown.includes(result.beyond.note));
   // On the page.
   const out = path.join(dir, "..", `${path.basename(dir)}-out`);
@@ -138,7 +138,7 @@ test("a sheet whose open slots were queued still tells the builder to ask what t
   const [head] = queued.stdout.split("screen brief:");
   assert.match(head, /a choice of this screen that is on no slot is not among them/);
   assert.match(head, /decide --ask/);
-  assert.match(queued.stdout, /beyond the twelve slots/);
+  assert.match(queued.stdout, /beyond the thirteen slots/);
   // And once nothing is open any more, the sheet still says so.
   const again = sheet(dir, NEW);
   assert.equal(again.summary.open, 0);

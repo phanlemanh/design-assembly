@@ -271,7 +271,7 @@ test("criterion 5: --queue writes one new file of the waiting list for each open
   }
   // An asked slot gives no call of its own. The sheet still gives the one call that asks a choice
   // no slot holds: slots that are asked are not everything there is to ask.
-  const [ofSlots, beyond] = shown.stdout.split("beyond the twelve slots:");
+  const [ofSlots, beyond] = shown.stdout.split("beyond the thirteen slots:");
   assert.doesNotMatch(ofSlots, /--ask/);
   assert.match(beyond, /--ask 'QUESTION'/);
   // Asked once: a second --queue writes nothing, and the tree is as the first left it.
@@ -368,7 +368,7 @@ test("criterion 5: a slot the owner answered through the decision sheet is settl
     // What the repository itself still does not say stays on the sheet.
     assert.ok(slot.why.length > 0, id);
   }
-  assert.equal(result.summary.settled, 12);
+  assert.equal(result.summary.settled, 13);
   assert.equal(result.summary.settled_by_answer, 3);
   const shown = run([PLANNED, "--target", dir]).stdout;
   assert.ok(shown.includes(`answered by ${OWNER} on ${ANSWERED}`), shown);
@@ -395,7 +395,7 @@ test("criterion 8: exit 0 is reached through the command itself, once the owner 
   const queued = run([BUILT, "--target", dir, "--queue", "--json"]);
   assert.equal(queued.status, EXIT.work);
   assert.equal(run([BUILT, "--target", dir]).status, EXIT.work);
-  // Answered, all twelve are settled, for a machine and for a person.
+  // Answered, all thirteen are settled, for a machine and for a person.
   answer(dir, [`${JSON.parse(queued.stdout).asked[0].asked.id} giữ`]);
   for (const mode of [["--json"], []]) {
     const done = run([BUILT, "--target", dir, ...mode]);
@@ -404,8 +404,8 @@ test("criterion 8: exit 0 is reached through the command itself, once the owner 
   const result = sheet(dir, BUILT);
   assert.ok(result.slots.every((slot) => slot.state === "settled"));
   assert.deepEqual(result.summary, {
-    slots: 12,
-    settled: 12,
+    slots: 13,
+    settled: 13,
     asked: 0,
     open: 0,
     settled_by_answer: 1,
@@ -413,7 +413,7 @@ test("criterion 8: exit 0 is reached through the command itself, once the owner 
     settled_on_branch: 0,
     against: 0,
   });
-  assert.match(run([BUILT, "--target", dir]).stdout, /12 of 12 slots settled/);
+  assert.match(run([BUILT, "--target", dir]).stdout, /13 of 13 slots settled/);
 });
 
 test("each slot is open with nothing, asked with a question that waits, and settled once the owner answers", () => {
@@ -530,7 +530,7 @@ test("a slot the sheet cannot ask says so, and offers no call the decision sheet
   const shown = run(["my returns", "--target", odd]).stdout;
   // The calls the sheet still prints name no screen: the shared question of slot 10, and the one
   // that asks a choice no slot holds. The decision sheet takes both.
-  const [ofSlots, beyond] = shown.split("beyond the twelve slots:");
+  const [ofSlots, beyond] = shown.split("beyond the thirteen slots:");
   assert.equal(ofSlots.match(/--ask /g).length, 1);
   assert.match(ofSlots, /--item 'screens:model-changes:/);
   assert.match(beyond, /--ask 'QUESTION'/);
@@ -671,8 +671,8 @@ test("the summary says how many settled slots hold a line that waits on another 
   const planned = sheet(dir, PLANNED);
   // The entity and the action the model lacks are said in slots 2 and 3, which wait on slot 10.
   assert.deepEqual(planned.summary, {
-    slots: 12,
-    settled: 9,
+    slots: 13,
+    settled: 10,
     asked: 0,
     open: 3,
     settled_by_answer: 0,
@@ -683,7 +683,7 @@ test("the summary says how many settled slots hold a line that waits on another 
   const shown = run([PLANNED, "--target", dir]).stdout;
   assert.match(
     shown,
-    /9 of 12 slots settled, 0 asked, 3 open; 2 of the settled slots hold a line that waits on another slot/,
+    /10 of 13 slots settled, 0 asked, 3 open; 2 of the settled slots hold a line that waits on another slot/,
   );
   const out = folder();
   assert.equal(run([PLANNED, "--target", dir, "--out", out]).status, EXIT.work);
@@ -694,7 +694,7 @@ test("the summary says how many settled slots hold a line that waits on another 
   assert.equal(built.summary.settled_waiting, 0);
   assert.equal(
     run([BUILT, "--target", dir]).stdout.split("\n")[1],
-    "  11 of 12 slots settled, 0 asked, 1 open",
+    "  12 of 13 slots settled, 0 asked, 1 open",
   );
 });
 
