@@ -705,6 +705,13 @@
       "scripts": "fe9f73c41ceca0ad4e56d974687bad4673f7833e",
       "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456",
       "note": "The change command gains the two changes specification 0004 gave it (item 18.5): change <decision> --to VALUE --why SENTENCE changes a choice the blueprint settled only on the owner's answer, saying first the checks held under the decision and every screen, then asking once on the waiting list; kept, the next call writes the value into the blueprint with the owner's name and day, and the guide writes what follows. change spacing --migrate moves each spacing value a screen writes in px or rem to the nearest whole step of the settled unit; a type size, a radius or a colour is refused, as a person chooses those. For a repository in operation nothing it checks changes. The core count stays 71."
+    },
+    {
+      "version": "0.109.0",
+      "templates": "8c41e307626072d4364bcc3e8f9ce63a4c142bb6",
+      "scripts": "4ad5585a738f982f596f218cf19b3d9e31e7cbf5",
+      "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456",
+      "note": "bring-in --from a folder of .tokens.json files, a design tool's own export of its variables with one file for each collection and mode, reads it as one export of variables (item 19.1): each file's collection from its name or its folder, its mode from the key of $extensions that ends in .modeName, light and dark by the modes' names; a folder that lacks the file of a mode another collection of it has, or holds one collection's mode twice, is refused with the file. A folder with a tokens.json is still read as a system. For a repository in operation nothing its gate checks changes. The core count stays 71."
     }
   ]
 }

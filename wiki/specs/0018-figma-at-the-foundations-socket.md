@@ -37,7 +37,8 @@ chủ repo chọn khác khuyến nghị, lối tệp `.fig` đi trước. Lời 
 đoạn 12 ngày 2026-11-28, theo lời chủ repo («Mở 13 cạnh 12»);** câu hỏi 3 ghi điều lời ấy mở. **Giai đoạn 13 đóng
 ngày 2026-11-28, theo lời chủ repo («Đóng giai đoạn 13»):** tiêu chí 14 đạt ở quyết định
 [0135](../decisions/0135-the-figma-plug-measured-at-the-foundations-socket.md); lát 13.2 (tiêu chí 8 và 9) chưa dựng và
-rời sang phần gác lại của kế hoạch, chờ một bản xuất do chính Figma làm.
+rời sang phần gác lại của kế hoạch, chờ một bản xuất do chính Figma làm. **Lát 13.2 dựng ngày 2026-12-01 ở mục 19.1, trên mẫu tự viết** theo hình dạng đã thấy ở lượt thử tay và
+trang công khai: tiêu chí 8 và 9 đạt, quyết định [0155](../decisions/0155-the-bridge-reads-a-folder-of-the-tools-own-export.md).
 
 ## Intent
 

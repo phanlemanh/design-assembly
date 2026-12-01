@@ -40,8 +40,8 @@
     },
     {
       "id": "own-export",
-      "how": "In Figma, export the variables with its own export, which gives a folder of .tokens.json files, one for each collection and mode.",
-      "not_read": "The bridge does not read that folder yet: it reads one file at a time and does not take the mode from the name the export gives it, so light and dark cannot be told apart there."
+      "how": "In Figma, export the variables with its own export, which gives a folder of .tokens.json files, one for each collection and mode, and hand the folder's path to bring-in: it reads the folder as one export of variables, each file's mode from the name the export writes in it, and refuses a folder that lacks the file of a mode another collection of it has.",
+      "reads": "variables"
     }
   ]
 }
