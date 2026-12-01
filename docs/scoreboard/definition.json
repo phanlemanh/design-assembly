@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "spec": "wiki/specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md",
   "unit": "Màn: một mục của sổ màn (design/screens/). Mọi số đo tính trên một màn của một nhánh.",
   "branches": {
@@ -18,22 +18,26 @@
         {
           "id": "raw-value",
           "what": "Giá trị viết thẳng (màu, cỡ, khoảng cách, bo góc, bóng) ở chỗ sổ đã có token cho nó.",
-          "counted_by": "machine"
+          "counted_by": "machine",
+          "how": "Trong các dòng bản dựng thêm vào src/ (trừ tệp kiểm, tệp stories và src/generated/), bỏ chú thích: mã màu hex đứng sau dấu nháy, dấu hai chấm, ngoặc, ngoặc vuông hay khoảng trắng (không đếm href=\"#...\"; một chuỗi như go(\"#add\") vẫn bị đếm, người soát gạch), hàm màu (rgb, hsl, oklch...) trừ khi bọc var(...), màu bảng màu của Tailwind (bg-red-500, text-white...), giá trị tuỳ ý trong ngoặc vuông (p-[13px]) trừ biến thể (data-[...]:) và var(...), độ dài px/rem/em hay số của khoá khoảng cách trong style={{...}} viết trên một dòng, và độ dài trong css trừ dòng định nghĩa biến (--x:) và @media. Chỉ những dạng ấy: bo góc, bóng hay khoảng cách viết dạng khác, hay style trải nhiều dòng, do người soát thấy. Chỉ so khi sổ có design/tokens.json."
         },
         {
           "id": "unregistered-component",
           "what": "Linh kiện được dùng mà sổ linh kiện không có.",
-          "counted_by": "machine"
+          "counted_by": "machine",
+          "how": "Thẻ JSX tên viết hoa từ hai chữ trở lên trong các dòng .tsx/.jsx bản dựng thêm vào (bỏ chú thích, bỏ tham số kiểu như <T extends ...>), mỗi tên một lần trên cả bản dựng, mà sổ linh kiện (design/component-registry.json, cổng dựng lại từ mã ở cuối bản dựng) không có; trừ Fragment, Suspense, StrictMode, Profiler. Linh kiện mới đặt dưới src/components vào sổ theo cách cổng dựng sổ, nên phần đếm là linh kiện viết thẳng trong màn hay lấy từ thư viện mà sổ không có."
         },
         {
           "id": "untold-state",
           "what": "Trạng thái màn hiện ra mà trang hành vi không kể.",
-          "counted_by": "machine"
+          "counted_by": "machine",
+          "how": "Tên trạng thái (name) mà src/screens.ts có ở cuối bản dựng mà không có ở đầu, và trang hành vi không kể: trang kể một trạng thái bằng tên tiếng Anh trong ngoặc ở cuối phần in đậm đầu một dòng gạch đầu dòng, cộng các trạng thái bắt buộc của design/states.json và «ready»."
         },
         {
           "id": "structure-cell-without-row",
           "what": "Ô cấu trúc của màn (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào) không có dòng sổ.",
-          "counted_by": "machine"
+          "counted_by": "reviewer",
+          "why": "Máy không đếm: ô cấu trúc là cách màn đi (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào), mã giữ nó ở những dạng không sổ nào so thẳng được; sổ cấu trúc chỉ nói cặp nào đã quyết. Người soát đếm, đọc màn cạnh sổ cấu trúc (mục 20.2)."
         },
         {
           "id": "self-declared",
@@ -41,7 +45,7 @@
           "counted_by": "reviewer"
         }
       ],
-      "reported_as": "Hai con số ghi riêng: phần máy đếm và phần người soát đếm. Loại máy không so được (thiếu sổ để so) ghi là không so, không ghi 0."
+      "reported_as": "Hai con số ghi riêng: phần máy đếm (tools/scoreboard_count.mjs m1, ba loại đầu) và phần người soát đếm (ô cấu trúc và điều người dựng tự khai). Loại máy không so được (thiếu sổ để so) ghi là không so, không ghi 0. Mỗi chỗ máy đếm có tệp và dòng, để người soát gạch chỗ đếm nhầm."
     },
     {
       "id": "M2",
@@ -76,15 +80,17 @@
         {
           "id": "waiting-question",
           "what": "Một câu được xếp vào design/waiting/ gắn với màn ấy.",
-          "counted_by": "machine"
+          "counted_by": "machine",
+          "how": "Một tệp của design/waiting/ có ở cuối dải commit của bản dựng mà không có ở đầu tính cho màn ấy; câu có item screen:ID:... tính cho màn ID nếu màn ấy được đo trong lượt, bất kể bản dựng nào hỏi. Lệnh decide ghi lời đáp vào chính tệp câu và giữ tệp, nên câu được đáp trong lúc dựng vẫn được đếm; một tệp câu bị xoá trong dải thì không thấy."
         },
         {
           "id": "decide-record",
-          "what": "Một lời đáp do lệnh decide ghi, gắn với màn ấy, mà câu của nó chưa nằm trong design/waiting/.",
-          "counted_by": "machine"
+          "what": "Một dòng của design/decisions.yaml mà ghi chú nói chưa ai xác nhận (dòng lệnh decide đưa lên tờ quyết), bản dựng thêm vào hay làm thành chưa xác nhận.",
+          "counted_by": "machine",
+          "how": "So ghi chú các dòng ở đầu và cuối dải commit của bản dựng (ghi chú gập > hay | đọc trọn), theo đúng chữ lệnh decide đọc («has not confirmed» hay «has not reviewed»)."
         }
       ],
-      "not_counted": "Câu ở mức repo, không gắn với màn nào, không tính cho màn nào.",
+      "not_counted": "Câu ở mức repo: câu đã chờ trước mọi bản dựng được đo, không gọi tên màn nào được đo; không tính cho màn nào, ghi riêng.",
       "reported_as": "Một số trên mỗi màn, theo thứ tự dựng."
     },
     {
@@ -113,7 +119,8 @@
         {
           "id": "structure-cell-without-row",
           "what": "Như loại cùng tên của M1, đo theo sổ của nhánh P.",
-          "counted_by": "machine"
+          "counted_by": "reviewer",
+          "why": "Máy không đếm: ô cấu trúc là cách màn đi (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào), mã giữ nó ở những dạng không sổ nào so thẳng được; sổ cấu trúc chỉ nói cặp nào đã quyết. Người soát đếm, đọc màn cạnh sổ cấu trúc (mục 20.2)."
         }
       ],
       "reported_as": "Một số trên mỗi màn của mỗi nhánh."
@@ -186,6 +193,7 @@
   "rules": [
     "Một ô của tờ điểm là một số không âm, hay «chưa đo» kèm lý do; ô trống hay số không hợp lệ là «chưa đo».",
     "Mỗi lượt đo ghi số bản của định nghĩa và của ngưỡng nó được đo theo.",
-    "Mọi đổi của tệp này lên số bản, và số bản ghi vào docs/scoreboard/versions.json; dấu của bản cũ không bao giờ sửa."
+    "Mọi đổi của tệp này lên số bản, và số bản ghi vào docs/scoreboard/versions.json; dấu của bản cũ không bao giờ sửa.",
+    "Một bản dựng là một dải commit BASE..HEAD của bản sao; lệnh đếm đọc những gì dải ấy thêm vào, và đọc sổ ở bản sao như nó đứng cuối bản dựng (sau khi cổng chạy): bản sao phải đứng ở HEAD của dải, không thì lệnh từ chối."
   ]
 }

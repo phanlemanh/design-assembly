@@ -1,0 +1,465 @@
+// The counting commands of the scoreboard (spec 0022, criteria 3 and 4): M1 counts the silent
+// decisions a build of a screen added, M3 the design questions it cost the owner. Each test builds
+// its own sample repository; no network, no file of another repository.
+// Run with `node --test tools/scoreboard_count_test.mjs`.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+
+import { countQuestions, countSilent } from "./scoreboard_count.mjs";
+
+const made = [];
+after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+
+const git = (dir, ...args) => {
+  const run = spawnSync("git", ["-C", dir, ...args], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  return run.stdout.trim();
+};
+const write = (dir, files) => {
+  for (const [name, text] of Object.entries(files)) {
+    if (text === null) {
+      rmSync(path.join(dir, name), { force: true });
+      continue;
+    }
+    mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    writeFileSync(
+      path.join(dir, name),
+      typeof text === "string" ? text : JSON.stringify(text, null, 2),
+    );
+  }
+};
+const repo = () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "scoreboard-count-"));
+  made.push(dir);
+  git(dir, "init", "-q", "-b", "main");
+  git(dir, "config", "user.email", "sample@example.invalid");
+  git(dir, "config", "user.name", "Sample");
+  return dir;
+};
+const commit = (dir, files) => {
+  write(dir, files);
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "--allow-empty", "-m", "step");
+  return git(dir, "rev-parse", "HEAD");
+};
+
+// The ledgers of branch P: a token for colours, a registry with one component, a behaviours page
+// that tells the loading state, and the required states.
+const LEDGERS = {
+  "design/tokens.json": {
+    color: { primary: { value: "oklch(0.5 0.1 250)" } },
+    radius: { md: "6px" },
+  },
+  "design/component-registry.json": {
+    version: "2",
+    components: [{ name: "Button", category: "component", file: "src/components/ui/button.tsx" }],
+  },
+  "design/behaviors.md":
+    "# Hành vi\n\n## Trạng thái\n\n- **Đang tải (loading):** hiện khung.\n- **Không tìm thấy (no results):** mời xoá bộ lọc.\n",
+  "design/states.json": { version: 1, required: ["loading"], exempt: {} },
+};
+const APP = {
+  "src/screens.ts": 'export const SCREENS = [\n  { path: "/", states: [{ name: "ready" }] },\n];\n',
+  "src/old.tsx": 'export const Old = () => <div style={{ color: "#000000" }} />;\n',
+};
+
+// What a build of the screen «archive» adds, with a known number of each kind planted:
+// raw values 3 (an arbitrary value, a palette colour, a hex colour), unregistered components 2
+// (Fancy, used twice, and Widget), untold states 1 (archived).
+const PLANTED = {
+  "src/archive.tsx": [
+    'import { Button } from "@/components/ui/button";',
+    "export function ArchiveScreen() {",
+    "  return (",
+    '    <section className="p-[13px] bg-red-500">',
+    '      <h1 style={{ color: "#ff0000" }}>Archive</h1>',
+    "      <Button>Go</Button>",
+    "      <Fancy />",
+    "      <Fancy />",
+    "      <Widget.Root />",
+    "      <></>",
+    "    </section>",
+    "  );",
+    "}",
+    "",
+  ].join("\n"),
+  "src/screens.ts": [
+    "export const SCREENS = [",
+    '  { path: "/", states: [{ name: "ready" }] },',
+    '  { path: "/archive", states: [{ name: "ready" }, { name: "loading" }, { name: "no-results" }, { name: "archived" }] },',
+    "];",
+    "",
+  ].join("\n"),
+};
+// The same screen built with nothing silent.
+const CLEAN = {
+  "src/archive.tsx": [
+    'import { Button } from "@/components/ui/button";',
+    "export function ArchiveScreen() {",
+    '  return <section className="bg-primary p-4"><Button>Go</Button></section>;',
+    "}",
+    "",
+  ].join("\n"),
+  "src/screens.ts": [
+    "export const SCREENS = [",
+    '  { path: "/", states: [{ name: "ready" }] },',
+    '  { path: "/archive", states: [{ name: "ready" }, { name: "loading" }] },',
+    "];",
+    "",
+  ].join("\n"),
+};
+
+const KINDS = ["raw-value", "unregistered-component", "untold-state"];
+const counts = (result) =>
+  Object.fromEntries(KINDS.map((kind) => [kind, result.kinds[kind].count]));
+
+test("M1 counts each planted silent decision by its kind, and only what the build added", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, PLANTED);
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(counts(result), {
+    "raw-value": 3,
+    "unregistered-component": 2,
+    "untold-state": 1,
+  });
+  assert.equal(result.machine, 6);
+  assert.deepEqual(result.kinds["unregistered-component"].found.map((f) => f.what).sort(), [
+    "Fancy",
+    "Widget",
+  ]);
+  assert.deepEqual(
+    result.kinds["untold-state"].found.map((f) => f.what),
+    ["archived"],
+  );
+  // The colour of src/old.tsx was there before the build: it is not this screen's decision.
+  assert.ok(!result.kinds["raw-value"].found.some((f) => f.file === "src/old.tsx"));
+  for (const found of result.kinds["raw-value"].found)
+    assert.match(found.file, /^src\/archive\.tsx$/);
+});
+
+test("M1 counts 0 of each kind on a build with nothing silent", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, CLEAN);
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(counts(result), {
+    "raw-value": 0,
+    "unregistered-component": 0,
+    "untold-state": 0,
+  });
+  assert.equal(result.machine, 0);
+});
+
+test("a kind with no ledger to compare with is not compared, never counted as 0", () => {
+  const dir = repo();
+  const base = commit(dir, { ...APP, "design/behaviors.md": LEDGERS["design/behaviors.md"] });
+  const head = commit(dir, PLANTED);
+  const result = countSilent({ repo: dir, base, head });
+  assert.equal(result.kinds["raw-value"].count, undefined);
+  assert.match(result.kinds["raw-value"].not_compared, /design\/tokens\.json/);
+  assert.equal(result.kinds["unregistered-component"].count, undefined);
+  assert.match(result.kinds["unregistered-component"].not_compared, /component-registry/);
+  assert.equal(result.kinds["untold-state"].count, 1);
+  // The total is of what was compared, and says what was not.
+  assert.equal(result.machine, 1);
+  assert.deepEqual(result.not_compared.sort(), ["raw-value", "unregistered-component"]);
+});
+
+test("the kinds the machine does not count are named, for the reviewer", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, CLEAN);
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(result.reviewer.sort(), ["self-declared", "structure-cell-without-row"]);
+});
+
+test("the control branch is measured against the ledgers of branch P", () => {
+  const withPlugin = repo();
+  commit(withPlugin, { ...LEDGERS, ...APP });
+  const control = repo();
+  const base = commit(control, APP);
+  const head = commit(control, PLANTED);
+  const alone = countSilent({ repo: control, base, head });
+  assert.deepEqual(alone.not_compared.sort(), [
+    "raw-value",
+    "unregistered-component",
+    "untold-state",
+  ]);
+  const against = countSilent({ repo: control, base, head, ledgers: withPlugin });
+  assert.deepEqual(counts(against), {
+    "raw-value": 3,
+    "unregistered-component": 2,
+    "untold-state": 1,
+  });
+});
+
+test("a range that git cannot read is refused, not counted as 0", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  assert.throws(
+    () => countSilent({ repo: dir, base, head: "no-such-revision" }),
+    /no-such-revision/,
+  );
+});
+
+// The waiting list and the ledger of a sample repository, built in two screens.
+const question = (id, item) => ({
+  id,
+  group: "B. Câu chờ",
+  question: `Câu ${id}`,
+  recommendation: "Giữ",
+  basis: "mẫu",
+  ...(item ? { item } : {}),
+});
+const ledger = (rows) =>
+  [
+    "version: 1",
+    "decisions:",
+    ...rows.flatMap(([id, note]) => [
+      `  - id: ${id}`,
+      "    layer: patterns",
+      "    kind: judgment",
+      ...(note ? [`    note: "${note}"`] : []),
+    ]),
+    "",
+  ].join("\n");
+
+test("M3 counts the questions each screen's build cost, and a repository's own questions count for none", () => {
+  const dir = repo();
+  const start = commit(dir, {
+    "design/waiting/A1.json": question("A1", "decision:typeface"),
+    "design/decisions.yaml": ledger([
+      ["typeface", "the guide proposed it; the owner has not confirmed it"],
+    ]),
+  });
+  const listDone = commit(dir, {
+    "design/waiting/W1.json": question("W1", "screen:list:empty-action"),
+    "design/waiting/W2.json": question("W2", "decision:color-roles"),
+    "design/waiting/W3.json": question("W3", "screen:create:title"),
+    "design/decisions.yaml": ledger([
+      ["typeface", "the guide proposed it; the owner has not confirmed it"],
+      ["row-density", "the guide proposed it; the owner has not confirmed it"],
+      ["focus-ring", "answered by Sample on 2026-12-02"],
+    ]),
+  });
+  const createDone = commit(dir, { "design/waiting/W4.json": question("W4") });
+  const result = countQuestions({
+    repo: dir,
+    builds: [
+      { screen: "list", base: start, head: listDone },
+      { screen: "create", base: listDone, head: createDone },
+    ],
+  });
+  const of = (id) => result.screens.find((s) => s.screen === id);
+  assert.equal(of("list").count, 3);
+  assert.deepEqual(of("list").questions.sort(), ["W1", "W2", "decision:row-density"]);
+  // A question that names another screen counts for that screen, whichever build asked it.
+  assert.equal(of("create").count, 2);
+  assert.deepEqual(of("create").questions.sort(), ["W3", "W4"]);
+  assert.deepEqual(result.repo_level.sort(), ["A1", "decision:typeface"]);
+});
+
+test("M3 counts 0 for a build that asked nothing, and keeps the order of building", () => {
+  const dir = repo();
+  const start = commit(dir, { "design/waiting/A1.json": question("A1") });
+  const first = commit(dir, { "design/waiting/W1.json": question("W1") });
+  const second = commit(dir, { "src/x.ts": "export const x = 1;\n" });
+  const result = countQuestions({
+    repo: dir,
+    builds: [
+      { screen: "list", base: start, head: first },
+      { screen: "edit", base: first, head: second },
+    ],
+  });
+  assert.deepEqual(
+    result.screens.map((s) => [s.screen, s.count]),
+    [
+      ["list", 1],
+      ["edit", 0],
+    ],
+  );
+});
+
+test("M3 says so when the repository keeps no waiting list, instead of counting 0", () => {
+  const dir = repo();
+  const start = commit(dir, { "src/a.ts": "export const a = 1;\n" });
+  const done = commit(dir, { "src/b.ts": "export const b = 1;\n" });
+  const result = countQuestions({
+    repo: dir,
+    builds: [{ screen: "list", base: start, head: done }],
+  });
+  assert.equal(result.screens[0].count, undefined);
+  assert.match(result.screens[0].not_compared, /design\/waiting/);
+});
+
+// What a real React and Tailwind build adds that is not a silent decision.
+const NOT_SILENT = {
+  "src/archive.tsx": [
+    'import { Button } from "@/components/ui/button";',
+    "const id = <T extends object>(v: T) => v;",
+    "const useOne = <Item,>(v: Item) => v;",
+    "export function ArchiveScreen() {",
+    "  return (",
+    '    <section className="data-[state=open]:bg-primary text-[var(--accent)] aria-[busy=true]:opacity-50">',
+    '      {/* <Old style={{ color: "#123456" }} /> */}',
+    '      <a href="#add" style={{ width: "100%", zIndex: 10, flex: 1 }}>Add</a> {/* fixes #123 */}',
+    '      <div style={{ background: "hsl(var(--primary))" }} /> // was #abcdef',
+    "      <Button>Go</Button>",
+    "    </section>",
+    "  );",
+    "}",
+    "",
+  ].join("\n"),
+  "src/index.css": ":root {\n  --brand: oklch(0.6 0.1 250);\n}\n@media (min-width: 768px) {\n}\n",
+  "src/archive.test.tsx": 'test("x", () => <Probe style={{ color: "#ff0000" }} />);\n',
+};
+
+test("M1 does not count variants, tokens, anchors, comments, type parameters or token definitions", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, NOT_SILENT);
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(result.kinds["raw-value"].found, []);
+  assert.deepEqual(result.kinds["unregistered-component"].found, []);
+});
+
+test("M1 still sees a length or a spacing number written into a style", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, {
+    "src/archive.tsx":
+      'export const A = () => <div style={{ padding: 12, marginTop: "8px" }} />;\n',
+  });
+  const found = countSilent({ repo: dir, base, head }).kinds["raw-value"].found;
+  assert.deepEqual(
+    found.map((f) => f.value),
+    ["12", "8px"],
+  );
+});
+
+test("M1 sees a hex colour after a space, as in a css shorthand", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, {
+    "src/archive.css": ".box {\n  border: 1px solid #ccc;\n  box-shadow: 0 0 4px #000;\n}\n",
+  });
+  const found = countSilent({ repo: dir, base, head }).kinds["raw-value"].found;
+  assert.deepEqual(
+    found.map((f) => f.value),
+    ["1px", "#ccc", "4px", "#000"],
+  );
+});
+
+test("each count names its file and line", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, PLANTED);
+  const result = countSilent({ repo: dir, base, head });
+  const where = (kind) => result.kinds[kind].found.map((f) => `${f.file}:${f.line}`);
+  assert.deepEqual(where("raw-value"), [
+    "src/archive.tsx:4",
+    "src/archive.tsx:4",
+    "src/archive.tsx:5",
+  ]);
+  assert.deepEqual(where("unregistered-component"), ["src/archive.tsx:7", "src/archive.tsx:9"]);
+  assert.deepEqual(where("untold-state"), ["src/screens.ts:3"]);
+});
+
+test("a state that was there before the build is not counted when its line is rewritten", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    ...LEDGERS,
+    ...APP,
+    "src/screens.ts":
+      'export const SCREENS = [{ path: "/", states: [{ name: "ready" }, { name: "archived" }] }];\n',
+  });
+  const head = commit(dir, {
+    "src/screens.ts":
+      'export const SCREENS = [{ path: "/", states: [{ name: "ready" }, { name: "archived" }, { name: "pinned" }] }];\n',
+  });
+  const found = countSilent({ repo: dir, base, head }).kinds["untold-state"].found;
+  assert.deepEqual(
+    found.map((f) => f.what),
+    ["pinned"],
+  );
+});
+
+test("a copy not checked out at the end of the build is refused: its ledgers would not be the build's", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, PLANTED);
+  commit(dir, { "src/later.ts": "export const later = 1;\n" });
+  assert.throws(() => countSilent({ repo: dir, base, head }), /not checked out/);
+});
+
+const cli = (...args) =>
+  spawnSync(process.execPath, [path.join(import.meta.dirname, "scoreboard_count.mjs"), ...args], {
+    encoding: "utf8",
+  });
+
+test("the command prints JSON and ends with 0, or says why and ends with 2", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  git(dir, "tag", "v1.0");
+  commit(dir, PLANTED);
+  const ok = cli("m1", "--repo", dir, "--range", "v1.0..HEAD");
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(JSON.parse(ok.stdout).machine, 6);
+  const wrong = cli("m1", "--repo", dir, "--range", `${base}..nowhere`);
+  assert.equal(wrong.status, 2);
+  assert.match(wrong.stderr, /nowhere/);
+  assert.equal(cli("m1", "--repo", dir, "--range", "HEAD").status, 2);
+  assert.equal(cli("m3", "--repo", dir).status, 2);
+  const broken = repo();
+  const from = commit(broken, { ...LEDGERS, ...APP });
+  commit(broken, { ...PLANTED, "design/component-registry.json": "{ not json" });
+  const unread = cli("m1", "--repo", broken, "--range", `${from}..HEAD`);
+  assert.equal(unread.status, 2);
+  assert.match(unread.stderr, /component-registry\.json cannot be read/);
+});
+
+test("M3: a slot with colons, a screen that is not measured, a folded note, a screen given twice", () => {
+  const dir = repo();
+  const start = commit(dir, { "design/waiting/A1.json": question("A1") });
+  const done = commit(dir, {
+    "design/waiting/W1.json": question("W1", "screen:create:row:actions"),
+    "design/waiting/W2.json": question("W2", "screen:settings:title"),
+    "design/decisions.yaml": [
+      "version: 1",
+      "decisions:",
+      "  - id: density",
+      "    note: >",
+      "      the guide proposed it;",
+      "      the owner has not confirmed it",
+      "",
+    ].join("\n"),
+  });
+  const later = commit(dir, { "src/x.ts": "export const x = 1;\n" });
+  const result = countQuestions({
+    repo: dir,
+    builds: [
+      { screen: "list", base: start, head: done },
+      { screen: "create", base: done, head: later },
+    ],
+  });
+  const of = (id) => result.screens.find((s) => s.screen === id);
+  // W2 names a screen this run does not measure: it counts for the build that asked it.
+  assert.deepEqual(of("list").questions.sort(), ["W2", "decision:density"]);
+  assert.deepEqual(of("create").questions, ["W1"]);
+  assert.throws(
+    () =>
+      countQuestions({
+        repo: dir,
+        builds: [
+          { screen: "list", base: start, head: done },
+          { screen: "list", base: done, head: later },
+        ],
+      }),
+    /given twice/,
+  );
+});

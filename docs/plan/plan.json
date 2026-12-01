@@ -1107,13 +1107,13 @@
           "id": "20.1",
           "what": "Tệp định nghĩa và tệp ngưỡng của tờ điểm, có số bản và luật của chúng",
           "state": "done",
-          "ref": "Đề bài 0022, lát S1, tiêu chí 1 và 2. Ước 150 nghìn token mới. Xong ngày 2026-12-02: docs/scoreboard/definition.json (bản 1: M1, M2, M3, độ lệch, hai chỉ số chẩn đoán, hai thước canh, mỗi thứ một danh sách đóng kèm ai đếm), docs/scoreboard/thresholds.json (bản 1: năm ngưỡng, cả năm còn «proposed»), dấu của từng bản ở docs/scoreboard/versions.json; tools/scoreboard.mjs giữ luật: đổi mà không lên số bản thì đỏ, ngưỡng chưa chốt không phán sống hay chết, ngưỡng đã phán thì giữ bản cũ ở superseded. Bằng chứng: make scoreboard-check; tools/scoreboard_test.mjs đỏ trước khi có mã (docs/trials/item-20-1-tests-red-run.txt)."
+          "ref": "Đề bài 0022, lát S1, tiêu chí 1 và 2. Ước 150 nghìn token mới. Xong ngày 2026-12-02: docs/scoreboard/definition.json (bản 1: M1, M2, M3, độ lệch, hai chỉ số chẩn đoán, hai thước canh, mỗi thứ một danh sách đóng kèm ai đếm), docs/scoreboard/thresholds.json (bản 1: năm ngưỡng, cả năm còn «proposed»), dấu của từng bản ở docs/scoreboard/versions.json; tools/scoreboard.mjs giữ luật: đổi mà không lên số bản thì đỏ, ngưỡng chưa chốt không phán sống hay chết, ngưỡng đã phán thì giữ bản cũ ở superseded. Bằng chứng: make scoreboard-check; tools/scoreboard_test.mjs đỏ trước khi có mã (docs/trials/item-20-1-tests-red-run.txt). Vượt trần: khoảng 299 nghìn token mới trên 150 nghìn; chủ repo cho gộp ngày 2026-12-02: «Gộp và đi tiếp», đáp câu «Gộp PR 241 khi CI xanh và đi tiếp mục 20.2?» (PR 241)."
         },
         {
           "id": "20.2",
           "what": "Lệnh đếm M1 (quyết định lặng lẽ trên mỗi màn) và M3 (câu hỏi thiết kế biên trên mỗi màn)",
-          "state": "todo",
-          "ref": "Đề bài 0022, lát S2, tiêu chí 3 và 4. Lệnh ở tools/ của kho này (câu hỏi mở 5). Ước 250 nghìn."
+          "state": "done",
+          "ref": "Đề bài 0022, lát S2, tiêu chí 3 và 4. Lệnh ở tools/ của kho này (câu hỏi mở 5). Ước 250 nghìn. Xong ngày 2026-12-02: tools/scoreboard_count.mjs đọc một bản dựng như dải commit BASE..HEAD của bản sao. m1 đếm ba loại bằng máy (giá trị viết thẳng, linh kiện sổ không có, trạng thái trang hành vi không kể), mỗi chỗ có tệp và dòng; thiếu sổ thì ghi «không so», không ghi 0; --ledgers đo bản dựng nhánh C theo sổ của nhánh P (độ lệch). Hai loại còn lại (ô cấu trúc không có dòng sổ, điều người dựng tự khai) do người soát đếm: định nghĩa lên bản 2. m3 đếm câu bản dựng thêm vào design/waiting/ và dòng sổ quyết định thành «chưa xác nhận», câu gọi tên màn tính cho màn ấy, câu ở mức repo không tính cho màn nào. Bằng chứng: make scoreboard-check; tools/scoreboard_count_test.mjs đỏ trước khi có mã (docs/trials/item-20-2-tests-red-run.txt)."
         },
         {
           "id": "20.3",

@@ -1,0 +1,402 @@
+// The counting commands of the scoreboard (spec 0022, criteria 3 and 4; docs/scoreboard/definition.json).
+// Both read one build of a screen as a range of commits of a repository: what the build added is
+// what it decided. They count; they judge nothing.
+//
+//   node tools/scoreboard_count.mjs m1 --repo DIR --range BASE..HEAD [--ledgers DIR]
+//     M1, the silent decisions of one build, by kind, against the ledgers of DIR as it stands (the
+//     copy checked out at the end of its build, its gate run). --ledgers reads the ledgers of
+//     another copy (branch P) to measure a build of the control branch against them: the deviation.
+//   node tools/scoreboard_count.mjs m3 --repo DIR --build SCREEN=BASE..HEAD [--build ...]
+//     M3, the design questions each build cost the owner, the builds given in the order they ran.
+//
+// Each prints JSON. A kind with no ledger to compare with says `not_compared` and why: it is never
+// counted as 0. Ends with 0 when it counted, 2 on a wrong call or a range git cannot read.
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The kinds of M1 the machine counts, and those the definition leaves to the reviewer.
+export const MACHINE_KINDS = ["raw-value", "unregistered-component", "untold-state"];
+export const REVIEWER_KINDS = ["structure-cell-without-row", "self-declared"];
+
+// The code of a screen: sources under src/, without tests, stories and generated files.
+const SOURCE = /^src\/(?!generated\/).+(?<!\.test|\.spec|\.stories)\.(tsx?|jsx?|css)$/;
+const SCREEN_LIST = "src/screens.ts";
+const LEDGER = {
+  tokens: "design/tokens.json",
+  registry: "design/component-registry.json",
+  behaviors: "design/behaviors.md",
+  states: "design/states.json",
+  decisions: "design/decisions.yaml",
+  waiting: "design/waiting/",
+};
+// A row of the ledger of decisions that waits on the owner says so in its note, in the words the
+// plugin's decision sheet reads (UNCONFIRMED of its waiting.mjs).
+const UNCONFIRMED = /has not (confirmed|reviewed)/;
+const BUILT_IN = new Set(["Fragment", "Suspense", "StrictMode", "Profiler"]);
+const ALWAYS_TOLD = ["ready"];
+
+const BUFFER = 256 * 1024 * 1024;
+const run = (repo, ...args) =>
+  spawnSync("git", ["-C", repo, "-c", "core.quotepath=false", ...args], {
+    encoding: "utf8",
+    maxBuffer: BUFFER,
+  });
+
+const revision = (repo, rev) => {
+  const found = run(repo, "rev-parse", "--verify", "--quiet", `${rev}^{commit}`);
+  if (found.status !== 0) throw new Error(`git cannot read the revision ${rev} in ${repo}`);
+  return found.stdout.trim();
+};
+
+const showAt = (repo, rev, file) => {
+  const shown = run(repo, "show", `${rev}:${file}`);
+  return shown.status === 0 ? shown.stdout : null;
+};
+
+// The lines a range added, each with its file and line number, from a diff without context.
+const addedLines = (repo, base, head) => {
+  const diff = run(
+    repo,
+    "diff",
+    "--unified=0",
+    "--no-color",
+    "--no-renames",
+    base,
+    head,
+    "--",
+    "src/",
+  );
+  if (diff.status !== 0) {
+    throw new Error(
+      `git cannot compare ${base} and ${head}: ${diff.error?.message ?? diff.stderr}`,
+    );
+  }
+  const lines = [];
+  let file = null;
+  let next = 0;
+  for (const line of diff.stdout.split("\n")) {
+    if (line.startsWith("+++ ")) {
+      file = line === "+++ /dev/null" ? null : line.slice(6).replace(/\t$/, "");
+    } else if (line.startsWith("@@")) {
+      next = Number(/\+(\d+)/.exec(line)?.[1] ?? 0);
+    } else if (line.startsWith("+") && file) {
+      lines.push({ file, line: next, text: line.slice(1) });
+      next += 1;
+    }
+  }
+  return lines;
+};
+
+const isComment = (text) => /^\s*(\/\/|\/\*|\*|\{\/\*)/.test(text);
+// A line without its comments: a block comment inside it, or a trailing one (not a URL's //).
+const withoutComments = (text) =>
+  text.replace(/\{?\/\*.*?\*\/\}?/g, "").replace(/(^|[^:"'])\/\/.*$/, "$1");
+
+// A value written straight into the code where the ledger has a token for that kind of value.
+const PALETTE =
+  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
+const UTILITY =
+  "bg|text|border|ring|fill|stroke|outline|from|via|to|divide|accent|caret|decoration|shadow|placeholder";
+// Only these shapes are seen; a value written another way is left to the reviewer.
+const STYLE = String.raw`(?<=style=\{\{[^}]*`;
+const SPACING_KEYS =
+  "padding|margin|gap|width|height|top|left|right|bottom|inset|borderRadius|fontSize|lineHeight";
+const RAW_PATTERNS = [
+  {
+    what: "hex colour",
+    re: /(?<!(?:href|to)=["'])(?<=["'`(,:[\s])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g,
+  },
+  { what: "colour function", re: /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\((?!\s*var\()/g },
+  {
+    what: "palette colour",
+    re: new RegExp(`\\b(?:${UTILITY})-(?:(?:${PALETTE})-(?:50|[1-9]00|950)|white|black)\\b`, "g"),
+  },
+  // An arbitrary value, but not a variant (data-[state=open]:) nor a token (text-[var(--x)]).
+  { what: "arbitrary value", re: /\b[a-z][a-z0-9-]*-\[(?!var\()[^\]\s]+\](?!:)/g },
+  {
+    what: "length in a style",
+    re: new RegExp(`${STYLE}:\\s*["']?)\\d+(?:\\.\\d+)?(?:px|rem|em)\\b`, "g"),
+  },
+  {
+    what: "number in a style",
+    re: new RegExp(`${STYLE}\\b(?:${SPACING_KEYS}):\\s*)\\d+(?:\\.\\d+)?(?![\\d.%a-z"'])`, "g"),
+  },
+];
+const CSS_LENGTH = { what: "length in css", re: /\b\d+(?:\.\d+)?(?:px|rem|em)\b/g };
+// Where tokens are defined, and media queries, are not decisions of a screen.
+const NOT_A_VALUE = /^\s*(--[\w-]+\s*:|@media|@container)/;
+
+const rawValuesOf = ({ file, line, text: written }) => {
+  const text = withoutComments(written);
+  if (file.endsWith(".css") && NOT_A_VALUE.test(text)) return [];
+  const patterns = file.endsWith(".css") ? [...RAW_PATTERNS, CSS_LENGTH] : RAW_PATTERNS;
+  const spans = patterns.flatMap(({ what, re }) =>
+    [...text.matchAll(re)].map((m) => ({
+      what,
+      start: m.index,
+      end: m.index + m[0].length,
+      value: m[0],
+    })),
+  );
+  spans.sort((a, b) => a.start - b.start || b.end - a.end);
+  const kept = [];
+  for (const span of spans) {
+    if (kept.length > 0 && span.start < kept[kept.length - 1].end) continue;
+    kept.push(span);
+  }
+  return kept.map((span) => ({ file, line, what: span.what, value: span.value }));
+};
+
+// A JSX tag of a component; a one-letter name or one followed by extends is a type parameter.
+const COMPONENT = /(?<![\w$.])<([A-Z][A-Za-z0-9]+)(?:\.[A-Za-z0-9.]+)?(?!\s+extends\b)(?=[\s/>])/g;
+
+const toldStates = (behaviors, states) => {
+  const told = new Set(ALWAYS_TOLD);
+  for (const m of behaviors.matchAll(/^\s*-\s+\*\*[^*\n]*\(([a-z][a-z -]*)\)\s*:\*\*/gm))
+    told.add(m[1].trim().replace(/\s+/g, "-"));
+  for (const name of states?.required ?? []) told.add(name);
+  return told;
+};
+
+const parseJson = (text, name) => {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${name} cannot be read as JSON: ${error.message}`, { cause: error });
+  }
+};
+
+// The ledgers a build is measured against, read from a copy as it stands at the end of the build:
+// some of them are derived and kept out of git (the component registry is written again by the
+// design gate). Those of the repository itself, or of another copy (branch P) when `ledgers` names
+// one.
+const ledgerReader = (dir) => (file) => {
+  const full = path.join(dir, file);
+  return existsSync(full) ? readFileSync(full, "utf8") : null;
+};
+
+const notCompared = (file) => ({ not_compared: `no ${file} to compare with` });
+
+// The names of the states a list of screens gives, each with the line it stands on.
+const stateNames = (text) => {
+  const names = new Map();
+  (text ?? "").split("\n").forEach((line, index) => {
+    for (const m of line.matchAll(/\bname:\s*["']([^"']+)["']/g)) {
+      if (!names.has(m[1])) names.set(m[1], index + 1);
+    }
+  });
+  return names;
+};
+
+const registryNames = (text) => {
+  const components = parseJson(text, LEDGER.registry).components;
+  if (!Array.isArray(components)) throw new Error(`${LEDGER.registry} has no list of components`);
+  return new Set(components.map((c) => c?.name));
+};
+
+export function countSilent({ repo, base, head, ledgers = null }) {
+  const from = revision(repo, base);
+  const to = revision(repo, head);
+  // The repository's own ledgers are read as they stand: the copy must stand at the build's end.
+  if (!ledgers && revision(repo, "HEAD") !== to) {
+    throw new Error(`${repo} is not checked out at ${head}: its ledgers would not be the build's`);
+  }
+  const read = ledgerReader(ledgers ?? repo);
+  const added = addedLines(repo, from, to).filter((l) => SOURCE.test(l.file) && !isComment(l.text));
+  const kinds = {};
+
+  const tokens = read(LEDGER.tokens);
+  kinds["raw-value"] =
+    tokens === null ? notCompared(LEDGER.tokens) : { found: added.flatMap(rawValuesOf) };
+
+  const registry = read(LEDGER.registry);
+  if (registry === null) kinds["unregistered-component"] = notCompared(LEDGER.registry);
+  else {
+    const known = registryNames(registry);
+    const seen = new Map();
+    for (const l of added.filter((a) => /\.(tsx|jsx)$/.test(a.file))) {
+      for (const m of l.text.matchAll(COMPONENT)) {
+        const name = m[1];
+        if (known.has(name) || BUILT_IN.has(name) || seen.has(name)) continue;
+        seen.set(name, { file: l.file, line: l.line, what: name });
+      }
+    }
+    kinds["unregistered-component"] = { found: [...seen.values()] };
+  }
+
+  const behaviors = read(LEDGER.behaviors);
+  if (behaviors === null) kinds["untold-state"] = notCompared(LEDGER.behaviors);
+  else {
+    const statesText = read(LEDGER.states);
+    const told = toldStates(behaviors, statesText ? parseJson(statesText, LEDGER.states) : null);
+    // The states the build added: those the list of screens names at its end and not at its start.
+    const before = stateNames(showAt(repo, from, SCREEN_LIST));
+    const found = [...stateNames(showAt(repo, to, SCREEN_LIST))]
+      .filter(([name]) => !before.has(name) && !told.has(name))
+      .map(([name, line]) => ({ file: SCREEN_LIST, line, what: name }));
+    kinds["untold-state"] = { found };
+  }
+
+  for (const kind of MACHINE_KINDS) {
+    if (kinds[kind].found) kinds[kind] = { count: kinds[kind].found.length, ...kinds[kind] };
+  }
+  const compared = MACHINE_KINDS.filter((kind) => kinds[kind].count !== undefined);
+  return {
+    range: `${from}..${to}`,
+    ledgers: ledgers ?? repo,
+    kinds,
+    machine: compared.reduce((total, kind) => total + kinds[kind].count, 0),
+    not_compared: MACHINE_KINDS.filter((kind) => kinds[kind].count === undefined),
+    reviewer: REVIEWER_KINDS,
+  };
+}
+
+// The note of each row of the ledger of decisions, a folded or literal block read whole.
+const notesOf = (ledger) => {
+  const notes = new Map();
+  let row = null;
+  let block = null;
+  for (const line of ledger.split("\n")) {
+    if (block && (/^\s*$/.test(line) || line.search(/\S/) > block.indent)) {
+      notes.set(row, `${notes.get(row)} ${line.trim()}`);
+      continue;
+    }
+    block = null;
+    const id = /^\s*-\s+id:\s*["']?([^"'\s]+)/.exec(line);
+    if (id) row = id[1];
+    const note = /^(\s+)note:\s*(.*)$/.exec(line);
+    if (row && note) {
+      notes.set(row, note[2]);
+      if (/^[>|][+-]?$/.test(note[2].trim())) block = { indent: note[1].length };
+    }
+  }
+  return notes;
+};
+
+// The questions waiting on the owner at one revision: the files of the waiting list by their id,
+// and the rows of the ledger of decisions whose note says nobody confirmed them.
+const questionsAt = (repo, rev) => {
+  const questions = new Map();
+  const listed = run(repo, "ls-tree", "--name-only", `${rev}`, LEDGER.waiting);
+  const files =
+    listed.status === 0 ? listed.stdout.split("\n").filter((f) => f.endsWith(".json")) : [];
+  for (const file of files) {
+    const q = parseJson(showAt(repo, rev, file), file);
+    questions.set(String(q.id ?? path.basename(file, ".json")), { item: q.item ?? null });
+  }
+  const ledger = showAt(repo, rev, LEDGER.decisions);
+  for (const [row, note] of notesOf(ledger ?? "")) {
+    if (UNCONFIRMED.test(note)) questions.set(`decision:${row}`, { item: null });
+  }
+  const design = run(repo, "ls-tree", "--name-only", `${rev}`, "design/");
+  return { questions, kept: design.status === 0 && design.stdout.trim() !== "" };
+};
+
+// The screen of an item screen:ID:SLOT; the slot may hold colons of its own.
+const SCREEN_ITEM = "screen:";
+const screenOf = (item) => {
+  if (!item?.startsWith(SCREEN_ITEM)) return null;
+  const end = item.indexOf(":", SCREEN_ITEM.length);
+  return end === -1 ? item.slice(SCREEN_ITEM.length) : item.slice(SCREEN_ITEM.length, end);
+};
+
+export function countQuestions({ repo, builds }) {
+  const names = builds.map((b) => b.screen);
+  const twice = names.find((name, index) => names.indexOf(name) !== index);
+  if (twice) throw new Error(`the screen ${twice} is given twice: one build per screen`);
+  const measured = builds.map((build) => ({
+    ...build,
+    from: questionsAt(repo, revision(repo, build.base)),
+    to: questionsAt(repo, revision(repo, build.head)),
+  }));
+  const screens = new Map(measured.map((b) => [b.screen, []]));
+  const owner = new Map();
+  // A question a build added counts for that build's screen, or for the screen its item names.
+  for (const build of measured) {
+    for (const [id, q] of build.to.questions) {
+      if (build.from.questions.has(id) || owner.has(id)) continue;
+      const named = screenOf(q.item);
+      owner.set(id, named && screens.has(named) ? named : build.screen);
+    }
+  }
+  // A question no build added counts for the screen its item names, or for none.
+  const repoLevel = [];
+  for (const build of measured) {
+    for (const [id, q] of [...build.from.questions, ...build.to.questions]) {
+      if (owner.has(id)) continue;
+      const named = screenOf(q.item);
+      if (named && screens.has(named)) owner.set(id, named);
+      else if (!repoLevel.includes(id)) repoLevel.push(id);
+    }
+  }
+  for (const [id, screen] of owner) screens.get(screen).push(id);
+  return {
+    screens: measured.map((build) => {
+      if (!build.to.kept) {
+        return {
+          screen: build.screen,
+          not_compared: `no ${LEDGER.waiting} and no ${LEDGER.decisions} to count from`,
+        };
+      }
+      const questions = screens.get(build.screen);
+      return { screen: build.screen, count: questions.length, questions };
+    }),
+    repo_level: repoLevel,
+  };
+}
+
+const USAGE = `usage:
+  node tools/scoreboard_count.mjs m1 --repo DIR --range BASE..HEAD [--ledgers DIR]
+  node tools/scoreboard_count.mjs m3 --repo DIR --build SCREEN=BASE..HEAD [--build ...]`;
+
+const parseRange = (text) => {
+  const at = (text ?? "").indexOf("..");
+  if (at <= 0 || at + 2 >= text.length) throw new Error(`a range is BASE..HEAD, not ${text}`);
+  return { base: text.slice(0, at), head: text.slice(at + 2) };
+};
+
+const flagsOf = (args) => {
+  const flags = { build: [] };
+  for (let i = 0; i < args.length; i += 2) {
+    const name = args[i]?.replace(/^--/, "");
+    if (!["repo", "range", "ledgers", "build"].includes(name) || args[i + 1] === undefined) {
+      throw new Error(`unknown or empty flag ${args[i]}`);
+    }
+    if (name === "build") flags.build.push(args[i + 1]);
+    else flags[name] = args[i + 1];
+  }
+  if (!flags.repo) throw new Error("--repo is needed");
+  return flags;
+};
+
+const main = ([what, ...args]) => {
+  try {
+    const flags = flagsOf(args);
+    let result;
+    if (what === "m1")
+      result = countSilent({
+        repo: flags.repo,
+        ...parseRange(flags.range),
+        ledgers: flags.ledgers ?? null,
+      });
+    else if (what === "m3") {
+      if (flags.build.length === 0) throw new Error("give at least one --build SCREEN=BASE..HEAD");
+      const builds = flags.build.map((text) => {
+        const [screen, range] = text.split("=");
+        return { screen, ...parseRange(range) };
+      });
+      result = countQuestions({ repo: flags.repo, builds });
+    } else throw new Error(USAGE);
+    console.log(JSON.stringify(result, null, 2));
+    return 0;
+  } catch (error) {
+    console.error(`scoreboard_count: ${error.message}`);
+    return 2;
+  }
+};
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = main(process.argv.slice(2));
+}
