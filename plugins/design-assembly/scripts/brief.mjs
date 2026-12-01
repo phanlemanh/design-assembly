@@ -13,8 +13,10 @@
 // answers none: every question goes through the decision sheet. No model is
 // called and no clock is read for the sheet, so the same repository gives the same sheet, byte
 // for byte; the one day a clock gives is the day a queued question says it was asked.
-// Read-only but for one flag. With --out it writes the sheet as a document into that folder and
-// nowhere else. Only with --queue does anything reach the repository: each open slot as one new
+// It writes nothing into the repository but for one flag, and leaves one mark outside it: a file of
+// the machine's temporary folder that says this screen's brief was read, which the hook asking for
+// the brief before a screen is built looks for (brief-marks.mjs). With --out it writes the sheet as a
+// document into that folder and nowhere else. Only with --queue does anything reach the repository: each open slot as one new
 // file of the waiting list, made by the decision sheet's own code, all of them or none, and never
 // over a file that is there; that file carries the day the question was asked, as every question
 // of the waiting list does.
@@ -26,6 +28,7 @@ import { stdout } from "node:process";
 
 import { SLOTS_IN_WORDS, writeFiles, writtenFiles } from "./apply.mjs";
 import { older } from "./asking.mjs";
+import { markBrief } from "./brief-marks.mjs";
 import {
   ASK,
   beyondNote,
@@ -347,6 +350,9 @@ async function main(args) {
   const queued = queue ? queueOf(call.target, call.words[0]) : null;
   const result = queued ? queued.result : brief(call.target, call.words[0]);
   const handed = await handOver(asked, call.target, (origin) => sheetOf(result, origin));
+  // The sheet was made and handed over: the mark the hook brief-first looks for, outside the
+  // repository.
+  markBrief(call.target, call.words[0]);
   // Only new files of the waiting list, only when asked, and last: once they are written nothing
   // else of the call can fail.
   const lines = queued ? writeFiles(call.target, queued.files, false) : [];

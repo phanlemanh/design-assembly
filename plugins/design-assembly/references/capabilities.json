@@ -542,7 +542,7 @@
           ]
         }
       ],
-      "limit": "brief-run-before-building-unheld",
+      "limit": "brief-first-sees-claude-code-edits-only",
       "layers": ["templates"],
       "tiers": ["templates"]
     },

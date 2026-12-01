@@ -244,7 +244,7 @@ test("on a repository with a browser every state is drawn at the narrowest and t
   }
   const out = runFolder(ROOT, "plugin-book-test");
   rmSync(path.join(ROOT, out), { recursive: true, force: true });
-  const drawn = run(BOOK, "--target", ROOT, "--audience", "builder", "--out", out);
+  const drawn = run(BOOK, "--target", ROOT, "--audience", "builder", "--out", path.join(ROOT, out));
   assert.equal(drawn.status, 0, drawn.stderr);
   assert.doesNotMatch(drawn.stdout, /without pictures|drawing stopped/, drawn.stdout);
   const page = readFileSync(path.join(ROOT, out, "book.html"), "utf8");

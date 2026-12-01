@@ -691,6 +691,13 @@
       "scripts": "1503954a3ceddbb52dbbd388a27d618917bb73ae",
       "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456",
       "note": "The wall owner-calls tells a renamed page of a kind of screen from a new one (item 18.7): a page that left and a page that came, more than half of whose lines that say something, and at least three, are alike once the kind's name inside is renamed with the file, is the same kind renamed and asks the owner nothing; the branch facts list it under pages_renamed. The lines of dashes around front matter and short lines are not counted, so two short pages of different kinds are never taken for a rename. For a repository in operation nothing it checks changes, except that renaming the page of a kind no longer waits for the owner. The core count stays 71."
+    },
+    {
+      "version": "0.107.0",
+      "templates": "8c41e307626072d4364bcc3e8f9ce63a4c142bb6",
+      "scripts": "1b1d7cf325b374cbcf6eb00e3b61687570edf369",
+      "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456",
+      "note": "A folder named with --out for the book is read from where the command runs, as every document's is; with none, the book still goes to coverage/design-book of the target (item 18.4). The plugin now declares a PreToolUse hook (scripts/brief-first.mjs): in a Claude Code session with the plugin, an edit of the file that draws a screen of the ledger of screens is stopped until the brief of that screen was read within a working day, with the call that reads it; the brief leaves its mark in the machine's temporary files, never in the repository. For a repository in operation nothing its gate checks changes; a builder that edits a screen's file without reading its brief is now stopped once and told the call. The core count stays 71."
     }
   ]
 }

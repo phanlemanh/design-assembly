@@ -1668,7 +1668,7 @@ async function drawStates(target, facts) {
 async function exportBook(target, file, format, out) {
   if (format === "pdf") {
     // A wide sheet, one after another: the book is laid out for a screen.
-    const printed = path.resolve(target, out, PRINTED);
+    const printed = path.join(out, PRINTED);
     const done = await printPdf(target, file, printed, { width: "1440px", height: "1018px" });
     return done.problem ? { problem: done.problem } : { files: [printed] };
   }
@@ -1684,7 +1684,7 @@ async function exportBook(target, file, format, out) {
     await page.goto(pathToFileURL(file).href);
     const sheets = page.locator(".sheet");
     for (let i = 0; i < (await sheets.count()); i += 1) {
-      files.push(path.resolve(target, out, `sheet-${String(i).padStart(2, "0")}.png`));
+      files.push(path.join(out, `sheet-${String(i).padStart(2, "0")}.png`));
       await sheets.nth(i).screenshot({ path: files.at(-1) });
     }
   } catch (error) {
@@ -1743,8 +1743,11 @@ async function main(args) {
   if (!["client", "builder"].includes(audience) || !["html", "pdf", "png"].includes(format)) {
     throw new Refusal("--audience is client or builder; --format is html, pdf or png");
   }
-  const out = value("--out") ?? OUT;
-  const file = path.resolve(target, out, PAGE);
+  // A folder named here is read from where the command runs, as every document's is: the book is
+  // written where the person asked, and in the target only when no folder is named.
+  const named = value("--out");
+  const out = named === undefined ? path.resolve(target, OUT) : path.resolve(named);
+  const file = path.join(out, PAGE);
   const lines = [];
   const end = (files, work) =>
     finish({
@@ -1756,8 +1759,8 @@ async function main(args) {
   if (value("--dry-run")) {
     // No browser is opened for a preview, so the pictures of a png book, one per sheet, cannot be
     // counted here: the page and the file to print are named, the sheets are not.
-    const files = [file, ...(format === "pdf" ? [path.resolve(target, out, PRINTED)] : [])].map(
-      (item) => changeOf(target, item),
+    const files = [file, ...(format === "pdf" ? [path.join(out, PRINTED)] : [])].map((item) =>
+      changeOf(target, item),
     );
     for (const item of files) lines.push(`${item.change.padEnd(9)} ${item.path}`);
     if (format === "png")
@@ -1771,7 +1774,7 @@ async function main(args) {
   if (drawn.problem) lines.push(`note: no picture was drawn: ${drawn.problem}`);
   for (const what of drawn.partial ?? []) lines.push(`note: ${what}`);
   const files = [changeOf(target, file)];
-  mkdirSync(path.resolve(target, out), { recursive: true });
+  mkdirSync(out, { recursive: true });
   writeFileSync(
     file,
     renderBook(facts, {
@@ -1790,16 +1793,14 @@ async function main(args) {
   let exported = {};
   if (format !== "html") {
     // What was in the folder before, so a file written over is said to be updated, not created.
-    const before = new Set(readdirSync(path.resolve(target, out)));
+    const before = new Set(readdirSync(out));
     exported = await exportBook(target, file, format, out);
     for (const item of exported.files ?? []) {
       const change = before.has(path.basename(item)) ? "update" : "create";
       files.push(fileChange(nameIn(target, item), change));
     }
     lines.push(
-      exported.problem
-        ? `note: ${exported.problem}`
-        : `also written as ${format} in ${path.resolve(target, out)}`,
+      exported.problem ? `note: ${exported.problem}` : `also written as ${format} in ${out}`,
     );
   }
   // A book with no picture, or with some missing, or in fewer formats than asked, is a book all
