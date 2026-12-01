@@ -1118,8 +1118,8 @@
         {
           "id": "20.3",
           "what": "Bộ đề bản 1 (màn danh sách, tạo mới, sửa trên đối tượng mẫu), cách chấm kín, tờ điểm và lệnh xu hướng",
-          "state": "todo",
-          "ref": "Đề bài 0022, lát S3, tiêu chí 5, 6 và 8. Trước khi viết đề của nhánh đối chứng, thử gỡ phần của plugin khỏi một bản sao xem ứng dụng còn dựng được không. Ước 150 nghìn."
+          "state": "done",
+          "ref": "Đề bài 0022, lát S3, tiêu chí 5, 6 và 8. Trước khi viết đề của nhánh đối chứng, thử gỡ phần của plugin khỏi một bản sao xem ứng dụng còn dựng được không. Ước 150 nghìn. Xong ngày 2026-12-02: docs/scoreboard/tasks/v1.json, bộ đề bản 1, ba màn trên Item (danh sách «Mục đang chờ», tạo mới, sửa), mỗi màn một đề cùng chữ cho hai nhánh, và cách chuẩn bị hai bản sao; docs/scoreboard/blind-verdicts.md, cách chấm kín và hình tệp lượt đo; tools/scoreboard_run.mjs đưa đề, bốc và niêm phong bảng nhãn, giữ tệp lượt đo (mọi ô một số hay «chưa đo» kèm lý do, lời chấm có lời chủ repo, ngày và câu hỏi, dấu bảng nhãn trong một commit trước lời chấm đầu, bảng nhãn khớp dấu, lượt đã xong không bị viết lại) và in xu hướng mỗi lượt một dòng. Thử gỡ phần của plugin khỏi một bản sao trên 5c6262e: gỡ cả design/ thì ứng dụng không dựng được, vì src/components/ui/typed-table.tsx nhập design/columns.json; giữ tệp ấy thì bản sao qua typecheck, lint, 84 bài kiểm và vite build. Bằng chứng: make scoreboard-check; tools/scoreboard_run_test.mjs đỏ trước khi có mã (docs/trials/item-20-3-tests-red-run.txt). Vượt trần: khoảng 700 nghìn token mới trên 150 nghìn (gồm cả tờ chốt ngưỡng của 20.4); phần lớn đến từ những lần chờ lời chủ repo, khi bộ nhớ đệm hết hạn và cả ngữ cảnh của phiên chạy được ghi lại; chủ repo cho sửa đủ năm điều người soát nêu ngày 2026-12-02: «Sửa đủ năm», đáp câu «Mục 20.3: sửa đủ năm điều người soát nêu (≈195k)?». Giai đoạn chạm trần 1,6 triệu: chủ repo đáp «Đi tiếp, phiên mới» ngày 2026-12-02, đáp câu «Vượt trần giai đoạn: gộp 20.3, 20.4 rồi đo 20.5 bằng phiên mới?»."
         },
         {
           "id": "20.4",
