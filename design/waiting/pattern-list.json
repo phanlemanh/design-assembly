@@ -1,0 +1,12 @@
+{
+  "id": "pattern-list",
+  "question": "Keep the kind of screen list? It is the kind danh-sach under an English name: the same page, renamed, with nothing else changed.",
+  "recommendation": "Keep it: the page design/patterns/list.md is the page design/patterns/danh-sach.md moved, and the two screens of the kind point at the new name.",
+  "basis": "The repository's own rule says file names and identifiers are English; the owner asked for the rename on 2026-12-01.",
+  "hard_to_undo": false,
+  "item": "pattern:list",
+  "asked_on": "2026-12-01",
+  "answer": "keep",
+  "by": "Phan Le Manh",
+  "on": "2026-12-01"
+}

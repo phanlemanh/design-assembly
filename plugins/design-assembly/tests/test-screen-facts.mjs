@@ -67,7 +67,7 @@ test("on this repository: each screen with its route, family, the states it must
   assert.deepEqual(Object.keys(byId).sort(), ["overdue", "reference"]);
   const reference = byId.reference;
   assert.equal(reference.route, "/");
-  assert.equal(reference.family, "danh-sach");
+  assert.equal(reference.family, "list");
   assert.equal(reference.title, "screenTitle");
   assert.equal(reference.status, "built");
   assert.deepEqual(reference.must_have, ["loading", "empty", "error", "no-results"]);
@@ -100,7 +100,7 @@ test("the screens a feature touches are named by id or by route; one the ledger 
   );
   // A person reads the same, one screen per line, and what the ledger does not have.
   const text = facts(ROOT, "--screens", "overdue,settings").stdout;
-  assert.match(text, /overdue \/overdue \(danh-sach\)/);
+  assert.match(text, /overdue \/overdue \(list\)/);
   assert.match(text, /must have: loading, empty, error, no-results/);
   assert.match(text, /not in the ledger of screens: settings/);
 });

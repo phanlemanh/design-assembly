@@ -477,7 +477,7 @@ test("in this repository a kind of screen is found by the words of its main task
   const result = find(ROOT, { words: "danh sách", kind: "screen-kind" });
   assert.deepEqual(
     result.matches.map((match) => [match.name, match.store, match.file]),
-    [["danh-sach", "screen-kinds", "design/patterns/danh-sach.md"]],
+    [["list", "screen-kinds", "design/patterns/list.md"]],
   );
   assert.equal(result.matches[0].reference, "src/example/ReferenceScreen.tsx");
 });

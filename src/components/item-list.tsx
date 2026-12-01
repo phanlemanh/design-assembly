@@ -2,7 +2,7 @@
 //
 // A list of items with everything shown in its place: the filter, and the table or the one state
 // that stands for it — loading, a failure to try again, nothing yet, nothing found. Every screen
-// of the list kind draws it the same way (design/patterns/danh-sach.md); a screen gives its words
+// of the list kind draws it the same way (design/patterns/list.md); a screen gives its words
 // for "nothing yet" and the actions on a row.
 import type { ReactNode, Ref } from "react";
 

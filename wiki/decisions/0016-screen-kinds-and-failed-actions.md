@@ -9,7 +9,7 @@ sources:
   - plugins/design-assembly/templates/tools/design-assembly/screens.mjs
   - plugins/design-assembly/templates/owned/templates.spec.ts.template
   - plugins/design-assembly/scripts/apply.mjs
-  - design/patterns/danh-sach.md
+  - design/patterns/list.md
   - design/screen-sizes.json
   - src/lib/notify.ts
   - tests/failed-action.test.tsx

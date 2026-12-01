@@ -2,7 +2,7 @@
 //
 // How a list of items is drawn: the same columns, the same status badge, the same name that opens
 // the record. Two screens show the same table, so a person reads them as one thing
-// (design/patterns/danh-sach.md). A screen that wants a different column changes it here.
+// (design/patterns/list.md). A screen that wants a different column changes it here.
 import type { ReactNode } from "react";
 
 import { ITEM_STATUS } from "@/components/item-status";
