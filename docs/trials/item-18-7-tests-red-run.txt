@@ -1,0 +1,14 @@
+Item 18.7 (small items): the new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-owner-calls.mjs and tests/test-run-folders.mjs (owner-calls.mjs reads a renamed page of a kind as a new kind; six tests write into fixed folders of coverage/)
+✖ the wall: a page of a kind renamed, its name inside renamed with it, is not a new kind (295.0095ms)
+✖ no test writes into a fixed folder of coverage/ that another run would clear (7.2745ms)
+
+«two runs get two folders, each of its own run» was never seen red: it holds the helper the fix brought with it, written before the six tests were moved onto it.
+
+== Run 2: node --test tests/test-owner-calls.mjs (after the independent review: owner-calls.mjs as it stood before it, counting fences and short lines, taking a pair at half the lines, and pairing first come first)
+✖ the wall: a page of a kind renamed, its name inside renamed with it, is not a new kind (1027.61025ms)
+✖ the wall: two short pages that share only their fences and a heading are two kinds, not a rename (296.231708ms)
+
+The first line is the case the review found: a page whose text is mostly new shared two fences and the kind's line with the page that left, half its lines, and passed as a rename. «with two pages gone and two come, each is paired with the page it is most like» was never seen red: pairing in the order the pages come chose the right pairs there too.

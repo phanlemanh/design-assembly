@@ -80,16 +80,19 @@ Tầm nhìn đạt khi, theo thứ tự:
 
 1. Mỗi sổ của hợp đồng có đúng một hình dạng, viết thành tài liệu, và cả ba bên đọc được hình dạng
    đó. Hôm nay sổ linh kiện có ba, sổ màn có hai.
-2. Ở Inventory, không cài phần nào của sàn, số câu lõi «máy giữ và chạy lại» lớn hơn 0 và tăng qua
-   từng lát; hôm nay là 0 trên 24 câu đã đáp.
-3. Bảng mẫu và cuốn sổ vẽ được trên Inventory.
-4. Một khối mới vào Inventory qua đường nhập kho của plugin, từ nhu cầu tới dòng sổ, không dùng công
-   cụ viết tay nào của Inventory.
-5. Số công cụ design viết tay của Inventory giảm, đếm được: mỗi công cụ ở bảng «Những gì chuyển
+2. Ở một repo đã có, không cài phần nào của sàn, số câu lõi «máy giữ và chạy lại» lớn hơn 0 và
+   tăng qua từng lát; lúc đề bài này được viết, ở repo kiểm chứng đầu tiên là 0 trên 24 câu đã đáp.
+3. Bảng mẫu và cuốn sổ vẽ được trên một repo đã có.
+4. Một khối mới vào một repo đã có qua đường nhập kho của plugin, từ nhu cầu tới dòng sổ, không dùng
+   công cụ viết tay nào của repo ấy.
+5. Số công cụ design viết tay của một repo đã có giảm, đếm được: mỗi công cụ ở bảng «Những gì chuyển
    chỗ» hoặc bị thay, hoặc được ghi rõ là ở lại và vì sao.
 6. Một kho thứ hai cùng họ thừa hưởng lõi của họ: không hỏi lại câu đã trả lời, và dùng lại ít nhất
    một khối đã nâng hạng.
 7. Lõi không chứa tên thư viện hay nền dựng nào ngoài thư mục bộ chuyển; có bài kiểm cho điều đó.
+
+Tiêu chí 2 đến 5 được viết lại ngày 2026-12-01 (mục 18.7) theo lời đáp của chủ repo ngày 2026-11-16 ở câu C7 của
+hàng chờ, «keep», tức nhận khuyến nghị «Viết lại: tiêu chí đo plugin, không đo một repo».
 
 ## Domain impact
 

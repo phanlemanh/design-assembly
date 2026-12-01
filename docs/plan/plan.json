@@ -1038,8 +1038,8 @@
         {
           "id": "18.7",
           "what": "Việc nhỏ lẻ: tiêu chí nêu tên một repo, thư mục đầu ra dùng chung của bài kiểm, bằng chứng của sàn mà adopt --starter không giữ",
-          "state": "todo",
-          "ref": "Ba mục của nhóm «Việc nhỏ lẻ». Khung dựng của kho đứng ở bản cũ của repo-setup thuộc tờ quyết 17.0, vì nâng nó có thể chạm tệp chạy CI."
+          "state": "done",
+          "ref": "Ba mục của nhóm «Việc nhỏ lẻ». Khung dựng của kho đứng ở bản cũ của repo-setup thuộc tờ quyết 17.0, vì nâng nó có thể chạm tệp chạy CI. Xong ngày 2026-12-01, plugin 0.106.0: bức tường owner-calls tách việc đổi tên một trang họ màn khỏi việc thêm họ mới (trang rời và trang đến có ít nhất nửa số dòng chung, tên họ bên trong đổi theo, thì là đổi tên; branch facts ghi pages_renamed); các bài kiểm vẽ vào repo mẫu (tờ mẫu, cuốn sổ, mắt lõi, hướng) mỗi lần chạy ghi vào thư mục riêng của lần chạy; bốn tiêu chí của đề bài 0002 được viết lại thành «một repo đã có», theo lời đáp «keep» của chủ repo ngày 2026-11-16 ở câu C7 (nhận khuyến nghị «Viết lại: tiêu chí đo plugin, không đo một repo»). Bằng chứng của sàn mà adopt --starter không giữ vẫn là lời chủ repo (sửa ở sàn của kho chuẩn repo, hay nhận tệp ấy ở known-proofs.json): nó vào câu hỏi gộp của mục 18.4. Bằng chứng: plugins/design-assembly/tests/test-owner-calls.mjs và tests/test-run-folders.mjs, đỏ trước khi có mã (docs/trials/item-18-7-tests-red-run.txt)."
         }
       ],
       "done_when": [
@@ -1142,20 +1142,6 @@
       "stage": 18,
       "why_not_now": "Chỉ sửa khi một repo thật đụng tới",
       "group": "screen-build"
-    },
-    {
-      "on": "2026-11-15",
-      "what": "Bốn tiêu chí của đề bài 0002 nêu tên một repo",
-      "stage": 18,
-      "why_not_now": "Là một câu của hàng chờ, trả lời qua decide",
-      "group": "small"
-    },
-    {
-      "on": "2026-11-15",
-      "what": "Bài kiểm bảng mẫu và cuốn sổ của plugin dùng chung một thư mục đầu ra, nên nhiều bản chạy cùng lúc trong một thư mục làm việc xoá tệp của nhau",
-      "stage": 18,
-      "why_not_now": "Một bản make check không gặp; chỉ lộ khi đo độ ổn định bằng nhiều bản song song",
-      "group": "small"
     },
 
     {
@@ -1285,13 +1271,6 @@
       "what": "Các khoá của trang họ màn trong hợp đồng của plugin là tiếng Việt không dấu (nhom, doi_tuong, khuon, ten, nhap, nhan_dien, mau_dang_chay, khe_bat_buoc, cam_ngoai_khuon, ngoai_le, don_vi, nhan_viec), trong khi mọi định danh khác là tiếng Anh; chủ repo thấy chữ tiếng Việt lọt vào đầu ra tiếng Anh và chọn «Đổi tên, gác khoá» ngày 2026-12-01. Việc cần làm: khoá tiếng Anh, đọc được cả hai bộ, ghi ra bộ tiếng Anh; kèm một lượt quét các định danh tiếng Việt khác.",
       "stage": 19,
       "why_not_now": "Đổi hợp đồng sổ; hình trang dùng chung với kit nghiệm thu và mọi repo đã có trang họ màn, nên cần đề bài riêng và lời chủ repo ở từng kho"
-    },
-    {
-      "on": "2026-12-01",
-      "what": "Bức tường owner-calls đọc việc đổi tên một trang họ màn là một họ màn mới: nhánh đổi design/patterns/danh-sach.md thành list.md bị chặn cho tới khi chủ repo đáp câu pattern:list, dù không có họ màn nào mới.",
-      "stage": 18,
-      "why_not_now": "Hiếm gặp; lần đổi tên này chủ repo đáp một câu là qua",
-      "group": "small"
     }
   ]
 }

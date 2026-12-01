@@ -3311,6 +3311,17 @@
       "note": "Where a repository took a block of a core and has no browser test of floating parts, the gate does not open the floating parts of the block and says only that the test is missing and an upgrade writes it (finding 8 of the same trial); until then, the full text a part shows under the pointer is not checked."
     },
     {
+      "id": "kind-rename-said-nowhere",
+      "area": "checks",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["trials"],
+      "status": "open",
+      "note": "A page of a kind of screen the wall reads as renamed (more than half of its lines that say something, and at least three, come again under the new name) asks the owner nothing, and the wall says nothing of the rename: the branch facts list it under pages_renamed, which nothing prints. Whether a screen of the ledger still names the kind by its old name is for the checks of the ledger of screens, not this wall."
+    },
+    {
       "id": "values-under-a-cascade-layer-unread",
       "area": "adopt",
       "kind": "wrong-signal",

@@ -107,6 +107,37 @@ export function rootColour(css) {
 const MAINS = ["origin/HEAD", "origin/main", "origin/master", "main", "master"];
 const NO_MAIN = `name the main branch with "main" on the check in design/theme.json, or fetch it (a shallow checkout fetches it from the remote named origin)`;
 const pageName = (file) => path.posix.basename(file, ".md");
+
+// The share of the lines of a page that must come again for a page to be the same one renamed, more
+// than half as git itself takes for a rename, and the fewest lines that must: a line counts only
+// when it says something (MEANING characters or more, the dashes around front matter never).
+const SAME_PAGE = 0.5;
+const FEWEST_SHARED = 3;
+const MEANING = 8;
+
+// How much a page that came is one that left, renamed, from 0 to 1: with the old name of the kind
+// written as the new one, the share of the longer page's lines that say something found in both;
+// 0 where fewer than FEWEST_SHARED such lines are.
+function sameKind(was, text, from, to) {
+  const lines = (page) =>
+    page
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length >= MEANING && !/^-{3,}$/.test(line));
+  const old = lines(was.replaceAll(from, to));
+  const now = lines(text);
+  const left = [...old];
+  let shared = 0;
+  for (const line of now) {
+    const at = left.indexOf(line);
+    if (at !== -1) {
+      shared += 1;
+      left.splice(at, 1);
+    }
+  }
+  if (shared < FEWEST_SHARED) return 0;
+  return shared / Math.max(old.length, now.length);
+}
 const isPage = (name) => name.endsWith(".md") && !NOT_A_KIND.includes(name);
 
 // Where this branch left the main one, read from git: the commit they share (`base`), the name
@@ -322,7 +353,34 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
   );
   const folder = path.join(root, pages);
   const now = existsSync(folder) ? readdirSync(folder).filter(isPage).sort() : [];
-  const pagesAdded = now.filter((name) => !before.has(name)).map(pageName);
+  // A page that left and a page that came with mostly the same text, the kind's name inside it
+  // renamed with the file, is the same kind renamed, not a new one (a rename by hand, or by git).
+  const gone = [...before].filter((name) => !now.includes(name));
+  const came = now.filter((name) => !before.has(name));
+  // Every pair of a page that left and one that came, best first; each page in one pair at most.
+  const pairs = came
+    .flatMap((name) => {
+      const text = read(path.join(pages, name)) ?? "";
+      return gone.map((old) => ({
+        from: pageName(old),
+        to: pageName(name),
+        score: sameKind(
+          atBase(path.posix.join(pages, old)) ?? "",
+          text,
+          pageName(old),
+          pageName(name),
+        ),
+      }));
+    })
+    .filter((pair) => pair.score > SAME_PAGE)
+    .sort((a, b) => b.score - a.score);
+  const pagesRenamed = [];
+  for (const pair of pairs) {
+    if (pagesRenamed.some((taken) => taken.from === pair.from || taken.to === pair.to)) continue;
+    pagesRenamed.push({ from: pair.from, to: pair.to });
+  }
+  const renamedTo = new Set(pagesRenamed.map((pair) => pair.to));
+  const pagesAdded = came.map(pageName).filter((name) => !renamedTo.has(name));
 
   const shape = (row) => JSON.stringify([row.layer, row.kind, row.source, row.note ?? null]);
   const rowsAt = (text) => {
@@ -360,6 +418,7 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
     base,
     main,
     pages_added: pagesAdded,
+    pages_renamed: pagesRenamed,
     colour: { base: rootColour(atBase(stylesheet)), now: rootColour(read(stylesheet)) },
     judgments,
     marks: {
@@ -446,6 +505,7 @@ const unborn = (base, main) => ({
   main,
   born: true,
   pages_added: [],
+  pages_renamed: [],
   colour: { base: null, now: null },
   judgments: [],
 });

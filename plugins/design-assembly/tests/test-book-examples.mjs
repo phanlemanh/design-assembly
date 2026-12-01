@@ -21,6 +21,7 @@ import {
   shown,
 } from "../scripts/examples.mjs";
 import { contrast, parseColor } from "../templates/tools/design-assembly/color.mjs";
+import { runFolder } from "./helpers/run-folder.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -173,7 +174,7 @@ test("on this repository the book draws its own screen beside it broken, rule by
   }
   const facts = collectFacts(ROOT);
   assert.ok(facts.rules.includes("color-contrast"), facts.rules.join(", "));
-  const out = "coverage/plugin-book-examples";
+  const out = runFolder(ROOT, "plugin-book-examples");
   rmSync(path.join(ROOT, out), { recursive: true, force: true });
   const drawn = spawnSync(
     execPath,
