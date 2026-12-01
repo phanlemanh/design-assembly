@@ -294,6 +294,12 @@ export function readVariables(data, evaluate) {
 export function variablesLines(summary) {
   const lines = [];
   const { values, set_aside: aside, not_used: unused, no_value: none } = summary;
+  // An export read from a folder of the tool's own files says so first (spec 0018, criterion 8).
+  if (Array.isArray(summary.files)) {
+    lines.push(
+      `read from a folder: ${plural(summary.files.length, "file")}, each one collection in one mode`,
+    );
+  }
   lines.push(
     `read: ${plural(values.read, "value")} of ${plural(values.variables, "variable")} in ${plural(values.collections, "collection")}`,
   );

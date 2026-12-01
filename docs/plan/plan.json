@@ -1065,8 +1065,8 @@
         {
           "id": "19.1",
           "what": "Cầu đọc thư mục bản xuất sẵn có của Figma, lối thứ hai",
-          "state": "todo",
-          "ref": "wiki/specs/0018-figma-at-the-foundations-socket.md, tiêu chí 8 và 9; một lát, một PR."
+          "state": "done",
+          "ref": "wiki/specs/0018-figma-at-the-foundations-socket.md, tiêu chí 8 và 9; một lát, một PR. Xong ngày 2026-12-01, plugin 0.109.0: bring-in --from một thư mục tệp .tokens.json (bản xuất sẵn có, mỗi tệp một collection và một mode) đọc nó như một bản xuất biến: collection lấy từ tên tệp hay thư mục chứa nó, mode lấy từ khoá đuôi .modeName ở $extensions đầu tệp, mode tên sáng hay tối thành sáng và tối của ứng viên; thư mục có collection mang mode sáng mà thiếu tệp tối (hay ngược lại) trong khi collection khác có đủ hai thì bị từ chối, nêu tên tệp thiếu (quyết định 0155). Dựng trên mẫu tự viết, không gọi Figma. Còn mở: export-folder-not-kept, export-folder-shape-from-pages. Bằng chứng: plugins/design-assembly/tests/test-bring-in-export-folder.mjs, đỏ trước khi có mã (docs/trials/item-19-1-tests-red-run.txt)."
         },
         {
           "id": "19.2",
@@ -1195,13 +1195,6 @@
       "stage": 19,
       "why_not_now": "Không dòng «xong khi» nào cần; chạy thử nâng gắn dấu xung đột ở 11 tệp và có thể chạm tệp chạy CI. Chủ repo chọn gác lại ngày 2026-11-26 («Ghi để riêng») và chọn để chờ ngày 2026-12-01 (câu 24a). Dời sang giai đoạn 19 khi giai đoạn 18 đóng; mục 19.3 ghi nó là «chờ chủ repo» kèm điều kiện mở lại trên.",
       "group": "small"
-    },
-    {
-      "on": "2026-11-28",
-      "what": "Cầu đọc thư mục bản xuất sẵn có của Figma, lối thứ hai (mục 13.2 cũ): đề bài wiki/specs/0018-figma-at-the-foundations-socket.md, tiêu chí 8 và 9; một lát, một PR",
-      "stage": 19,
-      "why_not_now": "Chờ một bản xuất biến do chính Figma làm, thứ chỉ người mở tệp trong Figma lấy được, để xem hình dạng trước khi dựng. Không đứng trên đường tới dòng «xong khi» của giai đoạn 13. Chủ repo cho chuyển sang phần gác lại ngày 2026-11-28 («Đóng giai đoạn 13», đáp câu «Anh cho đóng giai đoạn 13 và chuyển mục 13.2 sang phần gác lại chứ?»). Bản xuất ấy của cùng tệp cũng là thứ để so độ đúng của công cụ đọc .fig (quyết định 0135, mục «Đo lại»).",
-      "group": "outside-plugs"
     },
     {
       "on": "2026-11-29",

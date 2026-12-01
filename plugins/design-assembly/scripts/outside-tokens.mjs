@@ -7,6 +7,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { readYaml } from "../templates/tools/design-assembly/yaml.mjs";
+import { isExportFolder, readExportFolder } from "./outside-export-folder.mjs";
 import { readVariables } from "./outside-variables.mjs";
 import { isSavedDesign, readSavedDesign } from "./saved-design-file.mjs";
 
@@ -297,11 +298,15 @@ function fromDesignMd(source) {
 
 // ---- reading ------------------------------------------------------------------------------------
 
-// The kind of what a path holds: a folder is a system of tokens and a README, a .md file is a
-// DESIGN.md, a JSON file is an export of variables when it lists variables by collection, else a
-// token file.
+// The kind of what a path holds: a folder of token files named `.tokens.json` and no `tokens.json` is
+// a tool's own export of its variables, any other folder a system of tokens and a README; a .md file
+// is a DESIGN.md, a JSON file is an export of variables when it lists variables by collection, else
+// a token file.
 export function kindOf(file, text) {
-  if (statSync(file).isDirectory()) return "system";
+  if (statSync(file).isDirectory()) {
+    const system = existsSync(path.join(file, "tokens.json"));
+    return !system && isExportFolder(file) ? "variables" : "system";
+  }
   if (file.toLowerCase().endsWith(".md")) return "design-md";
   const data = JSON.parse(text);
   const meta = isObject(data?.meta) ? data.meta : data;
@@ -362,8 +367,10 @@ function variablesOf(data) {
 
 // Reads what a path holds: a saved design file, known by its leading bytes and read in memory
 // into the export of its variables, which then goes the way of any export (spec 0020, criterion 9);
-// else a file of one kind, or a system folder (its tokens.json, and the first
-// heading of its README.md as its name). Throws with why when it cannot be read.
+// a folder of a tool's own export, its files read into one export of variables with the files it
+// was read from (spec 0018, criteria 8 and 9); else a file of one kind, or a system folder (its
+// tokens.json, and the first heading of its README.md as its name). Throws with why when it cannot
+// be read.
 export function readOutside(file, kind = null) {
   const status = statSync(file);
   const folder = status.isDirectory();
@@ -376,7 +383,22 @@ export function readOutside(file, kind = null) {
   const text = folder ? null : bytes.toString("utf8");
   const found = kind ?? kindOf(file, text);
   if (!KINDS.includes(found)) throw new Error(`--kind is one of ${KINDS.join(", ")}`);
+  if (folder && found === "variables") {
+    const { data, files } = readExportFolder(file);
+    const read = variablesOf(data);
+    return { kind: "variables", ...read, variables: { ...read.variables, files } };
+  }
+  if (folder && found !== "system") {
+    throw new Error(
+      `a folder is read as a system or as an export of variables, not as --kind ${found}`,
+    );
+  }
   if (found !== "system") return { kind: found, ...readTokens(found, text) };
+  if (!existsSync(path.join(file, "tokens.json"))) {
+    throw new Error(
+      "it holds no tokens.json, and no .tokens.json file at its top or one folder down: name the folder the files are in",
+    );
+  }
   const tokens = readTokens("tokens", readFileSync(path.join(file, "tokens.json"), "utf8"));
   return { kind: "system", ...tokens, name: readmeName(file) };
 }

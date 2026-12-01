@@ -46,7 +46,12 @@ writes to the design file or changes anything in the tool.
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/bring-in.mjs --from <path> --target <repo>`. The kind is read
 from the path: a saved design file is known by its first bytes, whatever its name, and read as an
-export of variables; a folder is a system of `tokens.json` and `README.md`, a `.md` file is a DESIGN.md,
+export of variables; a folder of `.tokens.json` files, the tool's own export of its variables with
+one file for each collection and mode, is read as one export of variables, each file's collection
+from its name (or its folder's) and its mode from the name the export writes in it, and a folder
+where a collection has a light file and no dark one (or the other way) while another collection has
+both is refused with the file it lacks, as is one where some files name no mode; any
+other folder is a system of `tokens.json` and `README.md`, a `.md` file is a DESIGN.md,
 a JSON file of variables by collection is an export of variables, any other JSON file is a token
 file; `--kind tokens|design-md|variables|system` says it when that guess is wrong. Add `--json` for
 the data, `--dry-run` to write no question. When an export of variables holds its source colour in
@@ -109,3 +114,6 @@ user means to keep, run the command with `--again --id <id>`, which pins the fil
 with the day, and keeps every other word of the row; otherwise the user puts the pinned file back.
 A formatter of the repository that rewrites the file changes its hash: pin the file after the
 formatter ran over it, or keep its folder out of the formatter's reach.
+
+A folder of the tool's own export cannot be kept with a pin yet: the command pins one JSON file.
+Say so when the user brought a folder in, and that no command will see it change.

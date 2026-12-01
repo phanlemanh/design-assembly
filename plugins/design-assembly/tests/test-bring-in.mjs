@@ -488,7 +488,8 @@ test("0018 criterion 10: the plug file fills direction and foundations, says how
   assert.deepEqual(caps().problems, []);
 });
 
-test("0018 criterion 10: the saved file is the first way and the bridge reads it; the tool's own export is the second, and is said not to be read yet", () => {
+// The second way was not read until item 19.1 (criteria 8 and 9): the bridge now reads the folder.
+test("0018 criterion 10: the saved file is the first way and the bridge reads it; the tool's own export is the second, and the bridge reads its folder", () => {
   const { ways } = filePlug();
   assert.equal(ways.length, 2);
   const [first, second] = ways;
@@ -497,9 +498,10 @@ test("0018 criterion 10: the saved file is the first way and the bridge reads it
   // The plugin reads the saved file: the plug file says so in the way itself (spec 0020).
   assert.match(first.how, /bring-in reads the \.fig file itself/);
   assert.match(first.how, /never enters a repository/);
-  assert.equal(second.reads, undefined);
-  assert.match(second.not_read, /does not read (that|this|the) folder yet/);
-  assert.match(second.how, /\S/);
+  assert.equal(second.reads, "variables");
+  assert.equal(second.not_read, undefined);
+  assert.match(second.how, /folder of \.tokens\.json files/);
+  assert.match(second.how, /hand the folder's path to bring-in/);
 });
 
 test("0018 criterion 10: a plug file's ways are held to their shape, each red with its file", () => {
@@ -715,7 +717,7 @@ test("0018 criterion 11: measured at foundations alone, it is offered there and 
   );
 });
 
-test("0018 criterion 12: bring-in --ways says each way to get a file, the saved file first, and that the tool's own export is not read yet", () => {
+test("0018 criterion 12: bring-in --ways says each way to get a file, the saved file first, and the tool's own export second", () => {
   const plug = filePlug();
   const shown = offline(BRING_IN, "--ways");
   assert.equal(shown.status, 0, shown.stderr);
@@ -725,7 +727,7 @@ test("0018 criterion 12: bring-in --ways says each way to get a file, the saved 
   const at = (text) => lines.findIndex((line) => line.includes(text));
   assert.ok(at(`${plug.id}: 2 ways to get a file`) >= 0, shown.stdout);
   const one = at(`1. ${first.id}, read as an export of variables: ${first.how}`);
-  const two = at(`2. ${second.id}, not read yet: ${second.not_read} ${second.how}`);
+  const two = at(`2. ${second.id}, read as an export of variables: ${second.how}`);
   assert.ok(one >= 0 && two > one, shown.stdout);
   assert.ok(at(`sends: ${plug.sends}`) > two, shown.stdout);
   assert.ok(at(`on the machine: ${plug.machine}`) > two, shown.stdout);

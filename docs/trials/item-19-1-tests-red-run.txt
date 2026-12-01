@@ -1,0 +1,24 @@
+Item 19.1 (the bridge reads a folder of the design tool's own export, spec 0018 criteria 8 and 9): the new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from the repository root.
+
+== Run 1: node --test plugins/design-assembly/tests/test-bring-in-export-folder.mjs (outside-tokens.mjs read every folder as a system of tokens.json and a README, so each test met a missing tokens.json)
+✖ 0018 criterion 8: a folder of the tool's own export is read as one source, collection from the file's name and mode from its extension (1.2645ms)
+✖ 0018 criterion 8: the mode is the one the file says, not the one its name suggests (0.984625ms)
+✖ 0018 criterion 8: the folder becomes one candidate with a light and a dark colour, and the command reads it offline (1.307667ms)
+✖ 0018 criterion 9: a folder that lacks the file of a mode another file has is refused with the file it lacks (1.21375ms)
+✖ 0018 criterion 9: a value missing from the dark file is counted, never taken from the light one (0.690333ms)
+✖ 0018 criterion 9: two files of one collection and mode are refused, each named (0.815708ms)
+  Error: ENOENT: no such file or directory, open '<folder>/tokens.json'
+  Error: <folder> cannot be read: ENOENT: no such file or directory, open '<folder>/tokens.json'
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Theme\.Dark\.tokens\.json/. Input:
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /two files hold Theme in mode Dark: Theme\.Dark\.tokens\.json and Theme\/again\.tokens\.json/. Input:
+
+== Run 2: node --test plugins/design-assembly/tests/test-bring-in-export-folder.mjs (after the independent review: outside-export-folder.mjs as it stood before it, which asked every mode two collections share of each other, read a file that names no mode as a collection of its own, and let a folder with neither kind of file fall to a missing tokens.json)
+✖ review: a mode two collections share that reads neither light nor dark asks no file of the other (0.566208ms)
+✖ review: a file that names no mode beside files that do is refused, each named (1.03ms)
+✖ review: a folder of neither tokens.json nor token files at its top or one folder down says where it looked (0.406833ms)
+  Error: the folder holds no file of A in mode Mode 2 (A.Mode 2.tokens.json), which B has: a value of one mode is never taken for another, so add the file the export left out
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /holds no tokens\.json, and no \.tokens\.json file at its top or one folder down/. Input:
+
+The fourth test the review asked for (an alias that names no token, or one held by two other collections; an empty file) passed on that code: it records what the reader already did.

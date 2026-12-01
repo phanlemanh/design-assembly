@@ -7339,8 +7339,32 @@
       "plan": "fix",
       "opened": "2026-11-28",
       "where": ["spec", "d0133"],
+      "status": "closed",
+      "note": "The plug file lists the design tool's own export of variables as its second way, and the bridge in does not read that folder of files, one for each collection and mode: bring-in --ways and the skill say it is not read yet, so a person who cannot save the design file to the machine has no way in. Reading it is item 13.2 of the plan.",
+      "closed": "2026-12-01",
+      "closed_by": "item 19.1 (d0155): bring-in --from a folder of .tokens.json files reads it as one export of variables, the collection from each file's name (or its folder, where the file is named for its mode) and the mode from the key of $extensions that ends in .modeName, light and dark by the modes' names; a folder where a collection holds a light mode and no dark (or the other way) while another collection holds both, where some files name no mode, or where one collection's mode is held twice, is refused with the file. The plug file's second way now says the bridge reads it. Held by tests/test-bring-in-export-folder.mjs, seen red before the code (docs/trials/item-19-1-tests-red-run.txt). What it does not do is in limits export-folder-not-kept and export-folder-shape-from-pages"
+    },
+    {
+      "id": "export-folder-not-kept",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["spec", "d0155"],
       "status": "open",
-      "note": "The plug file lists the design tool's own export of variables as its second way, and the bridge in does not read that folder of files, one for each collection and mode: bring-in --ways and the skill say it is not read yet, so a person who cannot save the design file to the machine has no way in. Reading it is item 13.2 of the plan."
+      "note": "A folder of the design tool's own export is read by bring-in, but it cannot be kept with a pin: variables-source.mjs --file takes one JSON file, so the row of the sources ledger that says when a kept export changed (spec 0018, criterion 13) holds a saved file's export and not a folder's. A person who brought a folder in has no command that sees it change."
+    },
+    {
+      "id": "export-folder-shape-from-pages",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["spec", "d0155"],
+      "status": "open",
+      "note": "The shape the folder reader takes is read from one real file of the tool's own export seen in the trial of the variables by hand (its mode under a key of $extensions ending in .modeName, at the top of the file) and from public pages: how the files of several collections are named, and how an alias into another collection is written (a key ending in .aliasData), were never seen in a real export. The tests run on a made-up folder in that shape; a real export that names its files otherwise is read with each file as its own collection, and one whose aliases name another collection in another way leaves them unread, each said."
     },
     {
       "id": "design-file-reader-terms-unread",
