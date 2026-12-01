@@ -1,5 +1,5 @@
 {
-  "description": "One line at the start of a session when something about the family's core waits in the repository: the core moved ahead of the pin, a question about the core waits on the owner, or a locked answer is held otherwise. Silent in every other case; no model, no network.",
+  "description": "One line at the start of a session when something about the family's core waits in the repository: the core moved ahead of the pin, a question about the core waits on the owner, or a locked answer is held otherwise. Silent in every other case; no model, no network. Before an edit of the file that draws a screen of the ledger of screens, the brief of that screen must have been read within a working day, or the edit is stopped with the call that reads it; anything it cannot place is let through.",
   "hooks": {
     "SessionStart": [
       {
@@ -10,6 +10,19 @@
             "shell": "bash",
             "timeout": 10,
             "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/session-line.mjs\"; command -v node >/dev/null 2>&1 && [ -f \"$f\" ] || exit 0; node \"$f\" --hook 2>/dev/null || exit 0"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "timeout": 10,
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/brief-first.mjs\"; command -v node >/dev/null 2>&1 && [ -f \"$f\" ] || exit 0; node \"$f\" --hook"
           }
         ]
       }

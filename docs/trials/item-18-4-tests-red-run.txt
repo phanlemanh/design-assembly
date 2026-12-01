@@ -1,0 +1,20 @@
+Item 18.4 (the high rows a change of the plugin can close): the new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-high-rows.mjs (book.mjs reads --out against the target; brief-first.mjs a stub that lets every edit through)
+✖ a relative folder for the book is read from where the command runs, never inside the target (293.63625ms)
+✖ an edit of the file that draws a screen is stopped until that screen's brief ran, and says the call (24.298083ms)
+
+Three tests of the file were never seen red. «with no folder named, the book goes to coverage/design-book of the target, as before» holds what the change keeps. «in an adopted repository a value changed in the stylesheet, the token command not run, turns the gate red at once» was green before any code of this item: the row adopted-repo-token-staleness was already held by work that came before, and this item adds the test and closes the row. «an edit of a file of no one screen, a tool other than an edit, or a folder with no ledger of screens is let through» holds what the hook must not stop, and the stub stops nothing.
+
+
+
+tests/test-session-line.mjs was changed with a stated reason: it held that the plugin hooks only the start of a session; it now holds the start of a session and the edit of a screen's file.
+
+After the independent review: the first test now asks that the edit go on once the brief was read (exit 0), where it
+asked only that the call not be named again, and a new test, «a brief read more than a working day ago is read again; a
+path given from the folder of the session is placed», holds the day a mark lasts, a path given from the session's
+folder, and a new file the ledger does not list. Neither was seen red: the hook as it stood before the review already did
+all three, and the review asked that they be held. tests/test-brief-plug.mjs was moved with a stated reason: the socket
+of the screen brief named brief-run-before-building-unheld as what is still open; that row is closed, and the socket now
+names brief-first-sees-claude-code-edits-only.

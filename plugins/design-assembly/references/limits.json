@@ -21,7 +21,7 @@
     "upgrade": "The command that brings the installed tool into a repository, the stamp it writes, and the version it compares.",
     "capabilities": "The table of what a user of a design system needs done, its sockets and plugs, and the checks that hold it.",
     "review": "The read-only review of one drawn screen: its pictures, the two things it measures on them, the pack it writes for a reviewer and the record it hands over.",
-    "brief": "The read-only brief of one screen: the slots of its sheet, what reads each, and the sheet it hands over.",
+    "brief": "The brief of one screen, which writes nothing into the repository but its queued questions: the slots of its sheet, what reads each, and the sheet it hands over.",
     "init": "The command to start with: it detects the repository, the session and the machine, shows one draft, asks what the repository declares, and merges that set into its settings and its list of servers."
   },
   "kinds": {
@@ -238,8 +238,10 @@
       "plan": "fix",
       "opened": "2026-11-12",
       "where": ["spec"],
-      "status": "open",
-      "note": "In an adopted repository the colour checks only go red once the token command is run again, so the gate can be green on stale values."
+      "status": "closed",
+      "note": "In an adopted repository the colour checks only go red once the token command is run again, so the gate can be green on stale values.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.4 (plugin 0.107.0) found it already held and added the test: in a repository adopt holds, a value changed in the stylesheet without the token command turns the gate red at once, because color-contrast reads the stylesheet itself and the row design-tokens, which adopt lays where the tokens file is new to the repository, is red when the file is not what the stylesheet gives. Shown by tests/test-high-rows.mjs, never red: the work that closed it came before this item. A repository whose own tokens file adopt kept as a person's has no design-tokens row, and its colour checks still read the stylesheet"
     },
     {
       "id": "tagged-tests-never-run",
@@ -1202,8 +1204,10 @@
       "plan": "fix",
       "opened": "2026-11-13",
       "where": ["trials", "spec"],
-      "status": "open",
-      "note": "A relative output path for the book is read against the target repository, so the book is written into the repository that adopting promised not to change."
+      "status": "closed",
+      "note": "A relative output path for the book is read against the target repository, so the book is written into the repository that adopting promised not to change.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.4 (plugin 0.107.0): a folder named with --out is read from where the command runs, as every document's is (document.mjs), so the book is written where the person asked; with no folder named it still goes to coverage/design-book of the target. Held by tests/test-high-rows.mjs, seen red before the code"
     },
     {
       "id": "manifest-lists-constants",
@@ -3998,8 +4002,21 @@
       "plan": "fix",
       "opened": "2026-11-21",
       "where": ["spec", "d0075"],
+      "status": "closed",
+      "note": "The rules page tells a builder to run the brief before it builds or changes a screen. No check sees whether it did, or whether the screen was built from the sheet: a builder that skips it is not stopped.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.4 (plugin 0.107.0): a PreToolUse hook of the plugin (scripts/brief-first.mjs, declared in hooks/hooks.json) stops an edit of the file that draws a screen of the ledger of screens until the brief of that screen was read within a working day, and says the call that reads it; the brief leaves its mark in a folder of the machine's temporary files, never in the repository (scripts/brief-marks.mjs). A file it cannot place, a tool that is not an edit, and input it cannot read are let through. Held by tests/test-high-rows.mjs, seen red before the code. What it does not hold is limit brief-first-sees-claude-code-edits-only"
+    },
+    {
+      "id": "brief-first-sees-claude-code-edits-only",
+      "area": "brief",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["d0152"],
       "status": "open",
-      "note": "The rules page tells a builder to run the brief before it builds or changes a screen. No check sees whether it did, or whether the screen was built from the sheet: a builder that skips it is not stopped."
+      "note": "The hook that asks for the brief before a screen is built sees only the edits of a Claude Code session with this plugin enabled, and only of the file that draws the screen, not of a component or a shared file the screen imports: a builder in another tool, an edit by a shell command, or a change to what the screen imports is not stopped. Its mark says the sheet was read, not that the screen was built from it, and a mark lives a working day on the one machine."
     },
     {
       "id": "brief-answer-kept-in-the-waiting-list",

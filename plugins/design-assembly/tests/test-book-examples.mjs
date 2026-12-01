@@ -178,7 +178,7 @@ test("on this repository the book draws its own screen beside it broken, rule by
   rmSync(path.join(ROOT, out), { recursive: true, force: true });
   const drawn = spawnSync(
     execPath,
-    [path.join(PLUGIN, "scripts/book.mjs"), "--target", ROOT, "--out", out],
+    [path.join(PLUGIN, "scripts/book.mjs"), "--target", ROOT, "--out", path.join(ROOT, out)],
     { encoding: "utf8", timeout: 300000 },
   );
   assert.ok([0, 1].includes(drawn.status), drawn.stderr);

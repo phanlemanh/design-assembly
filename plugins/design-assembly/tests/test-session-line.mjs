@@ -349,8 +349,9 @@ test("a repository that left its family is told nothing: no line, and no word of
 
 test("the plugin declares the hook in hooks/hooks.json, and its command says nothing where node is missing", () => {
   const declared = JSON.parse(readFileSync(HOOKS, "utf8"));
-  // The file wraps the events in `hooks`; only the start of a session is hooked, by one command.
-  assert.deepEqual(Object.keys(declared.hooks), ["SessionStart"]);
+  // The file wraps the events in `hooks`: the start of a session, by one command, and since item
+  // 18.4 the edit of a screen's file, whose hook is tested in tests/test-high-rows.mjs.
+  assert.deepEqual(Object.keys(declared.hooks), ["SessionStart", "PreToolUse"]);
   assert.equal(declared.hooks.SessionStart.length, 1);
   const [entry] = declared.hooks.SessionStart;
   assert.equal(entry.matcher, "startup|resume");
