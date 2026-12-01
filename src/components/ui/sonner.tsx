@@ -24,6 +24,9 @@ function Toaster({ ...props }: ToasterProps) {
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }
+      // Sonner draws the description in its own grey, which a dark ground cannot hold; the theme's
+      // muted text holds in both schemes.
+      toastOptions={{ classNames: { description: "!text-muted-foreground" } }}
       {...props}
     />
   );

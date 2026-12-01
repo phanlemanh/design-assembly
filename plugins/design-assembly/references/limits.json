@@ -46,8 +46,10 @@
       "plan": "fix",
       "opened": "2026-11-12",
       "where": ["d0007", "d0010", "spec", "escapes", "d0082", "d0083"],
-      "status": "open",
-      "note": "Narrowed by d0082 and d0083: the contrast check measures every pair the table of colour roles declares, in light and dark, the status tones the owner chose among them, and a pair below the threshold that waits on the owner is held to the ratio it was measured at when it began to wait. What is still open: the roles the table measures in no pair (the borders, the edge of a field, the five chart roles), the sidebar's primary as a mark against the sidebar, which is measured only as the ground of its text, a ground drawn with transparency (the dark border at 10%; a status tone on its own tint, which the formula reaches when it writes the tone and the gate does not measure again), a pair a component makes that the table does not declare, and a waiting pair a version before this one wrote, held only once the guide runs again."
+      "status": "closed",
+      "note": "Narrowed by d0082 and d0083: the contrast check measures every pair the table of colour roles declares, in light and dark, the status tones the owner chose among them, and a pair below the threshold that waits on the owner is held to the ratio it was measured at when it began to wait. What is still open: the roles the table measures in no pair (the borders, the edge of a field, the five chart roles), the sidebar's primary as a mark against the sidebar, which is measured only as the ground of its text, a ground drawn with transparency (the dark border at 10%; a status tone on its own tint, which the formula reaches when it writes the tone and the gate does not measure again), a pair a component makes that the table does not declare, and a waiting pair a version before this one wrote, held only once the guide runs again.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.1 (plugin 0.102.0): the browser test of the pages the guide lays (templates.spec.ts) measures the contrast of every state of every screen, at every width, in the light and in the dark colour scheme, with the accessibility check kept to contrast, through tools/design-assembly/adapters/playwright-contrast-states.mjs; it measures what the screens draw, so a pair a component makes that the table of colour roles does not declare and a ground drawn with transparency are measured as they are drawn. In this repository it found two real failures the table could not: the toast description in dark (1.7:1, Sonner's own grey) and the primary button under the pointer in dark (3.8:1); the lines are in docs/trials/item-18-1-tests-red-run.txt. Held by tests/test-contrast-states.mjs on pages served from this machine, through the browser adapter, seen red before the code. What it does not hold is in limits contrast-states-new-repositories-only, contrast-states-what-is-passed-over and contrast-non-text-roles-unmeasured"
     },
     {
       "id": "hover-contrast-unchecked",
@@ -57,8 +59,43 @@
       "plan": "fix",
       "opened": "2026-11-12",
       "where": ["d0016", "escapes", "handoff"],
+      "status": "closed",
+      "note": "Nothing measures the contrast of a hover or pointer state; the one real failure was caught by accident.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.1 (plugin 0.102.0): at the widest width of design/screen-sizes.json the browser test of the pages moves the pointer onto each control a person can point at (drawn, not disabled, inside the window, the topmost thing at its centre), waits for its colours to settle, and measures that control and the table row it sits in, in the light and in the dark scheme; a failure names the scheme and the control, and a page whose drawn controls none can be pointed at is a problem, not a pass. Held by tests/test-contrast-states.mjs, seen red before the code; row 2 of this repository's design/escapes.md, the one real failure caught by accident, closes by decision:wcag-aa. What it passes over is limit contrast-states-what-is-passed-over; a repository that upgrades keeps its own pages test (limit contrast-states-new-repositories-only)"
+    },
+    {
+      "id": "contrast-states-new-repositories-only",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["d0149", "upgrade"],
       "status": "open",
-      "note": "Nothing measures the contrast of a hover or pointer state; the one real failure was caught by accident."
+      "note": "The measure of contrast in both colour schemes and under the pointer lives in the browser test of the pages, which the guide lays only where a repository has none and which is the repository's own from then on. An upgrade brings tools/design-assembly/adapters/playwright-contrast-states.mjs and changes no test, so a repository adopted before 0.102.0 measures as before, light and at rest, until a person adds the measure to its pages test as the template shows."
+    },
+    {
+      "id": "contrast-states-what-is-passed-over",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["d0149"],
+      "status": "open",
+      "note": "What the measure of contrast under the pointer passes over: a control outside the window, below the fold or clipped inside a table that scrolls sideways; a second control that looks like one already pointed at (same element, classes and name), on the reading that a table repeats its rows; a control gone by the time it is measured; and the pointer at widths below the widest. What the accessibility check cannot resolve (a ground of an image, an overlap) is said beside the result, never failed. The dark scheme is the one the device asks for: a repository that switches its theme by a class of its own is measured in light twice."
+    },
+    {
+      "id": "contrast-non-text-roles-unmeasured",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["d0082", "d0083", "d0149"],
+      "status": "open",
+      "note": "What contrast-two-pairs-only left when item 18.1 closed it: the accessibility check measures text only, so the roles the table of colour roles measures in no pair (the borders, the edge of a field, the five chart roles) and the sidebar's primary as a mark against the sidebar are measured nowhere against the 3:1 that non-text contrast asks; and a pair below the threshold that waits on the owner, written by a version before 0.83, is held to its measured ratio only once the guide runs again."
     },
     {
       "id": "target-size-height-only",

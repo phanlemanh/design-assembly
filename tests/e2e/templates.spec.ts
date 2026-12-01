@@ -1,18 +1,22 @@
 // decision:one-main-one-h1 decision:no-sideways-scroll decision:wcag-aa decision:focus-after-action
 // decision:row-actions-in-view decision:asked-action-closes
 // Every state of every screen, at every width of design/screen-sizes.json: one main region and one
-// top heading, no sideways scroll, and the automated accessibility checks. The widths are a
+// top heading, no sideways scroll, and the automated accessibility checks, with contrast measured in
+// the light and the dark colour scheme and, at the widest width, under the pointer. The widths are a
 // person's list; the narrowest is the reflow width of WCAG 2.2.
 import { readFileSync } from "node:fs";
 
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { contrastProblems } from "../../tools/design-assembly/adapters/playwright-contrast-states.mjs";
 import { ROUTES } from "./routes.ts";
 
 const sizes = JSON.parse(
   readFileSync(new URL("../../design/screen-sizes.json", import.meta.url), "utf8"),
 ) as { widths: number[] };
+// A pointer is a thing of the wide screen: the colours under it are measured there.
+const widest = Math.max(...sizes.widths);
 
 for (const route of ROUTES) {
   for (const width of sizes.widths) {
@@ -175,7 +179,8 @@ for (const route of ROUTES) {
           "asked-action-closes: the dialog that asked about a row is still open after the person answered. Close it at once and let the row's own button wait; tell the result in a toast",
         ).toHaveCount(0);
       }
-      // Looked at last, once the page has settled: a control that left must not take focus with it.
+      // Looked at once the page has settled, before the pointer moves: a control that left must not
+      // take focus with it.
       if (route.steps.some((step) => "press" in step)) {
         const lost = await page.evaluate(
           () => document.activeElement === null || document.activeElement === document.body,
@@ -185,6 +190,28 @@ for (const route of ROUTES) {
           "focus-after-action: after the last action nothing has focus. Move it to what follows the control that left, or back to where the person was",
         ).toBe(false);
       }
+      // Contrast as it is drawn, in both colour schemes and with the pointer on each control: a pair
+      // a component makes on its own, a ground drawn with transparency and a hover colour. Last, as
+      // it leaves the pointer on a control. What the check cannot resolve is said beside the result.
+      if (width === widest) test.slow();
+      const contrast = async (scope?: string) => {
+        let builder = new AxeBuilder({ page }).withRules(["color-contrast"]);
+        if (scope) builder = builder.include(scope);
+        const { violations: found, incomplete } = await builder.analyze();
+        for (const node of incomplete.flatMap((item) => item.nodes)) {
+          test.info().annotations.push({ type: "contrast not resolved", description: node.html });
+        }
+        return found.flatMap((violation) =>
+          violation.nodes.map(
+            (node) =>
+              `${violation.id}: ${(node.failureSummary ?? violation.help).replace(/\s+/g, " ")} (${node.html})`,
+          ),
+        );
+      };
+      expect(
+        await contrastProblems(page, contrast, { pointer: width === widest }),
+        "wcag-aa: the contrast of these is below what WCAG AA asks. Change the colour role in that scheme, or the ground the component draws under it",
+      ).toEqual([]);
     });
   }
 }
