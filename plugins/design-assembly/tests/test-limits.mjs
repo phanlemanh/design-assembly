@@ -23,6 +23,12 @@ export function limitProblems(data) {
   const areas = Object.keys(data.areas ?? {});
   const kinds = Object.keys(data.kinds ?? {});
   const plans = Object.keys(data.plans ?? {});
+  const slices = Object.keys(data.slices ?? {});
+  for (const [slice, what] of Object.entries(data.slices ?? {})) {
+    if (typeof what !== "string" || what.trim() === "") {
+      found.push(`the slice ${slice} does not say what it is`);
+    }
+  }
   const seen = new Set();
   for (const [index, limit] of (data.limits ?? []).entries()) {
     const where = limit.id ?? `row ${index + 1}`;
@@ -58,6 +64,12 @@ export function limitProblems(data) {
       found.push(`${where}: open, but carries what closed it`);
     }
     // A limit someone else must fix names whose repository it is, else nobody can act on it.
+    if (limit.slice !== undefined) {
+      oneOf("slice", slices);
+      if (limit.plan !== "fix" || limit.status !== "open") {
+        found.push(`${where}: names a slice, though it is not to fix`);
+      }
+    }
     if (limit.plan === "hand-off" && !limit.repo) found.push(`${where}: handed off to nobody`);
     if (limit.plan !== "hand-off" && limit.repo) found.push(`${where}: names a repo it is not for`);
     if (limit.note !== undefined && !/^[A-Z].*\.$/.test(limit.note)) {
@@ -101,4 +113,31 @@ test("the vocabulary of the ledger is declared, and every word of it is used", (
     const idle = declared.map(([word]) => word).filter((word) => !used.has(word));
     assert.deepEqual(idle, [], `${field} declares a word no row uses`);
   }
+});
+
+// Item 19.2: a row the owner placed in a slice of later work names that slice, and the slice is one
+// the ledger declares with what it is; a slice belongs to work still to do, so a row that is kept,
+// handed off or closed names none.
+test("a row placed in a slice names a slice the ledger declares, and only while it is still to fix", () => {
+  const open = ledger.limits.find((limit) => limit.status === "open" && limit.plan === "fix");
+  const kept = ledger.limits.find((limit) => limit.plan === "keep");
+  const declared = { ...ledger, slices: { "some-work": "Some work to do later." } };
+  assert.deepEqual(
+    limitProblems({
+      ...declared,
+      limits: [
+        { ...open, id: "a-placed-row", slice: "some-work" },
+        { ...open, id: "a-lost-row", slice: "nowhere" },
+        { ...kept, id: "a-kept-row", slice: "some-work" },
+      ],
+    }),
+    [
+      "a-lost-row: slice must be one of some-work",
+      "a-kept-row: names a slice, though it is not to fix",
+    ],
+  );
+  const unsaid = { ...ledger, slices: { "some-work": "" } };
+  assert.deepEqual(limitProblems({ ...unsaid, limits: [] }), [
+    "the slice some-work does not say what it is",
+  ]);
 });

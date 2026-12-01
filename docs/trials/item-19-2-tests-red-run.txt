@@ -1,0 +1,5 @@
+Item 19.2 (the limits triage of stage 19): the new test, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from the repository root.
+
+== Run 1: node --test plugins/design-assembly/tests/test-limits.mjs (limitProblems knew no slice: a row naming an undeclared slice, a kept row naming one, and a slice that says nothing were all let through)
+✖ a row placed in a slice names a slice the ledger declares, and only while it is still to fix (0.591917ms)
