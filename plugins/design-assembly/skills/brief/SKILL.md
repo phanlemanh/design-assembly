@@ -136,14 +136,18 @@ before the screen is built, and that is what you do.
 - A question in your own words about one slot counts too, when it names the item
   `screen:<screen id>:<slot>`: ask it with `/design-assembly:decide --ask ... --item` and the sheet
   shows the slot as asked.
-- Two slots are asked once for every screen they concern, so one thing to decide is one question
-  however many sheets you queue: principles and direction under `screens:principles`, and a change
+- Three slots are asked once for every screen they concern, so one thing to decide is one question
+  however many sheets you queue: principles and direction under `screens:principles`, a change
   to the data model under `screens:model-changes:NAMES`, the names it is about sorted and joined
-  with `+`. The sheet of every screen whose row or branch has those names reads that one question,
-  asked or answered. A question under a screen's own item is still read, for that screen. A branch
-  that writes more into the data model is asked again, under the larger set of names. Where the
-  repository's tool is older than 0.26.0, or its stamp cannot be read, these are asked one a screen,
-  under the screen's own item, as its gate reads them.
+  with `+`, and the layout under `screens:layout:PAIRS`, each pair the screen carries that no row
+  of the structure ledger decides written `Entity.task`, sorted and joined the same way. The sheet
+  of every screen whose row or branch has those names, or that carries those pairs, reads that one
+  question, asked or answered. A question under a screen's own item is still read, for that screen.
+  A branch that writes more into the data model, or a screen that carries more undecided pairs, is
+  asked again, under the larger set of names, and that question replaces the smaller one. Where the
+  repository's tool is older than 0.26.0 (0.96.0 for the layout), or its stamp cannot be read,
+  these are asked one a screen, under the screen's own item, as its gate reads them: upgrade the
+  tool to have a pair two screens carry asked once.
 - The owner answers on the decision sheet, `/design-assembly:decide`. On the next run the slot is
   settled by that answer: kept (the recommendation stands), refused (with what they said in its
   place) or their own words. A refusal with nothing said in its place tells you what not to do

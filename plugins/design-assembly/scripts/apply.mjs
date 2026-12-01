@@ -160,8 +160,14 @@ import {
   readModel,
   screenActionsProblem,
   saveClashProblem,
+  structureCoverage,
   structureCoverageProblem,
 } from "../templates/tools/design-assembly/screen-actions.mjs";
+import {
+  STRUCTURE_FIRST,
+  STRUCTURE_FIRST_CHECK,
+  structureFirstToday,
+} from "../templates/tools/design-assembly/structure-first.mjs";
 import {
   MARK,
   SEEN_DECISION,
@@ -1057,6 +1063,34 @@ export function patternsPlan(target, { starter, code = false }) {
       },
       checks: [{ kind: "structure-coverage", file: SCREEN_LEDGER, model: MODEL }],
     });
+  }
+  // Structure first (spec 0021, item 16.7): wherever the repository has a ledger of screens, with
+  // or without a structure ledger. It reads only what a branch adds against the main branch, so it
+  // holds on the main branch of any repository; on a branch that already added a screen or an
+  // action nobody decided, it is said under `failing` and not laid. A pair the row
+  // structure-coverage holds is left to that row.
+  if (ledgerText !== null && shapeProblems("screens", ledgerText, SCREEN_LEDGER).length === 0) {
+    const covered =
+      structure !== null && "structure-coverage" in held
+        ? structureCoverage({ screens: ledgerText, model, structure }).pairs.map(
+            (pair) => `${pair.entity} × ${pair.task}`,
+          )
+        : [];
+    propose(
+      STRUCTURE_FIRST,
+      structureFirstToday(target, { screens: ledgerText, model, structure, said: covered }),
+      {
+        what: `a screen or an action a branch adds has its row of ${STRUCTURE_LEDGER}, a surface and a mode, before it is built`,
+        row: {
+          layer: "templates",
+          kind: "closed",
+          source: `what a branch adds to ${SCREEN_LEDGER} and ${MODEL}/, against where it left the main branch, and ${STRUCTURE_LEDGER}`,
+          check: TOOL,
+          note: "reads a screen new to the ledger, an action new to a screen's row and an action of the model the branch adds or changes; what the main branch already has is not held to it, a branch that brings the ledger of screens itself is not compared, and that the words of a row are the owner's is not checked",
+        },
+        checks: [STRUCTURE_FIRST_CHECK],
+      },
+    );
   }
   // One way to save per entity (spec 0021, candidate 2): wherever the structure ledger was born,
   // with or without screens. Laid only where it holds today, so adopting or upgrading never turns
@@ -1984,6 +2018,8 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
       `A choice that \`design/decisions.yaml\`, the components and the pages of kinds do not settle is not yours to make alone. Ask it on the decision sheet, \`/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --easy-to-undo\` (or \`--hard-to-undo\`; add \`--item decision:ID\` when it is about one row of the ledger), and go on with your recommendation: it writes one new file, \`${WAITING_FOLDER}/<id>.json\`, and touches nothing else. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.`,
     held("owner-calls") &&
       `A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, \`${KINDS_FOLDER}/<kind>.md\`, or change the \`--primary\` line of \`:root\`, ask with \`--item pattern:NAME\` or \`--item source-color:VALUE\`, and stop there: the gate fails on the branch until the owner keeps that very item.`,
+    held(STRUCTURE_FIRST) &&
+      `Where a thing is done is the owner's too. Before you add a screen to \`${SCREEN_LEDGER}\`, add an action to a screen's row, or add or change an action of \`${MODEL}/actions.yaml\`, run \`node tools/design-assembly/structure-facts.mjs --actions NAME\` (or \`--screens ID\`): a pair it calls not decided has no surface and no mode in \`${STRUCTURE_LEDGER}\`. Put its question to the owner and write the answer with \`node tools/design-assembly/structure-record.mjs … --said "<the owner's words>"\`; never write or infer those words. The gate fails on the branch until the row is there.`,
   ]);
   section(UNHELD_SECTION, [
     has("ontology/glossary.md") &&

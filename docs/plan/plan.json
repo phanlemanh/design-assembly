@@ -895,6 +895,12 @@
           "what": "Một lượt thử độc lập trên đề có màn tạo mới hay sửa, đo số chỗ phải đoán về bề mặt, chế độ và bố cục",
           "state": "done",
           "ref": "Xong ngày 2026-12-01, tiêu chí 17 của wiki/specs/0021-the-structure-tier-of-a-screen.md (plugin 0.95.0; chủ repo mở mục: «Mở mục 16.6»; mười câu về bề mặt, chế độ và bố cục đáp bằng một lời: «Theo khuyến nghị»). Bản ghi: docs/trials/screen-trial-17-create-flow-with-the-structure-tier.md, đề docs/trials/briefs/create.md. Nhánh có quyết định: tác tử độc lập dựng luồng tạo mới, cổng xanh, 0 chỗ đoán về bề mặt, 0 về chế độ, 0 về cách xếp ô nhập, luồng theo đúng dòng sổ; 25 chỗ đoán khác (12 vào hàng chờ, 13 lặng lẽ). Nhánh thiếu quyết định: có sổ thì cổng đỏ một dòng `structure-coverage` và hàng chờ một câu; repo chưa có sổ nào thì cổng xanh, chỉ phiếu hỏi; cặp hai màn cùng mang thì hàng chờ hai câu. Audit nói `core not complete` ở mọi trạng thái thiếu dòng. Ba dòng «xong khi»: dòng một cho thấy được, dòng hai một phần, dòng ba cho thấy được; đóng giai đoạn là việc của chủ repo. Ba dòng giới hạn mới: structure-rules-test-untyped, form-field-layout-unheld, structure-gate-silent-before-first-row"
+        },
+        {
+          "id": "16.7",
+          "what": "Dòng «xong khi» thứ hai: cổng đỏ trước khi dựng cả khi repo chưa có sổ cấu trúc, và câu hỏi bố cục của một cặp tới chủ repo một lần",
+          "state": "done",
+          "ref": "Xong ngày 2026-12-01 (plugin 0.96.0; chủ repo: «Chưa đóng, sửa dòng hai», chọn «Phép kiểm theo nhánh»; quyết định wiki/decisions/0142-structure-first-is-a-branch-check.md). Dòng cổng mới `structure-first` (plugins/design-assembly/templates/tools/design-assembly/structure-first.mjs) so nhánh với main: màn mới trong sổ màn, hành động mới trên dòng của một màn, hành động của mô hình được thêm hay đổi, mà cặp đối tượng × việc chưa có dòng sổ cấu trúc với bề mặt và chế độ thì đỏ, nêu cặp, màn, hành động và việc phải làm; main và nhánh không chạm gì thì xanh; người dẫn và adopt đặt dòng nơi repo có sổ màn, nâng bản không đặt gì. Phiếu hỏi bố cục của một cặp một lần cho mọi màn mang nó, dưới mục chung `screens:layout:…` (giới hạn brief-layout-asked-per-screen đóng). Bộ nối `playwright-structure-rules` kèm tệp kiểu. Bốn đầu ra chạy bằng lệnh: docs/trials/item-16-7-structure-asked-before-build.md; kiểm thử thấy đỏ trước: docs/trials/item-16-7-tests-red-run.txt. Giai đoạn chưa đóng: đóng là việc của chủ repo."
         }
       ],
       "done_when": [

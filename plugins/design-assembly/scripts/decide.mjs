@@ -640,8 +640,9 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
   --item     What the question is about, when it is one item: decision:ID (a row of the ledger),
              pattern:NAME (a new page of a kind of screen), source-color:VALUE (the root colour),
              screen:ID:SLOT (one slot of the brief of one screen, which the ledger of
-             screens must have), screens:principles or screens:model-changes:NAMES (one slot
-             asked once for every screen it concerns), logo:ID (a new logo row of the sources
+             screens must have), screens:principles, screens:model-changes:NAMES or
+             screens:layout:PAIRS, each pair Entity.task (one slot asked once for every
+             screen it concerns), logo:ID (a new logo row of the sources
              ledger, or a changed file of one), icon-set:ID (a new icon set row there, or one
              that names another set). A new kind of screen, the brand colour, the mark and the
              icon set are the owner's calls: the agent stops, and the gate stays red until the

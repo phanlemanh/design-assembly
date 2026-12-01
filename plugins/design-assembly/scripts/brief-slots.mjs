@@ -57,6 +57,9 @@ const UNHELD_WHEN = ["always", "planned"];
 // The first version of the tool whose waiting list reads a question asked once for every screen it
 // concerns. A repository whose tool is older is asked one question a screen, as before.
 export const SHARED_SINCE = "0.26.0";
+// The release whose tool first reads the layout of an entity and task asked once for every screen
+// that carries it. An older tool is asked under the screen's own item, which it reads.
+export const LAYOUT_SHARED_SINCE = "0.96.0";
 // How long the names of a shared question may make its id before the id is a short hash of them.
 const NAMED_ID = 100;
 
@@ -240,6 +243,8 @@ function contextOf(target, facts, catalogue) {
     keys,
     // Whether the repository's tool reads a question asked once for every screen it concerns.
     shares: sharesQuestions(target),
+    // The same for the layout of a pair, which a later release of the tool reads.
+    shares_layout: sharesQuestions(target, LAYOUT_SHARED_SINCE),
     kind: kindOf(readPages(target), facts.screen.family),
     raw,
     model: modelOf(raw),
@@ -257,24 +262,29 @@ function contextOf(target, facts, catalogue) {
 // such a release, or no copy at all, where no gate reads the waiting list. A stamp the sheet
 // cannot read (a folder, a file that is not the stamp) and a copy it cannot name are taken for an
 // older tool, and the question is asked in the form every tool reads.
-function sharesQuestions(target) {
+function sharesQuestions(target, since = SHARED_SINCE) {
   try {
     const stamp = readStamp(target);
-    if (stamp !== null) return !older(stamp.version, SHARED_SINCE);
+    if (stamp !== null) return !older(stamp.version, since);
     const copy = path.join(target, TOOL_COPY);
     if (!existsSync(copy)) return true;
     const version = statSync(copy).isDirectory() ? releaseOf(treeHash(copy)) : null;
-    return version !== null && !older(version, SHARED_SINCE);
+    return version !== null && !older(version, since);
   } catch {
     return false;
   }
 }
 
+// Whether the repository's tool reads this slot's question asked once for every screen.
+const sharesSlot = (context, slot) =>
+  slot.id === "layout" ? context.shares_layout : context.shares;
+
 // The item a slot's question is asked under once for every screen it concerns, with its id and
 // the names it is about; null where the question is one screen's own. Principles and direction
 // are the repository's; a change to the data model is shared where its reader names what it is
 // about (the names this branch wrote or a row names that the model lacks) and nothing of the
-// screen's own row is missing, each name one an item can hold.
+// screen's own row is missing, each name one an item can hold; the layout is shared by the pairs
+// of the screen that no row of the structure ledger decides, each named `Entity.task`.
 function sharedOf(slot, found) {
   if (!Object.hasOwn(SHARED_SLOTS, slot.id)) return null;
   if (!SHARED_SLOTS[slot.id])
@@ -306,11 +316,19 @@ function questionOf(slot, found, context, part = null) {
   // of all of them: whichever sheet asks it first writes the same question. `part` is what is left
   // to ask of slot 10 once questions about some of its names are there: the names, the questions
   // that wait and that this one replaces, and what it says of them.
-  const shared = part ? sharedFor(slot, part.names) : context.shares ? sharedOf(slot, found) : null;
+  const shared = part
+    ? sharedFor(slot, part.names)
+    : sharesSlot(context, slot)
+      ? sharedOf(slot, found)
+      : null;
   const read = (shared && found.shared?.why ? found.shared.why : found.why).join("; ");
+  // What a name of the item is in words, where the reader gives them: a pair, `Entity × task`.
+  const label = (name) => found.shared?.labels?.[name] ?? name;
   const whose = shared
     ? shared.names
-      ? `For every screen whose row or branch names ${shared.names.join(", ")}`
+      ? found.shared?.labels
+        ? `For every screen that carries ${shared.names.map(label).join(", ")}`
+        : `For every screen whose row or branch names ${shared.names.join(", ")}`
       : "For every screen of this repository"
     : `For the screen ${screen.id}, ${status === "built" ? "which is built" : "declared ahead and not built yet"}`;
   const once = shared
@@ -387,14 +405,14 @@ function answeredLine({ row, file }, names = null) {
 // questions that wait and that a newer one replaces by none, and the one of those that is about
 // every name left. Null where the waiting list has no such question. A question another replaces
 // is passed over; an answer is never replaced.
-function modelParts(waiting, shared) {
+function modelParts(waiting, shared, slot = "model-changes") {
   const newer = replacedBy(waiting?.rows ?? []);
   const within = (waiting?.rows ?? [])
     .filter((row) => row.kind !== "permission" && (row.answer || !newer.has(row.id)))
     .map((row) => ({
       row,
       file: waiting.files[row.id],
-      names: sharedNames(row.item, "model-changes"),
+      names: sharedNames(row.item, slot),
     }))
     .filter(
       (item) => item.names !== null && item.names.every((name) => shared.names.includes(name)),
@@ -540,7 +558,10 @@ function unsettled(slot, found, context, { waiting, target, plugin }) {
   const stands = standingOf(waiting, context.screen.id, slot.id, shared);
   // Questions about some of the names of slot 10 are read where the repository's tool reads them,
   // and none is about all of them.
-  const parts = !stands && shared?.names && context.shares ? modelParts(waiting, shared) : null;
+  const parts =
+    !stands && shared?.names && sharesSlot(context, slot)
+      ? modelParts(waiting, shared, slot.id)
+      : null;
   if (parts) return inParts(slot, found, context, parts, { waiting, target, plugin });
   if (stands?.row.answer) {
     const { row, file } = stands;

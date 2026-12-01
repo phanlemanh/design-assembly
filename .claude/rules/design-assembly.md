@@ -11,14 +11,14 @@ it.
 
 Before you build or change a screen, run `/design-assembly:brief <screen id>`, with the screen's
 `id` in the ledger of screens; a screen that is not built yet is entered there first, with
-`status: planned`. It gives one sheet of twelve slots, every choice the screen's builder meets.
+`status: planned`. It gives one sheet of thirteen slots, every choice the screen's builder meets.
 A settled slot names the file and the line its answer comes from, or the owner's answer: build
 from it. An asked slot has a question that waits on the owner: go on with its recommendation,
 unless it says it is hard to undo. An open slot has nothing behind it: ask it before you choose
 alone, with the call the sheet gives, or all of them at once with `--queue`. Never answer a
 slot for the owner.
 
-The twelve slots are the choices every screen meets. They are not every question of the screen:
+The thirteen slots are the choices every screen meets. They are not every question of the screen:
 a sheet with nothing open does not mean nothing is left to ask. Any other choice that no ledger,
 component or page of a kind settles is still the owner's, and is asked one question each: the
 name and the shape of a new concept, the word a reader sees for it, which look a control takes,
@@ -126,6 +126,7 @@ your recommendation.
 
 - A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is not yours to make alone. Ask it on the decision sheet, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --easy-to-undo` (or `--hard-to-undo`; add `--item decision:ID` when it is about one row of the ledger), and go on with your recommendation: it writes one new file, `design/waiting/<id>.json`, and touches nothing else. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.
 - A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.
+- Where a thing is done is the owner's too. Before you add a screen to `design/screens.yaml`, add an action to a screen's row, or add or change an action of `ontology/actions.yaml`, run `node tools/design-assembly/structure-facts.mjs --actions NAME` (or `--screens ID`): a pair it calls not decided has no surface and no mode in `design/structure.yaml`. Put its question to the owner and write the answer with `node tools/design-assembly/structure-record.mjs … --said "<the owner's words>"`; never write or infer those words. The gate fails on the branch until the row is there.
 
 ## No check holds these: a person reviews them
 

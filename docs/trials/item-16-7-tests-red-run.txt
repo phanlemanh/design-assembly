@@ -1,0 +1,86 @@
+Item 16.7 (spec 0021, the stage's second done-when line): the plugin's new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-structure-first.mjs (check.mjs has no kind structure-first, the guide lays no row, structure-facts.mjs does not export pairsOf; structure-first.mjs was drafted and not yet wired)
+✖ no structure ledger and a branch that changes an action: red, naming pair, screen and action
+✖ no structure ledger and a branch that touches none of it: green
+✖ a branch that adds a screen, or an action to a screen's row, or an action to the model: red
+✖ a ledger with the row is green; a row with a blank surface or a value off the lists is red
+✖ pairs are read as structure-facts reads them: never and later give none, and keys may be spelled
+✖ with no main branch to compare with the check is red, as its sisters are; outside git it says so
+✖ beside structure-coverage a missing row is said once: the pair a screen carries is left to that row
+✖ the check is seen failing on a copy it changes
+✖ in a repository with no structure ledger: main is green, a branch that adds an input is red until the row is written
+✖ in a repository whose main branch has another name and none is named: red, saying no main branch
+✖ a branch that brings the ledger of screens itself is not compared, and says so
+✖ the guide and adopt lay the row wherever the repository has a ledger of screens, with or without a structure ledger
+✖ adopt holds the row in a repository with screens; the guide writes it and the gate stays green
+✔ an upgrade lays nothing: a repository an older release left keeps its rows and its green gate
+✖ checks.md describes the row
+ℹ pass 1
+ℹ fail 14
+✖ failing tests:
+✖ no structure ledger and a branch that changes an action: red, naming pair, screen and action
+  TypeError: Cannot read properties of undefined (reading 'run')
+✖ no structure ledger and a branch that touches none of it: green
+  TypeError: Cannot read properties of undefined (reading 'run')
+✖ a branch that adds a screen, or an action to a screen's row, or an action to the model: red
+  TypeError: Cannot read properties of undefined (reading 'run')
+✖ a ledger with the row is green; a row with a blank surface or a value off the lists is red
+  TypeError: Cannot read properties of undefined (reading 'run')
+✖ pairs are read as structure-facts reads them: never and later give none, and keys may be spelled
+  TypeError: Cannot read properties of undefined (reading 'run')
+✖ with no main branch to compare with the check is red, as its sisters are; outside git it says so
+  TypeError: Cannot read properties of undefined (reading 'run')
+✖ beside structure-coverage a missing row is said once: the pair a screen carries is left to that row
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Item × archiveItem on no screen yet/. Input:
+✖ the check is seen failing on a copy it changes
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ in a repository with no structure ledger: main is green, a branch that adds an input is red until the row is written
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ in a repository whose main branch has another name and none is named: red, saying no main branch
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /cannot be read.*no main branch to compare with/. Input:
+✖ a branch that brings the ledger of screens itself is not compared, and says so
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ the guide and adopt lay the row wherever the repository has a ledger of screens, with or without a structure ledger
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ adopt holds the row in a repository with screens; the guide writes it and the gate stays green
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+✖ checks.md describes the row
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /`structure-first`/. Input:
+
+== Run 2: node --test tests/test-brief-layout-once.mjs (the waiting list has no shared layout item; the brief asks under the screen's own item)
+✖ the waiting list takes a layout question shared by the screens that carry the pair, named by entity and task
+✖ a pair two screens carry is asked once: both sheets queued, one question; its answer settles both
+✖ a screen that carries more pairs asks for them together, and a question about fewer never waits beside it
+✔ a repository whose tool is older than the shared layout item is asked in the form its tool reads
+✔ a question asked under a screen's own item before this release is still the slot's question
+✖ the limit brief-layout-asked-per-screen is closed, naming what holds it
+ℹ pass 2
+ℹ fail 4
+✖ failing tests:
+✖ the waiting list takes a layout question shared by the screens that carry the pair, named by entity and task
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ a pair two screens carry is asked once: both sheets queued, one question; its answer settles both
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ a screen that carries more pairs asks for them together, and a question about fewer never waits beside it
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ the limit brief-layout-asked-per-screen is closed, naming what holds it
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+== Run 3: node --test tests/test-written-tests-typed.mjs (adapters/playwright-structure-rules.d.mts not there)
+✔ the written tests import modules of the tool, the structure rules' adapter among them
+✖ every module of the tool a written test imports has a declaration file, written with the tool
+✔ a declaration file and its module agree: what a test takes is declared, and every declared value is exported
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+✖ failing tests:
+
+test at tests/test-written-tests-typed.mjs:66:1
+✖ every module of the tool a written test imports has a declaration file, written with the tool
+  AssertionError [ERR_ASSERTION]: tools/design-assembly/adapters/playwright-structure-rules.mjs has no playwright-structure-rules.d.mts: structure-rules.spec.ts.template would fail a strict type check
+      at Test.runInAsyncScope (node:async_hooks:226:14)

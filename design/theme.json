@@ -674,6 +674,24 @@
           "react-icons"
         ]
       }
+    ],
+    "structure-first": [
+      {
+        "kind": "structure-first",
+        "file": "design/screens.yaml",
+        "model": "ontology"
+      }
+    ],
+    "whole-class-names": [
+      {
+        "kind": "lint",
+        "rule": "shadcn/require-static-classes",
+        "at": "src/App.tsx",
+        "component": {
+          "name": "Button",
+          "from": "@/components/ui/button"
+        }
+      }
     ]
   },
   "affected": {

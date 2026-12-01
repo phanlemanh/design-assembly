@@ -1264,8 +1264,25 @@ function layout({ target, screen, at, keys }) {
       data,
     };
   }
-  const why = facts.pairs.filter((pair) => pair.status !== "decided").map((pair) => pair.question);
-  return { answer: said, why, data };
+  const open = facts.pairs.filter((pair) => pair.status !== "decided");
+  const why = open.map((pair) => pair.question);
+  // The pairs nobody decided are one thing to decide for every screen that carries them: the
+  // question is asked under their names, `Entity.task`, sorted, whichever sheet asks it first.
+  const nameOf = (pair) => `${pair.entity}.${pair.task}`;
+  const names = open.map(nameOf).sort();
+  const shared =
+    open.length > 0
+      ? {
+          shared: {
+            names,
+            labels: Object.fromEntries(
+              open.map((pair) => [nameOf(pair), `${pair.entity} × ${pair.task}`]),
+            ),
+            why: [...open].sort((a, b) => (nameOf(a) < nameOf(b) ? -1 : 1)).map((p) => p.question),
+          },
+        }
+      : {};
+  return { answer: said, why, ...shared, data };
 }
 
 export const PLACES = {
