@@ -959,9 +959,13 @@ screens, the proposed row to keep or change, the values each cell may take, the 
 lacks, and the candidates) and `candidates` (null when decided; else `patterns`, the templates of
 `design/patterns/`, and `surfaces`, each `surface`, `mode` and `used_by`, the other entities whose
 row for the same task has them) and `proposal` (null when decided; else the row this tool proposes,
-`surface`, `mode`, `pattern`, `then`, `save` and `entry`: what the row already says, else the parent
-or what other entities doing the same task have, and what follows from the surface; null where there
-is nothing to go by). Version 2 added `faults`, `proposal` and the row's `entry`; every key of
+`surface`, `mode`, `pattern`, `then`, `save` and `entry`, each one recommended value: what the row
+already says, else the parent, the entity's own row for the other of create and edit, or what other
+entities doing the same task have; else the kind of task and what the model says of its action (its
+inputs, a draft state); else the outside standards recorded as sources; `then` and `save` only for
+create and edit; null where nothing supports a value). The question gives each value with its reason
+in a few words, naming any outside source by its id. A proposal is never a decision: the pair stays
+`undecided` until `structure-record` writes the owner's words. Version 2 added `faults`, `proposal` and the row's `entry`; every key of
 version 1 is still there. A pair is decided when its row has a surface and a mode from the
 approved lists. It ends with 0 whatever is decided or unknown, and with 2 on a wrong call, a
 structure ledger of a newer shape, or a repository it cannot read.

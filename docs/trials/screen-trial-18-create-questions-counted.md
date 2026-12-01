@@ -86,3 +86,33 @@ Ba điều trên chưa có dòng giới hạn; lượt này chỉ ghi tài liệ
 ## Chi phí
 
 Lượt thử dùng các lệnh trên và việc viết trang này, không có tác tử con; con số token ghi ở báo cáo của phiên chạy.
+
+## Đếm lại sau mục 17.7, ngày 2026-12-01 (plugin 0.101.0)
+
+Chủ repo đọc kết luận trên và gõ «Sửa thêm, mục 17.7». Sau mục 17.7, đề xuất của `structure-facts` điền mỗi ô còn ngỏ bằng
+một giá trị và lý do, dựa theo dòng của repo, rồi loại việc và mô hình, rồi nguồn ngoài đã ghi. Đếm lại bằng cùng lệnh, trên
+một bản sao bỏ đi lấy bằng `git archive` của commit cuối của nhánh mục 17.7, sau lượt soát độc lập, hai lần.
+
+**Lần một, bản sao như kho đang có.** Hành động `createItem` không liệt kê ô nhập nào. Câu Item × create đề xuất chế độ
+`edit`, khuôn duy nhất của kho (tên hôm nay là `danh-sach`), lối vào `screen`; bề mặt để ngỏ, kèm lý do «nothing says how many inputs it has», nên điểm đến
+và cách lưu cũng ngỏ. Item × view được đề xuất `page`, `read`; Item × remove được đề xuất `inline`, `read`. Câu của xem và
+xoá không còn liệt kê điểm đến và cách lưu.
+
+**Lần hai, `createItem` có bốn ô nhập mà đề của lượt thử 17 đòi** (tên, trạng thái, ngày, tổng; đó là đổi mô hình mà màn ấy
+cần, ghi vào bản sao để đếm). Câu Item × create đề xuất `dialog` (bốn ô: `carbon` không cho hộp thoại quá bốn ô, `sap-fiori` cho tới tám; câu
+nói đó là gợi ý, không phải luật), `edit`, khuôn ấy, `back`, `whole`, `screen`, mỗi giá trị kèm lý do. Đó chính là các khuyến nghị lượt thử
+17 đã soạn tay cho câu 1, 2, 5 và 6, và chủ repo đã nhận bằng «Theo khuyến nghị».
+
+| Đếm                                    | Lượt 17 | Lượt 18 | Sau 17.7 (có ô nhập)                          |
+| -------------------------------------- | ------- | ------- | --------------------------------------------- |
+| Câu chủ repo được hỏi cho màn này      | 10      | 9       | 9                                             |
+| Trong đó câu của cặp, do plugin đặt    | 0       | 3       | 3                                             |
+| Ô của câu cặp chủ repo phải tự điền    | —       | 4       | 0: cả ba câu đáp được bằng «theo khuyến nghị» |
+| Khoá cả repo chưa trả lời, hỏi một lần | (2 câu) | 4       | 4                                             |
+| Câu về trang khuôn soạn tay            | (2 câu) | 2       | 2 (chỗ trống, phần máy đọc; giới hạn mới)     |
+
+**Kết luận sau mục 17.7: vẫn cho thấy một phần, nhưng phần được cho thấy lớn hơn.** Màn tạo mới được hỏi 9 câu thay vì 10.
+Ba câu của cặp nay có đủ khuyến nghị và lý do, chủ repo đáp được một lời mà không tự điền ô nào, miễn là hành động liệt kê
+ô nhập của nó. Hai câu về trang khuôn (chỗ trống, phần máy đọc) vẫn soạn tay. Bốn khoá cả repo vẫn chưa có giá trị khuyến
+nghị. Vế «người dựng không phải đoán» vẫn chỉ đứng ở mức lượt thử 17 (không chạy lại) và các phép kiểm của mục 17.2; lần đếm
+này không dựng lại màn.

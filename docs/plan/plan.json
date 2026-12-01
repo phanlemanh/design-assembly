@@ -951,7 +951,7 @@
           "id": "17.3",
           "what": "Câu hỏi của mỗi cặp gom đủ điều cần quyết, và lối vào của việc tạo thành một cột của sổ",
           "state": "done",
-          "ref": "Lượt thử 17: chủ repo phải quyết mười điều cho một màn tạo mới trong khi câu hỏi của plugin chỉ hỏi bề mặt và chế độ. Câu hỏi 9 của đề bài 0021 (lối vào của việc tạo). Đổi hợp đồng sổ thì chủ repo duyệt ở PR. Xong ngày 2026-12-01, plugin 0.99.0: cột entry của sổ cấu trúc; structure-facts bản 2 đề xuất cả dòng cho mỗi cặp chưa quyết và đưa faults ra cho tầng gọi; structure-record bản 2 nhận --entry; structure-first chỉ đọc hành động mới với cặp của nó hay đổi ô nhập, và đỏ khi bảng hành động không đọc được (wiki/decisions/0146-the-question-of-a-pair-proposes-a-whole-row.md, docs/trials/item-17-3-tests-red-run.txt). Dòng «xong khi» thứ ba: lượt thử 18 ngày 2026-12-01 cho thấy một phần, 9 câu thay vì 10, không có lượt dựng mới (docs/trials/screen-trial-18-create-questions-counted.md)."
+          "ref": "Lượt thử 17: chủ repo phải quyết mười điều cho một màn tạo mới trong khi câu hỏi của plugin chỉ hỏi bề mặt và chế độ. Câu hỏi 9 của đề bài 0021 (lối vào của việc tạo). Đổi hợp đồng sổ thì chủ repo duyệt ở PR. Xong ngày 2026-12-01, plugin 0.99.0: cột entry của sổ cấu trúc; structure-facts bản 2 đề xuất cả dòng cho mỗi cặp chưa quyết và đưa faults ra cho tầng gọi; structure-record bản 2 nhận --entry; structure-first chỉ đọc hành động mới với cặp của nó hay đổi ô nhập, và đỏ khi bảng hành động không đọc được (wiki/decisions/0146-the-question-of-a-pair-proposes-a-whole-row.md, docs/trials/item-17-3-tests-red-run.txt). Dòng «xong khi» thứ ba: lượt thử 18 ngày 2026-12-01 cho thấy một phần, 9 câu thay vì 10, không có lượt dựng mới (docs/trials/screen-trial-18-create-questions-counted.md). Đếm lại sau mục 17.7: ba câu của cặp có đủ khuyến nghị, không ô nào chủ repo phải tự điền khi hành động liệt kê ô nhập; vẫn cho thấy một phần."
         },
         {
           "id": "17.4",
@@ -970,6 +970,12 @@
           "what": "Dễ học (trợ giúp, gợi ý, lần đầu dùng): đọc chuẩn ở trang gốc rồi nhận một luật kiểm được hay gạt",
           "state": "done",
           "ref": "Ứng viên 8 của đề bài 0021; nguồn hiện có chỉ là bản tóm thứ cấp. Xong ngày 2026-12-01, gạt: ISO 9241-110 không đọc được ở trang gốc (trang xem trước đòi đồng ý điều khoản); GOV.UK và Carbon, đọc ở trang ô nhập chữ của mỗi bên, cho một luật về gợi ý của ô (luôn hiện, dưới nhãn, không phải chữ giữ chỗ), chuyển sang mục 17.2; lần đầu dùng và trợ giúp chung chờ ở giới hạn learnability-first-use-unheld (docs/trials/item-17-6-learnability-read-at-the-source.md)."
+        },
+        {
+          "id": "17.7",
+          "what": "Đề xuất của mỗi cặp điền khuyến nghị cho các ô còn để ngỏ, mỗi ô một lý do",
+          "state": "done",
+          "ref": "Chủ repo, 2026-12-01: «Sửa thêm, mục 17.7», đáp câu «Dòng «xong khi» thứ ba mới đạt một phần: sửa thêm hay nhận như hiện có?», sau lượt thử 18 (docs/trials/screen-trial-18-create-questions-counted.md). Xong ngày 2026-12-01, plugin 0.101.0: structure-facts đề xuất bề mặt, chế độ, điểm đến, cách lưu và lối vào cho cặp chưa quyết, dựa theo thứ tự dòng của repo, loại việc và mô hình (số ô nhập, trạng thái nháp), rồi nguồn ngoài đã ghi (carbon, sap-fiori), mỗi giá trị một lý do; đề xuất không bao giờ là quyết định (wiki/decisions/0148-the-proposal-recommends-each-open-cell.md, docs/trials/item-17-7-tests-red-run.txt, docs/trials/screen-trial-18-create-questions-counted.md, phần đếm lại)."
         }
       ],
       "done_when": [

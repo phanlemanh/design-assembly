@@ -25,6 +25,7 @@ import {
   structureRowProblems,
   TASK_OF_KIND,
 } from "./screen-actions.mjs";
+import { recordStatesOf } from "./record-states.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
   ENTRIES,
@@ -220,20 +221,170 @@ export function proposalOf(pair, row, candidates) {
   };
 }
 
+// How many fields a dialog holds by the outside standards recorded as sources: Carbon's forms
+// page puts fewer than five in a dialog, SAP Fiori allows a dialog up to eight. Hints for the
+// question, not rules (spec 0021, open question 7, accepted on 2026-11-30).
+const DIALOG_MOST = 4;
+const FIORI_DIALOG_MOST = 8;
+const TASK_MODE = { view: "read", remove: "read", edit: "edit" };
+
+// The inputs of the actions that create or edit for a pair, the most of any of them, or null when
+// none of them lists its inputs.
+function inputsOf(pair, model) {
+  const counts = (Array.isArray(model?.actions) ? model.actions : [])
+    .filter((action) => pair.actions.includes(String(action?.name)))
+    .map((action) => action.inputs ?? action.input)
+    .filter(Array.isArray)
+    .map((list) => list.length);
+  return counts.length === 0 ? null : Math.max(...counts);
+}
+
+// The surface by the kind of task and the model, then the outside standards, with its reason; null
+// where nothing says.
+function surfaceByTask(pair, model) {
+  if (pair.task === "view") {
+    return ["page", "viewing reads records: a page, as sap-fiori's object page shows one"];
+  }
+  if (pair.task === "remove") {
+    return [
+      "inline",
+      "removing fills nothing in: done where the record is shown, this tool's default",
+    ];
+  }
+  if (!["create", "edit"].includes(pair.task))
+    return [null, "nothing in the repository or the model says which"];
+  const count = inputsOf(pair, model);
+  if (count === null || count === 0) {
+    return [null, "nothing says how many inputs it has, and so which surface holds them"];
+  }
+  if (count <= DIALOG_MOST) {
+    return [
+      "dialog",
+      `${count} inputs: a dialog takes no more than four (carbon), up to eight (sap-fiori); a hint, not a rule`,
+    ];
+  }
+  if (count <= FIORI_DIALOG_MOST) {
+    return [
+      "panel",
+      `${count} inputs: more than carbon's four for a dialog, within sap-fiori's eight; a side panel is this tool's choice between the two, a hint`,
+    ];
+  }
+  return [
+    "page",
+    `${count} inputs: more than eight, the most sap-fiori lets a dialog take; a page is this tool's choice, a hint`,
+  ];
+}
+
+// The row this tool recommends for a pair not decided, each cell with one value and the reason for
+// it, or null and why nothing supports one. It rests, in order, on the row itself, the entity's
+// parent and its own rows for the other of create and edit, the other entities doing the same task,
+// the kind of task and what the model says of its action, and the outside standards recorded as
+// sources. A recommendation is never written as a decision: the pair stays undecided until the
+// owner's word is recorded.
+export function recommendedRow(pair, row, candidates, context = {}) {
+  const proposal = proposalOf(pair, row, candidates);
+  const reasons = {};
+  const valid = (key, values) => row && values.includes(String(row[key]));
+  const rows = (Array.isArray(context.rows) ? context.rows : []).filter(object);
+  if (valid("surface", SURFACES)) reasons.surface = "the row says so";
+  else if (pair.via) reasons.surface = `${pair.entity} lives by ${pair.via}`;
+  // The entity's own row for the other of create and edit: one home for both (sap-fiori).
+  const sibling =
+    pair.task === "create" || pair.task === "edit"
+      ? rows.find(
+          (item) =>
+            String(item.entity) === pair.entity &&
+            String(item.task) === (pair.task === "create" ? "edit" : "create") &&
+            SURFACES.includes(String(item.surface)),
+        )
+      : undefined;
+  if (!reasons.surface && sibling) {
+    // The entity's own row wins: the cells a candidate of another entity filled go with it.
+    const own = `as ${pair.entity} × ${sibling.task} decides`;
+    proposal.surface = String(sibling.surface);
+    reasons.surface = `${own}: creating and editing share one home (sap-fiori)`;
+    if (!valid("mode", MODES)) {
+      proposal.mode = MODES.includes(String(sibling.mode)) ? String(sibling.mode) : null;
+      if (proposal.mode !== null) reasons.mode = own;
+    }
+    if (!valid("then", THEN)) proposal.then = null;
+    if (!valid("save", SAVE)) proposal.save = null;
+  } else if (!reasons.surface && proposal.surface !== null) {
+    const first = candidates.surfaces[0];
+    reasons.surface = `as ${first.used_by.join(", ")} already ${pair.task} on it`;
+  } else if (!reasons.surface) {
+    const [surface, why] = surfaceByTask(pair, context.model);
+    proposal.surface = surface;
+    reasons.surface = why;
+  }
+  if (valid("mode", MODES)) reasons.mode = "the row says so";
+  else if (reasons.mode) {
+    // Already said: the entity's own row gave it.
+  } else if (proposal.mode !== null) reasons.mode = "as the others on that surface";
+  else {
+    const drafts = recordStatesOf(context.model ?? {}).entities[pair.entity]?.draft ?? [];
+    if (pair.task === "create" && drafts.length > 0) {
+      proposal.mode = "draft";
+      reasons.mode = `a new ${pair.entity} starts as a draft (${drafts.join(", ")}), as its model says`;
+    } else if (pair.task === "create") {
+      proposal.mode = "edit";
+      reasons.mode = "to create is to fill in a new record";
+    } else if (TASK_MODE[pair.task]) {
+      proposal.mode = TASK_MODE[pair.task];
+      reasons.mode =
+        pair.task === "edit"
+          ? "editing changes a record"
+          : `${pair.task === "view" ? "viewing" : "removing"} fills nothing in`;
+    } else reasons.mode = "nothing in the repository or the model says which";
+  }
+  if (proposal.pattern !== null) {
+    reasons.pattern =
+      row && String(row.pattern) === proposal.pattern
+        ? "the row says so"
+        : "the one template of the repository";
+  }
+  const changes = ["create", "edit"].includes(pair.task);
+  if (changes && proposal.surface !== null) {
+    if (proposal.then === null) proposal.then = THEN_BY_SURFACE[proposal.surface] ?? null;
+    if (proposal.save === null) proposal.save = SAVE_BY_SURFACE[proposal.surface] ?? "whole";
+    reasons.then = valid("then", THEN)
+      ? "the row says so"
+      : `what follows from ${/^[aeiou]/.test(proposal.surface) ? "an" : "a"} ${proposal.surface}`;
+    reasons.save = valid("save", SAVE)
+      ? "the row says so"
+      : `what follows from ${/^[aeiou]/.test(proposal.surface) ? "an" : "a"} ${proposal.surface}`;
+  }
+  if (proposal.entry !== null) {
+    reasons.entry = entryOf(row?.entry)
+      ? "the row says so"
+      : pair.via
+        ? `a ${pair.entity} is made from its ${pair.via}`
+        : "the button on the screen that offers it, this tool's default";
+  }
+  return { proposal, reasons };
+}
+
 // The question for the gate's card: one question for the whole row, its proposal to keep or
 // change, the values each cell may take, and what is known.
-function questionOf(pair, problems, candidates, proposal) {
+function questionOf(pair, problems, candidates, proposal, reasons = {}) {
   const said = [...pair.actions];
   if (pair.screens.length > 0) said.push(`on ${pair.screens.join(", ")}`);
+  const cell = (key, value) =>
+    value === null
+      ? `open${reasons[key] ? ` (${reasons[key]})` : ""}`
+      : `${shown(value)}${reasons[key] ? ` (${reasons[key]})` : ""}`;
   const shown = (value) =>
     value === null ? "open" : Array.isArray(value) ? value.join(" and ") : value;
+  // Where the person lands and how it is saved are cells of what changes a record only.
+  const changes = ["create", "edit"].includes(pair.task);
   const proposed = [
-    `surface ${shown(proposal.surface)}`,
-    `mode ${shown(proposal.mode)}`,
-    `template ${shown(proposal.pattern)}`,
-    `then ${shown(proposal.then)}`,
-    `save ${shown(proposal.save)}`,
-    ...(pair.task === "create" ? [`entry ${shown(proposal.entry)}`] : []),
+    `surface ${cell("surface", proposal.surface)}`,
+    `mode ${cell("mode", proposal.mode)}`,
+    `template ${cell("pattern", proposal.pattern)}`,
+    ...(changes
+      ? [`then ${cell("then", proposal.then)}`, `save ${cell("save", proposal.save)}`]
+      : []),
+    ...(pair.task === "create" ? [`entry ${cell("entry", proposal.entry)}`] : []),
   ];
   const parts = [
     `${pair.entity} × ${pair.task}${said.length > 0 ? ` (${said.join(", ")})` : ""}: keep this row, or change any cell of it? Proposed: ${proposed.join("; ")}.`,
@@ -241,13 +392,12 @@ function questionOf(pair, problems, candidates, proposal) {
       ? [
           problems.some((line) => line.startsWith("surface"))
             ? "There is no surface to propose: the row's own is not one of the list."
-            : `There is no surface to propose: no other entity has a row for ${pair.task} yet.`,
+            : `There is no surface to propose: ${reasons.surface ?? `no other entity has a row for ${pair.task} yet`}.`,
         ]
       : []),
     `Surface: ${orList(SURFACES)}.`,
     `Mode: ${orList(MODES)}.`,
-    `Then: ${orList(THEN)}.`,
-    `Save: ${orList(SAVE)}.`,
+    ...(changes ? [`Then: ${orList(THEN)}.`, `Save: ${orList(SAVE)}.`] : []),
     ...(pair.task === "create" ? [`Entry, one or more: ${orList(ENTRIES)}.`] : []),
   ];
   if (pair.via) parts.push(`${pair.entity} lives by ${pair.via}: in-parent unless said otherwise.`);
@@ -355,12 +505,16 @@ export function structureFactsOf(root, asked = {}, callKeys = {}) {
       };
     }
     const candidates = { patterns, surfaces: surfacesFor(pair, rows) };
-    const proposal = proposalOf(pair, row ?? null, candidates);
+    // Recommended, never decided: the pair stays undecided until the owner's word is written.
+    const { proposal, reasons } = recommendedRow(pair, row ?? null, candidates, {
+      rows,
+      model: raw,
+    });
     return {
       ...base,
       status: "undecided",
       row: row ? rowOf(row, pair.via) : null,
-      question: questionOf(pair, problems, candidates, proposal),
+      question: questionOf(pair, problems, candidates, proposal, reasons),
       candidates,
       proposal,
     };
