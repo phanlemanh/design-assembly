@@ -85,6 +85,7 @@ import {
   structureCoverageProblem,
 } from "./screen-actions.mjs";
 import { seenFilesProblem } from "./screen-actions-seen.mjs";
+import { RECORD_STATES, recordStatesProblem } from "./record-states.mjs";
 import { rulesFilesProblem } from "./structure-rules.mjs";
 import {
   keysOf as structureKeysOf,
@@ -1138,6 +1139,28 @@ const KINDS = {
       };
     },
   },
+  // Record states (item 17.4): a draft row of the structure ledger names an entity with a draft
+  // state, and where built screens offer an action that runs only in some states, the browser test
+  // by role reads the state of each record it meets.
+  [RECORD_STATES]: {
+    run(state, check) {
+      return recordStatesProblem(
+        { ...structureInput(state, check), test: state.files?.[check.test] ?? null },
+        check,
+      );
+    },
+    // A row of the structure ledger in draft mode, for an entity the model gives no states.
+    change(state) {
+      const rows = [
+        ...(state.structure?.rows ?? []),
+        { entity: "ChangedCopy", task: "create", surface: "panel", mode: "draft" },
+      ];
+      return {
+        ...state,
+        structure: { file: "design/structure.yaml", faults: [], ...state.structure, rows },
+      };
+    },
+  },
   // Structure first (spec 0021, item 16.7): a screen this branch adds, an action it adds to a
   // screen's row, and an action of the model it adds or changes, each have a row of the structure
   // ledger with a surface and a mode before anything is built, whether or not the ledger is there.
@@ -1675,7 +1698,7 @@ export function checkFolders(checks) {
 }
 
 // The checks whose `file` is a ledger of screens.
-const SCREEN_KINDS = ["screen-ledger", "screen-actions", FRAGMENTS];
+const SCREEN_KINDS = ["screen-ledger", "screen-actions", FRAGMENTS, RECORD_STATES];
 
 // Why the fragments a repository keeps a ledger in are not what they must be, or null. `found` is
 // what the disk holds for the ledger the check names. `copy` is what the one file beside the

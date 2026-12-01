@@ -169,6 +169,12 @@ import {
   structureFirstToday,
 } from "../templates/tools/design-assembly/structure-first.mjs";
 import {
+  RECORD_STATE_MARK,
+  RECORD_STATES,
+  RECORD_STATES_CHECK,
+  recordStatesToday,
+} from "../templates/tools/design-assembly/record-states.mjs";
+import {
   MARK,
   SEEN_DECISION,
   SEEN_TEST,
@@ -1091,6 +1097,22 @@ export function patternsPlan(target, { starter, code = false }) {
         checks: [STRUCTURE_FIRST_CHECK],
       },
     );
+  }
+  // Record states (item 17.4): only where the model declares them, and laid only where the row
+  // holds today; else said under `failing`. A model without record states is told nothing.
+  const recordStates = recordStatesToday(target);
+  if (recordStates.declared) {
+    propose(RECORD_STATES, recordStates.problem, {
+      what: `the actions a screen offers follow the state of the record, and a draft mode of ${STRUCTURE_LEDGER} names an entity with a draft state`,
+      row: {
+        layer: "patterns",
+        kind: "closed",
+        source: `the states of each entity and of each action in ${MODEL}/, ${STRUCTURE_LEDGER}, and the browser test by role`,
+        check: TOOL,
+        note: `the browser test reads the state of a record on the element marked ${RECORD_STATE_MARK} and holds that an action's control is not enabled in a state the action does not run in; whether it is hidden, locked alone or locked with a reason is the repository's answer and is not checked, and a state no record of the sample data is in is never seen`,
+      },
+      checks: [RECORD_STATES_CHECK],
+    });
   }
   // One way to save per entity (spec 0021, candidate 2): wherever the structure ledger was born,
   // with or without screens. Laid only where it holds today, so adopting or upgrading never turns
@@ -2020,6 +2042,10 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
       `A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, \`${KINDS_FOLDER}/<kind>.md\`, or change the \`--primary\` line of \`:root\`, ask with \`--item pattern:NAME\` or \`--item source-color:VALUE\`, and stop there: the gate fails on the branch until the owner keeps that very item.`,
     held(STRUCTURE_FIRST) &&
       `Where a thing is done is the owner's too. Before you add a screen to \`${SCREEN_LEDGER}\`, add an action to a screen's row, or add or change an action of \`${MODEL}/actions.yaml\`, run \`node tools/design-assembly/structure-facts.mjs --actions NAME\` (or \`--screens ID\`): a pair it calls not decided has no surface and no mode in \`${STRUCTURE_LEDGER}\`. Put its question to the owner and write the answer with \`node tools/design-assembly/structure-record.mjs … --said "<the owner's words>"\`; never write or infer those words. The gate fails on the branch until the row is there.`,
+  ]);
+  section("Actions by the state of the record", [
+    held(RECORD_STATES) &&
+      `An action of \`${MODEL}/actions.yaml\` that lists \`states\` runs only in those states of its record. Put \`${RECORD_STATE_MARK}="<state>"\` on the element that shows the record, and lock or hide the action's control on a record in any other state; the browser test by role fails otherwise. A screen in draft mode of \`${STRUCTURE_LEDGER}\` is for an entity whose model names its draft states.`,
   ]);
   section(UNHELD_SECTION, [
     has("ontology/glossary.md") &&

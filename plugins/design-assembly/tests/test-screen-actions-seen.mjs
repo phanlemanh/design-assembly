@@ -84,6 +84,7 @@ test("the walking plan is the gate's table, for each built screen and each role"
     buttons: ["addOrder"],
     actions: ["addOrder", "removeOrder"],
     holdsAll: false,
+    runsIn: {},
   });
   assert.equal(rowOf(plan, "orders", "lead").holdsAll, true);
 });

@@ -1,0 +1,35 @@
+Item 17.4 (record states, the floor's item 3): the plugin's new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-record-states.mjs (record-states.mjs does not exist yet)
+✖ failing tests:
+✖ tests/test-record-states.mjs (47.323ms)
+
+== Run 2: node --test tests/test-record-states.mjs (record-states.mjs drafted and exported; the walking plan carries no states, check.mjs has no kind record-states, the guide lays no row)
+✖ the model's record states are read: each entity's states and drafts, and the states each action runs in (1.092167ms)
+✖ a model that spells the block otherwise is read through the ledger's keys (0.289541ms)
+✖ the walking plan says, for each screen, the actions it offers that run only in some states (0.0895ms)
+✖ the gate holds a repository whose drafts and actions by state are read (0.042125ms)
+✖ a row of the structure ledger in draft mode for an entity without a draft state is red (0.060833ms)
+✖ screens that offer an action by state, with a browser test that does not read the record's state, are red (0.080083ms)
+✖ a model that no longer declares any record state is red: the row proves nothing (0.100584ms)
+✖ the gate's own change turns the row red on a copy (0.370167ms)
+✖ the guide and adopt lay the row where the model declares record states and it holds (2.196667ms)
+✖ on disk, the gate reads the model, the ledger and the browser test of the row (1.926125ms)
+
+In run 2 the first two tests were red for a fault of the test, not of the code: the model's files were given under ontology/, where modelOfFiles reads them by their path inside the folder. The test was corrected; with record-states.mjs as drafted, these two were never red for the code. Five tests passed in run 2 and were never seen red: the four of the browser comparison (recordStateProblems was drafted before the run), and «a model without record states gets no row and is not told of one», which holds while nothing lays the row.
+
+== Run 3: node --test tests/test-record-states.mjs (the test's model paths corrected; the walking plan, check.mjs and the guide still unwired)
+✖ the walking plan says, for each screen, the actions it offers that run only in some states (0.799834ms)
+✖ the gate holds a repository whose drafts and actions by state are read (0.04825ms)
+✖ a row of the structure ledger in draft mode for an entity without a draft state is red (0.076167ms)
+✖ screens that offer an action by state, with a browser test that does not read the record's state, are red (0.085333ms)
+✖ a model that no longer declares any record state is red: the row proves nothing (0.130959ms)
+✖ the gate's own change turns the row red on a copy (0.168791ms)
+✖ the guide and adopt lay the row where the model declares record states and it holds (2.053709ms)
+✖ on disk, the gate reads the model, the ledger and the browser test of the row (2.322666ms)
+
+== Run 4: node --test tests/test-record-states.mjs (after the independent review: the three new tests, before the fixes; the frame's actions and the queries of a shown entity unread, the gate content with the name alone, states matched by case)
+✖ an action of the frame, or a query a screen offers by what it shows, is read by state on every screen (0.840333ms)
+✖ the gate counts an action of the frame as offered, and wants the call made, not only named (0.202292ms)
+✖ a record's state is matched as the model spells it, whatever its case (0.125208ms)

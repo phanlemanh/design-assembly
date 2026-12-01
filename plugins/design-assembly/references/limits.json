@@ -8053,8 +8053,10 @@
       "repo": "repo-standards",
       "opened": "2026-12-01",
       "where": ["spec 0021, criterion 12", "standard decision actions-follow-record-state"],
-      "status": "open",
-      "note": "Whether the actions a screen offers follow the state of the record, draft included, is a judgement a repository records: nothing names a record's states in a form this plugin can read. It waits on the floor's item 3, record states."
+      "status": "closed",
+      "note": "Whether the actions a screen offers follow the state of the record, draft included, is a judgement a repository records: nothing names a record's states in a form this plugin can read. It waits on the floor's item 3, record states.",
+      "closed": "2026-12-01",
+      "closed_by": "item 17.4 (plugin 0.97.0): Repo Standards merged record states; the browser test by role reads the state of the record each control sits on and holds that an action is not enabled in a state it does not run in, and the gate row record-states holds draft rows and that the test reads the state, tests/test-record-states.mjs, seen red before the code"
     },
     {
       "id": "brief-layout-asked-per-screen",
@@ -8182,6 +8184,65 @@
       "where": ["spec 0021", "checks.md, structure-first"],
       "status": "open",
       "note": "The row structure-first holds three things a branch does: a screen new to the ledger of screens, an action new to a screen's row, and an action of the domain model added or changed. It does not hold a change to an entity's fields that changes no action, another change to a screen's row (what it shows, its route), or a screen built in code with no row of the ledger. A branch that brings the ledger of screens itself, where the main branch has none, is not compared, so the first screens of a repository meet no question here. The row is laid by the guide or adopt only: a repository that only upgrades gets none, and its gate stays as silent as before on a missing structure ledger. And a row written by hand with a surface and a mode passes: that its words are the owner's is not checked. Like the wall owner-calls it needs git and a main branch it can name (main, master, or the one the tool data names): with none it is red on every branch, the trunk included, and in a shallow checkout that lacks the main branch it fetches history from the remote named origin, so continuous integration needs that remote reachable. Any change to an action's entry counts as changing the action, a change of its roles or the order of a list among them, so such an edit asks for the pair's surface and mode. A model or a ledger of screens that cannot be parsed on the branch reads as nothing added, and where no other row names that fault the gate stays green; a structure ledger with a faulty part is said as a pair with no row, not as the fault."
+    },
+    {
+      "id": "record-state-unavailable-way-unchecked",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": [
+        "standard decision actions-follow-record-state",
+        "templates/tools/design-assembly/record-states.mjs"
+      ],
+      "status": "open",
+      "note": "The browser test holds only that an action is not enabled on a record in a state it does not run in; whether the repository hides it, locks it alone or locks it with a reason, as it answers actions-follow-record-state, is not checked."
+    },
+    {
+      "id": "record-state-seen-only-in-sample-data",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["templates/owned/screen-actions-seen.spec.ts.template"],
+      "status": "open",
+      "note": "The browser test sees only the states the records of the sample data are in: a state no sample record is in is never walked, so an action enabled there passes."
+    },
+    {
+      "id": "record-state-old-walker-not-rewritten",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["templates/tools/design-assembly/record-states.mjs", "scripts/apply.mjs"],
+      "status": "open",
+      "note": "A browser test by role written before plugin 0.97.0 is the repository's own and an upgrade does not rewrite it, so it reads no record state; the guide and adopt say so under failing and lay no row until it does."
+    },
+    {
+      "id": "record-state-unknown-state-unread",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "hand-off",
+      "repo": "repo-standards",
+      "opened": "2026-12-01",
+      "where": ["templates/tools/design-assembly/record-states.mjs"],
+      "status": "open",
+      "note": "An action whose states name a state its entity never reaches, or a move by an action of another entity, is not said here: the model check of Repo Standards holds it."
+    },
+    {
+      "id": "two-editors-and-lock-wait",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["spec 0021, candidate 2", "docs/plan/plan.json, item 17.4"],
+      "status": "open",
+      "note": "Two people editing one record, and locking a record while it is edited, have no decision and no check: no repository has a case, and record states alone do not say who is editing."
     }
   ]
 }

@@ -956,8 +956,8 @@
         {
           "id": "17.4",
           "what": "Phép kiểm cho nút theo trạng thái bản ghi và cho bản nháp, khi kho chuẩn repo đã có trạng thái của bản ghi",
-          "state": "todo",
-          "ref": "Giới hạn record-state-waits-on-floor và child-save-waits-on-floor; quyết định actions-follow-record-state và child-saved-with-parent. Chờ kho chuẩn repo gộp khối states; chưa gộp thì mục này ghi rõ điều chờ và không dựng phép kiểm đoán mò. Gồm phần để sau của ứng viên 2 (hai người cùng sửa, khoá khi đang sửa)."
+          "state": "done",
+          "ref": "Giới hạn record-state-waits-on-floor và child-save-waits-on-floor; quyết định actions-follow-record-state và child-saved-with-parent. Chờ kho chuẩn repo gộp khối states; chưa gộp thì mục này ghi rõ điều chờ và không dựng phép kiểm đoán mò. Gồm phần để sau của ứng viên 2 (hai người cùng sửa, khoá khi đang sửa). Xong ngày 2026-12-01, plugin 0.97.0: kho chuẩn repo gộp khối states (PR 101 của kho ấy); bài kiểm trình duyệt theo vai đọc data-record-state và giữ rằng nút không bấm được ở trạng thái hành động không chạy, dòng cổng record-states giữ dòng nháp của sổ cấu trúc và việc bài kiểm có đọc (wiki/decisions/0144-actions-by-record-state-are-held-in-the-browser.md, docs/trials/item-17-4-tests-red-run.txt). Hai người cùng sửa và khoá khi đang sửa: giới hạn two-editors-and-lock-wait, chưa repo nào có ca."
         },
         {
           "id": "17.5",

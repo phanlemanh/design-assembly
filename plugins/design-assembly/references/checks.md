@@ -869,6 +869,24 @@ does not run the test. Not checked: what a role that may not open a screen is sh
 frame's navigation; a control of an action that does not carry its mark. A repository whose model
 has one role holds only the first half in its own make check.
 
+The same test reads the state of the record each control sits on (item 17.4). Where the domain model
+says in which states an action runs (its `states`, Repo Standards' record states), the walking plan
+gives each screen the actions it offers that run only in some states, and every control marked with
+one of them must sit inside an element marked `data-record-state="<state>"`, and must not be one a
+person can press (shown, not disabled, not inside `aria-disabled`) on a record in another state.
+Whether it is then hidden, locked alone or locked with a reason is the repository's answer to
+`actions-follow-record-state`, not checked. A model that spells the block otherwise names the
+spelling in the ledger of screens, `keys: {states: <spelling>}`.
+
+The row `record-states` (kind `record-states`, the file `record-states.mjs`) holds what can be read
+without a browser: the model declares record states; each row of the structure ledger in `draft`
+mode names an entity whose model names its draft states (`states.draft`); and where a built screen
+offers an action that runs only in some states, the browser test by role is there and calls
+`recordStateProblems`. The guide and adopt lay it only where the model declares record states, and
+only where it holds; else it is said under `failing`. An upgrade lays nothing. Not checked: a state
+no record of the sample data is in, an action's state the entity never reaches, and a browser test
+written before 0.97.0, which an upgrade does not rewrite.
+
 ## Screen sizes and the page checks
 
 `design/screen-sizes.json` lists the widths, in CSS pixels, that every page is checked at. The
@@ -1082,6 +1100,7 @@ passes: a check that cannot fail proves nothing.
 | `decision-sheet`    | Every judgment the branch writes is answered or asked; nothing goes around a decision                                                                      |
 | `owner-calls`       | A new kind of screen, root colour, mark or icon set on the branch has the owner's kept answer                                                              |
 | `structure-first`   | A screen or an action the branch adds has a row of the structure ledger, a surface and a mode, before it is built                                          |
+| `record-states`     | A draft row names an entity with draft states, and the browser test reads the record state wherever an action runs only in some                            |
 | `gate`              | `make check` runs the tool in a way that can fail; with `script`, that script of `package.json` runs the check and nothing else                            |
 
 The tool also checks that it and the ledger agree in both directions: every row that points at it
