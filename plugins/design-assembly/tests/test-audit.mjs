@@ -211,6 +211,12 @@ test("a tier is reached only with every core decision answered and its artifact 
   assert.equal(before.state, "missing");
   const open = before.needs.find((need) => need.missing !== undefined);
   assert.ok(open.missing.length > 0);
+  // Exactly these foundations decisions are open on a freshly guided repository. typeface,
+  // status-tone, motion and theme-modes stay candidates (plugin 0.94.0), so none of them is here.
+  assert.deepEqual(
+    open.missing.map((line) => line.split(":")[0]),
+    ["color-role", "color-palette", "type-scale", "spacing", "radius"],
+  );
   assert.ok(
     open.missing.every((line) => / (no-row|not-held|undecided)$/.test(line)),
     open.missing.join("; "),
@@ -220,26 +226,14 @@ test("a tier is reached only with every core decision answered and its artifact 
   put(
     dir,
     "eslint.config.js",
-    'export default [{ rules: { "x/a": 2, "x/b": 2, "x/c": 2, "x/d": 2, "x/e": 2, "x/f": 2, "x/g": 2, "x/h": 2, "x/i": 2 } }];\n',
+    'export default [{ rules: { "x/a": 2, "x/b": 2, "x/c": 2, "x/d": 2, "x/e": 2 } }];\n',
   );
-  // typeface, motion, theme-modes and status-tone became core in plugin 0.94.0; the guide writes
-  // none of them here, so the ledger answers them too.
-  const rows = [
-    ["color-role", "standard"],
-    ["color-palette", "standard"],
-    ["type-scale", "standard"],
-    ["spacing", "standard"],
-    ["radius", "standard"],
-    ["typeface", "closed"],
-    ["motion", "standard"],
-    ["theme-modes", "closed"],
-    ["status-tone", "closed"],
-  ].map(
-    ([id, kind], index) =>
-      `  - id: ${id}\n    layer: foundations\n    kind: ${kind}\n    source: "team"\n    check: "eslint:x/${"abcdefghi"[index]}"\n`,
+  const rows = ["color-role", "color-palette", "type-scale", "spacing", "radius"].map(
+    (id, index) =>
+      `  - id: ${id}\n    layer: foundations\n    kind: standard\n    source: "team"\n    check: "eslint:x/${"abcde"[index]}"\n`,
   );
   put(dir, "design/decisions.yaml", `${text(dir, "design/decisions.yaml")}${rows.join("")}`);
-  // The guide wrote the design tokens file, so nothing is missing. Nine decisions rest on lint
+  // The guide wrote the design tokens file, so nothing is missing. Five decisions rest on lint
   // rules the audit did not run: claimed, not reached.
   const answered = tier(audit(dir), "foundations");
   assert.deepEqual(

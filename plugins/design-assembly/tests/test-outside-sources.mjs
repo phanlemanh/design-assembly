@@ -53,7 +53,7 @@ test("a standard read only through someone else's summary holds no decision", ()
   assert.match(sourceProblems(leaned).join("\n"), new RegExp(`${leaned.decisions[0].id}: ${id}`));
 });
 
-test("the core rule stands; the outside sources make two decisions core", () => {
+test("the core rule stands; the outside sources make the core grow from 40, each newly core decision named", () => {
   const internal = (decision) =>
     decision.sources.filter((id) => typeof STANDARD.sources[id] === "string");
   const before = STANDARD.decisions.filter((d) => internal(d).length >= 2).map((d) => d.id);
@@ -62,16 +62,12 @@ test("the core rule stands; the outside sources make two decisions core", () => 
   assert.deepEqual(
     after.filter((id) => !before.includes(id)),
     // Item 16.1 made two decisions core; slices 16.3b, 16.3c and 16.3d added nine new ones their
-    // outside sources hold; the reading of 2026-12-01 found outside pages for nineteen candidates.
+    // outside sources hold; the reading of 2026-12-01 found outside pages for fifteen candidates.
     [
       "tonal-palette",
       "type-scale-values",
       "spacing-values",
       "radius-value",
-      "typeface",
-      "motion",
-      "theme-modes",
-      "status-tone",
       "icons",
       "component-level",
       "read-only-cell",
@@ -101,15 +97,15 @@ test("the core rule stands; the outside sources make two decisions core", () => 
   made.push(dir);
   const result = audit(dir);
   assert.equal(result.coverage.core, after.length);
-  assert.equal(result.coverage.core, 70);
+  assert.equal(result.coverage.core, 66);
 });
 
-test("the recordings' allowance covers the move from 40 to 70 and nothing else", async () => {
+test("the recordings' allowance covers the move from 40 to 66 and nothing else", async () => {
   const { CORE_SHIFT, beforeCoreShift, coreCount } =
     await import("./helpers/core-shift-0.88.0.mjs");
   assert.equal(coreCount(), CORE_SHIFT.to);
   const now = [
-    "coverage: 3 of 70 core decisions answered",
+    "coverage: 3 of 66 core decisions answered",
     "      0 of 11 core decisions answered",
     "      no row    page-layouts: Which page layouts exist?",
     "      no row    wcag-aa: Does every page pass the automated accessibility checks?",
@@ -145,4 +141,50 @@ test("the allowance swallows only a no-row line of the two decisions, under thei
     "      no row    page-layouts: Which page layouts exist?",
   ].join("\n");
   assert.equal(beforeCoreShift(elsewhere), elsewhere);
+});
+
+// The answered gained decisions of each sample kind are written down, not read from the audit
+// under test: an audit that starts to call one of them otherwise turns the recording red.
+const NOW_ADOPTED = [
+  "  core decisions: 6 held and re-run here, 0 claimed and not re-run",
+  "coverage: 8 of 66 core decisions answered (6 held and re-run here, 0 claimed and not re-run, 2 recorded)",
+  "  beyond the core, the ledger also answers: 4 held, 0 claimed, 0 recorded (design-tokens, ledger-shapes, decision-sheet, owner-calls)",
+  "",
+  "tiers:",
+  "  foundations: not reached",
+  "      7 of 13 core decisions answered",
+].join("\n");
+const BEFORE_ADOPTED = [
+  "  core decisions: 3 held and re-run here, 0 claimed and not re-run",
+  "coverage: 5 of 40 core decisions answered (3 held and re-run here, 0 claimed and not re-run, 2 recorded)",
+  "  beyond the core, the ledger also answers: 7 held, 0 claimed, 0 recorded (design-tokens, type-scale-values, spacing-values, radius-value, ledger-shapes, decision-sheet, owner-calls)",
+  "",
+  "tiers:",
+  "  foundations: not reached",
+  "      4 of 10 core decisions answered",
+].join("\n");
+
+test("the allowance takes a sample kind's answered gained decisions back from a written table", async () => {
+  const { beforeCoreShift, ANSWERED_BY_KIND } = await import("./helpers/core-shift-0.88.0.mjs");
+  assert.deepEqual(ANSWERED_BY_KIND.adopted, [
+    { id: "type-scale-values", state: "held" },
+    { id: "spacing-values", state: "held" },
+    { id: "radius-value", state: "held" },
+  ]);
+  assert.equal(beforeCoreShift(NOW_ADOPTED, "adopted"), BEFORE_ADOPTED);
+  // A kind with nothing answered among the gained ones only has its count read back.
+  assert.equal(
+    beforeCoreShift("coverage: 3 of 66 core decisions answered", "bare"),
+    "coverage: 3 of 40 core decisions answered",
+  );
+});
+
+test("an audit that calls a gained decision otherwise than the table turns the recording red", async () => {
+  const { beforeCoreShift } = await import("./helpers/core-shift-0.88.0.mjs");
+  // The same ledger, with spacing-values now read as recorded instead of held.
+  const changed = NOW_ADOPTED.replace(
+    "(6 held and re-run here, 0 claimed and not re-run, 2 recorded)",
+    "(5 held and re-run here, 0 claimed and not re-run, 3 recorded)",
+  ).replace("core decisions: 6 held", "core decisions: 5 held");
+  assert.notEqual(beforeCoreShift(changed, "adopted"), BEFORE_ADOPTED);
 });

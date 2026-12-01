@@ -651,7 +651,7 @@ for (const kind of Object.keys(KINDS)) {
     const now = observe(dir, VERSION);
     for (const command of ["find", "status", "inventory"]) {
       assert.equal(now[command].exit, record[command].exit, command);
-      assert.equal(beforeCoreShift(now[command].out, dir), record[command].out, command);
+      assert.equal(beforeCoreShift(now[command].out, kind), record[command].out, command);
     }
     const data = found(dir, list, ["button"]);
     assert.ok(!("family_needs" in data));

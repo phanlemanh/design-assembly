@@ -114,13 +114,12 @@ const files = (dir) => snapshot(dir).filter((line) => !line.endsWith("/"));
 for (const kind of Object.keys(KINDS)) {
   test(`a repository with no row of the new kinds reads as plugin 0.69.0 read it: ${kind}`, () => {
     const before = readRecord().kinds[kind];
-    const dir = KINDS[kind]();
-    const now = observe(dir, VERSION);
+    const now = observe(KINDS[kind](), VERSION);
     assert.deepEqual(Object.keys(now), Object.keys(before), `${kind}: the commands asked`);
     for (const name of Object.keys(before)) {
       assert.equal(now[name].exit, before[name].exit, `${kind}, ${name}: exit`);
       assert.equal(
-        beforeCoreShift(now[name].out, dir),
+        beforeCoreShift(now[name].out, kind),
         before[name].out,
         `${kind}, ${name}: output`,
       );

@@ -23,12 +23,11 @@ const VERSION = JSON.parse(
 for (const kind of Object.keys(KINDS)) {
   test(`the ${kind} repository reads as it did before item 7.4`, () => {
     const before = readRecord().kinds[kind];
-    const dir = KINDS[kind]();
-    const now = observe(dir, VERSION);
+    const now = observe(KINDS[kind](), VERSION);
     for (const command of Object.keys(before)) {
       assert.equal(now[command].exit, before[command].exit, `${kind}, ${command}: exit`);
       assert.equal(
-        beforeCoreShift(now[command].out, dir),
+        beforeCoreShift(now[command].out, kind),
         before[command].out,
         `${kind}, ${command}: output`,
       );

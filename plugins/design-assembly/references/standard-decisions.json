@@ -133,7 +133,7 @@
       "reading": "page"
     },
     "w3c-wai": {
-      "name": "W3C WCAG 2.2 and WAI-ARIA Authoring Practices, read from the W3C source repositories w3c/wcag and w3c/aria-practices (branch main) because w3.org refuses automated readers; the owner accepted this reading on 2026-12-01",
+      "name": "W3C WCAG 2.2 and WAI-ARIA Authoring Practices, read from the W3C source repositories w3c/wcag and w3c/aria-practices (branch main), because the published site refuses automated readers",
       "outside": true,
       "pages": [
         "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
@@ -306,7 +306,7 @@
       "layer": "foundations",
       "kind": "closed",
       "question": "Which typeface does running text use, and which do headings use?",
-      "sources": ["design-assembly", "material-3"]
+      "sources": ["design-assembly"]
     },
     {
       "id": "font-loaded",
@@ -320,21 +320,21 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Which durations and easings may motion use?",
-      "sources": ["reference-ledger", "carbon"]
+      "sources": ["reference-ledger"]
     },
     {
       "id": "theme-modes",
       "layer": "foundations",
       "kind": "closed",
       "question": "Which modes does the theme have: light, dark?",
-      "sources": ["reference-ledger", "carbon"]
+      "sources": ["reference-ledger"]
     },
     {
       "id": "status-tone",
       "layer": "foundations",
       "kind": "closed",
       "question": "Which status tones exist, and what colour does each take?",
-      "sources": ["reference-ledger", "carbon"]
+      "sources": ["reference-ledger"]
     },
     {
       "id": "brand-exceptions",

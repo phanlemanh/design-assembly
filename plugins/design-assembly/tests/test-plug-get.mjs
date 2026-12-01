@@ -263,8 +263,7 @@ const withoutNextKeys = (text) => {
 for (const kind of Object.keys(KINDS)) {
   test(`criterion 3: on the ${kind} repository, apart from the next lines no byte moved since 0.80.0`, () => {
     const before = readRecord().kinds[kind];
-    const dir = KINDS[kind]();
-    const now = observe(dir, VERSION);
+    const now = observe(KINDS[kind](), VERSION);
     for (const command of Object.keys(before)) {
       const label = `${kind}, ${command}`;
       assert.equal(now[command].exit, before[command].exit, `${label}: exit`);
@@ -273,7 +272,7 @@ for (const kind of Object.keys(KINDS)) {
         assert.deepEqual(withoutNextKeys(now[command].out), JSON.parse(before[command].out), label);
       } else {
         assert.equal(
-          withoutNext(beforeCoreShift(now[command].out, dir)),
+          withoutNext(beforeCoreShift(now[command].out, kind)),
           before[command].out,
           label,
         );
