@@ -945,7 +945,7 @@
           "id": "17.2",
           "what": "Cách xếp ô nhập có khoá và một phép kiểm đỏ được",
           "state": "todo",
-          "ref": "Giới hạn form-field-layout-unheld, form-labels-by-container-not-read, form-optional-marks-not-decided; lượt thử 17 cho thấy cách xếp ô nhập mới tới người dựng qua lời văn của trang khuôn."
+          "ref": "Giới hạn form-field-layout-unheld, form-labels-by-container-not-read, form-optional-marks-not-decided; lượt thử 17 cho thấy cách xếp ô nhập mới tới người dựng qua lời văn của trang khuôn. Từ mục 17.6: luật về gợi ý của ô (luôn hiện, dưới nhãn, không phải chữ giữ chỗ), nguồn GOV.UK và Carbon đọc ở trang ô nhập chữ ngày 2026-12-01, được cân cùng khoá này."
         },
         {
           "id": "17.3",
@@ -968,8 +968,8 @@
         {
           "id": "17.6",
           "what": "Dễ học (trợ giúp, gợi ý, lần đầu dùng): đọc chuẩn ở trang gốc rồi nhận một luật kiểm được hay gạt",
-          "state": "todo",
-          "ref": "Ứng viên 8 của đề bài 0021; nguồn hiện có chỉ là bản tóm thứ cấp."
+          "state": "done",
+          "ref": "Ứng viên 8 của đề bài 0021; nguồn hiện có chỉ là bản tóm thứ cấp. Xong ngày 2026-12-01, gạt: ISO 9241-110 không đọc được ở trang gốc (trang xem trước đòi đồng ý điều khoản); GOV.UK và Carbon, đọc ở trang ô nhập chữ của mỗi bên, cho một luật về gợi ý của ô (luôn hiện, dưới nhãn, không phải chữ giữ chỗ), chuyển sang mục 17.2; lần đầu dùng và trợ giúp chung chờ ở giới hạn learnability-first-use-unheld (docs/trials/item-17-6-learnability-read-at-the-source.md)."
         }
       ],
       "done_when": [
