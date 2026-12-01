@@ -13,6 +13,8 @@ Status: decided (user).
 - mark: `text` (answered by Manh Phan on 2026-11-29)
 - neutral family: `grey` (answered by Manh Phan on 2026-11-22)
 - status tones: not written: its roles are kept from the floor (answered by Manh Phan on 2026-11-22)
+- motion: `floor` (answered by Manh Phan on 2026-12-01)
+- theme modes: `light-and-dark` (answered by Manh Phan on 2026-12-01)
 
 ## Why
 
@@ -34,5 +36,8 @@ Chủ kho chọn bằng mắt trên bảng mẫu ngày 2026-11-12, trên màn th
 - `spacing-values`: standard, checked by this plugin's tool
 - `radius-value`: closed, checked by this plugin's tool
 - `typeface`: closed, checked by this plugin's tool
+- `status-tone`: closed, checked by this plugin's tool
+- `motion`: closed, checked by this plugin's tool
+- `theme-modes`: closed, checked by this plugin's tool
 - `font-loaded`: closed, checked by this plugin's tool
 - `design-tokens`: formula, checked by this plugin's tool

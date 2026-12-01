@@ -6862,7 +6862,7 @@
       "opened": "2026-11-26",
       "where": ["spec", "d0127", "d0131", "d0132", "trials"],
       "status": "open",
-      "note": "The plug logo-design is declared at the brand assets socket and measured only in part, so it carries no measured entry: plugs lists it and never asks the owner to choose it (spec 0017, criterion 16). On 2026-11-27 (d0131) its remade skill ran the standard brief on two throwaway copies, one with a pinned icon set and one with nothing: it read the repository's answers, offered three marks different in structure, queued the choice as logo:<id> with candidates and stopped, and after the owner chose it left a package that its own verify and logo-source --package --dry-run accepted, every hash matching and the chooser read from the decision sheet, while the letters of its wordmark were drawn with holes that no check saw (logo-package-drawing-unchecked). The run stopped at the dry run by the owner's word, because the sentence of who holds the right to use the mark was not given: the written row, its licence and the gate after the row were never seen. The measure is whole once a run reaches a held row and a green gate on the same copy. On 2026-11-28 (d0132) the skill at 0.4.0 ran again, one fresh copy with nothing and the first run's copy built again by commands: it put its questions in one sitting, the owner chose the mark, the typeface and the text, and both packages passed its verify with the letters looked at and the dry run of logo-source --package; the two sentences only a person writes (the right to use the mark, the licence of the icon set) were asked and not given, so once more no row of a mark was written and the gate after it was not seen. It still carries no measured entry. On 2026-11-29 a fresh copy with nothing, cut again from the repository and run in one sitting on plugin 0.79.0 and the skill at 0.4.0, reached what the earlier runs did not: the owner chose among three drawn marks, the package passed the skill's verify with its letters looked at, logo-source --package wrote the row with the licence of the rule, and the gate, status and make check ended 0 on the same copy. One case only was run that way, and the owner has not yet confirmed the origin and licence of the construction engine, so the plug still carries no measured entry."
+      "note": "The plug logo-design is declared at the brand assets socket and measured only in part, so it carries no measured entry: plugs lists it and never asks the owner to choose it (spec 0017, criterion 16). On 2026-11-27 (d0131) its remade skill ran the standard brief on two throwaway copies, one with a pinned icon set and one with nothing: it read the repository's answers, offered three marks different in structure, queued the choice as logo:<id> with candidates and stopped, and after the owner chose it left a package that its own verify and logo-source --package --dry-run accepted, every hash matching and the chooser read from the decision sheet, while the letters of its wordmark were drawn with holes that no check saw (logo-package-drawing-unchecked). The run stopped at the dry run by the owner's word, because the sentence of who holds the right to use the mark was not given: the written row, its licence and the gate after the row were never seen. The measure is whole once a run reaches a held row and a green gate on the same copy. On 2026-11-28 (d0132) the skill at 0.4.0 ran again, one fresh copy with nothing and the first run's copy built again by commands: it put its questions in one sitting, the owner chose the mark, the typeface and the text, and both packages passed its verify with the letters looked at and the dry run of logo-source --package; the two sentences only a person writes (the right to use the mark, the licence of the icon set) were asked and not given, so once more no row of a mark was written and the gate after it was not seen. It still carries no measured entry. On 2026-11-29 a fresh copy with nothing, cut again from the repository and run in one sitting on plugin 0.79.0 and the skill at 0.4.0, reached what the earlier runs did not: the owner chose among three drawn marks, the package passed the skill's verify with its letters looked at, logo-source --package wrote the row with the licence of the rule, and the gate, status and make check ended 0 on the same copy. One case only was run that way. The owner has since said the construction engine is his own (answer 19 of stage 17's decision sheet); the measured entry still waits, by his answer 20a, until a repository with an icon set and no logo needs one."
     },
     {
       "id": "logo-package-drawing-unchecked",
@@ -7986,7 +7986,7 @@
         "docs/trials/how-outside-standards-settle-screen-structure.md"
       ],
       "status": "open",
-      "note": "How a form marks its fields is not a standard decision yet: GOV.UK's question pages mark optional fields and never star the required ones, Carbon marks whichever of the two is fewer. The trial page records only Carbon's rule, so the owner chooses before a rule is written."
+      "note": "How a form marks its fields has no key and no check yet: the owner chose to mark optional fields with a word and never star required ones (stage 17's decision sheet, answer 14a), after GOV.UK, and the rule waits on a key the guide asks and a browser check."
     },
     {
       "id": "form-labels-by-container-not-read",
@@ -8271,7 +8271,7 @@
       "opened": "2026-12-01",
       "where": ["spec 0021, candidate 6", "templates/tools/design-assembly/structure-rules.mjs"],
       "status": "open",
-      "note": "The order of a form's fields, such as the order of the columns of the entity's table, has no key and no check: the layout key holds columns, labels and help only."
+      "note": "The order of a form's fields has no key and no check: the owner chose the order of the columns of the entity's table (stage 17's decision sheet, answer 15a), and the rule waits on a key the guide asks and a check that reads it."
     },
     {
       "id": "form-layout-unlabelled-fields-unread",
@@ -8307,7 +8307,7 @@
         "docs/trials/stage-17-decision-sheet.md, questions 4 to 8"
       ],
       "status": "open",
-      "note": "The keys motion and theme_modes offer only what the floor ships (floor, light-and-dark): named durations and easings of the repository's own, a light or a dark theme alone, and how the mode is chosen (the device's setting or a switch) have no value, no row and no check until the owner answers questions 4 to 8 of the decision sheet; and a repository with one mode gets no theme-modes row, and the motion row reads only the framework's five duration and easing variables, not a duration, easing or keyframes of other names."
+      "note": "The keys motion and theme_modes offer only what the floor ships (floor, light-and-dark), as the owner chose (answers 4a and 6a of stage 17's decision sheet); reduced motion held always (5a) and the mode chosen by the device (7a) have no key and no check in the plugin, and a repository with one mode gets no theme-modes row, and the motion row reads only the framework's five duration and easing variables, not a duration, easing or keyframes of other names."
     },
     {
       "id": "foundation-rows-need-an-answered-blueprint",
@@ -8347,6 +8347,42 @@
       ],
       "status": "open",
       "note": "The proposal names a template but not its slot, and nothing asks the machine-read part of a template's page (its modes and slots): those two questions of a create screen are still written by hand."
+    },
+    {
+      "id": "book-component-retry-unheld",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["skills/handoff", "design/escapes.md, a row of 2026-11-12 accepted as not held"],
+      "status": "open",
+      "note": "No test holds that the hand-over book draws a component again once when it fails, and says which part it could not draw instead of reporting success: the fault was fixed once, and the escape row that recorded it is accepted as not held by this repository."
+    },
+    {
+      "id": "rules-page-unchecked-rules-unheld",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": [
+        "scripts/apply.mjs, rulesPage",
+        "design/escapes.md, a row of 2026-11-12 accepted as not held"
+      ],
+      "status": "open",
+      "note": "No test holds that the rules page the guide writes puts no rule without a check of the gate under its heading of what the gate holds: the fault was fixed once, and the escape row that recorded it is accepted as not held by this repository."
+    },
+    {
+      "id": "audit-failing-beyond-core-unheld",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["scripts/audit.mjs", "design/escapes.md, a row of 2026-11-12 accepted as not held"],
+      "status": "open",
+      "note": "No test of its own holds that the audit names every decision beyond the core whose check fails, at the head of its report: the code does it, and the escape row that recorded the fault is accepted as not held by this repository."
     }
   ]
 }
