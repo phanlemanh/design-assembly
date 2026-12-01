@@ -5,7 +5,8 @@
   },
   "thresholds": {
     "1": "f7c944da18706a174abf8552809418827ec22407f46cf805888b325224732061",
-    "2": "faeaceb5841ee3cb70d3a831ea8d9c72f6ba66d9dc3bdecaa2a9c19a596c0209"
+    "2": "faeaceb5841ee3cb70d3a831ea8d9c72f6ba66d9dc3bdecaa2a9c19a596c0209",
+    "3": "d3ed65801b7f6baa449a20357b679e925bbe391118196f6fb78b5bad5ffb7f7e"
   },
   "tasks": {
     "1": "2bd8d2c9acaabae5ccadb3ca1070ca676a965da3c4f0c3bafdf14448f2534c2d"

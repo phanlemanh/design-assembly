@@ -1124,8 +1124,8 @@
         {
           "id": "20.4",
           "what": "Chủ repo chốt năm ngưỡng, trước khi có số đo nào",
-          "state": "doing",
-          "ref": "Đề bài 0022, lát S4, câu hỏi mở 1: chốt sau khi 20.2 cho thấy lệnh đếm M1 đếm được những loại nào. Một lần ngồi."
+          "state": "done",
+          "ref": "Đề bài 0022, lát S4, câu hỏi mở 1: chốt sau khi 20.2 cho thấy lệnh đếm M1 đếm được những loại nào. Một lần ngồi. Xong ngày 2026-12-02, trước mọi bản dựng của lượt đo: chủ repo đáp «Theo khuyến nghị», đáp câu «Sáu câu của tờ chốt ngưỡng: theo khuyến nghị?» (tờ docs/trials/stage-20-threshold-sheet.md ở cbf1aaa: 1a, 2a, 3a, 4a, 5a, 6a). docs/scoreboard/thresholds.json bản 3: năm ngưỡng «settled» mang lời ấy, ngày và câu hỏi; khoảng giữa sống và chết tính là chết. Bằng chứng: make scoreboard-check."
         },
         {
           "id": "20.5",

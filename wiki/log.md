@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-02 — Mục 20.4: chủ repo chốt năm ngưỡng của tờ điểm và luật «khoảng giữa là chết» theo khuyến nghị («Theo khuyến nghị»), trước mọi số đo; ngưỡng lên bản 3 — [0022](specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md), `docs/trials/stage-20-threshold-sheet.md`.
 - 2026-12-02 — Mục 20.3: bộ đề bản 1 của tờ điểm (ba màn trên Item, cùng chữ cho hai nhánh), cách chấm kín với bảng nhãn niêm phong trước lời chấm, tệp lượt đo và lệnh xu hướng; thử gỡ plugin khỏi bản sao: phải giữ design/columns.json — [0022](specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md), `docs/scoreboard/`, `tools/scoreboard_run.mjs`.
 - 2026-12-02 — Mục 20.2: lệnh đếm M1 và M3 của tờ điểm (`tools/scoreboard_count.mjs`); máy đếm ba loại của M1, hai loại còn lại về người soát; định nghĩa và ngưỡng lên bản 2 — [0022](specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md), `docs/scoreboard/`.
 - 2026-12-02 — Mục 20.1: tệp định nghĩa và tệp ngưỡng của tờ điểm, mỗi tệp mang số bản và dấu, năm ngưỡng còn là đề xuất; `make scoreboard-check` giữ luật của chúng — [0022](specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md), `docs/scoreboard/`, `tools/scoreboard.mjs`.

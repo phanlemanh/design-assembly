@@ -59,3 +59,9 @@ trừ 1b». Máy ghi lời anh nguyên văn, kèm ngày và câu hỏi nó đáp
 
 Một điều không hỏi ở đây mà anh nên biết: lời chấm của anh ở mục 20.5 đi qua phiên điều phối như mọi lời khác, chép nguyên
 văn kèm ngày; kênh ấy chưa chống được giả (đề bài 0022, câu hỏi mở 4) và tờ điểm sẽ ghi thẳng điều đó.
+
+## Lời chủ repo
+
+Ngày 2026-12-02, trước mọi bản dựng của lượt đo, chủ repo đáp «Theo khuyến nghị», đáp câu «Sáu câu của tờ chốt ngưỡng: theo
+khuyến nghị?» (hai lối: «Theo khuyến nghị» / «Đổi vài câu»), qua phiên điều phối. Tức là 1a, 2a, 3a, 4a, 5a, 6a.
+[thresholds.json](../scoreboard/thresholds.json) bản 3 ghi lời ấy ở cả năm ngưỡng.

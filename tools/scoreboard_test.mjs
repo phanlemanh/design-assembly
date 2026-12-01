@@ -20,7 +20,18 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => JSON.parse(readFileSync(path.join(ROOT, "docs/scoreboard", name), "utf8"));
 const definition = () => read("definition.json");
-const thresholds = () => read("thresholds.json");
+const realThresholds = () => read("thresholds.json");
+// The thresholds as they stood before the owner settled them: the rules are tested from there, so
+// they keep holding whatever the owner settles.
+const thresholds = () => {
+  const book = realThresholds();
+  book.thresholds = book.thresholds.map((t) => {
+    const proposed = { ...t, status: "proposed" };
+    delete proposed.settled;
+    return proposed;
+  });
+  return book;
+};
 const versions = () => read("versions.json");
 
 const settle = (threshold) => ({
@@ -64,9 +75,9 @@ const verdictOf = (verdicts, id) => verdicts.find((v) => v.id === id);
 
 test("the definition and the thresholds as they stand are in order", () => {
   assert.deepEqual(definitionProblems(definition()), []);
-  assert.deepEqual(thresholdProblems(thresholds(), definition()), []);
+  assert.deepEqual(thresholdProblems(realThresholds(), definition()), []);
   assert.deepEqual(versionProblems("definition", definition(), versions().definition), []);
-  assert.deepEqual(versionProblems("thresholds", thresholds(), versions().thresholds), []);
+  assert.deepEqual(versionProblems("thresholds", realThresholds(), versions().thresholds), []);
 });
 
 test("the definition names three key measures, two diagnostics and two guards", () => {
@@ -127,7 +138,7 @@ test("an older version's fingerprint is never rewritten to fit", () => {
 });
 
 test("changing the thresholds without raising their version is red", () => {
-  const changed = thresholds();
+  const changed = realThresholds();
   changed.thresholds[0].rule.value = 9;
   assert.match(
     versionProblems("thresholds", changed, versions().thresholds).join("\n"),
