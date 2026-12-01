@@ -340,4 +340,22 @@ decisions:
     kind: closed
     source: "what a branch adds to design/screens.yaml and ontology/, against where it left the main branch, and design/structure.yaml"
     check: "tool:tools/design-assembly/check.mjs"
-    note: "reads a screen new to the ledger, an action new to a screen's row and an action of the model the branch adds or changes; what the main branch already has is not held to it, a branch that brings the ledger of screens itself is not compared, and that the words of a row are the owner's is not checked"
+    note: "reads a screen new to the ledger, an action new to a screen's row and an action of the model new to its entity and task; what the main branch already has is not held to it, a branch that brings the ledger of screens itself is not compared, and that the words of a row are the owner's is not checked"
+  - id: status-tone
+    layer: foundations
+    kind: closed
+    source: "design/blueprint.json, no status tone chosen: the floor's own error tone (--destructive) stands"
+    check: "tool:tools/design-assembly/check.mjs"
+    note: "the owner kept the floor's status colours on the table of colour roles (color-roles-status), and the guide counts that as the answer to status-tone; the gate holds that the tones the floor declares stay colours and no other is declared"
+  - id: motion
+    layer: foundations
+    kind: closed
+    source: "design/blueprint.json, motion floor: the framework's own durations and easings"
+    check: "tool:tools/design-assembly/check.mjs"
+    note: "answered by Manh Phan on 2026-12-01; the floor's own motion; the gate holds only that the stylesheet declares none of --default-transition-duration, --default-transition-timing-function, --ease-in, --ease-out, --ease-in-out: other durations, easings or keyframes of the repository's own are not read"
+  - id: theme-modes
+    layer: foundations
+    kind: closed
+    source: "design/blueprint.json, theme modes light and dark: :root and .dark"
+    check: "tool:tools/design-assembly/check.mjs"
+    note: "answered by Manh Phan on 2026-12-01; both modes as the floor ships them; the gate holds one contrast pair in each mode, so a mode taken out turns it red"

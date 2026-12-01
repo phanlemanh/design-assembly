@@ -1,6 +1,6 @@
 # design-assembly
 
-Written from the design ledgers at 33be5442ddf5. Do not change it here: change a ledger, then write it again with make design-exports.
+Written from the design ledgers at 4e59cc2eba97. Do not change it here: change a ledger, then write it again with make design-exports.
 
 - `tokens.json`: colours with a value for the light theme and the dark, the families and the steps of the type scale, spacing and corner radius; each token with its use.
 - `components.md`: the components of the product, from its component manifest, listed and not drawn.

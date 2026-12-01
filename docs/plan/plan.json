@@ -932,8 +932,8 @@
         {
           "id": "17.0",
           "what": "Tờ quyết một lượt cho chủ repo: mọi câu chỉ chủ repo trả lời được của ba giai đoạn",
-          "state": "todo",
-          "ref": "wiki/decisions/0143-the-next-plan-stages-17-18-and-19.md. Gồm 27 dòng lỗi lọt của kho này (docs/trials/item-16-5-escapes-waiting-for-the-owner.md), các lựa chọn của giai đoạn 17, và có làm sáu mục cần chủ repo hay kho khác hay không. Chủ repo đáp một lần; lời đáp được chép nguyên văn."
+          "state": "done",
+          "ref": "wiki/decisions/0143-the-next-plan-stages-17-18-and-19.md. Gồm 27 dòng lỗi lọt của kho này (docs/trials/item-16-5-escapes-waiting-for-the-owner.md), các lựa chọn của giai đoạn 17, và có làm sáu mục cần chủ repo hay kho khác hay không. Chủ repo đáp một lần; lời đáp được chép nguyên văn. Xong ngày 2026-12-01: tờ docs/trials/stage-17-decision-sheet.md có lời đáp cho cả 25 câu, chép nguyên văn ở mục «Lời đáp»: câu 10 và 11 «Gộp cả năm»; câu 25 «Cho lượt thử, 150k»; hai mươi câu có chữ cái «Theo khuyến nghị»; câu 3 «Chấp nhận không giữ»; câu 19 «Đó là của tôi»."
         },
         {
           "id": "17.1",

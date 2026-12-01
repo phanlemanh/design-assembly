@@ -302,6 +302,55 @@
         "expected": "var(--font-sans)"
       }
     ],
+    "status-tone": [
+      {
+        "kind": "tones",
+        "scopes": [":root", ".dark"],
+        "chosen": ["--destructive"],
+        "absent": [
+          {
+            "role": "--success",
+            "tone": "success"
+          },
+          {
+            "role": "--warning",
+            "tone": "warning"
+          },
+          {
+            "role": "--info",
+            "tone": "information"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "kind": "absent",
+        "variables": [
+          "--default-transition-duration",
+          "--default-transition-timing-function",
+          "--ease-in",
+          "--ease-out",
+          "--ease-in-out"
+        ]
+      }
+    ],
+    "theme-modes": [
+      {
+        "kind": "contrast",
+        "scope": ":root",
+        "foreground": "--foreground",
+        "background": "--background",
+        "min": 4.5
+      },
+      {
+        "kind": "contrast",
+        "scope": ".dark",
+        "foreground": "--foreground",
+        "background": "--background",
+        "min": 4.5
+      }
+    ],
     "font-loaded": [
       {
         "kind": "font-loaded",
@@ -378,6 +427,13 @@
     "screen-actions": [
       {
         "kind": "screen-actions",
+        "file": "design/screens.yaml",
+        "model": "ontology"
+      }
+    ],
+    "structure-first": [
+      {
+        "kind": "structure-first",
         "file": "design/screens.yaml",
         "model": "ontology"
       }
@@ -673,13 +729,6 @@
           "react-feather",
           "react-icons"
         ]
-      }
-    ],
-    "structure-first": [
-      {
-        "kind": "structure-first",
-        "file": "design/screens.yaml",
-        "model": "ontology"
       }
     ],
     "whole-class-names": [

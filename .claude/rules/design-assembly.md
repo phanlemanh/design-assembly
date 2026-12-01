@@ -45,6 +45,7 @@ your recommendation.
 - --sidebar-primary-foreground follows --primary-foreground, the owner's word (color-roles-sidebar, Manh Phan on 2026-11-22).
 - --sidebar-ring follows --ring, the owner's word (color-roles-sidebar, Manh Phan on 2026-11-22).
 - The neutral family grey writes every neutral role in light and dark mode: never write a grey, a neutral value or an opacity of one in a screen or a component; a surface or a text takes its role.
+- The status tones of this product are error: a screen says how something went only with `--destructive`. A tone not among them has no role, and adding one is the owner's answer in the guide; the gate fails when a role of a tone nobody chose is declared.
 - Every pair the table declares is measured in light and dark mode at the threshold of the conformance level: 30 in all.
 
 ## Icons

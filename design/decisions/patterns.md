@@ -5,6 +5,11 @@ Status: decided (user).
 ## Choice
 
 - list-detail layout: `over`
+- commit place on a page: `start` (answered by Manh Phan on 2026-12-01)
+- commit place in a dialog: `end` (answered by Manh Phan on 2026-12-01)
+- commit place in a panel: `full` (answered by Manh Phan on 2026-12-01)
+- columns of a form: `one` (answered by Manh Phan on 2026-12-01)
+- place of a field's label: `above` (answered by Manh Phan on 2026-12-01)
 
 ## Why
 

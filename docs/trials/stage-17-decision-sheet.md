@@ -300,7 +300,52 @@ Câu 25, ngày 2026-12-01: chủ repo gõ «Cho lượt thử, 150k», do phiên
 dòng «xong khi» thứ ba, khoảng 150k token?». Lời ấy không đáp câu nào khác. Lượt thử ấy là
 [lượt thử 18](screen-trial-18-create-questions-counted.md).
 
-Hai mươi hai câu còn lại chưa có lời đáp. Lời đáp của chủ repo được chép vào đây nguyên văn, kèm ngày và nơi gõ.
+Câu 1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, ngày 2026-12-01: chủ repo gõ «Theo khuyến
+nghị», do phiên điều phối chuyển lại, đáp câu «Hai mươi câu có chữ cái của tờ quyết: đáp theo khuyến nghị?», sau khi được
+xem bảng hai mươi câu ấy với phương án khuyến nghị của mỗi câu (1a, 2a, 4a, 5a, 6a, 7a, 8a, 9a, 12a, 13a, 14a, 15a, 16a, 17a,
+18a, 20a, 21a, 22a, 23a, 24a). Lời ấy không đáp câu 3 và 19.
+
+Lời ấy được làm như sau, ngày 2026-12-01:
+
+- **1a:** dòng 2 và 27 chờ phép kiểm của mục 18.1 và 18.3.
+- **2a:** mười một dòng của `design/escapes.md` đóng bằng dấu của cột «Khuyến nghị» (dòng 1, 3, 4, 7, 8, 9, 10, 14, 16, 19, 23
+  của tờ này); mỗi tên đã được tìm thấy. Dòng 20 và 22 đóng bằng lời của chủ repo, nên chờ cùng lời với câu 3.
+- **4a, 6a:** bản thiết kế của kho ghi `motion: floor` và `theme_modes: light-and-dark`; người dẫn viết hàng `motion` và
+  `theme-modes`. **5a, 7a:** plugin chưa có khoá hay phép kiểm cho giảm chuyển động và cho việc thiết bị chọn chế độ (giới hạn
+  `motion-and-modes-offer-the-floor-only`). **8a:** khung của ứng dụng mẫu đặt chế độ tối theo thiết bị
+  (`src/lib/theme-mode.ts`, bài kiểm `tests/theme-mode.test.ts`). **9a:** người dẫn viết hàng `status-tone` từ lời chủ repo
+  ở bảng vai màu.
+- **12a, 13a:** bản thiết kế ghi `form_columns: one`, `form_labels: above`. **14a, 15a:** chưa có khoá trong plugin (giới hạn
+  `form-optional-marks-not-decided`, `form-field-order-unread`). **16a:** bản thiết kế ghi `commit_on_page: start`,
+  `commit_in_dialog: end`, `commit_in_panel: full`. Trang biểu mẫu của Carbon, đọc lại ngày 2026-12-01, nói biểu mẫu trong
+  trang canh trái và biểu mẫu trong ngăn bên trải hết bề ngang; trang ấy cũng nói biểu mẫu trong hộp thoại trải hết bề ngang,
+  khác `end` mà 16a chọn. Kho này chưa có bài kiểm trình duyệt của luật cấu trúc, nên các khoá của 12a, 13a, 16a chưa có dòng
+  cổng.
+- **21a, 22a:** trang bàn giao cho phiên của repo kiểm chứng: [handover-reference-repository-upgrade.md](../handover-reference-repository-upgrade.md).
+- **17a, 18a, 20a, 23a, 24a:** không dựng gì; chúng được ghi là đang chờ, kèm điều kiện mở lại của mỗi câu, khi mục 19.3 làm.
+
+Câu 3, ngày 2026-12-01: chủ repo gõ «Chấp nhận không giữ», do phiên điều phối chuyển lại, đáp câu «Câu 3: chấp nhận không
+giữ ở repo này 14 dòng lỗi lọt thuộc công cụ plugin hay kho khác?». Chủ repo được nói rằng mười bốn dòng ấy là mười hai dòng
+của câu 3 (5, 6, 11, 12, 13, 15, 17, 18, 21, 24, 25, 26) và dòng 20, 22 của câu 2a, và được nói rõ rằng với dòng 13, 15 và 17
+không tìm thấy bài kiểm nào của plugin giữ; lựa chọn khác là để ba dòng ấy ra ngoài, và chủ repo nhận cả mười bốn. Lời ấy là
+phương án 3a, và là lời đóng hai dòng 20 và 22 của 2a.
+
+Mười bốn dòng ấy đóng trong `design/escapes.md` bằng `` `accepted:2026-12-01` «Chấp nhận không giữ» ``. Đi cùng lời chấp
+nhận:
+
+- Dòng 6 mở lại khi kho chuẩn repo sửa trang luật của sàn, hay sàn chuyển sang plugin. Dòng 26 mở lại khi lượt soát 19.2 xếp
+  giới hạn `held-label-says-working-at-once` vào một lát.
+- Dòng 13, 15 và 17 không có gì giữ: ba lỗi ấy của công cụ thành ba dòng giới hạn của plugin (`book-component-retry-unheld`,
+  `rules-page-unchecked-rules-unheld`, `audit-failing-beyond-core-unheld`), để lượt soát sổ giới hạn của mục 19.2 xếp chúng.
+- Dòng 2 và 27 vẫn mở, chờ phép kiểm của mục 18.1 và 18.3, nên dòng cổng `escapes-closed` chưa được đặt ở kho này.
+
+Câu 19, ngày 2026-12-01: chủ repo gõ «Đó là của tôi», do phiên điều phối chuyển lại, đáp câu «Câu 19: anh có biết nguồn gốc
+và giấy phép của bộ máy dựng hình mà phích logo dùng không?» (hai lựa chọn đưa ra là «Không biết» và «Tôi sẽ ghi nguồn»; chủ
+repo gõ lời của mình). Lời ấy ghi nguồn gốc của bộ máy dựng hình là của chính chủ repo; nó không nêu văn bản giấy phép, dòng
+tác giả hay kho nào, và trang này không thêm gì. Giới hạn `logo-design-plug-unmeasured` nay nói vậy. Mục measured của phích
+vẫn chờ theo câu 20 (20a): tới khi một repo có bộ biểu tượng mà chưa có logo cần logo.
+
+Với lời này, cả 25 câu của tờ đã có lời đáp. Lời đáp của chủ repo được chép vào đây nguyên văn, kèm ngày và nơi gõ.
 
 Một lời khác, không phải lời đáp của tờ này: ngày 2026-12-01, chủ repo gõ «Gộp, chạy đủ 7 mục», do phiên điều phối chuyển
 lại, đáp câu hỏi gộp mục 17.0 rồi chạy bốn mục (khoảng 2,5 triệu token) hay đủ bảy mục (khoảng 3,1 triệu). Lời ấy cho gộp
