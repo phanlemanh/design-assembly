@@ -777,6 +777,13 @@
       "sources": ["component-audit"]
     },
     {
+      "id": "structure-first",
+      "layer": "templates",
+      "kind": "closed",
+      "question": "Does a screen or an action a branch adds have its surface and its mode decided by the owner, for the entity and task it carries, before it is built?",
+      "sources": ["design-assembly"]
+    },
+    {
       "id": "screen-ledger",
       "layer": "templates",
       "kind": "closed",

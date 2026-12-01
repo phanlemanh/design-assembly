@@ -74,8 +74,10 @@ export const SCREEN_SLOTS = [
 // The slots whose question is one for every screen it concerns, by their ids, and whether the
 // item names what the question is about: principles and direction are the repository's, the same
 // on every sheet; a change to the data model is named by the names it is about, sorted and joined
-// with +, and is one question for every screen whose row or branch has those names.
-export const SHARED_SLOTS = { principles: false, "model-changes": true };
+// with +, and is one question for every screen whose row or branch has those names; the layout of
+// an entity and task is named `Entity.task`, the pairs sorted and joined the same way, and is one
+// question for every screen that carries them.
+export const SHARED_SLOTS = { principles: false, "model-changes": true, layout: true };
 const NAMES = "[A-Za-z0-9_.-]+(?:\\+[A-Za-z0-9_.-]+)*";
 const SHARED = new RegExp(
   `^(?:${Object.entries(SHARED_SLOTS)
@@ -91,7 +93,8 @@ const SHARED = new RegExp(
 // the product (the id of its logo row in the sources ledger), or the icon set the product takes
 // (the id of its icon set row there). Pattern, colour, mark and icon set are the owner's calls: an
 // agent that asks one does not go on. One slot asked for every
-// screen it concerns is written `screens:principles`, or `screens:model-changes:NAMES`. A slot of a
+// screen it concerns is written `screens:principles`, `screens:model-changes:NAMES`, or
+// `screens:layout:PAIRS` (each pair `Entity.task`). A slot of a
 // screen is not:
 // nothing a branch changes tells the gate that a screen was built on an open slot, so the gate
 // could not hold the stop; the agent goes on with its recommendation, as for any question.

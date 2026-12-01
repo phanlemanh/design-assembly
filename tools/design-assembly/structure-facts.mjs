@@ -79,7 +79,7 @@ const namesIn = (cell) => {
 
 // Every pair the model gives, in the order of the table of actions, then of the entities' blocks:
 // each with its entity, task, actions and the entity it lives by.
-function pairsOf(raw, keys) {
+export function pairsOf(raw, keys) {
   const pairs = new Map();
   const blockOf = (entity) => {
     const block = raw.entities[entity]?.[keys.lifecycle];

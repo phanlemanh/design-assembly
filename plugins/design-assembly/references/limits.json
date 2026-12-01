@@ -8064,8 +8064,10 @@
       "plan": "fix",
       "opened": "2026-12-01",
       "where": ["spec 0021", "brief"],
-      "status": "open",
-      "note": "The layout slot is asked under each screen's own item: where one entity and task is carried by two screens and the sheet of each is queued, the same question of the structure ledger waits on the waiting list once for each screen. The gate's card, through structure-facts, asks it once; the sheet does not yet ask it once for every screen it concerns, as it does for the slot of changes to the data model."
+      "status": "closed",
+      "note": "The layout slot is asked under each screen's own item: where one entity and task is carried by two screens and the sheet of each is queued, the same question of the structure ledger waits on the waiting list once for each screen. The gate's card, through structure-facts, asks it once; the sheet does not yet ask it once for every screen it concerns, as it does for the slot of changes to the data model.",
+      "closed": "2026-12-01",
+      "closed_by": "item 16.7 (plugin 0.96.0): the layout slot is asked once for every screen it concerns, under the shared item screens:layout:PAIRS, each pair of the screen that no row of the structure ledger decides written Entity.task, sorted and joined with +, the way the slot of changes to the data model shares its question. Two screens that carry the same undecided pairs ask the same item, so queueing both sheets leaves one question and its answer settles the slot on both; a screen that carries more pairs asks for them together and that question replaces a smaller one that waits, and a screen whose pairs all stand in a larger question reads that one. A question asked earlier under a screen's own item is still read for that screen. Held by tests/test-brief-layout-once.mjs, seen red before the code. What it does not hold is limit brief-layout-pairs-overlap"
     },
     {
       "id": "brief-queue-waits-for-layout-tool",
@@ -8130,8 +8132,10 @@
       "plan": "fix",
       "opened": "2026-12-01",
       "where": ["checks.md, structure rules in a browser", "apply"],
-      "status": "open",
-      "note": "The guide writes tests/e2e/structure-rules.spec.ts beside the browser adapter playwright-structure-rules.mjs, which ships without a declaration file, while the adapter of the floating parts ships one. In a repository whose strict type check reads its browser tests, the written test fails the type check (an implicit any on the module and on page) and the gate is red the moment the guide lays the rows; the plugin's own tests run the test without a type check, so none saw it. The independent run of docs/trials/screen-trial-17-create-flow-with-the-structure-tier.md met it on a copy and added the declaration by hand."
+      "status": "closed",
+      "note": "The guide writes tests/e2e/structure-rules.spec.ts beside the browser adapter playwright-structure-rules.mjs, which ships without a declaration file, while the adapter of the floating parts ships one. In a repository whose strict type check reads its browser tests, the written test fails the type check (an implicit any on the module and on page) and the gate is red the moment the guide lays the rows; the plugin's own tests run the test without a type check, so none saw it. The independent run of docs/trials/screen-trial-17-create-flow-with-the-structure-tier.md met it on a copy and added the declaration by hand.",
+      "closed": "2026-12-01",
+      "closed_by": "item 16.7 (plugin 0.96.0): the adapter playwright-structure-rules.mjs ships with its declaration file playwright-structure-rules.d.mts, written wherever the adapter is written, as playwright-floating-parts.d.mts is for its adapter, so tests/e2e/structure-rules.spec.ts passes a strict type check. tests/test-written-tests-typed.mjs, seen red before the file, fails when a module of the tool that a test the guide writes imports has no declaration file, when the declaration file is not written with the tool, or when what the test takes, or what the declaration file declares, is not what the module exports"
     },
     {
       "id": "form-field-layout-unheld",
@@ -8152,8 +8156,32 @@
       "plan": "fix",
       "opened": "2026-12-01",
       "where": ["spec 0021", "contract.md, structure", "checks.md, structure-coverage", "upgrade"],
+      "status": "closed",
+      "note": "A repository with screens and no structure ledger has no row structure-coverage, since adopt and the guide lay it only once the ledger has its first entry and an upgrade lays nothing: its gate is green while no pair of an entity and a task has a surface decided. There only the layout slot of the brief asks, for a builder that runs the brief, and the audit says the core is not complete; nothing red stands before a screen is built. The gate turns red for a missing row only after the owner's first answer was written with structure-record and the guide or adopt ran again. Seen by the run of docs/trials/screen-trial-17-create-flow-with-the-structure-tier.md.",
+      "closed": "2026-12-01",
+      "closed_by": "item 16.7 (plugin 0.96.0): the gate row structure-first reads what a branch adds against where it left the main branch, with what is not committed yet, and is red where a screen it adds to the ledger of screens, an action it adds to a screen's row, or an action of the domain model it adds or changes carries an entity and task that has no row of the structure ledger with a surface and a mode, the ledger missing altogether included; the line names the pair, its screens and what the branch did, and says to put the question structure-facts gives to the owner and write the answer with structure-record. The guide and adopt lay it wherever the repository has a ledger of screens, structure ledger or not, only where it holds as the repository stands; the main branch is never red by it. Shown by commands in docs/trials/item-16-7-structure-asked-before-build.md and held by tests/test-structure-first.mjs, seen red before the code. What it does not hold is limit structure-first-reads-three-changes: a repository that only upgrades gets no row, and stays as silent as before"
+    },
+    {
+      "id": "brief-layout-pairs-overlap",
+      "area": "brief",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["spec 0021", "brief"],
       "status": "open",
-      "note": "A repository with screens and no structure ledger has no row structure-coverage, since adopt and the guide lay it only once the ledger has its first entry and an upgrade lays nothing: its gate is green while no pair of an entity and a task has a surface decided. There only the layout slot of the brief asks, for a builder that runs the brief, and the audit says the core is not complete; nothing red stands before a screen is built. The gate turns red for a missing row only after the owner's first answer was written with structure-record and the guide or adopt ran again. Seen by the run of docs/trials/screen-trial-17-create-flow-with-the-structure-tier.md."
+      "note": "The shared layout question names the set of undecided pairs of the screen that asks it. Two screens whose sets overlap without one holding the other (one carries A and B, the other B and C) each ask their own set, so pair B waits in two questions, as two overlapping changes to the data model do. And a repository whose tool is older than 0.96.0 is still asked under each screen's own item, the form that tool reads, so there a pair two screens carry waits once for each screen until the repository upgrades; the sheet does not say so on its own."
+    },
+    {
+      "id": "structure-first-reads-three-changes",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": ["spec 0021", "checks.md, structure-first"],
+      "status": "open",
+      "note": "The row structure-first holds three things a branch does: a screen new to the ledger of screens, an action new to a screen's row, and an action of the domain model added or changed. It does not hold a change to an entity's fields that changes no action, another change to a screen's row (what it shows, its route), or a screen built in code with no row of the ledger. A branch that brings the ledger of screens itself, where the main branch has none, is not compared, so the first screens of a repository meet no question here. The row is laid by the guide or adopt only: a repository that only upgrades gets none, and its gate stays as silent as before on a missing structure ledger. And a row written by hand with a surface and a mode passes: that its words are the owner's is not checked. Like the wall owner-calls it needs git and a main branch it can name (main, master, or the one the tool data names): with none it is red on every branch, the trunk included, and in a shallow checkout that lacks the main branch it fetches history from the remote named origin, so continuous integration needs that remote reachable. Any change to an action's entry counts as changing the action, a change of its roles or the order of a list among them, so such an edit asks for the pair's surface and mode. A model or a ledger of screens that cannot be parsed on the branch reads as nothing added, and where no other row names that fault the gate stays green; a structure ledger with a faulty part is said as a pair with no row, not as the fault."
     }
   ]
 }

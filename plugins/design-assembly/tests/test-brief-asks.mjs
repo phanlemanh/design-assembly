@@ -429,7 +429,10 @@ test("each slot is open with nothing, asked with a question that waits, and sett
     const item =
       id === "model-changes" && screen === BUILT
         ? "screens:model-changes:Return+cancelOrder+listOrders+refundOrder"
-        : askedItem(screen, id);
+        : id === "layout"
+          ? // The pairs nobody decided are one question for every screen that carries them.
+            "screens:layout:Order.edit+Order.view"
+          : askedItem(screen, id);
     assert.equal(open.ask.item, item, id);
     sheet(dir, screen, ["--queue"]);
     const asked = slotOf(sheet(dir, screen), id);

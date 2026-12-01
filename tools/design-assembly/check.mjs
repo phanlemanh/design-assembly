@@ -86,6 +86,13 @@ import {
 } from "./screen-actions.mjs";
 import { seenFilesProblem } from "./screen-actions-seen.mjs";
 import { rulesFilesProblem } from "./structure-rules.mjs";
+import {
+  keysOf as structureKeysOf,
+  readStructureBranch,
+  STRUCTURE_FIRST,
+  structureFirstProblem,
+  unreadLine as structureUnreadLine,
+} from "./structure-first.mjs";
 import { floatingFilesProblem } from "./floating-parts.mjs";
 import { drawDerived, keptOutOfGit } from "./derived.mjs";
 import {
@@ -1131,6 +1138,43 @@ const KINDS = {
       };
     },
   },
+  // Structure first (spec 0021, item 16.7): a screen this branch adds, an action it adds to a
+  // screen's row, and an action of the model it adds or changes, each have a row of the structure
+  // ledger with a surface and a mode before anything is built, whether or not the ledger is there.
+  // What the main branch has is not held to it. A pair the row structure-coverage holds is left to
+  // that row, so one missing row is said once.
+  [STRUCTURE_FIRST]: {
+    run(state, check) {
+      const branch = state.structureBranch;
+      if (branch?.problem) return structureUnreadLine(branch.problem);
+      if (!branch?.base) return null;
+      return structureFirstProblem({
+        base: branch.base,
+        ...structureInput(state, check),
+        keys: structureKeysOf(check),
+        said: coveredPairs(state),
+      });
+    },
+    notes: (state) => (state.structureBranch?.note ? [state.structureBranch.note] : []),
+    // The branch adds an action of an entity no row answers, compared with what the repository has.
+    change(state, check) {
+      const model = state.models?.[check.model] ?? { present: false, actions: [], entities: {} };
+      const added = { name: "changedCopyCreate", entity: "ChangedCopy", kind: "create" };
+      return {
+        ...state,
+        models: {
+          ...state.models,
+          [check.model]: { ...model, present: true, actions: [...(model.actions ?? []), added] },
+        },
+        structureBranch: {
+          base: state.structureBranch?.base ?? {
+            screens: state.files?.[check.file] ?? null,
+            model,
+          },
+        },
+      };
+    },
+  },
   // Each role sees in a browser the buttons the ledger of screens and the model give it: the
   // browser test that walks the screens as each role is there, reads the gate's own plan and
   // enters by the repository's file of ways in, and that file is there. The test itself runs with
@@ -1739,6 +1783,18 @@ const structureInput = (state, check) => ({
   structure: state.structure ?? null,
 });
 
+// The pairs the row structure-coverage holds, where the gate has it: `entity × task` for each pair
+// a screen carries. Structure first leaves those to that row.
+function coveredPairs(state) {
+  const coverage = Object.values(state.theme?.checks ?? {})
+    .flat()
+    .find((check) => check.kind === "structure-coverage");
+  if (!coverage) return [];
+  return structureCoverage(structureInput(state, coverage)).pairs.map(
+    (pair) => `${pair.entity} × ${pair.task}`,
+  );
+}
+
 export function readState(root) {
   const read = (file) => {
     const full = path.join(root, file);
@@ -1813,6 +1869,7 @@ export function readState(root) {
         });
   const testsOf = asking.find((check) => check.tests)?.tests;
   const choosing = checks.find((check) => check.kind === "choose-first") ?? null;
+  const structuring = checks.find((check) => check.kind === STRUCTURE_FIRST) ?? null;
   const styles = loadStyles(root, stylesheet);
   return {
     root,
@@ -1873,6 +1930,11 @@ export function readState(root) {
     branch,
     // What the check that holds the choice compares: read only where a check asks.
     choice: choosing ? readChoice(root, choosing) : null,
+    // The ledger of screens and the model where this branch left the main one: read only where
+    // the check that holds structure first is laid.
+    structureBranch: structuring
+      ? readStructureBranch(root, structuring, checks.find((check) => check.main)?.main ?? null)
+      : null,
     // The family core the repository pinned, and how it holds each answer: read only where the
     // check of its locked answers is laid.
     familyCore: checks.some((check) => check.kind === FAMILY_CORE_CHECK.kind)

@@ -729,6 +729,54 @@ red.
 Not checked here: whether a surface fits its task; the template a row names; that the built screen
 uses the surface the row says.
 
+## Structure first: what a branch adds
+
+The row `structure-first` (kind `structure-first`, the file `structure-first.mjs`) holds the
+structure tier before anything is built, whether or not the repository has a structure ledger. It
+reads what this branch adds against where it left the main branch, with what is not committed yet,
+the way `owner-calls` and `choose-first` do, and is red:
+
+- for a screen the branch adds to the ledger of screens, on each entity and task that screen
+  carries through what it opens with (`entry`) and offers (`actions`);
+- for an action the branch adds to a screen's row, on the entity and task of that action;
+- for an action of the domain model that the branch adds or changes (any key of its entry in
+  `ontology/actions.yaml`, an input among them; or a name new to a cell of an entity's block), on
+  its entity and task, whether or not a screen offers it yet,
+
+where the structure ledger has no row for that entity and task with a `surface` and a `mode` from
+the contract's lists: the ledger is not there, it lacks the row, or the row lacks one of the two.
+The pairs are read as `structure-facts.mjs` reads them: the kind of an action gives its task, a
+cell of the entity's block that says `never` or `later` gives no pair, and an entity that lives by
+another has `in-parent` for its surface when its row names none. A repository that spells those
+keys its own way writes them under `keys` on the check, as it gives them to `--keys`. The line
+names each pair, the screens that carry it, what the branch did and what the ledger lacks, then
+says once what to do, as in `not decided before it is built: Item × create on reference (this
+branch changes the action createItem): there is no design/structure.yaml; put the question
+structure-facts.mjs gives for the pair to the owner and write the answer with structure-record.mjs;
+an agent never writes or infers the owner's words`.
+
+A branch that changes none of the three is green, and so is the main branch: what it already has
+is not held to this row. Outside git, with no commit yet, and on a branch that brings the ledger of
+screens itself (the main branch has none), nothing is compared and the row says so without failing.
+With git there and no main branch to compare with, it is red and says how to name or fetch one, as
+its sisters do.
+
+Beside `structure-coverage`: that row holds the whole ledger once it exists, every pair a screen
+carries on any branch. Where the gate has it, `structure-first` leaves those pairs to it, so one
+missing row is said once, in that row's voice. `structure-first` then speaks only for what that row
+does not see: a repository whose structure ledger is not born or whose `structure-coverage` is not
+laid, and an action the branch adds or changes that no screen offers yet.
+
+The guide and adopt lay it wherever the repository has a ledger of screens, with or without a
+structure ledger, and only where it holds as the repository stands: on a branch that already added
+a screen or an action nobody decided, it is said under `failing` and not laid. An upgrade lays
+nothing, so no repository turns red by upgrading.
+
+Not checked here: that the words of a row are the owner's (a row written by hand passes); a change
+to a screen's row other than a new action (a new `shows`, another route); a change to an entity's
+fields that changes no action; a pair the main branch already carries with no row, which only
+`structure-coverage` holds, once the ledger exists.
+
 ## Structure rules in a browser
 
 Five standard decisions of the structure tier are read in a browser, by a test the plugin owns,
@@ -1033,6 +1081,7 @@ passes: a check that cannot fail proves nothing.
 | `slips-closed`      | Every line of the record is closed by a check of the gate, a row of the decision ledger, or the owner's acceptance with a day and words                    |
 | `decision-sheet`    | Every judgment the branch writes is answered or asked; nothing goes around a decision                                                                      |
 | `owner-calls`       | A new kind of screen, root colour, mark or icon set on the branch has the owner's kept answer                                                              |
+| `structure-first`   | A screen or an action the branch adds has a row of the structure ledger, a surface and a mode, before it is built                                          |
 | `gate`              | `make check` runs the tool in a way that can fail; with `script`, that script of `package.json` runs the check and nothing else                            |
 
 The tool also checks that it and the ledger agree in both directions: every row that points at it
