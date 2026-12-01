@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-01 — Mục 19.3: mỗi mục gác lại mang kết cục (giao đi hay chờ chủ repo) và điều kiện mở lại theo lời chủ repo đã ghi; `make plan` đếm mục chưa có; sáu mục của giai đoạn 17 rời phần gác lại; đề xuất khoá tiếng Anh cho trang họ màn chờ câu hỏi gộp — [0156](decisions/0156-what-is-set-aside-ends-with-an-outcome.md).
 - 2026-12-01 — Mục 19.1 (plugin 0.109.0): cầu nối vào đọc thư mục bản xuất sẵn có của Figma (tệp `.tokens.json`, mỗi tệp một collection và một mode) như một bản xuất biến; thiếu tệp sáng hay tối mà collection khác có thì từ chối và nêu tệp; mục gác lại 13.2 rời phần gác lại — [0155](decisions/0155-the-bridge-reads-a-folder-of-the-tools-own-export.md).
 - 2026-12-01 — Giai đoạn 18 «Nợ dựng màn» đóng theo lời chủ repo «Đóng giai đoạn 18»: không còn dòng giới hạn mức nặng nào ghi «sẽ sửa», lệnh change có --to và --migrate; dòng «xong khi» thứ ba nhận kèm hai mục gác lại dời sang giai đoạn 19 (khung dựng ở bản cũ, bảy điều của lượt thử 11). Giai đoạn 19 thành giai đoạn đang mở — [plan.json](../docs/plan/plan.json).
 - 2026-12-01 — Bằng chứng của sàn mà adopt --starter không giữ: bàn giao cho kho chuẩn repo theo lời chủ repo «Bàn giao»; mục gác lại dời sang giai đoạn 19; quy tắc con trỏ của cổng không đổi — [0154](decisions/0154-six-high-rows-kept-by-the-owner.md).

@@ -1,0 +1,6 @@
+Item 19.3 (what is set aside ends with an outcome and what reopens it): the new test, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from the repository root.
+
+== Run 1: node --test tools/plan_test.mjs (tools/plan.mjs knew no outcome of an entry set aside: it neither checked one nor counted or printed it)
+✖ something set aside carries an outcome and what reopens it, or the report counts it as without (1.012042ms)
+  AssertionError [ERR_ASSERTION]: plan: approved by Manh Phan on 2026-11-15
