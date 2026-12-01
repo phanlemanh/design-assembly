@@ -8243,6 +8243,20 @@
       "where": ["spec 0021, candidate 2", "docs/plan/plan.json, item 17.4"],
       "status": "open",
       "note": "Two people editing one record, and locking a record while it is edited, have no decision and no check: no repository has a case, and record states alone do not say who is editing."
+    },
+    {
+      "id": "learnability-first-use-unheld",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-01",
+      "where": [
+        "spec 0021, candidate 8",
+        "docs/trials/item-17-6-learnability-read-at-the-source.md"
+      ],
+      "status": "open",
+      "note": "Help for a product as a whole and its first use, such as a first-run guide or help in context, have no decision and no check: no standard read at its own page gives a rule that can be checked, and ISO 9241-110 was not read, since its preview asks for terms of use to be accepted first."
     }
   ]
 }
