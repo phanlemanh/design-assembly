@@ -1,0 +1,24 @@
+Item 17.2 (the layout of a form's fields, spec 0021 candidate 6): the plugin's new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-form-layout.mjs (structure-rules.mjs exports no form layout yet)
+SyntaxError: The requested module '../templates/tools/design-assembly/structure-rules.mjs' does not provide an export named 'FORM_CHOICES'
+✖ tests/test-form-layout.mjs (31.723ms)
+
+== Run 2: node --test tests/test-form-layout.mjs (the decision's name and keys exported; the reader and the comparison are stubs, nothing is collected, no decision, key or source page is written)
+✖ the layout of a form's fields is a standard decision of two outside sources, read at their pages (1.046083ms)
+✖ the blueprint's patterns layer has the three keys, each with a choice that checks nothing (0.173208ms)
+✖ what the repository chose is read from its blueprint; any, or nothing, is not read (0.93625ms)
+✖ a form in two columns where the repository chose one is red, naming the form and the key (0.1355ms)
+✖ two columns from a wide screen: two are kept on a wide screen, one below it (0.103292ms)
+✖ a label beside its field is red where labels sit above; in a panel it may sit beside, if chosen (0.0635ms)
+✖ help as placeholder text is red where help goes beneath the label (0.062208ms)
+✖ on the adapter's path, the forms the page collects are held to the plan's layout (0.301583ms)
+✖ the plugin's browser test names the decision (0.269583ms)
+
+The tenth test, «nothing chosen, nothing red», passed against the stubs and was never seen red.
+
+== Run 3: node --test tests/test-form-layout.mjs (after the independent review: the three new tests; columnsOf and labelPlaceOf exported as stubs, the page still reckons columns and labels itself, one line per field with placeholder text)
+✖ columns are the most fields side by side in one row; a group of parts in one fieldset is one (0.494875ms)
+✖ a label is beside its field only where they share a row; a label too small to see is none (0.126792ms)
+✖ fields with placeholder text are said once for their form, each named (0.086083ms)

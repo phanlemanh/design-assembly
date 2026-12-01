@@ -1,8 +1,9 @@
 // decision:button-verbs-by-task decision:way-back decision:errors-after-input
-// decision:submit-not-disabled decision:commit-place-by-container
+// decision:submit-not-disabled decision:commit-place-by-container decision:form-field-layout
 // On each built screen as it first shows: the buttons of create, attach and edit keep the verb of
 // their own task, an open dialog or panel shows a way to close it, no field is marked wrong, the
-// button that sends a form can be pressed and sits where the blueprint chose. Written by design-assembly; the rules live in tools/design-assembly, which upgrades refresh.
+// button that sends a form can be pressed and sits where the blueprint chose, and the fields of a form keep
+// the layout the blueprint chose. Written by design-assembly; the rules live in tools/design-assembly, which upgrades refresh.
 import {
   rulesCheck,
   rulesScreens,

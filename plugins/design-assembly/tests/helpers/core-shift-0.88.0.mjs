@@ -8,14 +8,15 @@
 // slice 16.3d (plugin 0.92.0) added one-save-per-entity, held by the structure ledger, and three
 // judgement decisions seen in outside standards (leave-unsaved-asks, child-saved-with-parent,
 // actions-follow-record-state), so 51; plugin 0.94.0 gave fifteen candidates an outside page read
-// on 2026-12-01 (docs/trials/candidate-decisions-read-against-outside-standards.md), so 66.
+// on 2026-12-01 (docs/trials/candidate-decisions-read-against-outside-standards.md), so 66; item
+// 17.2 (plugin 0.98.0) added form-field-layout, seen in two outside sources, so 67.
 // `beforeCoreShift` takes what a command prints now and gives back what it printed before that
 // shift. A gained decision with no row leaves its line, and the count of its tier goes down by one.
 // Some of the fifteen were candidates the older ledgers already answered: given the sample kind
 // (or the answered gained decisions with their states), each answered one leaves the core counts
-// it now sits in, and goes back to the line of what the ledger answers beyond the core. 66 core
+// it now sits in, and goes back to the line of what the ledger answers beyond the core. 67 core
 // decisions read 40. Anything else that moved stays, so a recording still turns red on it. The
-// shift holds only while the standard has exactly 66 core decisions.
+// shift holds only while the standard has exactly 67 core decisions.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +29,7 @@ const STANDARD = JSON.parse(
 export const CORE_SHIFT = {
   version: "0.88.0",
   from: 40,
-  to: 66,
+  to: 67,
   gained: [
     "page-layouts",
     "component-level",
@@ -37,6 +38,7 @@ export const CORE_SHIFT = {
     "errors-after-input",
     "submit-not-disabled",
     "commit-place-by-container",
+    "form-field-layout",
     "one-save-per-entity",
     "leave-unsaved-asks",
     "child-saved-with-parent",
@@ -57,7 +59,7 @@ export const CORE_SHIFT = {
     "focus-not-obscured",
     "web-vitals",
   ],
-  why: "outside standards became sources of the standard decisions (spec 0021, item 16.1), slices 16.3b, 16.3c and 16.3d added nine standard decisions seen in two sources, and outside pages read on 2026-12-01 made fifteen candidates core",
+  why: "outside standards became sources of the standard decisions (spec 0021, item 16.1), slices 16.3b, 16.3c and 16.3d added nine standard decisions seen in two sources, outside pages read on 2026-12-01 made fifteen candidates core, and item 17.2 added form-field-layout",
 };
 
 export const coreCount = (standard = STANDARD) =>

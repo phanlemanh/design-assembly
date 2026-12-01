@@ -14,6 +14,9 @@
 //     error waits until the person has typed in the field and left it, or sent the form.
 //   submit-not-disabled: the button that sends a form is not disabled as the screen first shows:
 //     what is wrong is said when it is pressed.
+//   form-field-layout: the fields of a form keep the layout the repository chose in the blueprint's
+//     patterns layer: one column (or two only from a wide screen), each label above its field (or
+//     beside it in a panel), and a field's help beneath its label, never as placeholder text.
 //   commit-place-by-container: the button that sends a form sits where the repository chose for
 //     the container the form is in (a page, a dialog, a panel), at the start of the form, at its end
 //     or across it. The choice is the blueprint's (patterns layer); a container left as `any`, or a
@@ -32,6 +35,7 @@ export const RULES_CHECK = { kind: "structure-rules", test: RULES_TEST };
 export const ERRORS_DECISION = "errors-after-input";
 export const SUBMIT_DECISION = "submit-not-disabled";
 export const COMMIT_DECISION = "commit-place-by-container";
+export const FORM_DECISION = "form-field-layout";
 // Every decision the browser test holds, each named in it as decision:<id>.
 export const RULES_DECISIONS = [
   VERBS_DECISION,
@@ -39,6 +43,7 @@ export const RULES_DECISIONS = [
   ERRORS_DECISION,
   SUBMIT_DECISION,
   COMMIT_DECISION,
+  FORM_DECISION,
 ];
 export const RULES_TEMPLATE = "templates/owned/structure-rules.spec.ts.template";
 // The blueprint's choice of the commit button's place, by container, and the places it can name.
@@ -48,6 +53,54 @@ export const COMMIT_CHOICES = {
   panel: "commit_in_panel",
 };
 export const COMMIT_PLACES = ["start", "end", "full"];
+// The blueprint's keys for the layout of a form's fields (item 17.2).
+export const FORM_CHOICES = {
+  columns: "form_columns",
+  labels: "form_labels",
+  hints: "field_hints",
+};
+// The values each key can name; `any`, or a key not set, checks nothing.
+const FORM_VALUES = {
+  columns: ["one", "two-from-wide"],
+  labels: ["above", "beside-in-panel"],
+  hints: ["beneath"],
+};
+// From this width a screen is wide enough for a second column, as `two-from-wide` says.
+export const WIDE_PX = 1024;
+// A label smaller than this, in either direction, is read by a screen reader only: no place.
+const SEEN_LABEL_PX = 2;
+// Two boxes share a row when they overlap vertically by more than this.
+const ROW_OVERLAP_PX = 2;
+const shareRow = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > ROW_OVERLAP_PX;
+
+// How many columns a form's fields stand in: the most fields side by side in one row, the parts of
+// one group (one fieldset, such as the day, month and year of a date) counting as one. `fields`
+// are the boxes the page measured, each with its `box` and its `group` (null when alone).
+export function columnsOf(fields) {
+  let most = 0;
+  for (const one of fields) {
+    const row = fields.filter((other) => shareRow(one.box, other.box));
+    const kinds = new Set(
+      row.map((other, i) => other.group ?? `alone-${fields.indexOf(other)}-${i}`),
+    );
+    most = Math.max(most, kinds.size);
+  }
+  return most;
+}
+
+// Where a label sits against its field: above it when it ends before the field starts and overlaps
+// it from side to side, beside it
+// when they share a row and the label ends before the field's side (or starts after it), and
+// nowhere when it is too small to see, missing, or neither.
+export function labelPlaceOf(label, field) {
+  if (!label || label.width < SEEN_LABEL_PX || label.height < SEEN_LABEL_PX) return null;
+  const sameColumn = label.left < field.right && label.right > field.left;
+  if (sameColumn && label.bottom <= field.top + ROW_OVERLAP_PX) return "above";
+  if (shareRow(label, field) && (label.right <= field.left + 2 || label.left >= field.right - 2)) {
+    return "beside";
+  }
+  return null;
+}
 // A button this share of its form's width or wider spans the form.
 const FULL_WIDTH = 0.9;
 // One margin is nearer than the other only by this much, the larger of the two: a few pixels, or a
@@ -162,22 +215,89 @@ export function placeOf({ form, box, rtl = false }) {
   return (side === "left") !== rtl ? "start" : "end";
 }
 
-// The place the repository chose for each container, from the blueprint's patterns layer. A
-// container left as `any`, or not named, is not read.
-export function commitPlacesOf(root) {
+// The choices of the blueprint's patterns layer, or none where there is no blueprint to read.
+function patternsChoice(root) {
   const file = path.join(root, "design/blueprint.json");
   if (!existsSync(file)) return {};
-  let choice;
   try {
-    choice = JSON.parse(readFileSync(file, "utf8"))?.layers?.patterns?.choice ?? {};
+    const choice = JSON.parse(readFileSync(file, "utf8"))?.layers?.patterns?.choice;
+    return choice && typeof choice === "object" ? choice : {};
   } catch {
     return {};
   }
+}
+
+// The place the repository chose for each container, from the blueprint's patterns layer. A
+// container left as `any`, or not named, is not read.
+export function commitPlacesOf(root) {
+  const choice = patternsChoice(root);
   return Object.fromEntries(
     Object.entries(COMMIT_CHOICES)
       .filter(([, key]) => COMMIT_PLACES.includes(choice[key]))
       .map(([surface, key]) => [surface, choice[key]]),
   );
+}
+
+// The layout the repository chose for a form's fields, from the blueprint's patterns layer: each of
+// columns, labels and hints that names a value; `any`, or a key not set, is not read.
+export function formLayoutOf(root) {
+  const choice = patternsChoice(root);
+  return Object.fromEntries(
+    Object.entries(FORM_CHOICES)
+      .filter(([part, key]) => FORM_VALUES[part].includes(choice[key]))
+      .map(([part, key]) => [part, choice[key]]),
+  );
+}
+
+// One sentence per form, or per field, that departs from the layout chosen. `forms` are what the
+// page collected, each with its screen and route: its surface, how many columns its fields stand
+// in, whether the screen is wide, and each field's name, where its label sits (above, beside, or
+// null when it has none) and whether it carries placeholder text.
+export function formLayoutProblems(forms, layout = {}) {
+  const problems = [];
+  for (const one of forms) {
+    const where = `${FORM_DECISION}: on ${one.screen} (${one.route}), the form in the ${one.surface}`;
+    const most = layout.columns === "one" || !one.wide ? 1 : 2;
+    if (layout.columns && one.columns > most) {
+      problems.push(
+        `${where} lays its fields in ${one.columns} columns, and the repository chose ${layout.columns} (blueprint, patterns, ${FORM_CHOICES.columns})${layout.columns === "one" ? "" : `: a second column only from ${WIDE_PX}px`}`,
+      );
+    }
+    const placeholders = [];
+    for (const item of one.fields ?? []) {
+      const beside = item.label === "beside";
+      const allowed = layout.labels === "beside-in-panel" && one.surface === "panel";
+      if (layout.labels && beside && !allowed) {
+        problems.push(
+          `${where} puts the label of «${item.name}» beside its field, and the repository chose ${layout.labels} (blueprint, patterns, ${FORM_CHOICES.labels})`,
+        );
+      }
+      if (layout.hints === "beneath" && item.placeholder) placeholders.push(`«${item.name}»`);
+    }
+    if (placeholders.length > 0) {
+      problems.push(
+        `${where} gives ${placeholders.join(", ")} placeholder text, and the repository chose help beneath the label (blueprint, patterns, ${FORM_CHOICES.hints}): placeholder text goes when the person types, so it holds no help`,
+      );
+    }
+  }
+  return problems;
+}
+
+// A form as the page measured it, read: its columns and where each field's label sits. A form
+// already read (as a test gives it) is kept as it is.
+export function formOf(one) {
+  if (typeof one.columns === "number") return one;
+  const fields = one.fields ?? [];
+  return {
+    surface: one.surface,
+    wide: one.wide,
+    columns: columnsOf(fields),
+    fields: fields.map((item) => ({
+      name: item.name,
+      label: labelPlaceOf(item.labelBox, item.box),
+      placeholder: item.placeholder,
+    })),
+  };
 }
 
 // One sentence per field marked wrong as the screen first shows.
@@ -225,7 +345,7 @@ export function rulesFilesProblem(test, decision, file = RULES_TEST) {
 // What a screen shows as it first loads, collected in the page, raw: each control marked with an
 // action, with its aria-label and its visible text (icons and hidden parts left out), and each open
 // dialog and panel with the controls of its own that run no action. Runs inside the browser.
-export function collectInPage({ mark, close, dialog, panel }) {
+export function collectInPage({ mark, close, dialog, panel, wide }) {
   const { document, getComputedStyle } = globalThis;
   const seen = (el) => {
     const box = el.getBoundingClientRect();
@@ -295,6 +415,48 @@ export function collectInPage({ mark, close, dialog, panel }) {
       },
     ];
   });
+  // Each form a person sends, with the fields a person fills in, its own or joined to it by the
+  // form attribute: each field's box, its label's box, the fieldset it belongs to and whether it
+  // carries placeholder text. A field off the screen, or inside inert or aria-hidden, is a step the
+  // person cannot see and is left out. Columns and the place of a label are reckoned outside.
+  const filled = (el) =>
+    !["hidden", "submit", "button", "reset", "image", "checkbox", "radio"].includes(
+      (el.getAttribute("type") || "").toLowerCase(),
+    );
+  const onScreen = (el) => {
+    const box = el.getBoundingClientRect();
+    return box.right > 0 && box.left < globalThis.innerWidth;
+  };
+  const rectOf = (el) => {
+    const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
+    return { left, right, top, bottom, width, height };
+  };
+  const groups = new Map();
+  const groupOf = (el) => {
+    const set = el.closest("fieldset");
+    if (!set) return null;
+    if (!groups.has(set)) groups.set(set, groups.size);
+    return groups.get(set);
+  };
+  const forms = sent.map((form) => ({
+    surface: surfaceOf(form),
+    wide: globalThis.innerWidth >= wide,
+    fields: [...form.elements]
+      .filter((el) => ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName))
+      .filter(seen)
+      .filter(onScreen)
+      .filter((el) => el.closest("[inert], [aria-hidden='true']") === null)
+      .filter(filled)
+      .map((el) => ({
+        name: el.labels?.[0]
+          ? textOf(el.labels[0])
+          : el.getAttribute("aria-label") || el.getAttribute("name") || "",
+        box: rectOf(el),
+        labelBox: el.labels?.[0] ? rectOf(el.labels[0]) : null,
+        group: groupOf(el),
+        placeholder: (el.getAttribute("placeholder") || "").trim() !== "",
+      })),
+  }));
   const surfaces = [
     ...[...document.querySelectorAll(dialog)]
       .filter(seen)
@@ -304,7 +466,7 @@ export function collectInPage({ mark, close, dialog, panel }) {
       .filter((el) => !el.closest(dialog))
       .map((el) => ({ surface: "panel", ways: ways(el) })),
   ];
-  return { controls, surfaces, fields, submits };
+  return { controls, surfaces, fields, submits, forms };
 }
 
 // The check of one built screen, as the browser adapter runs it on a page: what it collects as the
@@ -323,6 +485,7 @@ export async function checkRulesScreen(page, screen, plan, mark = "data-model-ac
     close: CLOSE_MARK,
     dialog: DIALOG,
     panel: PANEL,
+    wide: WIDE_PX,
   });
   const at = { screen: screen.id, route: screen.route };
   const named = (items = []) => items.map((one) => ({ ...one, ...at, name: nameOf(one) }));
@@ -340,6 +503,10 @@ export async function checkRulesScreen(page, screen, plan, mark = "data-model-ac
       ...earlyErrors(named(seen.fields)),
       ...disabledSubmits(submits),
       ...commitPlaceProblems(submits, plan.places ?? {}),
+      ...formLayoutProblems(
+        (seen.forms ?? []).map((one) => ({ ...formOf(one), ...at })),
+        plan.layout ?? {},
+      ),
     ],
     notes: [],
   };
@@ -353,6 +520,7 @@ export function rulesPlanOf(root, built) {
     tasks,
     problems,
     places: commitPlacesOf(root),
+    layout: formLayoutOf(root),
     screens: built.map((screen) => ({ id: screen.id, route: screen.path })),
   };
 }

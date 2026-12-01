@@ -944,8 +944,8 @@
         {
           "id": "17.2",
           "what": "Cách xếp ô nhập có khoá và một phép kiểm đỏ được",
-          "state": "todo",
-          "ref": "Giới hạn form-field-layout-unheld, form-labels-by-container-not-read, form-optional-marks-not-decided; lượt thử 17 cho thấy cách xếp ô nhập mới tới người dựng qua lời văn của trang khuôn. Từ mục 17.6: luật về gợi ý của ô (luôn hiện, dưới nhãn, không phải chữ giữ chỗ), nguồn GOV.UK và Carbon đọc ở trang ô nhập chữ ngày 2026-12-01, được cân cùng khoá này."
+          "state": "done",
+          "ref": "Giới hạn form-field-layout-unheld, form-labels-by-container-not-read, form-optional-marks-not-decided; lượt thử 17 cho thấy cách xếp ô nhập mới tới người dựng qua lời văn của trang khuôn. Từ mục 17.6: luật về gợi ý của ô (luôn hiện, dưới nhãn, không phải chữ giữ chỗ), nguồn GOV.UK và Carbon đọc ở trang ô nhập chữ ngày 2026-12-01, được cân cùng khoá này. Xong ngày 2026-12-01, plugin 0.98.0: quyết định chuẩn form-field-layout (Carbon, GOV.UK), khoá form_columns, form_labels, field_hints ở tầng patterns của bản thiết kế, kiểm bằng bài kiểm trình duyệt của luật cấu trúc (wiki/decisions/0145-the-layout-of-a-forms-fields-is-a-key-of-the-blueprint.md, docs/trials/item-17-2-tests-red-run.txt). Đánh dấu ô bắt buộc chờ câu 14 của tờ quyết; thứ tự ô ở giới hạn form-field-order-unread."
         },
         {
           "id": "17.3",

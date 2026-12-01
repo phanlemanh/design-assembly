@@ -193,6 +193,35 @@
             "full": "The button that sends a form in a panel spans the form.",
             "any": "Not chosen: where the button that sends a form in a panel sits is not checked."
           }
+        },
+        {
+          "key": "form_columns",
+          "name": "columns of a form",
+          "unset": "any",
+          "options": {
+            "one": "The fields of a form stand in one column at every width.",
+            "two-from-wide": "The fields of a form may stand in two columns from 1024px; below that, in one.",
+            "any": "Not chosen: how many columns a form's fields stand in is not checked."
+          }
+        },
+        {
+          "key": "form_labels",
+          "name": "place of a field's label",
+          "unset": "any",
+          "options": {
+            "above": "Every field's label sits above the field, on a page, in a dialog and in a panel.",
+            "beside-in-panel": "A field's label sits above it on a page and in a dialog; in a panel it may sit beside it.",
+            "any": "Not chosen: where a field's label sits is not checked."
+          }
+        },
+        {
+          "key": "field_hints",
+          "name": "help for a field",
+          "unset": "any",
+          "options": {
+            "beneath": "A field's help is text beneath its label, shown at all times; no field carries placeholder text.",
+            "any": "Not chosen: whether a field's help is placeholder text is not checked."
+          }
         }
       ]
     },
