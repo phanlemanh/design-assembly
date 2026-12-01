@@ -31,6 +31,7 @@ import {
   typeDeclarations,
 } from "../templates/tools/design-assembly/scale.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { runFolder } from "./helpers/run-folder.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -373,7 +374,7 @@ test("on this repository the directions are drawn on its own screen, in light an
     t.skip("the reference implementation has no browser installed");
     return;
   }
-  const out = "coverage/plugin-directions-test";
+  const out = runFolder(ROOT, "plugin-directions-test");
   rmSync(path.join(ROOT, out), { recursive: true, force: true });
   const drawn = spawnSync(
     execPath,
@@ -381,7 +382,7 @@ test("on this repository the directions are drawn on its own screen, in light an
     { encoding: "utf8" },
   );
   assert.equal(drawn.status, 0, drawn.stderr);
-  assert.match(drawn.stdout, /sheet: .*plugin-directions-test\/index\.html/, drawn.stdout);
+  assert.match(drawn.stdout, /sheet: .*plugin-directions-test-\d+\/index\.html/, drawn.stdout);
   const page = readFileSync(path.join(ROOT, out, "index.html"), "utf8");
   for (const letter of ["A", "B", "C"]) {
     for (const mode of ["light", "dark"]) {

@@ -155,6 +155,73 @@ test("the wall: a new page of a kind of screen is red until the owner keeps it, 
   assert.match(wall(dir), /pattern:board/);
 });
 
+// Item 18.7: renaming the page of a kind (as design/patterns/danh-sach.md became list.md on
+// 2026-12-01) is not a new kind of screen; a page whose text is mostly new still is.
+test("the wall: a page of a kind renamed, its name inside renamed with it, is not a new kind", () => {
+  const dir = repo();
+  put(
+    dir,
+    `${PAGES}/list.md`,
+    "---\nnhom: list\nmain_task: find a record\nsteps: filter, open\n---\n# List\n",
+  );
+  // On the main branch: the base this branch is compared with.
+  git(dir, "checkout", "-q", "main");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "the page names its kind");
+  git(dir, "checkout", "-q", "-b", "rename");
+  rmSync(path.join(dir, `${PAGES}/list.md`));
+  put(
+    dir,
+    `${PAGES}/records.md`,
+    "---\nnhom: records\nmain_task: find a record\nsteps: filter, open\n---\n# List\n",
+  );
+  assert.equal(wall(dir), null);
+  assert.deepEqual(facts(dir).pages_renamed, [{ from: "list", to: "records" }]);
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "rename");
+  assert.equal(wall(dir), null);
+  // A page whose text is mostly new is a new kind, even where another page left.
+  put(
+    dir,
+    `${PAGES}/records.md`,
+    "---\nnhom: records\nmain_task: move a card\nlayout: board\n---\n# Board of cards\n",
+  );
+  assert.match(wall(dir), /pattern:records/);
+  assert.deepEqual(facts(dir).pages_renamed, []);
+});
+
+test("the wall: two short pages that share only their fences and a heading are two kinds, not a rename", () => {
+  const dir = repo();
+  rmSync(path.join(dir, `${PAGES}/list.md`));
+  put(dir, `${PAGES}/board.md`, "---\nmain_task: move a card\n---\n# List\n");
+  assert.match(wall(dir), /pattern:board/);
+  assert.deepEqual(facts(dir).pages_renamed, []);
+});
+
+test("the wall: with two pages gone and two come, each is paired with the page it is most like", () => {
+  const dir = repo();
+  const page = (kind, task) =>
+    `---\nnhom: ${kind}\nmain_task: ${task}\nsteps: open, filter, sort\nstates: loading, empty, error\n---\n`;
+  put(dir, `${PAGES}/list.md`, page("list", "find a record in a long list"));
+  put(dir, `${PAGES}/board.md`, page("board", "move a card between columns"));
+  git(dir, "checkout", "-q", "main");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "two kinds");
+  git(dir, "checkout", "-q", "-b", "renames");
+  rmSync(path.join(dir, `${PAGES}/list.md`));
+  rmSync(path.join(dir, `${PAGES}/board.md`));
+  put(dir, `${PAGES}/records.md`, page("records", "find a record in a long list"));
+  put(dir, `${PAGES}/cards.md`, page("cards", "move a card between columns"));
+  assert.deepEqual(
+    facts(dir).pages_renamed.sort((a, b) => a.from.localeCompare(b.from)),
+    [
+      { from: "board", to: "cards" },
+      { from: "list", to: "records" },
+    ],
+  );
+  assert.equal(wall(dir), null);
+});
+
 test("the wall: a changed root colour is red until the owner keeps that colour", () => {
   const dir = repo();
   put(dir, CSS, css("#0246ff"));

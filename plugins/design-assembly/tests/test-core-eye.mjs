@@ -25,6 +25,7 @@ import {
   snapshot,
   text,
 } from "./helpers/core-family.mjs";
+import { runFolder } from "./helpers/run-folder.mjs";
 
 after(cleanup);
 
@@ -230,7 +231,7 @@ test("on a repository with a browser its own screen is drawn before and after, i
     t.skip("the reference implementation has no browser installed");
     return;
   }
-  const out = "coverage/plugin-core-eye-test";
+  const out = runFolder(ROOT, "plugin-core-eye-test");
   rmSync(path.join(ROOT, out), { recursive: true, force: true });
   const sheet = text(ROOT, "src/index.css");
   const drawn = await lookByEye(ROOT, [colour, scale], { out });

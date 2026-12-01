@@ -30,6 +30,7 @@ import {
 import { contrast, parseColor } from "../templates/tools/design-assembly/color.mjs";
 import { CORNER_RADII, RATIOS } from "../templates/tools/design-assembly/scale.mjs";
 import { buildTheme, withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { runFolder } from "./helpers/run-folder.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -265,11 +266,11 @@ test("on a repository with a browser the sheet is drawn from its own screen", (t
     t.skip("the reference implementation has no browser installed");
     return;
   }
-  const out = "coverage/plugin-specimen-test";
+  const out = runFolder(ROOT, "plugin-specimen-test");
   rmSync(path.join(ROOT, out), { recursive: true, force: true });
   const drawn = run("--target", ROOT, "--section", "radius", "--out", out);
   assert.equal(drawn.status, 0, drawn.stderr);
-  assert.match(drawn.stdout, /sheet: .*plugin-specimen-test\/index\.html/, drawn.stdout);
+  assert.match(drawn.stdout, /sheet: .*plugin-specimen-test-\d+\/index\.html/, drawn.stdout);
   const page = readFileSync(path.join(ROOT, out, "index.html"), "utf8");
   for (const letter of ["A", "F"]) {
     const file = `radius-${letter}-ready-light.png`;
@@ -319,11 +320,11 @@ test("on a repository whose screen opens a record, each arrangement is drawn at 
     t.skip("the reference implementation has no browser installed");
     return;
   }
-  const out = "coverage/plugin-specimen-record-test";
+  const out = runFolder(ROOT, "plugin-specimen-record-test");
   rmSync(path.join(ROOT, out), { recursive: true, force: true });
   const drawn = run("--target", ROOT, "--section", "record", "--out", out);
   assert.equal(drawn.status, 0, drawn.stderr);
-  assert.match(drawn.stdout, /sheet: .*plugin-specimen-record-test\/index\.html/, drawn.stdout);
+  assert.match(drawn.stdout, /sheet: .*plugin-specimen-record-test-\d+\/index\.html/, drawn.stdout);
   for (const letter of ["A", "B", "C"]) {
     for (const width of [1440, 320]) {
       const file = `record-${letter}-${width}.png`;

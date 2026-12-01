@@ -23,6 +23,7 @@ import {
 } from "../scripts/book.mjs";
 import { audit } from "../scripts/audit.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { runFolder } from "./helpers/run-folder.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -241,7 +242,7 @@ test("on a repository with a browser every state is drawn at the narrowest and t
     t.skip("the reference implementation has no browser installed");
     return;
   }
-  const out = "coverage/plugin-book-test";
+  const out = runFolder(ROOT, "plugin-book-test");
   rmSync(path.join(ROOT, out), { recursive: true, force: true });
   const drawn = run(BOOK, "--target", ROOT, "--audience", "builder", "--out", out);
   assert.equal(drawn.status, 0, drawn.stderr);
