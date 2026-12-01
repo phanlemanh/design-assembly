@@ -358,6 +358,9 @@ export const SURFACES = ["page", "panel", "dialog", "inline", "steps", "in-paren
 export const MODES = ["read", "edit", "draft"];
 export const THEN = ["same-surface-read", "back", "next-step"];
 export const SAVE = ["whole", "part", "with-parent"];
+// Where creating starts (item 17.3): a button on the screen that carries the surface, one in the
+// frame, a command of the command menu, or the record of the parent.
+export const ENTRIES = ["screen", "frame", "command", "parent"];
 
 const readText = (full) => (existsSync(full) ? readFileSync(full, "utf8") : null);
 const versionOf = (value) =>
@@ -431,6 +434,7 @@ export const STRUCTURE_ROW_KEYS = [
   "pattern",
   "then",
   "save",
+  "entry",
   "decided",
 ];
 

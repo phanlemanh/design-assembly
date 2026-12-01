@@ -1092,7 +1092,7 @@ export function patternsPlan(target, { starter, code = false }) {
           kind: "closed",
           source: `what a branch adds to ${SCREEN_LEDGER} and ${MODEL}/, against where it left the main branch, and ${STRUCTURE_LEDGER}`,
           check: TOOL,
-          note: "reads a screen new to the ledger, an action new to a screen's row and an action of the model the branch adds or changes; what the main branch already has is not held to it, a branch that brings the ledger of screens itself is not compared, and that the words of a row are the owner's is not checked",
+          note: "reads a screen new to the ledger, an action new to a screen's row and an action of the model new to its entity and task; what the main branch already has is not held to it, a branch that brings the ledger of screens itself is not compared, and that the words of a row are the owner's is not checked",
         },
         checks: [STRUCTURE_FIRST_CHECK],
       },

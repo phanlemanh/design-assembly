@@ -1,0 +1,24 @@
+Item 17.3 (the question of a pair, the entry column, structure-facts version 2, structure first): the plugin's new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-structure-pair-question.mjs (screen-ledger.mjs exports no ENTRIES yet)
+SyntaxError: The requested module '../templates/tools/design-assembly/screen-ledger.mjs' does not provide an export named 'ENTRIES'
+✖ tests/test-structure-pair-question.mjs (37.18825ms)
+
+== Run 2: node --test tests/test-structure-pair-question.mjs (ENTRIES exported; no row takes it, structure-facts is version 1 with no proposal and no faults, structure-record has no --entry, structure first unchanged)
+✖ where creating starts is a column of the structure ledger, a list of known places (0.808833ms)
+✖ structure-facts is version 2: a decided row carries its entry, and the ledger's faults come out (36.96525ms)
+✖ a pair not decided gets a whole row proposed, and one question to keep or change it (36.251625ms)
+✖ with nothing to go by, the proposal leaves the surface open and says so (36.167916ms)
+✖ structure-record writes where creating starts, and refuses a place it does not know (35.694666ms)
+✖ structure first does not read an edit of an action's roles as a change (1.05825ms)
+✖ structure first is red where the branch's model cannot be read, not silent (0.234333ms)
+
+== Run 3: node --test tests/test-structure-pair-question.mjs (after the independent review: its four new tests, before the fixes; an empty table read as unreadable, the main branch's fault red on every branch, then and save proposed for every task and back for a panel, a bare entry taken)
+✖ a table of actions that is empty, a comment, or has no actions key reads as nothing, never unreadable (0.622458ms)
+✖ a table the main branch already cannot read is not red on a branch that leaves it so (0.155917ms)
+✖ where the person lands and how it is saved are proposed for create and edit only; a panel reads in place (0.228166ms)
+✖ entry is a list: a single word written bare is said (0.089209ms)
+
+== Run 4: node --test tests/test-structure-pair-question.mjs (after the second review: a comment after the key, and a key that only begins with actions)
+✖ a comment after the actions key, or a key that only begins with actions, is not read as unreadable (0.611042ms)

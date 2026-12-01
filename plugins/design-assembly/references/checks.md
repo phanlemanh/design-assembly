@@ -739,9 +739,10 @@ the way `owner-calls` and `choose-first` do, and is red:
 - for a screen the branch adds to the ledger of screens, on each entity and task that screen
   carries through what it opens with (`entry`) and offers (`actions`);
 - for an action the branch adds to a screen's row, on the entity and task of that action;
-- for an action of the domain model that the branch adds or changes (any key of its entry in
-  `ontology/actions.yaml`, an input among them; or a name new to a cell of an entity's block), on
-  its entity and task, whether or not a screen offers it yet,
+- for an action of the domain model new to its entity and task (a name new to
+  `ontology/actions.yaml`, one moved to another entity or kind, or a name new to a cell of an
+  entity's block), or whose `inputs` change, on its entity and task, whether or not a screen offers
+  it yet; an edit of its roles, its states or its words asks nothing,
 
 where the structure ledger has no row for that entity and task with a `surface` and a `mode` from
 the contract's lists: the ledger is not there, it lacks the row, or the row lacks one of the two.
@@ -765,7 +766,8 @@ Beside `structure-coverage`: that row holds the whole ledger once it exists, eve
 carries on any branch. Where the gate has it, `structure-first` leaves those pairs to it, so one
 missing row is said once, in that row's voice. `structure-first` then speaks only for what that row
 does not see: a repository whose structure ledger is not born or whose `structure-coverage` is not
-laid, and an action the branch adds or changes that no screen offers yet.
+laid, and an action the branch adds that no screen offers yet. A table of actions that cannot be
+read, on the branch or on the main branch, is red with the file named, never read as adding nothing.
 
 The guide and adopt lay it wherever the repository has a ledger of screens, with or without a
 structure ledger, and only where it holds as the repository stands: on a branch that already added

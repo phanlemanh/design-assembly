@@ -33,7 +33,6 @@ import {
   readPages,
   SIZES_FILE,
 } from "../templates/tools/design-assembly/screens.mjs";
-import { readStructure } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import {
   Refusal as StructureRefusal,
   structureFactsOf,
@@ -1214,8 +1213,7 @@ function pairLine(pair, kinds) {
 // leaves the slot open with the question structure-facts writes for the owner, with what the
 // repository already has; a screen that carries no pair has nothing to decide. A part of the
 // ledger that cannot be read is said first, and no pair is then asked: that part may decide it.
-// The answer of structure-facts is a pinned seam with no room for the ledger's faults, so they
-// are read here, from the ledger's own reader.
+// The ledger's faults come with the answer of structure-facts, version 2.
 function layout({ target, screen, at, keys }) {
   let facts;
   try {
@@ -1240,7 +1238,7 @@ function layout({ target, screen, at, keys }) {
     candidates,
   }));
   const data = { layout: pairs };
-  const faults = readStructure(target)?.faults ?? [];
+  const faults = facts.faults ?? [];
   if (pairs.length === 0 && faults.length === 0) {
     const says =
       facts.source === null

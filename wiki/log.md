@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-01 — Mục 17.3 (plugin 0.99.0): câu hỏi của một cặp đề xuất cả dòng (bề mặt, chế độ, khuôn, điểm đến, cách lưu, lối vào) và hỏi giữ hay sửa; cột `entry` của sổ cấu trúc; `structure-facts` và `structure-record` lên bản 2, `faults` ra ngoài; `structure-first` không còn coi mọi sửa ở hành động là đổi, và đỏ khi bảng hành động không đọc được — [0146](decisions/0146-the-question-of-a-pair-proposes-a-whole-row.md).
 - 2026-12-01 — Mục 17.5: luồng qua nhiều trang (danh sách việc có trạng thái, trang soát lại trước khi gửi) thành quyết định chuẩn `multi-page-flow`, đọc ở hai trang gốc của GOV.UK; một nguồn nên không vào lõi; chưa repo nào có ca nên không phép kiểm nào, giới hạn `multi-page-flow-unchecked` — [kế hoạch](../docs/plan/plan.json).
 - 2026-12-01 — Mục 17.2 (plugin 0.98.0): cách xếp ô nhập có ba khoá ở tầng patterns (`form_columns`, `form_labels`, `field_hints`) và quyết định chuẩn `form-field-layout`, kiểm trong trình duyệt; hai giới hạn đóng, hai dòng mới; số lõi tăng một — [0145](decisions/0145-the-layout-of-a-forms-fields-is-a-key-of-the-blueprint.md).
 - 2026-12-01 — Mục 17.6: «dễ học» bị gạt như một quyết định riêng; ISO 9241-110 không đọc được ở trang gốc, GOV.UK và Carbon (đọc ở trang gốc) cho một luật về gợi ý của ô, chuyển sang mục 17.2; lần đầu dùng chờ ở giới hạn `learnability-first-use-unheld` — [bản ghi](../docs/trials/item-17-6-learnability-read-at-the-source.md).

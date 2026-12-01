@@ -178,8 +178,8 @@ test("a repository with no structure ledger has each pair of the screen open, as
   assert.equal(status, 1);
   const slot = layoutOf(result);
   assert.equal(slot.state, "open");
-  assert.match(slot.ask.question, /Order × view \(listOrders, on orders[^)]*\): on which surface/);
-  assert.match(slot.ask.question, /Order × edit \(cancelOrder, on orders\): on which surface/);
+  assert.match(slot.ask.question, /Order × view \(listOrders, on orders[^)]*\): keep this row/);
+  assert.match(slot.ask.question, /Order × edit \(cancelOrder, on orders\): keep this row/);
   assert.equal(slot.answer.length, 0);
 });
 
@@ -320,7 +320,7 @@ test("a faulty structure ledger is said first, and no pair a faulty part may dec
     const slot = layoutOf(sheet(sample(change)).result);
     assert.equal(slot.state, "open");
     assert.match(slot.why[0], new RegExp(FAULT), slot.why.join("\n"));
-    assert.ok(!slot.why.some((line) => /on which surface/.test(line)), slot.why.join("\n"));
+    assert.ok(!slot.why.some((line) => /keep this row/.test(line)), slot.why.join("\n"));
   }
 });
 

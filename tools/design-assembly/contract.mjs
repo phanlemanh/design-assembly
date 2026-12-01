@@ -44,6 +44,7 @@ import { frontMatter } from "./screens.mjs";
 import {
   MODES,
   SAVE,
+  ENTRIES,
   STRUCTURE_FOLDER,
   STRUCTURE_LEDGER,
   STRUCTURE_SHARED,
@@ -317,6 +318,7 @@ export const LEDGERS = {
             pattern: { type: "string|null" },
             then: { ...text, values: THEN },
             save: { ...text, values: SAVE },
+            entry: list({ ...text, values: ENTRIES }),
             decided: text,
           },
         }),

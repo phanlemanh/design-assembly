@@ -22,7 +22,7 @@ const TOOLS = path.join(HERE, "../templates/tools/design-assembly");
 const FACTS = path.join(TOOLS, "structure-facts.mjs");
 const RECORD = path.join(TOOLS, "structure-record.mjs");
 const FIXED_DAY = path.join(HERE, "helpers/fixed-day.mjs");
-const PINNED = path.join(HERE, "helpers/structure-facts-v1.json");
+const PINNED = path.join(HERE, "helpers/structure-facts-v2.json");
 const DAY = "2026-11-30";
 
 const SCREENS = `version: 1
@@ -209,6 +209,7 @@ test("structure-record writes one row with the owner's words and the day; the qu
     pattern: "record-panel",
     then: "same-surface-read",
     save: "whole",
+    entry: null,
     decided: `«${said}», ${DAY}`,
   });
   // Said again, otherwise: the row of the pair is replaced, never a second one.

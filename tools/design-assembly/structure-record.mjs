@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 
 import { ledgerText } from "./screen-fragments.mjs";
 import {
+  ENTRIES,
   mergeStructureRow,
   MODES,
   readScreenLedger,
@@ -39,10 +40,21 @@ import {
 import { Refusal, STRUCTURE_KEYS, structureFactsOf } from "./structure-facts.mjs";
 
 // The shape of what --json gives, as the seam in references/contract.md states it.
-export const STRUCTURE_RECORD_VERSION = 1;
+export const STRUCTURE_RECORD_VERSION = 2;
 const USAGE =
-  'Usage: structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE] [--screen ID] [--keys key=spelling,...] --said "<words>" [--json] [--target DIR]\n--said takes the next argument as the words said, even when it starts with --\n';
-const VALUES = ["entity", "task", "surface", "mode", "pattern", "then", "save", "screen", "said"];
+  'Usage: structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...] --said "<words>" [--json] [--target DIR]\n--said takes the next argument as the words said, even when it starts with --\n';
+const VALUES = [
+  "entity",
+  "task",
+  "surface",
+  "mode",
+  "pattern",
+  "then",
+  "save",
+  "entry",
+  "screen",
+  "said",
+];
 const LISTED = { surface: SURFACES, mode: MODES, then: THEN, save: SAVE };
 const NAME = /^[\p{L}\p{N}_-]+$/u;
 const PATTERN = /^[\p{L}\p{N}_-]+(#[\p{L}\p{N}_-]+)?$/u;
@@ -83,6 +95,15 @@ export function readRecordCall(args) {
   return { ...found, target };
 }
 
+// The places of --entry, split at commas; undefined when it was not given.
+const entriesOf = (value) =>
+  value === undefined
+    ? undefined
+    : String(value)
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+
 // What is wrong with the answer as given, or null: every value checked before anything is written.
 export function answerProblem(call, screenIds) {
   for (const key of ["entity", "task", "surface", "mode"]) {
@@ -99,6 +120,9 @@ export function answerProblem(call, screenIds) {
     if (call[key] !== undefined && !values.includes(call[key])) {
       return `--${key} "${call[key]}" is not one of ${values.join(", ")}`;
     }
+  }
+  for (const place of entriesOf(call.entry) ?? []) {
+    if (!ENTRIES.includes(place)) return `--entry "${place}" is not one of ${ENTRIES.join(", ")}`;
   }
   if (call.pattern !== undefined && !PATTERN.test(call.pattern)) {
     return `--pattern "${call.pattern}" is not the name of a template`;
@@ -143,6 +167,7 @@ export function recordAnswer(root, call) {
     pattern: call.pattern,
     then: call.then,
     save: call.save,
+    entry: entriesOf(call.entry),
     decided: `«${call.said}», ${new Date().toISOString().slice(0, 10)}`,
   };
   const folder = existsSync(path.join(root, STRUCTURE_FOLDER, STRUCTURE_SHARED));

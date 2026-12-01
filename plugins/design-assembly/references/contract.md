@@ -194,8 +194,11 @@ the table of actions the row covers), `surface` (`page`, `panel`, `dialog`, `inl
 (the id of the screen of the ledger of screens that carries the surface), `pattern` (the template,
 `design/patterns/<name>.md`, or null), `then` (where the person lands when it is done:
 `same-surface-read`, `back` or `next-step`), `save` (how it is saved: `whole`, `part` or
-`with-parent`) and `decided` (the source and day of the decision: the owner's words as said, or the
-id of a gate's row). No other key. Adding a value to a list is a change of the contract.
+`with-parent`), `entry` (where creating starts, a list of `screen`, a button on the screen that
+carries the surface, `frame`, one in the application's frame, `command`, a command of the command
+menu, and `parent`, the record of the parent; a row that does not say reads as `screen`) and
+`decided` (the source and day of the decision: the owner's words as said, or the id of a gate's
+row). No other key. Adding a value to a list is a change of the contract.
 
 The kind of an action gives its task: `create` is `create`, `query` is `view`, `update` is `edit`,
 `delete` is `remove`, `attach` on a relation is `attach`, and a `command` is a task of its own
@@ -928,9 +931,9 @@ keeps the gate green; `conform`'s plain check and the inventory name the exempti
 A seam is a command another tool calls instead of reading a ledger's file itself, so the caller
 writes down no path and no key. Each seam has a version; a change to its flags or its JSON is a
 change of the contract, approved by the owner, and the version goes up. A test holds each shape
-with a pinned answer (`tests/helpers/structure-facts-v1.json`).
+with a pinned answer (`tests/helpers/structure-facts-v2.json`).
 
-### structure-facts, version 1
+### structure-facts, version 2
 
 `node tools/design-assembly/structure-facts.mjs [--screens ID|ROUTE,...] [--entities NAME,...]
 [--actions NAME,...] [--keys key=spelling,...] [--json] [--target DIR]`. It only reads. The work is
@@ -942,32 +945,37 @@ spells otherwise, for a model that does: `entry` and `actions` of a screen, `lif
 and the cells `create`, `view` (`query`), `edit` (`update`), `remove` (`delete`), `attach` and
 `command` (each action named in it a task of its own name).
 
-With `--json`: `version` (1), `ledger` (the file or folder read, or null), `source`
+With `--json`: `version` (2), `ledger` (the file or folder read, or null), `source`
 (`ontology/actions.yaml`, `ontology/entities` when only the blocks name pairs, or null), `note` (null,
 or the one line `no object × task source: …` when nothing says which pairs there are; then the rows
 written by hand are the pairs), `pairs`, `unknown` (`screens`, `entities`, `actions`: names asked for
 that the repository lacks) and `keys_not_found` (each `key` and `looked_for`, when nothing carries
-the key as spelled). Each pair has `entity`, `task`, `actions`, `screens` (those that open with or
+the key as spelled), and `faults` (what the ledger's reader found wrong with the ledger itself,
+such as a row kept in the file of another entity; empty when nothing). Each pair has `entity`, `task`, `actions`, `screens` (those that open with or
 offer one of its actions), `status` (`decided` or `undecided`), `row` (`surface`, `mode`, `screen`,
-`pattern`, `then`, `save`, `decided`, each null when unsaid; null when there is no row), `question`
+`pattern`, `then`, `save`, `entry`, `decided`, each null when unsaid; null when there is no row), `question`
 (null when decided; else the question for the gate's card, in English: the pair, its actions and
-screens, the approved surfaces and modes, the parent of a part that lives by another, what the row
+screens, the proposed row to keep or change, the values each cell may take, the parent of a part that lives by another, what the row
 lacks, and the candidates) and `candidates` (null when decided; else `patterns`, the templates of
 `design/patterns/`, and `surfaces`, each `surface`, `mode` and `used_by`, the other entities whose
-row for the same task has them). A pair is decided when its row has a surface and a mode from the
+row for the same task has them) and `proposal` (null when decided; else the row this tool proposes,
+`surface`, `mode`, `pattern`, `then`, `save` and `entry`: what the row already says, else the parent
+or what other entities doing the same task have, and what follows from the surface; null where there
+is nothing to go by). Version 2 added `faults`, `proposal` and the row's `entry`; every key of
+version 1 is still there. A pair is decided when its row has a surface and a mode from the
 approved lists. It ends with 0 whatever is decided or unknown, and with 2 on a wrong call, a
 structure ledger of a newer shape, or a repository it cannot read.
 
-### structure-record, version 1
+### structure-record, version 2
 
 `node tools/design-assembly/structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode
-MODE [--pattern NAME[#SLOT]] [--then THEN] [--save SAVE] [--screen ID] [--keys key=spelling,...]
+MODE [--pattern NAME[#SLOT]] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...]
 --said "<the owner's words as said>" [--json] [--target DIR]`. It writes one row of the structure
 ledger: the row of the pair is replaced, a twin of it removed, a new pair added at the end, and every
 other byte kept. In a ledger kept as a folder it writes `design/structure/<entity>.yaml`. The row's
 `actions` are those `structure-facts` gives the pair, and `decided` is `«<words>», <day>`, the words
-as said, quoted in the file. It refuses, writing nothing, a surface, mode, `then` or `save` outside
+as said, quoted in the file. It refuses, writing nothing, a surface, mode, `then`, `save` or place of `--entry` outside
 the lists of the structure ledger, a screen not in the ledger of screens, a name that is not one,
 words that are empty or not on one line, and a ledger of a newer shape. With `--json`: `version`
-(1), `file`, `row` (the keys of a row of the structure ledger) and `replaced` (how many rows it
+(2), `file`, `row` (the keys of a row of the structure ledger) and `replaced` (how many rows it
 replaced). It ends with 0 once the row is written, and with 2 on a refusal or a wrong call.
