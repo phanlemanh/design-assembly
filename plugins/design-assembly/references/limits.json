@@ -120,6 +120,28 @@
       "note": "Where no test of the repository names column-width or table-density, the rows hold only that no screen sets a width or a row height, say so in their note, and the audit still counts them as held. An upgrade alone adds no check of the typed table's test: the guide run again does."
     },
     {
+      "id": "focus-after-row-left-partial",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["d0017", "d0151", "upgrade"],
+      "status": "open",
+      "note": "The check of where focus goes when a row leaves runs only in a state the repository's screen list reaches by removing a row; this repository reaches none, so here it runs on the plugin's pages only. It counts only a net fall in the rows drawn: a row that left while another came, or one that leaves after the test looked, is not checked. With no row left it looks for the button of what shows instead in the element that held the table, and in the whole main region where that element is gone too, so there a toolbar's button passes. The control of the row that took the place is any button or link of that row, not the same control, and a checkbox or a switch there is not one. It lives in the browser test of the pages, which the guide lays only where a repository has none: a repository adopted before 0.104.0 keeps the check that something holds focus."
+    },
+    {
+      "id": "failure-states-by-name-only",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["d0016", "d0151", "upgrade"],
+      "status": "open",
+      "note": "The check of failure states knows a state of a failure by its name, <what>-failed, and counts them against the actions that change data a screen offers, done at once or after asking, without pairing each state with its action; that the state shows the failure and keeps what the person did is the browser test's. It is laid only where the repository holds it as it stands, and an upgrade lays nothing: the guide run again lays it."
+    },
+    {
       "id": "target-size-height-only",
       "area": "checks",
       "kind": "partial-check",
@@ -153,8 +175,10 @@
       "plan": "fix",
       "opened": "2026-11-12",
       "where": ["d0016", "spec"],
-      "status": "open",
-      "note": "Nothing forces a screen with an action done at once to declare a failure state, so a screen that swallows the error passes."
+      "status": "closed",
+      "note": "Nothing forces a screen with an action done at once to declare a failure state, so a screen that swallows the error passes.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.3 (plugin 0.104.0): the gate check failure-states, on the row screen-actions, is red where a built screen of the ledger of screens offers actions that change data (actions of the model that are not queries, done at once or after asking) and declares fewer states named <what>-failed than it offers such actions; the guide lays it only where the repository holds it as it stands and says why otherwise, an upgrade lays nothing, and the rules page tells the builder. Held by tests/test-focus-and-failure.mjs, seen red before the code. What it does not hold is limit failure-states-by-name-only"
     },
     {
       "id": "focus-check-any-element",
@@ -164,8 +188,10 @@
       "plan": "fix",
       "opened": "2026-11-12",
       "where": ["d0017"],
-      "status": "open",
-      "note": "The focus check only asks that something holds focus, so focus landing on the wrong thing passes."
+      "status": "closed",
+      "note": "The focus check only asks that something holds focus, so focus landing on the wrong thing passes.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.3 (plugin 0.104.0): when a row leaves after an action, the browser test of the pages the guide lays names where focus must be, as design/behaviors.md orders it: on a control of the row that took the place of the one that left, or of the row before when it was the last; with no row left, on a button of what the screen shows instead of the table; with none, on the screen's heading (tools/design-assembly/adapters/playwright-focus.mjs). Held by tests/test-focus-and-failure.mjs on pages served from this machine, through the browser adapter, seen red before the code, the case of row 27 of this repository's design/escapes.md among them, which closes by decision:focus-after-action. What it does not hold is limit focus-after-row-left-partial"
     },
     {
       "id": "brand-color-not-pinned",

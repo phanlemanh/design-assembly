@@ -439,6 +439,11 @@
         "kind": "screen-actions",
         "file": "design/screens.yaml",
         "model": "ontology"
+      },
+      {
+        "kind": "failure-states",
+        "file": "design/screens.yaml",
+        "model": "ontology"
       }
     ],
     "structure-first": [
@@ -547,6 +552,12 @@
     "escapes": [
       {
         "kind": "slips",
+        "file": "design/escapes.md"
+      }
+    ],
+    "escapes-closed": [
+      {
+        "kind": "slips-closed",
         "file": "design/escapes.md"
       }
     ],

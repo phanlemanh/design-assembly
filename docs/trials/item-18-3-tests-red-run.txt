@@ -1,0 +1,21 @@
+Item 18.3 (focus when a row leaves, failure states held): the new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly.
+
+== Run 1: node --test tests/test-focus-and-failure.mjs (adapters/playwright-focus.mjs and failureStatesProblem stubs that find nothing; no check failure-states in the gate; the template of the pages test not yet changed)
+✖ a built screen offering actions done at once declares a failure state for each (0.184542ms)
+✖ a row that leaves sends focus to the row that took its place, or the row before (199.953042ms)
+✖ the browser test of the pages names where focus goes when a row leaves (0.693ms)
+✖ the gate holds it, and sees it fail on a changed copy (0.26575ms)
+✖ the guide lays the check of failure states where every built screen holds it, and says why not elsewhere (0.354709ms)
+✖ the last row leaving sends focus to the button of what shows instead, never the heading (escapes, 2026-11-22) (206.330833ms)
+✖ where a row stood is kept: its table, its place and how many rows there were (280.595583ms)
+
+Three tests of the file were never seen red against those stubs: «with no button instead of the table, focus goes to the screen's heading», «an action that leaves every row in place makes no claim on focus» and «a real upgrade of a repository the previous release left lays no check of failure states, and its gate stays green». They hold what the code must not find or lay, and a stub that finds and lays nothing passes them.
+
+== Run 2: node --test tests/test-focus-and-failure.mjs (after the independent review: playwright-focus.mjs and the changed copy of failure-states as they stood before it, against the tests of what the review found)
+✖ a button elsewhere on the page is not what shows instead of the table (117.105083ms)
+✖ the gate holds it, and sees it fail on a changed copy, a key after the screens kept in place (0.42275ms)
+✖ the table is found again when another table before it leaves (82.229625ms)
+✖ with no button instead of the table, focus goes to the screen's heading, a button elsewhere on the page notwithstanding (118.495084ms)
+
+The test of escapes, «this repository's marked lines hold under the grammar, by the row's name where one exists», was changed with a stated reason: it read three lines as still open, and since this item every line is closed, so it now asks that none be open.

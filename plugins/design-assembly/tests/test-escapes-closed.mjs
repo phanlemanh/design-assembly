@@ -245,9 +245,8 @@ test("this repository's marked lines hold under the grammar, by the row's name w
     gate: JSON.parse(text(root, "design/theme.json")).checks,
     ledger: parseLedger(text(root, "design/decisions.yaml")),
   });
-  for (const first of ["Ở bề rộng 320", "Khi font chọn", "Một cặp màu chờ"]) {
-    assert.ok(!why.includes(first), first);
-  }
+  // Since item 18.3 every line of this repository's record is closed, rows 2 and 27 the last.
+  assert.equal(why, null);
   assert.match(text(root, FILE), /`check:color-contrast`\s+\|/);
 });
 

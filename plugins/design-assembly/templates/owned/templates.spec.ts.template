@@ -11,6 +11,11 @@ import { expect, test } from "@playwright/test";
 
 import { contrastProblems } from "../../tools/design-assembly/adapters/playwright-contrast-states.mjs";
 import {
+  focusAfterRowLeft,
+  type RowPlace,
+  rowPlace,
+} from "../../tools/design-assembly/adapters/playwright-focus.mjs";
+import {
   rowControlsOutside,
   smallTargets,
 } from "../../tools/design-assembly/adapters/playwright-targets.mjs";
@@ -41,6 +46,9 @@ for (const route of ROUTES) {
       // pressed control sat is kept: on a row (its table body, or the list a row's button opens),
       // in a dialog that asks, in a dialog that is a form, or elsewhere on the page.
       const places: string[] = [];
+      // Where the row of the last control pressed on a row stood, to know where focus goes if
+      // that row leaves.
+      let rowBefore: RowPlace | null = null;
       for (const step of route.steps) {
         if ("press" in step) {
           const control = page.getByRole("button", { name: step.press, exact: true });
@@ -51,6 +59,15 @@ for (const route of ROUTES) {
               return button.closest("tbody, [data-row-actions]") ? "row" : "page";
             }),
           );
+          // A press on a row keeps where its row stood; a dialog that asks or a form keeps the row
+          // it was opened for; a press anywhere else forgets it.
+          if (places.at(-1) === "row") {
+            rowBefore = await rowPlace(control);
+            expect(
+              rowBefore,
+              `focus-after-action: the row of «${step.press}» was not found`,
+            ).not.toBeNull();
+          } else if (places.at(-1) === "page") rowBefore = null;
           await control.click();
         } else {
           places.push("field");
@@ -197,6 +214,10 @@ for (const route of ROUTES) {
           lost,
           "focus-after-action: after the last action nothing has focus. Move it to what follows the control that left, or back to where the person was",
         ).toBe(false);
+        // A row that left sends focus where design/behaviors.md says: the row that took its
+        // place, or the row before; with no row left, the button of what shows instead; else the
+        // screen's heading.
+        expect(await focusAfterRowLeft(page, rowBefore), "focus-after-action").toBeNull();
       }
       // Contrast as it is drawn, in both colour schemes and with the pointer on each control: a pair
       // a component makes on its own, a ground drawn with transparency and a hover colour. Last, as

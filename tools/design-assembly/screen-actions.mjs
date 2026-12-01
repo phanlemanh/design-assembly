@@ -658,3 +658,32 @@ export function structureCoverageProblem(input) {
   const more = problems.length > 3 ? `; and ${problems.length - 3} more` : "";
   return `not covered: ${problems.slice(0, 3).join("; ")}${more}`;
 }
+
+// The states that tell a failure: a state of a screen named `<what>-failed`.
+const FAILED_STATE = /-failed$/;
+
+// For the gate: each built screen that offers an action that changes data (an action of the model
+// that is not a query, done at once or after asking) declares states of a failure, by their names,
+// at least as many as such actions, or what is wrong in one line; null where nothing is wrong or
+// nothing can be read. A state's name is how the ledger knows it; the states are counted, not
+// paired with their actions; that a state shows what failed is the browser test's.
+export function failureStatesProblem(ledgerText, read, file = "design/screens.yaml") {
+  if (ledgerText === null || ledgerText === undefined || !read?.present) return null;
+  const kinds = new Map(modelOf(read).actions.map((action) => [action.name, action.kind]));
+  const screens = readScreenLedger(ledgerText)?.screens;
+  const wrong = [];
+  for (const screen of Array.isArray(screens) ? screens : []) {
+    if (String(screen?.status ?? "built") !== "built") continue;
+    const writing = list(screen.actions).filter(
+      (name) => kinds.has(name) && kinds.get(name) !== "query",
+    );
+    if (writing.length === 0) continue;
+    const failed = list(screen.states).filter((name) => FAILED_STATE.test(name));
+    if (failed.length >= writing.length) continue;
+    wrong.push(
+      `${screen.id} offers ${writing.join(", ")}, which change data, and declares ${failed.length} state of a failure (${failed.join(", ") || "none"})`,
+    );
+  }
+  if (wrong.length === 0) return null;
+  return `${file}: ${wrong.join("; ")}. Give each action that changes data a state named <what>-failed, reached the way its failure reaches a person`;
+}

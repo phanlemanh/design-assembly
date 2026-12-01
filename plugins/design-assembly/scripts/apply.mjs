@@ -163,6 +163,7 @@ import {
   NO_SOURCE,
   offersOf,
   readModel,
+  failureStatesProblem,
   screenActionsProblem,
   saveClashProblem,
   structureCoverage,
@@ -999,6 +1000,8 @@ export function patternsPlan(target, { starter, code = false }) {
   const files = {};
   const held = {};
   const failing = [];
+  // Why a check that rides on a row is not laid yet, said under the plan's notes.
+  const failureNotes = [];
   const propose = (id, problem, item) => {
     if (problem) failing.push({ id, why: problem });
     else held[id] = item;
@@ -1067,6 +1070,21 @@ export function patternsPlan(target, { starter, code = false }) {
       },
       checks: [{ kind: "screen-actions", file: SCREEN_LEDGER, model: MODEL }],
     });
+    // Each built screen offering an action that changes data declares a state of its failure: held
+    // with the row, only where the repository holds it as it stands.
+    if ("screen-actions" in held) {
+      const unfailed = failureStatesProblem(ledgerText, model, SCREEN_LEDGER);
+      if (unfailed) failureNotes.push(`no check of failure states yet: ${unfailed}`);
+      else {
+        held["screen-actions"] = {
+          ...held["screen-actions"],
+          checks: [
+            ...held["screen-actions"].checks,
+            { kind: "failure-states", file: SCREEN_LEDGER, model: MODEL },
+          ],
+        };
+      }
+    }
   }
   // The structure tier (spec 0021): where the repository has screens and its structure ledger was
   // born (with its first entry, such as the first answer structure-record.mjs writes), every entity
@@ -1300,7 +1318,7 @@ export function patternsPlan(target, { starter, code = false }) {
   }
   // The toast and the one module screens tell results through: installed where the toast library
   // is already a dependency and the floor's components are, and never written over.
-  const notes = [];
+  const notes = [...failureNotes];
   if (code && folder === COMPONENTS_FOLDER) {
     const uses = JSON.parse(read("package.json") ?? "{}").dependencies ?? {};
     if (library.toast.package in uses) {
@@ -1983,7 +2001,12 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
       `A state is listed with words it puts on the page, which the browser test waits for. \`RowActions\` says a row's action is waiting only by \`busyName\`, which a screen reader hears and which puts no word on the page, so a row's waiting state behind it has no words of its own. Two rules meet there, and ${WAITING_WORDS}: do not list such a state with words the page shows before it, such as the row's name; the brief of the screen gives the question to ask.`,
   ]);
   const notify = has("src/lib/notify.ts");
+  const failureStates = (checks["screen-actions"] ?? []).some(
+    (check) => check.kind === "failure-states",
+  );
   section("Telling a person", [
+    failureStates &&
+      "Each built screen with a button for an action that changes data lists, in its entry of the ledger of screens, a state named `<what>-failed` for each such action, reached the way its failure reaches a person: the gate fails when one is missing.",
     held("notification-channel") &&
       (notify
         ? "The result of an action is told through `notifyDone` in `src/lib/notify.ts`; pass it the undo when the action can be taken back."
