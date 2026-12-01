@@ -1,0 +1,36 @@
+== tools/scoreboard_run_test.mjs (before tools/scoreboard_run.mjs exists)
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'tools/scoreboard_run.mjs' imported from tools/scoreboard_run_test.mjs
+#   code: 'ERR_MODULE_NOT_FOUND',
+not ok 1 - tools/scoreboard_run_test.mjs
+# pass 0
+== tools/scoreboard_run_test.mjs (with every function of tools/scoreboard_run.mjs empty)
+not ok 1 - task set version 1 has at least three screens, each with its own words, and is in order
+not ok 2 - both branches get the very same words for each screen
+not ok 3 - a screen of the task set cannot carry words for one branch only
+not ok 4 - the labels give each screen one build of each branch, under A and B, with a salt
+not ok 5 - a run in order passes, and every cell is a number or says why it was not measured
+not ok 6 - a run names the versions it was measured by
+not ok 7 - a verdict carries the owner's words, the day and the question, and a label of the sealed table
+not ok 8 - labels that do not match the sealed fingerprint are red
+not ok 9 - the fingerprint of the labels is in a commit before the first verdict
+not ok 10 - the trend prints one line per run, in the order of their days, and a second run adds a line
+not ok 11 - a finished run on the main branch is never rewritten
+# pass 0
+# fail 11
+== tools/scoreboard_run_test.mjs (review round: the tests the review asked for, on the first code)
+ok 1 - task set version 1 has at least three screens, each with its own words, and is in order
+ok 2 - both branches get the very same words for each screen
+ok 3 - a screen of the task set cannot carry words for one branch only
+ok 4 - the labels give each screen one build of each branch, under A and B, with a salt
+ok 5 - a run in order passes, and every cell is a number or says why it was not measured
+ok 6 - a run names the versions it was measured by
+ok 7 - a verdict carries the owner's words, the day and the question, and a label of the sealed table
+ok 8 - labels that do not match the sealed fingerprint are red
+not ok 9 - the fingerprint of the labels is in a commit before the first verdict
+not ok 10 - a seal that names another fingerprint, was never pushed, or is dated after the first verdict is red
+not ok 11 - a finished run opens its labels, settles each build and ties M2 to the verdicts
+not ok 12 - the labels give every screen of the run one build of each branch
+not ok 13 - the trend prints one line per run, in the order of their days, and a second run adds a line
+ok 14 - a finished run on the main branch is never rewritten
+# pass 9
+# fail 5

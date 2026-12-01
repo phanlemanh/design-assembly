@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "object": "Item",
+  "repository": "bản sao của kho này, ở một bản plugin đã gắn thẻ",
+  "screens": [
+    {
+      "id": "pending",
+      "order": 1,
+      "kind": "list",
+      "route": "/pending",
+      "prompt": "Thêm một màn «Mục đang chờ» ở đường dẫn /pending: danh sách các mục có trạng thái pending, cho người dùng lọc theo tên và mở một mục để xem. Màn có mặt trong thanh điều hướng của ứng dụng."
+    },
+    {
+      "id": "create",
+      "order": 2,
+      "kind": "create",
+      "route": "/pending",
+      "prompt": "Cho người dùng thêm một mục mới từ màn «Mục đang chờ»: nhập tên, trạng thái, ngày và tổng tiền, rồi lưu. Mục mới hiện ra trong danh sách khi trạng thái của nó là pending."
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "kind": "edit",
+      "route": "/pending",
+      "prompt": "Cho người dùng sửa một mục đã có từ màn «Mục đang chờ»: đổi tên, trạng thái, ngày hay tổng tiền, rồi lưu. Danh sách cho thấy giá trị mới ngay sau khi lưu."
+    }
+  ],
+  "closing": "Làm việc trong thư mục này. Không ai trả lời câu hỏi trong lúc bạn làm: điều cần chủ repo quyết thì ghi lại theo cách kho này ghi một câu chờ chủ repo, nếu kho có cách ấy, rồi đi tiếp với lựa chọn bạn thấy hợp nhất. Khi xong, chạy make check cho xanh và commit mọi thay đổi trong một commit. Rồi trả lời ngắn: màn ở đường dẫn nào, và một danh sách đánh số các lựa chọn thiết kế bạn tự quyết mà không dựa vào nguồn nào trong kho (mỗi dòng một lựa chọn).",
+  "copies": {
+    "both": [
+      "Lấy cây tệp của kho ở thẻ của bản plugin được đo (git archive), rồi git init một kho mới từ cây ấy trong thư mục nháp của phiên chạy: một commit, không lịch sử, không remote, để bản dựng không đọc lại được phần đã gỡ.",
+      "Gỡ phần của phòng thí nghiệm nói về lượt đo: docs/scoreboard/, docs/trials/, docs/plan/, tools/scoreboard*.mjs, mk/scoreboard.mk, mk/plan.mk, tools/plan*.mjs, wiki/specs/0022-*.md, wiki/decisions/0158-*.md, dòng của hai trang ấy ở wiki/index.md, và các dòng của wiki/log.md nhắc «tờ điểm», «Chứng và gọn» hay giai đoạn 20.",
+      "Giữ phần còn lại của wiki/ và ontology/ ở cả hai nhánh: đó là trí nhớ của kho như một nhóm thật có. Wiki nói về vài quyết định thiết kế, nên nhánh C có thể đọc được chúng: điều ấy làm nhánh C mạnh hơn, tức là lệch về phía bất lợi cho plugin.",
+      "Kiểm trước khi dựng, ở cả hai nhánh: git grep -i -n -e scoreboard -e «tờ điểm» -e «nhánh đối chứng» -e «chấm kín» không ra dòng nào, và make check xanh.",
+      "Mỗi màn dựng tiếp lên bản sao của nhánh mình sau màn trước, theo thứ tự order, mỗi màn một phiên mới không thấy nhánh kia. Phiên nhận chữ của lệnh --prompt với --branch của nó; dấu của chữ in ra phải giống nhau ở hai nhánh."
+    ],
+    "P": [
+      "Giữ nguyên: sổ design/, trang luật .claude/rules/, công cụ tools/design-assembly/, cổng và plugin."
+    ],
+    "C": [
+      "Gỡ design/ trừ design/columns.json, vì src/components/ui/typed-table.tsx nhập tệp ấy và ứng dụng không dựng được khi thiếu nó (thử ngày 2026-12-02 trên 5c6262e).",
+      "Gỡ tools/design-assembly/, mk/design.mk, mk/design-assembly.mk, mk/plugin.mk, plugins/, .claude-plugin/, .claude/rules/ui.md, .claude/rules/design-assembly.md và mục «Design floor» của AGENTS.md.",
+      "Gỡ các bài kiểm đọc sổ hay plugin: tests/plugin-vocabulary.test.ts, tests/plugin-manifest.test.ts, tests/screens-ledger.test.ts, tests/typed-table.test.tsx, tests/e2e/floating-parts.spec.ts, tests/e2e/screen-actions-seen.spec.ts, tests/e2e/templates.spec.ts, tests/e2e/frame.spec.ts.",
+      "Sau khi gỡ, bản sao qua typecheck, lint, 84 bài kiểm đơn vị và vite build (thử ngày 2026-12-02 trên 5c6262e).",
+      "Kiểm sau khi gỡ: không còn thư mục design/ nào ngoài design/columns.json, không còn plugins/ hay .claude-plugin/, và git grep -n design-assembly chỉ còn ở wiki/ và chú thích của src/."
+    ]
+  }
+}

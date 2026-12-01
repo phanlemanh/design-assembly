@@ -1,0 +1,396 @@
+// A run of the scoreboard (spec 0022, criteria 5, 6 and 8; docs/scoreboard/blind-verdicts.md): the
+// task set both branches build from, the labels of the blind verdicts, the run file and the trend.
+//
+//   node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N]
+//     the words a build of SCREEN gets; the same on both branches, their fingerprint on stderr
+//   node tools/scoreboard_run.mjs --labels SCREEN,...  a new table of labels, and its fingerprint
+//   node tools/scoreboard_run.mjs --trend              one line per run, in the order of their days
+//   node tools/scoreboard_run.mjs --check              the task sets and the runs are in order
+import { spawnSync } from "node:child_process";
+import { randomBytes, randomInt } from "node:crypto";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { fingerprint, historyProblems, versionProblems } from "./scoreboard.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const BOARD = path.join(ROOT, "docs/scoreboard");
+
+export const BRANCHES = ["P", "C"];
+// The cells of each branch of each screen of a run.
+export const CELLS = [
+  "M1",
+  "M1-machine",
+  "M1-reviewer",
+  "deviation",
+  "M2",
+  "M3",
+  "escapes",
+  "false-alarms",
+  "new-tokens",
+  "time-to-merge",
+];
+const SCREEN_KEYS = ["id", "order", "kind", "route", "prompt"];
+const VERSIONS = ["plugin_version", "task_set_version", "definition_version", "thresholds_version"];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const NOT_MEASURED = "chưa đo";
+
+const filled = (text) => typeof text === "string" && text.trim() !== "";
+
+export const taskSetProblems = (tasks) => {
+  const found = [];
+  const screens = tasks?.screens ?? [];
+  if (!Number.isInteger(tasks?.version)) found.push("the task set has no version number");
+  if (screens.length < 3) found.push("the task set needs at least three screens");
+  if (!filled(tasks?.closing)) found.push("the task set has no closing words");
+  const ids = new Set();
+  screens.forEach((screen, index) => {
+    if (ids.has(screen.id)) found.push(`the screen ${screen.id} is named twice`);
+    ids.add(screen.id);
+    if (screen.order !== index + 1) found.push(`${screen.id} is not in order: orders run 1, 2, 3`);
+    if (!filled(screen.prompt)) found.push(`${screen.id} has no words`);
+    // Words for one branch only would make the two builds answer two tasks.
+    for (const key of Object.keys(screen).filter((k) => !SCREEN_KEYS.includes(k))) {
+      found.push(
+        `${screen.id} has ${key}: a screen gives both branches the same words, nothing else`,
+      );
+    }
+  });
+  return found;
+};
+
+// The words a build of a screen gets. The branch does not change them; it is asked so a call that
+// names no branch, or a third one, is refused.
+export const promptFor = (tasks, screenId, branch) => {
+  if (!BRANCHES.includes(branch))
+    throw new Error(`the branch is one of ${BRANCHES.join(", ")}, not ${branch}`);
+  const screen = (tasks?.screens ?? []).find((s) => s.id === screenId);
+  if (!screen) throw new Error(`the task set has no screen ${screenId}`);
+  return `${screen.prompt}\n\n${tasks.closing}`;
+};
+
+// For each screen, which build stands under A and which under B, drawn at random, with a salt so the
+// fingerprint cannot be undone by trying the few tables there are.
+export const makeLabels = (screenIds) => ({
+  salt: randomBytes(16).toString("hex"),
+  screens: Object.fromEntries(
+    screenIds.map((id) => [id, randomInt(2) === 0 ? { A: "P", B: "C" } : { A: "C", B: "P" }]),
+  ),
+});
+
+const cellProblem = (label, value) => {
+  if (value === undefined || value === null)
+    return `${label} is empty: a number, or not_measured with its reason`;
+  if (typeof value === "object") {
+    return filled(value.not_measured) ? null : `${label} is not measured without a reason`;
+  }
+  return Number.isFinite(value) && value >= 0 ? null : `${label} is not a number`;
+};
+
+const verdictProblems = (run, screens) =>
+  (run.verdicts ?? []).flatMap((verdict) => {
+    const label = `the verdict on ${verdict.screen} ${verdict.label}`;
+    const found = [];
+    if (!screens.has(verdict.screen)) found.push(`${label} names no screen of the run`);
+    if (!["A", "B"].includes(verdict.label)) found.push(`${label}: the label is A or B`);
+    if (!filled(verdict.words)) found.push(`${label} has no words of the owner`);
+    if (!DAY.test(verdict.on ?? "")) found.push(`${label} has no day (YYYY-MM-DD)`);
+    if (!filled(verdict.question))
+      found.push(`${label} does not say the question the words answered`);
+    if (typeof verdict.accepted !== "boolean") {
+      found.push(`${label} does not say whether the owner took it`);
+    }
+    return found;
+  });
+
+// The rounds a build took before the owner took it, from the verdicts given under its label in the
+// order they were said (the run file lists them so): 0 when
+// the first verdict takes it, k when it is taken after k lists of changes, 4 when three lists did
+// not get it taken; null while it is still waiting.
+export const roundsOf = (verdicts) => {
+  const taken = verdicts.findIndex((v) => v.accepted === true);
+  if (taken >= 0) return taken;
+  return verdicts.length >= 3 ? 4 : null;
+};
+
+const labelProblems = (run) => {
+  const found = [];
+  const ids = (run.screens ?? []).map((s) => s.id).sort();
+  if (run.finished === true && !run.labels)
+    found.push(`${run.id} is finished with its labels still closed`);
+  if (!run.labels) return found;
+  const labelled = Object.keys(run.labels.screens ?? {}).sort();
+  if (labelled.join() !== ids.join())
+    found.push(`${run.id}: the labels name ${labelled.join(", ")}, the run ${ids.join(", ")}`);
+  for (const [id, pair] of Object.entries(run.labels.screens ?? {})) {
+    if ([pair?.A, pair?.B].sort().join() !== "C,P")
+      found.push(`${run.id}: the labels of ${id} do not give one build of each branch`);
+  }
+  if (run.finished !== true) return found;
+  for (const screen of run.screens ?? []) {
+    for (const label of ["A", "B"]) {
+      const given = (run.verdicts ?? []).filter((v) => v.screen === screen.id && v.label === label);
+      const rounds = roundsOf(given);
+      const branch = run.labels.screens?.[screen.id]?.[label];
+      if (rounds === null)
+        found.push(`${run.id} is finished with no verdict that settles ${screen.id} ${label}`);
+      else if (branch && screen[branch]?.M2 !== rounds) {
+        found.push(
+          `${run.id}: ${screen.id} ${branch} M2 is ${screen[branch]?.M2}, the verdicts under ${label} give ${rounds}`,
+        );
+      }
+    }
+  }
+  return found;
+};
+
+export const runFileProblems = (run, tasks) => {
+  const found = [];
+  if (!filled(run?.id)) found.push("a run has no id");
+  if (!DAY.test(run?.day ?? "")) found.push(`${run?.id} has no day`);
+  for (const key of VERSIONS) {
+    const value = run?.[key];
+    const given = key === "plugin_version" ? filled(value) : Number.isInteger(value);
+    if (!given) found.push(`${run?.id} does not say its ${key}`);
+  }
+  const screens = new Map((run?.screens ?? []).map((s) => [s.id, s]));
+  for (const task of tasks?.screens ?? []) {
+    const screen = screens.get(task.id);
+    if (!screen) {
+      found.push(`${run?.id} has no line for the screen ${task.id}`);
+      continue;
+    }
+    for (const branch of BRANCHES) {
+      for (const cell of CELLS) {
+        const problem = cellProblem(`${task.id} ${branch} ${cell}`, screen[branch]?.[cell]);
+        if (problem) found.push(problem);
+      }
+    }
+  }
+  found.push(...verdictProblems(run ?? {}, screens));
+  if ((run?.verdicts ?? []).length > 0 && !run.labels_hash) {
+    found.push(
+      `${run.id} has verdicts but no sealed labels: seal the labels before the first verdict`,
+    );
+  }
+  found.push(...labelProblems(run ?? {}));
+  if (run?.labels && run.labels_hash !== fingerprint(run.labels)) {
+    found.push(`${run.id}: the labels do not match the fingerprint sealed before the verdicts`);
+  }
+  return found;
+};
+
+const git = (repo, ...args) => spawnSync("git", ["-C", repo, ...args], { encoding: "utf8" });
+
+// The fingerprint of the labels stands in a commit before the first verdict: the run names that
+// commit, which the branch holds, and the run file there has the same fingerprint and no verdict.
+export const sealedProblems = (repo, file, run) => {
+  if ((run.verdicts ?? []).length === 0) return [];
+  const at = run.labels_sealed_in;
+  if (!filled(at))
+    return [
+      `${run.id} has verdicts but no labels_sealed_in: name the commit that sealed the labels`,
+    ];
+  if (!/^[0-9a-f]{7,40}$/.test(at))
+    return [`${run.id}: labels_sealed_in is a commit id, not ${at}`];
+  if (git(repo, "merge-base", "--is-ancestor", at, "HEAD").status !== 0) {
+    return [`${run.id}: the labels were not sealed in ${at}, which this branch does not hold`];
+  }
+  const shown = git(repo, "show", `${at}:${file}`);
+  if (shown.status !== 0)
+    return [`${run.id}: ${file} did not exist in ${at}, so the labels were not sealed there`];
+  let then;
+  try {
+    then = JSON.parse(shown.stdout);
+  } catch {
+    return [`${run.id}: ${file} in ${at} cannot be read, so the labels were not sealed there`];
+  }
+  const found = [];
+  // The seal stood where others could see it, on a day no later than the first verdict.
+  const pushed = git(repo, "branch", "-r", "--contains", at);
+  if (pushed.status !== 0 || pushed.stdout.trim() === "") {
+    found.push(
+      `${run.id}: the seal ${at} was never pushed, so nothing shows it stood before the verdicts`,
+    );
+  }
+  const sealedOn = git(repo, "show", "-s", "--format=%cs", at).stdout.trim();
+  const firstVerdict = run.verdicts.map((v) => v.on).sort()[0];
+  if (sealedOn > firstVerdict) {
+    found.push(
+      `${run.id}: the seal ${at} is dated ${sealedOn}, after the first verdict day ${firstVerdict}`,
+    );
+  }
+  if (then.labels_hash !== run.labels_hash)
+    found.push(`${run.id}: ${at} sealed another fingerprint of the labels`);
+  if ((then.verdicts ?? []).length > 0 || then.labels) {
+    found.push(
+      `${run.id}: ${at} already holds verdicts or the labels: the seal must stand before the first verdict`,
+    );
+  }
+  return found;
+};
+
+// A finished run on the main branch stays as it is: a later run adds a file, it never rewrites one.
+export const frozenProblems = (onMain, local) =>
+  onMain
+    .filter((run) => run.finished === true)
+    .filter((run) => {
+      const now = local.find((r) => r.id === run.id);
+      return !now || fingerprint(now) !== fingerprint(run);
+    })
+    .map((run) => `${run.id} is finished on the main branch and was rewritten or taken away`);
+
+const sum = (screens, branch, cell) => {
+  const values = screens.map((s) => s[branch]?.[cell]);
+  return values.length > 0 && values.every((v) => Number.isFinite(v))
+    ? values.reduce((a, b) => a + b, 0)
+    : NOT_MEASURED;
+};
+const max = (screens, branch, cell) => {
+  const values = screens.map((s) => s[branch]?.[cell]);
+  return values.length > 0 && values.every((v) => Number.isFinite(v))
+    ? Math.max(...values)
+    : NOT_MEASURED;
+};
+const firstTime = (screens, branch) => {
+  const values = screens.map((s) => s[branch]?.M2);
+  return values.length > 0 && values.every((v) => Number.isFinite(v))
+    ? values.filter((v) => v === 0).length
+    : NOT_MEASURED;
+};
+const curve = (screens, branch, cell) =>
+  screens
+    .map((s) => (Number.isFinite(s[branch]?.[cell]) ? s[branch][cell] : NOT_MEASURED))
+    .join("→");
+
+// One line per run, ordered by day then id: the plugin version and the measures that answer the two
+// hypotheses. A second run adds a line; the lines before it stay as they were.
+export const trend = (runs) =>
+  [...runs]
+    .sort(
+      (a, b) =>
+        String(a.day).localeCompare(String(b.day)) || String(a.id).localeCompare(String(b.id)),
+    )
+    .map((run) => {
+      const screens = [...(run.screens ?? [])].sort((a, b) => a.order - b.order);
+      return [
+        `${run.day} ${run.id}`,
+        `plugin ${run.plugin_version}`,
+        `đề v${run.task_set_version}`,
+        `M1 P cao nhất ${max(screens, "P", "M1")}`,
+        `lệch P/C ${sum(screens, "P", "deviation")}/${sum(screens, "C", "deviation")}`,
+        `nhận ngay P/C ${firstTime(screens, "P")}/${firstTime(screens, "C")}`,
+        `M3 P ${curve(screens, "P", "M3")}`,
+        `token P/C ${sum(screens, "P", "new-tokens")}/${sum(screens, "C", "new-tokens")}`,
+      ].join(" | ");
+    });
+
+const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
+
+export const readRuns = () => {
+  const folder = path.join(BOARD, "runs");
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .filter((name) => name.endsWith(".json"))
+    .sort()
+    .map((name) => ({
+      file: `docs/scoreboard/runs/${name}`,
+      run: readJson(path.join(folder, name)),
+    }));
+};
+
+export const readTasks = (version) => readJson(path.join(BOARD, `tasks/v${version}.json`));
+
+const onMain = (file) => {
+  if (git(ROOT, "rev-parse", "--verify", "--quiet", "origin/main").status !== 0) return null;
+  const shown = git(ROOT, "show", `origin/main:${file}`);
+  return shown.status === 0 ? shown.stdout : null;
+};
+
+const taskSetsProblems = (versions, mainVersions) => {
+  const found = [];
+  const sets = readdirSync(path.join(BOARD, "tasks")).filter((name) => /^v\d+\.json$/.test(name));
+  for (const name of sets) {
+    const tasks = readJson(path.join(BOARD, "tasks", name));
+    found.push(...taskSetProblems(tasks).map((line) => `${name}: ${line}`));
+    if (name !== `v${tasks.version}.json`)
+      found.push(`${name} says it is version ${tasks.version}`);
+    // Each set is its own file: its fingerprint is the one recorded for its version.
+    const own = { [tasks.version]: versions.tasks?.[String(tasks.version)] };
+    found.push(
+      ...versionProblems(`task set ${tasks.version}`, tasks, own).filter(
+        (l) => !/none left out/.test(l),
+      ),
+    );
+  }
+  found.push(...historyProblems("tasks", versions.tasks, mainVersions.tasks));
+  return { found, sets };
+};
+
+// The task sets, with their versions, and every run: its cells, verdicts and seal, and the finished
+// runs of the main branch left as they were.
+export const checkProblems = () => {
+  const versions = readJson(path.join(BOARD, "versions.json"));
+  const mainVersions = JSON.parse(onMain("docs/scoreboard/versions.json") ?? "{}");
+  const { found, sets } = taskSetsProblems(versions, mainVersions);
+  const runs = readRuns();
+  for (const { file, run } of runs) {
+    if (!sets.includes(`v${run.task_set_version}.json`)) {
+      found.push(`${run.id} was built from a task set this repository does not have`);
+    } else found.push(...runFileProblems(run, readTasks(run.task_set_version)));
+    found.push(...sealedProblems(ROOT, file, run));
+  }
+  const mainRuns = git(ROOT, "ls-tree", "--name-only", "origin/main", "docs/scoreboard/runs/");
+  const finished = (mainRuns.status === 0 ? mainRuns.stdout.split("\n") : [])
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => JSON.parse(onMain(file) ?? "{}"));
+  found.push(
+    ...frozenProblems(
+      finished,
+      runs.map((r) => r.run),
+    ),
+  );
+  return found;
+};
+
+const option = (args, name, fallback) => {
+  const at = args.indexOf(name);
+  return at >= 0 && args[at + 1] !== undefined ? args[at + 1] : fallback;
+};
+
+const main = (args) => {
+  const [flag, value] = args;
+  try {
+    if (flag === "--prompt") {
+      // The words, and on the error stream their fingerprint, so both sessions show the same text.
+      const tasks = readTasks(Number(option(args, "--version", "1")));
+      const words = promptFor(tasks, value, option(args, "--branch", ""));
+      console.log(words);
+      console.error(`fingerprint ${fingerprint(words)}`);
+    } else if (flag === "--labels") {
+      const labels = makeLabels((value ?? "").split(",").filter(Boolean));
+      console.log(JSON.stringify({ labels, labels_hash: fingerprint(labels) }, null, 2));
+    } else if (flag === "--trend") {
+      const lines = trend(readRuns().map((r) => r.run));
+      console.log(lines.length > 0 ? lines.join("\n") : "no run yet");
+    } else if (flag === "--check") {
+      const found = checkProblems();
+      for (const line of found) console.error(`scoreboard_run: ${line}`);
+      if (found.length === 0) console.log("scoreboard_run: task sets and runs in order");
+      return found.length === 0 ? 0 : 1;
+    } else {
+      throw new Error(
+        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] | --labels SCREEN,... | --trend | --check",
+      );
+    }
+    return 0;
+  } catch (error) {
+    console.error(`scoreboard_run: ${error.message}`);
+    return 2;
+  }
+};
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = main(process.argv.slice(2));
+}
