@@ -6,7 +6,8 @@
 // it sits in where the file is named for its mode alone. The files are turned into the shape of an
 // export of variables by collection and mode, so the one reader of that shape (outside-variables.mjs)
 // reads them: light and dark by the modes' names, an alias across collections to the mode it means.
-// A folder that lacks the file of a mode another collection of it has, or holds one collection's
+// A folder where a collection holds a light mode and no dark (or the other way) while another
+// collection holds both, where some files name no mode, or that holds one collection's
 // mode twice, is refused with the file it lacks or the two files: a light value is never taken for a
 // dark one. It reads the files it is given; it calls no model and no network.
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -144,9 +145,26 @@ function lackedName(file, has, wanted) {
   return `${file.slice(0, at)}${wanted}${file.slice(at + has.length)}`;
 }
 
-// Refuses a folder where one collection's mode is held by two files, or where a collection lacks the
-// file of a mode that another collection sharing a mode with it has.
+const readsDark = (name) => /dark/i.test(String(name));
+const readsLight = (name) => /light/i.test(String(name)) && !readsDark(name);
+const rest = (name) =>
+  String(name)
+    .replace(/light|dark/gi, "")
+    .trim()
+    .toLowerCase();
+
+// Refuses a folder where one collection's mode is held by two files; where some files name their
+// mode and others name none; or where a collection holds a mode that reads light and none that reads
+// dark (or the other way), while another collection of the folder holds both. Other modes are no
+// pair: a collection of one mode beside one of two asks for nothing.
 function checkModes(files) {
+  const named = files.filter((item) => item.mode !== null);
+  const bare = files.filter((item) => item.mode === null);
+  if (named.length > 0 && bare.length > 0) {
+    throw new Error(
+      `${bare.map((item) => item.file).join(", ")} ${bare.length === 1 ? "names" : "name"} no mode, while ${named.length} ${named.length === 1 ? "file of the folder does" : "files of the folder do"}: a file whose mode is not said cannot be told light from dark`,
+    );
+  }
   const byCollection = new Map();
   for (const item of files) {
     const modes = byCollection.get(item.collection) ?? new Map();
@@ -160,31 +178,31 @@ function checkModes(files) {
     modes.set(key, item);
     byCollection.set(item.collection, modes);
   }
+  const both = [...byCollection].filter(
+    ([, modes]) => [...modes.keys()].some(readsLight) && [...modes.keys()].some(readsDark),
+  );
   const lacked = [];
   for (const [collection, modes] of byCollection) {
-    for (const [other, theirs] of byCollection) {
-      if (other === collection) continue;
-      if (![...modes.keys()].some((mode) => mode !== "" && theirs.has(mode))) continue;
-      for (const mode of theirs.keys()) {
-        if (
-          mode === "" ||
-          modes.has(mode) ||
-          lacked.some((item) => item.at === `${collection}|${mode}`)
-        ) {
-          continue;
-        }
-        const [has, one] = [...modes.entries()].find(([key]) => key !== "");
-        const name = lackedName(one.file, has, mode);
-        lacked.push({
-          at: `${collection}|${mode}`,
-          said: `no file of ${collection} in mode ${mode}${name ? ` (${name})` : ""}, which ${other} has`,
-        });
-      }
+    const names = [...modes.keys()];
+    for (const [has, wants] of [
+      [readsLight, readsDark],
+      [readsDark, readsLight],
+    ]) {
+      const held = names.find(has);
+      if (held === undefined || names.some(wants)) continue;
+      const other = both.find(([name]) => name !== collection);
+      if (!other) continue;
+      const theirs = [...other[1].keys()].filter(wants);
+      const mode = theirs.find((name) => rest(name) === rest(held)) ?? theirs[0];
+      const name = lackedName(modes.get(held).file, held, mode);
+      lacked.push(
+        `no file of ${collection} in mode ${mode}${name ? ` (${name})` : ""}, which ${other[0]} has`,
+      );
     }
   }
   if (lacked.length > 0) {
     throw new Error(
-      `the folder holds ${lacked.map((item) => item.said).join("; ")}: a value of one mode is never taken for another, so add the file the export left out`,
+      `the folder holds ${lacked.join("; ")}: a value of one mode is never taken for another, so add the file the export left out`,
     );
   }
 }

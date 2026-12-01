@@ -394,6 +394,11 @@ export function readOutside(file, kind = null) {
     );
   }
   if (found !== "system") return { kind: found, ...readTokens(found, text) };
+  if (!existsSync(path.join(file, "tokens.json"))) {
+    throw new Error(
+      "it holds no tokens.json, and no .tokens.json file at its top or one folder down: name the folder the files are in",
+    );
+  }
   const tokens = readTokens("tokens", readFileSync(path.join(file, "tokens.json"), "utf8"));
   return { kind: "system", ...tokens, name: readmeName(file) };
 }

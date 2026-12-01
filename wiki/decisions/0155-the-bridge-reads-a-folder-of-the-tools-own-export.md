@@ -39,14 +39,20 @@ cách đặt tên tệp của nhiều collection và cách ghi alias sang collec
    thì collection là tên thư mục được đưa.
 4. **Alias** `{đường.dẫn}`: trỏ vào collection mà khoá đuôi `.aliasData` nêu, không thì collection của chính nó, không thì
    collection duy nhất có đường dẫn ấy. Không đặt được thì để là alias không trỏ tới đâu: bộ đọc nêu từng cái.
-5. **Thiếu tệp của một mode thì từ chối.** Hai collection có chung ít nhất một tên mode thì phải có đủ các mode của nhau;
-   thiếu thì cầu thoát 2 và nêu tên tệp thiếu, đặt theo tên tệp đang có (`Theme.Dark.tokens.json`). Hai tệp cùng giữ một
-   mode của một collection cũng bị từ chối. Một giá trị thiếu trong tệp tối được đếm, không lấy giá trị sáng thay.
+5. **Thiếu tệp sáng hay tối thì từ chối.** Một collection có mode đọc là sáng mà không có mode đọc là tối (hay ngược lại),
+   trong khi một collection khác của thư mục có đủ cả hai, thì cầu thoát 2 và nêu tên tệp thiếu, đặt theo tên tệp đang có
+   (`Theme.Dark.tokens.json`). Mode không mang chữ sáng hay tối (như «Mode 1», tên Figma đặt cho mode đầu của mọi
+   collection) không thành cặp: một collection một mode cạnh một collection hai mode không bị hỏi gì. Một tệp không nêu
+   mode trong khi các tệp khác nêu thì bị từ chối; thư mục không tệp nào nêu mode thì mỗi tệp là một collection một mode.
+   Hai tệp cùng giữ một mode của một collection cũng bị từ chối. Một giá trị thiếu trong tệp tối được đếm, không lấy giá
+   trị sáng thay. Thư mục không có `tokens.json` lẫn tệp `.tokens.json` ở gốc hay một tầng dưới thì nói nó đã tìm ở đâu.
 
 ### Các lối đã cân
 
 - Đọc từng tệp như tệp token rồi ghép: phải viết lại luật alias và mode của 13.1. Không chọn.
 - Thiếu tệp tối thì vẫn chạy, coi collection ấy chỉ có sáng: lặng lẽ cho ứng viên một màu tối lấy từ chỗ khác. Không chọn.
+- Hai collection có chung một tên mode thì phải có đủ mode của nhau (bản đầu của mục này): người soát độc lập chỉ ra rằng
+  Figma đặt «Mode 1» cho mọi collection mới, nên một bản xuất thật bị từ chối oan. Chỉ cặp sáng và tối được giữ.
 - Đọc tên mode từ tên tệp: tên tệp do người hay công cụ đặt, không chắc; tệp tự nói mode của nó. Không chọn.
 
 ## Consequences

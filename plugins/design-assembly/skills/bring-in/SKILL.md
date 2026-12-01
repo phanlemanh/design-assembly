@@ -49,7 +49,8 @@ from the path: a saved design file is known by its first bytes, whatever its nam
 export of variables; a folder of `.tokens.json` files, the tool's own export of its variables with
 one file for each collection and mode, is read as one export of variables, each file's collection
 from its name (or its folder's) and its mode from the name the export writes in it, and a folder
-that lacks the file of a mode another collection of it has is refused with the file it lacks; any
+where a collection has a light file and no dark one (or the other way) while another collection has
+both is refused with the file it lacks, as is one where some files name no mode; any
 other folder is a system of `tokens.json` and `README.md`, a `.md` file is a DESIGN.md,
 a JSON file of variables by collection is an export of variables, any other JSON file is a token
 file; `--kind tokens|design-md|variables|system` says it when that guess is wrong. Add `--json` for

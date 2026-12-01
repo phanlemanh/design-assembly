@@ -140,15 +140,13 @@ test("0018 criterion 9: a folder that lacks the file of a mode another file has 
     /the folder holds no file of Theme in mode Dark \(Theme\.Dark\.tokens\.json\), which Brand has/,
   );
   // A collection of a folder lacks its file the same way, said by the folder's path.
-  const spacing = (mode) => ({ $extensions: { "com.figma.modeName": mode }, gap: {} });
   const short = folder({
-    ...without(files, "Density/Comfortable.tokens.json"),
-    "Spacing/Compact.tokens.json": spacing("Compact"),
-    "Spacing/Comfortable.tokens.json": spacing("Comfortable"),
+    ...files,
+    "Brand/Light.tokens.json": brand("Light"),
   });
   assert.throws(
     () => readOutside(short),
-    /no file of Density in mode Comfortable \(Density\/Comfortable\.tokens\.json\), which Spacing has/,
+    /no file of Brand in mode Dark \(Brand\/Dark\.tokens\.json\), which Theme has/,
   );
 });
 
@@ -185,4 +183,82 @@ test("0018 criteria 8 and 9: the skill says a folder of the export is read, refu
   assert.match(skill, /a folder of `\.tokens\.json` files, the tool's own export of its variables/);
   assert.match(skill, /refused with the file it lacks/);
   assert.match(skill, /A folder of the tool's own export cannot be kept with a pin yet/);
+});
+
+// After the independent review: a mode two collections share that is no light or dark (the tool
+// names a new collection's mode «Mode 1») asks no file of the other; a file that names no mode
+// beside files that do is refused; a folder whose files sit deeper says where it looked.
+const moded = (mode, tokens = { x: { $type: "number", $value: 1 } }) => ({
+  ...tokens,
+  $extensions: { "com.figma.modeName": mode },
+});
+
+test("review: a mode two collections share that reads neither light nor dark asks no file of the other", () => {
+  const dir = folder({
+    "A.Mode 1.tokens.json": moded("Mode 1"),
+    "B.Mode 1.tokens.json": moded("Mode 1"),
+    "B.Mode 2.tokens.json": moded("Mode 2"),
+  });
+  const read = readOutside(dir);
+  assert.deepEqual(
+    read.variables.files.map(({ collection, mode }) => `${collection}@${mode}`),
+    ["A@Mode 1", "B@Mode 1", "B@Mode 2"],
+  );
+  // Light without dark is still refused where another collection has both, whatever they share.
+  const files = exportFiles();
+  const lacking = folder({
+    ...without(files, "Theme.Dark.tokens.json"),
+    "Look.Light.tokens.json": moded("Light"),
+    "Look.Dark.tokens.json": moded("Dark"),
+  });
+  assert.throws(
+    () => readOutside(lacking),
+    /no file of Theme in mode Dark \(Theme\.Dark\.tokens\.json\), which Look has/,
+  );
+});
+
+test("review: a file that names no mode beside files that do is refused, each named", () => {
+  const files = exportFiles();
+  const { $extensions, ...bare } = files["Theme.Dark.tokens.json"];
+  assert.ok($extensions);
+  const dir = folder({
+    ...without(files, "Theme.Dark.tokens.json"),
+    "Theme.Dark.tokens.json": bare,
+  });
+  assert.throws(
+    () => readOutside(dir),
+    /Theme\.Dark\.tokens\.json names no mode, while 4 files of the folder do/,
+  );
+  // A folder where no file names a mode reads each file as a collection of one mode.
+  const plain = folder({ "A.tokens.json": { x: { $type: "number", $value: 1 } } });
+  assert.deepEqual(readOutside(plain).variables.files, [
+    { file: "A.tokens.json", collection: "A", mode: null },
+  ]);
+});
+
+test("review: a folder of neither tokens.json nor token files at its top or one folder down says where it looked", () => {
+  const dir = empty();
+  writeExport(path.join(dir, "Export/inner"), { "Theme.Light.tokens.json": moded("Light") });
+  assert.throws(
+    () => readOutside(dir),
+    /holds no tokens\.json, and no \.tokens\.json file at its top or one folder down/,
+  );
+});
+
+test("review: an alias that names no token, or one held by two other collections, is unread and says why; an empty file's mode is counted missing", () => {
+  const dir = folder({
+    "A.Light.tokens.json": moded("Light", {
+      lost: { $type: "color", $value: "{nowhere.at.all}" },
+      both: { $type: "color", $value: "{shade}" },
+    }),
+    "A.Dark.tokens.json": moded("Dark", {}),
+    "B.Value.tokens.json": moded("Value", { shade: { $type: "color", $value: "#111111" } }),
+    "C.Value.tokens.json": moded("Value", { shade: { $type: "color", $value: "#222222" } }),
+  });
+  const read = readOutside(dir);
+  const why = (token) => read.unread.find((item) => item.token === token)?.why;
+  assert.match(why("A:lost@light"), /\{nowhere\.at\.all\} names no token/);
+  assert.match(why("A:both@light"), /\{shade\} names no token/);
+  // The dark file holds neither: two values missing in a mode, counted.
+  assert.equal(read.variables.no_value.missing, 2);
 });
