@@ -29,7 +29,12 @@ import {
 import { STAMP, stampText } from "./stamp.mjs";
 import { starterIntakeFiles, starterRows } from "./starter-intake.mjs";
 import { branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
-import { FILES, heldHere, TAKEN_DOWN_CHECK } from "../templates/tools/design-assembly/check.mjs";
+import {
+  FILES,
+  heldHere,
+  namesDecision,
+  TAKEN_DOWN_CHECK,
+} from "../templates/tools/design-assembly/check.mjs";
 import { CHOOSE_FIRST_CHECK } from "../templates/tools/design-assembly/choose-first.mjs";
 import { contrast, formatOklch, parseColor } from "../templates/tools/design-assembly/color.mjs";
 import {
@@ -802,9 +807,11 @@ const STARTER_TYPES = {
   ),
 };
 // Code the repository owns once it is there: written when missing, never written over.
+// The typed table's own test, which proves the sum of the widths and the choice of density.
+const TYPED_TEST = "tests/typed-table.test.tsx";
 const OWNED = {
   "typed-table.tsx.template": (folder) => `${folder}/typed-table.tsx`,
-  "typed-table.test.tsx.template": () => "tests/typed-table.test.tsx",
+  "typed-table.test.tsx.template": () => TYPED_TEST,
 };
 // Code the browser test of every page asks for, installed with it where the floor's table is: the
 // column of a row's actions that stays in view, the one button that holds two or more of them,
@@ -942,12 +949,18 @@ export function columnsPlan(target, { starter, code }) {
       checks: [{ kind: "column-types", file: TYPES_FILE }],
     };
   }
+  // The typed table's own test, as it will stand once this run is written: where it names a
+  // decision, it proves the part of the rule the tool cannot, and the row points at it.
+  const typedTest = files[TYPED_TEST] ?? read(TYPED_TEST);
+  const proves = (id) => typedTest !== null && namesDecision(typedTest, id);
   for (const [id, item] of Object.entries(rules)) {
     const bypass = cellProblems(sources, item.rule, skip);
     if (bypass) {
       failing.push({ id, why: bypass });
       continue;
     }
+    const partial = item.note !== undefined;
+    const tested = partial && proves(id);
     held[id] = {
       what: item.what,
       row: {
@@ -955,9 +968,19 @@ export function columnsPlan(target, { starter, code }) {
         kind: "formula",
         source: item.source,
         check: TOOL,
-        ...(item.note ? { note: item.note } : {}),
+        ...(partial
+          ? {
+              note: tested
+                ? `${item.note}; ${TYPED_TEST} names this decision for that part: the tool holds that no screen sets it and that the test is there and names it, and the repository's tests run it`
+                : `${item.note}; no test of the repository names this decision, so the tool holds only that no screen sets it`,
+            }
+          : {}),
       },
-      checks: [...item.checks, { kind: "cells", folder: "src", skip, rule: item.rule }],
+      checks: [
+        ...item.checks,
+        { kind: "cells", folder: "src", skip, rule: item.rule },
+        ...(tested ? [{ kind: "test-names", test: TYPED_TEST, decision: id }] : []),
+      ],
     };
   }
   return { files, held, failing, displays, fields, bases: Object.keys(BASES) };

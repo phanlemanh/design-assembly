@@ -1008,8 +1008,8 @@
         {
           "id": "18.2",
           "what": "Bảng và dòng: cỡ vùng bấm, dòng của bảng, thao tác của dòng, chữ chờ của RowActions",
-          "state": "todo",
-          "ref": "Giới hạn mức nặng target-size-height-only, table-rows-partially-held, row-actions-first-row-only; mục gác lại về busyName của RowActions."
+          "state": "done",
+          "ref": "Giới hạn mức nặng target-size-height-only, table-rows-partially-held, row-actions-first-row-only; mục gác lại về busyName của RowActions. Xong ngày 2026-12-01, plugin 0.103.0: bài kiểm trình duyệt của các trang đo hộp của từng nút theo cả hai chiều so với cỡ vùng bấm của mức tuân thủ (WCAG 2.5.8, kể cả ngoại lệ khoảng cách và liên kết trong câu), và nút của mọi dòng của mọi bảng trong cửa sổ (tools/design-assembly/adapters/playwright-targets.mjs); hai dòng column-width và table-density nói phần nào thuộc bài kiểm của bảng có kiểu, và cổng giữ rằng bài kiểm ấy còn đó và nêu quyết định (phép kiểm test-names); RowActions đặt chữ chờ busyName lên trang dưới dạng chữ chỉ trình đọc màn hình đọc, theo lời chủ repo ngày 2026-11-24 («Có, đặt chữ ẩn (Recommended)»). Ba dòng giới hạn đóng, hai dòng mức vừa mở cho phần còn lại (quyết định 0150). Bằng chứng: plugins/design-assembly/tests/test-rows-and-targets.mjs, tests/test-columns.mjs và tests/row-actions.test.tsx, đỏ trước khi có mã (docs/trials/item-18-2-tests-red-run.txt)."
         },
         {
           "id": "18.3",
@@ -1193,13 +1193,7 @@
       "why_not_now": "Không chặn điều kiện đóng của giai đoạn 5; lên đời ở repo kiểm chứng. Chủ repo cho phép ngày 2026-11-21 («Tôi cho phép», sau khi được báo mục này cần lời cho phép); mỗi bước ở repo ấy vẫn nêu trước khi làm.",
       "group": "reference-repo"
     },
-    {
-      "on": "2026-11-24",
-      "what": "Linh kiện mẫu RowActions đặt tên đang chờ (busyName) lên trang dưới dạng chữ chỉ trình đọc màn hình đọc, như nút xoá của màn mẫu, để trạng thái chờ của dòng có chữ của riêng nó và bài kiểm trình duyệt chứng được nó; theo lời chủ repo ngày 2026-11-24, câu 4.4 của docs/owner-decision-sheet-2026-11-23.md («Có, đặt chữ ẩn (Recommended)»), điểm 3 của quyết định 0077",
-      "stage": 18,
-      "why_not_now": "Không chặn dòng «xong khi» của giai đoạn 10; đổi một mẫu của plugin, tức một bản plugin mới, nên không đi cùng phiếu chỉ có chữ",
-      "group": "screen-build"
-    },
+
     {
       "on": "2026-11-22",
       "what": "Sàn thiết kế chuyển từ Repo Standards sang plugin, như trang ranh giới ba kho hứa: năm tệp của sàn, câu hỏi màu thương hiệu và loại bề mặt, cùng việc ai ghi design/behaviors.md và design/terms.json (hôm nay Repo Standards dựng, trang ranh giới gọi là sổ của plugin)",

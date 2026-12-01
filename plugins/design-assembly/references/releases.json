@@ -663,6 +663,13 @@
       "scripts": "d00966a348a60b6db29859068a03f0ecf04e0142",
       "tool": "b721a833d4c04fbae07861874c8ce0492d17189d",
       "note": "The browser test of the pages the guide lays measures contrast in the light and in the dark colour scheme (as the device asks for it), at every state and width, and at the widest width with the pointer on each control a person can point at and the table row it sits in (item 18.1, tools/design-assembly/adapters/playwright-contrast-states.mjs); the toast template draws its description in the theme's muted text. For a repository in operation nothing it checks changes: an upgrade brings the measure into the copy of the tool and writes no test, so its own pages test measures as before until a person adds the measure as the template shows. The core count stays 71."
+    },
+    {
+      "version": "0.103.0",
+      "templates": "30f5576a2375f1af6ded1132e9cc3cb721121362",
+      "scripts": "6ff173ad8a9fd7650f75f211265c9e5c01583632",
+      "tool": "2b9298095b9a7d4bb3bf2005f3efbc846e435a0a",
+      "note": "The browser test of the pages the guide lays measures each control's box in both directions against the target size the gate holds for the conformance level (WCAG 2.5.8, with its spacing and inline-link exceptions), and holds the controls of every row of every table inside the window (item 18.2, tools/design-assembly/adapters/playwright-targets.mjs). Where the typed table's own test names column-width or table-density, the guide adds a gate check, test-names, that is red when that test is gone or no longer names the decision, and the rows say which part the test proves. RowActions puts its waiting words on the page as text only a screen reader reads. For a repository in operation nothing it checks changes on upgrade: the measure comes into the copy of the tool, no test is written, and test-names is added only when the guide runs again, where the test names the decision. The core count stays 71."
     }
   ]
 }

@@ -1,7 +1,7 @@
 // Two or more actions on a row go behind one button that opens them as a list of buttons
 // (design/behaviors.md, actions on a row). This holds how that button behaves; the browser test
 // holds that it stays in view and that focus never falls on nothing.
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
 
@@ -88,10 +88,14 @@ it("from one second of waiting on, it shows it is working and a screen reader he
     const spinning = () => container.querySelector(".motion-safe\\:animate-spin");
     expect(screen.getByRole("button", { name: "Actions for first" })).toBeInTheDocument();
     expect(spinning()).not.toBeInTheDocument();
+    expect(screen.queryByText("Working on first")).not.toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1000));
     const button = screen.getByRole("button", { name: "Working on first" });
     expect(button).toHaveAttribute("aria-disabled", "true");
     expect(spinning()).toBeInTheDocument();
+    // The waiting words are on the page as text only a screen reader reads, so a browser test can
+    // find the row's waiting state by them.
+    expect(within(button).getByText("Working on first")).toHaveClass("sr-only");
   } finally {
     vi.useRealTimers();
   }

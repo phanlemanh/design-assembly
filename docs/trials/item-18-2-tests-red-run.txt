@@ -1,0 +1,30 @@
+Item 18.2 (tables, rows and the size of what a person presses): the new tests, run before the code, 2026-12-01.
+Result lines exactly as printed by node --test, from plugins/design-assembly, and by vitest, from the repository.
+
+== Run 1: node --test tests/test-rows-and-targets.mjs (adapters/playwright-targets.mjs a stub that measures nothing; the template of the pages test not yet changed)
+✖ a control tall enough and too narrow is found, with its width and its height (29.615125ms)
+✖ a small control with room around it passes by its spacing, as WCAG 2.5.8 allows (58.685666ms)
+✖ every row's controls are measured, not the first row's only (30.669042ms)
+✖ the browser test of the pages measures targets both ways and the controls of every row (0.648542ms)
+
+«a control at least 24px both ways passes, and a link inside a sentence is not measured» was never seen red: a stub that
+measures nothing passes it, and it holds what the measure must not find.
+
+== Run 2: node --test tests/test-columns.mjs (apply.mjs and check.mjs as the branch of item 18.1 left them: the rows say nothing of the typed table's test, and the gate has no check of it)
+✖ the guide installs the layer: the table, the derived file, four rows and the table parts (119.652875ms)
+✖ where no test names them, the rows of width and density say they hold only that no screen sets them (222.781ms)
+✖ the typed table's test gone, or no longer naming the decision, turns the gate red and says which (234.444416ms)
+✖ a real upgrade of a repository the previous release left lays nothing and stays green; the guide run again adds the check (962.645125ms)
+
+== Run 3: npx vitest run tests/row-actions.test.tsx (RowActions names its waiting only in its aria-label)
+ FAIL  tests/row-actions.test.tsx > from one second of waiting on, it shows it is working and a screen reader hears what
+TestingLibraryElementError: Unable to find an element with the text: Working on first. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+== Run 4: node --test tests/test-rows-and-targets.mjs (after the independent review: playwright-targets.mjs as it stood before it; the two tests of what the review found, and the new wording of a crowded control)
+✖ a control drawn for a screen reader only is not a target, and a box ticked through its label is measured by the label (94.395708ms)
+✖ a control tall enough and too narrow is found, with its width and its height (66.3345ms)
+✖ a link in a column that scrolls with the data is not a row's action (76.476208ms)
+✖ a small control with room around it passes by its spacing, as WCAG 2.5.8 allows (143.03725ms)
+
+The second and fourth lines are red only for the new wording of the line a crowded control gets («with another target
+too close»).

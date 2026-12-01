@@ -145,13 +145,13 @@ decisions:
     kind: formula
     source: "the header and the sample length of the column type"
     check: "tool:tools/design-assembly/check.mjs"
-    note: "the sample lengths and the padding, and that no screen sets a width; the sum itself is done by whatever draws the table, such as the typed table parts with their own tests"
+    note: "the sample lengths and the padding, and that no screen sets a width; the sum itself is done by whatever draws the table, such as the typed table parts with their own tests; tests/typed-table.test.tsx names this decision for that part: the tool holds that no screen sets it and that the test is there and names it, and the repository's tests run it"
   - id: table-density
     layer: components
     kind: formula
     source: "whether the columns fit at their least width"
     check: "tool:tools/design-assembly/check.mjs"
-    note: "that no screen sets a row height; the choice between the two densities is made by whatever draws the table, such as the typed table parts with their own tests"
+    note: "that no screen sets a row height; the choice between the two densities is made by whatever draws the table, such as the typed table parts with their own tests; tests/typed-table.test.tsx names this decision for that part: the tool holds that no screen sets it and that the test is there and names it, and the repository's tests run it"
   - id: state-matrix
     layer: patterns
     kind: closed

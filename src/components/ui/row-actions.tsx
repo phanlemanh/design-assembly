@@ -73,7 +73,12 @@ function RowActions({
         }
       >
         {busy ? (
-          <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
+          <>
+            <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
+            {/* The waiting words, as text only a screen reader reads: a browser test finds the
+                row's waiting state by them. */}
+            {busyName ? <span className="sr-only">{busyName}</span> : null}
+          </>
         ) : (
           <EllipsisIcon aria-hidden="true" />
         )}

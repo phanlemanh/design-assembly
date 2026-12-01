@@ -98,6 +98,28 @@
       "note": "What contrast-two-pairs-only left when item 18.1 closed it: the accessibility check measures text only, so the roles the table of colour roles measures in no pair (the borders, the edge of a field, the five chart roles) and the sidebar's primary as a mark against the sidebar are measured nowhere against the 3:1 that non-text contrast asks; and a pair below the threshold that waits on the owner, written by a version before 0.83, is held to its measured ratio only once the guide runs again."
     },
     {
+      "id": "targets-and-rows-new-repositories-only",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["d0150", "upgrade"],
+      "status": "open",
+      "note": "The measure of target size in both directions and of the controls of every row lives in the browser test of the pages, which the guide lays only where a repository has none. An upgrade brings tools/design-assembly/adapters/playwright-targets.mjs and changes no test, so a repository adopted before 0.103.0 measures heights from classes and the first row of the first table, as before, until a person adds the measure as the template shows."
+    },
+    {
+      "id": "table-rows-held-by-source-without-test",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-01",
+      "where": ["d0012", "d0150", "upgrade"],
+      "status": "open",
+      "note": "Where no test of the repository names column-width or table-density, the rows hold only that no screen sets a width or a row height, say so in their note, and the audit still counts them as held. An upgrade alone adds no check of the typed table's test: the guide run again does."
+    },
+    {
       "id": "target-size-height-only",
       "area": "checks",
       "kind": "partial-check",
@@ -105,8 +127,10 @@
       "plan": "fix",
       "opened": "2026-11-12",
       "where": ["d0011", "spec"],
-      "status": "open",
-      "note": "Target size is read as a height from source classes only, so a control narrower than the threshold still passes."
+      "status": "closed",
+      "note": "Target size is read as a height from source classes only, so a control narrower than the threshold still passes.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.2 (plugin 0.103.0): the browser test of the pages the guide lays measures, at every state and width, the box each control is drawn with in both directions against the target size the gate holds for the conformance level (design/theme.json), through tools/design-assembly/adapters/playwright-targets.mjs; as WCAG 2.5.8 allows, a link inside a sentence is not measured and a small control passes when a circle of the target size centred on it meets no other control. Held by tests/test-rows-and-targets.mjs on pages served from this machine, through the browser adapter, seen red before the code. The check of the source still reads heights from classes; a repository that upgrades keeps its own pages test (limit targets-and-rows-new-repositories-only)"
     },
     {
       "id": "table-rows-partially-held",
@@ -116,8 +140,10 @@
       "plan": "fix",
       "opened": "2026-11-12",
       "where": ["d0012"],
-      "status": "open",
-      "note": "For column width and table density the machine holds only that no screen overrides them, yet the audit counts both rows as held."
+      "status": "closed",
+      "note": "For column width and table density the machine holds only that no screen overrides them, yet the audit counts both rows as held.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.2 (plugin 0.103.0): where the typed table's own test (tests/typed-table.test.tsx) names column-width or table-density, the guide gives the row a gate check, test-names, that is red when the test is gone or no longer names the decision, and the row's note says that the test names the decision for the sum and the density and that the tool holds what no screen sets; where no test names them, the note says the row holds only that no screen sets them. That the test still proves the sum is the test's own, run with the repository's tests: the gate reads only that it is there and names the decision. Held by tests/test-columns.mjs, seen red before the code. What is left is limit table-rows-held-by-source-without-test"
     },
     {
       "id": "failure-state-not-forced",
@@ -173,8 +199,10 @@
       "plan": "fix",
       "opened": "2026-11-12",
       "where": ["d0021"],
-      "status": "open",
-      "note": "The browser check for a row's actions reads the first row of the first table only."
+      "status": "closed",
+      "note": "The browser check for a row's actions reads the first row of the first table only.",
+      "closed": "2026-12-01",
+      "closed_by": "item 18.2 (plugin 0.103.0): the browser test of the pages holds the controls of every row of every table inside the window, and the room the pinned columns leave in every table, not the first only (rowControlsOutside in tools/design-assembly/adapters/playwright-targets.mjs). Held by tests/test-rows-and-targets.mjs, seen red before the code. A repository that upgrades keeps its own pages test (limit targets-and-rows-new-repositories-only)"
     },
     {
       "id": "adopted-repo-token-staleness",
