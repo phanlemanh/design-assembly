@@ -106,7 +106,7 @@ test("before the family answer, the family question is first and what the known 
     {
       id: "source-color",
       answered_by: [{ family: FAMILY, core: place, hold: "locked" }],
-      why: `the family core ${FAMILY} answers it (locked): not asked if this repository joins that family, asked as before if it joins none`,
+      why: `the family core ${FAMILY} answers it (locked): not asked again if this repository joins that family, though a value of its own that differs is then asked once (follow the core, or keep its own); asked as before if it joins none`,
     },
   ]);
   // The questions left are worded as on a repository of no family.
@@ -134,7 +134,7 @@ test("before the family answer, the family question is first and what the known 
   assert.ok(held > at, said.stdout);
   assert.equal(
     lines[held + 1],
-    `  source-color: the family core ${FAMILY} answers it (locked): not asked if this repository joins that family, asked as before if it joins none`,
+    `  source-color: the family core ${FAMILY} answers it (locked): not asked again if this repository joins that family, though a value of its own that differs is then asked once (follow the core, or keep its own); asked as before if it joins none`,
   );
   // The colour's own question is nowhere in what is printed.
   assert.doesNotMatch(said.stdout, /--record source-color/);
@@ -181,7 +181,7 @@ test("with two cores known, a question either of them answers is held back, and 
     {
       id: "source-color",
       answered_by: [{ family: "Fam One", core: one, hold: "locked" }],
-      why: "the family core Fam One answers it (locked): not asked if this repository joins that family, asked as before if it joins none or another",
+      why: "the family core Fam One answers it (locked): not asked again if this repository joins that family, though a value of its own that differs is then asked once (follow the core, or keep its own); asked as before if it joins none or another",
     },
   ]);
 });

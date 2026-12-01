@@ -17,7 +17,7 @@ import path from "node:path";
 import { argv, exit, stderr, stdout } from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { FILES } from "../templates/tools/design-assembly/check.mjs";
+import { stylesheetOf } from "./apply.mjs";
 import { candidateFrom } from "./bring-in.mjs";
 import { directionsFor } from "./directions.mjs";
 import { buildOf, openStage, reachState, setDark } from "./stage.mjs";
@@ -242,7 +242,8 @@ export function standardType(target, stylesheet) {
 export function specimenPlan(target, options = {}) {
   const read = (file) =>
     existsSync(path.join(target, file)) ? readFileSync(path.join(target, file), "utf8") : null;
-  const css = read(FILES.css) ?? "";
+  const sheet = stylesheetOf(target);
+  const css = read(sheet) ?? "";
   const blueprint = JSON.parse(read(BLUEPRINT) ?? "{}");
   const state = decided(blueprint);
   const wanted = options.section ?? "all";
@@ -291,7 +292,7 @@ export function specimenPlan(target, options = {}) {
     const ratios = options.allRatios
       ? Object.keys(RATIOS)
       : (RATIOS_FOR[state.productType] ?? RATIOS_FOR.application);
-    const standard = standardType(target, FILES.css);
+    const standard = standardType(target, sheet);
     sections.push({
       id: "type",
       key: "type_scale",
@@ -354,7 +355,7 @@ export function specimenPlan(target, options = {}) {
   if (want("typeface")) {
     const context = {
       sources: readFontSources(target),
-      stylesheet: FILES.css,
+      stylesheet: sheet,
       faces: buildOf(target).fontFaces ?? null,
     };
     sections.push(...typefaceSections(state, css, letter, dropped, context));
@@ -1052,8 +1053,9 @@ async function main() {
     exit(2);
   }
   const target = path.resolve(value("--target"));
-  if (!existsSync(path.join(target, FILES.css))) {
-    stderr.write(`design-assembly: ${FILES.css} is missing: there is no screen to draw\n`);
+  const sheet = stylesheetOf(target);
+  if (!existsSync(path.join(target, sheet))) {
+    stderr.write(`design-assembly: ${sheet} is missing: there is no screen to draw\n`);
     exit(2);
   }
   const around = value("--around");

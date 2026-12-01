@@ -202,7 +202,7 @@ import {
 // The repository's own test that the ledger of screens and the code agree while the code runs.
 const LEDGER_TEST = "tests/screens-ledger.test.ts";
 import { SPACING_UNIT_PX, TYPE_VARIABLES } from "../templates/tools/design-assembly/scale.mjs";
-import { loadStyles, resolve } from "../templates/tools/design-assembly/styles.mjs";
+import { findStylesheet, loadStyles, resolve } from "../templates/tools/design-assembly/styles.mjs";
 import {
   readTokens,
   renderTokens,
@@ -281,7 +281,7 @@ export const ROW_CHOICES = { typeface: LATER_CHOICES };
 const LATER_LAYERS = ["patterns"];
 
 // What a font of the sources ledger is read from in a repository: the reading the gate makes.
-export const fontsOf = (target, stylesheet = FILES.css) => ({
+export const fontsOf = (target, stylesheet = stylesheetOf(target)) => ({
   sources: readFontSources(target),
   stylesheet,
   faces: buildOf(target).fontFaces ?? null,
@@ -596,10 +596,26 @@ function makeGateProblem(target) {
   return null;
 }
 
+// The stylesheet the guide builds on: the one the tool's data names, else the one the component
+// settings name, else src/index.css, whether or not it is there.
+// A stylesheet the tool data names is taken as it is, there or not, as the gate takes it; tool data
+// that cannot be read names none, and the gate says what is wrong with it.
+export function stylesheetOf(target) {
+  let named = null;
+  try {
+    const theme = JSON.parse(readFileSync(path.join(target, FILES.theme), "utf8"));
+    if (typeof theme?.stylesheet === "string" && theme.stylesheet !== "") named = theme.stylesheet;
+  } catch {
+    named = null;
+  }
+  return named ?? findStylesheet(target) ?? FILES.css;
+}
+
 // Why this folder cannot take the result, or null. The guide builds on a floor; it does not lay one.
 export function floorProblem(target) {
-  if (!existsSync(path.join(target, FILES.css))) {
-    return `${FILES.css} is missing: this repository has no design floor to build on`;
+  const stylesheet = stylesheetOf(target);
+  if (!existsSync(path.join(target, stylesheet))) {
+    return `${stylesheet} is missing: this repository has no design floor to build on`;
   }
   return makeGateProblem(target);
 }
@@ -620,6 +636,7 @@ export function ownValuesProblem(target) {
   const read = (file) =>
     existsSync(path.join(target, file)) ? readFileSync(path.join(target, file), "utf8") : null;
   const theme = JSON.parse(read(FILES.theme) ?? "{}");
+  const sheet = stylesheetOf(target);
   // Values laid on a floor came from the floor, not from the repository: the guide may write over
   // them, as it would over the floor itself. Each is named; any other adopted value is the
   // repository's own.
@@ -631,10 +648,10 @@ export function ownValuesProblem(target) {
     return `${adopted.join(", ")} hold values adopted from this repository, and generating would replace them`;
   }
   // Once the generated block is there, the primary color roles are the guide's own.
-  if (readBlock(read(FILES.css) ?? "") !== null) return null;
-  const primary = resolve(loadStyles(target, FILES.css), ":root", "--primary");
+  if (readBlock(read(sheet) ?? "") !== null) return null;
+  const primary = resolve(loadStyles(target, sheet), ":root", "--primary");
   if (primary && (!primary.color || primary.color.c > OWN_HUE_CHROMA)) {
-    return `${FILES.css} already declares a primary color role of its own (${primary.value}), and generating would replace it`;
+    return `${sheet} already declares a primary color role of its own (${primary.value}), and generating would replace it`;
   }
   return null;
 }
@@ -2523,25 +2540,34 @@ function record(layer, entry, rows, values, blueprint) {
 export function plan(target, blueprint) {
   const read = (file) =>
     existsSync(path.join(target, file)) ? readFileSync(path.join(target, file), "utf8") : null;
-  const css = read(FILES.css);
+  const sheet = stylesheetOf(target);
+  const css = read(sheet);
+  // A block an earlier run wrote into src/index.css, where the repository now names another
+  // stylesheet, is left there; the person is told, so the two do not both stay live.
+  const earlier =
+    sheet !== FILES.css && readBlock(read(FILES.css) ?? "") !== null
+      ? [
+          `${FILES.css} still holds a generated block of an earlier run, and the block now goes to ${sheet}: take the one in ${FILES.css} away`,
+        ]
+      : [];
   const foundations = themeInputs(blueprint);
   const theme = buildTheme(foundations.inputs, css, fontsOf(target));
-  const files = { [FILES.css]: applyBlock(css, renderBlock(theme)) };
+  const files = { [sheet]: applyBlock(css, renderBlock(theme)) };
   // Every pair of the table of colour roles is measured on the stylesheet as it is about to be.
   const { rows, inputs, checks } = decisions(
     blueprint,
     theme,
     foundations,
-    loadStyles(target, FILES.css, files),
+    loadStyles(target, sheet, files),
     JSON.parse(read(FILES.theme) ?? "{}").checks?.["color-contrast"] ?? [],
   );
   // The design tokens file is read from the stylesheet as it is about to be written.
   const held = JSON.parse(read(FILES.theme) ?? "{}").checks?.[TOKENS_DECISION];
-  const tokens = tokensPlan(target, loadStyles(target, FILES.css, files), FILES.css, Boolean(held));
+  const tokens = tokensPlan(target, loadStyles(target, sheet, files), sheet, Boolean(held));
   const fonts = fontsPlan(
     target,
-    loadStyles(target, FILES.css, files),
-    FILES.css,
+    loadStyles(target, sheet, files),
+    sheet,
     theme.fonts?.sources ?? [],
   );
   if (fonts.row) {
@@ -2774,6 +2800,7 @@ export function plan(target, blueprint) {
     governance,
     fonts,
     kept,
+    earlier,
   };
 }
 
@@ -2986,7 +3013,7 @@ function main(args) {
   // A built layer that is not decided is work for a person, whatever else was written.
   const undecided = LAYERS.filter((l) => l.built && blueprint.layers[l.id].status !== "decided");
 
-  const css = readFileSync(path.join(target, FILES.css), "utf8");
+  const css = readFileSync(path.join(target, stylesheetOf(target)), "utf8");
   const foundations = themeInputs(blueprint);
   const theme = buildTheme(foundations.inputs, css, fontsOf(target));
   for (const line of themeSummary(theme)) say(line);
@@ -3046,6 +3073,7 @@ function main(args) {
     governance,
     fonts,
     kept,
+    earlier,
   } = plan(target, blueprint);
   const unmet = (id) =>
     kept.includes(id)
@@ -3055,6 +3083,7 @@ function main(args) {
   for (const item of patterns.failing) {
     say(`note: ${item.id}: ${item.why}. ${unmet(item.id)}.`);
   }
+  for (const note of earlier) say(`hint: ${note}.`);
   for (const note of patterns.notes) say(`hint: ${note}.`);
   for (const [id, item] of Object.entries(templates.held)) say(`${id}: ${item.what}`);
   if (templates.recordPanel) {

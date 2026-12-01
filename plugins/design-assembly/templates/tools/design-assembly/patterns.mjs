@@ -111,8 +111,11 @@ export function wordsProblem(files, skip = []) {
   for (const [file, text] of Object.entries(files)) {
     if (skip.some((prefix) => file.startsWith(prefix))) continue;
     for (const tag of text.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
+      // A type parameter or argument, not a tag: `Options<TData`, or `<TData extends Row>`.
+      if (/[\w$]/.test(text[tag.index - 1] ?? "")) continue;
       const from = tag.index + tag[0].length;
       const attributes = openingTag(text, from);
+      if (/^\s+extends\s/.test(attributes)) continue;
       for (const attribute of attributes.matchAll(TEXT_ATTRIBUTES)) {
         if (HAS_WORD.test(attribute[3])) {
           found.push(`${file}: <${tag[1]}> has ${attribute[1]}="${attribute[3]}"`);
