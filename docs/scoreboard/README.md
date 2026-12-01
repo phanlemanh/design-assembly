@@ -16,3 +16,23 @@ Luật, giữ bởi `make scoreboard-check` (`tools/scoreboard.mjs`, bài kiểm
 - Ngưỡng «proposed» không phán: lượt đo in «chưa chốt» cạnh nó, không in sống hay chết.
 - Ngưỡng «settled» phải có lời chủ repo nguyên văn, ngày và câu hỏi lời ấy đáp. Máy không viết lời ấy.
 - Ngưỡng đã được dùng để phán một lượt đo thì không sửa tại chỗ: bản cũ sang `superseded` kèm ngày và lý do.
+
+## Lệnh đếm
+
+`tools/scoreboard_count.mjs` (bài kiểm `tools/scoreboard_count_test.mjs`) đọc một bản dựng như một dải commit
+`BASE..HEAD` của bản sao, và đọc sổ ở bản sao như nó đứng cuối bản dựng (sau khi cổng chạy): bản sao phải đứng ở HEAD của dải,
+không thì `m1` từ chối (trừ khi sổ đọc từ bản sao khác bằng `--ledgers`):
+
+```bash
+node tools/scoreboard_count.mjs m1 --repo <bản sao> --range <BASE>..<HEAD> [--ledgers <bản sao nhánh P>]
+node tools/scoreboard_count.mjs m3 --repo <bản sao> --build list=<BASE>..<HEAD> --build create=<BASE>..<HEAD>
+```
+
+- **M1, máy đếm ba loại:** giá trị viết thẳng (khi có `design/tokens.json`), linh kiện sổ không có (khi có
+  `design/component-registry.json`), trạng thái trang hành vi không kể (khi có `design/behaviors.md`). Thiếu sổ thì loại ấy
+  ghi «không so», không ghi 0. Mỗi chỗ đếm có tệp và dòng.
+- **M1, người soát đếm hai loại:** ô cấu trúc không có dòng sổ, và điều người dựng tự khai là chọn không nguồn.
+- **Độ lệch:** chạy `m1` trên bản dựng của nhánh C với `--ledgers` là bản sao của nhánh P.
+- **M3:** câu bản dựng thêm vào `design/waiting/` và dòng sổ quyết định bản dựng làm thành «chưa xác nhận», tính cho màn ấy;
+  câu gọi tên một màn được đo tính cho màn đó; câu đã chờ từ trước, không gọi tên màn nào, là câu ở mức repo, không tính
+  cho màn nào.

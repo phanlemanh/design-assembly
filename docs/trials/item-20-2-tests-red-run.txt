@@ -1,0 +1,41 @@
+== tools/scoreboard_count_test.mjs (before tools/scoreboard_count.mjs exists)
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'tools/scoreboard_count.mjs' imported from tools/scoreboard_count_test.mjs
+#   code: 'ERR_MODULE_NOT_FOUND',
+not ok 1 - tools/scoreboard_count_test.mjs
+# pass 0
+== tools/scoreboard_count_test.mjs (with both counts of tools/scoreboard_count.mjs empty)
+not ok 1 - M1 counts each planted silent decision by its kind, and only what the build added
+not ok 2 - M1 counts 0 of each kind on a build with nothing silent
+not ok 3 - a kind with no ledger to compare with is not compared, never counted as 0
+not ok 4 - the kinds the machine does not count are named, for the reviewer
+not ok 5 - the control branch is measured against the ledgers of branch P
+not ok 6 - a range that git cannot read is refused, not counted as 0
+not ok 7 - M3 counts the questions each screen's build cost, and a repository's own questions count for none
+not ok 8 - M3 counts 0 for a build that asked nothing, and keeps the order of building
+not ok 9 - M3 says so when the repository keeps no waiting list, instead of counting 0
+# pass 0
+# fail 9
+== tools/scoreboard_count_test.mjs (review round: the tests the review asked for, on the first code)
+ok 1 - M1 counts each planted silent decision by its kind, and only what the build added
+ok 2 - M1 counts 0 of each kind on a build with nothing silent
+ok 3 - a kind with no ledger to compare with is not compared, never counted as 0
+ok 4 - the kinds the machine does not count are named, for the reviewer
+ok 5 - the control branch is measured against the ledgers of branch P
+ok 6 - a range that git cannot read is refused, not counted as 0
+ok 7 - M3 counts the questions each screen's build cost, and a repository's own questions count for none
+ok 8 - M3 counts 0 for a build that asked nothing, and keeps the order of building
+ok 9 - M3 says so when the repository keeps no waiting list, instead of counting 0
+not ok 10 - M1 does not count variants, tokens, anchors, comments, type parameters or token definitions
+ok 11 - M1 still sees a length or a spacing number written into a style
+ok 12 - each count names its file and line
+not ok 13 - a state that was there before the build is not counted when its line is rewritten
+not ok 14 - a copy not checked out at the end of the build is refused: its ledgers would not be the build's
+not ok 15 - the command prints JSON and ends with 0, or says why and ends with 2
+not ok 16 - M3: a slot with colons, a screen that is not measured, a folded note, a screen given twice
+# pass 11
+# fail 5
+# 11 and 12 already held on the first code: they pin what the review asked to see kept (a length in a style still counts once the false positives are cut; each count keeps its file and line).
+== tools/scoreboard_count_test.mjs (second review round: a hex colour after a space, on the code of the first round)
+not ok 12 - M1 sees a hex colour after a space, as in a css shorthand
+# pass 16
+# fail 1

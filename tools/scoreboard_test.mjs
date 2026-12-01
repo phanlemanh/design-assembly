@@ -113,12 +113,13 @@ test("changing a definition without raising its version is red", () => {
 
 test("an older version's fingerprint is never rewritten to fit", () => {
   const book = versions().definition;
-  const behind = { ...book, 2: "0".repeat(64) };
+  const now = definition().version;
+  const behind = { ...book, [now + 1]: "0".repeat(64) };
   assert.match(
     versionProblems("definition", definition(), behind).join("\n"),
-    /version 2 is recorded/,
+    new RegExp(`version ${now + 1} is recorded`),
   );
-  const rewritten = { ...book, 1: "f".repeat(64) };
+  const rewritten = { ...book, [now]: "f".repeat(64) };
   assert.match(
     versionProblems("definition", definition(), rewritten).join("\n"),
     /changed without a new version/,
@@ -257,11 +258,11 @@ test("a superseded line keeps its day and its reason", () => {
 test("a fingerprint on the main branch is never rewritten, even to match an edited definition", () => {
   const edited = definition();
   edited.measures[0].definition += " Sửa tại chỗ.";
-  const rewritten = { ...versions().definition, 1: fingerprint(edited) };
+  const rewritten = { ...versions().definition, [edited.version]: fingerprint(edited) };
   assert.deepEqual(versionProblems("definition", edited, rewritten), []);
   assert.match(
     historyProblems("definition", rewritten, versions().definition).join("\n"),
-    /version 1 had another fingerprint on the main branch/,
+    new RegExp(`version ${edited.version} had another fingerprint on the main branch`),
   );
   assert.deepEqual(historyProblems("definition", versions().definition, versions().definition), []);
   assert.deepEqual(historyProblems("definition", versions().definition, undefined), []);
