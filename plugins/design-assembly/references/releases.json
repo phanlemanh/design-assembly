@@ -712,6 +712,12 @@
       "scripts": "a2909d5aeaa281039a0fce33adc0e33ec72ae97a",
       "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456",
       "note": "bring-in --from a folder of .tokens.json files, a design tool's own export of its variables with one file for each collection and mode, reads it as one export of variables (item 19.1): each file's collection from its name or its folder, its mode from the key of $extensions that ends in .modeName, light and dark by the modes' names; a folder where a collection holds a light mode and no dark (or the other way) while another collection holds both, where some files name no mode, or where one collection's mode is held twice, is refused with the file. A folder with a tokens.json is still read as a system. For a repository in operation nothing its gate checks changes. The core count stays 71."
+    },
+    {
+      "version": "0.110.0",
+      "templates": "8c41e307626072d4364bcc3e8f9ce63a4c142bb6",
+      "scripts": "47594d3f182118f4eb5fc72931ddb93479f08f78",
+      "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456"
     }
   ]
 }

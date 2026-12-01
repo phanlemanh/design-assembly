@@ -87,7 +87,18 @@ the owner's answer, as for any direction, through the guide.
 ## 5. The questions
 
 Each value against a settled one is a question on the decision sheet (`/design-assembly:decide`),
-recommending the settled value: the ledger wins over an outside source. A refusal changes nothing
+recommending the settled value: the ledger wins over an outside source.
+
+A repository that adopted its values and never ran the guide has no decided foundations in its
+blueprint. There the values it holds stand for the settled ones: the corner radius and the type
+scale adopting holds with a check (`design/theme.json`), the primary colour role where a person
+recorded it as the brand colour (the row `source-color`, with no note that nobody confirmed it),
+and, for an export of variables, the typefaces the stylesheet declares. A question says "the
+repository holds", and where the value lives. Refusing it changes nothing either: the guide does not
+write over adopted values, so taking the outside value is a change of the stylesheet the owner
+makes. A value the repository does not hold, or cannot be read (a typeface the stylesheet takes
+from a loader, a colour written as a mix), is not asked about: say that the source was not compared
+on it. A refusal changes nothing
 by itself; the outside value is taken only when the guide runs again and the owner picks it.
 
 ## 6. Keep the export
