@@ -132,7 +132,8 @@ test("a real upgrade of a repository green before the row existed keeps it green
 
 // The three judgement decisions of slice 16.3d (candidates 2 and 5, criterion 12): each a question
 // a repository answers, core by two or more outside sources, none named after this plugin, which
-// checks none of them yet; each with an open row of limits saying what holds it later.
+// checks none of them yet; each with an open row of limits saying what holds it later. Since item
+// 17.4 the record's state is read by the browser test, and its open row says what that leaves.
 const JUDGEMENTS = {
   "leave-unsaved-asks": {
     sources: ["sap-fiori", "shopify-app-design", "cloudscape"],
@@ -144,7 +145,7 @@ const JUDGEMENTS = {
   },
   "actions-follow-record-state": {
     sources: ["cloudscape", "carbon", "gov-uk"],
-    limit: "record-state-waits-on-floor",
+    limit: "record-state-unavailable-way-unchecked",
   },
 };
 
@@ -172,7 +173,7 @@ test("the three judgement decisions are standard and core by outside sources, no
   assert.equal(standard.sources.cloudscape.pages.length, 4);
 });
 
-test("each judgement decision has an open row of limits, two handed to the floor", () => {
+test("each judgement decision has an open row of limits, one handed to the floor", () => {
   const { limits } = JSON.parse(readFileSync(path.join(PLUGIN, "references/limits.json"), "utf8"));
   for (const [id, { limit }] of Object.entries(JUDGEMENTS)) {
     const row = limits.find((item) => item.id === limit);
@@ -183,11 +184,13 @@ test("each judgement decision has an open row of limits, two handed to the floor
       `${limit} names ${id}`,
     );
   }
-  for (const limit of ["child-save-waits-on-floor", "record-state-waits-on-floor"]) {
-    const row = limits.find((item) => item.id === limit);
-    assert.equal(row.plan, "hand-off");
-    assert.equal(row.repo, "repo-standards");
-  }
+  const child = limits.find((item) => item.id === "child-save-waits-on-floor");
+  assert.equal(child.plan, "hand-off");
+  assert.equal(child.repo, "repo-standards");
+  // The floor's record states arrived: the row that waited on them is closed by item 17.4.
+  const states = limits.find((item) => item.id === "record-state-waits-on-floor");
+  assert.equal(states.status, "closed");
+  assert.match(states.closed_by, /^item 17\.4 /);
 });
 
 // The independent review of slice 16.3d: a row with no entity, saved with a parent beside one

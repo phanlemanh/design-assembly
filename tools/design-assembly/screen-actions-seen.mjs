@@ -15,9 +15,13 @@ import path from "node:path";
 import { argv, cwd, exit, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { limitedOf, offeredBy, recordStatesOf } from "./record-states.mjs";
 import { FRAME, modelOf, offersOf, readModel, screenTable } from "./screen-actions.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import { readScreenLedger } from "./screen-ledger.mjs";
+
+// What a walk saw on records, against the states each action runs in (item 17.4).
+export { RECORD_STATE_MARK, recordStateProblems } from "./record-states.mjs";
 
 // The attribute that marks a control with the action it runs.
 export const MARK = "data-model-action";
@@ -42,6 +46,15 @@ export function walkPlan(ledger, read) {
     ]),
   );
   const listed = Object.fromEntries(offers.screens.map((screen) => [screen.id, screen.actions]));
+  // The actions each screen offers that run only in some states of their record (item 17.4); the
+  // frame is around every screen, so its actions are read on each of them.
+  const states = recordStatesOf(
+    read,
+    ledger?.keys && typeof ledger.keys === "object" ? ledger.keys : {},
+  );
+  const limited = Object.fromEntries(
+    offers.screens.map((screen) => [screen.id, limitedOf(offeredBy(screen, read), states)]),
+  );
   return screenTable(offers, modelOf(read))
     .filter((row) => row.status === "built" && row.screen !== FRAME)
     .map((row) => ({
@@ -52,6 +65,7 @@ export function walkPlan(ledger, read) {
       buttons: row.buttons,
       actions: listed[row.screen],
       holdsAll: row.opens && listed[row.screen].every((name) => row.buttons.includes(name)),
+      runsIn: { ...(limited[row.screen] ?? {}), ...(limited[FRAME] ?? {}) },
     }));
 }
 

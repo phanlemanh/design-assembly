@@ -291,4 +291,8 @@ hợp đồng sổ hay số lõi: chủ repo duyệt ở PR, tờ này không th
 
 ## Lời đáp
 
-Chưa có. Lời đáp của chủ repo được chép vào đây nguyên văn, kèm ngày và nơi gõ.
+Chưa có lời đáp cho 25 câu. Lời đáp của chủ repo được chép vào đây nguyên văn, kèm ngày và nơi gõ.
+
+Một lời khác, không phải lời đáp của tờ này: ngày 2026-12-01, chủ repo gõ «Gộp, chạy đủ 7 mục», do phiên điều phối chuyển
+lại, đáp câu hỏi gộp mục 17.0 rồi chạy bốn mục (khoảng 2,5 triệu token) hay đủ bảy mục (khoảng 3,1 triệu). Lời ấy cho gộp
+trang này dù mục 17.0 vượt trần token, và cho giai đoạn chạy đủ bảy mục với trần mới; nó không đáp câu nào trong 25 câu.

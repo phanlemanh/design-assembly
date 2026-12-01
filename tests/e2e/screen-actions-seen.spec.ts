@@ -9,7 +9,10 @@
 // reaches every state. A role that may not open the screen goes to its route and finds nothing of
 // it there: no control marked with one of its actions and not the words of its first state, on a
 // page that still has one main region and one top heading. What it is shown instead is the
-// product's choice. Every test checks that each role of the model has its way in.
+// product's choice. Every test checks that each role of the model has its way in. Where an action
+// runs only in some states of its record, each control of it is read with the state of the record
+// it sits on (data-record-state="<state>" on the element that shows the record), and is never one
+// a person can press on a record in another state.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -19,10 +22,13 @@ import {
   blockedProblems,
   doorProblem,
   MARK,
+  RECORD_STATE_MARK,
+  recordStateProblems,
   seenProblems,
   walkPlanOf,
   widthsOf,
   type BlockedSeen,
+  type RecordControl,
   type SeenState,
   type WalkRow,
 } from "../../tools/design-assembly/screen-actions-seen.mjs";
@@ -56,6 +62,23 @@ const marksOn = (page: Page) =>
     MARK,
   );
 
+// Every control marked with an action, with the state of the record it sits on and whether a
+// person can press it now: shown (not hidden, invisible or transparent), and neither disabled, nor
+// inside aria-disabled or inert.
+const controlsOn = (page: Page) =>
+  page.evaluate(
+    ([mark, stateMark]) =>
+      [...document.querySelectorAll(`[${mark}]`)].map((node) => ({
+        name: node.getAttribute(mark) ?? "",
+        state: node.closest(`[${stateMark}]`)?.getAttribute(stateMark) ?? null,
+        enabled:
+          node.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+          !node.matches(":disabled") &&
+          node.closest("[aria-disabled=true], [inert]") === null,
+      })),
+    [MARK, RECORD_STATE_MARK] as const,
+  );
+
 // Let what is opening finish, so the page is read as a person sees it.
 const settle = (page: Page) =>
   page.evaluate(() =>
@@ -75,8 +98,18 @@ const settle = (page: Page) =>
 async function walk(page: Page, route: Route, absent?: Set<string>): Promise<SeenState> {
   const name = stateOf(route);
   const marks = new Set<string>();
-  const read = async () => (await marksOn(page)).forEach((mark) => marks.add(mark));
-  const missed = (why: string): SeenState => ({ name, reached: false, why, marks: [...marks] });
+  const controls: RecordControl[] = [];
+  const read = async () => {
+    (await marksOn(page)).forEach((mark) => marks.add(mark));
+    controls.push(...(await controlsOn(page)));
+  };
+  const missed = (why: string): SeenState => ({
+    name,
+    reached: false,
+    why,
+    marks: [...marks],
+    controls,
+  });
   await page.goto(route.url);
   for (const step of route.steps) {
     const control =
@@ -109,7 +142,7 @@ async function walk(page: Page, route: Route, absent?: Set<string>): Promise<See
   }
   await settle(page);
   await read();
-  return { name, reached: true, marks: [...marks] };
+  return { name, reached: true, marks: [...marks], controls };
 }
 
 // A role that may not open the screen, at the screen's route: what is there once the page settled
@@ -185,6 +218,14 @@ for (const row of plan) {
       expect(
         seenProblems(row, states, { width }),
         "screen-actions-seen: each role sees the buttons the ledger of screens and the domain model give it, and no other",
+      ).toEqual([]);
+      expect(
+        recordStateProblems(
+          row,
+          states.flatMap((item) => item.controls ?? []),
+          { width },
+        ),
+        "screen-actions-seen: an action that runs only in some states of its record cannot be pressed on a record in another",
       ).toEqual([]);
     });
   }
