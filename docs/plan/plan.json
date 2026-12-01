@@ -996,7 +996,7 @@
     {
       "id": 18,
       "name": "Nợ dựng màn",
-      "state": "current",
+      "state": "done",
       "parallel": [],
       "items": [
         {
@@ -1050,12 +1050,16 @@
       "needs_owner": [
         "Chuyển một dòng mức nặng thành «giữ» khi sửa không đáng",
         "Duyệt mỗi thay đổi hợp đồng sổ"
-      ]
+      ],
+      "closed": {
+        "on": "2026-12-01",
+        "evidence": "Chủ repo cho đóng ngày 2026-12-01 («Đóng giai đoạn 18», đáp câu «Đóng giai đoạn 18, chuyển hai mục gác lại còn sót sang giai đoạn 19?»), plugin 0.108.0, 71 quyết định lõi, chín PR từ 224 đến 232. Dòng một: plugins/design-assembly/references/limits.json không còn dòng mức nặng đang mở nào ghi «sẽ sửa» (12 dòng mức nặng đang mở, cả 12 ghi «giữ»). Mười sáu dòng mức nặng ghi «sẽ sửa» lúc mở giai đoạn: mười dòng đóng bằng mã và bài kiểm của các mục 18.1 đến 18.4 (PR 224, 225, 226, 229; quyết định 0149 đến 0152), sáu dòng chuyển thành «giữ» theo lời chủ repo «Giữ cả sáu và dòng 2», mỗi dòng ghi lý do và điều kiện mở lại (quyết định 0154, PR 231). Dòng hai: mục 18.5 (PR 230, quyết định 0153) — plugins/design-assembly/tests/test-change-decision.mjs, 9 bài cho change --to và change --migrate, cả 9 qua. Dòng ba: chủ repo nhận kèm hai mục chuyển tiếp. Các mục của ba nhóm «Dựng màn và soát màn», «Repo khác kiểu» và «Việc nhỏ lẻ» từng đứng ở giai đoạn 18 đều đã có kết cục, trừ hai mục dời sang giai đoạn 19 trong cùng thay đổi này, mỗi mục ghi kết cục của nó: khung dựng của kho ở bản cũ (đang chờ, theo câu 24 của tờ quyết giai đoạn 17), và bảy điều của lượt thử 11 (sáu dòng giới hạn mức vừa và nhẹ còn ghi «sẽ sửa», vào lượt soát của mục 19.2; chưa dòng nào được sửa). Bằng chứng của sàn mà adopt --starter không giữ đã bàn giao cho kho chuẩn repo theo lời chủ repo «Bàn giao» (PR 232); quy tắc con trỏ của cổng không đổi. Với dòng 2 và 27 của design/escapes.md đã đóng, dòng cổng escapes-closed đã đặt ở kho này (mục 18.3). Chi phí: khoảng 1,58 triệu token mới, trong ước tính 1,6–2,3 triệu và dưới trần 2,4 triệu."
+      }
     },
     {
       "id": 19,
       "name": "Phích ngoài và soát sổ giới hạn",
-      "state": "next",
+      "state": "current",
       "parallel": [],
       "items": [
         {
@@ -1138,9 +1142,9 @@
   "parked": [
     {
       "on": "2026-11-18",
-      "what": "Bảy điều tác tử của lần chạy thử 11 báo đã được kiểm ngày 2026-11-18, cả bảy đứng vững, và mỗi điều đã nằm ở một dòng sổ giới hạn: bốn dòng mới (state-words-present-before-the-state, row-waiting-words-need-a-second-clock, empty-state-link-fails-the-gate, unused-words-unflagged) và bốn dòng đã có (spoken-only-state-unlisted, row-change-logic-not-shipped, post-action-rules-uncheck, decide-ask-trusts-the-agent-to-ask); chưa điều nào được sửa",
-      "stage": 18,
-      "why_not_now": "Không chặn điều kiện đóng của giai đoạn 8; thuộc việc dựng màn không phải đoán",
+      "what": "Bảy điều tác tử của lần chạy thử 11 báo đã được kiểm ngày 2026-11-18, cả bảy đứng vững, và mỗi điều đã nằm ở một dòng sổ giới hạn: bốn dòng mới (state-words-present-before-the-state, row-waiting-words-need-a-second-clock, empty-state-link-fails-the-gate, unused-words-unflagged) và bốn dòng đã có (spoken-only-state-unlisted, row-change-logic-not-shipped, post-action-rules-uncheck, decide-ask-trusts-the-agent-to-ask); chưa điều nào được sửa. Kết cục ngày 2026-12-01, khi giai đoạn 18 đóng: sáu dòng còn ghi «sẽ sửa» (năm mức vừa: state-words-present-before-the-state, row-waiting-words-need-a-second-clock, empty-state-link-fails-the-gate, spoken-only-state-unlisted, row-change-logic-not-shipped; một mức nhẹ: unused-words-unflagged) vào lượt soát của mục 19.2; hai dòng kia (post-action-rules-uncheck, decide-ask-trusts-the-agent-to-ask) đã ghi «giữ». Giai đoạn 18 không sửa điều nào trong bảy điều.",
+      "stage": 19,
+      "why_not_now": "Không dòng nào ở mức nặng, nên không thuộc dòng «xong khi» thứ nhất của giai đoạn 18; chủ repo cho dời khi đóng giai đoạn 18 ngày 2026-12-01 («Đóng giai đoạn 18»). Mục 19.2 xếp từng dòng: gộp, bỏ, giữ, hay vào một lát có tên.",
       "group": "screen-build"
     },
     {
@@ -1187,9 +1191,9 @@
     },
     {
       "on": "2026-11-26",
-      "what": "Khung dựng của kho đứng ở bản 0.4.0 của repo-setup, trong khi repo-setup đã lên 0.10.5: phép khám (doctor) chấm 93 ở mức starter và đỏ hai dòng vì thế. Dòng design_guards_bite (nặng 3) đỏ vì tests/App.test.tsx đã mang bài kiểm của riêng kho này và tools/ui_select.mjs chưa từng được ghi; bản thân các guard vẫn bắt lỗi (node tools/design_guards.mjs --only guards xanh). Dòng upgrade_wall (nặng 1) đỏ vì make check chưa chạy tools/upgrade_markers.py. Chạy thử apply.py --dry-run: thêm 18 tệp, cập nhật 16, gắn dấu xung đột ở 11 tệp (có tests/App.test.tsx và màn mẫu), tách ba sổ glossary, wiki/index và wiki/log thành thư mục. Kèm một điều ở phía Repo Standards: doctor báo thiếu design/screens.yaml, trong khi sổ màn đã tách thành design/screens/.",
-      "stage": 18,
-      "why_not_now": "Không chặn dòng «xong khi» của giai đoạn 12; nâng khung là một PR riêng, nặng, ngoài kế hoạch và làm chậm mục 12.1. Chủ repo chọn gác lại ngày 2026-11-26 («Ghi để riêng»), sau khi được báo khuyến nghị nâng thành PR riêng sau giai đoạn 12. Điều về design/screens.yaml sửa ở kho Repo Standards.",
+      "what": "Khung dựng của kho đứng ở bản 0.4.0 của repo-setup, trong khi repo-setup đã lên 0.10.5: phép khám (doctor) chấm 93 ở mức starter và đỏ hai dòng vì thế. Dòng design_guards_bite (nặng 3) đỏ vì tests/App.test.tsx đã mang bài kiểm của riêng kho này và tools/ui_select.mjs chưa từng được ghi; bản thân các guard vẫn bắt lỗi (node tools/design_guards.mjs --only guards xanh). Dòng upgrade_wall (nặng 1) đỏ vì make check chưa chạy tools/upgrade_markers.py. Chạy thử apply.py --dry-run: thêm 18 tệp, cập nhật 16, gắn dấu xung đột ở 11 tệp (có tests/App.test.tsx và màn mẫu), tách ba sổ glossary, wiki/index và wiki/log thành thư mục. Kèm một điều ở phía Repo Standards: doctor báo thiếu design/screens.yaml, trong khi sổ màn đã tách thành design/screens/. Kết cục ngày 2026-12-01: đang chờ, theo lời chủ repo «Theo khuyến nghị» đáp câu «Hai mươi câu có chữ cái của tờ quyết: đáp theo khuyến nghị?» (docs/trials/stage-17-decision-sheet.md, câu 24, phương án 24a): để chờ phần nâng; điều về design/screens.yaml giao cho kho chuẩn repo. Mở lại khi công cụ dựng khung ra một thay đổi về an toàn hay CI mà kho này cần, khi phép khám tụt dưới 90, hay khi nó đỏ thêm một dòng nặng.",
+      "stage": 19,
+      "why_not_now": "Không dòng «xong khi» nào cần; chạy thử nâng gắn dấu xung đột ở 11 tệp và có thể chạm tệp chạy CI. Chủ repo chọn gác lại ngày 2026-11-26 («Ghi để riêng») và chọn để chờ ngày 2026-12-01 (câu 24a). Dời sang giai đoạn 19 khi giai đoạn 18 đóng; mục 19.3 ghi nó là «chờ chủ repo» kèm điều kiện mở lại trên.",
       "group": "small"
     },
     {
