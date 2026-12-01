@@ -335,6 +335,127 @@ test("review: modes are read from their names, whichever is the default", () => 
   assert.equal(candidate.dark.source_color, "#668cff");
 });
 
+// A repository that adopted its own values and never ran the guide: no blueprint, the values held
+// by adopting's rows, and the primary colour recorded as the brand colour by a person.
+function adoptedRepo({ unconfirmed = false } = {}) {
+  const dir = empty();
+  put(
+    dir,
+    "src/index.css",
+    [
+      '@import "./brand.css";',
+      "@theme inline {",
+      '  --font-sans: "Geist Variable", sans-serif;',
+      "  --font-heading: var(--font-sans);",
+      "}",
+      ":root {",
+      "  --primary: var(--brand-blue);",
+      "  --radius: 0.625rem;",
+      "}",
+      "",
+    ].join("\n"),
+  );
+  put(dir, "src/brand.css", ":root {\n  --brand-blue: #0246ff;\n}\n");
+  put(
+    dir,
+    "design/theme.json",
+    `${JSON.stringify({
+      version: "1",
+      stylesheet: "src/index.css",
+      adopted: ["radius-value", "type-scale-values"],
+      checks: {
+        "radius-value": [
+          { kind: "value", scope: ":root", variable: "--radius", expected: "0.625rem" },
+        ],
+        "type-scale-values": [{ kind: "absent", variables: ["--text-xs"] }],
+      },
+    })}\n`,
+  );
+  put(
+    dir,
+    "design/decisions.yaml",
+    [
+      "version: 1",
+      "decisions:",
+      "  - id: source-color",
+      "    layer: foundations",
+      "    kind: judgment",
+      '    source: "src/index.css"',
+      ...(unconfirmed ? ['    note: "proposed; a person has not confirmed it"'] : []),
+      "",
+    ].join("\n"),
+  );
+  return dir;
+}
+
+test("an adopted repository with no blueprint: a value against one it holds is a question, never passed over", () => {
+  const dir = adoptedRepo();
+  const file = put(empty(), "tokens.json", JSON.stringify(TOKENS));
+  const conflicts = conflictsOf(dir, candidateFrom(file));
+  assert.deepEqual(
+    conflicts.map((item) => [item.key, item.settled, item.outside]),
+    [
+      ["source_color", "#0246ff", "#cc785c"],
+      ["type_scale", "standard", "modular minor-third"],
+      ["corner_radius", "0.625rem", "12px"],
+    ],
+  );
+  const before = readFileSync(path.join(dir, "design/decisions.yaml"), "utf8");
+  const result = bringIn(dir, file, { on: ON, dryRun: false });
+  assert.equal(result.questions.length, 3);
+  for (const question of result.questions) {
+    assert.deepEqual(rowProblems(question, question.id), [], question.id);
+    assert.match(question.question, /the repository holds/);
+    assert.match(question.basis, /adopted as it was found/);
+    assert.doesNotMatch(question.where, /blueprint/);
+  }
+  const colour = result.questions.find((item) => item.id.endsWith("source-color"));
+  assert.equal(colour.where, "src/index.css, --primary");
+  // Nothing but the waiting list is written, and no blueprint appears.
+  assert.equal(readFileSync(path.join(dir, "design/decisions.yaml"), "utf8"), before);
+  assert.ok(!existsSync(path.join(dir, "design/blueprint.json")));
+
+  // A source that agrees with what the repository holds asks nothing.
+  const agreeing = JSON.parse(JSON.stringify(TOKENS));
+  agreeing.color.primary.$value = "#0246ff";
+  agreeing.radius.base.$value = "10px";
+  agreeing.font.size = { sm: { $value: "14px" }, base: { $value: "16px" } };
+  const same = put(empty(), "tokens.json", JSON.stringify(agreeing));
+  assert.deepEqual(conflictsOf(dir, candidateFrom(same)), []);
+
+  // A colour nobody confirmed as the brand colour is not held: it is not asked about.
+  const proposed = adoptedRepo({ unconfirmed: true });
+  assert.deepEqual(
+    conflictsOf(proposed, candidateFrom(file)).map((item) => item.key),
+    ["type_scale", "corner_radius"],
+  );
+  // A repository that holds nothing of its own asks nothing, as before.
+  const bare = empty();
+  put(bare, "src/index.css", ":root {\n  --primary: #0246ff;\n}\n");
+  assert.deepEqual(conflictsOf(bare, candidateFrom(file)), []);
+});
+
+test("an adopted repository: a typeface of an export of variables against the stylesheet's is a question", () => {
+  const dir = adoptedRepo();
+  const variables = JSON.parse(JSON.stringify(VARIABLES));
+  variables.meta.variables.v4 = {
+    id: "v4",
+    name: "font/family/body",
+    resolvedType: "STRING",
+    variableCollectionId: "c1",
+    valuesByMode: { m1: "Inter", m2: "Inter" },
+  };
+  const file = put(empty(), "variables.json", JSON.stringify(variables));
+  const fonts = conflictsOf(dir, candidateFrom(file)).filter((item) => item.key.endsWith("_font"));
+  assert.deepEqual(
+    fonts.map((item) => [item.key, item.settled_name, item.outside]),
+    [
+      ["text_font", "Geist Variable", "Inter"],
+      ["heading_font", "Geist Variable", "Inter"],
+    ],
+  );
+});
+
 test("review: two sources of one name ask apart, and a changed value asks anew", () => {
   const dir = settledRepo();
   const first = put(dir, "one/tokens.json", JSON.stringify(TOKENS));

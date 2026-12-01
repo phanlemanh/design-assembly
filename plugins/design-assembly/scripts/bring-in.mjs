@@ -3,8 +3,9 @@
 // and a corner radius. The candidate stands beside the plugin's directions on the sheet (specimen
 // --from); it is never written to a ledger or a stylesheet. A value of it against a value the owner
 // settled becomes a question on the waiting list, and the ledger wins until the owner says
-// otherwise. It reads the file it is given and the repository's blueprint; it calls no model and no
-// network.
+// otherwise. It reads the file it is given and the repository's blueprint, or, where the repository
+// adopted its values and has no decided foundations, the values adopting holds; it calls no model
+// and no network.
 // With --ways it reads no source: it says, for each plug file that lists them, the ways a person
 // gets a file the bridge reads, the first first, with what the plug sends and what must be on the
 // machine (specification 0018).
@@ -23,9 +24,12 @@ import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.m
 import { CORNER_RADII, RATIOS } from "../templates/tools/design-assembly/scale.mjs";
 import { tokenHex } from "../templates/tools/design-assembly/color.mjs";
 import { firstFamily, FONT_VARIABLES } from "../templates/tools/design-assembly/fonts.mjs";
+import { readLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import {
+  expand,
   findStylesheet,
   loadStyles,
+  ownValue,
   themeDeclarations,
 } from "../templates/tools/design-assembly/styles.mjs";
 import {
@@ -47,6 +51,8 @@ import { KINDS, readOutside } from "./outside-tokens.mjs";
 import { variablesLines } from "./outside-variables.mjs";
 
 const BLUEPRINT = LEDGERS.blueprint.file;
+// The tool data adopting writes: which values it holds, and the check that holds each.
+const THEME = "design/theme.json";
 // The keys of a direction, in the order a direction says them.
 export const KEYS = ["source_color", "type_scale", "type_ratio", "corner_radius"];
 // The sizes of the framework's own type scale, in pixels: a source whose sizes are all among them
@@ -330,7 +336,10 @@ function shapeOf(tokens) {
     ...(type?.type_ratio ? { type_ratio: type.type_ratio } : {}),
     corner_radius: corner?.name ?? FLOOR.corner_radius,
   };
-  return { values, assumed, approximated, unread };
+  // The radius as the source writes it, before it is taken to the plugin's nearest: an adopted
+  // repository holds its own number, not one of the plugin's names.
+  const measured = px === null ? {} : { corner_radius_px: px };
+  return { values, assumed, approximated, unread, measured };
 }
 
 // The candidate direction a source holds: its values in the choice keys of a direction, the token
@@ -372,7 +381,7 @@ export function candidateFrom(file, kind = null, { collection = null } = {}) {
   );
   const shape = shapeOf(tokens);
   const name = read.name ?? path.basename(file).replace(/\.[^.]+$/, "");
-  return {
+  const candidate = {
     id: `outside-${slug(name) || "source"}`,
     name,
     // A saved design file was read as the export of its variables; it says so, as nothing else
@@ -391,6 +400,10 @@ export function candidateFrom(file, kind = null, { collection = null } = {}) {
     // What the reader of an export of variables counted and set aside; no other kind has it.
     ...(read.variables ? { variables: read.variables } : {}),
   };
+  // The radius as written, for comparing with an adopted repository's own number. It is kept out of
+  // the candidate's data, which earlier versions print byte for byte.
+  Object.defineProperty(candidate, "measured", { value: shape.measured, enumerable: false });
+  return candidate;
 }
 
 // The blueprint of a repository, or null.
@@ -410,9 +423,12 @@ const same = (key, a, b) =>
 // The values of a candidate against the values the owner settled: a foundations layer the owner
 // decided, each key the owner gave or confirmed. A value the guide proposed and nobody confirmed is
 // not settled, and a value the candidate took from the floor is not the source's.
+// A repository that adopted its values and never ran the guide has no decided foundations: its
+// values are held by the rows adopting wrote (design/theme.json), and they are asked about as the
+// owner's are, so a source that goes against them is never passed over in silence.
 export function conflictsOf(root, candidate) {
   const foundations = blueprintOf(root)?.layers?.foundations;
-  if (foundations?.status !== "decided") return [];
+  if (foundations?.status !== "decided") return adoptedConflicts(root, candidate);
   const confirmed = Array.isArray(foundations.confirmed) ? foundations.confirmed : [];
   const theirs = (key) => foundations.source === "user" || confirmed.includes(key);
   const choice = foundations.choice ?? {};
@@ -425,6 +441,116 @@ export function conflictsOf(root, candidate) {
       !same(key, choice[key], candidate.values[key]),
   ).map((key) => ({ key, settled: choice[key], outside: candidate.values[key] }));
   return [...keys, ...fontConflicts(root, candidate, choice, theirs)];
+}
+
+// The tool data adopting wrote, or null where the repository has none.
+function themeOf(root) {
+  const full = path.join(root, THEME);
+  if (!existsSync(full)) return null;
+  try {
+    return JSON.parse(readFileSync(full, "utf8"));
+  } catch {
+    throw new Refusal(`${THEME} is not JSON`);
+  }
+}
+
+// A length written in rem or px, in pixels; null for anything else.
+const lengthPx = (text) => {
+  const found = /^\s*(-?\d*\.?\d+)\s*(rem|px)\s*$/.exec(String(text));
+  if (!found) return null;
+  return found[2] === "rem" ? remPx(found[1]) : Number(found[1]);
+};
+
+// The primary colour role of the repository's stylesheet, every var() followed, as `#rrggbb`; null
+// where the stylesheet or the role cannot be read (adopting names those, and nothing is guessed).
+function stylesheetPrimary(root, theme) {
+  try {
+    const sheet = theme?.stylesheet ?? findStylesheet(root);
+    if (!sheet) return null;
+    const styles = loadStyles(root, sheet);
+    const written = ownValue(styles, ":root", "--primary");
+    if (written === null) return null;
+    const hex = colourHex(expand(styles, ":root", written));
+    return hex ? { hex, sheet } : null;
+  } catch {
+    return null;
+  }
+}
+
+// The values of a candidate against the values an adopted repository holds: the corner radius and
+// the type scale adopting holds with a check (design/theme.json), the primary colour role where a
+// person recorded it as the brand colour (the row source-color, with no note that nobody confirmed
+// it), and the typefaces the stylesheet declares, for an export of variables. A value the candidate
+// took from the floor is not the source's, and a value the repository does not hold is not asked.
+function adoptedConflicts(root, candidate) {
+  const theme = themeOf(root);
+  const adopted = Array.isArray(theme?.adopted) ? theme.adopted : [];
+  const checksOf = (id) => (Array.isArray(theme?.checks?.[id]) ? theme.checks[id] : []);
+  const ledger = readLedger(root) ?? [];
+  const found = [];
+
+  const colourRow = ledger.find((row) => row.id === "source-color");
+  if (colourRow && !/a person has not confirmed it/.test(colourRow.note ?? "")) {
+    const primary = stylesheetPrimary(root, theme);
+    if (primary && !same("source_color", primary.hex, candidate.values.source_color)) {
+      found.push({
+        key: "source_color",
+        settled: primary.hex,
+        outside: candidate.values.source_color,
+        held_by: "source-color",
+        where: `${primary.sheet}, --primary`,
+      });
+    }
+  }
+
+  if (adopted.includes("type-scale-values") && !candidate.assumed.includes("type_scale")) {
+    const own = checksOf("type-scale-values").some((check) => check.kind === "scale");
+    const outside = candidate.values.type_scale;
+    if (own ? outside === "standard" : outside !== "standard") {
+      found.push({
+        key: "type_scale",
+        settled: own ? "the stylesheet's own type sizes" : "standard",
+        outside: outside === "modular" ? `modular ${candidate.values.type_ratio}` : outside,
+        held_by: "type-scale-values",
+        where: `${THEME}, type-scale-values`,
+      });
+    }
+  }
+
+  const sourcePx = candidate.measured?.corner_radius_px;
+  if (
+    adopted.includes("radius-value") &&
+    sourcePx !== undefined &&
+    !candidate.assumed.includes("corner_radius")
+  ) {
+    const expected = checksOf("radius-value").find(
+      (check) => check.kind === "value" && check.variable === "--radius",
+    )?.expected;
+    const heldPx = expected === undefined ? null : lengthPx(expected);
+    if (heldPx !== null && Math.abs(heldPx - sourcePx) > 0.01) {
+      found.push({
+        key: "corner_radius",
+        settled: expected,
+        outside: `${sourcePx}px`,
+        held_by: "radius-value",
+        where: `${THEME}, radius-value`,
+      });
+    }
+  }
+
+  // Only a repository that adopted values holds its typefaces as its own here.
+  if (adopted.length > 0) {
+    const floor = { text_font: "floor", heading_font: "floor" };
+    for (const conflict of fontConflicts(root, candidate, floor, () => true)) {
+      found.push({
+        ...conflict,
+        settled: "the stylesheet's",
+        held_by: null,
+        where: `${theme?.stylesheet ?? "the stylesheet"}, ${conflict.key === "text_font" ? "the typeface of running text" : "the typeface of headings"}`,
+      });
+    }
+  }
+  return found.map((conflict) => ({ ...conflict, adopted: true }));
 }
 
 // The system font, as the ledger's word `system` names it.
@@ -540,9 +666,27 @@ function questionOf(candidate, conflict, on, source) {
     ? `${conflict.settled_name} (${conflict.settled})`
     : conflict.settled;
   const font = conflict.key.endsWith("_font");
+  // The path is in the id, hashed: two sources of one name ask apart.
+  const id = `${candidate.id}-${sourceHash(source)}-${conflict.key.replaceAll("_", "-")}`;
+  if (conflict.adopted) {
+    const held = conflict.held_by
+      ? `the row ${conflict.held_by} of ${LEDGERS.decisions.file} holds it`
+      : "the stylesheet declares it";
+    return {
+      id,
+      kind: "question",
+      group: "outside sources",
+      question: `The outside direction ${candidate.name} has the ${what} ${conflict.outside}; the repository holds ${settled}. Keep ${settled}?`,
+      recommendation: `Keep ${settled}: the ledger wins over an outside source.`,
+      basis: `the ledger wins (specification 0014): ${settled} is the repository's own value, adopted as it was found, and ${held}; ${conflict.outside} comes from ${source.shown}`,
+      hard_to_undo: false,
+      where: conflict.where,
+      if_refused: `nothing changes by itself: adopted values are the repository's own and the guide does not write over them; to take ${conflict.outside}, the owner changes the stylesheet, and the gate then says what it holds`,
+      asked_on: on,
+    };
+  }
   return {
-    // The path is in the id, hashed: two sources of one name ask apart.
-    id: `${candidate.id}-${sourceHash(source)}-${conflict.key.replaceAll("_", "-")}`,
+    id,
     kind: "question",
     group: "outside sources",
     question: `The outside direction ${candidate.name} has the ${what} ${conflict.outside}; the owner settled ${settled}. Keep ${settled}?`,

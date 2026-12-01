@@ -240,7 +240,7 @@
             "scripts/outside-tokens.mjs",
             "scripts/outside-variables.mjs"
           ],
-          "reads": ["blueprint", "sources"]
+          "reads": ["blueprint", "sources", "decisions"]
         },
         {
           "id": "variables-source",
