@@ -2538,11 +2538,11 @@
       "area": "book",
       "kind": "conflict",
       "severity": "medium",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-15",
-      "where": ["d0044", "spec"],
+      "where": ["d0044", "spec", "d0157"],
       "status": "open",
-      "note": "The specification ends the handoff with 2 on a repository that has no build this plugin can draw, while the command still writes the book without pictures and ends with 1, because refusing to write it would change what the command does and that is the owner's call."
+      "note": "The specification ends the handoff with 2 on a repository that has no build this plugin can draw, while the command still writes the book without pictures and ends with 1, because refusing to write it would change what the command does and that is the owner's call. Kept on the owner's word (d0157): the command writes the book without pictures and ends with 1, and refusing to write it would change what the command does; reopened when the owner wants the command to refuse."
     },
     {
       "id": "handoff-preview-does-not-name-png-sheets",
@@ -2591,7 +2591,8 @@
       "opened": "2026-11-15",
       "where": ["d0043"],
       "status": "open",
-      "note": "Decide does not read what a newer version of the plugin would ask a person before it is taken in, because the command that upgrades a repository is not built, so nothing of that kind reaches the sheet."
+      "note": "Decide does not read what a newer version of the plugin would ask a person before it is taken in, because the command that upgrades a repository is not built, so nothing of that kind reaches the sheet.",
+      "slice": "upgrade-offers-new-checks"
     },
     {
       "id": "decide-exceptions-not-read",
@@ -2612,9 +2613,9 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0043"],
+      "where": ["d0043", "d0157"],
       "status": "open",
-      "note": "Who answered a row of the ledger and when is written into the wording of its note, because the ledger has no key for it, so a note edited by hand can lose the name or read as an answer nobody gave.",
+      "note": "Who answered a row of the ledger and when is written into the wording of its note, because the ledger has no key for it, so a note edited by hand can lose the name or read as an answer nobody gave. The same holds where adopt writes a row as a person's answer, where status reads a confirmation from the wording of a note, and where deleting the note that says nobody confirmed a row turns nothing red (rows merged here by d0157).",
       "slice": "answers-kept-in-the-ledger"
     },
     {
@@ -2720,7 +2721,8 @@
       "opened": "2026-11-15",
       "where": ["d0046", "spec"],
       "status": "open",
-      "note": "A finding of every document but the design review record carries its evidence in words only, while the specification asks for a picture wherever one can be drawn, so a reader cannot see the place a finding speaks of."
+      "note": "A finding of every document but the design review record carries its evidence in words only, while the specification asks for a picture wherever one can be drawn, so a reader cannot see the place a finding speaks of.",
+      "slice": "reports-say-what-is-true"
     },
     {
       "id": "audit-document-without-accessibility-chapter",
@@ -2731,7 +2733,8 @@
       "opened": "2026-11-15",
       "where": ["d0046", "spec"],
       "status": "open",
-      "note": "The design audit report has no chapter on accessibility conformance and cannot be printed for that chapter alone, which the specification asks for, because no list says which standard decisions are about accessibility."
+      "note": "The design audit report has no chapter on accessibility conformance and cannot be printed for that chapter alone, which the specification asks for, because no list says which standard decisions are about accessibility.",
+      "slice": "reports-say-what-is-true"
     },
     {
       "id": "document-pdf-needs-the-repository-browser",
@@ -3372,7 +3375,8 @@
       "opened": "2026-12-01",
       "where": ["trials"],
       "status": "open",
-      "note": "The dry run of core --take ends with 0 before the owner has answered the intake question it depends on (finding 5 of the same trial), and what the real run does before that answer has not been tried."
+      "note": "The dry run of core --take ends with 0 before the owner has answered the intake question it depends on (finding 5 of the same trial), and what the real run does before that answer has not been tried.",
+      "slice": "reports-say-what-is-true"
     },
     {
       "id": "machine-core-ledger-built-becomes-pinned",
@@ -3383,7 +3387,8 @@
       "opened": "2026-12-01",
       "where": ["trials"],
       "status": "open",
-      "note": "When a member on the same machine joins a family, the machine's core ledger rewrites how the core was had from built to pinned (finding 6 of the same trial, seen on both runs); what that changes for the next take or report is not known."
+      "note": "When a member on the same machine joins a family, the machine's core ledger rewrites how the core was had from built to pinned (finding 6 of the same trial, seen on both runs); what that changes for the next take or report is not known.",
+      "slice": "reports-say-what-is-true"
     },
     {
       "id": "hand-made-candidate-reason-hard-to-read",
@@ -4511,7 +4516,7 @@
       "severity": "medium",
       "plan": "keep",
       "where": ["d0081", "d0157"],
-      "note": "A font that is a package is pinned by the version package-lock.json pins it at, and that file alone is read: a repository whose packages are locked by another package manager's lockfile gets no row from the guide or adopt, and the pin of a row a person wrote is not compared there, which the reader says. Kept on the owner's word (d0157): it is bound to one stack (a build, a package manager, a way of declaring a workspace) and no real repository on another stack uses the plugin yet; reopened when one does."
+      "note": "A font that is a package is pinned by the version package-lock.json pins it at, and that file alone is read: a repository whose packages are locked by another package manager's lockfile gets no row from the guide or adopt, and the pin of a row a person wrote is not compared there, which the reader says. Kept on the owner's word (d0157): it is bound to one stack (a build, a package manager, a way of declaring a workspace) and no real repository on another stack uses the plugin yet; reopened when one does. An icon set that is a package is pinned the same way, from that file alone (a row merged here by d0157)."
     },
     {
       "opened": "2026-11-21",
@@ -4603,7 +4608,7 @@
       "where": ["d0083"],
       "status": "open",
       "note": "The guide copies each chosen tone's entry of the closed list of status hues into the tool data (design/theme.json), and the gate writes the block again from there: the gate cannot read the plugin's references. The blueprint check holds which tones are chosen, not their hues, so a hand edit of a hue in the tool data and of the block together is not caught; running the guide again puts the list's hue back.",
-      "slice": "owner-wall-reads-identity"
+      "slice": "pins-and-kept-files"
     },
     {
       "id": "status-tone-beyond-error-drawn-on-no-screen",
@@ -5112,12 +5117,11 @@
       "area": "capabilities",
       "kind": "unproven",
       "severity": "medium",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-26",
-      "where": ["d0130"],
+      "where": ["d0130", "d0157"],
       "status": "open",
-      "note": "The bridge in reads a token file, a DESIGN.md and a system folder from samples written for its tests after the public pages of each format, and no such file a tool from outside really made has yet been read by it; only an export of variables has been.",
-      "slice": "bring-in-and-out"
+      "note": "The bridge in reads a token file, a DESIGN.md and a system folder from samples written for its tests after the public pages of each format, and no such file a tool from outside really made has yet been read by it; only an export of variables has been. Kept on the owner's word (d0157): only a run on a real repository, a sitting or an account of the owner can show it; reopened when the owner allows that run."
     },
     {
       "id": "bring-in-font-question-for-variables-only",
@@ -5194,12 +5198,11 @@
       "area": "capabilities",
       "kind": "unproven",
       "severity": "medium",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-23",
-      "where": ["d0092"],
+      "where": ["d0092", "d0157"],
       "status": "open",
-      "note": "The DESIGN.md the bridge out writes is held by a check of this plugin that reads its front matter, its primary colour, its references and the order of its sections, and has not been run through the validator its specification publishes, which needs the network to install.",
-      "slice": "bring-in-and-out"
+      "note": "The DESIGN.md the bridge out writes is held by a check of this plugin that reads its front matter, its primary colour, its references and the order of its sections, and has not been run through the validator its specification publishes, which needs the network to install. Kept on the owner's word (d0157): only a run on a real repository, a sitting or an account of the owner can show it; reopened when the owner allows that run."
     },
     {
       "id": "bring-out-components-listed-not-previewed",
@@ -5351,9 +5354,9 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-23",
-      "where": ["d0096", "d0098", "d0109"],
+      "where": ["d0096", "d0098", "d0109", "d0157"],
       "status": "open",
-      "note": "The gate compares a pin with what the repository holds for fonts only, so the snapshot of a library source that no longer matches its pin is said by find and intake and leaves the gate green.",
+      "note": "The gate compares a pin with what the repository holds for fonts only, so the snapshot of a library source that no longer matches its pin is said by find and intake and leaves the gate green. A kept export of variables likewise: its pin is not held by the gate, and only variables-source --check says it changed (a row merged here by d0157).",
       "slice": "pins-and-kept-files"
     },
     {
@@ -6041,7 +6044,7 @@
       "opened": "2026-11-25",
       "where": ["d0113", "d0115", "spec", "d0119", "d0157"],
       "status": "open",
-      "note": "The core command builds a core once, into an empty folder, and since slice 4 of item 7.1 changes one answer at a time with core --change; since slice 3 of item 7.2 an answer is taken out of a core with core --retire, kept whole in retired.json. The family's name, its owner and its first repository are not changed by any command (renaming a family is in no slice of spec 0016): those are edited by hand and checked with core --check. Kept on the owner's word (d0157): only a run on a real repository, a sitting or an account of the owner can show it; reopened when the owner allows that run."
+      "note": "The core command builds a core once, into an empty folder, and since slice 4 of item 7.1 changes one answer at a time with core --change; since slice 3 of item 7.2 an answer is taken out of a core with core --retire, kept whole in retired.json. The family's name, its owner and its first repository are not changed by any command (renaming a family is in no slice of spec 0016): those are edited by hand and checked with core --check. Kept on the owner's word (d0157): renaming a family or its owner is work by hand that specification 0016 gives no slice; reopened when a specification asks for it."
     },
     {
       "id": "core-not-declared-by-members",
@@ -7172,9 +7175,9 @@
       "severity": "low",
       "plan": "fix",
       "opened": "2026-11-26",
-      "where": ["spec", "d0126"],
+      "where": ["spec", "d0126", "d0157"],
       "status": "open",
-      "note": "The wall names the mark by the id of its row, logo:<id>, as spec 0017 writes the item: once the owner kept logo:<id>, a later branch that changes a file of that row again passes the wall on the same answer, and only the check of the pins and the licence hold the new files.",
+      "note": "The wall names the mark by the id of its row, logo:<id>, as spec 0017 writes the item: once the owner kept logo:<id>, a later branch that changes a file of that row again passes the wall on the same answer, and only the check of the pins and the licence hold the new files. The wall names an icon set the same way, by icon-set:<id>, so a row made to name another package or folder passes on the same answer (a row merged here by d0157).",
       "slice": "owner-wall-reads-identity"
     },
     {
@@ -7194,11 +7197,12 @@
       "area": "checks",
       "kind": "no-check",
       "severity": "low",
-      "plan": "keep",
+      "plan": "fix",
       "opened": "2026-11-26",
-      "where": ["spec", "d0126", "d0157"],
+      "where": ["spec", "d0126"],
       "status": "open",
-      "note": "On a build whose adapter says neither where the page icons are declared nor which files are the frame, the check logo-use reads nothing and passes, and does not say that it read nothing. Kept on the owner's word (d0157): it is bound to one stack (a build, a package manager, a way of declaring a workspace) and no real repository on another stack uses the plugin yet; reopened when one does."
+      "note": "On a build whose adapter says neither where the page icons are declared nor which files are the frame, the check logo-use reads nothing and passes, and does not say that it read nothing.",
+      "slice": "tests-for-fixed-faults"
     },
     {
       "id": "mark-used-outside-the-frame-unheld",
@@ -7350,11 +7354,10 @@
       "severity": "low",
       "plan": "fix",
       "opened": "2026-11-27",
-      "where": ["d0131", "trials", "d0157"],
-      "status": "closed",
+      "where": ["d0131", "trials"],
+      "status": "open",
       "note": "The mark package and the files the plug writes beside it lie in the repository, and the repository's formatter check refuses some of them (the manifest, the brand sheet, its README). Formatting them breaks the hashes the package lists, so a builder adds them to the formatter's ignore file by hand; no page says so and no check reads it. Seen again on 2026-11-29 on a fresh copy: the builder kept four paths from the formatter by hand after make check refused the manifest, the brand sheet and its README.",
-      "closed": "2026-12-01",
-      "closed_by": "item 19.2 (d0157): merged into bring-in-kept-export-fails-the-format-check, which says the same fault and stays open"
+      "slice": "pins-and-kept-files"
     },
     {
       "id": "decide-ask-says-red-on-the-main-branch",
@@ -7419,12 +7422,11 @@
       "area": "capabilities",
       "kind": "partial-check",
       "severity": "medium",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-26",
-      "where": ["spec", "d0128"],
+      "where": ["spec", "d0128", "d0157"],
       "status": "open",
-      "note": "The plugin reads which mark the owner chose from a question asked with decide --ask --candidate and from the candidate a package's manifest names; the skill logo-design, in its own repository, does neither yet. Until it asks with the candidates and writes candidate into its manifest, a mark chosen other than the first stays red on the wall, which says the row names no candidate, and logo-source --package refuses the package; keeping the first reads as before.",
-      "slice": "plugs-board-and-sessions"
+      "note": "The plugin reads which mark the owner chose from a question asked with decide --ask --candidate and from the candidate a package's manifest names; the skill logo-design, in its own repository, does neither yet. Until it asks with the candidates and writes candidate into its manifest, a mark chosen other than the first stays red on the wall, which says the row names no candidate, and logo-source --package refuses the package; keeping the first reads as before. Kept on the owner's word (d0157): the change belongs to the logo-design skill's own repository, which this ledger does not name, and the plugin already reads the candidate; reopened when that skill asks with candidates and writes candidate into its manifest."
     },
     {
       "id": "logo-kept-row-names-no-candidate",
@@ -7577,11 +7579,10 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-12-01",
-      "where": ["spec", "d0155", "d0157"],
-      "status": "closed",
+      "where": ["spec", "d0155"],
+      "status": "open",
       "note": "A folder of the design tool's own export is read by bring-in, but it cannot be kept with a pin: variables-source.mjs --file takes one JSON file, so the row of the sources ledger that says when a kept export changed (spec 0018, criterion 13) holds a saved file's export and not a folder's. A person who brought a folder in has no command that sees it change.",
-      "closed": "2026-12-01",
-      "closed_by": "item 19.2 (d0157): merged into variables-source-keeps-variables-only, which says the same fault and stays open"
+      "slice": "pins-and-kept-files"
     },
     {
       "id": "export-folder-shape-from-pages",
@@ -8127,11 +8128,11 @@
       "area": "init",
       "kind": "no-check",
       "severity": "low",
-      "plan": "fix",
+      "plan": "keep",
       "opened": "2026-11-29",
-      "where": ["d0139", "spec 0019"],
+      "where": ["d0139", "spec 0019", "d0157"],
       "status": "open",
-      "note": "Open question 6 of spec 0019 says init speaks when it sees the mark of a neighbouring package in the repository while that package's plugin is not declared. init does not: the core of the plugin may name no outside tool, so where the marks and plugin names of the neighbours would be read from (a reference file beside the plug files) is still to be settled."
+      "note": "Open question 6 of spec 0019 says init speaks when it sees the mark of a neighbouring package in the repository while that package's plugin is not declared. init does not: the core of the plugin may name no outside tool, so where the marks and plugin names of the neighbours would be read from (a reference file beside the plug files) is still to be settled. Kept on the owner's word (d0157): the rule that the core names no outside tool wins over the open question of the specification; reopened when the neighbours' names are declared in plug files."
     },
     {
       "id": "init-never-takes-a-declaration-out",

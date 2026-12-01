@@ -1072,7 +1072,7 @@
           "id": "19.2",
           "what": "Soát mọi dòng giới hạn mức vừa và nhẹ ghi «sẽ sửa»: gộp, bỏ, giữ, hay xếp vào một lát; chủ repo duyệt kết quả một lần",
           "state": "doing",
-          "ref": "Ngày 2026-12-01 có 562 dòng đang mở, 275 dòng ghi «sẽ sửa», trong đó 259 dòng mức vừa và nhẹ. Mục này không sửa từng dòng. Soát ngày 2026-12-01: 277 dòng (sau mục 19.1) được đọc và xếp trong docs/trials/stage-19-limits-triage.md: 225 dòng vào 13 lát có tên, 8 gộp, 36 giữ (cần lời chủ repo), 1 bỏ, 7 chưa chắc; sổ khai slices và mỗi dòng vào lát mang slice, phép kiểm ở tests/test-limits.mjs (đỏ trước khi có mã, docs/trials/item-19-2-tests-red-run.txt; quyết định 0157). Thay đổi của sổ chờ lời duyệt của chủ repo, một lần."
+          "ref": "Ngày 2026-12-01 có 562 dòng đang mở, 275 dòng ghi «sẽ sửa», trong đó 259 dòng mức vừa và nhẹ. Mục này không sửa từng dòng. Soát ngày 2026-12-01: 277 dòng (sau mục 19.1) được đọc và xếp trong docs/trials/stage-19-limits-triage.md: 230 dòng vào 13 lát có tên, 6 gộp, 40 giữ (cần lời chủ repo), 1 bỏ; bảy dòng chưa chắc ghi sẵn theo khuyến nghị; sổ khai slices và mỗi dòng vào lát mang slice, phép kiểm ở tests/test-limits.mjs (đỏ trước khi có mã, docs/trials/item-19-2-tests-red-run.txt; quyết định 0157). Thay đổi của sổ chờ lời duyệt của chủ repo, một lần."
         },
         {
           "id": "19.3",

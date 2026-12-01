@@ -31,13 +31,16 @@ một lát có tên.
 2. **Mười ba lát**, mỗi lát một việc sau này, một PR: bảng ở
    [`docs/trials/stage-19-limits-triage.md`](../../docs/trials/stage-19-limits-triage.md).
 3. **Gộp** chỉ khi hai dòng nói cùng một lỗi; dòng gộp đóng, nêu dòng nó gộp vào.
-4. **Giữ** chỉ ở ba loại: dòng gắn với một nền chưa repo thật nào dùng; dòng chỉ một lượt chạy trên repo thật, một lượt ngồi
-   hay tài khoản của chủ repo cho thấy được; và ổ chưa có phích. Mỗi dòng giữ ghi lý do và điều mở lại trong lời ghi.
+4. **Giữ** ở ba loại chính: dòng gắn với một nền chưa repo thật nào dùng; dòng chỉ một lượt chạy trên repo thật, một lượt
+   ngồi hay tài khoản của chủ repo cho thấy được; và ổ chưa có phích; cùng vài dòng mang lý do riêng (ngoài đề bài, việc
+   của kho khác, lựa chọn của người). Mỗi dòng giữ ghi lý do và điều mở lại trong lời ghi.
 5. **Bỏ** chỉ khi đã đối chiếu với mã: một dòng trùng với dòng đã đóng ở mục 18.6.
-6. **Chưa chắc**: bảy dòng, mỗi dòng một khuyến nghị; chúng ở nguyên `fix` cho tới khi chủ repo chọn.
+6. **Chưa chắc**: bảy dòng, mỗi dòng một kết cục khuyến nghị, đã ghi sẵn trong PR (năm vào lát, hai giữ); chủ repo có thể
+   chọn khác.
+7. **Dòng nhận gộp nói thêm** điều của dòng gộp vào nó, để không lỗi nào mất khi dòng gộp đóng (sau lượt soát độc lập).
 
 ## Consequences
 
-- Khi duyệt: 225 dòng mang lát, 8 dòng gộp, 36 dòng thành `keep`, 1 dòng đóng.
+- Khi duyệt: 230 dòng mang lát, 6 dòng gộp, 40 dòng thành `keep`, 1 dòng đóng.
 - Mục gác lại của lần chạy thử 11 rời phần gác lại: sáu dòng của nó đều vào lát.
 - Dòng 26 của `design/escapes.md` tới điều kiện mở lại của nó; bảng nêu cách để cổng không đỏ vì lời duyệt.

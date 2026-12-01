@@ -64,14 +64,15 @@ export function limitProblems(data) {
       found.push(`${where}: open, but carries what closed it`);
     }
     // A limit someone else must fix names whose repository it is, else nobody can act on it.
+    if (limit.plan === "hand-off" && !limit.repo) found.push(`${where}: handed off to nobody`);
+    if (limit.plan !== "hand-off" && limit.repo) found.push(`${where}: names a repo it is not for`);
+    // A row placed in a slice of later work names a slice the ledger declares, while it is to fix.
     if (limit.slice !== undefined) {
       oneOf("slice", slices);
       if (limit.plan !== "fix" || limit.status !== "open") {
         found.push(`${where}: names a slice, though it is not to fix`);
       }
     }
-    if (limit.plan === "hand-off" && !limit.repo) found.push(`${where}: handed off to nobody`);
-    if (limit.plan !== "hand-off" && limit.repo) found.push(`${where}: names a repo it is not for`);
     if (limit.note !== undefined && !/^[A-Z].*\.$/.test(limit.note)) {
       found.push(`${where}: the note is not one written sentence`);
     }
