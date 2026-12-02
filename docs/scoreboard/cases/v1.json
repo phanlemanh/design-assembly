@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "stage": 26,
+  "item": "26.1",
+  "declared_on": "2026-12-03",
+  "plugin": "the tag cut when item 26.4 opens; every case runs on that one tag",
+  "axes_note": "Six axes from decision 0163: the repository's stage, where the foundation comes from, where the components come from, where frames and templates come from, who builds, who decides. tools/cases.mjs holds their values.",
+  "cases": [
+    {
+      "id": "a",
+      "name": "Repo mới, chỉ có sàn",
+      "kind": "throwaway",
+      "route": "new",
+      "axes": {
+        "stage": "new",
+        "foundation": "floor",
+        "components": "floor",
+        "frames": "none",
+        "builder": "claude-code",
+        "decider": "owner"
+      },
+      "copy": "một repo mới dựng bằng repo-setup ở ~/dev/workbench-26-a, rồi chạy init của plugin; không thêm nguồn nào",
+      "tries": "plugin chạy một mình: không tệp thiết kế, không registry, không người dựng nào khác; mọi phần của «Bản design system» phải có đường lùi"
+    },
+    {
+      "id": "b",
+      "name": "Repo mới, tệp thiết kế và registry có khuôn",
+      "kind": "throwaway",
+      "route": "new",
+      "axes": {
+        "stage": "new",
+        "foundation": "design-file",
+        "components": "registry",
+        "frames": "registry-templates",
+        "builder": "claude-code",
+        "decider": "owner"
+      },
+      "copy": "một repo mới dựng bằng repo-setup ở ~/dev/workbench-26-b; nền lấy từ tệp .fig của chủ repo; linh kiện và khuôn lấy từ máy chủ registry mà chủ repo tự cấu hình bằng tài khoản của mình",
+      "needs": "đường dẫn tệp .fig, và máy chủ registry chủ repo đã cấu hình; thiếu một trong hai thì ca chạy với phần ấy là «chưa tới» và ghi lý do",
+      "tries": "lớp «nguồn khuôn» chưa có trong plugin: khung ứng dụng và loại màn lấy từ khuôn của registry, quyết một lần ở mức repo"
+    },
+    {
+      "id": "c",
+      "name": "CRM, repo đang chạy chưa có sổ",
+      "kind": "real",
+      "repository": "crm-onehub",
+      "path": "~/dev/crm",
+      "family": "onehub",
+      "read_only": true,
+      "read_at": "074c10a, 2026-11-25",
+      "route": "adopt",
+      "axes": {
+        "stage": "running-no-ledger",
+        "foundation": "repo-code",
+        "components": "repo-library",
+        "frames": "repo-code",
+        "builder": "delivery-loop",
+        "decider": "owner"
+      },
+      "seen": "monorepo bun và turbo; apps/app chạy Next 16.3, React 19.2, Tailwind 4, 71 tệp page.tsx; packages/ui là thư viện shadcn kiểu radix-nova, 127 linh kiện, có registry @reui; thư mục design/ chỉ có patterns/, chưa có sổ nào của plugin; delivery-loop đã cài (_acceptance/)",
+      "copy": "git clone --local vào ~/dev/workbench-26-c; không đẩy, không mở PR ở repo thật",
+      "tries": "nhận một repo lớn đang chạy: sổ phải đọc ra từ mã sẵn có và thư viện linh kiện nội bộ, không bắt đầu lại; delivery-loop dựng màn theo sổ vừa nhận"
+    },
+    {
+      "id": "d",
+      "name": "Inventory, đã có sổ ở bản cũ",
+      "kind": "real",
+      "repository": "onehub-inventory",
+      "path": "~/dev/onehub-inventory",
+      "family": "onehub",
+      "read_only": true,
+      "read_at": "6038c5d, 2026-11-30",
+      "route": "upgrade",
+      "axes": {
+        "stage": "ledger-older",
+        "foundation": "ledger",
+        "components": "registry",
+        "frames": "ledger",
+        "builder": "delivery-loop",
+        "decider": "owner"
+      },
+      "seen": "Next 16.4, React 19.3, Tailwind 4.3, Base UI; shadcn kiểu base-nova với registry @reui, 28 linh kiện; 9 tệp page.tsx; sổ của plugin ở bản 0.76.0 (design/tool-stamp.json) gồm tokens, theme, screens/, patterns, sổ khối (intake/) và danh mục ReUI; delivery-loop đã cài",
+      "copy": "git clone --local vào ~/dev/workbench-26-d; không đẩy, không mở PR ở repo thật",
+      "tries": "lên đời từ 0.76.0 qua gần bốn mươi bản: sổ cũ phải giữ nguyên lời chủ repo đã đáp, và luật mới phải tới tay delivery-loop"
+    },
+    {
+      "id": "e",
+      "name": "Repo mới, không người, registry công khai",
+      "kind": "throwaway",
+      "route": "starter",
+      "axes": {
+        "stage": "new",
+        "foundation": "floor",
+        "components": "registry",
+        "frames": "none",
+        "builder": "claude-code",
+        "decider": "none"
+      },
+      "copy": "một repo mới dựng bằng repo-setup ở ~/dev/workbench-26-e, tuyến starter; Claude Code chạy không người, không ai đáp câu nào; linh kiện lấy từ phần miễn phí của registry @reui, không cần tài khoản",
+      "tries": "plugin tự quyết hết theo mặc định và khai lại, kể cả việc ghép một nguồn linh kiện ngoài: mọi câu chờ chủ repo phải có khuyến nghị đi tiếp được"
+    }
+  ],
+  "gaps": [
+    "Không ca nào là repo thật ngoài họ OneHub: dòng giới hạn trials-on-this-repository-only chỉ đóng một phần; một lượt sau cần một repo ngoài họ do chủ repo nêu.",
+    "Không ca nào ở bản sổ mới nhất (ledger-current, tuyến build): ca d sau khi lên đời đứng ở đó, nên lượt đo lại ở 26.6 phủ ô này.",
+    "Tệp thiết kế chỉ có ở repo mới (ca b); repo đang chạy mà có tệp thiết kế chưa có ca.",
+    "delivery-loop chỉ dựng ở repo thật; Claude Code chỉ dựng ở repo bỏ đi."
+  ]
+}
