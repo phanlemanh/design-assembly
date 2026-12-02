@@ -4,13 +4,14 @@ Hệ đo của [đề bài 0022](../../wiki/specs/0022-the-scoreboard-does-the-p
 Claude Code bớt đoán khi dựng màn, và giúp chủ repo nhận màn mà không phải sửa, hay không. Hệ đo sống ở kho này; không
 phép kiểm nào của nó vào cổng của một repo dùng plugin.
 
-| Tệp                 | Là gì                                                                                                                       |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `definition.json`   | Ba chỉ số then chốt, độ lệch, hai chỉ số chẩn đoán và hai thước canh; mỗi thứ một danh sách đóng của thứ được đếm           |
-| `thresholds.json`   | Năm ngưỡng, mỗi ngưỡng «proposed» (số của máy) hay «settled» (lời chủ repo nguyên văn, ngày, câu hỏi)                       |
-| `tasks/v1.json`     | Bộ đề bản 1: ba màn (danh sách, tạo mới, sửa) trên đối tượng mẫu Item, cùng chữ cho hai nhánh, và cách chuẩn bị hai bản sao |
-| `blind-verdicts.md` | Cách dựng, đo, niêm phong nhãn, chấm kín và mở nhãn; hình của tệp lượt đo `runs/<id>.json`                                  |
-| `versions.json`     | Dấu (sha256 của nội dung) của từng số bản của định nghĩa, ngưỡng và bộ đề                                                   |
+| Tệp                 | Là gì                                                                                                                                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `definition.json`   | Ba chỉ số then chốt, độ lệch, hai chỉ số chẩn đoán và hai thước canh; mỗi thứ một danh sách đóng của thứ được đếm                                                                                                 |
+| `thresholds.json`   | Năm ngưỡng, mỗi ngưỡng «proposed» (số của máy) hay «settled» (lời chủ repo nguyên văn, ngày, câu hỏi)                                                                                                             |
+| `tasks/v1.json`     | Bộ đề bản 1: ba màn (danh sách, tạo mới, sửa) trên đối tượng mẫu Item, cùng chữ cho hai nhánh, và cách chuẩn bị hai bản sao                                                                                       |
+| `cases/v1.json`     | Bộ ca của giai đoạn 26: năm repo (ba repo bỏ đi, CRM và Inventory chỉ đọc), mỗi ca một giá trị trên sáu trục, cùng các khoảng chưa phủ; `make cases-check` (`tools/cases.mjs`) giữ hình và đếm cặp giá trị đã phủ |
+| `blind-verdicts.md` | Cách dựng, đo, niêm phong nhãn, chấm kín và mở nhãn; hình của tệp lượt đo `runs/<id>.json`                                                                                                                        |
+| `versions.json`     | Dấu (sha256 của nội dung) của từng số bản của định nghĩa, ngưỡng và bộ đề                                                                                                                                         |
 
 Luật, giữ bởi `make scoreboard-check` (`tools/scoreboard.mjs`, bài kiểm `tools/scoreboard_test.mjs`):
 
