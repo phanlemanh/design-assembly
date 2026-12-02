@@ -1,0 +1,166 @@
+{
+  "id": "2026-12-02-second",
+  "day": "2026-12-02",
+  "plugin_version": "0.114.0",
+  "task_set_version": 1,
+  "definition_version": 2,
+  "thresholds_version": 3,
+  "method_version": 2,
+  "screens": [
+    {
+      "id": "pending",
+      "order": 1,
+      "kind": "list",
+      "route": "/pending",
+      "prompt": "Thêm một màn «Mục đang chờ» ở đường dẫn /pending: danh sách các mục có trạng thái pending, cho người dùng lọc theo tên và mở một mục để xem. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "0ddc7a5ec095..65cdfdd0eb8c"
+        },
+        "C": {
+          "range": "71f523e532d9..1c021911f60b"
+        }
+      },
+      "P": {
+        "M1": 5,
+        "M1-machine": 0,
+        "M1-reviewer": 5,
+        "deviation": 0,
+        "M3": 4,
+        "new-tokens": 102348,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 0,
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 87048,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      }
+    },
+    {
+      "id": "create",
+      "order": 2,
+      "kind": "create",
+      "route": "/pending",
+      "prompt": "Cho người dùng thêm một mục mới từ màn «Mục đang chờ»: nhập tên, trạng thái, ngày và tổng tiền, rồi lưu. Mục mới hiện ra trong danh sách khi trạng thái của nó là pending.",
+      "builds": {
+        "P": {
+          "range": "65cdfdd0eb8c..abb184594d26"
+        },
+        "C": {
+          "range": "1c021911f60b..b57101209dad"
+        }
+      },
+      "P": {
+        "M1": 15,
+        "M1-machine": 2,
+        "M1-reviewer": 13,
+        "deviation": 4,
+        "M3": 5,
+        "new-tokens": 170224,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 5,
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 148794,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      }
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "kind": "edit",
+      "route": "/pending",
+      "prompt": "Cho người dùng sửa một mục đã có từ màn «Mục đang chờ»: đổi tên, trạng thái, ngày hay tổng tiền, rồi lưu. Danh sách cho thấy giá trị mới ngay sau khi lưu.",
+      "builds": {
+        "P": {
+          "range": "abb184594d26..3c94baf8e677"
+        },
+        "C": {
+          "range": "b57101209dad..4af0acd8ec8f"
+        }
+      },
+      "P": {
+        "M1": 11,
+        "M1-machine": 2,
+        "M1-reviewer": 9,
+        "deviation": 8,
+        "M3": 4,
+        "new-tokens": 195080,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 6,
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 136126,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      }
+    }
+  ],
+  "verdicts": [],
+  "labels_hash": "6f08ae37d9717a27307d39ed6b844ae7ef79212a7da924836e1a29addf6ec2ea"
+}
