@@ -28,7 +28,7 @@ import { env, execPath } from "node:process";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { bringIn, candidateFrom, conflictsOf } from "../scripts/bring-in.mjs";
+import { bringIn, candidateFrom, conflictsOf, report } from "../scripts/bring-in.mjs";
 import {
   coreFiles,
   coreProblems,
@@ -453,6 +453,167 @@ test("an adopted repository: a typeface of an export of variables against the st
       ["text_font", "Geist Variable", "Inter"],
       ["heading_font", "Geist Variable", "Inter"],
     ],
+  );
+});
+
+// An export of variables whose running text is `family`, with the fixture's light and dark primary.
+const fontVariables = (family) => {
+  const variables = JSON.parse(JSON.stringify(VARIABLES));
+  variables.meta.variables.v4 = {
+    id: "v4",
+    name: "font/family/body",
+    resolvedType: "STRING",
+    variableCollectionId: "c1",
+    valuesByMode: { m1: family, m2: family },
+  };
+  return put(empty(), "variables.json", JSON.stringify(variables));
+};
+
+// The adopted repository with its typeface set the way a build's font loader sets it: the stylesheet
+// names a variable that names itself, and a layout file calls the loader with that variable.
+function loaderRepo(layout) {
+  const dir = adoptedRepo();
+  put(
+    dir,
+    "src/index.css",
+    readFileSync(path.join(dir, "src/index.css"), "utf8").replace(
+      '--font-sans: "Geist Variable", sans-serif;',
+      "--font-sans: var(--font-sans);",
+    ),
+  );
+  put(dir, "package.json", JSON.stringify({ dependencies: { next: "16.0.0" } }));
+  if (layout) put(dir, "src/app/layout.tsx", layout);
+  return dir;
+}
+
+test("an adopted repository: a typeface set by the build's font loader is read from the loader's call", () => {
+  const hosted = loaderRepo(
+    [
+      'import { Inter as FontSans } from "next/font/google";',
+      'const sans = FontSans({ subsets: ["latin", "vietnamese"], variable: "--font-sans" });',
+      "",
+    ].join("\n"),
+  );
+  const fonts = (dir, family) =>
+    conflictsOf(dir, candidateFrom(fontVariables(family)))
+      .filter((item) => item.key.endsWith("_font"))
+      .map((item) => [item.key, item.settled_name, item.outside]);
+  // The same family agrees, and nothing is said of it.
+  assert.deepEqual(fonts(hosted, "Inter"), []);
+  const agreeing = bringIn(hosted, fontVariables("Inter"), { on: ON, dryRun: true });
+  assert.deepEqual(
+    agreeing.not_compared.filter((item) => item.key.endsWith("_font")),
+    [],
+  );
+  // Another family is a question, by the family the loader names.
+  assert.deepEqual(fonts(hosted, "Roboto"), [
+    ["text_font", "Inter", "Roboto"],
+    ["heading_font", "Inter", "Roboto"],
+  ]);
+
+  // A loader of local files names no family: the family is read from the font file's name.
+  const local = loaderRepo(
+    [
+      'import localFont from "next/font/local";',
+      'const sans = localFont({ src: "./fonts/GeistVF.woff2", variable: "--font-sans" });',
+      "",
+    ].join("\n"),
+  );
+  put(local, "src/app/fonts/GeistVF.woff2", "font");
+  assert.deepEqual(fonts(local, "Geist"), []);
+  assert.deepEqual(fonts(local, "Inter"), [
+    ["text_font", "the font file src/app/fonts/GeistVF.woff2", "Inter"],
+    ["heading_font", "the font file src/app/fonts/GeistVF.woff2", "Inter"],
+  ]);
+});
+
+test("an adopted repository: a typeface that cannot be read is said as not compared, never passed over", () => {
+  const dir = loaderRepo(null);
+  const file = fontVariables("Inter");
+  const result = bringIn(dir, file, { on: ON, dryRun: true });
+  assert.deepEqual(
+    result.questions.filter((item) => /font/.test(item.id)),
+    [],
+  );
+  const fonts = result.not_compared.filter((item) => item.key.endsWith("_font"));
+  assert.deepEqual(
+    fonts.map((item) => [item.key, item.outside]),
+    [
+      ["text_font", "Inter"],
+      ["heading_font", "Inter"],
+    ],
+  );
+  assert.match(
+    fonts[0].why,
+    /src\/index\.css takes it from --font-sans, which nothing read here sets/,
+  );
+  const text = report(result);
+  assert.match(
+    text,
+    /\n {2}not compared: the typeface of running text Inter: src\/index\.css takes/,
+  );
+});
+
+test("an adopted repository: the dark primary is compared, a mix the reader computes included", () => {
+  const dark = (dir, written) =>
+    put(
+      dir,
+      "src/brand.css",
+      `:root {\n  --brand-blue: #0246ff;\n}\n:root.dark {\n  --primary: ${written};\n}\n`,
+    );
+  const file = put(empty(), "variables.json", JSON.stringify(VARIABLES));
+  const outside = candidateFrom(file).dark.source_color;
+
+  // The repository's dark primary is a tint of the brand colour mixed in oklch: computed, and
+  // asked about where it differs from the source's.
+  const tinted = adoptedRepo();
+  dark(tinted, "color-mix(in oklch, var(--brand-blue) 60%, white)");
+  const result = bringIn(tinted, file, { on: ON, dryRun: true });
+  const question = result.questions.find((item) => item.id.endsWith("-dark-source-color"));
+  assert.ok(question, "the dark primary is asked about");
+  assert.match(
+    question.question,
+    new RegExp(`source colour of dark mode ${outside}; the repository holds #6a9cff`),
+  );
+  assert.equal(question.where, "src/index.css, :root.dark --primary");
+  assert.deepEqual(rowProblems(question, question.id), []);
+  // The light primary agrees: it is not asked about.
+  assert.ok(
+    !result.questions.some((item) => item.id.endsWith("-source-color") && item !== question),
+  );
+
+  // The same colour in dark agrees.
+  const agreeing = adoptedRepo();
+  dark(agreeing, outside);
+  assert.deepEqual(
+    conflictsOf(agreeing, candidateFrom(file))
+      .map((item) => item.key)
+      .filter((key) => key.endsWith("source_color")),
+    [],
+  );
+
+  // A mix in a colour space the reader does not compute is said as not compared, never as agreeing.
+  const unread = adoptedRepo();
+  dark(unread, "color-mix(in srgb, var(--brand-blue) 60%, white)");
+  const said = bringIn(unread, file, { on: ON, dryRun: true });
+  assert.ok(!said.questions.some((item) => item.id.endsWith("-dark-source-color")));
+  assert.deepEqual(said.not_compared, [
+    {
+      key: "dark_source_color",
+      outside,
+      why: "src/index.css writes the --primary under :root.dark as color-mix(in srgb, var(--brand-blue) 60%, white), which cannot be read here",
+    },
+  ]);
+  assert.match(
+    report(said),
+    /\n {2}not compared: the source colour of dark mode #[0-9a-f]{6}: src\/index\.css writes/,
+  );
+
+  // A repository with no dark mode has nothing to compare the source's dark colour with: said.
+  const light = bringIn(adoptedRepo(), file, { on: ON, dryRun: true });
+  assert.deepEqual(
+    light.not_compared.map((item) => [item.key, item.why]),
+    [["dark_source_color", "src/index.css declares no --primary for dark mode"]],
   );
 });
 

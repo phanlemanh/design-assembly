@@ -1393,6 +1393,13 @@
       "outcome": "waits-on-owner",
       "outcome_note": "chủ repo chọn để sau ngày 2026-12-01: «Để sau», đáp câu «Thêm thử lại cho bước cài trình duyệt trong mk/design.mk, làm ngoài kế hoạch?»; lối kia là «Có, sửa ngay», một PR riêng ngoài kế hoạch",
       "reopen_when": "chủ repo duyệt một kế hoạch có việc này hay cho làm ngoài kế hoạch, hay bước ấy lại làm đỏ CI hai lần liền trên một PR"
+    },
+    {
+      "on": "2026-12-02",
+      "what": "Lệnh font-source không viết được dòng sổ nguồn cho một phông mà bộ nạp phông của bản dựng tải từ máy chủ phông Google lúc dựng (ví dụ Inter của onehub-inventory): lệnh chỉ nhận một gói mà lockfile khoá (--package) hay tệp phông có trong repo (--files), và phông ấy không là cả hai, nên không có gì để băm hay ghim bản. Thấy khi làm bring-in đọc phông từ lời gọi của bộ nạp (plugin 0.111.0): nay bring-in so được họ phông ấy với Figma, nhưng sổ nguồn vẫn không giữ được nó.",
+      "stage": 21,
+      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 20 cần; cách ghim một phông tải lúc dựng (ghim theo tên và trục, hay chép tệp vào repo) là việc thiết kế của sổ nguồn, cần lời chủ repo, không chen vào PR sửa bring-in.",
+      "group": "breadth"
     }
   ]
 }
