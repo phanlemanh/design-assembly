@@ -23,6 +23,9 @@ lịch sử git của tệp này. Lát đầu đã dựng; kết quả theo từ
 
 ## Intent
 
+> Từ ngày 2026-12-02, mục đích, phạm vi, nguyên tắc và chỉ số của kho nằm ở [đường hướng](../charter.md) (quyết định
+> 0162). Chỗ nào mục này nói khác thì đường hướng thắng: gu học được (N4), và determinism rate là thước phụ (mục Metrics).
+
 **Output, một câu.** Người dùng gõ một lệnh trong kho của họ; plugin dẫn họ qua các tầng quyết
 định; khi xong, kho đó có một design system mà Claude Code dựng màn được mà không phải đoán, kèm
 một điểm đo.
