@@ -1,0 +1,41 @@
+Item 22.2 (spec 0024, mechanism 2): the tests of criteria 1 to 8, run on plugin 0.114.0
+before any code of the item was written (2026-12-02, commit 25c8ccf).
+
+Command: node --test --test-reporter=spec plugins/design-assembly/tests/test-choose-and-declare.mjs
+
+Green before and after, as the spec marks them: criterion 8 (two tests) and the last
+sentence of criterion 7 (adopting again and upgrading). Green here too, each for a reason
+the run shows: the second sentence of criterion 1 and the "written as before" half of
+criterion 2 are the behaviour of today that the item keeps; the two tests of refusals
+(criterion 3, sources that point at nothing; criterion 4, a choice that is not whole) end
+with exit code 2 on 0.114.0 only because --conflict and --chosen are not flags yet.
+
+Criterion 9 (the decision-sheet check widened, answer 6a) has no test in this run: see the
+plan record of item 22.2 for where it stands.
+
+✖ criterion 1: --ask --easy-to-undo with no --conflict is refused, writes nothing and names --chosen
+✔ criterion 1: a command that queues through queue.mjs still writes an easy question
+✖ criterion 2: --hard-to-undo about an item outside the closed list is refused the same way
+✔ criterion 2: --hard-to-undo about an item of the closed list is written as before
+✖ criterion 2: --hard-to-undo with no --item is refused and names the item to give
+✖ criterion 2: a change to what the main branch's data model has is asked; an addition is refused
+✖ criterion 3: two decided sources that conflict are asked, easy or hard to undo, with both named
+✖ criterion 3: an answer of the owner is a source too
+✔ criterion 3: a source that points at nothing real, or one source alone, is refused
+✖ criterion 4: --chosen writes one new list, chosen-<screen>-<n>, and never over one that is there
+✔ criterion 4: a kind outside the closed list, a choice not whole, or a screen the ledger lacks is refused
+✖ criterion 4: an empty list is a list, and says that nothing was chosen alone
+✖ criterion 5: brief --queue asks the open layout and none of principles, touched-screens, model-changes
+✖ criterion 6: the rules page says choose and declare, gives the --chosen call, and no easy --ask
+✖ criterion 7: a branch that adds or changes a screen with no list of its own is red, naming the screen and --chosen
+✖ criterion 7 in a repository: red until the list is declared, even an empty one
+✔ criterion 7, regression: adopting again and upgrading turn no line of the gate red
+✔ criterion 8, regression: an owner's call stops the builder, and the wall is red until that item is kept
+✔ criterion 8, regression: an easy question that waits already is read and answered as before
+ℹ tests 19
+ℹ suites 0
+ℹ pass 7
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0

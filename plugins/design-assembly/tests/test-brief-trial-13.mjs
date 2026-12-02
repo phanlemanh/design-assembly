@@ -16,6 +16,8 @@ import { env, execPath } from "node:process";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { queueQuestion } from "./helpers/queue-question.mjs";
+
 import { rulesPage } from "../scripts/apply.mjs";
 import { EXIT } from "../scripts/command.mjs";
 import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
@@ -279,17 +281,22 @@ test("the states slot names the two rules that pull against each other as the ow
   assert.match(place.says, /owner's/);
   assert.match(place.ask.question, /Which gives way/);
   assert.match(place.ask.recommendation, /out of the screen's states until the owner answers/);
+  // Easy to undo: the place gives the call that declares the builder's choice, and none that asks.
   assert.equal(place.ask.hard_to_undo, false);
-  assert.match(place.call, /decide\.mjs/);
-  assert.match(place.call, /--id 'row-waiting-state-words'/);
-  // For a person: the place and the call that asks it.
+  assert.equal(place.call, undefined);
+  assert.match(place.chosen, /decide\.mjs/);
+  assert.match(place.chosen, /--chosen --screen 'shelf' --choice '\{"kind":"states"/);
+  // For a person: the place and the call that declares it.
   const shown = told(dir, NEW);
   assert.match(shown, / 4 states: .*busyName/);
-  assert.ok(shown.includes(place.call));
-  // The call, run as it stands, writes one question; then every sheet says it waits, and gives no
-  // second call: it is a question of the repository, not of one screen.
-  const called = spawnSync("sh", ["-c", place.call], { encoding: "utf8" });
-  assert.equal(called.status, EXIT.work, called.stderr);
+  assert.ok(shown.includes(place.chosen));
+  // Asked before the rule of spec 0024, it waits once; then every sheet says it waits, and gives
+  // no second call: it is a question of the repository, not of one screen.
+  const called = queueQuestion(dir, {
+    ...place.ask,
+    basis: place.ask.basis.text ?? place.ask.basis,
+  });
+  assert.equal(called.status, 1, called.stderr);
   assert.deepEqual(waitingFiles(dir), ["row-waiting-state-words.json"]);
   for (const id of [NEW, BUILT]) {
     const [again] = placesOf(sheet(dir, id), "states");
@@ -304,11 +311,25 @@ test("the states slot names the two rules that pull against each other as the ow
 
 // --- 2. One question for one thing to decide -----------------------------------------------------
 
-const queueAll = (dir) => {
-  for (const id of [NEW, BUILT, LATE]) {
-    const called = run([id, "--target", dir, "--queue"]);
+// The questions of the three sheets, as the trial queued them before spec 0024. Every open slot of
+// the trial is easy to undo: --queue writes nothing for it, and the sheet gives the call that
+// declares it. The questions are put on the waiting list the way the plugin's own commands queue
+// theirs, so that what is tested is how a question that waits already is read.
+const queueOne = (dir, id) => {
+  {
+    const called = run([id, "--target", dir, "--queue", "--json"]);
     assert.equal(called.status, EXIT.work, called.stderr);
+    assert.deepEqual(JSON.parse(called.stdout).files, [], id);
+    for (const slot of sheet(dir, id).open.filter((item) => item.ask)) {
+      assert.equal(slot.call, undefined, `${id} ${slot.id}`);
+      assert.match(slot.chosen, new RegExp(`"kind":"${slot.id}"`), `${id} ${slot.id}`);
+      const put = queueQuestion(dir, { ...slot.ask, basis: slot.ask.basis.text });
+      assert.equal(put.status, 1, put.stderr);
+    }
   }
+};
+const queueAll = (dir) => {
+  for (const id of [NEW, BUILT, LATE]) queueOne(dir, id);
   return waitingFiles(dir);
 };
 
@@ -435,11 +456,12 @@ test("a name written after the question of the data model was queued leaves the 
   assert.deepEqual(open.ask.replaces, [MODEL_ID]);
   assert.match(open.ask.question, new RegExp(`replaces ${MODEL_ID.replace(/[.+]/g, "\\$&")}`));
   assert.match(open.ask.question, /added since it was asked: shelveAll/);
-  assert.match(open.call, new RegExp(`--replaces '${MODEL_ID.replace(/[.+]/g, "\\$&")}'`));
+  // Easy to undo, it gives the call that declares it, and none that asks.
+  assert.equal(open.call, undefined);
+  assert.match(open.chosen, /"kind":"model-changes"/);
   assert.match(told(dir, NEW), /replaces .*added since it was asked: shelveAll/);
   // Queued, the new question is one more file; the first file is not written over.
-  const called = run([NEW, "--target", dir, "--queue"]);
-  assert.equal(called.status, EXIT.work, called.stderr);
+  queueOne(dir, NEW);
   assert.equal(readFileSync(path.join(dir, WAITING_FOLDER, `${MODEL_ID}.json`), "utf8"), first);
   const rows = readWaiting(dir).rows;
   const newer = rows.find((item) => item.item === MORE_ITEM);
@@ -499,7 +521,7 @@ test("a question the owner answered before a name was added settles those names 
   );
   assert.match(told(dir, NEW), /still to ask: shelveAll/);
   // Asked, then answered: the slot is settled by the two answers, each for its own names.
-  assert.equal(run([NEW, "--target", dir, "--queue"]).status, EXIT.work);
+  queueOne(dir, NEW);
   assert.equal(slotOf(sheet(dir, NEW), "model-changes").state, "asked");
   answerWith(dir, "screens-model-changes-shelveAll keep");
   const settled = slotOf(sheet(dir, NEW), "model-changes");
@@ -516,6 +538,7 @@ test("decide --ask refuses to replace a question that is not one waiting on the 
   const dir = trial();
   queueAll(dir);
   answerWith(dir, "screens-principles keep");
+  // A question the builder may ask first: one on the closed list of what is hard to undo.
   const ask = (replaces) =>
     spawnSync(
       execPath,
@@ -529,9 +552,9 @@ test("decide --ask refuses to replace a question that is not one waiting on the 
         "R.",
         "--because",
         "B.",
-        "--easy-to-undo",
+        "--hard-to-undo",
         "--item",
-        MORE_ITEM,
+        "pattern:labels",
         "--replaces",
         replaces,
       ],
@@ -546,7 +569,7 @@ test("decide --ask refuses to replace a question that is not one waiting on the 
     assert.match(refused.stderr, said, bad);
   }
   assert.equal(
-    readWaiting(dir).rows.some((item) => item.item === MORE_ITEM),
+    readWaiting(dir).rows.some((item) => item.item === "pattern:labels"),
     false,
   );
 });
@@ -561,10 +584,7 @@ test("the shared question of the data model is the same whichever screen queues 
   const queued = (order) => {
     const dir = trial();
     extra(dir);
-    for (const id of order) {
-      const called = run([id, "--target", dir, "--queue"]);
-      assert.equal(called.status, EXIT.work, called.stderr);
-    }
+    for (const id of order) queueOne(dir, id);
     const files = waitingFiles(dir);
     const model = files.filter((name) => name.startsWith("screens-model-changes-"));
     assert.equal(model.length, 1, files.join(", "));
@@ -638,15 +658,19 @@ test("the decision sheet takes a shared question and the gate's reader reads it;
         "R.",
         "--because",
         "B.",
-        "--easy-to-undo",
+        "--hard-to-undo",
         "--item",
         item,
       ],
       { encoding: "utf8" },
     );
-  assert.equal(ask("screens:principles").status, EXIT.work);
-  assert.equal(ask("screens:model-changes:Order.shelved+shelveOrder").status, EXIT.work);
+  // Both are easy to undo: put on the waiting list the way the plugin's own commands queue theirs.
+  const put = (item) =>
+    queueQuestion(dir, { question: "Q?", recommendation: "R.", basis: "B.", item }).status;
+  assert.equal(put("screens:principles"), 1);
+  assert.equal(put("screens:model-changes:Order.shelved+shelveOrder"), 1);
   assert.equal(readWaiting(dir).rows.length, 2);
+  // An item the decision sheet cannot name is refused for what it is, whatever it is said to be.
   // A kind every object has is no kind: refused, never a crash of the reader.
   assert.match(ask("constructor:x").stderr, /an item is one of/);
   for (const bad of [

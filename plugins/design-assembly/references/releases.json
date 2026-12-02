@@ -744,6 +744,12 @@
       "scripts": "b5a1f98702558de45401781faf91bdbc44a3c493",
       "tool": "ca4e16761f13d9aa582518819e81e1fb5e9188ea",
       "note": "The structure-first gate reads the repository's rows (item 21.3, spec 0023): a pair with no row of its own is decided by the row for every entity of its task, as structure-coverage reads it; settled, the gate is green; still waiting on the owner, it is red once, on the branch that brings the question in, and a later branch is green with one note naming the question (answer 3a). The gate's own failing copy adds a command, which no row for every entity answers."
+    },
+    {
+      "version": "0.115.0",
+      "templates": "8fc2dc6772215541955e6c6f19ed77e418617dc7",
+      "scripts": "0d94cf3e31717ff8111ef7d97b2967982643cc9c",
+      "tool": "44acafa97c291b9982b516f4179809e6a5f205e2"
     }
   ]
 }

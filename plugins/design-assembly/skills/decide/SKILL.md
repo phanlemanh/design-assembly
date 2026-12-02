@@ -125,17 +125,56 @@ command.
 
 ## 6. Asking: for an agent that builds
 
-An agent that meets a choice the ledger, the components and the pages of kinds do not settle does
-not settle it alone, and does not stop to ask in the middle of its work either. It queues the
-question and goes on with its own recommendation:
+An agent that meets a choice the ledger, the components and the pages of kinds do not settle
+chooses it itself where it is easy to undo, builds on it, and declares it once the screen is built.
+It asks before it builds only in two cases: the answer is hard to undo, by a closed list, or two
+decided sources say two things.
 
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --ask "QUESTION" --recommend "TEXT" --because "TEXT" --easy-to-undo`
+**Choose and declare.** Once the screen is built, one call for the screen, with one `--choice` for
+each thing chosen alone:
 
-- `--hard-to-undo` instead when the answer is hard to undo. One of the two is required, as are
-  `--recommend` and `--because`.
-- `--item decision:ID` when the question is about one row of `design/decisions.yaml`. A judgment the
-  agent writes into the ledger is asked this way, or says in its note that a person has not
-  confirmed it; the gate fails otherwise.
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --chosen --screen <screen id> --choice '{"kind":"KIND","what":"what was chosen","where":"FILE:LINE","basis":"what it rests on"}'`
+
+- `kind` is a closed list: a slot of the screen brief other than the layout (`kind`, `shows`,
+  `actions`, `states`, `components`, `words`, `rules`, `principles`, `widths-and-checks`,
+  `model-changes`, `navigation`, `touched-screens`), `reading`, or `other`. Anything else is
+  refused.
+- With no `--choice` the list is empty and says nothing was chosen alone. Say so only when it is
+  true: the owner reads the list with the screen.
+- It writes one new file, `design/waiting/chosen-<screen>-<n>.json` (kind `chosen`, item
+  `chosen:<screen>`), never over one that is there. It is no question, it stops nothing, and the
+  sheet counts it apart. The gate (`decision-sheet`) is red on a branch that adds or changes a
+  screen's row of the ledger of screens and declares no list for that screen.
+- On a repository whose installed tool predates the list, the script refuses and names upgrade
+  first.
+
+**Ask first, what is hard to undo.**
+
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --ask "QUESTION" --recommend "TEXT" --because "TEXT" --hard-to-undo --item ITEM`
+
+- The closed list of items: `screens:layout:*` or `screens:layout:PAIRS` (where a thing is done:
+  surface, mode, template, slots, what follows a save, how it saves, the way in), `pattern:NAME`,
+  `source-color:VALUE`, `logo:ID`, `icon-set:ID`, and `screens:model-changes:NAMES` where the
+  branch changes or drops what the data model of the main branch has. Adding to the data model is
+  declared, not asked.
+- `--easy-to-undo`, `--hard-to-undo` with no `--item`, and an item off the list are refused, with
+  the `--chosen` call to use instead. Do not build the part a question of this list is about until
+  the owner answers.
+- A judgment the agent writes into `design/decisions.yaml` says in its note that a person has not
+  confirmed it, and the sheet asks it from the ledger; the gate fails otherwise.
+
+**Ask first, two decided sources that conflict.** Add `--conflict SOURCE` twice or more, with
+`--easy-to-undo` or `--hard-to-undo`: `decision:ID` (a row of the decisions ledger), `answer:ID`
+(an answered question of the waiting list), or `FILE:LINE` (a line of a file of the repository,
+such as the rules page or a row of another ledger). A source that points at nothing real is
+refused. The script says **stop**: between two decided things the agent builds on neither.
+
+An easy question that waits in a repository already is read and answered as before; only a new
+one is not queued. The commands that queue their own questions (`bring-in`, `intake`, `change`,
+`core`, `init`, `plugs`, `review --queue`) ask as they did.
+
+More flags of `--ask`:
+
 - `--item pattern:NAME` for a new page of a kind of screen, `--item source-color:VALUE` for a new
   brand colour, `--item logo:ID` for a new logo row of `design/sources/` or a changed file of one,
   `--item icon-set:ID` for a new icon set row there or one that names another set. These are the
@@ -148,7 +187,8 @@ question and goes on with its own recommendation:
 - `--item hold:KEY:VALUE` when the owner keeps a value of the repository against an outside source
   (KEY is one bring-in compares: `source-color`, `dark-source-color`, `type-scale`, `type-ratio`,
   `corner-radius`, `text-font`, `heading-font`; VALUE as bring-in's question says it). Kept, it
-  stops bring-in asking about that value again. Not the owner's alone: the agent goes on.
+  stops bring-in asking about that value again. `bring-in` writes it on its own questions; it is
+  not on the closed list, so `--ask` by hand does not take it.
 - `--candidate NAME`, with `--item logo:ID` only, once per mark the owner chooses from, the
   recommended one first. Keeping takes the first; the owner answers with the name of another to
   choose it, and the gate reads either as the owner's choice. The package of the chosen mark says

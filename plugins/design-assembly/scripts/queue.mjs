@@ -39,6 +39,29 @@ export function callOf(ask, { target, plugin = PLUGIN }) {
   ].join(" ");
 }
 
+// A choice a builder makes alone, as the call of the decision sheet that declares it once the
+// screen is built (spec 0024). `kind` is what the choice is about; the rest is the builder's to say.
+export function chosenCallOf({ screen, kind }, { target, plugin = PLUGIN }) {
+  return [
+    "node",
+    quote(path.join(plugin, "scripts/decide.mjs")),
+    "--target",
+    quote(target),
+    "--chosen",
+    "--screen",
+    quote(screen),
+    "--choice",
+    quote(
+      JSON.stringify({
+        kind,
+        what: "WHAT YOU CHOSE",
+        where: "FILE:LINE",
+        basis: "WHAT IT RESTS ON",
+      }),
+    ),
+  ].join(" ");
+}
+
 // Where a question stands on the waiting list already: it waits, or the owner answered it; null
 // where it is not there.
 export function standing(state, ask) {

@@ -3,11 +3,17 @@
 // nothing. With answers it writes each one where the question lives, with the name of the person
 // who answered and the date; a refusal stays, with what the person said. It never writes an answer
 // nobody gave, and it calls no model.
-// A building agent that meets a question nobody answered queues it with --ask: one new file of the
-// waiting list, and no shared file touched. One shared waiting list is split with --split.
+// A building agent asks before it builds, with --ask, only what is hard to undo by a closed list of
+// items, or what two decided sources say two ways (--conflict): one new file of the waiting list,
+// and no shared file touched. Any other choice it makes itself, builds on, and declares with
+// --chosen once the screen is built: one new list of the waiting list for that screen, which is no
+// question and stops nothing (spec 0024). A command that queues its own questions through
+// queue.mjs asks as it did. One shared waiting list is split with --split.
 // Usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers FILE [--by NAME] [--on DATE]]
 //                        [--ask QUESTION --recommend TEXT --because TEXT (--hard-to-undo |
-//                        --easy-to-undo) [--item KIND:WHICH] [--id ID] [--on DATE]]
+//                        --easy-to-undo) [--item KIND:WHICH] [--conflict SOURCE ...] [--id ID]
+//                        [--on DATE]]
+//                        [--chosen --screen ID [--choice JSON ...] [--on DATE]]
 //                        [--split] [--dry-run] [--json]
 // Exit: 0 no question waits; 1 questions wait on the owner; 2 a wrong call, answers that cannot be
 // taken, or a repository that cannot be read. On 2 nothing is written. The call is read and ended
@@ -29,17 +35,25 @@ import {
 } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import {
   answerProblem,
+  choiceProblem,
   choiceSaid,
   chosenCandidate,
+  chosenId,
+  chosenItem,
+  chosenScreenProblem,
   folderRows,
   takesMany,
+  HARD_TO_UNDO,
+  hardToUndo,
   ID,
   isDay,
   itemProblem,
+  MODEL_CHANGES,
   mustAsk,
   questionFile,
   readWaiting,
   replacedBy,
+  CHOICE_KINDS,
   REPOSITORY_LAYOUT,
   rowProblems,
   sharedNames,
@@ -49,6 +63,7 @@ import {
   WAITING_LIST,
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { ROW_CHOICES, writeFiles, writtenFiles } from "./apply.mjs";
+import { branchOf } from "./brief-branch.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { principleOfRow } from "./principles.mjs";
 import { status } from "./status.mjs";
@@ -186,10 +201,27 @@ function sheetOf({ rows, waiting, list }) {
         ...(row.candidates ? { item: row.item ?? null, candidates: row.candidates } : {}),
         // What an item is let off, kept or refused as one list.
         ...(row.exemptions ? { exemptions: row.exemptions } : {}),
+        // The decided sources that say two things, where the question asks which stands.
+        ...(row.conflict ? { conflict: row.conflict } : {}),
       });
     }
   }
-  return { questions, answered, elsewhere, permissions, replaced };
+  // The lists of what a builder chose alone: no question, so they are counted apart, and only
+  // where the repository has some.
+  const lists = (list?.chosen ?? []).map((row) => ({
+    id: row.id,
+    screen: row.item.slice(chosenItem("").length),
+    choices: row.choices.length,
+    chosen_on: row.chosen_on ?? null,
+  }));
+  return {
+    questions,
+    answered,
+    elsewhere,
+    permissions,
+    replaced,
+    ...(lists.length > 0 ? { chosen_lists: lists } : {}),
+  };
 }
 
 // A list of exemptions as the sheet lays it out, readable at fifty or more: one line for each
@@ -242,6 +274,7 @@ function narrow(result, only) {
   if (strangers.length > 0) {
     throw new Error(`--only names ${strangers.join(", ")}, which this sheet does not have`);
   }
+  // The lists of what a builder chose alone are no questions: a narrowed sheet leaves them out.
   return Object.fromEntries(
     PARTS.map((part) => [part, result[part].filter((item) => only.includes(item.id))]),
   );
@@ -512,6 +545,8 @@ export function report(result) {
       `      because: ${item.basis ?? "the waiting list gives no basis apart from the recommendation"}`,
     );
     if (item.source !== "ledger" && item.where) lines.push(`      where: ${item.where}`);
+    if (item.conflict)
+      lines.push(`      two decided sources say two things: ${item.conflict.join("; ")}`);
     if (item.candidates) {
       lines.push(
         takesMany(item)
@@ -561,6 +596,12 @@ export function report(result) {
   for (const item of answered.filter((entry) => entry.chosen)) {
     lines.push(
       `  chosen: ${item.item}, ${choiceSaid({ ...item, candidate: item.chosen, question: item.id })}`,
+    );
+  }
+  if (result.chosen_lists) {
+    const choices = result.chosen_lists.reduce((sum, item) => sum + item.choices, 0);
+    lines.push(
+      `chosen alone and declared, no question: ${result.chosen_lists.length} list(s), ${choices} choice(s), in ${WAITING_FOLDER}/chosen-<screen>-<n>.json`,
     );
   }
   const open = answered
@@ -623,7 +664,9 @@ export const today = () => {
 
 const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers FILE [--by NAME] [--on DATE]]
                       [--ask QUESTION --recommend TEXT --because TEXT (--hard-to-undo | --easy-to-undo)
-                       [--item KIND:WHICH [--candidate NAME ...]] [--id ID] [--on DATE]]
+                       [--item KIND:WHICH [--candidate NAME ...]] [--conflict SOURCE ...] [--id ID]
+                       [--on DATE]]
+                      [--chosen --screen ID [--choice JSON ...] [--on DATE]]
                       [--split] [--dry-run] [--json]
 
   --only     Narrow the sheet, the data and the exit code to these questions.
@@ -637,8 +680,22 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
   --on       The day they answered, as YYYY-MM-DD. Without it, today.
   --ask      Queue a question nobody has answered, as one new file of ${WAITING_FOLDER}; no other
              file is touched. Give what the agent recommends (--recommend), what it rests on
-             (--because) and whether it is hard to undo. The agent then goes on with its own
-             recommendation, except for a call that is the owner's alone (see --item).
+             (--because) and whether it is hard to undo. A question waits on the owner only where
+             the answer is hard to undo, by a closed list: --hard-to-undo with --item
+             ${HARD_TO_UNDO.map((start) => `${start}…`).join(", ")},
+             or ${MODEL_CHANGES}NAMES where the branch changes or drops what the data model of
+             the main branch has (adding is declared); or where two decided sources say two
+             things (--conflict). Anything else is refused: choose it, and declare it (--chosen).
+  --conflict A decided source that says one of two things: decision:ID (a row of the ledger),
+             answer:ID (an answered question of the waiting list), or FILE:LINE (a line of a
+             file of the repository, such as the rules page or another ledger). Twice or more,
+             with --ask, easy or hard to undo; the agent builds on neither until the answer.
+  --chosen   Declare what the agent chose alone for one screen (--screen ID), once the screen is
+             built: one new list, ${WAITING_FOLDER}/chosen-<screen>-<n>.json, never over one that
+             is there. It is no question and stops nothing: the owner reads it with the screen.
+  --choice   With --chosen, one choice, as JSON: {"kind": KIND, "what": what was chosen, "where":
+             FILE:LINE, "basis": what it rests on}; KIND one of ${CHOICE_KINDS.join(", ")}.
+             Once per choice; with none, the list is empty and says nothing was chosen alone.
   --item     What the question is about, when it is one item: decision:ID (a row of the ledger),
              pattern:NAME (a new page of a kind of screen), source-color:VALUE (the root colour),
              screen:ID:SLOT (one slot of the brief of one screen, which the ledger of
@@ -680,6 +737,10 @@ const FLAGS = {
   "--candidate": "list",
   "--id": "value",
   "--replaces": "value",
+  "--conflict": "list",
+  "--chosen": "switch",
+  "--screen": "value",
+  "--choice": "list",
   "--split": "switch",
   "--dry-run": "switch",
 };
@@ -692,7 +753,9 @@ const ASKING = [
   "--candidate",
   "--id",
   "--replaces",
+  "--conflict",
 ];
+const CHOOSING = ["--screen", "--choice"];
 
 // A short name made of the words of an item: lowercase letters, digits and dashes.
 const slug = (words) =>
@@ -714,10 +777,102 @@ export function askedIdOf({ question, item, id }) {
 }
 const hash = (words) => createHash("sha256").update(words).digest("hex").slice(0, 8);
 
-// A question asked with --ask, from the flags of the call.
+// The call that declares a choice, as a refusal names it.
+const CHOSEN_CALL = `decide --chosen --screen SCREEN --choice '{"kind":"KIND","what":"WHAT YOU CHOSE","where":"FILE:LINE","basis":"WHAT IT RESTS ON"}'`;
+const CLOSED_LIST = [...HARD_TO_UNDO, MODEL_CHANGES].map((start) => `${start}…`).join(", ");
+
+// The names the data model of the main branch has: its actions, its entities, and each field as
+// Entity.field.
+const namesOf = (model) =>
+  new Set([
+    ...model.actions.map((action) => String(action?.name)),
+    ...Object.keys(model.entities).filter((name) => model.entities[name]),
+    ...Object.entries(model.entities).flatMap(([name, entity]) =>
+      Object.keys(entity?.properties ?? {}).map((field) => `${name}.${field}`),
+    ),
+  ]);
+
+// Why a builder does not put a question to the owner before it builds, or null (spec 0024, answer
+// 1a). A question waits on the owner only where its answer is hard to undo, by the closed list of
+// items; a change to the data model is on it where a name it is about is one the main branch has,
+// and where no main branch can be read the question is let through. Anything else the builder
+// chooses, and declares. Two decided sources that conflict are asked whatever this says.
+export function notAskedFirst(root, { item, hard }) {
+  const instead = `choose it yourself, build on it, and declare it once the screen is built, with ${CHOSEN_CALL}; a question waits on the owner only where the answer is hard to undo, by a closed list (--item ${CLOSED_LIST}), or where two decided sources say two things (--conflict SOURCE, twice)`;
+  if (!hard) return `a choice that is easy to undo is not asked before it is built: ${instead}`;
+  if (item === undefined) {
+    return `--hard-to-undo names what is hard to undo with --item, one of ${CLOSED_LIST}; anything else is easy to undo: ${instead}`;
+  }
+  if (hardToUndo(item)) return null;
+  if (String(item).startsWith(MODEL_CHANGES)) {
+    const names = String(item).slice(MODEL_CHANGES.length).split("+");
+    const branch = branchOf(root);
+    if (!branch.compared) return null;
+    const has = namesOf(branch.model);
+    if (names.some((name) => has.has(name))) return null;
+    return `${names.join(", ")}: new to the data model of ${branch.main}, and adding is easy to undo: ${instead}`;
+  }
+  return `${item} is not on the closed list of what is hard to undo: ${instead}`;
+}
+
+// A file of the repository as text, or null where the path leaves the repository or is no file.
+function fileInside(root, file) {
+  const full = path.resolve(root, file);
+  if (!full.startsWith(`${path.resolve(root)}${path.sep}`)) return null;
+  return existsSync(full) && statSync(full).isFile() ? readFileSync(full, "utf8") : null;
+}
+
+// Why a decided source cannot be named, or null: a row of the decision ledger (decision:ID), an
+// answer of the owner on the waiting list (answer:ID), or a line of a file of the repository that
+// says something (FILE:LINE), such as a line of the rules page or a row of another ledger.
+function sourceProblem(root, state, source) {
+  if (source.startsWith("decision:")) {
+    const id = source.slice("decision:".length);
+    return state.rows.some((row) => String(row.id) === id)
+      ? null
+      : `${id} is not a row of ${LEDGER}`;
+  }
+  if (source.startsWith("answer:")) {
+    const id = source.slice("answer:".length);
+    const row = (state.list?.rows ?? []).find((item) => item.id === id);
+    if (!row || row.kind === "permission") return `${id} is not a question of the waiting list`;
+    return row.answer
+      ? null
+      : `${id} waits on the owner still, and an answer nobody gave decides nothing`;
+  }
+  const at = /^(.+):(\d+)$/.exec(source);
+  if (!at) return `${source} names no decided source: decision:ID, answer:ID, or FILE:LINE`;
+  const text = fileInside(root, at[1]);
+  if (text === null) return `${at[1]} is not a file of this repository`;
+  const line = text.split("\n")[Number(at[2]) - 1];
+  return line !== undefined && line.trim() !== "" ? null : `${at[1]} says nothing at line ${at[2]}`;
+}
+
+// Why the sources of a conflict cannot be taken, or null: two or more, each one real.
+function conflictProblem(root, state, sources) {
+  if (new Set(sources).size < 2) {
+    return "a conflict is between two decided sources: give --conflict twice, with two sources";
+  }
+  return sources.map((source) => sourceProblem(root, state, source)).find(Boolean) ?? null;
+}
+
+// A question asked with --ask, from the flags of the call. This is the builder's own way to ask,
+// so the rule of what waits on the owner before a build is held here, and not for the commands
+// that queue through queue.mjs.
 function askCall(root, state, call) {
   const flags = call.flags;
+  const [hard, easy] = [flags["--hard-to-undo"] === true, flags["--easy-to-undo"] === true];
+  // An item the waiting list cannot name is refused for what it is, before whether it is asked.
+  const item = flags["--item"];
+  if (typeof item === "string" && itemProblem(item)) {
+    throw new Refusal(`--item: ${itemProblem(item)}. Nothing was written`);
+  }
+  if (flags["--conflict"] === undefined && hard !== easy) {
+    const why = notAskedFirst(root, { item, hard });
+    if (why) throw new Refusal(`${why}. Nothing was written`);
+  }
   return askOf(root, state, {
+    conflict: flags["--conflict"]?.map((source) => String(source).trim()),
     question: flags["--ask"],
     recommend: flags["--recommend"],
     because: flags["--because"],
@@ -853,6 +1008,10 @@ export function askOf(root, state, ask) {
   }
   const stranger = ask.item === undefined ? null : strangerScreen(root, ask.item);
   if (stranger) throw refused(`--item: ${stranger}`);
+  if (ask.conflict !== undefined) {
+    const unreal = conflictProblem(root, state, ask.conflict);
+    if (unreal) throw refused(`--conflict: ${unreal}`);
+  }
   if (state.list?.shape === "file") {
     throw refused(
       `the waiting list is one shared file, ${WAITING_LIST}, and asking would change it: split it first, with --split`,
@@ -914,6 +1073,7 @@ export function askOf(root, state, ask) {
       ? { candidates: ask.candidates.map((name) => ({ name: String(name).trim() })) }
       : {}),
     ...(replaces ? { replaces } : {}),
+    ...(ask.conflict !== undefined ? { conflict: ask.conflict } : {}),
     asked_on: on,
   };
   const problems = rowProblems(row, id);
@@ -922,12 +1082,20 @@ export function askOf(root, state, ask) {
   const list = {
     shape: "folder",
     rows: [...(state.list?.rows ?? []), row],
+    chosen: state.list?.chosen ?? [],
     files: { ...state.list?.files, [id]: file },
   };
   return {
     file,
     content: renderJson(row, lineWidth(root)),
-    asked: { id, file, item: row.item ?? null, may_go_on: !mustAsk(row.item) },
+    asked: {
+      id,
+      file,
+      item: row.item ?? null,
+      // Between two decided things a builder does not choose: it builds on neither.
+      may_go_on: !mustAsk(row.item) && row.conflict === undefined,
+      ...(row.conflict ? { conflict: row.conflict } : {}),
+    },
     state: { ...state, list },
     after: sheetOf({
       ...state,
@@ -973,7 +1141,101 @@ function askReport(asked, written, dryRun) {
     `${dryRun ? "a question would be asked" : "asked"}: ${asked.id}, ${written}`,
     asked.may_go_on
       ? "go on with your recommendation: the owner answers it on this sheet once, and the answer stays for the next time"
-      : `stop: ${asked.item} is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red for it`,
+      : asked.conflict
+        ? `stop: ${asked.conflict.join(" and ")} say two things, and which one stands is the owner's to say. Build on neither until the owner answers here`
+        : `stop: ${asked.item} is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red for it`,
+  ];
+  if (dryRun) lines.push(PREVIEW);
+  return `${lines.join("\n")}\n\n`;
+}
+
+// The list of what a builder chose alone for one screen, as one new file of the waiting list, made
+// in memory: `chosen-<screen>-<n>`, n the first no list and no file has. Refused, and nothing
+// written, where the screen is not one of the ledger of screens, a choice is not whole or its kind
+// is outside the closed list, or the repository's own copy of the tool would not read the list.
+function chosenCall(root, state, call) {
+  const refused = (why) => new Refusal(`${why}. Nothing was written`);
+  const screen = call.flags["--screen"];
+  if (screen === undefined) {
+    throw refused(
+      "say which screen the choices are of, by its id in the ledger of screens: --screen ID",
+    );
+  }
+  const problem = chosenScreenProblem(screen);
+  if (problem) {
+    throw refused(`--screen: ${problem}`);
+  }
+  const stranger = strangerScreen(root, `${SCREEN_ITEM}${screen}:other`);
+  if (stranger) throw refused(`--screen: ${stranger}`);
+  if (state.list?.shape === "file") {
+    throw refused(
+      `the waiting list is one shared file, ${WAITING_LIST}, and a list is a file of its own: split it first, with --split`,
+    );
+  }
+  const predates = toolPredates(root, {
+    file: "waiting.mjs",
+    word: "CHOICE_KINDS",
+    part: "the list of what a builder chose alone (kind chosen)",
+    what: "list",
+  });
+  if (predates) throw refused(`${predates}, then declare again`);
+  const choices = (call.flags["--choice"] ?? []).map((text, index) => {
+    let entry;
+    try {
+      entry = JSON.parse(text);
+    } catch {
+      throw refused(
+        `--choice ${index + 1} is not JSON: write it as '{"kind":"KIND","what":"…","where":"FILE:LINE","basis":"…"}'`,
+      );
+    }
+    const why = choiceProblem(entry);
+    if (why) throw refused(`--choice ${index + 1}: ${why}`);
+    return {
+      kind: entry.kind,
+      what: entry.what.trim(),
+      where: entry.where.trim(),
+      basis: entry.basis.trim(),
+    };
+  });
+  const on = call.flags["--on"] ?? today();
+  if (!isDay(on)) throw refused(`--on takes a day written YYYY-MM-DD, and ${on} is not one`);
+  // Never over a list, a question, a row of the ledger, or any file that is there.
+  const taken = new Set(
+    [
+      ...(state.list?.chosen ?? []).map((row) => row.id),
+      ...(state.list?.rows ?? []).map((row) => row.id),
+      ...state.rows.map((row) => String(row.id)),
+    ].map((id) => id.toLowerCase()),
+  );
+  let n = 1;
+  while (
+    taken.has(chosenId(screen, n).toLowerCase()) ||
+    existsSync(path.join(root, questionFile(chosenId(screen, n))))
+  ) {
+    n += 1;
+  }
+  const id = chosenId(screen, n);
+  const row = { id, kind: "chosen", item: chosenItem(screen), choices, chosen_on: on };
+  const problems = rowProblems(row, id);
+  if (problems.length > 0) throw refused(problems.join("; "));
+  const file = questionFile(id);
+  const list = { ...state.list, shape: "folder", rows: state.list?.rows ?? [] };
+  return {
+    file,
+    content: renderJson(row, lineWidth(root)),
+    chosen: { id, file, screen, choices: choices.length },
+    after: sheetOf({ ...state, list: { ...list, chosen: [...(state.list?.chosen ?? []), row] } }),
+  };
+}
+
+// What a declared list tells the agent that declared it.
+function chosenReport(chosen, dryRun) {
+  const lines = [
+    `${dryRun ? "a list would be declared" : "declared"}: ${chosen.id}, written to ${chosen.file}`,
+    chosen.choices === 0
+      ? `nothing chosen alone for the screen ${chosen.screen}: the list is empty, and says so`
+      : `${chosen.choices} choice(s) made alone for the screen ${chosen.screen}`,
+    "it is no question and stops nothing: the owner reads it with the screen",
   ];
   if (dryRun) lines.push(PREVIEW);
   return `${lines.join("\n")}\n\n`;
@@ -1083,9 +1345,16 @@ function main(args) {
   const answering = call.flags["--answers"] !== undefined;
   const asking = call.flags["--ask"] !== undefined;
   const splitting = call.flags["--split"] === true;
-  if ([answering, asking, splitting].filter(Boolean).length > 1) {
+  const choosing = call.flags["--chosen"] === true;
+  if ([answering, asking, splitting, choosing].filter(Boolean).length > 1) {
     return refuse(
-      "answering, asking and splitting are three calls: give one of --answers, --ask, --split",
+      "answering, asking, declaring and splitting are four calls: give one of --answers, --ask, --chosen, --split",
+      USAGE,
+    );
+  }
+  if (!choosing && CHOOSING.some((flag) => call.flags[flag] !== undefined)) {
+    return refuse(
+      `${CHOOSING.filter((flag) => call.flags[flag] !== undefined).join(", ")} go with --chosen`,
       USAGE,
     );
   }
@@ -1095,12 +1364,13 @@ function main(args) {
       USAGE,
     );
   }
-  if (asking && call.flags["--by"] !== undefined) {
+  if ((asking || choosing) && call.flags["--by"] !== undefined) {
     return refuse("--by says who answered; it goes with --answers", USAGE);
   }
   if (
     !answering &&
     !asking &&
+    !choosing &&
     (call.flags["--by"] !== undefined || call.flags["--on"] !== undefined)
   ) {
     return refuse("--by and --on say who answered and when; they go with --answers", USAGE);
@@ -1143,6 +1413,19 @@ function main(args) {
       json: call.json,
       result: { dry_run: dryRun, ...after, asked: asked.asked, files: writtenFiles(written) },
       text: `${askReport(asked.asked, `written to ${asked.file}`, dryRun)}${report(after)}`,
+      work: leavesWork(after),
+    });
+  }
+  if (choosing) {
+    const newer = newerLedgers(root);
+    if (newer.length > 0) throw new Refusal(`${newer.join("; ")}. Nothing was written`);
+    const made = chosenCall(root, state, call);
+    const written = writeFiles(root, { [made.file]: made.content }, dryRun);
+    const after = narrow(made.after, only);
+    return finish({
+      json: call.json,
+      result: { dry_run: dryRun, ...after, chosen: made.chosen, files: writtenFiles(written) },
+      text: `${chosenReport(made.chosen, dryRun)}${report(after)}`,
       work: leavesWork(after),
     });
   }

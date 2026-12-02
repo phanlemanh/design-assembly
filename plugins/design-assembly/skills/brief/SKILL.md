@@ -137,14 +137,24 @@ before the screen is built, and that is what you do.
 
 ## 4. Asking what is open
 
-- One slot: run its `call` as it is printed. It is the decision sheet's own `--ask`, with the item
-  and the id of the question, so the sheet finds the question again on its next run.
-- All of them: run the brief again with `--queue`. Each open slot becomes one new file under
-  `design/waiting/`, made by the decision sheet's own code; all of them or none; never over a file
-  that is there. The file carries the day the question was asked; the sheet does not.
-- A question in your own words about one slot counts too, when it names the item
-  `screen:<screen id>:<slot>`: ask it with `/design-assembly:decide --ask ... --item` and the sheet
-  shows the slot as asked.
+An open slot is one of two things, and the sheet says which for each:
+
+- **Yours to choose** (`chosen`, and no `call`): its answer is easy to undo. Choose, with the
+  sheet's recommendation and what it rests on in hand, build on the choice, and once the screen is
+  built declare it: `chosen` is the decision sheet's own `--chosen` call for this screen, with the
+  slot as the `kind`; fill in what you chose, where it is in the code, and what it rests on. One
+  call may carry every choice of the screen, one `--choice` each. Nothing is asked and `--queue`
+  never writes it.
+- **Hard to undo, asked first** (`call`): the layout (`screens:layout:…`), and a change to the
+  data model where this branch changes or drops what the main branch has (adding is yours to
+  choose). Run its `call` as it is printed: the decision sheet's own `--ask`, with the item and the
+  id of the question, so the sheet finds the question again on its next run. Do not build that
+  part until the owner answers.
+- All that wait on the owner: run the brief again with `--queue`. Each such slot becomes one new
+  file under `design/waiting/`, made by the decision sheet's own code; all of them or none; never
+  over a file that is there. The file carries the day the question was asked; the sheet does not.
+- A question that waits already under `screen:<screen id>:<slot>`, asked before this rule, is
+  still read: the sheet shows the slot as asked, and the answer settles it.
 - Three slots are asked once for every screen they concern, so one thing to decide is one question
   however many sheets you queue: principles and direction under `screens:principles`, a change
   to the data model under `screens:model-changes:NAMES`, the names it is about sorted and joined
@@ -167,11 +177,13 @@ before the screen is built, and that is what you do.
 ## 5. Beyond the thirteen slots
 
 `beyond` says it on every sheet, and so does the text: the slots are not every question of this
-screen. Any other choice that no ledger, component or page of a kind settles is still the owner's.
-Ask each one, one question each, with `/design-assembly:decide --ask "QUESTION" --recommend TEXT
---because TEXT --easy-to-undo` (or `--hard-to-undo`), and go on with your recommendation;
-`beyond.call` is that call for this repository. Queuing the open slots does not do this for you:
-`--queue` writes the slots' questions and no more.
+screen. Any other choice that no ledger, component or page of a kind settles is yours where it is
+easy to undo: choose it, build on it, and declare it in the screen's list, with
+`/design-assembly:decide --chosen --screen ID --choice '{"kind":"other", …}'`; `beyond.call` is
+that call for this repository. Ask first, with `/design-assembly:decide --ask`, only what is hard
+to undo by the closed list of the decision sheet, or what two decided sources say two ways
+(`--conflict`). Queuing does not declare for you: `--queue` writes the questions of the slots that
+wait on the owner and no more.
 
 `beyond.places` names where such choices hide on this screen, each read from the repository and
 listed only while it is there: what a person comes to this screen for, where the page of the kind
@@ -181,21 +193,25 @@ model, where no place the repository keeps its words in names it yet; whether a 
 counts among the actions of the row, where the rules page does not say it; the name each button
 behind a row's actions button is heard by, which the component takes no name for; and the words
 of a row's waiting state behind that button, where two rules meet. That last place carries its own
-question, one for the repository: `ask` and `call` while nobody asked it, `asked` while it waits,
-`settled_by` once the owner answered. Run its call as printed. The list is a help, not the
-whole of it: the shape of a new concept, sample data, the spoken name of a control, what another
-screen does with what this one adds are asked the same way when no page settles them.
+question, one for the repository: `ask` and `chosen` while nobody settled it (choose, and declare
+with that call), `asked` while a question about it waits from before, `settled_by` once the owner
+answered. The list is a help, not the whole of it: the shape of a new concept, sample data, the
+spoken name of a control, what another screen does with what this one adds are chosen and
+declared the same way when no page settles them.
 
 ## 6. What you do after
 
 - Tell the user how the sheet stands in one line (`summary`), then the slots that are open or
-  asked, each with its question and recommendation, then what you will ask beyond the slots. Do not paste the whole sheet unless asked;
+  asked, each with its question and recommendation and whether it is yours to choose or waits on
+  the owner. Do not paste the whole sheet unless asked;
   with `--out`, show the document.
 - Build only when the user asked for the screen. Build from the settled slots, like the reference
   screen the first slot names, and in the frame the components slot names.
 - Slot 12 recommends from what the rows and the data model say: where it names screens to look
   at, look at each before you build, run the brief of each one you change, and say which changed.
-- After building, run the sheet again and read `against`, run the checks the sheet lists, then
+- After building, declare what you chose alone with the `--chosen` call (an empty list where you
+  chose nothing): the gate is red on a branch that adds or changes a screen and declares none.
+  Then run the sheet again and read `against`, run the checks the sheet lists, then
   `/design-assembly:review <screen id>`.
 - The sheet says at its end what it does not see. Repeat those limits when they touch what the
   user asked; do not present a sheet with nothing open as "the screen is fully specified".

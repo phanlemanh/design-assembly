@@ -23,17 +23,26 @@ import { env } from "node:process";
 import { inLibrary, VENDOR } from "./components.mjs";
 import { pastDay } from "./governance.mjs";
 import { parseLedger } from "./ledger.mjs";
+import { ledgerText } from "./screen-fragments.mjs";
+import {
+  fragmentsFolder,
+  ledgerOfFiles,
+  readScreenLedger,
+  SCREEN_LEDGER,
+} from "./screen-ledger.mjs";
 import { NOT_A_KIND } from "./screens.mjs";
 import { ICON_SET_KIND, LOGO_KIND, SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
   choiceSaid,
   chosenCandidate,
+  chosenItem,
   colourItem,
   iconSetItem,
   logoItem,
   markChoices,
   STAMP,
   UNCONFIRMED,
+  WAITING_FOLDER,
 } from "./waiting.mjs";
 
 // How source goes around a decision about using a scale: a raw value where a role or a step of
@@ -414,9 +423,24 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
         .map((name) => `${SOURCES_FOLDER}/${name}`)
     : [];
 
+  const screens = screensTouched({ root, git, base });
+  if (screens.problem) return { problem: screens.problem };
+  // The files this branch writes, committed or not, new ones included.
+  const diffed = git("diff", "--name-only", "-z", base);
+  const untracked = git("ls-files", "--others", "--exclude-standard", "-z");
+  if (diffed.status !== 0) return { problem: `git could not compare the files with ${base}` };
+  const sourcesChanged = [
+    ...new Set([...diffed.stdout.split("\0"), ...(untracked.stdout ?? "").split("\0")]),
+  ].filter(Boolean);
+
   return {
     base,
     main,
+    // The screens whose row of the ledger of screens this branch adds or changes, and the lists of
+    // what a builder chose alone that the base had already, by their ids.
+    screens_touched: screens.ids,
+    lists_before: screens.lists,
+    sources_changed: sourcesChanged,
     pages_added: pagesAdded,
     pages_renamed: pagesRenamed,
     colour: { base: rootColour(atBase(stylesheet)), now: rootColour(read(stylesheet)) },
@@ -432,6 +456,53 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
       base: iconSetsNamed(sourcesAtBase.map((file) => [file, atBase(file)])),
       now: iconSetsNamed(sourcesNow.map((file) => [file, read(file)])),
     },
+  };
+}
+
+// The rows of the ledger of screens this branch adds or changes, by the screens' ids, and the files
+// of the waiting list the base had. A base with no ledger of screens is where the ledger starts, as
+// adopting does: nothing is compared. A ledger that cannot be read is another check's to say.
+function screensTouched({ root, git, base }) {
+  const folder = `${fragmentsFolder(SCREEN_LEDGER)}/`;
+  const waiting = `${WAITING_FOLDER}/`;
+  const listed = git(
+    "ls-tree",
+    "-r",
+    "--name-only",
+    "-z",
+    base,
+    "--",
+    SCREEN_LEDGER,
+    folder,
+    waiting,
+  );
+  if (listed.status !== 0) return { problem: `git could not list ${SCREEN_LEDGER} at ${base}` };
+  const names = listed.stdout.split("\0").filter(Boolean);
+  const lists = names
+    .filter((name) => name.startsWith(waiting))
+    .map((name) => path.posix.basename(name, ".json"));
+  const files = {};
+  for (const name of names.filter((file) => !file.startsWith(waiting))) {
+    const shown = git("show", `${base}:./${name}`);
+    if (shown.status !== 0) return { problem: `git could not read ${name} at ${base}` };
+    files[name] = shown.stdout;
+  }
+  const rowsOf = (text) => {
+    try {
+      return text === null ? null : readScreenLedger(text).screens;
+    } catch {
+      return null;
+    }
+  };
+  const before = rowsOf(ledgerOfFiles(files, SCREEN_LEDGER));
+  const now = rowsOf(ledgerText(root));
+  if (before === null || now === null) return { ids: [], lists };
+  const was = new Map(before.map((row) => [String(row?.id), JSON.stringify(row)]));
+  return {
+    ids: now
+      .filter((row) => was.get(String(row?.id)) !== JSON.stringify(row))
+      .map((row) => String(row?.id)),
+    lists,
   };
 }
 
@@ -534,7 +605,7 @@ function unanswered(row, { waiting, blueprint }) {
   if (String(row.source ?? "").includes("blueprint") && context?.status === "decided") {
     if (principle?.source === "user") return null;
   }
-  return `${id}: a judgment this branch writes, which no person answered and no question asks; ask the owner with decide --ask --item decision:${id}, or say in its note that a person has not confirmed it`;
+  return `${id}: a judgment this branch writes, which no person answered and no question asks; say in its note that a person has not confirmed it, and the decision sheet asks the owner`;
 }
 
 const waitingProblem = (waiting) =>
@@ -546,7 +617,20 @@ const waitingProblem = (waiting) =>
 // tests that name a decision.
 // `library` is the parts of the repository that are a component library's, as libraryParts gives
 // them; without it, the usual folders.
-export function sheetProblem({ ledger, branch, waiting, blueprint, sources, tagged, library }) {
+// `registry`, `behaviors` and `screens` are the texts of the component ledger, the behaviours page
+// and the ledger of screens (null where there is none): the three machine counts (spec 0024, 6a).
+export function sheetProblem({
+  ledger,
+  branch,
+  waiting,
+  blueprint,
+  sources,
+  tagged,
+  library,
+  registry = null,
+  behaviors = null,
+  screens = null,
+}) {
   const rows = ledger ?? [];
   const problems = [];
   const unread = waitingProblem(waiting);
@@ -558,9 +642,24 @@ export function sheetProblem({ ledger, branch, waiting, blueprint, sources, tagg
     const why = row ? unanswered(row, { waiting, blueprint }) : null;
     if (why) problems.push(why);
   }
+  // A screen this branch adds or changes was built on choices its builder made alone: the branch
+  // declares them, in a list of its own for that screen, empty where there were none (spec 0024).
+  const listsBefore = new Set(branch?.lists_before ?? []);
+  for (const id of branch?.screens_touched ?? []) {
+    const declared = (waiting?.chosen ?? []).some(
+      (row) => row.item === chosenItem(id) && !listsBefore.has(row.id),
+    );
+    if (declared) continue;
+    problems.push(
+      `screen ${id}: this branch adds or changes its row of the ledger of screens, and declares no list of what its builder chose alone; declare it, empty where nothing was chosen alone, with decide --chosen --screen ${id}`,
+    );
+  }
   const decided = new Set(rows.map((row) => String(row.id)));
   // The usual folders always, and the parts the settings give where they are known.
   const isLibrary = (file) => vendor(file) || inLibrary(file, library ?? []);
+  problems.push(
+    ...countedProblems({ branch, sources: sources ?? {}, isLibrary, registry, behaviors, screens }),
+  );
   for (const [id, around] of Object.entries(bypasses(sources, isLibrary))) {
     if (decided.has(id) && around.count > 0) {
       problems.push(
@@ -580,6 +679,105 @@ export function sheetProblem({ ledger, branch, waiting, blueprint, sources, tagg
   if (problems.length === 0) return null;
   const more = problems.length > 4 ? `; and ${problems.length - 4} more` : "";
   return `${problems.slice(0, 4).join("; ")}${more}`;
+}
+
+// The three machine counts the gate holds (spec 0024, answer 6a), each red line `FILE:LINE: …`.
+// Only what this branch writes is counted: the source files it changes and the screens whose row
+// of the ledger of screens it adds or changes, so a repository's older screens do not turn red.
+const STYLE_COLOUR =
+  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\((?!\s*var\()/g;
+const EXPORTED_COMPONENT =
+  /\bexport\s+(?:default\s+)?(?:function|const|class)\s+([A-Z][A-Za-z0-9]*)/g;
+const JSX_TAG = /(?<![\w$.])<([A-Z][A-Za-z0-9]*)(?=[\s/>.])/g;
+// A state every screen has, which the behaviours page need not tell.
+const ALWAYS_TOLD = new Set(["ready"]);
+const SCREENS_FILE = "design/screens.yaml";
+const BEHAVIOURS_FILE = "design/behaviors.md";
+
+function countedProblems({ branch, sources, isLibrary, registry, behaviors, screens }) {
+  const changed = (branch?.sources_changed ?? []).filter(
+    (file) => typeof sources[file] === "string" && !isLibrary(file),
+  );
+  return [
+    ...changed.flatMap((file) => styleColours(file, sources[file])),
+    ...unregistered(changed, sources, isLibrary, registry),
+    ...untoldStates(branch?.screens_touched ?? [], behaviors, screens),
+  ];
+}
+
+function styleColours(file, text) {
+  const found = [];
+  text.split("\n").forEach((line, index) => {
+    for (const style of line.matchAll(/style=\{\{(.*?)(?:\}\}|$)/g)) {
+      for (const colour of style[1].matchAll(STYLE_COLOUR)) {
+        found.push(`${file}:${index + 1}: a colour code inside style={{…}}: ${colour[0]}`);
+      }
+    }
+  });
+  return found;
+}
+
+// A library component is one a file of the component library exports; a tag of a package or of a
+// part private to a screen is not one.
+function unregistered(changed, sources, isLibrary, registry) {
+  if (registry === null || changed.length === 0) return [];
+  let known;
+  try {
+    known = new Set((JSON.parse(registry).components ?? []).map((item) => item?.name));
+  } catch {
+    return [`the component ledger cannot be read as JSON`];
+  }
+  const library = new Set(
+    Object.entries(sources)
+      .filter(([file, text]) => isLibrary(file) && typeof text === "string")
+      .flatMap(([, text]) => [...text.matchAll(EXPORTED_COMPONENT)].map((m) => m[1])),
+  );
+  const found = [];
+  for (const file of changed) {
+    sources[file].split("\n").forEach((line, index) => {
+      for (const tag of line.matchAll(JSX_TAG)) {
+        if (library.has(tag[1]) && !known.has(tag[1]))
+          found.push(
+            `${file}:${index + 1}: ${tag[1]} is a component of the library the component ledger does not have`,
+          );
+      }
+    });
+  }
+  return found;
+}
+
+// «Told»: the state's English name stands anywhere in one list line of the behaviours page, with
+// a hyphen or a space between its words, not only in brackets.
+const toldIn = (behaviors, state) => {
+  const words = state.split(/[-\s]+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const name = new RegExp(`(?<![\\w-])${words.join("[-\\s]")}(?![\\w-])`, "i");
+  return behaviors.split("\n").some((line) => /^\s*-\s/.test(line) && name.test(line));
+};
+
+function untoldStates(touched, behaviors, screens) {
+  if (behaviors === null || screens === null || touched.length === 0) return [];
+  let rows;
+  try {
+    rows = readScreenLedger(screens).screens ?? [];
+  } catch {
+    return [];
+  }
+  const lines = screens.split("\n");
+  const found = [];
+  for (const id of touched) {
+    const row = rows.find((item) => String(item?.id) === id);
+    const start = lines.findIndex((line) =>
+      new RegExp(`\\bid:\\s*["']?${id}["']?\\s*$`).test(line),
+    );
+    for (const state of row?.states ?? []) {
+      if (ALWAYS_TOLD.has(state) || toldIn(behaviors, state)) continue;
+      const at = lines.findIndex((line, index) => index > start && line.includes(state));
+      found.push(
+        `${SCREENS_FILE}:${at + 1}: state ${state} of screen ${id} is not told in ${BEHAVIOURS_FILE}`,
+      );
+    }
+  }
+  return found;
 }
 
 const WHAT = {

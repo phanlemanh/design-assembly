@@ -13,7 +13,9 @@ export const WAITING_LIST = "design/waiting-list.json";
 export const WAITING_FOLDER = "design/waiting";
 export const LIST_VERSION = 1;
 
-export const ROW_KINDS = ["question", "permission"];
+// A row is a question, a permission, or a list of what a builder chose alone for one screen
+// (spec 0024): the list is no question, takes no answer here, and is read apart from the rows.
+export const ROW_KINDS = ["question", "permission", "chosen"];
 export const ROW_KEYS = [
   "id",
   "kind",
@@ -37,6 +39,8 @@ export const ROW_KEYS = [
   // What an item of an outside source is let off, each with its rule, file and reason, when the
   // question asks the owner to keep that list before the item is taken in (spec 0015).
   "exemptions",
+  // The decided sources that say two things, where the question asks which one stands.
+  "conflict",
   "answer",
   "said",
   "by",
@@ -90,6 +94,33 @@ const SHARED = new RegExp(
     .join("|")})$`,
 );
 
+// What a builder asks before it builds (spec 0024): only what is hard to undo, by this closed list
+// of items, each named by how its item starts, or what two decided sources say two ways. Where a
+// thing is done, a new kind of screen, the root colour, the mark and the icon set; and a change to
+// the data model where it changes or drops what the main branch has, which only a command that
+// reads the main branch can tell.
+export const HARD_TO_UNDO = ["screens:layout:", "pattern:", "source-color:", "logo:", "icon-set:"];
+export const MODEL_CHANGES = "screens:model-changes:";
+// The layout slot of one screen, as a tool older than the shared layout item names it, is the same
+// layer of the structure, and as hard to undo.
+const OLD_LAYOUT = /^screen:[^:]+:layout$/;
+export const hardToUndo = (item) =>
+  typeof item === "string" &&
+  (HARD_TO_UNDO.some((start) => item.startsWith(start)) || OLD_LAYOUT.test(item));
+
+// What a choice a builder makes alone is about: a slot of the screen brief outside the closed list
+// above, the reading of the owner's words into a row, or anything else. A closed list.
+export const CHOICE_KINDS = [
+  ...SCREEN_SLOTS.filter((slot) => slot !== "layout"),
+  "reading",
+  "other",
+];
+export const CHOICE_KEYS = ["kind", "what", "where", "basis"];
+const CHOSEN_KEYS = ["id", "kind", "item", "choices", "chosen_on"];
+// The item of a list of what a builder chose alone for one screen, and the id of its nth list.
+export const chosenItem = (screen) => `chosen:${screen}`;
+export const chosenId = (screen, n) => `chosen-${screen}-${n}`;
+
 // The keys of the values the bridge in compares with what a repository holds, as a hold names them.
 export const HOLD_KEYS = [
   "source-color",
@@ -132,6 +163,8 @@ export const ITEMS = {
   exemptions: { which: /^[a-z0-9]+(-[a-z0-9]+)*$/, owners: false },
   screen: { which: new RegExp(`^[^\\s:,/\\\\]+:(${SCREEN_SLOTS.join("|")})$`), owners: false },
   screens: { which: SHARED, owners: false },
+  // The list of what a builder chose alone for one screen, by the screen's id.
+  chosen: { which: /^[^\s:,/\\]+$/, owners: false },
   hold: { which: new RegExp(`^(?:${HOLD_KEYS.join("|")}):\\S(?:.*\\S)?$`), owners: false },
 };
 
@@ -297,6 +330,7 @@ export const colourItem = (value) => `source-color:${String(value).replace(/\s+/
 
 // Every way one row cannot be read, one line each. `at` names it.
 export function rowProblems(row, at) {
+  if (row.kind === "chosen") return chosenProblems(row, at);
   const found = [];
   for (const key of Object.keys(row)) {
     if (!ROW_KEYS.includes(key)) found.push(`${at}: unknown key '${key}'`);
@@ -331,6 +365,16 @@ export function rowProblems(row, at) {
   if (row.exemptions !== undefined && exemptionsProblem(row.exemptions)) {
     found.push(`${at}: ${exemptionsProblem(row.exemptions)}`);
   }
+  if (
+    row.conflict !== undefined &&
+    !(
+      Array.isArray(row.conflict) &&
+      new Set(row.conflict).size >= 2 &&
+      row.conflict.every((source) => typeof source === "string" && source.trim() !== "")
+    )
+  ) {
+    found.push(`${at}: conflict is a list of the decided sources that say two things, two or more`);
+  }
   if (row.asked_on !== undefined && !isDay(row.asked_on)) {
     found.push(`${at}: asked_on is a day written YYYY-MM-DD`);
   }
@@ -360,11 +404,59 @@ export function rowProblems(row, at) {
   return found;
 }
 
+// Why one choice of a list cannot be read, or null: a kind of the closed list, and what was chosen,
+// where in the code, and what it rests on, each written out.
+export function choiceProblem(entry) {
+  if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+    return "a choice has a kind, what was chosen, where, and its basis";
+  }
+  const stranger = Object.keys(entry).find((key) => !CHOICE_KEYS.includes(key));
+  if (stranger !== undefined) return `unknown key '${stranger}'`;
+  if (!CHOICE_KINDS.includes(entry.kind)) return `kind is one of ${CHOICE_KINDS.join(", ")}`;
+  const unwritten = ["what", "where", "basis"].find(
+    (key) => typeof entry[key] !== "string" || entry[key].trim() === "",
+  );
+  return unwritten === undefined ? null : `${unwritten} is not a written text`;
+}
+
+// Every way a list of what a builder chose alone cannot be read, one line each.
+function chosenProblems(row, at) {
+  const found = [];
+  for (const key of Object.keys(row)) {
+    if (!CHOSEN_KEYS.includes(key)) found.push(`${at}: unknown key '${key}'`);
+  }
+  if (
+    typeof row.item !== "string" ||
+    !row.item.startsWith("chosen:") ||
+    itemProblem(row.item) !== null
+  ) {
+    found.push(`${at}: a list of what was chosen alone names its screen, as item chosen:<screen>`);
+  }
+  if (!Array.isArray(row.choices)) {
+    found.push(`${at}: choices is a list, empty where nothing was chosen alone`);
+  } else {
+    for (const [index, entry] of row.choices.entries()) {
+      const why = choiceProblem(entry);
+      if (why) found.push(`${at}: choice ${index + 1}: ${why}`);
+    }
+  }
+  if (row.chosen_on !== undefined && !isDay(row.chosen_on)) {
+    found.push(`${at}: chosen_on is a day written YYYY-MM-DD`);
+  }
+  return found;
+}
+
 // The id of a question kept as its own file is its file's name: no space, comma or slash, and no
 // leading dot, which would hide the file from every reader of the folder. The shared file of
 // before 0.7.0 keeps the rule it had, so that a list that was read is still read.
 export const ID = /^(?!\.)[^\s,/\\]+$/;
 const SHARED_ID = /^[^\s,]+$/;
+
+// Why a screen's id cannot name its list of what was chosen alone, or null where it can.
+export const chosenScreenProblem = (screen) =>
+  itemProblem(chosenItem(screen)) || !ID.test(chosenId(screen, 1))
+    ? `${screen} cannot name a screen: no space, colon, comma or slash`
+    : null;
 const byId = (a, b) => a.id.localeCompare(b.id, "en", { numeric: true });
 
 // Every way the rows of a list cannot be read together: ids, and each row on its own. Rows whose
@@ -442,6 +534,8 @@ function readFolder(root) {
 //   shape  "folder" or "file"
 //   rows   the questions and permissions, in the order of their ids for a folder, as written for
 //          a file
+//   chosen the lists of what a builder chose alone, in the order of their ids: never among rows,
+//          so a reader of questions meets none
 //   files  where each row is written, by id
 //   list   the shared file as data, for the file shape
 export function readWaiting(root, ledgerIds = []) {
@@ -458,7 +552,14 @@ export function readWaiting(root, ledgerIds = []) {
       ...rowsProblems(rows, ledgerIds, (row) => files[row?.id] ?? `${WAITING_FOLDER}/?`),
     );
     if (problems.length > 0) throw new Error(problems.join("; "));
-    return { shape: "folder", rows: [...rows].sort(byId), files, list: null };
+    const kept = [...rows].sort(byId);
+    return {
+      shape: "folder",
+      rows: kept.filter((row) => row.kind !== "chosen"),
+      chosen: kept.filter((row) => row.kind === "chosen"),
+      files,
+      list: null,
+    };
   }
   if (!hasFile) return null;
   let list;
@@ -475,6 +576,11 @@ export function readWaiting(root, ledgerIds = []) {
       return [`has version ${list.version}, newer than this plugin reads (${LIST_VERSION})`];
     }
     if (!Array.isArray(list.rows)) return ["no rows"];
+    if (list.rows.some((row) => row?.kind === "chosen")) {
+      return [
+        `a list of what was chosen alone is one file of ${WAITING_FOLDER}, never a row of the shared file`,
+      ];
+    }
     return rowsProblems(
       list.rows,
       ledgerIds,
@@ -484,7 +590,7 @@ export function readWaiting(root, ledgerIds = []) {
   })();
   if (problems.length > 0) throw new Error(`${WAITING_LIST}: ${problems.join("; ")}`);
   const files = Object.fromEntries(list.rows.map((row) => [row.id, WAITING_LIST]));
-  return { shape: "file", rows: list.rows, files, list };
+  return { shape: "file", rows: list.rows, chosen: [], files, list };
 }
 
 // The questions the folder holds on disk, as each file reads, whatever else is beside it: what a

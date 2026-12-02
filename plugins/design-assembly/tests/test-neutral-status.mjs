@@ -825,6 +825,15 @@ test("a status tone the floor does not have is never said to be kept from the fl
 test("a question about the same row of the ledger replaces the one that waits when it says so, and only then", () => {
   const dir = repository();
   apply(dir);
+  // Since spec 0024 a builder asks about a row of the ledger only where two decided sources say
+  // two things about it: here the foundations of the blueprint and the colours the floor laid.
+  const lineOf = (file, words) =>
+    text(dir, file)
+      .split("\n")
+      .findIndex((line) => line.includes(words)) + 1;
+  const said = lineOf("design/blueprint.json", '"foundations": {');
+  const laid = lineOf("src/index.css", "--background:");
+  assert.ok(said > 0 && laid > 0);
   const ask = (...extra) =>
     run(
       script("decide.mjs"),
@@ -839,6 +848,10 @@ test("a question about the same row of the ledger replaces the one that waits wh
       "--easy-to-undo",
       "--item",
       "decision:color-roles-neutral",
+      "--conflict",
+      `design/blueprint.json:${said}`,
+      "--conflict",
+      `src/index.css:${laid}`,
       ...extra,
     );
   put(

@@ -299,12 +299,13 @@ test("--queue refuses a tool older than the layout question only where the layou
     /0\.92\.0, which reads a question about the layout of a screen as broken: bring it up to 0\.93\.0.*Nothing was written/,
   );
   assert.deepEqual(tree(old), kept);
-  // With the layout decided, the same tool takes the other questions as before.
+  // With the layout decided, the same tool is not refused; its other open slots are the
+  // builder's to choose and declare (spec 0024), so nothing is queued for them.
   const decided = sample(stamped("0.92.0"));
   const before = Object.keys(tree(decided));
   const queued = run(BRIEF, BUILT, "--target", decided, "--queue");
   assert.notEqual(queued.status, 2, queued.stderr);
-  assert.ok(Object.keys(tree(decided)).length > before.length);
+  assert.deepEqual(Object.keys(tree(decided)), before);
   // A tool of the release that reads it takes the layout question.
   const now = sample({ ...stamped("0.93.0"), "design/structure.yaml": null });
   const asked = run(BRIEF, BUILT, "--target", now, "--queue");

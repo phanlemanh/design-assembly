@@ -1,0 +1,7 @@
+ℹ fail 3
+ℹ pass 19
+ℹ tests 22
+✖ criterion 9: a colour code inside style={{…}} on a file this branch writes is red with its file and line (0.484541ms)
+✖ criterion 9: a component of the library the component ledger lacks is red with its file and line (0.10175ms)
+✖ criterion 9: a state of the ledger of screens the behaviours page does not tell is red; told without brackets is green (0.086125ms)
+✖ failing tests:

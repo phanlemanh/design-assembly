@@ -90,15 +90,19 @@ function folderRepo() {
     put(dir, `${WAITING_FOLDER}/${row.id}.json`, `${JSON.stringify(row, null, 2)}\n`);
   return dir;
 }
-const ASK = [
+// The words of a question. Before a build only what is hard to undo by the closed list waits on
+// the owner (spec 0024), so a question these tests queue names such an item.
+const WORDS = [
   "--ask",
   "Does the list of orders get a column for the courier?",
   "--recommend",
   "Add it, after the date",
   "--because",
   "the order screen shows the courier; the list does not",
-  "--easy-to-undo",
 ];
+const askAbout = (item) => [...WORDS, "--hard-to-undo", "--item", item];
+const ASK = askAbout("pattern:orders-courier");
+const EASY = [...WORDS, "--easy-to-undo"];
 
 test("decide --ask writes one new file for the question and touches no other file", () => {
   const dir = folderRepo();
@@ -120,11 +124,19 @@ test("decide --ask writes one new file for the question and touches no other fil
   assert.equal(question.question, ASK[1]);
   assert.equal(question.recommendation, ASK[3]);
   assert.equal(question.basis, ASK[5]);
-  assert.equal(question.hard_to_undo, false);
+  assert.equal(question.hard_to_undo, true);
+  assert.equal(question.item, "pattern:orders-courier");
   assert.equal(question.asked_on, "2026-11-17");
   assert.equal(question.answer, undefined);
-  // An ordinary question: the agent goes on with its own recommendation.
-  assert.equal(result.asked.may_go_on, true);
+  // A question on the closed list: the agent does not build on it until the owner answers.
+  assert.equal(result.asked.may_go_on, false);
+  // The same words, easy to undo, are not asked: refused, and no file is written.
+  const easy = folderRepo();
+  const untouched = snapshot(easy);
+  const refused = cli("--target", easy, ...EASY, "--on", "2026-11-17");
+  assert.equal(refused.status, 2, refused.stdout);
+  assert.match(refused.stderr, /easy to undo is not asked/);
+  assert.deepEqual(snapshot(easy), untouched);
 });
 
 test("decide shows an asked question with every other question, in the order of their ids", () => {
@@ -137,7 +149,10 @@ test("decide shows an asked question with every other question, in the order of 
   assert.deepEqual(ids(now.permissions), ["D1"]);
   const shown = cli("--target", dir);
   assert.equal(shown.status, 1);
-  assert.match(shown.stdout, /A3: Does the list of orders get a column for the courier\?/);
+  assert.match(
+    shown.stdout,
+    /A3 \[hard to undo\]: Does the list of orders get a column for the courier\?/,
+  );
   assert.match(shown.stdout, /recommendation: Add it, after the date/);
 });
 
@@ -146,7 +161,7 @@ test("two agents asking on two branches write two files, so the branches merge w
   const two = folderRepo();
   const base = snapshot(one);
   assert.equal(cli("--target", one, ...ASK).status, 1);
-  const other = [...ASK];
+  const other = askAbout("pattern:order-weight");
   other[1] = "Does the order screen show the weight?";
   assert.equal(cli("--target", two, ...other).status, 1);
   const a = files(changed(base, snapshot(one)));
@@ -167,14 +182,18 @@ test("the first question of a repository with no waiting list starts the folder"
 
 test("a new kind of screen and the brand colour are the owner's: the agent is told to stop", () => {
   const dir = empty();
-  const page = cli("--target", dir, ...ASK, "--item", "pattern:board", "--json");
+  const page = cli("--target", dir, ...askAbout("pattern:board"), "--json");
   assert.equal(page.status, 1, page.stderr);
   assert.equal(JSON.parse(page.stdout).asked.may_go_on, false);
-  assert.match(cli("--target", empty(), ...ASK, "--item", "pattern:board").stdout, /stop/i);
-  const colour = cli("--target", empty(), ...ASK, "--item", "source-color:#0246ff", "--json");
+  assert.match(cli("--target", empty(), ...askAbout("pattern:board")).stdout, /stop/i);
+  const colour = cli("--target", empty(), ...askAbout("source-color:#0246ff"), "--json");
   assert.equal(JSON.parse(colour.stdout).asked.may_go_on, false);
-  const row = cli("--target", empty(), ...ASK, "--item", "decision:copy-content", "--json");
-  assert.equal(JSON.parse(row.stdout).asked.may_go_on, true);
+  // A row of the ledger is not on the closed list: it is chosen and declared, not asked.
+  const rowDir = empty();
+  const row = cli("--target", rowDir, ...askAbout("decision:copy-content"), "--json");
+  assert.equal(row.status, 2, row.stdout);
+  assert.match(row.stderr, /not on the closed list/);
+  assert.deepEqual(readdirSync(rowDir), []);
   assert.equal(mustAsk("pattern:board"), true);
   assert.equal(mustAsk("source-color:#0246ff"), true);
   assert.equal(mustAsk("decision:copy-content"), false);
@@ -189,9 +208,9 @@ test("an asked question needs its words, a recommendation, a basis and whether i
   for (const args of [
     without("--recommend"),
     without("--because"),
-    without("--easy-to-undo", false),
-    [...ASK, "--hard-to-undo"],
-    [...ASK, "--item", "screen:orders"],
+    without("--hard-to-undo", false),
+    [...ASK, "--easy-to-undo"],
+    askAbout("screen:orders"),
     [...ASK, "--id", "has space"],
   ]) {
     const dir = empty();
@@ -344,7 +363,7 @@ test("asking again about an item the owner answered says what the answer was, no
       on: "2026-11-17",
     }),
   );
-  const kept = cli("--target", dir, ...ASK, "--item", "pattern:board");
+  const kept = cli("--target", dir, ...askAbout("pattern:board"));
   assert.equal(kept.status, 2);
   assert.match(kept.stderr, /answered.*kept.*go on/i);
   put(
@@ -360,17 +379,14 @@ test("asking again about an item the owner answered says what the answer was, no
       on: "2026-11-17",
     }),
   );
-  const refused = cli("--target", dir, ...ASK, "--item", "pattern:board");
+  const refused = cli("--target", dir, ...askAbout("pattern:board"));
   assert.match(refused.stderr, /refused.*use the list.*stop/i);
   put(
     dir,
     `${WAITING_FOLDER}/pattern-board.json`,
     JSON.stringify({ id: "pattern-board", question: "Add a board?", item: "pattern:board" }),
   );
-  assert.match(
-    cli("--target", dir, ...ASK, "--item", "pattern:board").stderr,
-    /waits on the owner/,
-  );
+  assert.match(cli("--target", dir, ...askAbout("pattern:board")).stderr, /waits on the owner/);
 });
 
 // A question the command that takes a block in queues: the need it is about, and the candidates

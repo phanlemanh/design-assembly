@@ -19,8 +19,10 @@ const LIMITS = JSON.parse(readFileSync(path.join(PLUGIN, "references/limits.json
 const AREA = "brief";
 export const BRIEF = "/design-assembly:brief";
 export const DECIDE = "/design-assembly:decide";
-// The command that asks a choice no slot holds, as a person types it.
-export const ASK = `${DECIDE} --ask "QUESTION" --recommend TEXT --because TEXT --easy-to-undo (or --hard-to-undo)`;
+// The command that asks what is hard to undo before it is built, as a person types it.
+export const ASK = `${DECIDE} --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`;
+// The command that declares what a builder chose alone, as a person types it.
+export const CHOSEN = `${DECIDE} --chosen --screen ID --choice '{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}'`;
 // The section of the rules page that says how a choice only the owner makes is asked.
 const QUESTIONS_SECTION = "Questions only the owner answers";
 
@@ -30,7 +32,7 @@ export function beyondNote(rules) {
   const section = rules.some((line) => line.section === QUESTIONS_SECTION)
     ? `, as the rules page says under «${QUESTIONS_SECTION}»`
     : "";
-  return `The ${SLOTS_IN_WORDS} slots are the choices every screen meets: they are not every question of this screen, and nothing open on this sheet does not mean nothing is left to ask. Any other choice of this screen that no ledger, component or page of a kind settles is still the owner's: ask it on the decision sheet with decide --ask, with what you recommend and what it rests on, and go on with your recommendation${section}.`;
+  return `The ${SLOTS_IN_WORDS} slots are the choices every screen meets: they are not every question of this screen, and nothing open on this sheet does not mean nothing is left to ask. Any other choice of this screen that no ledger, component or page of a kind settles is yours where it is easy to undo: choose it, build on it, and declare it with decide --chosen once the screen is built, with where it is in the code and what it rests on. Ask first, with decide --ask, only what is hard to undo by the closed list, or what two decided sources say two ways${section}.`;
 }
 
 const capital = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -172,7 +174,7 @@ function blindOf({ beyond }) {
         note: [
           `${sentence(place.says)} Read from ${sourceWords(place.source)}.`,
           place.ask
-            ? `Ask it on the decision sheet, with the recommendation: ${place.ask.recommendation}`
+            ? `${place.chosen ? "Choose it and declare it" : "Ask it on the decision sheet"}, with the recommendation: ${place.ask.recommendation}`
             : null,
           place.asked ? `Asked as ${place.asked.id}, and waiting on the owner.` : null,
           place.settled_by
@@ -195,7 +197,8 @@ function blindOf({ beyond }) {
 // answered, build, run what grades the screen.
 function nextOf(result) {
   const { screen, reference, checks } = result;
-  const open = inState(result, "open").filter((slot) => slot.ask);
+  const open = inState(result, "open").filter((slot) => slot.call);
+  const mine = inState(result, "open").filter((slot) => slot.chosen);
   const asked = inState(result, "asked");
   return [
     ...(open.length > 0
@@ -215,14 +218,14 @@ function nextOf(result) {
         ]
       : []),
     {
-      command: ASK,
-      why: "Ask each other choice of this screen that no slot holds and no page settles, one question each: the slots are not every question of this screen.",
-    },
-    {
       command: null,
       why: reference
         ? `Build the screen from the settled slots, like the reference screen ${reference.file}.`
         : "Build the screen from the settled slots.",
+    },
+    {
+      command: CHOSEN,
+      why: `Once the screen is built, declare what you chose alone: ${mine.length > 0 ? `${plural(mine.length, "the open slot that is", "the open slots that are")} yours to choose, and ` : ""}each other choice of this screen that no slot holds and no page settles. The list is no question, and it may be empty: the slots are not every choice of this screen.`,
     },
     ...checks.map((check) => ({
       command: null,
@@ -255,15 +258,17 @@ function conclusionOf({ screen, summary }) {
 // What the owner must decide: one thing for each slot that is open or asked.
 function decideOf(result) {
   return [
-    ...inState(result, "open").map((slot) => ({
-      what: `${titleOf(slot)}: ${slot.question}`,
-      detail: [
-        ...slot.why.map(sentence),
-        slot.ask
-          ? `Recommended: ${slot.ask.recommendation}`
-          : sentence(`It cannot be asked as it stands: ${slot.cannot_ask}`),
-      ].join(" "),
-    })),
+    ...inState(result, "open")
+      .filter((slot) => !slot.chosen)
+      .map((slot) => ({
+        what: `${titleOf(slot)}: ${slot.question}`,
+        detail: [
+          ...slot.why.map(sentence),
+          slot.ask
+            ? `Recommended: ${slot.ask.recommendation}`
+            : sentence(`It cannot be asked as it stands: ${slot.cannot_ask}`),
+        ].join(" "),
+      })),
     ...inState(result, "asked").map((slot) => ({
       what: `${titleOf(slot)}: asked, and waiting on your answer`,
       detail: `${slot.asked.question} Recommended: ${slot.asked.recommendation ?? "nothing"} ${goOn(slot.asked)}`,
@@ -319,7 +324,9 @@ function recommendationsOf(result) {
     .map((slot) => ({
       what: `${titleOf(slot)}: ${slot.ask.recommendation}`,
       basis: slot.ask.basis,
-      action: `Ask the owner with ${BRIEF} ${result.screen.id} --queue, and go on with this until the answer comes.`,
+      action: slot.chosen
+        ? `Yours to choose: build on it, and declare it with ${DECIDE} --chosen once the screen is built.`
+        : `Ask the owner with ${BRIEF} ${result.screen.id} --queue, and build nothing on it until the answer comes.`,
     }));
 }
 

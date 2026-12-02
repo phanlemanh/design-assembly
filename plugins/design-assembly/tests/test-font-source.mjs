@@ -37,6 +37,7 @@ import {
   SYSTEM_FONT,
   withoutBlock,
 } from "../templates/tools/design-assembly/theme.mjs";
+import { queueQuestion } from "./helpers/queue-question.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -802,20 +803,14 @@ test("a licence question already on the waiting list is not asked a second time"
     [FONT_FILE]: FONT_BYTES,
   });
   assert.equal(run(script("apply.mjs"), "--target", dir).status, 0);
-  const asked = run(
-    script("decide.mjs"),
-    "--target",
-    dir,
-    "--ask",
-    "Which licence does the font Brand Sans come under?",
-    "--recommend",
-    "The licence the owner bought it under",
-    "--because",
-    "the row was written from the files of the repository, and the licence is a person's to give",
-    "--easy-to-undo",
-    "--id",
-    "font-licence-brand-sans",
-  );
+  const asked = queueQuestion(dir, {
+    question: "Which licence does the font Brand Sans come under?",
+    recommendation: "The licence the owner bought it under",
+    basis:
+      "the row was written from the files of the repository, and the licence is a person's to give",
+    hard_to_undo: false,
+    id: "font-licence-brand-sans",
+  });
   assert.ok([0, 1].includes(asked.status), asked.stderr || asked.stdout);
   const waiting = fullStatus(dir).waiting.filter((item) => item.id === "font-licence-brand-sans");
   assert.equal(waiting.length, 1, JSON.stringify(waiting, null, 2));
