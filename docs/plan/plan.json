@@ -1154,8 +1154,8 @@
         {
           "id": "21.1",
           "what": "Đề bài: ba chỗ hụt của lượt đo đầu (ô cấu trúc không có dòng sổ, câu hỏi không được dùng lại giữa các màn, cổng structure-first báo sai)",
-          "state": "todo",
-          "ref": "Tờ quyết docs/trials/stage-21-redecision-sheet.md, câu 1a; số ở docs/scoreboard/runs/2026-12-02-first.json. Chủ repo duyệt đề bài. Ước 150 nghìn token mới."
+          "state": "doing",
+          "ref": "Đề bài wiki/specs/0023-decide-the-layout-once-per-repository.md (chờ chủ repo duyệt). Tờ quyết docs/trials/stage-21-redecision-sheet.md, câu 1a; số ở docs/scoreboard/runs/2026-12-02-first.json. Chủ repo duyệt đề bài. Ước 150 nghìn token mới."
         },
         {
           "id": "21.2",
