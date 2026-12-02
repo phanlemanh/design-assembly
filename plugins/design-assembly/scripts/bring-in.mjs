@@ -43,6 +43,8 @@ import {
   withoutBlock,
 } from "../templates/tools/design-assembly/theme.mjs";
 import {
+  holdItem,
+  holdOf,
   isDay,
   questionFile,
   readWaiting,
@@ -54,6 +56,7 @@ import { readCapabilities } from "./capabilities.mjs";
 import { finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { KINDS, readOutside } from "./outside-tokens.mjs";
 import { variablesLines } from "./outside-variables.mjs";
+import { toolPredates } from "./tool-knows.mjs";
 
 const BLUEPRINT = LEDGERS.blueprint.file;
 // The tool data adopting writes: which values it holds, and the check that holds each.
@@ -770,16 +773,20 @@ const WORDS = {
   heading_font: "typeface of headings",
 };
 
-// The question a value against the owner's asks.
-function questionOf(candidate, conflict, on, source) {
+// The value of the repository a conflict asks to keep, as its question says it: a typeface by its
+// family, and the word of the ledger beside it.
+const settledOf = (conflict) =>
+  conflict.settled_name ? `${conflict.settled_name} (${conflict.settled})` : conflict.settled;
+
+// The question a value against the owner's asks. With `hold`, it names the hold its answer makes:
+// kept, the repository's value stands against every outside source, and is asked about no more.
+function questionOf(candidate, conflict, on, source, hold = true) {
   const what = WORDS[conflict.key];
-  // A typeface is said by its family, and the word of the ledger beside it.
-  const settled = conflict.settled_name
-    ? `${conflict.settled_name} (${conflict.settled})`
-    : conflict.settled;
+  const settled = settledOf(conflict);
   const font = conflict.key.endsWith("_font");
   // The path is in the id, hashed: two sources of one name ask apart.
   const id = `${candidate.id}-${sourceHash(source)}-${conflict.key.replaceAll("_", "-")}`;
+  const item = hold ? { item: holdItem(conflict.key, settled) } : {};
   if (conflict.adopted) {
     const held = conflict.held_by
       ? `the row ${conflict.held_by} of ${LEDGERS.decisions.file} holds it`
@@ -788,6 +795,7 @@ function questionOf(candidate, conflict, on, source) {
       id,
       kind: "question",
       group: "outside sources",
+      ...item,
       question: `The outside direction ${candidate.name} has the ${what} ${conflict.outside}; the repository holds ${settled}. Keep ${settled}?`,
       recommendation: `Keep ${settled}: the ledger wins over an outside source.`,
       basis: `the ledger wins (specification 0014): ${settled} is the repository's own value, adopted as it was found, and ${held}; ${conflict.outside} comes from ${source.shown}`,
@@ -801,6 +809,7 @@ function questionOf(candidate, conflict, on, source) {
     id,
     kind: "question",
     group: "outside sources",
+    ...item,
     question: `The outside direction ${candidate.name} has the ${what} ${conflict.outside}; the owner settled ${settled}. Keep ${settled}?`,
     recommendation: `Keep ${settled}: the ledger wins over an outside source.`,
     basis: `the ledger wins (specification 0014): ${settled} is the owner's answer in ${BLUEPRINT}; ${conflict.outside} comes from ${source.shown}`,
@@ -811,6 +820,25 @@ function questionOf(candidate, conflict, on, source) {
       : `nothing changes by itself: to take ${conflict.outside}, run the guide again and pick it; the ledger changes only then`,
     asked_on: on,
   };
+}
+
+// The answered question that keeps the repository's value against an outside one, or null: one the
+// owner kept, whose item is a hold of the conflict's key and of the value the repository holds.
+function holdAnswer(rows, conflict) {
+  const settled = settledOf(conflict);
+  const colour = conflict.key.endsWith("source_color");
+  const alike = (a, b) =>
+    colour
+      ? tokenHex(String(a)) !== null && tokenHex(String(a)) === tokenHex(String(b))
+      : String(a).replace(/\s+/g, " ").trim().toLowerCase() ===
+        String(b).replace(/\s+/g, " ").trim().toLowerCase();
+  return (
+    rows.find((row) => {
+      if (row?.kind === "permission" || row?.answer !== "keep") return false;
+      const hold = holdOf(row.item);
+      return hold !== null && hold.key === conflict.key && alike(hold.value, settled);
+    }) ?? null
+  );
 }
 
 // What a run does: the candidate, the questions its values ask (the ones already waiting kept as
@@ -831,7 +859,28 @@ export function bringIn(
   }
   const waiting = readWaiting(root, []);
   const { conflicts, unread } = compared(root, candidate);
-  const asked = conflicts.map((conflict) => questionOf(candidate, conflict, on, source));
+  // A difference the owner already kept, in any answered question that names the hold, is not
+  // asked again, whichever source or question it was kept in: it is said, with that answer.
+  const kept = [];
+  const open = conflicts.filter((conflict) => {
+    const answer = holdAnswer(waiting?.rows ?? [], conflict);
+    if (answer) {
+      kept.push({
+        key: conflict.key,
+        outside: conflict.outside,
+        settled: settledOf(conflict),
+        question: answer.id,
+        by: answer.by,
+        on: answer.on,
+      });
+    }
+    return !answer;
+  });
+  // A repository whose copy of the tool predates the hold item would read a question that names
+  // one as broken: its questions are written as before, without it.
+  const hold =
+    toolPredates(root, { file: "waiting.mjs", word: "holdItem", part: "the hold item" }) === null;
+  const asked = open.map((conflict) => questionOf(candidate, conflict, on, source, hold));
   // A question that waits and asks other words, because the source's value changed, is asked anew;
   // one the owner answered stays as it is.
   const rowOf = (id) => (waiting?.rows ?? []).find((row) => row.id === id);
@@ -851,6 +900,8 @@ export function bringIn(
   return {
     candidate,
     questions: waits,
+    // The differences the owner kept, said only where there are some.
+    ...(kept.length > 0 ? { kept } : {}),
     // What the repository holds and could not be compared, said only where there is some.
     ...(unread.length > 0 ? { not_compared: unread } : {}),
     files: writtenFiles(writeFiles(root, files, dryRun)),
@@ -859,7 +910,7 @@ export function bringIn(
 }
 
 // The candidate and what waits, as a person reads it.
-export function report({ candidate, questions, not_compared: unread = [] }) {
+export function report({ candidate, questions, kept = [], not_compared: unread = [] }) {
   const { values } = candidate;
   const type = values.type_scale === "modular" ? `modular ${values.type_ratio}` : values.type_scale;
   const lines = [
@@ -886,11 +937,20 @@ export function report({ candidate, questions, not_compared: unread = [] }) {
   for (const item of unread) {
     lines.push(`  not compared: the ${WORDS[item.key]} ${item.outside}: ${item.why}`);
   }
+  for (const item of kept) {
+    lines.push(
+      `  kept by the owner: the ${WORDS[item.key]} ${item.outside}; the repository holds ${item.settled}, kept in ${item.question} by ${item.by} on ${item.on}`,
+    );
+  }
   if (questions.length > 0) {
     lines.push(
       `Waiting on the owner: ${questions.length === 1 ? "1 question" : `${questions.length} questions`}; the ledger wins until they answer (/design-assembly:decide).`,
     );
     for (const question of questions) lines.push(`  ${question.id}: ${question.question}`);
+  } else if (kept.length > 0) {
+    lines.push(
+      "No value of it waits on the owner: each difference is kept by an answer of the owner.",
+    );
   } else {
     lines.push(
       unread.length > 0

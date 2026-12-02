@@ -145,6 +145,10 @@ question and goes on with its own recommendation:
   the row is written. Never put the wording of a licence into `--recommend`: an outside package's
   licence is read from the package, a mark built in the repository is licensed by rule, and any
   other licence is a person's own sentence, written into the row.
+- `--item hold:KEY:VALUE` when the owner keeps a value of the repository against an outside source
+  (KEY is one bring-in compares: `source-color`, `dark-source-color`, `type-scale`, `type-ratio`,
+  `corner-radius`, `text-font`, `heading-font`; VALUE as bring-in's question says it). Kept, it
+  stops bring-in asking about that value again. Not the owner's alone: the agent goes on.
 - `--candidate NAME`, with `--item logo:ID` only, once per mark the owner chooses from, the
   recommended one first. Keeping takes the first; the owner answers with the name of another to
   choose it, and the gate reads either as the owner's choice. The package of the chosen mark says

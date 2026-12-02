@@ -105,6 +105,15 @@ the report says it on a `not compared:` line with why, and `--json` lists it und
 Pass those lines on to the person as they are. A refusal changes nothing by itself; the outside
 value is taken only when the guide runs again and the owner picks it.
 
+Each question names the hold its answer makes, as its item: `hold:<key>:<value>`, the value the
+repository holds (for example `hold:dark-source-color:#6a9cff`). Once the owner keeps a question
+that names a hold, that difference is asked about no more, from this source or any other, as long as
+the repository holds that same value: the report says it on a `kept by the owner:` line with the
+question and who kept it, and `--json` lists it under `kept`. A hold the owner kept in a question of
+their own counts the same, when that question was asked with `decide --ask --item hold:<key>:<value>`;
+a question written by hand with no such item names no hold, and bring-in cannot read one from its
+words. A repository whose copy of the tool predates the hold item gets its questions without it.
+
 ## 6. Keep the export
 
 An export of variables that was brought in is kept in the repository with a pin, so that a later

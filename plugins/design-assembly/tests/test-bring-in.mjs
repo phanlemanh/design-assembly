@@ -39,6 +39,7 @@ import {
 import { plan, recommendationOf } from "../scripts/plugs.mjs";
 import { evaluate, readTokens } from "../scripts/outside-tokens.mjs";
 import { specimenPlan } from "../scripts/specimen.mjs";
+import { TOOL_COPY } from "../scripts/stamp.mjs";
 import { readWaiting, rowProblems } from "../templates/tools/design-assembly/waiting.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { DESIGN_MD, TOKENS, VARIABLES } from "./helpers/bring-in-samples.mjs";
@@ -615,6 +616,148 @@ test("an adopted repository: the dark primary is compared, a mix the reader comp
     light.not_compared.map((item) => [item.key, item.why]),
     [["dark_source_color", "src/index.css declares no --primary for dark mode"]],
   );
+});
+
+test("a difference the owner kept is not asked again: an answered hold names the value and the question", () => {
+  // The repository's dark primary is a tint of the brand colour, #6a9cff, against the source's.
+  const tinted = () => {
+    const dir = adoptedRepo();
+    put(
+      dir,
+      "src/brand.css",
+      ":root {\n  --brand-blue: #0246ff;\n}\n:root.dark {\n  --primary: color-mix(in oklch, var(--brand-blue) 60%, white);\n}\n",
+    );
+    return dir;
+  };
+  const file = put(empty(), "variables.json", JSON.stringify(VARIABLES));
+  const outside = candidateFrom(file).dark.source_color;
+  const dark = (result) => result.questions.find((item) => item.id.endsWith("-dark-source-color"));
+  // A question a person asked about the hold, answered, with the item a tool reads.
+  const hold = (
+    dir,
+    item,
+    answer = { answer: "keep", by: "Owner", on: ON },
+    id = "contrast-holds",
+  ) =>
+    put(
+      dir,
+      `design/waiting/${id}.json`,
+      `${JSON.stringify({
+        id,
+        question: "Where the outside colours fall under contrast, keep the repository's?",
+        recommendation: "keep the repository's",
+        basis: "the repository's values pass the contrast check",
+        hard_to_undo: false,
+        item,
+        ...answer,
+      })}\n`,
+    );
+
+  // bring-in writes, on its own question, the hold an answer would make: the key and the value the
+  // repository holds, which the waiting list reads as one of its items.
+  const asked = dark(bringIn(tinted(), file, { on: ON, dryRun: true }));
+  assert.equal(asked.item, "hold:dark-source-color:#6a9cff");
+  assert.deepEqual(rowProblems(asked, asked.id), []);
+
+  // An answered hold of that key and that value: not asked, and the report says by whose answer.
+  const kept = tinted();
+  hold(kept, "hold:dark-source-color:#6A9CFF");
+  hold(kept, "hold:corner-radius:0.625rem", undefined, "radius-hold");
+  const result = bringIn(kept, file, { on: ON });
+  assert.equal(dark(result), undefined);
+  assert.deepEqual(result.kept, [
+    {
+      key: "dark_source_color",
+      outside,
+      settled: "#6a9cff",
+      question: "contrast-holds",
+      by: "Owner",
+      on: ON,
+    },
+    {
+      key: "corner_radius",
+      outside: "8px",
+      settled: "0.625rem",
+      question: "radius-hold",
+      by: "Owner",
+      on: ON,
+    },
+  ]);
+  assert.ok(
+    !readdirSync(path.join(kept, "design/waiting")).some((name) =>
+      name.endsWith("-dark-source-color.json"),
+    ),
+    "no question file is written for a kept difference",
+  );
+  const said = report(result);
+  assert.match(
+    said,
+    new RegExp(
+      `\\n {2}kept by the owner: the source colour of dark mode ${outside}; the repository holds #6a9cff, kept in contrast-holds by Owner on ${ON}\\n`,
+    ),
+  );
+  // Nothing else of this source goes against the repository: the last word says the difference is
+  // kept, not that there is none.
+  assert.deepEqual(result.questions, []);
+  assert.match(
+    said,
+    /\nNo value of it waits on the owner: each difference is kept by an answer of the owner\.\n/,
+  );
+  assert.doesNotMatch(said, /No value of it goes against/);
+  const run = cli("--from", file, "--target", kept, "--on", ON, "--dry-run");
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+
+  // A hold of another value, one refused, or one nobody answered yet holds nothing: asked.
+  for (const [item, answer] of [
+    ["hold:dark-source-color:#ffffff", undefined],
+    ["hold:source-color:#6a9cff", undefined],
+    ["hold:dark-source-color:#6a9cff", { answer: "refuse", by: "Owner", on: ON }],
+    ["hold:dark-source-color:#6a9cff", {}],
+  ]) {
+    const dir = tinted();
+    hold(dir, item, answer);
+    assert.ok(
+      dark(bringIn(dir, file, { on: ON, dryRun: true })),
+      `${item} ${JSON.stringify(answer)}`,
+    );
+  }
+
+  // The owner keeps bring-in's own question once: a second source, or an export saved under another
+  // name, asks nothing about that value.
+  const once = tinted();
+  const first = bringIn(once, file, { on: ON });
+  const question = dark(first);
+  const answered = path.join(once, "design/waiting", `${question.id}.json`);
+  writeFileSync(
+    answered,
+    `${JSON.stringify({ ...JSON.parse(readFileSync(answered, "utf8")), answer: "keep", by: "Owner", on: ON })}\n`,
+  );
+  const again = put(empty(), "another-export.json", JSON.stringify(VARIABLES));
+  const second = bringIn(once, again, { on: ON, dryRun: true });
+  assert.equal(dark(second), undefined);
+  assert.deepEqual(
+    second.kept.map((item) => [item.key, item.question]),
+    [["dark_source_color", question.id]],
+  );
+});
+
+test("a hold is an item of the waiting list: its key is one bring-in compares, and an old tool gets no item", () => {
+  const row = (item) => ({ id: "a-hold", question: "Keep it?", item });
+  assert.deepEqual(rowProblems(row("hold:dark-source-color:#6a9cff"), "a-hold"), []);
+  assert.deepEqual(rowProblems(row("hold:corner-radius:0.625rem"), "a-hold"), []);
+  assert.deepEqual(rowProblems(row("hold:text-font:Inter (floor)"), "a-hold"), []);
+  assert.match(
+    rowProblems(row("hold:ring:#0246ff"), "a-hold").join("\n"),
+    /hold:ring:#0246ff does not name one hold/,
+  );
+  // A repository whose copy of the tool predates the item: the question is written as before, with
+  // no item its gate would read as broken.
+  const dir = adoptedRepo();
+  put(dir, path.join(TOOL_COPY, "waiting.mjs"), "// a copy of the tool of before the hold\n");
+  const file = put(empty(), "tokens.json", JSON.stringify(TOKENS));
+  const result = bringIn(dir, file, { on: ON, dryRun: true });
+  assert.equal(result.questions.length, 3);
+  assert.ok(result.questions.every((question) => question.item === undefined));
 });
 
 test("review: two sources of one name ask apart, and a changed value asks anew", () => {

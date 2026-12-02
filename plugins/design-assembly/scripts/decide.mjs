@@ -644,9 +644,11 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
              screens:layout:PAIRS, each pair Entity.task (one slot asked once for every
              screen it concerns), logo:ID (a new logo row of the sources
              ledger, or a changed file of one), icon-set:ID (a new icon set row there, or one
-             that names another set). A new kind of screen, the brand colour, the mark and the
-             icon set are the owner's calls: the agent stops, and the gate stays red until the
-             owner keeps it.
+             that names another set), hold:KEY:VALUE (a value the repository keeps against
+             outside sources, KEY one bring-in compares, such as dark-source-color; once kept,
+             bring-in asks about that value no more). A new kind of screen, the brand colour,
+             the mark and the icon set are the owner's calls: the agent stops, and the gate
+             stays red until the owner keeps it.
   --candidate With --item logo:ID, a mark the owner chooses from, by its name; once per mark, the
              recommended one first. Keeping takes the first; the owner answers with the name of
              another to choose it, and the gate reads either as the owner's choice.

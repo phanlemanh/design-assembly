@@ -84,7 +84,7 @@ cho cả hai trường hợp.
 
 ## Acceptance criteria
 
-Mỗi tiêu chí là một bài kiểm của plugin, đỏ trên 0.111.0 trước khi có mã, trừ 10, 11 và vế đầu của 7: đó là bài hồi quy,
+Mỗi tiêu chí là một bài kiểm của plugin, đỏ trên plugin hôm nay (0.112.0) trước khi có mã, trừ 10, 11 và vế đầu của 7: đó là bài hồi quy,
 xanh trước và sau. Tiêu chí 3, 4 và 9 viết theo khuyến nghị 2a và 3a; chọn 2b thì số ở tiêu chí 4 là 1, 1, 1; chọn 3b thì
 tiêu chí 9 là «không đỏ ở nhánh nào», chọn 3c thì «đỏ ở mọi nhánh tới khi đáp».
 
@@ -128,7 +128,7 @@ ba đoạn: structure, structure-facts, structure-record (sổ cấu trúc bản
 
 ## Test plan
 
-Bài kiểm của plugin (`plugins/design-assembly/tests/`), mỗi tiêu chí một bài, chạy đỏ trên 0.111.0 và ghi lượt đỏ ấy trong
+Bài kiểm của plugin (`plugins/design-assembly/tests/`), mỗi tiêu chí một bài, chạy đỏ trên plugin hôm nay (0.112.0) và ghi lượt đỏ ấy trong
 PR; `make check` xanh. Bằng chứng trên ba màn là lượt đo hai (21.5), không phải ở đây.
 
 ## Autonomy tier
