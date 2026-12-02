@@ -1206,8 +1206,8 @@
         {
           "id": "22.1",
           "what": "Đề bài: ba cơ chế (lời chê thành dòng sổ mức repo; điều dễ đổi lại thì tự chọn rồi khai, chỉ hỏi trước điều khó hoàn tác hay hai nguồn đã quyết mâu thuẫn; lựa chọn đã khai ghi cạnh lời chấm) và thước đo mới (định nghĩa bản 3, ngưỡng bản 4 ở dạng đề xuất)",
-          "state": "todo",
-          "ref": "Tờ quyết hướng docs/trials/stage-22-direction-sheet.md, câu 1a và 2a; số ở docs/scoreboard/runs/2026-12-02-second.json. Ba cơ chế đặt trong kỹ năng và lệnh đã có. Chủ repo duyệt đề bài. Ước 350 nghìn token mới."
+          "state": "done",
+          "ref": "Đề bài wiki/specs/0024-decide-and-declare-and-learn-from-verdicts.md, chủ repo duyệt ngày 2026-12-02: «Theo khuyến nghị» (1a đến 10a), đáp câu «Đề bài 0024, 10 câu: theo khuyến nghị?»; PR 263. Câu 7a, 8a, 9a là lời cho đổi các đoạn contract.md mà chúng nêu ở mục 22.2 và 22.3; không ngưỡng nào được chốt. Token: khoảng 884 nghìn theo bộ đếm của phiên chạy, vượt trần 350 nghìn và vượt mức 750 nghìn mà chủ repo cho («Cho làm tiếp», ngày 2026-12-02, đáp câu «Cho phiên 22.1 làm tiếp tới 750 nghìn token để xong đề bài?»); phần ghi lời duyệt và gộp do phiên điều phối làm. Phần lớn là đọc trước khi viết (khoảng 325 nghìn), hai lượt người soát và các lần nạp lại ngữ cảnh khi phiên đổi mô hình. Tờ quyết hướng docs/trials/stage-22-direction-sheet.md, câu 1a và 2a; số ở docs/scoreboard/runs/2026-12-02-second.json. Ba cơ chế đặt trong kỹ năng và lệnh đã có. Chủ repo duyệt đề bài. Ước 350 nghìn token mới."
         },
         {
           "id": "22.2",

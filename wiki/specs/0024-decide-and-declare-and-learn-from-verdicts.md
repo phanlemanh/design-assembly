@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Học gu, tuân thủ tuyệt đối — điều dễ đổi lại thì tự chọn rồi khai, lời chê thành dòng sổ mức repo, lựa chọn đã khai ghi cạnh lời chấm, và thước đo mới ở dạng đề xuất
-status: needs-approval
+status: approved
 tier: 1
 links:
   - docs/plan/plan.json
@@ -32,10 +32,7 @@ sources:
 # 0024 Học gu, tuân thủ tuyệt đối
 
 Máy viết ngày 2026-12-02 theo quyết định
-[0160](../decisions/0160-after-the-second-run-obey-what-is-decided-and-learn-taste.md) (mục 22.1 của kế hoạch). **Chờ chủ
-repo duyệt.** Lời duyệt đề bài nhận ba cơ chế, các tiêu chí và mười câu hỏi mở dưới đây; nó không chốt ngưỡng nào của thước
-đo mới (mục «Thước đo mới» chỉ là đề xuất, chủ repo chốt từng ngưỡng ở mục 22.4, trước khi có số nào), và không mở mục 22.2
-hay 22.3 trước: mỗi mục là một phiên chạy theo kế hoạch.
+[0160](../decisions/0160-after-the-second-run-obey-what-is-decided-and-learn-taste.md) (mục 22.1 của kế hoạch). **Chủ repo duyệt cùng ngày: «Theo khuyến nghị»**, đáp câu «Đề bài 0024, 10 câu: theo khuyến nghị?» (hai lựa chọn «Theo khuyến nghị» và «Chưa, cần sửa»): cả mười câu hỏi mở theo khuyến nghị, 1a đến 10a. Câu 7a, 8a và 9a là lời cho phép đổi các đoạn của `contract.md` mà chúng nêu (đoạn «Not a ledger: the waiting list» ở hai chỗ; dòng `decisions` của bảng sổ và đoạn `### decisions`) ở mục 22.2 và 22.3; câu 10a giữ nguyên đoạn `### structure`. Lời duyệt không chốt ngưỡng nào của thước đo mới (mục «Thước đo mới» chỉ là đề xuất, chủ repo chốt từng ngưỡng ở mục 22.4, trước khi có số nào), và không mở mục 22.2 hay 22.3 trước: mỗi mục là một phiên chạy theo kế hoạch. Trước lời ấy chủ repo được báo mục 22.1 vượt trần 350 nghìn token mới và cho làm tiếp tới 750 nghìn.
 
 ## Intent
 
@@ -288,7 +285,7 @@ ngưỡng bản 4 (mục 22.4), các lời đáp mức repo trước lượt đo
 
 ## Open questions
 
-Mười câu. Một lời cho cả mười: «Theo khuyến nghị» (1a đến 10a).
+Đã đáp: «Theo khuyến nghị», chủ repo, 2026-12-02, cho cả mười câu: **1a đến 10a**.
 
 1. **Điều gì là khó hoàn tác?** Khuyến nghị: **1a**.
    - 1a. Danh sách đóng: bảy ô của tầng cấu trúc; bốn lời riêng của chủ repo (khuôn màn mới, màu gốc, logo, bộ biểu tượng);
