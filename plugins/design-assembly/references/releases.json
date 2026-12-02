@@ -737,6 +737,13 @@
       "scripts": "b5a1f98702558de45401781faf91bdbc44a3c493",
       "tool": "da18b91f1248366f25769dcc3fd6fcbf5af7f864",
       "note": "The layout of a screen is decided once for the repository (item 21.2, spec 0023): the structure ledger goes to version 2 with rows for every entity (entity \"*\", one per task; in _shared.yaml of a folder), read by every pair with no row of its own except a part that lives by another; the first undecided pair asks one question for the repository, screens:layout:*, and structure-record --waiting ID writes its rows as waiting on it; decide --ask refuses a pair's own layout question while that question waits or is answered."
+    },
+    {
+      "version": "0.114.0",
+      "templates": "468c8202f706aecb0239cb58563d541b4280d008",
+      "scripts": "b5a1f98702558de45401781faf91bdbc44a3c493",
+      "tool": "ca4e16761f13d9aa582518819e81e1fb5e9188ea",
+      "note": "The structure-first gate reads the repository's rows (item 21.3, spec 0023): a pair with no row of its own is decided by the row for every entity of its task, as structure-coverage reads it; settled, the gate is green; still waiting on the owner, it is red once, on the branch that brings the question in, and a later branch is green with one note naming the question (answer 3a). The gate's own failing copy adds a command, which no row for every entity answers."
     }
   ]
 }

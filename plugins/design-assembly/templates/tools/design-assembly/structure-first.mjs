@@ -12,11 +12,17 @@ import path from "node:path";
 import { branchBase } from "./owner-calls.mjs";
 import { MODEL, modelOfFiles, offersOf, structureRowProblems } from "./screen-actions.mjs";
 import {
+  EVERY_ENTITY,
   fragmentsFolder,
   ledgerOfFiles,
   readScreenLedger,
+  repositoryRow,
   SCREEN_LEDGER,
+  STRUCTURE_FOLDER,
   STRUCTURE_LEDGER,
+  STRUCTURE_SHARED,
+  structureOfText,
+  WAITING_ON,
 } from "./screen-ledger.mjs";
 import { pairsOf, STRUCTURE_KEYS } from "./structure-facts.mjs";
 
@@ -32,6 +38,10 @@ const NO_SCREENS_BEFORE =
 // What to do, said once at the end of the line.
 export const WHAT_TO_DO =
   "put the question structure-facts.mjs gives for the pair to the owner and write the answer with structure-record.mjs; an agent never writes or infers the owner's words";
+
+// What to do while the repository's question waits, said once at the end of its line.
+export const WAITING_TO_DO =
+  "the owner answers it once for the repository and structure-record.mjs writes the words; later branches built on its proposal only note it; an agent never writes or infers the owner's words";
 
 const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 // What a person fills in to run an action, as one text: what its form asks.
@@ -129,6 +139,24 @@ export function structureTouched({ base, screens, model, keys = STRUCTURE_KEYS }
   });
 }
 
+// The rows that answer a pair: its own, or with none, the repository's row of its task (spec
+// 0023), but for a part that lives by another, whose home is its parent's record. As
+// structure-coverage reads them.
+function answeringRows(rows, pair) {
+  const own = rows.filter(
+    (row) => String(row.entity) === pair.entity && String(row.task) === pair.task,
+  );
+  const every = own.length === 0 && !pair.via ? repositoryRow(rows, pair.task) : undefined;
+  return every ? [every] : own;
+}
+
+// The question a repository's row waits on, or null: its id, where `decided` still says
+// `waiting:<id>`.
+const waitingOn = (row) =>
+  String(row?.entity) === EVERY_ENTITY
+    ? (WAITING_ON.exec(String(row?.decided ?? ""))?.[1] ?? null)
+    : null;
+
 // The touched pairs the structure ledger does not answer, each with what it lacks. `structure` is
 // the ledger as `readStructure` reads it, or null where the repository has none. `said` lists the
 // pairs another row of the gate already holds (`entity × task`): they are left to it.
@@ -137,9 +165,7 @@ export function structureUndecided({ base, screens, model, structure, keys, said
   const file = structure?.file ?? STRUCTURE_LEDGER;
   return structureTouched({ base, screens, model, keys }).flatMap((pair) => {
     if (said.includes(`${pair.entity} × ${pair.task}`)) return [];
-    const matching = rows.filter(
-      (row) => String(row.entity) === pair.entity && String(row.task) === pair.task,
-    );
+    const matching = answeringRows(rows, pair);
     const lacks =
       structure === null || structure === undefined
         ? [`there is no ${file}`]
@@ -148,6 +174,42 @@ export function structureUndecided({ base, screens, model, structure, keys, said
           : matching.flatMap((row) => structureRowProblems(row, pair.via).problems);
     return lacks.length === 0 ? [] : [{ ...pair, lacks }];
   });
+}
+
+// The touched pairs only a repository's row still waiting on the owner answers, by question (answer
+// 3a of spec 0023): `fresh` where this branch brings the question in, its rows not on the main
+// branch yet, so the gate is red once there; a later branch only notes it. `base.structure` is the
+// main branch's ledger as `structureOfText` reads it, or null.
+export function structureWaiting({ base, screens, model, structure, keys }) {
+  const rows = (structure?.rows ?? []).filter(object);
+  const before = new Set(
+    (base?.structure?.rows ?? [])
+      .filter(object)
+      .map(waitingOn)
+      .filter((id) => id !== null),
+  );
+  const questions = new Map();
+  for (const pair of structureTouched({ base, screens, model, keys })) {
+    const matching = answeringRows(rows, pair);
+    const id = matching.length === 1 ? waitingOn(matching[0]) : null;
+    if (id === null || structureRowProblems(matching[0], pair.via).problems.length > 0) continue;
+    if (!questions.has(id)) questions.set(id, { id, fresh: !before.has(id), pairs: [] });
+    questions.get(id).pairs.push(pair);
+  }
+  return [...questions.values()];
+}
+
+const pairLine = (pair) =>
+  `${pair.entity} × ${pair.task} on ${pair.screens.length > 0 ? pair.screens.join(", ") : "no screen yet"} (this branch ${pair.why.join(", ")})`;
+
+// The lines a later branch notes, without failing: one for each question its pairs wait on.
+export function structureFirstNotes(input) {
+  return structureWaiting(input)
+    .filter((question) => !question.fresh)
+    .map(
+      (question) =>
+        `waiting: ${question.pairs.map(pairLine).join("; ")} follow the repository's layout question ${question.id}, which waits on the owner; built on its proposal until the owner answers`,
+    );
 }
 
 // For the gate: what is wrong, in one line, or null. Each pair with its screens, its actions and
@@ -165,11 +227,23 @@ export function structureFirstProblem(input) {
     );
   }
   const open = structureUndecided(input);
-  if (open.length === 0) return null;
-  const line = (pair) =>
-    `${pair.entity} × ${pair.task} on ${pair.screens.length > 0 ? pair.screens.join(", ") : "no screen yet"} (this branch ${pair.why.join(", ")}): ${pair.lacks.join("; ")}`;
+  const fresh = structureWaiting(input).filter((question) => question.fresh);
+  if (open.length === 0 && fresh.length === 0) return null;
+  const line = (pair) => `${pairLine(pair)}: ${pair.lacks.join("; ")}`;
   const more = open.length > 3 ? `; and ${open.length - 3} more` : "";
-  return `not decided before it is built: ${open.slice(0, 3).map(line).join("; ")}${more}; ${WHAT_TO_DO}`;
+  const parts = [
+    ...(open.length > 0
+      ? [
+          `not decided before it is built: ${open.slice(0, 3).map(line).join("; ")}${more}; ${WHAT_TO_DO}`,
+        ]
+      : []),
+    // Red once, on the branch that brings the repository's question in (answer 3a of spec 0023).
+    ...fresh.map(
+      (question) =>
+        `waits on the owner: ${question.pairs.map(pairLine).join("; ")} follow the repository's layout question ${question.id}, which this branch brings in; ${WAITING_TO_DO}`,
+    ),
+  ];
+  return parts.join("; ");
 }
 
 // Why nothing could be compared, as the gate says it when it is a fault.
@@ -198,6 +272,7 @@ export function readStructureBranch(root, check = STRUCTURE_FIRST_CHECK, main = 
     `${model}/`,
     ledgerFile,
     `${fragmentsFolder(ledgerFile)}/`,
+    ...STRUCTURE_FILES,
   );
   if (listed.status !== 0) {
     return { base: null, problem: `git could not list ${ledgerFile} and ${model} at ${base}` };
@@ -212,7 +287,11 @@ export function readStructureBranch(root, check = STRUCTURE_FIRST_CHECK, main = 
   }
   const under = `${model}/`;
   const screens = ledgerOfFiles(
-    Object.fromEntries(Object.entries(files).filter(([name]) => !name.startsWith(under))),
+    Object.fromEntries(
+      Object.entries(files).filter(
+        ([name]) => !name.startsWith(under) && !STRUCTURE_FILES.includes(name),
+      ),
+    ),
     ledgerFile,
   );
   if (screens === null) return { base: null, note: NO_SCREENS_BEFORE };
@@ -226,9 +305,21 @@ export function readStructureBranch(root, check = STRUCTURE_FIRST_CHECK, main = 
             .map(([name, text]) => [name.slice(under.length), text]),
         ),
       ),
+      structure: baseStructure(files),
     },
     ...(found.fetched ? { note: found.fetched } : {}),
   };
+}
+
+// Where the main branch keeps the repository's rows of the structure ledger: its shared part where
+// the ledger is a folder, else the one file.
+const STRUCTURE_FILES = [`${STRUCTURE_FOLDER}/${STRUCTURE_SHARED}`, STRUCTURE_LEDGER];
+
+// The main branch's structure ledger as far as the gate reads it, the rows for every entity, as
+// `structureOfText` reads them; null where it has none.
+function baseStructure(files) {
+  const file = STRUCTURE_FILES.find((name) => typeof files[name] === "string");
+  return file === undefined ? null : structureOfText(files[file], file);
 }
 
 // The main branch the tool data names, where the repository's has another name; null otherwise.

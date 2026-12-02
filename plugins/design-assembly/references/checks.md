@@ -756,6 +756,17 @@ branch changes the action createItem): there is no design/structure.yaml; put th
 structure-facts.mjs gives for the pair to the owner and write the answer with structure-record.mjs;
 an agent never writes or infers the owner's words`.
 
+A pair with no row of its own is answered by the repository's row of its task (`entity: "*"`,
+spec 0023), as `structure-coverage` reads it; a part that lives by another and a command keep to
+rows of their own. Where that row is settled the pair is decided and the row is green. Where its
+`decided` still says `waiting:<id>`, the gate is red once, on the branch that brings the question
+in (the main branch has no row for every entity waiting on that id): one line, `waits on the
+owner: ...`, naming the pairs and the question. A later branch whose pairs only such a row answers
+is green and says, in one note for each question, `waiting: ... follow the repository's layout
+question <id>, which waits on the owner`. This holds beside `structure-coverage` too: that row is
+green on a waiting row, so the question is said here, once, never left to it. A ledger of version
+1 has no such rows and reads as before.
+
 A branch that changes none of the three is green, and so is the main branch: what it already has
 is not held to this row. Outside git, with no commit yet, and on a branch that brings the ledger of
 screens itself (the main branch has none), nothing is compared and the row says so without failing.
