@@ -1,0 +1,251 @@
+// The copies a run of the scoreboard builds in (item 21.4, question 2a of the redecision sheet;
+// docs/scoreboard/blind-verdicts.md). Both are made at once, from the tag of the plugin measured, in
+// two new folders with neutral names directly under a trusted root (~/dev by default): a headless
+// builder in an untrusted folder, such as a session's scratchpad, does not load the copy's CLAUDE.md,
+// AGENTS.md or rules, and the first run lost a quarter of a million tokens finding that out. Which
+// folder is which branch stays in the notes of the run, never in the copies. Before the copies go,
+// what the builders asked (the waiting list, the ledger of decisions, decision pages) is copied into
+// the run's record. A snapshot keeps the ledgers of a copy as they stand when a build starts, so the
+// deviation of the other branch is measured against what that build could read.
+import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import {
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { homedir } from "node:os";
+import path from "node:path";
+
+import { LEDGER } from "./scoreboard_count.mjs";
+
+// What the lab keeps about measuring, gone from both copies (copies.both of tasks/v1.json).
+const LAB = [
+  "docs/scoreboard",
+  "docs/trials",
+  "docs/plan",
+  "mk/scoreboard.mk",
+  "mk/plan.mk",
+  /^tools\/scoreboard[^/]*\.mjs$/,
+  /^tools\/plan[^/]*\.mjs$/,
+  /^wiki\/specs\/0022-[^/]*\.md$/,
+  /^wiki\/decisions\/0158-[^/]*\.md$/,
+];
+const LAB_INDEX = /\b(0022|0158)-/;
+const LAB_LOG = /tờ điểm|Chứng và gọn|giai đoạn 20\b/i;
+// What the plugin brings, gone from the control copy (copies.C of tasks/v1.json); design/columns.json
+// stays, since the app imports it.
+const PLUGIN = [
+  "design",
+  "tools/design-assembly",
+  "mk/design.mk",
+  "mk/design-assembly.mk",
+  "mk/plugin.mk",
+  "plugins",
+  ".claude-plugin",
+  ".claude/rules/ui.md",
+  ".claude/rules/design-assembly.md",
+  "tests/plugin-vocabulary.test.ts",
+  "tests/plugin-manifest.test.ts",
+  "tests/screens-ledger.test.ts",
+  "tests/typed-table.test.tsx",
+  "tests/e2e/floating-parts.spec.ts",
+  "tests/e2e/screen-actions-seen.spec.ts",
+  "tests/e2e/templates.spec.ts",
+  "tests/e2e/frame.spec.ts",
+];
+const KEEP_IN_C = ["design/columns.json"];
+const RECORD = "copies.json";
+// The ledgers a build is measured against, kept by a snapshot: those `m1` reads (countSilent); the
+// ledger of decisions and the waiting list are read by `m3` only, on the copy itself.
+const SNAPSHOT = [LEDGER.tokens, LEDGER.registry, LEDGER.behaviors, LEDGER.states];
+// What a builder writes for the owner to answer.
+const ASKED = [/^design\/waiting\//, /^design\/decisions\.yaml$/, /^wiki\/decisions\/[^/]+\.md$/];
+
+const run = (command, args, options = {}) => {
+  const done = spawnSync(command, args, { encoding: "utf8", ...options });
+  if (done.status !== 0) {
+    throw new Error(`${command} ${args.join(" ")}: ${String(done.stderr || done.stdout).trim()}`);
+  }
+  return String(done.stdout).trim();
+};
+const git = (dir, ...args) => run("git", ["-C", dir, ...args]);
+
+// Every file under dir, as paths relative to it, outside .git.
+const filesOf = (dir, under = "") =>
+  readdirSync(path.join(dir, under)).flatMap((name) => {
+    const rel = under ? `${under}/${name}` : name;
+    if (rel === ".git") return [];
+    // A link is a file here: never followed, so nothing outside the copy is read or removed.
+    return lstatSync(path.join(dir, rel)).isDirectory() ? filesOf(dir, rel) : [rel];
+  });
+// Folders left empty by what was removed, removed too, deepest first.
+const pruneEmpty = (dir, under = "") => {
+  for (const name of readdirSync(path.join(dir, under))) {
+    const rel = under ? `${under}/${name}` : name;
+    if (rel !== ".git" && lstatSync(path.join(dir, rel)).isDirectory()) pruneEmpty(dir, rel);
+  }
+  if (under && readdirSync(path.join(dir, under)).length === 0)
+    rmSync(path.join(dir, under), { recursive: true });
+};
+const matches = (rel, rule) =>
+  rule instanceof RegExp ? rule.test(rel) : rel === rule || rel.startsWith(`${rule}/`);
+const dropLines = (file, pattern) => {
+  if (!existsSync(file)) return;
+  const kept = readFileSync(file, "utf8")
+    .split("\n")
+    .filter((line) => !pattern.test(line));
+  writeFileSync(file, kept.join("\n"));
+};
+// The section of AGENTS.md that points to the plugin's floor, gone with the plugin.
+const dropFloor = (file) => {
+  if (!existsSync(file)) return;
+  const text = readFileSync(file, "utf8");
+  const at = text.search(/^## Design floor\b/m);
+  if (at < 0) return;
+  const next = text.slice(at + 3).search(/^## /m);
+  writeFileSync(file, text.slice(0, at) + (next < 0 ? "" : text.slice(at + 3 + next)));
+};
+
+// The root a headless builder trusts: ~/dev itself, as the real path says, never a temporary
+// folder or a session's scratchpad (a link into one included).
+const trustedRoot = () => path.join(homedir(), "dev");
+const untrusted = (root) => {
+  const real = (dir) => (existsSync(dir) ? realpathSync(dir) : path.resolve(dir));
+  return real(root) !== real(trustedRoot());
+};
+const NEUTRAL = /^workbench-[0-9a-f]{6}$/;
+const neutralName = () => `workbench-${randomBytes(3).toString("hex")}`;
+
+function makeCopy({ repo, tag, dir, branch }) {
+  mkdirSync(dir);
+  const archive = spawnSync("git", ["-C", repo, "archive", "--format=tar", tag], {
+    maxBuffer: 1 << 30,
+  });
+  if (archive.status !== 0) throw new Error(`git archive ${tag}: ${archive.stderr}`);
+  run("tar", ["-x", "-C", dir], { input: archive.stdout, encoding: "buffer" });
+  const drop = branch === "C" ? [...LAB, ...PLUGIN] : LAB;
+  for (const rel of filesOf(dir)) {
+    if (KEEP_IN_C.includes(rel)) continue;
+    if (drop.some((rule) => matches(rel, rule))) rmSync(path.join(dir, rel), { force: true });
+  }
+  pruneEmpty(dir);
+  dropLines(path.join(dir, "wiki/index.md"), LAB_INDEX);
+  dropLines(path.join(dir, "wiki/log.md"), LAB_LOG);
+  if (branch === "C") dropFloor(path.join(dir, "AGENTS.md"));
+  run("git", ["init", "-q", "-b", "main", dir]);
+  git(dir, "add", "-A");
+  git(
+    dir,
+    "-c",
+    "user.name=Builder",
+    "-c",
+    "user.email=builder@example.invalid",
+    "commit",
+    "-q",
+    "-m",
+    "start",
+  );
+  return git(dir, "rev-parse", "HEAD");
+}
+
+// Both copies at once, in new neutral folders directly under `root`. The notes keep which is which.
+export function prepareCopies({ repo, tag, root, notes, untrustedRootOk = false }) {
+  if (!tag) throw new Error("--tag names the tag of the plugin measured");
+  if (!notes) throw new Error("--notes names the run's notes folder, outside the copies");
+  if (!existsSync(root) || !statSync(root).isDirectory())
+    throw new Error(`${root} is not a folder`);
+  if (untrusted(root) && !untrustedRootOk) {
+    throw new Error(
+      `${root} is not trusted by a headless builder: make the copies directly under ${trustedRoot()}, never in a temporary folder or a scratchpad`,
+    );
+  }
+  const record = path.join(notes, RECORD);
+  if (existsSync(record)) throw new Error(`${record} already names the copies of a run`);
+  mkdirSync(notes, { recursive: true });
+  const made = [];
+  try {
+    for (const branch of ["P", "C"]) {
+      let dir = path.join(root, neutralName());
+      while (existsSync(dir)) dir = path.join(root, neutralName());
+      made.push({ branch, dir });
+      made[made.length - 1].base = makeCopy({ repo, tag, dir, branch });
+    }
+  } catch (error) {
+    // Half a pair is no pair: the folders this call made go, so no orphan stays under the root.
+    for (const copy of made) rmSync(copy.dir, { recursive: true, force: true });
+    throw error;
+  }
+  writeFileSync(record, `${JSON.stringify({ tag, root, made }, null, 2)}\n`);
+  return made;
+}
+
+// The ledgers of a copy as they stand now, the moment a build starts, into a new folder.
+export function snapshotLedgers(from, into) {
+  if (existsSync(into)) throw new Error(`${into} already holds a snapshot`);
+  const kept = SNAPSHOT.filter((rel) => existsSync(path.join(from, rel)));
+  if (kept.length === 0)
+    throw new Error(`${from} has no ledger to keep: is it the copy of branch P?`);
+  for (const rel of kept) {
+    mkdirSync(path.dirname(path.join(into, rel)), { recursive: true });
+    cpSync(path.join(from, rel), path.join(into, rel));
+  }
+  return kept;
+}
+
+// What the builders of a copy wrote for the owner, since the copy was made, committed or not.
+const askedIn = (copy) => {
+  const added = [
+    ...git(copy.dir, "diff", "--name-only", "--no-renames", "--diff-filter=AM", copy.base).split(
+      "\n",
+    ),
+    // Untracked files, ignored ones too: a waiting list the copy ignores is still what was asked.
+    ...git(copy.dir, "ls-files", "--others").split("\n"),
+  ].filter(Boolean);
+  return [...new Set(added)]
+    .filter((rel) => ASKED.some((rule) => rule.test(rel)))
+    .filter((rel) => existsSync(path.join(copy.dir, rel)))
+    .sort()
+    .map((rel) => ({
+      copy: path.basename(copy.dir),
+      branch: copy.branch,
+      file: rel,
+      text: readFileSync(path.join(copy.dir, rel), "utf8"),
+    }));
+};
+
+// Copy what the builders asked into `into`, then remove the copies the notes name, and only those.
+export function removeCopies({ notes, into }) {
+  const record = path.join(notes ?? "", RECORD);
+  if (!notes || !existsSync(record)) throw new Error(`no copies are recorded in ${record}`);
+  if (!into) throw new Error("--into names the file of the run's record that keeps the questions");
+  const { root, made } = JSON.parse(readFileSync(record, "utf8"));
+  for (const copy of made) {
+    const dir = path.resolve(copy.dir);
+    const home = existsSync(dir) ? realpathSync(dir) : dir;
+    const fits =
+      NEUTRAL.test(path.basename(dir)) &&
+      path.dirname(dir) === path.resolve(root) &&
+      existsSync(dir) &&
+      realpathSync(git(dir, "rev-parse", "--show-toplevel")) === home &&
+      git(dir, "rev-list", "--max-parents=0", "HEAD") === copy.base;
+    if (!fits) {
+      throw new Error(
+        `${copy.dir} is not a copy this run made (a workbench folder directly under ${root}, its own repository, starting at ${copy.base}): nothing is removed`,
+      );
+    }
+  }
+  const asked = made.flatMap(askedIn);
+  mkdirSync(path.dirname(into), { recursive: true });
+  writeFileSync(into, `${JSON.stringify(asked, null, 2)}\n`);
+  for (const copy of made) rmSync(copy.dir, { recursive: true, force: true });
+  rmSync(record);
+  return asked;
+}

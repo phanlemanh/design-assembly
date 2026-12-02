@@ -23,7 +23,7 @@ export const REVIEWER_KINDS = ["structure-cell-without-row", "self-declared"];
 // The code of a screen: sources under src/, without tests, stories and generated files.
 const SOURCE = /^src\/(?!generated\/).+(?<!\.test|\.spec|\.stories)\.(tsx?|jsx?|css)$/;
 const SCREEN_LIST = "src/screens.ts";
-const LEDGER = {
+export const LEDGER = {
   tokens: "design/tokens.json",
   registry: "design/component-registry.json",
   behaviors: "design/behaviors.md",

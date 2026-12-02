@@ -3,16 +3,26 @@
 //
 //   node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N]
 //     the words a build of SCREEN gets; the same on both branches, their fingerprint on stderr
-//   node tools/scoreboard_run.mjs --labels SCREEN,...  a new table of labels, and its fingerprint
+//   node tools/scoreboard_run.mjs --labels SCREEN,... [--run FILE]
+//     a new table of labels, and its fingerprint; with the run file of the method's second version,
+//     the fingerprint seals the M1 counts with the labels, and it is refused while one is not final
+//   node tools/scoreboard_run.mjs --question SCREEN    what the owner is asked on one screen
+//   node tools/scoreboard_run.mjs --prepare --tag TAG --notes DIR [--root DIR]
+//   node tools/scoreboard_run.mjs --snapshot --from DIR --into DIR
+//   node tools/scoreboard_run.mjs --remove --notes DIR --into FILE
+//     the copies of a run, made in trusted folders, the ledgers as a build starts, and the questions
+//     kept before the copies go (tools/scoreboard_copies.mjs)
 //   node tools/scoreboard_run.mjs --trend              one line per run, in the order of their days
 //   node tools/scoreboard_run.mjs --check              the task sets and the runs are in order
 import { spawnSync } from "node:child_process";
 import { randomBytes, randomInt } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { fingerprint, historyProblems, versionProblems } from "./scoreboard.mjs";
+import { prepareCopies, removeCopies, snapshotLedgers } from "./scoreboard_copies.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BOARD = path.join(ROOT, "docs/scoreboard");
@@ -35,6 +45,21 @@ const SCREEN_KEYS = ["id", "order", "kind", "route", "prompt"];
 const VERSIONS = ["plugin_version", "task_set_version", "definition_version", "thresholds_version"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const NOT_MEASURED = "chưa đo";
+
+// The method's second version (item 21.4, question 2a of the redecision sheet), named by the run
+// file's method_version: each screen asked on its own, the M1 counts sealed with the labels, the
+// builders' questions kept. A run that names none was measured by the first. The definition and
+// the five thresholds are the same under both: only how a run is taken changes.
+export const METHOD_TWO = 2;
+const secondMethod = (run) => Number(run?.method_version ?? 1) >= METHOD_TWO;
+// The counts a reviewer and the machine give before anyone sees a build: sealed with the labels.
+const SEALED_CELLS = ["M1-machine", "M1-reviewer"];
+
+// What the owner is asked on one screen: both builds may be taken, or neither.
+export const verdictQuestion = (screenId) =>
+  `Màn ${screenId}: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?`;
+// A method-2 verdict answers the very words of its screen's question.
+const ASKS_EACH = (question, screenId) => question.trim() === verdictQuestion(screenId);
 
 const filled = (text) => typeof text === "string" && text.trim() !== "";
 
@@ -70,6 +95,46 @@ export const promptFor = (tasks, screenId, branch) => {
   return `${screen.prompt}\n\n${tasks.closing}`;
 };
 
+// The M1 counts of each screen of each branch, in one order.
+const countsOf = (run) =>
+  (run?.screens ?? [])
+    .map((screen) => ({
+      id: screen.id,
+      ...Object.fromEntries(
+        BRANCHES.map((branch) => [
+          branch,
+          Object.fromEntries(SEALED_CELLS.map((cell) => [cell, screen[branch]?.[cell] ?? null])),
+        ]),
+      ),
+    }))
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+const unfinalCounts = (run) =>
+  countsOf(run).flatMap((screen) =>
+    BRANCHES.flatMap((branch) =>
+      SEALED_CELLS.map((cell) =>
+        cellProblem(`${screen.id} ${branch} ${cell}`, screen[branch][cell]),
+      ),
+    ).filter(Boolean),
+  );
+
+// The seal of the method's second version: the labels and the M1 counts in one fingerprint, so a
+// count changed after the labels were drawn no longer matches. Refused while a count is not final.
+export const sealFingerprint = (labels, run) => {
+  const open = unfinalCounts(run);
+  if (open.length > 0) {
+    throw new Error(`the M1 counts are not final before the seal: ${open.join("; ")}`);
+  }
+  return fingerprint({ labels, counts: countsOf(run) });
+};
+const sealOf = (run) => {
+  if (!secondMethod(run)) return fingerprint(run.labels);
+  try {
+    return sealFingerprint(run.labels, run);
+  } catch {
+    return null;
+  }
+};
+
 // For each screen, which build stands under A and which under B, drawn at random, with a salt so the
 // fingerprint cannot be undone by trying the few tables there are.
 export const makeLabels = (screenIds) => ({
@@ -98,6 +163,11 @@ const verdictProblems = (run, screens) =>
     if (!DAY.test(verdict.on ?? "")) found.push(`${label} has no day (YYYY-MM-DD)`);
     if (!filled(verdict.question))
       found.push(`${label} does not say the question the words answered`);
+    else if (secondMethod(run) && !ASKS_EACH(verdict.question, verdict.screen)) {
+      found.push(
+        `${label}: the question offers A or B only; ask on ${verdict.screen} alone, offering both and neither, per screen`,
+      );
+    }
     if (typeof verdict.accepted !== "boolean") {
       found.push(`${label} does not say whether the owner took it`);
     }
@@ -147,6 +217,9 @@ const labelProblems = (run) => {
 
 export const runFileProblems = (run, tasks) => {
   const found = [];
+  if (run?.method_version !== undefined && ![1, 2].includes(run.method_version)) {
+    found.push(`${run?.id}: method_version is 1 or 2, not ${JSON.stringify(run.method_version)}`);
+  }
   if (!filled(run?.id)) found.push("a run has no id");
   if (!DAY.test(run?.day ?? "")) found.push(`${run?.id} has no day`);
   for (const key of VERSIONS) {
@@ -175,7 +248,12 @@ export const runFileProblems = (run, tasks) => {
     );
   }
   found.push(...labelProblems(run ?? {}));
-  if (run?.labels && run.labels_hash !== fingerprint(run.labels)) {
+  if (secondMethod(run) && run.finished === true && !Array.isArray(run.asked)) {
+    found.push(
+      `${run.id} keeps no questions the builders asked: copy them into asked before the copies go`,
+    );
+  }
+  if (run?.labels && run.labels_hash !== sealOf(run)) {
     found.push(`${run.id}: the labels do not match the fingerprint sealed before the verdicts`);
   }
   return found;
@@ -223,6 +301,14 @@ export const sealedProblems = (repo, file, run) => {
   }
   if (then.labels_hash !== run.labels_hash)
     found.push(`${run.id}: ${at} sealed another fingerprint of the labels`);
+  if (secondMethod(run)) {
+    const open = unfinalCounts(then);
+    if (open.length > 0) {
+      found.push(`${run.id}: the M1 counts were not final at the seal ${at}: ${open.join("; ")}`);
+    } else if (JSON.stringify(countsOf(then)) !== JSON.stringify(countsOf(run))) {
+      found.push(`${run.id}: the M1 counts changed after the seal ${at}`);
+    }
+  }
   if ((then.verdicts ?? []).length > 0 || then.labels) {
     found.push(
       `${run.id}: ${at} already holds verdicts or the labels: the seal must stand before the first verdict`,
@@ -370,7 +456,29 @@ const main = (args) => {
       console.error(`fingerprint ${fingerprint(words)}`);
     } else if (flag === "--labels") {
       const labels = makeLabels((value ?? "").split(",").filter(Boolean));
-      console.log(JSON.stringify({ labels, labels_hash: fingerprint(labels) }, null, 2));
+      const file = option(args, "--run", null);
+      const given = file ? JSON.parse(readFileSync(file, "utf8")) : null;
+      const hash = secondMethod(given) ? sealFingerprint(labels, given) : fingerprint(labels);
+      console.log(JSON.stringify({ labels, labels_hash: hash }, null, 2));
+    } else if (flag === "--question") {
+      console.log(verdictQuestion(value));
+    } else if (flag === "--prepare") {
+      const copies = prepareCopies({
+        repo: ROOT,
+        tag: option(args, "--tag", ""),
+        root: option(args, "--root", path.join(homedir(), "dev")),
+        notes: option(args, "--notes", ""),
+      });
+      console.log(JSON.stringify(copies, null, 2));
+    } else if (flag === "--snapshot") {
+      const kept = snapshotLedgers(option(args, "--from", ""), option(args, "--into", ""));
+      console.log(kept.join("\n"));
+    } else if (flag === "--remove") {
+      const asked = removeCopies({
+        notes: option(args, "--notes", ""),
+        into: option(args, "--into", ""),
+      });
+      console.log(`${asked.length} file(s) the builders wrote, kept; the copies are removed`);
     } else if (flag === "--trend") {
       const lines = trend(readRuns().map((r) => r.run));
       console.log(lines.length > 0 ? lines.join("\n") : "no run yet");
@@ -381,7 +489,7 @@ const main = (args) => {
       return found.length === 0 ? 0 : 1;
     } else {
       throw new Error(
-        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] | --labels SCREEN,... | --trend | --check",
+        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] | --labels SCREEN,... [--run FILE] | --question SCREEN | --prepare --tag TAG --notes DIR [--root DIR] | --snapshot --from DIR --into DIR | --remove --notes DIR --into FILE | --trend | --check",
       );
     }
     return 0;

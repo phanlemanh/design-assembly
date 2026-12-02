@@ -19,6 +19,14 @@ Luật, giữ bởi `make scoreboard-check` (`tools/scoreboard.mjs`, bài kiểm
 - Ngưỡng «settled» phải có lời chủ repo nguyên văn, ngày và câu hỏi lời ấy đáp. Máy không viết lời ấy.
 - Ngưỡng đã được dùng để phán một lượt đo thì không sửa tại chỗ: bản cũ sang `superseded` kèm ngày và lý do.
 
+## Bản sao và cách đo bản 2
+
+`tools/scoreboard_copies.mjs`, gọi qua `tools/scoreboard_run.mjs` (`--prepare`, `--snapshot`, `--remove`), dựng hai bản sao
+của một lượt đo trong hai thư mục tên trung tính ngay dưới `~/dev/`, chụp sổ lúc mỗi bản dựng bắt đầu, và chép các câu người
+dựng hỏi vào hồ sơ lượt đo trước khi gỡ bản sao. Lượt đo ghi `"method_version": 2` thì `make scoreboard-check` giữ thêm: chấm
+từng màn có «cả hai» và «không cái nào», số M1 xong và được niêm cùng nhãn, và trường `asked`. Cách làm từng bước:
+[blind-verdicts.md](blind-verdicts.md).
+
 ## Lệnh đếm
 
 `tools/scoreboard_count.mjs` (bài kiểm `tools/scoreboard_count_test.mjs`) đọc một bản dựng như một dải commit

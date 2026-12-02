@@ -4,7 +4,15 @@
 // Run with `node --test tools/scoreboard_run_test.mjs`.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -18,9 +26,12 @@ import {
   promptFor,
   runFileProblems,
   sealedProblems,
+  sealFingerprint,
   taskSetProblems,
   trend,
+  verdictQuestion,
 } from "./scoreboard_run.mjs";
+import { prepareCopies, removeCopies, snapshotLedgers } from "./scoreboard_copies.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tasks = () =>
@@ -303,4 +314,229 @@ test("a finished run on the main branch is never rewritten", () => {
   // An unfinished run may still be filled in.
   const open = { ...run(), finished: false };
   assert.deepEqual(frozenProblems([open], [{ ...open, verdicts: [] }]), []);
+});
+
+// ---- the method's second version (method_version 2; item 21.4, question 2a of the redecision sheet) ----
+
+const runV2 = () => {
+  const given = run();
+  const labels = given.labels;
+  const v2 = { ...given, method_version: 2 };
+  v2.verdicts = [{ ...given.verdicts[0], question: verdictQuestion("pending") }];
+  v2.labels_hash = sealFingerprint(labels, v2);
+  return v2;
+};
+
+test("method 2: each screen is asked on its own, offering both and neither, never A or B only", () => {
+  assert.match(verdictQuestion("create"), /^Màn create: .*A, B, cả hai hay không cái nào\?/);
+  assert.deepEqual(runFileProblems(runV2(), tasks()), []);
+  const forced = runV2();
+  forced.verdicts[0].question = "Ba màn A/B: anh nhận bản nào ở mỗi màn?";
+  assert.match(runFileProblems(forced, tasks()).join("\n"), /both and neither, per screen/);
+  const other = runV2();
+  other.verdicts[0].question = verdictQuestion("edit");
+  assert.match(runFileProblems(other, tasks()).join("\n"), /both and neither, per screen/);
+  // A run of the first method keeps its own question.
+  const first = run();
+  first.verdicts[0].question = "Ba màn A/B: anh nhận bản nào ở mỗi màn?";
+  assert.deepEqual(runFileProblems(first, tasks()), []);
+});
+
+test("method 2: the seal covers the M1 counts, final before the labels are sealed", () => {
+  const changed = runV2();
+  changed.screens[0].P["M1-reviewer"] = 9;
+  assert.match(runFileProblems(changed, tasks()).join("\n"), /do not match the fingerprint/);
+  assert.throws(
+    () => sealFingerprint(run().labels, { ...runV2(), screens: [{ id: "pending", P: {}, C: {} }] }),
+    /not final/,
+  );
+  const sealedRun = { ...runV2(), verdicts: [] };
+  delete sealedRun.labels;
+  const early = structuredClone(sealedRun);
+  early.screens[1].C["M1-machine"] = null;
+  const { dir, shas } = repoWith([early, sealedRun, runV2()], [0, 1, 2]);
+  assert.deepEqual(
+    sealedProblems(dir, "runs/first.json", { ...runV2(), labels_sealed_in: shas[1] }),
+    [],
+  );
+  assert.match(
+    sealedProblems(dir, "runs/first.json", { ...runV2(), labels_sealed_in: shas[0] }).join("\n"),
+    /M1 counts .* not final|M1 counts changed/,
+  );
+});
+
+test("method 2: a finished run keeps the questions the builders asked", () => {
+  const done = finishedRun();
+  done.method_version = 2;
+  done.verdicts = done.verdicts.map((v) => ({ ...v, question: verdictQuestion(v.screen) }));
+  done.labels_hash = sealFingerprint(done.labels, done);
+  assert.match(runFileProblems(done, tasks()).join("\n"), /keeps no questions the builders asked/);
+  done.asked = [{ copy: "workbench-1", branch: "P", file: "design/waiting/q.json", text: "{}" }];
+  assert.deepEqual(runFileProblems(done, tasks()), []);
+});
+
+// A repository shaped like this one, small: what the lab, the plugin and the app each keep.
+const sampleLab = () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "scoreboard-lab-"));
+  made.push(dir);
+  const files = {
+    "AGENTS.md": "# Guide\n\n## Rules\n\nKeep it small.\n\n## Design floor\n\n- read the floor\n",
+    "src/app.tsx": "export const App = () => null;\n",
+    "design/columns.json": "{}\n",
+    "design/tokens.json": "{}\n",
+    "plugins/design-assembly/README.md": "plugin\n",
+    ".claude-plugin/marketplace.json": "{}\n",
+    ".claude/rules/ui.md": "ui\n",
+    "tools/design-assembly/check.mjs": "\n",
+    "tools/scoreboard_run.mjs": "\n",
+    "tools/plan.mjs": "\n",
+    "docs/scoreboard/README.md": "board\n",
+    "docs/plan/plan.json": "{}\n",
+    "docs/trials/x.md": "trial\n",
+    "mk/design.mk": "\n",
+    "mk/scoreboard.mk": "\n",
+    "tests/typed-table.test.tsx": "\n",
+    "wiki/specs/0022-the-scoreboard.md": "spec\n",
+    "wiki/decisions/0158-plan.md": "plan\n",
+    "wiki/decisions/0001-setup.md": "setup\n",
+    "wiki/index.md": "- [0022](specs/0022-the-scoreboard.md)\n- [0001](decisions/0001-setup.md)\n",
+    "wiki/log.md": "- 2026-12-01 — tờ điểm ra đời\n- 2026-11-11 — kho ra đời\n",
+  };
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    writeFileSync(path.join(dir, file), text);
+  }
+  git(dir, "init", "-q", "-b", "main");
+  git(dir, "config", "user.email", "sample@example.invalid");
+  git(dir, "config", "user.name", "Sample");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "lab");
+  git(dir, "tag", "v9.9.9");
+  return dir;
+};
+const exists = (dir, file) => existsSync(path.join(dir, file));
+
+test("method 2: --prepare makes both copies at once in neutral folders of a trusted root, and refuses an untrusted one", () => {
+  const lab = sampleLab();
+  const notes = mkdtempSync(path.join(tmpdir(), "scoreboard-notes-"));
+  const root = mkdtempSync(path.join(tmpdir(), "scoreboard-root-"));
+  made.push(notes, root);
+  assert.throws(() => prepareCopies({ repo: lab, tag: "v9.9.9", root, notes }), /not trusted/);
+  const made2 = prepareCopies({ repo: lab, tag: "v9.9.9", root, notes, untrustedRootOk: true });
+  assert.deepEqual(made2.map((copy) => copy.branch).sort(), ["C", "P"]);
+  for (const copy of made2) {
+    assert.equal(path.dirname(copy.dir), root);
+    assert.doesNotMatch(path.basename(copy.dir), /scoreboard|-p$|-c$|plugin|control/i);
+    assert.equal(git(copy.dir, "rev-list", "--count", "HEAD"), "1");
+    assert.equal(git(copy.dir, "remote"), "");
+    for (const gone of [
+      "docs/scoreboard",
+      "docs/plan",
+      "docs/trials",
+      "tools/scoreboard_run.mjs",
+      "tools/plan.mjs",
+      "mk/scoreboard.mk",
+      "wiki/specs/0022-the-scoreboard.md",
+      "wiki/decisions/0158-plan.md",
+    ]) {
+      assert.equal(exists(copy.dir, gone), false, `${copy.branch} ${gone}`);
+    }
+    assert.doesNotMatch(readFileSync(path.join(copy.dir, "wiki/index.md"), "utf8"), /0022/);
+    assert.doesNotMatch(readFileSync(path.join(copy.dir, "wiki/log.md"), "utf8"), /tờ điểm/);
+    assert.equal(exists(copy.dir, "wiki/decisions/0001-setup.md"), true);
+    assert.equal(exists(copy.dir, "design/columns.json"), true);
+  }
+  const [p, c] = ["P", "C"].map((branch) => made2.find((copy) => copy.branch === branch).dir);
+  assert.equal(exists(p, "plugins/design-assembly/README.md"), true);
+  assert.equal(exists(p, "design/tokens.json"), true);
+  for (const gone of [
+    "plugins",
+    ".claude-plugin",
+    "design/tokens.json",
+    "tools/design-assembly",
+    "mk/design.mk",
+    ".claude/rules/ui.md",
+    "tests/typed-table.test.tsx",
+  ]) {
+    assert.equal(exists(c, gone), false, `C ${gone}`);
+  }
+  assert.doesNotMatch(readFileSync(path.join(c, "AGENTS.md"), "utf8"), /Design floor/);
+  assert.match(readFileSync(path.join(p, "AGENTS.md"), "utf8"), /Design floor/);
+  // Which folder is which branch stays in the notes, not in the copies.
+  const record = JSON.parse(readFileSync(path.join(notes, "copies.json"), "utf8"));
+  assert.equal(record.made.length, 2);
+  assert.throws(
+    () => prepareCopies({ repo: lab, tag: "v9.9.9", root, notes, untrustedRootOk: true }),
+    /already/,
+  );
+});
+
+test("method 2: a snapshot keeps the ledgers as they stood when a build started", () => {
+  const lab = sampleLab();
+  const into = mkdtempSync(path.join(tmpdir(), "scoreboard-snap-"));
+  made.push(into);
+  const kept = snapshotLedgers(lab, path.join(into, "pending"));
+  assert.deepEqual(kept, ["design/tokens.json"]);
+  writeFileSync(path.join(lab, "design/tokens.json"), '{"later": true}\n');
+  assert.equal(readFileSync(path.join(into, "pending/design/tokens.json"), "utf8"), "{}\n");
+  assert.throws(() => snapshotLedgers(lab, path.join(into, "pending")), /already/);
+});
+
+test("method 2: --remove copies the builders' questions and decision pages into the record, then removes only the copies it made", () => {
+  const lab = sampleLab();
+  const notes = mkdtempSync(path.join(tmpdir(), "scoreboard-notes-"));
+  const root = mkdtempSync(path.join(tmpdir(), "scoreboard-root-"));
+  made.push(notes, root);
+  const copies = prepareCopies({ repo: lab, tag: "v9.9.9", root, notes, untrustedRootOk: true });
+  const p = copies.find((copy) => copy.branch === "P").dir;
+  mkdirSync(path.join(p, "design/waiting"), { recursive: true });
+  writeFileSync(path.join(p, "design/waiting/q1.json"), '{"question": "which surface?"}\n');
+  writeFileSync(path.join(p, "wiki/decisions/0002-layout.md"), "# layout\n");
+  const stranger = path.join(root, "someone-else");
+  mkdirSync(stranger);
+  const into = path.join(notes, "asked.json");
+  const asked = removeCopies({ notes, into });
+  const files = asked.map((item) => `${item.branch} ${item.file}`).sort();
+  assert.deepEqual(files, ["P design/waiting/q1.json", "P wiki/decisions/0002-layout.md"]);
+  assert.match(asked.find((item) => item.file.endsWith("q1.json")).text, /which surface/);
+  assert.deepEqual(JSON.parse(readFileSync(into, "utf8")), asked);
+  for (const copy of copies) assert.equal(existsSync(copy.dir), false);
+  assert.equal(existsSync(stranger), true);
+  assert.throws(() => removeCopies({ notes, into }), /no copies/);
+});
+
+test("method 2, kept safe: a link in the tagged tree is removed as a link, never followed, and a tampered record removes nothing", () => {
+  const lab = sampleLab();
+  const outside = mkdtempSync(path.join(tmpdir(), "scoreboard-outside-"));
+  made.push(outside);
+  writeFileSync(path.join(outside, "keep.txt"), "mine\n");
+  symlinkSync(outside, path.join(lab, "docs/plan/elsewhere"));
+  git(lab, "add", "-A");
+  git(lab, "commit", "-q", "-m", "a link");
+  git(lab, "tag", "v9.9.10");
+  const notes = mkdtempSync(path.join(tmpdir(), "scoreboard-notes-"));
+  const root = mkdtempSync(path.join(tmpdir(), "scoreboard-root-"));
+  made.push(notes, root);
+  const copies = prepareCopies({ repo: lab, tag: "v9.9.10", root, notes, untrustedRootOk: true });
+  assert.equal(readFileSync(path.join(outside, "keep.txt"), "utf8"), "mine\n");
+  for (const copy of copies) assert.equal(existsSync(path.join(copy.dir, "docs/plan")), false);
+  const record = path.join(notes, "copies.json");
+  const given = JSON.parse(readFileSync(record, "utf8"));
+  writeFileSync(record, JSON.stringify({ ...given, made: [{ ...given.made[0], dir: outside }] }));
+  assert.throws(
+    () => removeCopies({ notes, into: path.join(notes, "asked.json") }),
+    /nothing is removed/,
+  );
+  assert.equal(existsSync(path.join(outside, "keep.txt")), true);
+});
+
+test("method 2, read strictly: an unknown method_version and one question for several screens are red", () => {
+  assert.match(
+    runFileProblems({ ...runV2(), method_version: "two" }, tasks()).join("\n"),
+    /method_version is 1 or 2/,
+  );
+  const joined = runV2();
+  joined.verdicts[0].question =
+    "Màn pending, create, edit: anh nhận A, B, cả hai hay không cái nào?";
+  assert.match(runFileProblems(joined, tasks()).join("\n"), /both and neither, per screen/);
 });
