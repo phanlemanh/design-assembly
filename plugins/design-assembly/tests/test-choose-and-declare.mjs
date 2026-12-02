@@ -588,3 +588,36 @@ test("criterion 9: a state of the ledger of screens the behaviours page does not
   // A screen this branch does not touch is not counted.
   assert.equal(counted({ behaviors: "", branch: { screens_touched: [] } }), null);
 });
+
+test("criterion 9, after review: a tag that ends its line, a named export list, and a quoted screen id are all read", () => {
+  const changed = { branch: { sources_changed: ["src/pages/Returns.tsx"] } };
+  // A tag whose name ends the line, its props on the lines below.
+  const page = 'export const Returns = () => (\n  <Chip\n    tone="neutral"\n  />\n);\n';
+  const lastOnLine = counted({
+    ...changed,
+    sources: {
+      "src/components/ui/Chip.tsx": "export function Chip() { return null; }\n",
+      "src/pages/Returns.tsx": page,
+    },
+  });
+  assert.match(lastOnLine, /src\/pages\/Returns\.tsx:2: Chip is a component of the library/);
+  // A library file that exports through a list at its end, renamed or not.
+  for (const library of [
+    "function Chip() { return null; }\nexport { Chip };\n",
+    "function Inner() { return null; }\nexport { Button, Inner as Chip };\n",
+  ]) {
+    const red = counted({
+      ...changed,
+      sources: { "src/components/ui/Chip.tsx": library, "src/pages/Returns.tsx": page },
+    });
+    assert.match(red, /Chip is a component of the library/, library);
+    assert.doesNotMatch(red, /Inner|Button is a component/, library);
+  }
+  // A quoted id, and a state the ledger writes as a number, not a string.
+  const quoted = SCREENS_YAML.replace("id: returns", 'id: "returns"').replace(
+    "states: [ready, empty, no-results]",
+    "states: [ready, empty, 404]",
+  );
+  const red = counted({ screens: quoted, behaviors: "- Empty: say so.\n" });
+  assert.match(red, /design\/screens\.yaml:\d+: state 404 of screen returns is not told/);
+});

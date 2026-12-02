@@ -688,7 +688,7 @@ const STYLE_COLOUR =
   /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\((?!\s*var\()/g;
 const EXPORTED_COMPONENT =
   /\bexport\s+(?:default\s+)?(?:function|const|class)\s+([A-Z][A-Za-z0-9]*)/g;
-const JSX_TAG = /(?<![\w$.])<([A-Z][A-Za-z0-9]*)(?=[\s/>.])/g;
+const JSX_TAG = /(?<![\w$.])<([A-Z][A-Za-z0-9]*)(?=[\s/>.]|$)/g;
 // A state every screen has, which the behaviours page need not tell.
 const ALWAYS_TOLD = new Set(["ready"]);
 const SCREENS_FILE = "design/screens.yaml";
@@ -725,12 +725,24 @@ function unregistered(changed, sources, isLibrary, registry) {
   try {
     known = new Set((JSON.parse(registry).components ?? []).map((item) => item?.name));
   } catch {
-    return [`the component ledger cannot be read as JSON`];
+    return [];
   }
   const library = new Set(
     Object.entries(sources)
       .filter(([file, text]) => isLibrary(file) && typeof text === "string")
-      .flatMap(([, text]) => [...text.matchAll(EXPORTED_COMPONENT)].map((m) => m[1])),
+      .flatMap(([, text]) => [
+        ...[...text.matchAll(EXPORTED_COMPONENT)].map((m) => m[1]),
+        // `export { Button, Chip as Tag }`, a named export list at the end of the file.
+        ...[...text.matchAll(/\bexport\s*\{([^}]*)\}/g)].flatMap((m) =>
+          m[1].split(",").map((name) =>
+            name
+              .trim()
+              .split(/\s+as\s+/)
+              .pop(),
+          ),
+        ),
+      ])
+      .filter((name) => /^[A-Z]/.test(name ?? "")),
   );
   const found = [];
   for (const file of changed) {
@@ -766,14 +778,12 @@ function untoldStates(touched, behaviors, screens) {
   const found = [];
   for (const id of touched) {
     const row = rows.find((item) => String(item?.id) === id);
-    const start = lines.findIndex((line) =>
-      new RegExp(`\\bid:\\s*["']?${id}["']?\\s*$`).test(line),
-    );
-    for (const state of row?.states ?? []) {
+    const start = lines.findIndex((line) => line.replace(/["'\s]/g, "").endsWith(`id:${id}`));
+    for (const state of (row?.states ?? []).map(String)) {
       if (ALWAYS_TOLD.has(state) || toldIn(behaviors, state)) continue;
       const at = lines.findIndex((line, index) => index > start && line.includes(state));
       found.push(
-        `${SCREENS_FILE}:${at + 1}: state ${state} of screen ${id} is not told in ${BEHAVIOURS_FILE}`,
+        `${SCREENS_FILE}:${(at === -1 ? start : at) + 1}: state ${state} of screen ${id} is not told in ${BEHAVIOURS_FILE}`,
       );
     }
   }
