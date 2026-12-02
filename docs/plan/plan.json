@@ -1130,8 +1130,8 @@
         {
           "id": "20.5",
           "what": "Lượt đo đầu: ba màn nhân hai nhánh, mỗi bản dựng một phiên mới; chủ repo chấm kín ba cặp màn",
-          "state": "todo",
-          "ref": "Đề bài 0022, lát S5, tiêu chí 7 và 10. Trần 1,0 triệu token mới (câu hỏi mở 7), dừng hỏi khi vượt. Ước 0,6 đến 1,0 triệu."
+          "state": "done",
+          "ref": "Đề bài 0022, lát S5, tiêu chí 7 và 10. Trần 1,0 triệu token mới (câu hỏi mở 7), dừng hỏi khi vượt. Ước 0,6 đến 1,0 triệu. Xong ngày 2026-12-02: docs/scoreboard/runs/2026-12-02-first.json, sáu bản dựng trên plugin v0.110.0, nhãn niêm trong 53253a0 trước lời chấm; chủ repo chấm kín «Cả ba: nhận A» (câu chung buộc chọn A hay B, không kèm điều sửa cho B) rồi «Nhận cả ba B» ở câu hỏi thứ hai (2026-12-02); không bản nào có danh sách sửa, nên mọi bản tính là nhận ở lượt đầu. Năm ngưỡng: silent-decisions chết, deviation chết, accepted-first-time chết, questions-fall chết, token-cost sống. Trần nâng theo lời chủ repo «Nâng lên 1,5 triệu» (đáp câu «Nâng trần lượt đo đầu lên 1,5 triệu để đủ ba màn?») và «nâng lên 2 triệu» (đáp câu «Nâng trần lượt đo lên 1,7 triệu để ghi kết quả, soát và gộp?»), cùng ngày 2026-12-02; lượt đo tốn khoảng 1,6 triệu. Bằng chứng: make scoreboard-check; node tools/scoreboard_run.mjs --trend."
         }
       ],
       "done_when": [

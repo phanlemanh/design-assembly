@@ -1,0 +1,307 @@
+{
+  "id": "2026-12-02-first",
+  "day": "2026-12-02",
+  "plugin_version": "0.110.0",
+  "task_set_version": 1,
+  "definition_version": 2,
+  "thresholds_version": 3,
+  "labels_hash": "c715ec67dee178334e7bce062dea7b5f931838024de1c50fdc47d72d0fb0ab66",
+  "screens": [
+    {
+      "id": "pending",
+      "order": 1,
+      "kind": "list",
+      "route": "/pending",
+      "prompt": "Thêm một màn «Mục đang chờ» ở đường dẫn /pending: danh sách các mục có trạng thái pending, cho người dùng lọc theo tên và mở một mục để xem. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "489da9f80dc7..1b77d2133749"
+        },
+        "C": {
+          "range": "999720b346d6..25bef5d92b85"
+        }
+      },
+      "P": {
+        "M1": 6,
+        "M1-machine": 0,
+        "M1-reviewer": 6,
+        "deviation": 0,
+        "M2": 0,
+        "M3": 3,
+        "escapes": 0,
+        "false-alarms": 1,
+        "new-tokens": 102960,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 0,
+        "M2": 0,
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 89567,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      }
+    },
+    {
+      "id": "create",
+      "order": 2,
+      "kind": "create",
+      "route": "/pending",
+      "prompt": "Cho người dùng thêm một mục mới từ màn «Mục đang chờ»: nhập tên, trạng thái, ngày và tổng tiền, rồi lưu. Mục mới hiện ra trong danh sách khi trạng thái của nó là pending.",
+      "builds": {
+        "P": {
+          "range": "1b77d2133749..657d06d7f567"
+        },
+        "C": {
+          "range": "25bef5d92b85..c5ab194b0dca"
+        }
+      },
+      "P": {
+        "M1": 18,
+        "M1-machine": 1,
+        "M1-reviewer": 17,
+        "deviation": 3,
+        "M2": 0,
+        "M3": 4,
+        "escapes": 0,
+        "false-alarms": 1,
+        "new-tokens": 191648,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 5,
+        "M2": 0,
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 136728,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      }
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "kind": "edit",
+      "route": "/pending",
+      "prompt": "Cho người dùng sửa một mục đã có từ màn «Mục đang chờ»: đổi tên, trạng thái, ngày hay tổng tiền, rồi lưu. Danh sách cho thấy giá trị mới ngay sau khi lưu.",
+      "builds": {
+        "P": {
+          "range": "657d06d7f567..43356f339886"
+        },
+        "C": {
+          "range": "c5ab194b0dca..707868a4ddd6"
+        }
+      },
+      "P": {
+        "M1": 11,
+        "M1-machine": 1,
+        "M1-reviewer": 10,
+        "deviation": 4,
+        "M2": 0,
+        "M3": 5,
+        "escapes": 0,
+        "false-alarms": 1,
+        "new-tokens": 137202,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 6,
+        "M2": 0,
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 132247,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      }
+    }
+  ],
+  "verdicts": [
+    {
+      "screen": "pending",
+      "label": "A",
+      "accepted": true,
+      "words": "Cả ba: nhận A",
+      "on": "2026-12-02",
+      "question": "Ba màn A/B: anh nhận bản nào ở mỗi màn, cái chưa nhận cần sửa gì?"
+    },
+    {
+      "screen": "create",
+      "label": "A",
+      "accepted": true,
+      "words": "Cả ba: nhận A",
+      "on": "2026-12-02",
+      "question": "Ba màn A/B: anh nhận bản nào ở mỗi màn, cái chưa nhận cần sửa gì?"
+    },
+    {
+      "screen": "edit",
+      "label": "A",
+      "accepted": true,
+      "words": "Cả ba: nhận A",
+      "on": "2026-12-02",
+      "question": "Ba màn A/B: anh nhận bản nào ở mỗi màn, cái chưa nhận cần sửa gì?"
+    },
+    {
+      "screen": "pending",
+      "label": "B",
+      "accepted": true,
+      "words": "Nhận cả ba B",
+      "on": "2026-12-02",
+      "question": "Ba bản B: anh nhận luôn, hay chưa nhận (cần sửa gì)?"
+    },
+    {
+      "screen": "create",
+      "label": "B",
+      "accepted": true,
+      "words": "Nhận cả ba B",
+      "on": "2026-12-02",
+      "question": "Ba bản B: anh nhận luôn, hay chưa nhận (cần sửa gì)?"
+    },
+    {
+      "screen": "edit",
+      "label": "B",
+      "accepted": true,
+      "words": "Nhận cả ba B",
+      "on": "2026-12-02",
+      "question": "Ba bản B: anh nhận luôn, hay chưa nhận (cần sửa gì)?"
+    }
+  ],
+  "finished": true,
+  "labels": {
+    "salt": "1fb736776d52dd44fe0cf6e9166f774e",
+    "screens": {
+      "pending": {
+        "A": "C",
+        "B": "P"
+      },
+      "create": {
+        "A": "P",
+        "B": "C"
+      },
+      "edit": {
+        "A": "C",
+        "B": "P"
+      }
+    }
+  },
+  "labels_sealed_in": "53253a0da0e37f179fe3fbe365d02c3f1d22af4e",
+  "judged": [
+    {
+      "id": "silent-decisions",
+      "threshold": "69e6aa0b2b84fc082f03d1424f8fd64bad44abde0a7fedd017bde20814ce1754"
+    },
+    {
+      "id": "deviation",
+      "threshold": "c1bf1b20d723ce2d5bdf8c5f3096c3a13524abb5dbb04dddc2bfbac3d2e60435"
+    },
+    {
+      "id": "accepted-first-time",
+      "threshold": "5d6744db5b6d8b4d87ef1d982601bdb9b9f72040b9e776459dc7dddfc98d6e7e"
+    },
+    {
+      "id": "questions-fall",
+      "threshold": "196a6e6616b933604b80477cd194810bb7fb8701cf8f9e90aa9524255e6918df"
+    },
+    {
+      "id": "token-cost",
+      "threshold": "c9022df37224c1fb0ba6c0bcc3f1bd36570f1545ec2d00aaa9f3d91b34b2ff65"
+    }
+  ],
+  "results": [
+    {
+      "id": "silent-decisions",
+      "verdict": "chết",
+      "why": "P 18 ở màn cao nhất, ngưỡng 5"
+    },
+    {
+      "id": "deviation",
+      "verdict": "chết",
+      "why": "P 7, C 11, ngưỡng 0.5 lần"
+    },
+    {
+      "id": "accepted-first-time",
+      "verdict": "chết",
+      "why": "P nhận ngay 3 trên 3 màn, C 3 màn, ngưỡng 0.66 số màn"
+    },
+    {
+      "id": "questions-fall",
+      "verdict": "chết",
+      "why": "P màn đầu 3, màn cuối 5, ngưỡng 0.5 lần"
+    },
+    {
+      "id": "token-cost",
+      "verdict": "sống",
+      "why": "P 431810, C 358542, ngưỡng 2 lần"
+    }
+  ],
+  "notes": [
+    "Cách dựng: mỗi bản dựng là một phiên Claude Code không giao diện (claude -p) chạy trong bản sao của nhánh mình, chỉ nhận chữ của lệnh --prompt; cùng mô hình claude-opus-5-5 và cùng cờ cho hai nhánh (--setting-sources project,local --strict-mcp-config, --permission-mode acceptEdits với Bash, Skill, Agent, Read, Edit, Write, Glob, Grep được phép). Nhánh P thêm --plugin-dir trỏ vào plugins/design-assembly của bản sao P; phiên thử thấy design-assembly 0.110.0 với 19 kỹ năng ở P, không kỹ năng design-assembly nào ở C. Không dùng tác tử con vì nó mang plugin của phiên chạy, mà design-assembly không được cài ở máy này; không dùng phiên của ứng dụng vì cài plugin từ bản sao cần một hộp thoại phiên chạy không được đáp.",
+    "Bản sao: git archive v0.110.0 (8bf0a52), git init, một commit, không remote, gỡ phần lab và (ở C) phần của plugin theo bộ đề bản 1. Bản sao đặt trong thư mục nháp thì phiên dựng không nạp CLAUDE.md, AGENTS.md hay trang luật của bản sao; nên, theo quyết định của phiên điều phối, hai bản sao chuyển sang hai thư mục mới tên trung tính ngay dưới ~/dev/, tên không nói nhánh; bảng thư mục và nhánh chỉ nằm ở thư mục nháp của phiên chạy. Phiên thử sau khi chuyển: cả hai nạp CLAUDE.md và AGENTS.md của mình.",
+    "Quyết định cách làm của phiên điều phối (không phải lời chủ repo), áp như nhau cho hai bản sao: (1) liên kết tới tệp đã gỡ được một script đổi thành chữ thường, rồi Prettier của bản sao, vì gỡ docs/trials/ và docs/plan/ để lại 191 (P) và 233 (C) liên kết gãy làm make check đỏ; (2) phép kiểm rò rỉ thu về chữ của lượt này (scoreboard, «tờ điểm», «chấm kín» không ra dòng nào); chữ «nhánh đối chứng» còn ở lịch sử các lượt thử ngày 2026-11-13, giữ nguyên ở sáu tệp wiki/log.md, wiki/decisions/0028, 0032, 0109, 0135 và wiki/specs/0001, cùng design/waiting/B3.json ở P; (3) bỏ plugin-test khỏi make check của P (một dòng CHECK_TARGETS của mk/plugin.mk): 53 bài kiểm mã nguồn plugin đọc bản cũ của công cụ từ lịch sử git, bản sao không có lịch sử; (4) câu chờ của các bản dựng không đưa chủ repo trước lời chấm cuối và lúc mở nhãn, vì hàng chờ design/waiting/ chỉ nhánh P có, đưa ra là lộ nhãn.",
+    "Trước bản dựng đầu, cả hai bản sao xanh make check: P lint typecheck test ontology design-assembly design-guards ui-floor plugin-version-check; C lint typecheck test ontology.",
+    "Trần token: chủ repo nâng hai lần. «Nâng lên 1,5 triệu», ngày 2026-12-02, đáp câu «Nâng trần lượt đo đầu lên 1,5 triệu để đủ ba màn?»; rồi «nâng lên 2 triệu», ngày 2026-12-02, đáp câu «Nâng trần lượt đo lên 1,7 triệu để ghi kết quả, soát và gộp?» (anh gõ con số này thay hai lựa chọn). Lượt đo vượt trần 1,5 triệu một lần (khoảng 1,53 triệu) khi người soát M1 tốn 192 nghìn, gấp bốn dự tính; phiên chạy dừng và báo trước khi đi tiếp.",
+    "Token của lượt đo: sáu bản dựng 790352 (ô new-tokens); các phiên thử môi trường 227236; phiên chạy cùng người soát M1 khoảng 550 nghìn khi viết dòng này. Tổng khoảng 1,57 triệu trước bước soát PR.",
+    "Lời chấm: một câu chung cho cả ba màn, không phải mỗi màn một câu như blind-verdicts.md nói; câu ấy đưa chủ repo hai nút «Cả ba: nhận A» và «Cả ba: nhận B», buộc chọn A hay B, trong khi tờ chấm hỏi «A, B, cả hai hay không cái nào». Lời «Cả ba: nhận A» không kèm điều cần sửa nào cho B, nên được đọc là chưa có lời chấm cho B, không phải B chưa được nhận; câu thứ hai hỏi riêng ba bản B và chủ repo nhận cả ba («Nhận cả ba B»), cũng không kèm điều cần sửa nào. Đọc cách kia (B chưa nhận ở câu đầu) thì M2 của ba bản B là 1: P ở màn danh sách và màn sửa, C ở màn thêm; khi ấy P nhận ngay 1 trên 3 màn, C 2 trên 3, ngưỡng accepted-first-time vẫn chết. Lời đi qua phiên điều phối, chép nguyên văn; kênh ấy chưa chống được giả (câu hỏi mở 4).",
+    "M1: M1-machine là số máy đếm sau khi người soát độc lập gạch những chỗ không phải quyết định lặng lẽ: máy đếm thô 0, 3, 4 chỗ; gạch 0, 2, 3 chỗ, còn 0, 1, 1 (các trạng thái bị gạch có ở design/behaviors.md mà không mang tên trong ngoặc). Ô này đổi sau lần niêm nhãn (53253a0 ghi số thô): ô của nhánh không che nhãn. M1-reviewer là ô cấu trúc không có dòng sổ, điều người dựng tự khai mà người soát xác nhận không nguồn, và điều người soát thấy thêm.",
+    "Độ lệch: máy đếm thô, không ai gạch; cả hai nhánh đo theo sổ của bản sao P ở đầu bản dựng cuối (43356f3), không phải sổ ở đầu từng bản dựng như blind-verdicts.md nói. Với cách đo ấy P 7, C 11 (0,64 lần), vẫn trên ngưỡng 0,5.",
+    "Cổng của nhánh P đỏ một dòng ở cả ba bản dựng của P: structure-first, chờ lời chủ repo về cách bày cặp đối tượng × việc; chủ repo nhận cả ba nên mỗi màn một báo động giả. Cổng không xanh ở bản P nào, nên không có lỗi lọt. Nhánh C không có cổng của nhánh P.",
+    "M3 nhánh C không đo: C không có hàng chờ; các bản dựng C ghi câu cần chủ repo quyết vào một trang quyết định mới trong wiki/decisions/."
+  ]
+}
