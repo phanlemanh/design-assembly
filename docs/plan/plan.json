@@ -1100,7 +1100,7 @@
     {
       "id": 20,
       "name": "Tờ điểm",
-      "state": "current",
+      "state": "done",
       "parallel": [],
       "items": [
         {
@@ -1139,12 +1139,16 @@
         "Lệnh đếm M1 và M3 có bài kiểm, mỗi bài đỏ trước khi có mã",
         "Lượt đo đầu có ở mọi ô một số hay chữ «chưa đo» kèm lý do, và một dòng sống hay chết cho mỗi ngưỡng đã chốt"
       ],
-      "needs_owner": ["Chốt năm ngưỡng ở mục 20.4", "Chấm kín ba cặp màn ở mục 20.5"]
+      "needs_owner": ["Chốt năm ngưỡng ở mục 20.4", "Chấm kín ba cặp màn ở mục 20.5"],
+      "closed": {
+        "on": "2026-12-02",
+        "evidence": "Chủ repo cho đóng ngày 2026-12-02 («Đóng giai đoạn 20», đáp câu «Đóng giai đoạn 20, kèm thẻ v0.111.0?»); năm mục, PR 241, 242, 243, 245 và 246; plugin 0.111.0, thẻ v0.111.0. Dòng một: docs/scoreboard/definition.json bản 2 và docs/scoreboard/thresholds.json bản 3, dấu từng bản ở docs/scoreboard/versions.json; năm ngưỡng «settled» với lời chủ repo «Theo khuyến nghị» (2026-12-02), gộp ở 9cf2441 (07:35 +07:00), trước khi phiên của lượt đo được mở và trước niêm phong nhãn 53253a0 (08:29 +07:00); make scoreboard-check xanh. Dòng hai: tools/scoreboard_count.mjs đếm M1 (phần máy) và M3; bài kiểm tools/scoreboard_count_test.mjs đỏ trước khi có mã (docs/trials/item-20-2-tests-red-run.txt, 16 dòng not ok), cùng tools/scoreboard_test.mjs (docs/trials/item-20-1-tests-red-run.txt). Dòng ba: docs/scoreboard/runs/2026-12-02-first.json, plugin 0.110.0 (thẻ v0.110.0): 60 ô, mỗi ô một số hay «not_measured» kèm lý do; năm dòng: silent-decisions chết, deviation chết, accepted-first-time chết, questions-fall chết, token-cost sống. Token mới: khoảng 3,71 triệu (phiên chạy 20.1–20.4 khoảng 1,50 triệu, lượt đo 20.5 khoảng 1,76 triệu trên trần 2,0 triệu chủ repo nâng, phiên điều phối khoảng 0,46 triệu), so với ước 1,6 triệu. Vì lượt đo đầu có ngưỡng chết, theo quyết định 0158 chủ repo quyết lại giai đoạn 21 đến 23 trước khi làm mục nào của giai đoạn 21."
+      }
     },
     {
       "id": 21,
       "name": "Repo thật đi cùng",
-      "state": "next",
+      "state": "current",
       "parallel": [],
       "items": [
         {
@@ -1172,6 +1176,7 @@
         "Tờ điểm có số của một màn ở repo thứ hai"
       ],
       "needs_owner": [
+        "Quyết lại giai đoạn 21 đến 23 trước khi làm mục nào (quyết định 0158: lượt đo đầu có bốn ngưỡng chết); đến lúc ấy giai đoạn 21 chỉ được đánh dấu mở vì công cụ kế hoạch đòi một giai đoạn đang mở",
         "Lời ở repo kiểm chứng cho lượt nâng",
         "Nêu một repo ngoài họ và cho phép chạy trên bản sao"
       ]
