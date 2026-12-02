@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-02 — Tờ quyết lại sau lượt đo đầu: chủ repo chọn theo khuyến nghị («Theo khuyến nghị»); kế hoạch mới có giai đoạn 21 «Bớt đoán thật», ba giai đoạn cũ thành 22 đến 24, chủ repo duyệt («Duyệt kế hoạch») — [0159](decisions/0159-after-the-first-run-the-plugin-stops-guessing-first.md), [tờ quyết](../docs/trials/stage-21-redecision-sheet.md).
 - 2026-12-02 — Giai đoạn 20 «Tờ điểm» đóng theo lời chủ repo («Đóng giai đoạn 20»): năm mục, PR 241–246; lượt đo đầu có bốn ngưỡng chết và ngưỡng token sống, nên chủ repo quyết lại giai đoạn 21 đến 23 trước khi làm mục nào; thẻ v0.111.0; khoảng 3,71 triệu token mới — [0158](decisions/0158-the-next-plan-prove-and-trim.md), [0022](specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md).
 - 2026-12-02 — Lượt đo đầu của tờ điểm (mục 20.5): ba màn nhân hai nhánh trên plugin v0.110.0, chủ repo nhận ba bản A rồi, ở câu hỏi thứ hai, ba bản B, không bản nào có danh sách sửa; bốn ngưỡng chết (quyết định lặng lẽ, độ lệch, nhận ngay, câu hỏi giảm), token-cost sống — [docs/scoreboard/runs/2026-12-02-first.json](../docs/scoreboard/runs/2026-12-02-first.json).
 - 2026-12-02 — Mục 20.4: chủ repo chốt năm ngưỡng của tờ điểm và luật «khoảng giữa là chết» theo khuyến nghị («Theo khuyến nghị»), trước mọi số đo; ngưỡng lên bản 3 — [0022](specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md), `docs/trials/stage-20-threshold-sheet.md`.
