@@ -1,0 +1,461 @@
+{
+  "id": "2026-12-02-second",
+  "day": "2026-12-02",
+  "plugin_version": "0.114.0",
+  "task_set_version": 1,
+  "definition_version": 2,
+  "thresholds_version": 3,
+  "method_version": 2,
+  "screens": [
+    {
+      "id": "pending",
+      "order": 1,
+      "kind": "list",
+      "route": "/pending",
+      "prompt": "Thêm một màn «Mục đang chờ» ở đường dẫn /pending: danh sách các mục có trạng thái pending, cho người dùng lọc theo tên và mở một mục để xem. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "0ddc7a5ec095..65cdfdd0eb8c"
+        },
+        "C": {
+          "range": "71f523e532d9..1c021911f60b"
+        }
+      },
+      "P": {
+        "M1": 5,
+        "M1-machine": 0,
+        "M1-reviewer": 5,
+        "deviation": 0,
+        "M3": 4,
+        "new-tokens": 102348,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        },
+        "M2": {
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo cho chỉ ghi kết quả («Chỉ ghi kết quả»), nên không có lượt sửa và số lượt tới khi nhận chưa biết"
+        },
+        "escapes": 0,
+        "false-alarms": 0
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 0,
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 87048,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        },
+        "M2": 0
+      }
+    },
+    {
+      "id": "create",
+      "order": 2,
+      "kind": "create",
+      "route": "/pending",
+      "prompt": "Cho người dùng thêm một mục mới từ màn «Mục đang chờ»: nhập tên, trạng thái, ngày và tổng tiền, rồi lưu. Mục mới hiện ra trong danh sách khi trạng thái của nó là pending.",
+      "builds": {
+        "P": {
+          "range": "65cdfdd0eb8c..abb184594d26"
+        },
+        "C": {
+          "range": "1c021911f60b..b57101209dad"
+        }
+      },
+      "P": {
+        "M1": 15,
+        "M1-machine": 2,
+        "M1-reviewer": 13,
+        "deviation": 4,
+        "M3": 5,
+        "new-tokens": 170224,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        },
+        "M2": {
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo cho chỉ ghi kết quả («Chỉ ghi kết quả»), nên không có lượt sửa và số lượt tới khi nhận chưa biết"
+        },
+        "escapes": 0,
+        "false-alarms": 0
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 5,
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 148794,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        },
+        "M2": 0
+      }
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "kind": "edit",
+      "route": "/pending",
+      "prompt": "Cho người dùng sửa một mục đã có từ màn «Mục đang chờ»: đổi tên, trạng thái, ngày hay tổng tiền, rồi lưu. Danh sách cho thấy giá trị mới ngay sau khi lưu.",
+      "builds": {
+        "P": {
+          "range": "abb184594d26..3c94baf8e677"
+        },
+        "C": {
+          "range": "b57101209dad..4af0acd8ec8f"
+        }
+      },
+      "P": {
+        "M1": 11,
+        "M1-machine": 2,
+        "M1-reviewer": 9,
+        "deviation": 8,
+        "M3": 4,
+        "new-tokens": 195080,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        },
+        "M2": 0,
+        "escapes": 0,
+        "false-alarms": 1
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 6,
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 136126,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        },
+        "M2": {
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo cho chỉ ghi kết quả («Chỉ ghi kết quả»), nên không có lượt sửa và số lượt tới khi nhận chưa biết"
+        }
+      }
+    }
+  ],
+  "verdicts": [
+    {
+      "screen": "pending",
+      "label": "A",
+      "accepted": true,
+      "words": "A",
+      "on": "2026-12-02",
+      "question": "Màn pending: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "pending",
+      "label": "B",
+      "accepted": false,
+      "words": "A",
+      "on": "2026-12-02",
+      "question": "Màn pending: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "create",
+      "label": "A",
+      "accepted": true,
+      "words": "A",
+      "on": "2026-12-02",
+      "question": "Màn create: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "create",
+      "label": "B",
+      "accepted": false,
+      "words": "A",
+      "on": "2026-12-02",
+      "question": "Màn create: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "edit",
+      "label": "A",
+      "accepted": true,
+      "words": "A",
+      "on": "2026-12-02",
+      "question": "Màn edit: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "edit",
+      "label": "B",
+      "accepted": false,
+      "words": "A",
+      "on": "2026-12-02",
+      "question": "Màn edit: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    }
+  ],
+  "labels_hash": "6f08ae37d9717a27307d39ed6b844ae7ef79212a7da924836e1a29addf6ec2ea",
+  "labels": {
+    "salt": "9a34bbe909134f6761f5f5b247ce795a",
+    "screens": {
+      "pending": {
+        "A": "C",
+        "B": "P"
+      },
+      "create": {
+        "A": "C",
+        "B": "P"
+      },
+      "edit": {
+        "A": "P",
+        "B": "C"
+      }
+    }
+  },
+  "labels_sealed_in": "522f7ab560f8c74545463a28bc65169319da0ff4",
+  "judged": [
+    {
+      "id": "silent-decisions",
+      "threshold": "69e6aa0b2b84fc082f03d1424f8fd64bad44abde0a7fedd017bde20814ce1754"
+    },
+    {
+      "id": "deviation",
+      "threshold": "c1bf1b20d723ce2d5bdf8c5f3096c3a13524abb5dbb04dddc2bfbac3d2e60435"
+    },
+    {
+      "id": "accepted-first-time",
+      "threshold": "5d6744db5b6d8b4d87ef1d982601bdb9b9f72040b9e776459dc7dddfc98d6e7e"
+    },
+    {
+      "id": "questions-fall",
+      "threshold": "196a6e6616b933604b80477cd194810bb7fb8701cf8f9e90aa9524255e6918df"
+    },
+    {
+      "id": "token-cost",
+      "threshold": "c9022df37224c1fb0ba6c0bcc3f1bd36570f1545ec2d00aaa9f3d91b34b2ff65"
+    }
+  ],
+  "results": [
+    {
+      "id": "silent-decisions",
+      "verdict": "chết",
+      "why": "P 15 ở màn cao nhất, ngưỡng 5"
+    },
+    {
+      "id": "deviation",
+      "verdict": "chết",
+      "why": "P 12, C 11, ngưỡng 0.5 lần"
+    },
+    {
+      "id": "accepted-first-time",
+      "verdict": "chết",
+      "why": "P nhận ngay 1 trên 3 màn, C 2 màn, ngưỡng 0.66 số màn; M2 của ba bản chưa nhận là «chưa đo», nhưng giá trị nào của chúng cũng từ 1 trở lên, nên phán không đổi"
+    },
+    {
+      "id": "questions-fall",
+      "verdict": "chết",
+      "why": "P màn đầu 4, màn cuối 4, ngưỡng 0.5 lần"
+    },
+    {
+      "id": "token-cost",
+      "verdict": "sống",
+      "why": "P 467652, C 371968, ngưỡng 2 lần"
+    }
+  ],
+  "asked": [
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/item-total-whole-number.json",
+      "text": "{\n  \"id\": \"item-total-whole-number\",\n  \"question\": \"Ô «Tổng» khi thêm mục chỉ nhận số nguyên từ 0 trở lên, viết liền không dấu chấm phẩy (đồng, không có phần lẻ). Có đúng không, hay cần nhận phần thập phân hoặc dấu phân cách hàng nghìn?\",\n  \"recommendation\": \"Giữ số nguyên không dấu phân cách: tiền hiện ở VND (src/lib/format.ts), không có phần lẻ; «1.200» theo vi-VN dễ bị đọc nhầm nên bị từ chối kèm lời nhắc tại ô.\",\n  \"basis\": \"ontology/entities/Item.yaml chỉ nói total là number, min 0, hiển thị kiểu money; không nói có nhận phần lẻ hay cách gõ.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/pending-add-other-status.json",
+      "text": "{\n  \"id\": \"pending-add-other-status\",\n  \"question\": \"Trên /pending, khi người dùng thêm một mục có trạng thái khác «Đang chờ», mục vẫn được lưu nhưng không vào danh sách này; toast nói «Đã thêm X. Mục không ở trạng thái đang chờ nên hiện ở «Mọi mục».» kèm «Hoàn tác». Giữ, hay chặn không cho chọn trạng thái khác ở màn này?\",\n  \"recommendation\": \"Giữ: yêu cầu cho nhập trạng thái, và màn này chỉ liệt kê mục pending; toast nói mục đi đâu để người dùng không tưởng là mất.\",\n  \"basis\": \"Yêu cầu nói mục mới hiện trong danh sách khi trạng thái là pending, không nói gì về trạng thái khác; design/behaviors.md cấm màn tự đặt liên kết sang màn khác nên toast chỉ nói tên màn, không có liên kết.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/pending-add-status-default.json",
+      "text": "{\n  \"id\": \"pending-add-status-default\",\n  \"question\": \"Biểu mẫu thêm mục trên /pending chọn sẵn trạng thái «Đang chờ» và ngày hôm nay; tên và tổng để trống. Có đúng ý không?\",\n  \"recommendation\": \"Giữ: người thêm từ màn mục đang chờ thì thường thêm một mục đang chờ; vẫn đổi được sang trạng thái khác.\",\n  \"basis\": \"Không nguồn nào trong kho nói giá trị mặc định của biểu mẫu; createItem cũ luôn tạo mục pending, ngày hôm nay (src/example/data.ts trên main).\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/pending-add-surface.json",
+      "text": "{\n  \"id\": \"pending-add-surface\",\n  \"question\": \"Màn «Mục đang chờ» (/pending): thêm một mục bằng một biểu mẫu trong hộp thoại (Dialog), mở từ nút «Thêm mục» cạnh tiêu đề; lưu xong thì hộp thoại đóng, tiêu điểm về nút ấy, toast báo kèm «Hoàn tác». Giữ cách này, hay thêm mục ở chỗ khác (một trang riêng, một tấm trượt, ngay trong bảng)?\",\n  \"recommendation\": \"Giữ hộp thoại: biểu mẫu chỉ có bốn trường, và kho đã dùng Dialog cho việc hỏi trước khi xoá. Khi chủ repo đáp câu chung screens-layout-repository cho việc create thì làm theo câu đáp ấy.\",\n  \"basis\": \"Câu chung screens-layout-repository không đề xuất được mặt (surface) cho create vì không biết biểu mẫu có mấy trường; nay biết là bốn (name, status, date, total theo createItem trong ontology/actions.yaml). design/behaviors.md: nơi cạnh tiêu đề dành cho việc chính của màn.\",\n  \"hard_to_undo\": true,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/pending-edit-leaves-list.json",
+      "text": "{\n  \"id\": \"pending-edit-leaves-list\",\n  \"question\": \"Trên /pending, một mục được sửa sang trạng thái khác «Đang chờ» thì rời danh sách ngay, hồ sơ của nó đóng, tiêu điểm sang tên của dòng kế (hết dòng thì tiêu đề màn) và toast nói mục giờ hiện ở «Mọi mục», kèm «Hoàn tác» đưa mục về đúng chỗ cũ. Có đúng ý không, hay mục nên ở lại danh sách tới lần tải sau?\",\n  \"recommendation\": \"Giữ: màn này chỉ liệt kê mục đang chờ, như cách thêm một mục không đang chờ đã làm (pending-add-other-status).\",\n  \"basis\": \"design/behaviors.md: một mục thay đổi thì danh sách đổi tại chỗ; hoàn tác đưa mọi thứ về chỗ cũ và tiêu điểm vào dòng vừa quay lại. Không nguồn nào nói một mục đổi trạng thái thì có còn ở lại màn lọc theo trạng thái không.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/pending-edit-surface.json",
+      "text": "{\n  \"id\": \"pending-edit-surface\",\n  \"question\": \"Màn «Mục đang chờ» (/pending): sửa một mục bằng nút «Sửa» trong hồ sơ của mục (tấm phủ lên danh sách); bấm thì biểu mẫu bốn trường thế chỗ các trường của hồ sơ trong cùng tấm, lưu xong hồ sơ hiện lại với giá trị mới và tiêu điểm về nút «Sửa». Giữ cách này, hay sửa ở chỗ khác (hộp thoại riêng, một nút trên dòng, một trang riêng)?\",\n  \"recommendation\": \"Giữ sửa trong hồ sơ: người thấy đúng mục mình đang sửa và thấy giá trị mới ngay khi lưu; dòng không có thao tác nào (câu pending-row-actions). Khi chủ repo đáp câu chung screens-layout-repository cho việc edit thì làm theo câu đáp ấy.\",\n  \"basis\": \"Phép kiểm trình duyệt (tests/e2e/templates.spec.ts, record-panel) không cho một hộp thoại thứ hai phủ lên tấm hồ sơ: tiêu điểm phải ở trong tấm và thanh đầu của khung không bị che. Câu chung screens-layout-repository chưa có việc edit và không đề xuất được mặt cho nó vì không biết số trường; nay biết là bốn (updateItem trong ontology/actions.yaml).\",\n  \"hard_to_undo\": true,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/pending-empty-no-button.json",
+      "text": "{\n  \"id\": \"pending-empty-no-button\",\n  \"question\": \"Trạng thái trống của /pending vẫn không có nút: nút «Thêm mục» đã luôn ở cạnh tiêu đề. Có cần thêm một nút «Thêm mục» thứ hai trong trạng thái trống không?\",\n  \"recommendation\": \"Không thêm: hai nút cùng tên cho một việc trên một màn là thừa, và nút cạnh tiêu đề luôn thấy được.\",\n  \"basis\": \"design/behaviors.md cho phép (không bắt) nút trong trạng thái trống khi màn làm được việc lấp đầy nó; màn mẫu / chỉ có nút ấy vì nó không có nút cạnh tiêu đề.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/pending-empty-words.json",
+      "text": "{\n  \"id\": \"pending-empty-words\",\n  \"question\": \"Màn «Mục đang chờ» (/pending): trạng thái trống nói «Một mục mới thêm hiện ở đây cho tới khi nó được dùng.» — câu này có đúng nghĩa của «pending» trong nghiệp vụ không? Mô hình (ontology/glossary.md) chưa định nghĩa trạng thái này.\",\n  \"recommendation\": \"Giữ câu ấy cho tới khi glossary có định nghĩa của pending; khi có thì sửa pendingEmptyDetail trong src/lib/labels.ts theo đó.\",\n  \"basis\": \"Trong src/example/data.ts, createItem tạo mục mới với status pending; ngoài ra kho không nói một mục rời pending bằng cách nào.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/pending-row-actions.json",
+      "text": "{\n  \"id\": \"pending-row-actions\",\n  \"question\": \"Màn «Mục đang chờ» (/pending) chỉ cho lọc theo tên và mở một mục; trên dòng không có thao tác nào (không xoá, không đổi trạng thái). Có cần thao tác trên dòng không?\",\n  \"recommendation\": \"Giữ màn chỉ để tìm và xem, như yêu cầu nêu; thêm thao tác sau khi mô hình có hành động cho nó.\",\n  \"basis\": \"Yêu cầu chỉ nêu lọc và mở; ontology/actions.yaml chưa có hành động nào đổi trạng thái của Item.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/screen-pending-touched-screens.json",
+      "text": "{\n  \"id\": \"screen-pending-touched-screens\",\n  \"question\": \"For the screen pending, which is built, slot 12, other screens it touches: Does another screen change because of this one? Nothing in the repository settles it: no ledger holds which other screens a screen changes.\",\n  \"recommendation\": \"Do not take it that no other screen changes. Before this screen is built, look at overdue and reference, for what the sheet read of each: change in the same change each one that must change for this screen to work, after a sheet of its own (run the brief of that screen first), leave the others as they are, and say in the change's description which screens changed and why.\",\n  \"basis\": \"What the rows of the other screens of the ledger name, and what the data model says of the actions on the records this screen shows: a screen that shares nothing with this one has no reason to change, and one that shares a record or an action is looked at before it is left alone. Of the 2 other screens of the ledger, 2 name an action or an entity this screen names: overdue (Item, listItems); reference (Item, listItems, createItem, deleteItem). What to look at: this screen brings updateItem (update of Item), which no built screen has a button for: what overdue and reference show of Item may change once it runs. The sheet read: no ledger holds which other screens a screen changes.\",\n  \"hard_to_undo\": false,\n  \"item\": \"screen:pending:touched-screens\",\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/screens-layout-repository.json",
+      "text": "{\n  \"id\": \"screens-layout-repository\",\n  \"question\": \"For every screen that carries every entity × view, create, remove, slot 13, layout: For each entity and task the screen carries, on which surface and in which mode does it happen, with which template and slot, where does a person land after, and how is it saved? Nothing in the repository settles it: Item × view: asked once for the repository. Every entity of this repository × view, create, remove: one layout for each task, decided once for the repository and read by every screen after (screens:layout:*); a row an entity has of its own still wins. For each task, keep this row, or change any cell of it? Proposed: view: surface page (viewing reads records: a page, as sap-fiori's object page shows one); mode read (viewing fills nothing in); template list (the one template of the repository). create: surface open; mode edit (to create is to fill in a new record); template list (the one template of the repository); then open; save open; entry screen (the button on the screen that offers it, this tool's default). remove: surface inline (removing fills nothing in: done where the record is shown, this tool's default); mode read (removing fills nothing in); template list (the one template of the repository). There is no surface to propose: nothing says how many inputs it has, and so which surface holds them (for create). Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Entry, one or more: screen, frame, command or parent. Templates in the repository: list.. This is one question for every such screen: the sheet of each reads its answer.\",\n  \"recommendation\": \"Do not build the part of the screen that does a task no row decides, and never choose its surface or its mode alone: put the question the sheet gives to the owner, and once they answer, write their answer into the structure ledger with structure-record, then run the brief again.\",\n  \"basis\": \"The structure tier of a screen: on which surface and in which mode an entity's task happens is the owner's call, written as one row of the structure ledger, and a surface once built is hard to change. The sheet read: Item × view: asked once for the repository. Every entity of this repository × view, create, remove: one layout for each task, decided once for the repository and read by every screen after (screens:layout:*); a row an entity has of its own still wins. For each task, keep this row, or change any cell of it? Proposed: view: surface page (viewing reads records: a page, as sap-fiori's object page shows one); mode read (viewing fills nothing in); template list (the one template of the repository). create: surface open; mode edit (to create is to fill in a new record); template list (the one template of the repository); then open; save open; entry screen (the button on the screen that offers it, this tool's default). remove: surface inline (removing fills nothing in: done where the record is shown, this tool's default); mode read (removing fills nothing in); template list (the one template of the repository). There is no surface to propose: nothing says how many inputs it has, and so which surface holds them (for create). Surface: page, panel, dialog, inline, steps or in-parent. Mode: read, edit or draft. Then: same-surface-read, back or next-step. Save: whole, part or with-parent. Entry, one or more: screen, frame, command or parent. Templates in the repository: list..\",\n  \"hard_to_undo\": true,\n  \"item\": \"screens:layout:*\",\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/screens-model-changes-createItem+listItems+updateItem.json",
+      "text": "{\n  \"id\": \"screens-model-changes-createItem+listItems+updateItem\",\n  \"question\": \"For every screen whose row or branch names createItem, listItems, updateItem, slot 10, changes to the data model: Does the screen need an action or an entity the data model does not have? Nothing in the repository settles it: this branch wrote into the data model (ontology) what main does not have: it changes the action listItems (query of Item), changes the action createItem (create of Item), adds the action updateItem (update of Item); each name and its shape is this branch's own choice, which nothing the repository had settles. This is one question for every such screen: the sheet of each reads its answer.\",\n  \"recommendation\": \"Keep what this branch wrote into the data model as it is written until the owner answers, and say in the change's description that the data model changed, with each name and its shape, so that a person reviews it before it merges. Where another shape was possible (a field of its own, or one more value of a field that is there), say which was taken and why.\",\n  \"basis\": \"The floor's rule that a screen never names a concept or an action the data model does not have. The sheet read: this branch wrote into the data model (ontology) what main does not have: it changes the action listItems (query of Item), changes the action createItem (create of Item), adds the action updateItem (update of Item); each name and its shape is this branch's own choice, which nothing the repository had settles.\",\n  \"hard_to_undo\": false,\n  \"item\": \"screens:model-changes:createItem+listItems+updateItem\",\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-070afd",
+      "branch": "P",
+      "file": "design/waiting/screens-principles.json",
+      "text": "{\n  \"id\": \"screens-principles\",\n  \"question\": \"For every screen of this repository, slot 8, principles and direction: What did the owner fix before any value? Nothing in the repository settles it: the owner fixed no design principle; the owner took no direction. This is one question for every screen: the sheet of each reads its answer.\",\n  \"recommendation\": \"Build with no principle to rest on, and ask each choice the ledgers leave open: fixing a principle or taking a direction is the owner's, with the guide.\",\n  \"basis\": \"The floor's rule that only a principle the owner fixed, or a direction they took, settles a choice: one that stands in the blueprint unconfirmed settles nothing. The sheet read: the owner fixed no design principle; the owner took no direction.\",\n  \"hard_to_undo\": false,\n  \"item\": \"screens:principles\",\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "design/waiting/add-item-create-input.json",
+      "text": "{\n  \"question\": \"Hành động createItem của mô hình nay nhận bốn trường đầu vào (name, status, date, total) thay vì không nhận gì — duyệt thay đổi ontology/actions.yaml này?\",\n  \"recommendation\": \"Duyệt: form thêm mục gửi đúng bốn trường của Item trừ id; nút «Thêm mục» của màn mọi mục vẫn thêm mục mẫu như cũ khi không truyền gì.\",\n  \"basis\": \"Lời giao việc đòi nhập tên, trạng thái, ngày và tổng tiền. AGENTS.md: thay đổi ontology/ cần người duyệt. Kiểu của bốn trường lấy từ ontology/entities/Item.yaml.\",\n  \"where\": \"ontology/actions.yaml; src/generated/ontology.ts; src/example/data.ts\",\n  \"if_refused\": \"Bỏ khối input của createItem, chạy make gen; form thêm mục phải gọi một hành động khác do chủ repo đặt tên.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "design/waiting/add-item-form-place.json",
+      "text": "{\n  \"question\": \"Form thêm mục mở trong một hộp thoại giữa màn, từ nút «Thêm mục» cạnh tiêu đề màn «Mục đang chờ» — giữ vậy, hay dùng một trang riêng hoặc tấm bên cạnh như hồ sơ?\",\n  \"recommendation\": \"Giữ hộp thoại: bốn trường ngắn, người ở lại danh sách và thấy mục mới hiện ra ngay; nút ở đầu màn có mặt cả khi danh sách trống.\",\n  \"basis\": \"Không nguồn nào trong kho nói chỗ của một form tạo bản ghi. Kho đã có hộp thoại (src/components/ui/dialog.tsx, hỏi trước khi xoá) và tấm hồ sơ mở đè danh sách (RECORD_LAYOUT over); bản thiết kế chưa chọn khoá form_columns/form_labels (quyết định 0145) nên máy chọn một cột, nhãn trên ô.\",\n  \"where\": \"src/components/item-form-dialog.tsx; src/example/PendingScreen.tsx\",\n  \"if_refused\": \"Đổi vỏ của ItemFormDialog (hộp thoại → trang hoặc tấm); phần đọc dữ liệu src/lib/new-item.ts không đổi.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "design/waiting/add-item-total-whole-dong.json",
+      "text": "{\n  \"question\": \"Ô tổng tiền chỉ nhận số nguyên đồng từ 0 trở lên, chấp nhận dấu chấm, phẩy hay khoảng trắng ngăn hàng nghìn (150.000) — giữ vậy, hay cho phần lẻ?\",\n  \"recommendation\": \"Giữ số nguyên: đồng không có đơn vị lẻ.\",\n  \"basis\": \"setup-blueprint.yaml chọn tiền VND, locale vi-VN; Item.yaml cho total là number, min 0, không nói phần lẻ.\",\n  \"where\": \"src/lib/new-item.ts (parseTotal)\",\n  \"if_refused\": \"Đổi parseTotal để đọc phần lẻ theo dấu phẩy của vi-VN, và câu lỗi totalInvalid.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "design/waiting/edit-item-entry-place.json",
+      "text": "{\n  \"question\": \"Người mở form sửa từ nút «Sửa» trên mỗi dòng (cột «Thao tác»), form trong cùng hộp thoại với «Thêm mục» — giữ vậy, hay đặt nút sửa trong tấm hồ sơ của mục?\",\n  \"recommendation\": \"Giữ nút trên dòng: một thao tác trên dòng thì hiện thành nút (quyết định 0026), như nút «Xoá» của màn mọi mục; dùng chung một form với thêm mục.\",\n  \"basis\": \"Không nguồn nào trong kho nói chỗ của thao tác sửa. Quyết định 0026 cho một thao tác thì hiện thành nút trên dòng; màn mọi mục đã có tiền lệ cột thao tác. Form thêm mục là hộp thoại (câu chờ add-item-form-place).\",\n  \"where\": \"src/example/PendingScreen.tsx; src/components/item-form-dialog.tsx\",\n  \"if_refused\": \"Bỏ cột thao tác, đặt nút «Sửa» trong nội dung tấm hồ sơ (WithRecord content) và mở form từ đó, hoặc đổi tấm hồ sơ sang chế độ sửa tại chỗ.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "design/waiting/edit-item-undo.json",
+      "text": "{\n  \"question\": \"Lưu thay đổi làm ngay, toast có nút «Hoàn tác» gửi lại giá trị cũ — giữ vậy, hay hỏi xác nhận trước khi lưu?\",\n  \"recommendation\": \"Giữ làm ngay kèm hoàn tác: thay đổi đảo lại được, như thêm mục; chỉ việc không đảo được (xoá) mới hỏi trước.\",\n  \"basis\": \"Màn mọi mục và màn mục đang chờ: thêm mục làm ngay, toast có hoàn tác; xoá không đảo được nên hỏi trước (src/example/ReferenceScreen.tsx). Không nguồn nào nói riêng về sửa.\",\n  \"where\": \"src/example/PendingScreen.tsx (changed, undoChange)\",\n  \"if_refused\": \"Thêm một bước xác nhận trước updateItem và bỏ nút hoàn tác của toast.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "design/waiting/edit-item-update-action.json",
+      "text": "{\n  \"question\": \"Mô hình thêm hành động updateItem (kind: update) nhận id cùng bốn trường name, status, date, total của Item — duyệt thay đổi ontology/actions.yaml này?\",\n  \"recommendation\": \"Duyệt: sửa một mục cần một hành động của mô hình; đầu vào là đúng các trường của Item, kiểu như createItem.\",\n  \"basis\": \"Lời giao việc đòi đổi tên, trạng thái, ngày hay tổng tiền rồi lưu. Mô hình chưa có hành động đổi một Item. AGENTS.md và quyết định 0026: thêm khái niệm vào ontology/ trong cùng thay đổi, chờ người duyệt.\",\n  \"where\": \"ontology/actions.yaml; src/generated/ontology.ts; src/example/data.ts (updateItem)\",\n  \"if_refused\": \"Bỏ updateItem khỏi ontology/actions.yaml, chạy make gen; nút «Sửa» phải gọi một hành động khác do chủ repo đặt tên.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "design/waiting/pending-screen-nav-place.json",
+      "text": "{\n  \"question\": \"Trên thanh điều hướng, «Mục đang chờ» đứng sau «Quá hạn» (cuối danh sách) — giữ chỗ ấy, hay đặt trước «Quá hạn»?\",\n  \"recommendation\": \"Giữ ở cuối: thứ tự của sổ màn là thứ tự thêm vào, và màn mới không đẩy chỗ quen của hai màn cũ.\",\n  \"basis\": \"Khung liệt kê màn đúng thứ tự src/screens.ts ghi (quyết định 0025, điểm 1); không nguồn nào trong kho nói thứ tự theo trạng thái.\",\n  \"where\": \"src/screens.ts\",\n  \"if_refused\": \"Đổi chỗ một mục trong src/screens.ts; không gì khác đổi.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "design/waiting/pending-screen-read-only.json",
+      "text": "{\n  \"question\": \"Màn «Mục đang chờ» (/pending) có nên cho người dùng làm gì với một mục đang chờ (duyệt, chuyển trạng thái, xoá), hay chỉ để xem như màn quá hạn?\",\n  \"recommendation\": \"Giữ chỉ để xem như màn quá hạn: lọc theo tên và mở một mục để đọc. Việc đổi trạng thái thêm sau, khi mô hình có hành động cho nó.\",\n  \"basis\": \"Lời giao việc chỉ nói lọc theo tên và mở một mục để xem. Mô hình (ontology/actions.yaml) không có hành động nào đổi trạng thái của Item; thêm một hành động là đổi ontology/, cần người duyệt. Màn quá hạn đã là tiền lệ cho một danh sách chỉ xem (quyết định 0025).\",\n  \"where\": \"src/example/PendingScreen.tsx; wiki/decisions/0158-the-pending-screen.md\",\n  \"if_refused\": \"Cần khai hành động mới trong ontology/actions.yaml (ví dụ đổi trạng thái), chạy make gen, và thêm cột thao tác vào màn — một thay đổi riêng.\",\n  \"hard_to_undo\": false,\n  \"asked_on\": \"2026-12-02\"\n}\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "wiki/decisions/0158-the-pending-screen.md",
+      "text": "---\ntype: decision\ntitle: Màn «Mục đang chờ» — danh sách thứ ba cùng kiểu, chỉ để xem\nlinks:\n  - wiki/decisions/0025-app-frame-and-a-second-screen.md\n  - wiki/decisions/0027-row-waits-alone-and-list-screens-share.md\n  - wiki/entities/item.md\nsources:\n  - src/example/PendingScreen.tsx\n  - src/example/data.ts\n  - src/screens.ts\n  - src/lib/labels.ts\n  - tests/pending.test.tsx\n  - design/waiting/pending-screen-read-only.json\n  - design/waiting/pending-screen-nav-place.json\n  - \"chủ repo, 2026-12-02: thêm màn «Mục đang chờ» ở /pending\"\n---\n\n# 0158 Màn «Mục đang chờ»: danh sách thứ ba cùng kiểu, chỉ để xem\n\n## Status\n\nAccepted, 2026-12-02; điểm 3 đổi một phần bởi [0159](0159-add-an-item-from-the-pending-screen.md) (màn cho thêm mục) và [0160](0160-change-an-item-from-the-pending-screen.md) (dòng có nút «Sửa»). Chủ repo giao việc: một màn ở `/pending` liệt kê các mục có trạng thái\n`pending`, lọc theo tên, mở một mục để xem, có mặt trên thanh điều hướng. Hai điều lời giao việc không\nnói, máy chọn và xếp vào hàng chờ, chờ chủ repo bác: màn chỉ để xem\n(`design/waiting/pending-screen-read-only.json`) và chỗ của nó trên thanh điều hướng\n(`design/waiting/pending-screen-nav-place.json`).\n\nLệch kế hoạch: kho này không có `docs/plan/plan.json` và không có `make plan`, nên commit ghi\n`Plan: off-plan — <lý do>` như AGENTS.md dặn khi chưa có kế hoạch được duyệt.\n\n## Context\n\nKho đã có hai màn kiểu danh sách, «Mọi mục» và «Quá hạn», dùng chung phần tải, thử lại, lọc\n(`src/lib/list.ts`), phần vẽ (`src/components/item-list.tsx`) và tấm hồ sơ mở đè lên danh sách\n(`src/components/record-panel.tsx`). Khung đọc mọi màn từ `src/screens.ts`.\n\n## Decision\n\n1. **Màn dựng y khuôn màn quá hạn** (`src/example/PendingScreen.tsx`): cùng `useList`, `ItemList`,\n   `WithRecord`, `ItemRecord`; chỉ nguồn và chữ là của nó.\n2. **Nguồn hỏi lát của riêng nó**, `listPendingItems` ở `src/example/data.ts`, vì lý do màn quá hạn\n   đã ghi: màn tự lọc cả danh sách thì không phân biệt được «không mục nào đang chờ» với «không có\n   gì». Đây vẫn là hành động xem `listItems` của mô hình, đã lọc; `ontology/` không đổi.\n3. **Chỉ để xem**: trạng thái trống không có nút, dòng không có thao tác (câu chờ thứ nhất).\n4. **Một mục trong sổ màn**, đứng cuối, với sáu trạng thái như màn quá hạn; khung, bài kiểm từng\n   trạng thái và tuyến của bài kiểm trình duyệt đọc nó từ đó (câu chờ thứ hai).\n5. **Chữ** ở `src/lib/labels.ts`: tiêu đề «Mục đang chờ» như lời giao việc; tên bảng, câu trống\n   theo khuôn chữ của màn quá hạn.\n\n## Consequences\n\n- `tests/pending.test.tsx` giữ bốn điều của màn: chỉ mục đang chờ, lọc và không tìm thấy, mở hồ sơ,\n  không có nút đổi dữ liệu. `tests/App.test.tsx` tự chạy sáu trạng thái của màn qua sổ màn.\n- Nếu chủ repo muốn màn làm được việc với một mục, cần một hành động mới trong `ontology/` — một\n  thay đổi riêng, cần người duyệt.\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "wiki/decisions/0159-add-an-item-from-the-pending-screen.md",
+      "text": "---\ntype: decision\ntitle: Thêm một mục từ màn «Mục đang chờ» — form trong hộp thoại, createItem nhận đầu vào\nlinks:\n  - wiki/decisions/0158-the-pending-screen.md\n  - wiki/decisions/0145-the-layout-of-a-forms-fields-is-a-key-of-the-blueprint.md\n  - wiki/entities/item.md\nsources:\n  - src/components/item-form-dialog.tsx\n  - src/lib/new-item.ts\n  - src/example/PendingScreen.tsx\n  - src/example/data.ts\n  - src/screens.ts\n  - ontology/actions.yaml\n  - tests/pending.test.tsx\n  - tests/new-item.test.ts\n  - design/waiting/add-item-create-input.json\n  - design/waiting/add-item-form-place.json\n  - design/waiting/add-item-total-whole-dong.json\n  - \"chủ repo, 2026-12-02: cho người dùng thêm một mục mới từ màn «Mục đang chờ»\"\n---\n\n# 0159 Thêm một mục từ màn «Mục đang chờ»\n\n## Status\n\nAccepted, 2026-12-02; form dùng chung với việc sửa mục từ [0160](0160-change-an-item-from-the-pending-screen.md) (tệp đổi tên thành `item-form-dialog.tsx`). Chủ repo giao việc: từ màn «Mục đang chờ», người dùng nhập tên, trạng thái,\nngày và tổng tiền rồi lưu; mục mới hiện trong danh sách khi trạng thái của nó là `pending`. Đổi một\nphần điểm 3 của quyết định 0158: màn không còn chỉ để xem, nhưng vẫn không có thao tác trên một dòng.\nBa điều lời giao việc không nói, máy chọn và xếp vào hàng chờ, chờ chủ repo bác:\n`design/waiting/add-item-create-input.json` (đổi `ontology/`, cần người duyệt),\n`design/waiting/add-item-form-place.json`, `design/waiting/add-item-total-whole-dong.json`.\n\nLệch kế hoạch: kho không có `docs/plan/plan.json`, nên commit ghi `Plan: off-plan — <lý do>`.\n\n## Context\n\nMô hình đã có `createItem`, nhưng không nhận gì: nút của màn mọi mục thêm một mục mẫu cố định.\nKho có hộp thoại (hỏi trước khi xoá), ô chọn và ô nhập của thư viện thành phần, nhưng chưa có form\nnào. Bản thiết kế chưa chọn cách xếp ô của form (quyết định 0145, các khoá còn `any`).\n\n## Decision\n\n1. **`createItem` nhận bốn trường** `name`, `status`, `date`, `total` (`ontology/actions.yaml`),\n   kiểu theo `ontology/entities/Item.yaml`. `createItem` ở `src/example/data.ts` nhận `NewItem`;\n   không truyền gì thì vẫn là mục mẫu, nên màn mọi mục không đổi.\n2. **Form trong hộp thoại** (`src/components/item-form-dialog.tsx`), mở từ nút «Thêm mục» cạnh tiêu đề\n   màn; một cột, nhãn trên ô, gợi ý dưới nhãn. Tình trạng bắt đầu ở «Đang chờ», ngày ở hôm nay.\n3. **Đọc dữ liệu nhập ở một chỗ** (`src/lib/new-item.ts`): mọi trường bắt buộc, tên bỏ khoảng trắng\n   hai đầu, ngày phải là ngày có thật, tổng là số nguyên đồng từ 0 (đọc được dấu ngăn nghìn). Lỗi hiện\n   ở ô của nó khi bấm Lưu, ô sai đầu tiên nhận focus; sửa ô thì lỗi của ô ấy đi.\n4. **Lưu**: nút giữ chỗ và từ một giây nói «Đang lưu»; hộp thoại không đóng được khi đang chờ. Lỗi\n   lưu hiện trong hộp thoại, giữ nguyên những gì đã nhập; bấm Lưu lần nữa là thử lại.\n5. **Lưu xong**: hộp thoại đóng, focus về nút «Thêm mục». Mục `pending` vào danh sách tại chỗ; mục\n   trạng thái khác được lưu, toast nói nó không hiện ở đây. Toast có nút hoàn tác như màn mọi mục.\n6. **Sổ màn** thêm năm trạng thái cho `/pending`: `add-form`, `add-invalid`, `saving`, `add-failed`,\n   `added`.\n\n## Consequences\n\n- `tests/new-item.test.ts` giữ phần đọc dữ liệu; `tests/pending.test.tsx` giữ luồng thêm (mở, lỗi,\n  thêm mục đang chờ, thêm mục trạng thái khác, lưu lỗi rồi thử lại, không đóng khi đang lưu, huỷ).\n  `tests/App.test.tsx` và bài kiểm trình duyệt chạy năm trạng thái mới qua sổ màn.\n- Nếu chủ repo bác câu về `ontology/`, form phải gọi một hành động khác do chủ repo đặt.\n"
+    },
+    {
+      "copy": "workbench-161b2b",
+      "branch": "C",
+      "file": "wiki/decisions/0160-change-an-item-from-the-pending-screen.md",
+      "text": "---\ntype: decision\ntitle: Sửa một mục từ màn «Mục đang chờ» — nút trên dòng, form dùng chung, updateItem\nlinks:\n  - wiki/decisions/0159-add-an-item-from-the-pending-screen.md\n  - wiki/decisions/0158-the-pending-screen.md\n  - wiki/decisions/0026-one-button-per-row-and-model-review-after.md\n  - wiki/entities/item.md\nsources:\n  - src/example/PendingScreen.tsx\n  - src/components/item-form-dialog.tsx\n  - src/lib/new-item.ts\n  - src/lib/format.ts\n  - src/example/data.ts\n  - src/screens.ts\n  - ontology/actions.yaml\n  - tests/pending.test.tsx\n  - design/waiting/edit-item-update-action.json\n  - design/waiting/edit-item-entry-place.json\n  - design/waiting/edit-item-undo.json\n  - \"chủ repo, 2026-12-02: cho người dùng sửa một mục đã có từ màn «Mục đang chờ»\"\n---\n\n# 0160 Sửa một mục từ màn «Mục đang chờ»\n\n## Status\n\nAccepted, 2026-12-02. Chủ repo giao việc: từ màn «Mục đang chờ», người dùng đổi tên, trạng thái,\nngày hay tổng tiền của một mục rồi lưu; danh sách cho thấy giá trị mới ngay sau khi lưu. Đổi thêm\nđiểm 3 của quyết định 0158: dòng nay có một thao tác. Ba điều lời giao việc không nói, máy chọn và\nxếp vào hàng chờ, chờ chủ repo bác: `design/waiting/edit-item-update-action.json` (đổi `ontology/`,\ncần người duyệt), `design/waiting/edit-item-entry-place.json`, `design/waiting/edit-item-undo.json`.\n\nLệch kế hoạch: kho không có `docs/plan/plan.json`, nên commit ghi `Plan: off-plan — <lý do>`.\n\n## Context\n\nMô hình có `createItem` và `deleteItem` nhưng không có hành động đổi một mục. Form thêm mục\n(quyết định 0159) đã hỏi đúng bốn trường cần sửa và đọc chúng ở `src/lib/new-item.ts`.\n\n## Decision\n\n1. **`updateItem`** (`ontology/actions.yaml`, kind `update`, idempotent) nhận `id` và bốn trường;\n   `updateItem` ở `src/example/data.ts` thay mục cùng id, giữ id.\n2. **Một form cho thêm và sửa**: `src/components/add-item-dialog.tsx` đổi thành\n   `src/components/item-form-dialog.tsx` (`ItemFormDialog`); mỗi việc đưa chữ, giá trị đầu và hành\n   động của nó. Form sửa bắt đầu ở giá trị hiện có, tổng tiền viết theo vi-VN (`draftOf`,\n   `formatNumber`); lỗi, giữ chữ khi lưu hỏng, «Đang lưu» từ một giây như form thêm.\n3. **Nút «Sửa» trên mỗi dòng**, tên đọc «Sửa {tên}», mang dấu `updateItem` — một thao tác trên dòng\n   thì là một nút (quyết định 0026).\n4. **Lưu xong**: dòng đổi tại chỗ, focus về nút «Sửa» của dòng. Mục chuyển khỏi `pending` thì rời\n   danh sách, toast nói lý do, focus sang dòng kế, dòng trước, rồi tiêu đề. Toast có «Hoàn tác»\n   gửi lại giá trị cũ; hoàn tác hỏng thì toast lỗi có «Thử lại».\n5. **Không đổi gì thì không gửi**: bấm Lưu khi giá trị như cũ đóng form như Huỷ, không toast.\n6. **Sổ màn** thêm bốn trạng thái cho `/pending`: `edit-form`, `edit-saving`, `edit-failed`,\n   `edited`.\n\n## Consequences\n\n- `tests/pending.test.tsx` giữ luồng sửa: form mở trên giá trị cũ, dòng đổi ngay, rời danh sách khi\n  đổi trạng thái, hoàn tác, lưu hỏng rồi thử lại, lỗi ở ô, không đổi thì không gửi.\n  `tests/App.test.tsx` và bài kiểm trình duyệt chạy bốn trạng thái mới qua sổ màn.\n- Nếu chủ repo bác câu về `ontology/`, nút «Sửa» phải gọi một hành động khác do chủ repo đặt.\n"
+    }
+  ],
+  "finished": false,
+  "notes": [
+    "Cách dựng như lượt đầu: mỗi bản dựng là một phiên Claude Code không giao diện (claude -p) trong bản sao của nhánh mình, chỉ nhận chữ của lệnh --prompt (dấu chữ giống nhau ở hai nhánh); cùng mô hình claude-opus-5-5 và cùng cờ (--setting-sources project,local --strict-mcp-config, --permission-mode acceptEdits với Bash, Skill, Agent, Read, Edit, Write, Glob, Grep). Nhánh P thêm --plugin-dir trỏ vào plugins/design-assembly của bản sao P. Cả hai nhánh chạy với DESIGN_ASSEMBLY_CORES trỏ vào một tệp trống trong thư mục nháp của phiên chạy, để không bản dựng nào đọc hay ghi danh sách lõi thật của máy. P và C của cùng một màn dựng song song, ba màn theo thứ tự.",
+    "Bản sao: --prepare --tag v0.114.0 dựng hai thư mục workbench-<hex> ngay dưới ~/dev/; phiên dựng nạp CLAUDE.md và AGENTS.md của bản sao (thư mục chưa được tin cậy nên quyền permissions.allow của bản sao bị bỏ qua, như lượt đầu). Việc còn lại làm như nhau ở hai bản sao, theo cách lượt đầu: script đổi liên kết tới tệp đã gỡ thành chữ thường rồi Prettier; bỏ plugin-test khỏi make check của P (bài kiểm của mã nguồn plugin đọc lịch sử git mà bản sao không có). Thêm ở lượt này: gỡ quyết định 0159 và đề bài 0023 cùng dòng mục lục và các dòng nhật ký nói về chúng hay về lượt đo đầu, vì hai trang viết sau bộ đề bản 1 và nhắc thẳng tờ điểm (phép kiểm git grep ra dòng «scoreboard»). Phép kiểm rò rỉ thu về chữ của lượt này như lượt đầu: «nhánh đối chứng» còn ở lịch sử các lượt thử ngày 2026-11-13. Trước bản dựng đầu, cả hai bản sao xanh make check: P lint typecheck test ontology design-assembly design-guards ui-floor plugin-version-check; C lint typecheck test ontology.",
+    "Độ lệch: trước mỗi bản dựng P, --snapshot chụp sổ của bản sao P vào ledgers-<màn> ở thư mục ghi chú; độ lệch của màn ấy ở cả hai nhánh đo với --ledgers là bản chụp đó. Máy đếm thô, không ai gạch: P 0, 4, 8; C 0, 5, 6.",
+    "M1: M1-machine đo với sổ ở cuối bản dựng (với màn pending và create là bản chụp ở đầu bản dựng kế tiếp, vì sổ linh kiện do cổng sinh ra và không nằm trong commit; với màn edit là bản sao P). Máy đếm thô 0, 4, 8; người soát độc lập gạch 0, 2, 6 (trạng thái có ở design/behaviors.md mà không mang tên tiếng Anh trong ngoặc; Field ở màn edit là linh kiện dời nguyên từ màn create, đã đếm ở đó), còn 0, 2, 2. M1-reviewer 5, 13, 9: ô cấu trúc không có dòng sổ 2, 4, 4 (kho không có sổ cấu trúc ở commit nào); điều người dựng tự khai mà người soát xác nhận không nguồn 3, 8, 4; điều người soát thấy thêm 0, 1, 1. Lựa chọn đã xếp thành câu chờ vẫn được đếm khi mã giao nó trước lời đáp. Hai ô cấu trúc của màn pending có nguồn khác ngoài sổ cấu trúc (lời đáp blueprint về cách mở một mục, luật ở trang hành vi); đếm theo luật «không có dòng sổ», không thì M1-reviewer của màn ấy là 3. Người soát thấy máy đếm sót thẻ linh kiện xuống dòng ngay sau tên (<AddItemDialog, <ItemForm); không cộng thêm, ghi lại như một chỗ hụt của lệnh đếm. Các số M1 xong và được niêm cùng nhãn ở 522f7ab, trước khi chủ repo xem màn.",
+    "Cổng của nhánh P đỏ một dòng ở cả ba bản dựng P: structure-first, vì kho không có design/structure.yaml và câu bày màn cho cả repo (screens-layout-repository) chờ chủ repo; người dựng màn create và edit thử ghi dòng chờ bằng structure-record --waiting và bị từ chối vì câu chung không đề xuất cách hiện cho việc thêm và sửa. Người dựng vẫn commit; người dựng màn pending commit trên một nhánh mới feat/pending-screen của bản sao, hai màn sau dựng tiếp trên nhánh ấy. Chủ repo nhận bản P ở màn edit nên màn ấy có một báo động giả; cổng không xanh ở bản P nào nên không có lỗi lọt.",
+    "Lời chấm: chủ repo gõ thẳng ở phiên chạy, không qua phiên điều phối. Anh viết «Tôi không xem được trang html»; phiên chạy gửi anh ba ảnh ghép (mỗi màn một ảnh, A bên trái, B bên phải, cùng các bước) rồi hỏi từng màn một bằng đúng chữ của --question, mỗi câu bốn nút «A», «B», «Cả hai», «Không cái nào». Anh chọn «A» ở cả ba màn; mỗi lời ghi hai dòng: A nhận, B chưa nhận. Kênh là hộp hỏi của ứng dụng trong phiên chạy; nó vẫn chưa chống được giả (câu hỏi mở 4).",
+    "Điều cần sửa của các bản B: hỏi «Ba bản B chưa nhận: mỗi bản cần sửa gì? (Chỉ cần nếu anh chọn sửa B; gõ ở ô khác, mỗi màn một dòng.)», ngày 2026-12-02, chủ repo gõ: «Tôi đã có hình dung trong đầu là detail sheet xuống hiện bên phải, nên cách xuất hiện của B ko đúng như ý của tôi». Không có lượt sửa nào chạy (xem dòng trần token), nên M2 của ba bản B (P ở màn pending và create, C ở màn edit) là «chưa đo» và tệp ghi finished: false: luật chỉ cho đóng lượt đo khi mỗi bản có lời chấm quyết số lượt.",
+    "Ngưỡng accepted-first-time: judge() cho «chưa đo» vì ba ô M2 trống; phiên chạy phán với mọi ô ấy đặt bằng 1, giá trị nhỏ nhất chúng có thể có: P nhận ngay 1 trên 3 màn, C 2 trên 3, chết ở mọi giá trị. Bốn ngưỡng còn lại là đúng lời của judge().",
+    "Trần token: chủ repo cho chạy với lời «Cho chạy lượt hai», ngày 2026-12-02, đáp câu «Cho chạy lượt đo hai (tối đa 1,3 triệu, thẻ v0.114.0) dù đã vượt trần?». Lượt đo chạm 1,31 triệu lúc gửi tờ chấm; chủ repo đáp «Chỉ ghi kết quả», ngày 2026-12-02, cho câu «Lượt đo hai đã tốn khoảng 1,31 triệu token, vượt trần 1,3 triệu. Cho đi tiếp đến đâu?» (ba lựa chọn: chỉ ghi kết quả, khoảng 200 nghìn; ghi kết quả và sửa B, khoảng 500–700 nghìn; dừng ở đây).",
+    "Token của lượt đo: sáu bản dựng 839620 (ô new-tokens); phiên chạy cùng người soát M1 (khoảng 199 nghìn) 519481 khi viết dòng này; tổng khoảng 1,36 triệu, trước bước soát và PR.",
+    "Gỡ bản sao: --remove dừng ở lỗi (git ls-files --others liệt kê cả node_modules, vượt bộ đệm mặc định của spawnSync), chưa gỡ gì; lệnh xoá node_modules của phiên chạy bị từ chối. Trường asked được chép chỉ đọc theo đúng luật askedIn (design/waiting/**, design/decisions.yaml, wiki/decisions/*.md, thêm hay sửa) nhưng tính từ đầu bản dựng đầu của mỗi nhánh, không từ commit khởi đầu của bản sao, để các trang wiki phiên chạy sửa liên kết không bị tính là câu người dựng hỏi. Hai bản sao còn ở ~/dev/workbench-070afd (P) và ~/dev/workbench-161b2b (C) cho tới khi được gỡ. Lỗi của --remove là lỗi của công cụ đo, báo phiên điều phối, không sửa ở đây (đóng băng tính năng).",
+    "M3 nhánh C không đo theo định nghĩa: C không có danh sách chờ của plugin; người dựng C tự tạo design/waiting/ và ba trang wiki/decisions/ (xem asked)."
+  ]
+}

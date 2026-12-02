@@ -1178,8 +1178,8 @@
         {
           "id": "21.5",
           "what": "Lượt đo hai: cùng bộ đề bản 1, ba màn nhân hai nhánh trên một bản đã gắn thẻ; chủ repo chấm kín",
-          "state": "todo",
-          "ref": "Tờ quyết, câu 3a: tối đa 1,3 triệu token mới cho lượt đo, dừng hỏi khi sắp vượt."
+          "state": "done",
+          "ref": "Tờ quyết, câu 3a: tối đa 1,3 triệu token mới cho lượt đo, dừng hỏi khi sắp vượt. Lượt đo hai: docs/scoreboard/runs/2026-12-02-second.json (plugin 0.114.0, thẻ v0.114.0, cách đo bản 2). Bốn ngưỡng chết, ngưỡng token sống: M1 P cao nhất 15 (ngưỡng 5); độ lệch P 12, C 11; nhận ngay P 1 trên 3 màn, C 2; câu hỏi P 4→5→4. Chủ repo chấm thẳng ở phiên chạy, chọn «A» ở cả ba màn (A là C, C, P); ba bản B chưa nhận, không sửa theo lời «Chỉ ghi kết quả», nên M2 của chúng «chưa đo» và tệp ghi finished: false. Nhãn và số M1 niêm ở 522f7ab trước lời chấm. --remove hỏng (bộ đệm của git ls-files --others), hai bản sao còn dưới ~/dev/. Token khoảng 1,36 triệu trước bước soát và PR, vượt trần 1,3 triệu: «Cho chạy lượt hai» rồi «Chỉ ghi kết quả», ngày 2026-12-02."
         }
       ],
       "done_when": [
