@@ -1166,8 +1166,8 @@
         {
           "id": "21.3",
           "what": "Dựng theo đề bài: cổng structure-first không báo khi màn đã theo một cách bày đã chốt",
-          "state": "todo",
-          "ref": "Bài kiểm đỏ trước khi có mã. Ước 150 nghìn."
+          "state": "done",
+          "ref": "Plugin 0.114.0. Tám bài kiểm cho tiêu chí 8–11 của đề bài 0023 (plugins/design-assembly/tests/test-structure-first-shared-row.mjs): năm bài của tiêu chí 8 và 9 đỏ trên 0.113.0 trước khi có mã, ba bài hồi quy (dòng riêng thắng, tiêu chí 10, 11) xanh trước và sau (docs/trials/item-21-3-tests-red-run.txt); make check xanh. Theo lời 3a: dòng mức repo đã đáp thì cổng xanh; còn chờ thì đỏ một dòng ở nhánh đem câu chung vào, nhánh sau xanh với một ghi chú «waiting» nêu id câu. Sửa structure-first.mjs, check.mjs và đoạn structure-first của checks.md; không đổi dòng nào của contract.md, không thêm kỹ năng, phích hay lệnh. Token: khoảng 185 nghìn theo bộ đếm, tính từ mức nền 68 nghìn của phiên, vượt mức dừng 165 nghìn (hai lượt của người soát góp khoảng 100 nghìn); phiên điều phối báo chủ repo trước khi gộp. Ước 150 nghìn."
         },
         {
           "id": "21.4",

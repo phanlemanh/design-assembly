@@ -92,6 +92,7 @@ import {
   keysOf as structureKeysOf,
   readStructureBranch,
   STRUCTURE_FIRST,
+  structureFirstNotes,
   structureFirstProblem,
   unreadLine as structureUnreadLine,
 } from "./structure-first.mjs";
@@ -1201,11 +1202,25 @@ const KINDS = {
         said: coveredPairs(state),
       });
     },
-    notes: (state) => (state.structureBranch?.note ? [state.structureBranch.note] : []),
-    // The branch adds an action of an entity no row answers, compared with what the repository has.
+    // Why nothing is compared, and each question of the repository a later branch waits on.
+    notes(state, check) {
+      const branch = state.structureBranch;
+      return [
+        ...(branch?.note ? [branch.note] : []),
+        ...(branch?.base
+          ? structureFirstNotes({
+              base: branch.base,
+              ...structureInput(state, check),
+              keys: structureKeysOf(check),
+            })
+          : []),
+      ];
+    },
+    // The branch adds an action of an entity no row answers, compared with what the repository has:
+    // a command, which no row for every entity answers (spec 0023).
     change(state, check) {
       const model = state.models?.[check.model] ?? { present: false, actions: [], entities: {} };
-      const added = { name: "changedCopyCreate", entity: "ChangedCopy", kind: "create" };
+      const added = { name: "changedCopyRun", entity: "ChangedCopy", kind: "command" };
       return {
         ...state,
         models: {

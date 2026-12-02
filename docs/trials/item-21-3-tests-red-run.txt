@@ -1,0 +1,32 @@
+# Item 21.3: the red run of spec 0023's criteria 8-11, on plugin 0.113.0 before any code
+# git 29e4f09; command: node --test plugins/design-assembly/tests/test-structure-first-shared-row.mjs
+# Criteria 10 and 11, and the own-row line of 8, are regression tests: green before and after.
+
+✖ criterion 8: a screen whose every pair the repository's answered rows cover is green
+✔ criterion 8: a row of the entity's own still wins over the repository's row
+✖ criterion 9: the branch that brings the question in is red in one line naming it
+✖ criterion 9: a later branch whose pairs only the waiting rows cover is green, with one note naming the question
+✔ criterion 10: a pair no row answers and no question waits on is red, in the words of today
+✔ criterion 11: a ledger of version 1 reads as before: rows of their own decide, nothing else does
+✖ criterion 9 in a repository (one file): red on the branch that asks, then a note on the next
+✖ criterion 9 in a repository (folder): red on the branch that asks, then a note on the next
+ℹ tests 8
+ℹ pass 3
+ℹ fail 5
+
+# Why each is red (first assertion that fails):
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: "not decided before it is built: Item × edit on editor (this branch adds the screen editor): no row in design/structure.yaml; put the question structure-facts.mjs gives for the pair to the owner and write the answer with structure-record.mjs; an agent never writes or infers the owner's words",
+    expected: null,
+  AssertionError [ERR_ASSERTION]: not decided before it is built: Item × edit on editor (this branch adds the screen editor): no row in design/structure.yaml; put the question structure-facts.mjs gives for the pair to the owner and write the answer with structure-record.mjs; an agent never writes or infers the owner's words
+    actual: 0,
+    expected: 1,
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: "not decided before it is built: Item × view on items, overview (this branch adds the screen overview): no row in design/structure.yaml; put the question structure-facts.mjs gives for the pair to the owner and write the answer with structure-record.mjs; an agent never writes or infers the owner's words",
+    expected: null,
+  AssertionError [ERR_ASSERTION]: not decided before it is built: Item × edit on editor (this branch adds the screen editor): no row in design/structure.yaml; put the question structure-facts.mjs gives for the pair to the owner and write the answer with structure-record.mjs; an agent never writes or infers the owner's words
+    actual: 0,
+    expected: 1,
+  AssertionError [ERR_ASSERTION]: not decided before it is built: Item × edit on editor (this branch adds the screen editor): no row in design/structure; put the question structure-facts.mjs gives for the pair to the owner and write the answer with structure-record.mjs; an agent never writes or infers the owner's words
+    actual: 0,
+    expected: 1,
