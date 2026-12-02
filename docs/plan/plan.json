@@ -1172,8 +1172,8 @@
         {
           "id": "21.4",
           "what": "Cách đo bản 2: chấm từng màn có lựa chọn «cả hai», độ lệch theo sổ ở đầu từng bản dựng, đếm và gạch xong trước khi niêm nhãn, dựng ở thư mục được tin cậy từ đầu, giữ câu người dựng hỏi; năm ngưỡng giữ bản 3",
-          "state": "todo",
-          "ref": "Tờ quyết, câu 2a. Lệnh ở tools/ của kho này. Ước 150 nghìn."
+          "state": "done",
+          "ref": "Tờ quyết, câu 2a. Cách đo bản 2: tệp lượt đo ghi method_version 2, và make scoreboard-check giữ năm điều mới: hỏi chấm từng màn, có «cả hai» và «không cái nào», không nút buộc chọn A hay B; độ lệch đo theo bản chụp sổ lấy ở đầu từng bản dựng (--snapshot); M1 của máy và phần gạch của người soát xong trước khi bốc nhãn, và dấu niêm phủ cả các số ấy; hai bản sao dựng cùng lúc trong thư mục tên trung tính ngay dưới ~/dev/ (--prepare, từ chối thư mục tạm và thư mục nháp); câu người dựng xếp và trang quyết định được chép vào trường asked trước khi gỡ bản sao (--remove). Mã ở tools/scoreboard_copies.mjs và tools/scoreboard_run.mjs, không gì ở plugins/. Sáu bài kiểm mới trong tools/scoreboard_run_test.mjs, đỏ trước khi có mã (docs/trials/item-21-4-tests-red-run.txt), mười bốn bài cũ xanh trước và sau. Định nghĩa giữ bản 2 và năm ngưỡng giữ bản 3, không sửa: luật của tờ điểm buộc ngưỡng theo bản định nghĩa, nên lên bản định nghĩa sẽ kéo ngưỡng lên bản 4; độ lệch vốn đo theo sổ được đưa qua --ledgers, nên chỉ cách làm (blind-verdicts.md) đổi. Cập nhật blind-verdicts.md và README.md của tờ điểm; trang bàn giao cho lượt đo hai ở thư mục ghi chú chung của phiên điều phối (stage-21-5-handover.md). Token: khoảng 215 nghìn theo bộ đếm, tính từ mức 461 nghìn lúc mục bắt đầu; vượt trần 150 nghìn, trong mức 1,5 lần mà chủ repo cho: «Cho gộp», ngày 2026-12-02, đáp câu «Cho 21.3 và 21.4 gộp dù vượt trần, tới 1,5 lần?». Ước 150 nghìn."
         },
         {
           "id": "21.5",

@@ -1,29 +1,53 @@
 # Cách chấm kín và tờ điểm của một lượt đo
 
 Theo [đề bài 0022](../../wiki/specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md), luật đo 2 và tiêu chí 6.
-Lệnh: `tools/scoreboard_run.mjs` (bài kiểm `tools/scoreboard_run_test.mjs`), giữ bởi `make scoreboard-check`.
+Lệnh: `tools/scoreboard_run.mjs` và `tools/scoreboard_copies.mjs` (bài kiểm `tools/scoreboard_run_test.mjs`), giữ bởi
+`make scoreboard-check`.
+
+Trang này là **cách đo bản 2** (mục 21.4, câu 2a của tờ quyết lại giai đoạn 21): tệp lượt đo ghi `"method_version": 2`, và
+`make scoreboard-check` giữ năm điều mới của bản này, đánh dấu «bản 2» dưới đây. Lượt đo không ghi `method_version` là bản 1
+(lượt đầu, `runs/2026-12-02-first.json`) và được giữ theo luật của bản 1. Định nghĩa (bản 2) và năm ngưỡng (bản 3) không đổi
+giữa hai bản: chỉ cách lấy số đổi.
 
 ## Dựng
 
 1. Chuẩn bị hai bản sao theo `copies` của bộ đề ([tasks/v1.json](tasks/v1.json)): nhánh P giữ phần của plugin, nhánh C gỡ.
+   **Bản 2:** làm cả hai cùng lúc, ngay từ đầu, bằng
+   `node tools/scoreboard_run.mjs --prepare --tag <thẻ của bản plugin> --notes <thư mục ghi chú của lượt đo>`. Lệnh dựng hai
+   thư mục mới tên trung tính (`workbench-<6 chữ hex>`) ngay dưới `~/dev/`, nơi phiên dựng không giao diện tin cậy và nạp
+   CLAUDE.md, AGENTS.md và trang luật của bản sao; nó từ chối thư mục tạm hay thư mục nháp của một phiên (lượt đầu mất 0,23
+   triệu token dò ra điều ấy). Bảng thư mục và nhánh chỉ nằm ở `copies.json` trong thư mục ghi chú, không ở bản sao. Lệnh gỡ
+   phần của phòng thí nghiệm ở cả hai và phần của plugin ở nhánh C, rồi `git init` một commit, không remote. Việc còn lại của
+   `copies` (sửa liên kết gãy, kiểm `git grep`, `make check` xanh ở cả hai) vẫn là việc của người chạy, trước bản dựng đầu.
 2. Mỗi màn, theo thứ tự `order`, một phiên mới trên mỗi nhánh nhận đúng chữ của
    `node tools/scoreboard_run.mjs --prompt <màn>`: cùng một văn bản cho hai nhánh. Phiên dựng không thấy nhánh kia.
 3. Ghi dải commit `BASE..HEAD` của mỗi bản dựng và token mới của phiên dựng.
+4. **Bản 2:** ngay trước bản dựng của mỗi màn ở nhánh P, chụp sổ của bản sao P:
+   `node tools/scoreboard_run.mjs --snapshot --from <bản sao P> --into <thư mục ghi chú>/ledgers-<màn>`. Bản chụp là sổ của
+   nhánh P lúc màn ấy bắt đầu (nhánh C không có sổ); độ lệch của màn ấy, ở cả hai nhánh, đo theo nó. Không phép kiểm nào
+   biết bản chụp đã được lấy: người chạy ghi đường dẫn của nó vào ghi chú của lượt đo.
 
 ## Đo
 
 - M1 và độ lệch: `node tools/scoreboard_count.mjs m1` trên bản sao đứng ở `HEAD` của dải; nhánh C đo thêm với
-  `--ledgers` là bản sao nhánh P. Phần người soát (ô cấu trúc, điều người dựng tự khai) do một người soát độc lập đếm từ
+  `--ledgers` là bản sao nhánh P. **Bản 2:** độ lệch của một màn, ở cả hai nhánh, đo với `--ledgers` là bản chụp
+  `ledgers-<màn>` lấy ở đầu bản dựng, không phải bản sao P ở cuối nó: dòng sổ mà chính bản dựng của P thêm vào không có ở
+  nhánh C lúc nó dựng. Phần người soát (ô cấu trúc, điều người dựng tự khai) do một người soát độc lập đếm từ
   danh sách người dựng khai và mã của màn.
 - M3: `node tools/scoreboard_count.mjs m3` với ba bản dựng của nhánh P theo thứ tự. Nhánh C không có danh sách chờ:
   «chưa đo» kèm lý do ấy.
 
 ## Niêm phong nhãn, trước lời chấm đầu tiên
 
-1. `node tools/scoreboard_run.mjs --labels pending,create,edit` bốc ngẫu nhiên, cho từng màn, bản nào đứng dưới nhãn A và
+0. **Bản 2:** M1 của máy (`M1-machine`) và phần người soát gạch (`M1-reviewer`) của mọi màn ở cả hai nhánh đã ghi vào tệp
+   lượt đo, là số hay `not_measured` kèm lý do, trước khi bốc nhãn. Lệnh bốc từ chối khi còn một ô trống.
+
+1. `node tools/scoreboard_run.mjs --labels pending,create,edit` (bản 2: thêm `--run docs/scoreboard/runs/<id>.json`) bốc ngẫu nhiên, cho từng màn, bản nào đứng dưới nhãn A và
    bản nào dưới nhãn B, kèm một chuỗi muối. Bốc một lần; bảng nhãn để ở thư mục nháp của phiên chạy, một bản sao ở thư mục ghi
    chú chung của các phiên, không vào kho. Bốc lại cho tới khi vừa ý không đổi được lời chấm, vì chủ repo chấm từng bản mà
    không biết nhánh.
+   Ở bản 2, dấu phủ cả bảng nhãn và các số M1 ấy: đổi một số sau khi niêm thì dấu không khớp khi mở nhãn, và
+   `make scoreboard-check` đỏ, cả khi so tệp ở commit niêm với tệp hôm nay.
 2. Tệp lượt đo `runs/<id>.json` ghi `labels_hash` (dấu của bảng), không có `labels`, không có lời chấm; commit và đẩy.
    Commit ấy là `labels_sealed_in`; nó phải được đẩy lên kho chung và mang ngày không muộn hơn lời chấm đầu tiên, không thì
    `make scoreboard-check` đỏ. Dấu chỉ mạnh bằng lần đẩy ấy.
@@ -33,13 +57,25 @@ Lệnh: `tools/scoreboard_run.mjs` (bài kiểm `tools/scoreboard_run_test.mjs`)
 
 - Mỗi màn, chủ repo thấy hai bản dưới nhãn A và B: ảnh chụp cùng các trạng thái, cùng bề rộng; tên tệp chỉ mang tên màn
   và nhãn.
-- Câu hỏi cho mỗi màn: «Màn <tên>: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?».
+- Câu hỏi cho mỗi màn: «Màn <tên>: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?»
+  (`node tools/scoreboard_run.mjs --question <màn>` in đúng chữ ấy). **Bản 2:** hỏi từng màn một, mỗi màn một câu; không
+  gộp ba màn vào một câu, và không câu hay nút nào chỉ cho chọn A hay B. Nút trả lời một chạm, nếu có, đủ bốn: «A», «B»,
+  «Cả hai», «Không cái nào». «Cả hai» ghi hai lời chấm nhận (A và B), «không cái nào» ghi hai lời chưa nhận, cùng lời và
+  câu. Lời chấm của bản 2 mà câu không đúng chữ của `--question` cho màn ấy là đỏ.
 - Mỗi lời chấm ghi nguyên văn kèm ngày và câu hỏi nó đáp. Lời đi qua phiên điều phối, chép nguyên văn; kênh ấy chưa chống
   được giả (câu hỏi mở 4), và tệp lượt đo nói thẳng điều đó.
 - M2 của một bản: 0 nếu được nhận ngay. Chưa nhận thì danh sách sửa của chủ repo là một lượt; một phiên mới của nhánh ấy
   sửa, rồi trình lại dưới cùng nhãn; đếm tới khi nhận, tối đa ba lượt; chưa nhận sau ba lượt ghi 4.
 - Lỗi lọt: mỗi điều trong danh sách sửa trên một bản dựng mà cổng của nhánh P xanh. Báo động giả: mỗi dòng đỏ của cổng trên
   một bản chủ repo nhận.
+
+## Gỡ bản sao (bản 2)
+
+Sau lời chấm cuối và lượt sửa cuối, trước khi gỡ:
+`node tools/scoreboard_run.mjs --remove --notes <thư mục ghi chú> --into <thư mục ghi chú>/asked.json`. Lệnh chép mọi câu
+người dựng xếp ở `design/waiting/`, sổ `design/decisions.yaml` và các trang `wiki/decisions/*.md` họ viết hay sửa (đã commit
+hay chưa) vào tệp ấy, rồi gỡ đúng hai thư mục mà `copies.json` ghi, không thư mục nào khác. Nội dung tệp ấy vào trường `asked`
+của tệp lượt đo; lượt đo bản 2 xong mà thiếu `asked` là đỏ.
 
 ## Mở nhãn và phán
 
@@ -55,8 +91,10 @@ Lệnh: `tools/scoreboard_run.mjs` (bài kiểm `tools/scoreboard_run_test.mjs`)
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`, `day`                                                                      | tên và ngày của lượt đo                                                                                                                              |
 | `plugin_version`, `task_set_version`, `definition_version`, `thresholds_version` | các bản nó được đo theo                                                                                                                              |
-| `labels_hash`, `labels_sealed_in`, `labels`                                      | dấu của bảng nhãn, commit niêm phong nó, và bảng nhãn khi đã mở                                                                                      |
+| `method_version`                                                                 | `2` cho cách đo bản 2; không có là bản 1                                                                                                             |
+| `labels_hash`, `labels_sealed_in`, `labels`                                      | dấu của bảng nhãn (bản 2: cùng các số M1), commit niêm phong nó, và bảng nhãn khi đã mở                                                              |
 | `screens[]`                                                                      | mỗi màn: `id`, `order`, và ô của nhánh `P` và `C` (M1, M1-machine, M1-reviewer, deviation, M2, M3, escapes, false-alarms, new-tokens, time-to-merge) |
 | `verdicts[]`                                                                     | mỗi lời chấm, theo thứ tự được nói: `screen`, `label`, `accepted` (nhận hay chưa), `words`, `on`, `question`                                         |
 | `judged[]`, `results[]`                                                          | dấu của từng ngưỡng đã phán, và chữ sống hay chết kèm số                                                                                             |
+| `asked[]`                                                                        | bản 2: mỗi tệp người dựng viết cho chủ repo: `copy`, `branch`, `file`, `text`                                                                        |
 | `finished`                                                                       | `true` khi lượt đo xong                                                                                                                              |
