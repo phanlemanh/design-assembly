@@ -91,15 +91,19 @@ recommending the settled value: the ledger wins over an outside source.
 
 A repository that adopted its values and never ran the guide has no decided foundations in its
 blueprint. There the values it holds stand for the settled ones: the corner radius and the type
-scale adopting holds with a check (`design/theme.json`), the primary colour role where a person
-recorded it as the brand colour (the row `source-color`, with no note that nobody confirmed it),
-and, for an export of variables, the typefaces the stylesheet declares. A question says "the
-repository holds", and where the value lives. Refusing it changes nothing either: the guide does not
-write over adopted values, so taking the outside value is a change of the stylesheet the owner
-makes. A value the repository does not hold, or cannot be read (a typeface the stylesheet takes
-from a loader, a colour written as a mix), is not asked about: say that the source was not compared
-on it. A refusal changes nothing
-by itself; the outside value is taken only when the guide runs again and the owner picks it.
+scale adopting holds with a check (`design/theme.json`), the primary colour role in light and in
+dark where a person recorded it as the brand colour (the row `source-color`, with no note that
+nobody confirmed it), and, for an export of variables, the typefaces the stylesheet declares. A
+dark primary written as a mix in oklch is computed. A typeface the stylesheet takes from a variable
+the build's font loader sets is the family the loader's call names; a loader of local font files
+names none, so the family is read from the font file's name. A question says "the repository
+holds", and where the value lives. Refusing it changes nothing either: the guide does not write over
+adopted values, so taking the outside value is a change of the stylesheet the owner makes. A value
+the repository does not hold is not asked about. A value it holds that cannot be read here (a mix in
+another colour space, a variable nothing read sets, no dark mode at all) is never taken as agreeing:
+the report says it on a `not compared:` line with why, and `--json` lists it under `not_compared`.
+Pass those lines on to the person as they are. A refusal changes nothing by itself; the outside
+value is taken only when the guide runs again and the owner picks it.
 
 ## 6. Keep the export
 

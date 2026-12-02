@@ -23,9 +23,14 @@ import { LEDGERS } from "../templates/tools/design-assembly/contract.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { CORNER_RADII, RATIOS } from "../templates/tools/design-assembly/scale.mjs";
 import { tokenHex } from "../templates/tools/design-assembly/color.mjs";
-import { firstFamily, FONT_VARIABLES } from "../templates/tools/design-assembly/fonts.mjs";
+import {
+  firstFamily,
+  FONT_VARIABLES,
+  readLoads,
+} from "../templates/tools/design-assembly/fonts.mjs";
 import { readLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import {
+  darkScopes,
   expand,
   findStylesheet,
   loadStyles,
@@ -427,8 +432,18 @@ const same = (key, a, b) =>
 // values are held by the rows adopting wrote (design/theme.json), and they are asked about as the
 // owner's are, so a source that goes against them is never passed over in silence.
 export function conflictsOf(root, candidate) {
+  return compared(root, candidate).conflicts;
+}
+
+// The conflicts of a candidate, and each value of it the repository holds that could not be
+// compared because the repository's own value cannot be read here, with why: a value that is not
+// compared is said, never taken as agreeing.
+function compared(root, candidate) {
+  const unread = [];
   const foundations = blueprintOf(root)?.layers?.foundations;
-  if (foundations?.status !== "decided") return adoptedConflicts(root, candidate);
+  if (foundations?.status !== "decided") {
+    return { conflicts: adoptedConflicts(root, candidate, unread), unread };
+  }
   const confirmed = Array.isArray(foundations.confirmed) ? foundations.confirmed : [];
   const theirs = (key) => foundations.source === "user" || confirmed.includes(key);
   const choice = foundations.choice ?? {};
@@ -440,7 +455,8 @@ export function conflictsOf(root, candidate) {
       !candidate.assumed.includes(key) &&
       !same(key, choice[key], candidate.values[key]),
   ).map((key) => ({ key, settled: choice[key], outside: candidate.values[key] }));
-  return [...keys, ...fontConflicts(root, candidate, choice, theirs)];
+  const fonts = fontConflicts(root, candidate, choice, theirs, unread);
+  return { conflicts: [...keys, ...fonts], unread };
 }
 
 // The tool data adopting wrote, or null where the repository has none.
@@ -461,45 +477,76 @@ const lengthPx = (text) => {
   return found[2] === "rem" ? remPx(found[1]) : Number(found[1]);
 };
 
-// The primary colour role of the repository's stylesheet, every var() followed, as `#rrggbb`; null
-// where the stylesheet or the role cannot be read (adopting names those, and nothing is guessed).
+// The primary colour role of the repository's stylesheet, in light and in dark, every var()
+// followed, each as `#rrggbb` with where it is written, or with why it cannot be read (adopting
+// names those, and nothing is guessed). The dark one is the one written under the selector the
+// repository writes its dark mode under.
 function stylesheetPrimary(root, theme) {
+  let sheet;
+  let styles;
   try {
-    const sheet = theme?.stylesheet ?? findStylesheet(root);
-    if (!sheet) return null;
-    const styles = loadStyles(root, sheet);
-    const written = ownValue(styles, ":root", "--primary");
-    if (written === null) return null;
-    const hex = colourHex(expand(styles, ":root", written));
-    return hex ? { hex, sheet } : null;
+    sheet = theme?.stylesheet ?? findStylesheet(root);
+    if (!sheet) {
+      const why = "no stylesheet of the repository was found";
+      return { light: { why }, dark: { why } };
+    }
+    styles = loadStyles(root, sheet);
   } catch {
-    return null;
+    const why = "the repository's settings, which name its stylesheet, cannot be read";
+    return { light: { why }, dark: { why } };
   }
+  const read = (scope, words) => {
+    const written = ownValue(styles, scope, "--primary");
+    if (written === null) return { why: `${sheet} declares no --primary ${words}` };
+    const hex = colourHex(expand(styles, scope, written));
+    if (hex) return { hex, where: `${sheet}, ${scope === ":root" ? "" : `${scope} `}--primary` };
+    return {
+      why: `${sheet} writes the --primary ${words} as ${written}, which cannot be read here`,
+    };
+  };
+  const dark = darkScopes(styles).find((scope) => ownValue(styles, scope, "--primary") !== null);
+  return {
+    light: read(":root", "under :root"),
+    dark: dark
+      ? read(dark, `under ${dark}`)
+      : { why: `${sheet} declares no --primary for dark mode` },
+  };
 }
 
 // The values of a candidate against the values an adopted repository holds: the corner radius and
-// the type scale adopting holds with a check (design/theme.json), the primary colour role where a
-// person recorded it as the brand colour (the row source-color, with no note that nobody confirmed
-// it), and the typefaces the stylesheet declares, for an export of variables. A value the candidate
-// took from the floor is not the source's, and a value the repository does not hold is not asked.
-function adoptedConflicts(root, candidate) {
+// the type scale adopting holds with a check (design/theme.json), the primary colour role in light
+// and in dark where a person recorded it as the brand colour (the row source-color, with no note
+// that nobody confirmed it), and the typefaces the stylesheet declares, for an export of variables.
+// A value the candidate took from the floor is not the source's, and a value the repository does not
+// hold is not asked. A value it holds that cannot be read here goes to `unread`, with why.
+function adoptedConflicts(root, candidate, unread) {
   const theme = themeOf(root);
   const adopted = Array.isArray(theme?.adopted) ? theme.adopted : [];
   const checksOf = (id) => (Array.isArray(theme?.checks?.[id]) ? theme.checks[id] : []);
   const ledger = readLedger(root) ?? [];
   const found = [];
 
+  // The brand colour is held in light and, where the source has one, in dark: the dark one is the
+  // repository's own primary of its dark mode, often a tint of the brand colour for contrast.
   const colourRow = ledger.find((row) => row.id === "source-color");
   if (colourRow && !/a person has not confirmed it/.test(colourRow.note ?? "")) {
     const primary = stylesheetPrimary(root, theme);
-    if (primary && !same("source_color", primary.hex, candidate.values.source_color)) {
-      found.push({
-        key: "source_color",
-        settled: primary.hex,
-        outside: candidate.values.source_color,
-        held_by: "source-color",
-        where: `${primary.sheet}, --primary`,
-      });
+    const outside = [
+      ["source_color", primary.light, candidate.values.source_color],
+      ["dark_source_color", primary.dark, candidate.dark?.source_color],
+    ];
+    for (const [key, held, value] of outside) {
+      if (value === undefined) continue;
+      if (held.why) unread.push({ key, outside: value, why: held.why });
+      else if (!same("source_color", held.hex, value)) {
+        found.push({
+          key,
+          settled: held.hex,
+          outside: value,
+          held_by: "source-color",
+          where: held.where,
+        });
+      }
     }
   }
 
@@ -541,7 +588,8 @@ function adoptedConflicts(root, candidate) {
   // Only a repository that adopted values holds its typefaces as its own here.
   if (adopted.length > 0) {
     const floor = { text_font: "floor", heading_font: "floor" };
-    for (const conflict of fontConflicts(root, candidate, floor, () => true)) {
+    const sheet = theme?.stylesheet ?? null;
+    for (const conflict of fontConflicts(root, candidate, floor, () => true, unread, sheet)) {
       found.push({
         ...conflict,
         settled: "the stylesheet's",
@@ -569,60 +617,123 @@ function familyKey(text) {
 }
 
 // The family of the typeface the ledger settled for a key: the family of the font row it names, the
-// floor's own declaration in the stylesheet, or the system font; null where it cannot be read.
-function ledgerFamily(root, choice, key) {
+// floor's own declaration in the stylesheet, or the system font; else why it cannot be read. A
+// family the stylesheet takes from a variable that something outside it sets is the family the
+// build's font loader sets that variable to: by the face a hosted loader names, or by the font files
+// a loader of local files names (`files`), since nothing else names such a family.
+function ledgerFamily(root, choice, key, stylesheet = null) {
   const value = choice[key];
-  if (key === "heading_font" && value === "text") return ledgerFamily(root, choice, "text_font");
-  if (value === "system") return SYSTEM_FAMILY;
+  if (key === "heading_font" && value === "text") {
+    return ledgerFamily(root, choice, "text_font", stylesheet);
+  }
+  if (value === "system") return { family: SYSTEM_FAMILY };
   if (sourceFontId(value) !== null) {
+    const file = sourceFontFile(value);
     try {
-      const row = JSON.parse(readFileSync(path.join(root, sourceFontFile(value)), "utf8"));
-      return typeof row?.family === "string" ? row.family : null;
+      const row = JSON.parse(readFileSync(path.join(root, file), "utf8"));
+      if (typeof row?.family === "string") return { family: row.family };
     } catch {
-      return null;
+      // Said below.
     }
+    return { why: `the font row ${file} it names cannot be read` };
   }
-  if (value !== "floor") return null;
-  let declared;
+  if (value !== "floor") return { why: `the ledger's word ${value} names no typeface` };
+  let sheet;
+  let styles;
   try {
-    const sheet = findStylesheet(root);
-    if (!sheet) return null;
-    declared = themeDeclarations({ css: withoutBlock(loadStyles(root, sheet).css) });
+    sheet = stylesheet ?? findStylesheet(root);
+    if (!sheet) return { why: "no stylesheet of the repository was found" };
+    styles = loadStyles(root, sheet);
   } catch {
-    // A settings file that cannot be read names no stylesheet: nothing is asked.
-    return null;
+    return { why: "the repository's settings, which name its stylesheet, cannot be read" };
   }
+  const declared = themeDeclarations({ css: withoutBlock(styles.css) });
   // A family that is a variable is the variable's own declaration, followed a few steps at most.
   let variable = key === "text_font" ? FONT_VARIABLES[0] : FONT_VARIABLES[1];
   for (let step = 0; step < 4 && variable; step += 1) {
     const written = declared.findLast((item) => item.name === variable)?.value;
-    if (written === undefined) return null;
+    if (written === undefined) {
+      if (step === 0) return { why: `${sheet} declares no ${variable}` };
+      return loadedFamily(root, styles, sheet, variable);
+    }
     const first = firstFamily(written);
-    if (!first.variable) return first.name ?? null;
+    if (first.generic !== undefined) return { family: SYSTEM_FAMILY };
+    if (!first.variable) return { family: first.name };
+    // A variable that names itself is set outside the stylesheet, on the page.
+    if (first.variable === variable) return loadedFamily(root, styles, sheet, variable);
     variable = first.variable;
   }
-  return null;
+  return { why: `${sheet} names its typeface through more variables than are followed here` };
+}
+
+// The family the build's font loader sets a variable to, or why it cannot be read.
+function loadedFamily(root, styles, sheet, variable) {
+  let fonts;
+  try {
+    fonts = readLoads(root, styles.css, sheet);
+  } catch {
+    return { why: `${sheet} takes it from ${variable}, and what sets it cannot be read here` };
+  }
+  const loads = fonts.loads.filter((item) => item.variable === variable && item.via === "loader");
+  if (loads.length === 0) {
+    return {
+      why: `${sheet} takes it from ${variable}, which nothing read here sets: ${fonts.say}`,
+    };
+  }
+  const faces = [...new Set(loads.map((item) => item.face).filter(Boolean))];
+  const files = [...new Set(loads.flatMap((item) => item.files ?? []))];
+  if (faces.length + (files.length > 0 ? 1 : 0) > 1) {
+    const said = [...faces, ...files].join(", ");
+    return {
+      why: `${variable} is set by more than one font loader, to ${said}: nothing is guessed`,
+    };
+  }
+  if (faces.length === 1) return { family: faces[0] };
+  if (files.length > 0) return { family: `the font file ${files.join(", ")}`, files };
+  return {
+    why: `${variable} is set by ${loads[0].by}, which names neither a family nor a font file of the repository`,
+  };
+}
+
+// Whether a family read from the repository is the family a source names. A family of font files is
+// read from their names: a file whose name begins with the source's family, spaces and case aside,
+// is that family.
+function sameFamily(held, outside) {
+  if (!held.files) return familyKey(held.family) === familyKey(outside);
+  const name = familyKey(outside).replace(/[\s_-]+/g, "");
+  return held.files.some((file) =>
+    path.posix
+      .basename(file)
+      .toLowerCase()
+      .replace(/[\s_-]+/g, "")
+      .startsWith(name),
+  );
 }
 
 // The typefaces an export of variables names against the ones the owner settled (spec 0018, open
-// question 5): a family that differs is a question, as a colour is. The other kinds only name the
+// question 5): a family that differs is a question, as a colour is, and a family of the repository
+// that cannot be read is said in `unread`, never taken as agreeing. The other kinds only name the
 // fonts, as they did before item 13.1.
-function fontConflicts(root, candidate, choice, theirs) {
+function fontConflicts(root, candidate, choice, theirs, unread = [], stylesheet = null) {
   if (candidate.source.kind !== "variables") return [];
   const { text, heading } = candidate.fonts;
+  const named = (outside) => String(firstFamily(String(outside)).name ?? outside);
   return [
     ["text_font", text],
     ["heading_font", heading],
   ]
     .filter(([key, outside]) => outside && choice[key] !== undefined && theirs(key))
     .filter(([key]) => !(key === "heading_font" && choice[key] === "text" && heading === text))
-    .map(([key, outside]) => ({ key, outside, family: ledgerFamily(root, choice, key) }))
-    .filter(({ outside, family }) => family !== null && familyKey(family) !== familyKey(outside))
-    .map(({ key, outside, family }) => ({
+    .map(([key, outside]) => ({ key, outside, held: ledgerFamily(root, choice, key, stylesheet) }))
+    .filter(({ key, outside, held }) => {
+      if (held.why) unread.push({ key, outside: named(outside), why: held.why });
+      return !held.why && !sameFamily(held, outside);
+    })
+    .map(({ key, outside, held }) => ({
       key,
       settled: choice[key],
-      outside: String(firstFamily(String(outside)).name ?? outside),
-      settled_name: family,
+      outside: named(outside),
+      settled_name: held.family,
     }));
 }
 
@@ -651,6 +762,7 @@ const sourceHash = (source) => createHash("sha256").update(source.key).digest("h
 
 const WORDS = {
   source_color: "source colour",
+  dark_source_color: "source colour of dark mode",
   type_scale: "type scale",
   type_ratio: "ratio of the type scale",
   corner_radius: "corner radius",
@@ -718,9 +830,8 @@ export function bringIn(
     );
   }
   const waiting = readWaiting(root, []);
-  const asked = conflictsOf(root, candidate).map((conflict) =>
-    questionOf(candidate, conflict, on, source),
-  );
+  const { conflicts, unread } = compared(root, candidate);
+  const asked = conflicts.map((conflict) => questionOf(candidate, conflict, on, source));
   // A question that waits and asks other words, because the source's value changed, is asked anew;
   // one the owner answered stays as it is.
   const rowOf = (id) => (waiting?.rows ?? []).find((row) => row.id === id);
@@ -740,13 +851,15 @@ export function bringIn(
   return {
     candidate,
     questions: waits,
+    // What the repository holds and could not be compared, said only where there is some.
+    ...(unread.length > 0 ? { not_compared: unread } : {}),
     files: writtenFiles(writeFiles(root, files, dryRun)),
     dry_run: dryRun,
   };
 }
 
 // The candidate and what waits, as a person reads it.
-export function report({ candidate, questions }) {
+export function report({ candidate, questions, not_compared: unread = [] }) {
   const { values } = candidate;
   const type = values.type_scale === "modular" ? `modular ${values.type_ratio}` : values.type_scale;
   const lines = [
@@ -770,13 +883,20 @@ export function report({ candidate, questions }) {
     lines.push(`  taken to the plugin's nearest: ${WORDS[item.key]} ${item.from} as ${item.to}`);
   }
   for (const item of candidate.unread) lines.push(`  not read: ${item.token}: ${item.why}`);
+  for (const item of unread) {
+    lines.push(`  not compared: the ${WORDS[item.key]} ${item.outside}: ${item.why}`);
+  }
   if (questions.length > 0) {
     lines.push(
       `Waiting on the owner: ${questions.length === 1 ? "1 question" : `${questions.length} questions`}; the ledger wins until they answer (/design-assembly:decide).`,
     );
     for (const question of questions) lines.push(`  ${question.id}: ${question.question}`);
   } else {
-    lines.push("No value of it goes against a value the owner settled.");
+    lines.push(
+      unread.length > 0
+        ? "No value of it that was compared goes against a value the owner settled."
+        : "No value of it goes against a value the owner settled.",
+    );
   }
   lines.push(
     `Draw it beside the plugin's directions: specimen.mjs --section direction --from ${candidate.source.file}`,
