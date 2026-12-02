@@ -1226,61 +1226,74 @@
           "what": "Thước đo mới: định nghĩa bản 3 và ngưỡng bản 4 do chủ repo chốt từng ngưỡng trước khi có số nào; người soát gạch độ lệch ở cả hai nhánh; lượt đo đưa cho người dựng các lời chủ repo đã đáp ở mức repo; sửa lệnh gỡ bản sao và lệnh đếm thẻ xuống dòng",
           "state": "todo",
           "ref": "Tờ quyết hướng, câu 2a. Hai mục gác lại ngày 2026-12-02 của nhóm «Việc nhỏ lẻ» (lệnh --remove, lệnh đếm M1). Lệnh ở tools/ của kho này. Ước 250 nghìn."
-        },
-        {
-          "id": "22.5",
-          "what": "Lượt đo ba: cùng bộ đề bản 1, ba màn nhân hai nhánh trên một bản đã gắn thẻ, theo thước mới; chủ repo chấm kín, phiên chạy hỏi thẳng",
-          "state": "todo",
-          "ref": "Tờ quyết hướng, câu 4a: tối đa 1,0 triệu token mới cho lượt đo, dừng hỏi khi sắp vượt."
         }
       ],
       "done_when": [
         "Đề bài cho ba cơ chế được chủ repo duyệt, và mỗi cơ chế có bài kiểm đỏ trước khi có mã",
-        "Định nghĩa bản 3 và ngưỡng bản 4 được chủ repo chốt trước khi lượt đo ba mở, có dấu bản ở versions.json",
-        "Lượt đo ba nối thêm một lượt vào tờ điểm, mọi ô một số hay «chưa đo» kèm lý do, và một dòng sống hay chết cho mỗi ngưỡng"
+        "Định nghĩa bản 3 và ngưỡng bản 4 được chủ repo chốt trước khi lượt đo ba mở, có dấu bản ở versions.json"
       ],
       "needs_owner": [
         "Duyệt đề bài ở mục 22.1",
         "Chốt từng ngưỡng bản 4 ở mục 22.4, trước khi có số nào",
-        "Đáp các câu ở mức repo mà lượt đo ba đưa cho người dựng (cách bày màn), trước lượt đo",
-        "Chấm kín ở lượt đo ba (22.5)",
         "Trần cả giai đoạn 3,5 triệu token mới, tính mọi phiên (tờ quyết hướng, câu 4a); máy báo khi tới 70%"
       ]
     },
     {
-      "id": 23,
-      "name": "Repo thật đi cùng",
+      "id": 26,
+      "name": "Rà theo đường hướng",
       "state": "next",
+      "serves": ["G1", "G2", "G3", "G4"],
       "parallel": [],
       "items": [
         {
-          "id": "23.1",
-          "what": "Đưa repo kiểm chứng từ bản 0.76.0 lên bản hiện tại bằng lệnh nâng, trong một phiên của chính repo ấy",
+          "id": "26.1",
           "state": "todo",
-          "ref": "Hai mục gác lại của nhóm «Repo kiểm chứng». Việc ở kho khác: chủ repo cho lời ở đó; kho này chỉ ghi điều lệnh nâng làm sai thành dòng giới hạn và sửa ở plugin."
+          "what": "Bộ ca: năm ca phủ sáu trục trường hợp (giai đoạn repo, nguồn nền, nguồn linh kiện, nguồn khung và khuôn, người dựng, người quyết). Ca a: repo mới chỉ có sàn, plugin chạy một mình, Claude Code dựng. Ca b: repo mới, nguồn nền là tệp thiết kế .fig, nguồn linh kiện và khuôn là một registry có khuôn. Ca c: CRM (crm-onehub), repo đang chạy chưa có sổ của plugin, tuyến adopt, delivery-loop dựng. Ca d: Inventory (onehub-inventory), đã dùng plugin 0.76.0 và một registry, tuyến upgrade, delivery-loop dựng. Ca e: không người, tuyến starter. Mỗi ca chạy trên bản sao; hai repo thật chỉ đọc",
+          "ref": "Chủ repo ngày 2026-12-02: «Nên dùng 2 Repo hiện nay tôi đang thực hiện: Inventory, CRM. Ghi vào kế hoạch», đáp câu «Ghi giai đoạn 26 và tờ quyết của nó vào kế hoạch để anh duyệt?». Máy khai bảng ca theo nguyên tắc N1; chủ repo gạch được. Cả hai repo cùng họ OneHub, nên ô «repo ngoài họ» không có ca: dòng trials-on-this-repository-only chỉ đóng một phần, và ghi rõ là chưa phủ. Thay mục 23.2. Ước 80 nghìn."
         },
         {
-          "id": "23.2",
-          "what": "Một phiên không dựng plugin chạy adopt và apply thật trên bản sao của một repo ngoài họ do chủ repo nêu",
+          "id": "26.2",
           "state": "todo",
-          "ref": "Dòng mức nặng trials-on-this-repository-only (giữ, quyết định 0154; mở lại khi chủ repo nêu repo và cho phép). Bản sao ở thư mục nháp, không ghi gì vào repo thật."
+          "what": "Đề bài: hợp đồng «Bản design system», bảy phần mà mọi tuyến và mọi ca phải tới: sổ quyết định và nguyên tắc; nền; khung (khung ứng dụng, loại màn và khuôn, cách bày); danh mục (mỗi nhu cầu một linh kiện, nguồn ghim); giao kèo với người dựng; cổng kiểm; phiên bản (số bản, ghi chú phát hành, làn đề xuất đổi luật). Mỗi phần nói vật nào, ai đọc, phép kiểm nào, và đường lùi khi repo không có nguồn nào",
+          "ref": "Đường hướng wiki/charter.md: Purpose, N2, N5, N6, N7, N8. Có mục «Charter fit». Chủ repo duyệt đề bài. Ước 150 nghìn."
         },
         {
-          "id": "23.3",
-          "what": "Bộ đề bản 2: thêm một màn của repo kiểm chứng, đo hai nhánh",
+          "id": "26.3",
           "state": "todo",
-          "ref": "Trục «repo» của bộ đề (đề bài 0022). Ước 300 nghìn."
+          "what": "Rà năng lực: hai mươi năng lực, mỗi năng lực một dòng: phục vụ mục tiêu và nguyên tắc nào, chạy ở ca nào của bộ ca, đường lùi khi không có công cụ, kết luận giữ, sửa, đóng băng hay bỏ. Kèm rà lại giai đoạn 24 và 25 theo đường hướng",
+          "ref": "references/capabilities.json của plugin; năm mục gác lại của nhóm «Lần dùng đầu» là đầu vào. Tên công cụ thành lớp nguồn (đề bài 0008, luật năm). Chủ repo gạch một lần. Ước 250 nghìn."
+        },
+        {
+          "id": "26.4",
+          "state": "todo",
+          "what": "Lượt đo ba, trên bộ ca: định nghĩa thước nhất quán (một nhu cầu đang dùng mấy linh kiện khác nhau; mấy màn cùng loại lệch khuôn của loại ấy; mấy giá trị nằm ngoài token), máy đếm được ở mọi repo; rồi đo mốc K1, K2, C1, C4 và thước nhất quán ở từng ca, theo định nghĩa bản 3 và ngưỡng bản 4 của mục 22.4; chủ repo chấm kín",
+          "ref": "Thay mục 22.5 (lượt đo ba trên ứng dụng mẫu) và mục 23.3 (một màn ở repo thứ hai). Ngưỡng của thước nhất quán do chủ repo chốt trước khi có số. Trần của 22.5 là 1,0 triệu token; năm ca cần trần mới do chủ repo đặt. Ước 1,2 triệu."
+        },
+        {
+          "id": "26.5",
+          "state": "todo",
+          "what": "Bốn đề bài theo cơ chế chung, không theo công cụ, từ kết quả 26.3 và 26.4: S1 khung nền (khung ứng dụng, loại màn và khuôn, danh mục theo nhu cầu, quyết một lần ở mức repo; thêm lớp «nguồn khuôn»); S2 giao kèo với người dựng (mọi điều đã chọn tới tay mọi loại người dựng); S3 một ngồi (thiết lập cho cả bốn tuyến, không hỏi licence, phích ngoài ghép theo nấc thang); S4 hệ sống (làn đề xuất đổi luật, phiên bản và ghi chú phát hành)",
+          "ref": "Mỗi đề bài có mục «Charter fit». Đề xuất D1 đến D7 (docs/trials/setup-journey-simulated.md) và nhóm gác lại «Lần dùng đầu» vào S3 và S2. Chủ repo duyệt từng đề bài. Ước 1,0 triệu."
+        },
+        {
+          "id": "26.6",
+          "state": "todo",
+          "what": "Dựng theo bốn đề bài, rồi đo lại trên cùng bộ ca, cùng thước, cạnh mốc của 26.4",
+          "ref": "Bài kiểm đỏ trước khi có mã. Việc ở Inventory và CRM thật (lên đời, nhận sổ) là việc của phiên ở từng repo, theo lời chủ repo ở đó; mục 23.1 cũ thuộc về đó. Ước theo đề bài."
         }
       ],
       "done_when": [
-        "Repo kiểm chứng đứng ở bản plugin hiện tại với cổng xanh, hay mỗi chỗ lệnh nâng hỏng là một dòng giới hạn có lát",
-        "Lượt chạy trên bản sao repo ngoài họ có bản ghi, và dòng trials-on-this-repository-only đóng hay vào một lát",
-        "Tờ điểm có số của một màn ở repo thứ hai"
+        "Bộ ca, hợp đồng «Bản design system» và bảng rà năng lực có lời chủ repo",
+        "Bốn đề bài S1 đến S4 được chủ repo duyệt, mỗi đề bài có mục «Charter fit» và bài kiểm đỏ trước khi có mã",
+        "Lượt đo của 26.6 nối vào tờ điểm số của cả năm ca: mỗi ca tới được bảy phần của hợp đồng hay nêu phần nào chưa tới, và thước nhất quán cùng K2 qua ngưỡng chủ repo chốt trước khi có số"
       ],
       "needs_owner": [
-        "Quyết lại theo số của lượt đo ba (tờ quyết docs/trials/stage-22-direction-sheet.md, câu 1a; quyết định 0160), trước khi làm mục nào",
-        "Lời ở repo kiểm chứng cho lượt nâng",
-        "Nêu một repo ngoài họ và cho phép chạy trên bản sao"
+        "Gạch bảng ca của 26.1 (máy khai, chủ repo gạch được)",
+        "Duyệt hợp đồng «Bản design system» ở 26.2",
+        "Gạch bảng rà năng lực ở 26.3",
+        "Chốt ngưỡng của thước nhất quán trước khi có số; đáp các câu ở mức repo mà lượt đo đưa cho người dựng; chấm kín ở 26.4",
+        "Ca b: tự cấu hình máy chủ của registry bằng tài khoản của mình, và đưa đường dẫn tệp .fig",
+        "Đặt trần token cho cả giai đoạn; ước khoảng 2,7 triệu chưa kể phần dựng ở 26.6"
       ]
     },
     {
@@ -1409,7 +1422,7 @@
     {
       "on": "2026-11-21",
       "what": "Đo lại sau khi sổ thiết kế rời PR: tiêu chí 11 của đề bài 0005 (30 PR gộp kế tiếp ở repo kiểm chứng) chưa chạy, và việc tách mảnh design/behaviors.md còn chờ phép đo ấy; phiên giám sát của repo-standards nêu ngày 2026-11-21 (docs/reports/2026-11-20-decision-to-merge-trace.md của kho ấy); phía kho này đã đối chiếu, phía kho kia chưa kiểm ở đây",
-      "stage": 23,
+      "stage": 26,
       "why_not_now": "Không chặn điều kiện đóng của giai đoạn 5; giai đoạn 8 đã đóng bằng ba dòng «xong khi» của nó; đo trên repo kiểm chứng. Chủ repo cho phép ngày 2026-11-21 («Tôi cho phép», sau khi được báo mục này cần lời cho phép); mỗi bước ở repo ấy vẫn nêu trước khi làm.",
       "group": "reference-repo",
       "outcome": "handed-off",
@@ -1419,7 +1432,7 @@
     {
       "on": "2026-11-21",
       "what": "Repo kiểm chứng tụt xa bản plugin (dấu bản công cụ 0.7.1 khi plugin là 0.25.1), không mục nào đưa nó lên tiếp, và giới hạn upgrade-leaves-gate-step (lệnh nâng không ghi mk/design-assembly.mk) chưa có chặng (giới hạn ấy đóng ở plugin 0.35.0, quyết định 0086: lệnh nâng nay ghi cả bước cổng; repo kiểm chứng vẫn chưa được đưa lên); phiên giám sát của repo-standards nêu ngày 2026-11-21 (docs/reports/2026-11-20-decision-to-merge-trace.md của kho ấy); phía kho này đã đối chiếu, phía kho kia chưa kiểm ở đây",
-      "stage": 23,
+      "stage": 26,
       "why_not_now": "Không chặn điều kiện đóng của giai đoạn 5; lên đời ở repo kiểm chứng. Chủ repo cho phép ngày 2026-11-21 («Tôi cho phép», sau khi được báo mục này cần lời cho phép); mỗi bước ở repo ấy vẫn nêu trước khi làm.",
       "group": "reference-repo",
       "outcome": "handed-off",
@@ -1508,7 +1521,7 @@
     {
       "on": "2026-12-02",
       "what": "Lệnh font-source không viết được dòng sổ nguồn cho một phông mà bộ nạp phông của bản dựng tải từ máy chủ phông Google lúc dựng (ví dụ Inter của onehub-inventory): lệnh chỉ nhận một gói mà lockfile khoá (--package) hay tệp phông có trong repo (--files), và phông ấy không là cả hai, nên không có gì để băm hay ghim bản. Thấy khi làm bring-in đọc phông từ lời gọi của bộ nạp (plugin 0.111.0): nay bring-in so được họ phông ấy với Figma, nhưng sổ nguồn vẫn không giữ được nó.",
-      "stage": 23,
+      "stage": 26,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 20 cần; cách ghim một phông tải lúc dựng (ghim theo tên và trục, hay chép tệp vào repo) là việc thiết kế của sổ nguồn, cần lời chủ repo, không chen vào PR sửa bring-in.",
       "group": "breadth"
     },
@@ -1529,35 +1542,35 @@
     {
       "on": "2026-12-02",
       "what": "Init không cho thấy đích đến và lộ trình: bản nháp của scripts/init.mjs in tuyến, các tệp sẽ ghi, phích và việc cần người, nhưng không nói repo đang ở bậc nào, phiên thiết lập đưa nó tới bậc nào, và anh phải xuất hiện ở mấy chỗ với bao nhiêu câu. Thang bậc đã có ở references/tiers.json và chỉ audit đọc; phần sửa tái dùng phép tính bậc của audit, không viết luật thứ hai.",
-      "stage": 23,
+      "stage": 26,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
       "group": "first-run"
     },
     {
       "on": "2026-12-02",
       "what": "Không hỏi người dùng về licence, ở bất kỳ đâu: lời chủ repo ngày 2026-12-02, «Ý tôi là không nên hỏi licence làm phức tạp người dùng?», nói rõ ý của phản hồi lần dùng đầu. Hôm nay plugin hỏi ở bốn chỗ: licence của phông (skills/new/SKILL.md, «Ask the licence now»); licence của bộ biểu tượng khi gói không nêu hay biểu tượng là tệp (skills/adopt/SKILL.md, dòng icon-set-licence; skills/new/SKILL.md, «next: write the licence»); lời cho phép chuyển một khối của nguồn ngoài sang repo khác trong họ (skills/core/SKILL.md, --licence-allows); và cổng giữ rằng licence của một dòng sổ nguồn đã được người viết (templates/tools/design-assembly/sources-ledger.mjs, giới hạn font-licence-is-words). Nối tiếp tiền lệ ngày 2026-11-28 (logo là tài sản của repo như mã, bộ biểu tượng dùng licence của gói). Hướng sửa, là cách đọc của máy, chưa phải lời chủ repo: máy đọc licence mà gói nêu, ghi «không nêu» khi không có, không hỏi ai, và cổng không đỏ vì thiếu một câu licence của người; khối nguồn ngoài thì giữ hay bỏ lời cho phép là việc cần lời chủ repo ở đề bài.",
-      "stage": 23,
+      "stage": 26,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
       "group": "first-run"
     },
     {
       "on": "2026-12-02",
       "what": "Hướng dẫn thiết lập hỏi những câu kiểu quản trị mà chủ repo thấy lạc mục đích của plugin (giúp Claude Code làm tốt nhất, người đứng biên): bước 13 «The system itself» của skills/new/SKILL.md (thứ tự phần của mã, sổ escapes, tier-direction) và câu repo-declares của init. Hướng sửa: câu dễ đổi lại thì tự chọn rồi khai, theo cơ chế hai của đề bài 0024. Câu nào chủ repo nhận ra là «governance» chưa được xác nhận.",
-      "stage": 23,
+      "stage": 26,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
       "group": "first-run"
     },
     {
       "on": "2026-12-02",
       "what": "Thiết lập bị chẻ thành nhiều lượt commit, và ở repo có hạng T3 thì mỗi lượt kéo theo một vòng nghiệm thu dài: bước Finish của new bảo «Offer one commit» rồi theo luật xong việc của repo (skills/new/SKILL.md, mục 7), và đường thiết lập có ít nhất ba lượt «chạy, chủ repo đáp ở decide, chạy lại» (repo-declares của init, câu chọn phích, câu bộ biểu tượng hay logo). Plugin không đổi được hạng của repo kia; hướng sửa là cả thiết lập thành một nhánh, một commit, một vòng nghiệm thu ở cuối, và bản nháp của init nói trước điều ấy.",
-      "stage": 23,
+      "stage": 26,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
       "group": "first-run"
     },
     {
       "on": "2026-12-02",
       "what": "Đã chọn một phích ngoài cho một ổ mà khi dựng vẫn phải nhắc tên skill bằng lời: trang luật .claude/rules/design-assembly.md mà scripts/apply.mjs viết và brief không đọc dòng plug-<socket> của sổ quyết định, nên người dựng không được nhắc thì không gọi skill đã chọn. Là giới hạn đang mở screen-build-plug-reached-only-when-told (mức medium) và plugs-fallback-read-by-the-review-route-only; lỗi của plugin này, không của plugin ngoài. Hướng sửa: trang luật ghi «ở ổ X dùng skill Y» từ sổ, kèm một phép kiểm bản dựng đã gọi nó. Đi sau mục 22.2, vì cùng đoạn trang luật.",
-      "stage": 23,
+      "stage": 26,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
       "group": "first-run"
     }
