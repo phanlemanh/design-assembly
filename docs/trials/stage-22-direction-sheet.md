@@ -112,3 +112,5 @@ Một lời cho cả tờ: «Theo khuyến nghị» (1a, 2a, 3a, 4a). Hay đổi
 «Viết tờ quyết», ngày 2026-12-02, đáp câu «Viết ba điều học được thành tờ quyết hướng, để anh chốt khi đóng giai đoạn 21?».
 
 «Theo khuyến nghị», ngày 2026-12-02, đáp câu «Bốn câu của tờ quyết hướng: theo khuyến nghị (1a, 2a, 3a, 4a)?»: 1a, 2a, 3a, 4a. Theo câu 3a, máy gộp PR 260 và đóng giai đoạn 21. Theo câu 1a, máy viết quyết định và kế hoạch mới để chủ repo duyệt trước khi làm mục nào của giai đoạn 22.
+
+«Duyệt kế hoạch», ngày 2026-12-02, đáp câu «Duyệt kế hoạch mới, giai đoạn 22 «Học gu, tuân thủ tuyệt đối»?»: kế hoạch ở [quyết định 0160](../../wiki/decisions/0160-after-the-second-run-obey-what-is-decided-and-learn-taste.md).
