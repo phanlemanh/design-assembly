@@ -1,12 +1,12 @@
 {
-  "version": 2,
+  "version": 3,
   "definition_version": 2,
   "rules": [
     "Ngưỡng «proposed» là số của máy. Lượt đo không in sống hay chết cạnh nó, và nói nó chưa chốt.",
     "Ngưỡng «settled» mang lời chủ repo nguyên văn, ngày và câu hỏi lời ấy đáp; máy không viết lời ấy.",
     "Một ngưỡng đã được dùng để phán ở một lượt đo thì không sửa tại chỗ, kể cả lời, trạng thái hay chữ của nó: bản cũ nguyên vẹn sang «superseded» (trường old) kèm ngày và lý do.",
     "Mọi đổi của tệp này lên số bản, và số bản ghi vào docs/scoreboard/versions.json.",
-    "Mỗi ngưỡng phán sống hay chết, không có ô giữa: điều không làm ngưỡng sống là chết."
+    "Mỗi ngưỡng phán sống hay chết, không có ô giữa: điều không làm ngưỡng sống là chết. Chủ repo chốt điều này ngày 2026-12-02 (câu 6, phương án 6a của tờ chốt ngưỡng), cùng lời với năm ngưỡng."
   ],
   "thresholds": [
     {
@@ -19,7 +19,14 @@
         "branch": "P",
         "value": 5
       },
-      "status": "proposed"
+      "status": "settled",
+      "settled": {
+        "words": "Theo khuyến nghị",
+        "on": "2026-12-02",
+        "question": "Sáu câu của tờ chốt ngưỡng: theo khuyến nghị?",
+        "choice": "1a",
+        "sheet": "docs/trials/stage-20-threshold-sheet.md"
+      }
     },
     {
       "id": "deviation",
@@ -32,7 +39,14 @@
         "against": "C",
         "value": 0.5
       },
-      "status": "proposed"
+      "status": "settled",
+      "settled": {
+        "words": "Theo khuyến nghị",
+        "on": "2026-12-02",
+        "question": "Sáu câu của tờ chốt ngưỡng: theo khuyến nghị?",
+        "choice": "2a",
+        "sheet": "docs/trials/stage-20-threshold-sheet.md"
+      }
     },
     {
       "id": "accepted-first-time",
@@ -45,7 +59,14 @@
         "against": "C",
         "at_least_share": 0.66
       },
-      "status": "proposed"
+      "status": "settled",
+      "settled": {
+        "words": "Theo khuyến nghị",
+        "on": "2026-12-02",
+        "question": "Sáu câu của tờ chốt ngưỡng: theo khuyến nghị?",
+        "choice": "3a",
+        "sheet": "docs/trials/stage-20-threshold-sheet.md"
+      }
     },
     {
       "id": "questions-fall",
@@ -57,7 +78,14 @@
         "branch": "P",
         "value": 0.5
       },
-      "status": "proposed"
+      "status": "settled",
+      "settled": {
+        "words": "Theo khuyến nghị",
+        "on": "2026-12-02",
+        "question": "Sáu câu của tờ chốt ngưỡng: theo khuyến nghị?",
+        "choice": "4a",
+        "sheet": "docs/trials/stage-20-threshold-sheet.md"
+      }
     },
     {
       "id": "token-cost",
@@ -70,7 +98,14 @@
         "against": "C",
         "value": 2
       },
-      "status": "proposed"
+      "status": "settled",
+      "settled": {
+        "words": "Theo khuyến nghị",
+        "on": "2026-12-02",
+        "question": "Sáu câu của tờ chốt ngưỡng: theo khuyến nghị?",
+        "choice": "5a",
+        "sheet": "docs/trials/stage-20-threshold-sheet.md"
+      }
     }
   ],
   "superseded": []
