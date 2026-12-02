@@ -1,6 +1,6 @@
 # Wiki page types. Every page in wiki/ starts with YAML front matter:
 #   ---
-#   type: entity | decision | incident | flow | spec | metrics
+#   type: entity | decision | incident | flow | spec | charter | metrics
 #   title: ...
 #   links: [ ... ]      # other wiki pages or ontology entities
 #   sources: [ ... ]    # PRs, issues, docs that back the content
@@ -34,6 +34,11 @@ spec:
   statuses: [draft, needs-approval, approved, implemented, dropped]
   sections:
     [Intent, Acceptance criteria, Domain impact, Plan, Test plan, Autonomy tier, Open questions]
+
+charter:
+  folder: wiki
+  filename: "charter.md"
+  sections: [Purpose, Authority, Goals, Scope, Principles, Metrics, Boundaries, Amendments]
 
 metrics:
   folder: wiki/metrics

@@ -2,6 +2,8 @@
 
 @AGENTS.md
 
+@wiki/charter.md
+
 ## Claude Code specifics
 
 - This repo keeps its procedures in `.claude/skills/`. Use them instead of improvising:

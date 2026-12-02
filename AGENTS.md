@@ -14,6 +14,7 @@ Stack: React + TypeScript SPA — Vite, npm, ESLint (react-hooks), Prettier, Vit
 - `make gen` — regenerate types from `ontology/` (never edit generated files)
 - `make ontology` — check `ontology/` + `wiki/` consistency and generated code
 - `make plan` — where the work stands against the plan of record
+- `make charter-check` — a specification or a stage written after the charter says how it fits it
 - `make check` — everything CI runs. **Run it before you say a task is done.**
 
 ## The plan
@@ -37,10 +38,13 @@ Stack: React + TypeScript SPA — Vite, npm, ESLint (react-hooks), Prettier, Vit
 
 ## Before you change code
 
-1. Read `wiki/index.md` to orient yourself.
-2. If the task touches business logic, read `ontology/glossary.md` and the
+1. Read `wiki/charter.md`: the purpose, goals, scope, principles and metrics of this repository. It
+   stands above the plan, every specification and every decision. When a task goes against one of
+   its principles, stop and say which one; do not go on.
+2. Read `wiki/index.md` to orient yourself.
+3. If the task touches business logic, read `ontology/glossary.md` and the
    relevant `ontology/entities/*.yaml`.
-3. Look for an existing implementation of the rule before writing a new one.
+4. Look for an existing implementation of the rule before writing a new one.
    Every business rule should live in exactly one place.
 
 ## Rules
@@ -51,6 +55,9 @@ Stack: React + TypeScript SPA — Vite, npm, ESLint (react-hooks), Prettier, Vit
 - Do not add a new entity, relation or rule to the code without adding it to
   `ontology/` in the same change. Changes to `ontology/` need human review —
   call them out in the PR description.
+- A new specification has a section `## Charter fit` that names the goals and principles of
+  `wiki/charter.md` it serves, by their ids (G1, N2); a new stage of the plan names its goals in
+  `serves`. `make check` holds this.
 - Every behaviour change comes with a test.
 - Never commit secrets or `.env`. Configuration goes in `.env.example`.
 - Keep changes small and focused; one concern per PR.

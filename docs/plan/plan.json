@@ -1398,6 +1398,11 @@
       "id": "structure-later",
       "name": "Tầng cấu trúc, phần của giai đoạn 17",
       "note": "Phần chủ repo gạt hay để sau khi duyệt đề bài 0021 ngày 2026-11-30 («Nhận cả mười một»). Mở khi một repo có ca để đo."
+    },
+    {
+      "id": "first-run",
+      "name": "Lần dùng đầu",
+      "note": "Chủ repo nêu ngày 2026-12-02 sau lần đầu thiết lập plugin trên một repo của anh. Cùng một gốc: lúc thiết lập, plugin coi mỗi việc cấu hình như một việc dựng cần người duyệt. Đề bài 0024 để init và plugs «giữ như hôm nay», nên cần đề bài riêng; điểm về phích chạm đúng trang luật mà mục 22.2 sửa, nên đi sau 22.2."
     }
   ],
   "parked": [
@@ -1520,6 +1525,41 @@
       "stage": 22,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 21 cần; số của lượt đo hai đã niêm trước khi thấy. Sửa trước lượt đo ba, trong kế hoạch của giai đoạn 22 mới.",
       "group": "small"
+    },
+    {
+      "on": "2026-12-02",
+      "what": "Init không cho thấy đích đến và lộ trình: bản nháp của scripts/init.mjs in tuyến, các tệp sẽ ghi, phích và việc cần người, nhưng không nói repo đang ở bậc nào, phiên thiết lập đưa nó tới bậc nào, và anh phải xuất hiện ở mấy chỗ với bao nhiêu câu. Thang bậc đã có ở references/tiers.json và chỉ audit đọc; phần sửa tái dùng phép tính bậc của audit, không viết luật thứ hai.",
+      "stage": 23,
+      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-02",
+      "what": "Không hỏi người dùng về licence, ở bất kỳ đâu: lời chủ repo ngày 2026-12-02, «Ý tôi là không nên hỏi licence làm phức tạp người dùng?», nói rõ ý của phản hồi lần dùng đầu. Hôm nay plugin hỏi ở bốn chỗ: licence của phông (skills/new/SKILL.md, «Ask the licence now»); licence của bộ biểu tượng khi gói không nêu hay biểu tượng là tệp (skills/adopt/SKILL.md, dòng icon-set-licence; skills/new/SKILL.md, «next: write the licence»); lời cho phép chuyển một khối của nguồn ngoài sang repo khác trong họ (skills/core/SKILL.md, --licence-allows); và cổng giữ rằng licence của một dòng sổ nguồn đã được người viết (templates/tools/design-assembly/sources-ledger.mjs, giới hạn font-licence-is-words). Nối tiếp tiền lệ ngày 2026-11-28 (logo là tài sản của repo như mã, bộ biểu tượng dùng licence của gói). Hướng sửa, là cách đọc của máy, chưa phải lời chủ repo: máy đọc licence mà gói nêu, ghi «không nêu» khi không có, không hỏi ai, và cổng không đỏ vì thiếu một câu licence của người; khối nguồn ngoài thì giữ hay bỏ lời cho phép là việc cần lời chủ repo ở đề bài.",
+      "stage": 23,
+      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-02",
+      "what": "Hướng dẫn thiết lập hỏi những câu kiểu quản trị mà chủ repo thấy lạc mục đích của plugin (giúp Claude Code làm tốt nhất, người đứng biên): bước 13 «The system itself» của skills/new/SKILL.md (thứ tự phần của mã, sổ escapes, tier-direction) và câu repo-declares của init. Hướng sửa: câu dễ đổi lại thì tự chọn rồi khai, theo cơ chế hai của đề bài 0024. Câu nào chủ repo nhận ra là «governance» chưa được xác nhận.",
+      "stage": 23,
+      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-02",
+      "what": "Thiết lập bị chẻ thành nhiều lượt commit, và ở repo có hạng T3 thì mỗi lượt kéo theo một vòng nghiệm thu dài: bước Finish của new bảo «Offer one commit» rồi theo luật xong việc của repo (skills/new/SKILL.md, mục 7), và đường thiết lập có ít nhất ba lượt «chạy, chủ repo đáp ở decide, chạy lại» (repo-declares của init, câu chọn phích, câu bộ biểu tượng hay logo). Plugin không đổi được hạng của repo kia; hướng sửa là cả thiết lập thành một nhánh, một commit, một vòng nghiệm thu ở cuối, và bản nháp của init nói trước điều ấy.",
+      "stage": 23,
+      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-02",
+      "what": "Đã chọn một phích ngoài cho một ổ mà khi dựng vẫn phải nhắc tên skill bằng lời: trang luật .claude/rules/design-assembly.md mà scripts/apply.mjs viết và brief không đọc dòng plug-<socket> của sổ quyết định, nên người dựng không được nhắc thì không gọi skill đã chọn. Là giới hạn đang mở screen-build-plug-reached-only-when-told (mức medium) và plugs-fallback-read-by-the-review-route-only; lỗi của plugin này, không của plugin ngoài. Hướng sửa: trang luật ghi «ở ổ X dùng skill Y» từ sổ, kèm một phép kiểm bản dựng đã gọi nó. Đi sau mục 22.2, vì cùng đoạn trang luật.",
+      "stage": 23,
+      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
+      "group": "first-run"
     }
   ]
 }
