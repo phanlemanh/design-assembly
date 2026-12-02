@@ -348,7 +348,15 @@ function questionOf(finding, screen, on, target, plugin) {
     hard_to_undo: false,
     ...(on.kind === "ledger-row" ? { item: `decision:${on.id}` } : {}),
   };
-  return { group: "question", ask, call: callOf(ask, { target, plugin }), queued: null };
+  // The decision sheet's --ask is the builder's way to ask, and since spec 0024 it refuses what is
+  // easy to undo; such a question goes on the waiting list only through --queue, so no call of the
+  // decision sheet is offered for it.
+  return {
+    group: "question",
+    ask,
+    ...(ask.hard_to_undo ? { call: callOf(ask, { target, plugin }) } : {}),
+    queued: null,
+  };
 }
 
 // What becomes of each finding, one entry for each, in the order of the findings. `on` is the day

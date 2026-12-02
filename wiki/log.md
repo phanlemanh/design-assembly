@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-02 — Mục 22.2 xong, bản 0.115.0: người dựng tự chọn điều dễ đổi lại rồi khai (`decide --chosen`), chỉ hỏi trước điều khó hoàn tác hay hai nguồn đã quyết mâu thuẫn; cổng `decision-sheet` giữ ba loại máy đếm trên tệp và màn nhánh viết (câu 6a) — [spec 0024](specs/0024-decide-and-declare-and-learn-from-verdicts.md).
 - 2026-12-02 — Chủ repo duyệt đề bài 0024 («Theo khuyến nghị»: 1a đến 10a, có lời cho đổi ba chỗ của contract.md ở mục 22.2 và 22.3); mục 22.1 xong, vượt trần token — [spec 0024](specs/0024-decide-and-declare-and-learn-from-verdicts.md).
 - 2026-12-02 — Đề bài 0024 (mục 22.1): ba cơ chế học gu và tuân thủ tuyệt đối, thước đo mới ở dạng đề xuất, chờ chủ repo duyệt — [spec 0024](specs/0024-decide-and-declare-and-learn-from-verdicts.md).
 - 2026-12-02 — Kế hoạch sau lượt đo hai: giai đoạn 22 mới «Học gu, tuân thủ tuyệt đối» (ba cơ chế, thước đo mới, lượt đo ba; trần 3,5 triệu token tính mọi phiên), ba giai đoạn cũ dời thành 23 đến 25 — [quyết định 0160](decisions/0160-after-the-second-run-obey-what-is-decided-and-learn-taste.md).

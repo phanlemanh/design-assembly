@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   cpSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -27,6 +28,7 @@ import { readCapabilities } from "../scripts/capabilities.mjs";
 import { EXIT } from "../scripts/command.mjs";
 import { partsOf, renderDocument } from "../scripts/document.mjs";
 import { originOf } from "../scripts/family.mjs";
+import { callOf } from "../scripts/queue.mjs";
 import { review } from "../scripts/review.mjs";
 import { recordOf } from "../scripts/review-record.mjs";
 import { factsOf } from "../scripts/review-pack.mjs";
@@ -388,8 +390,10 @@ test("criterion 5: each finding is in one of three groups, by what it rests on",
   assert.match(slipsProblem(pasted(heldLine.line)), /names no layer/);
   assert.equal(slipsProblem(pasted(heldLine.line.replace("|  |", "| content |"))), null);
 
-  // A line no check holds, a principle, and a row no check holds: a question for the owner, as the
-  // exact call of the decision sheet. A row no check holds is asked about as that row.
+  // A line no check holds, a principle, and a row no check holds: a question for the owner, easy
+  // to undo, so it goes on the waiting list through --queue and no call of the decision sheet is
+  // offered (its --ask refuses what is easy to undo, spec 0024). A row no check holds is asked
+  // about as that row.
   for (const words of [
     "The empty state does not say",
     "The heading and the first line",
@@ -397,14 +401,11 @@ test("criterion 5: each finding is in one of three groups, by what it rests on",
   ]) {
     const entry = byText(words);
     assert.equal(entry.group, "question", words);
-    assert.match(
-      entry.call,
-      /scripts\/decide\.mjs' --target '.+' --ask '.+' --recommend '.+' --because '.+' --easy-to-undo/,
-    );
+    assert.equal(entry.ask.hard_to_undo, false, words);
+    assert.equal(entry.call, undefined, words);
     assert.equal(entry.queued, null);
   }
   assert.equal(byText("The empty state's words").ask.item, "decision:empty-state-words");
-  assert.match(byText("The empty state's words").call, /--item 'decision:empty-state-words'/);
   assert.equal(byText("The heading and the first line").ask.item, undefined);
   assert.match(byText("The heading and the first line").ask.basis, /principle-clear-hierarchy/);
   assert.match(byText("The empty state does not say").ask.basis, /no check holds/);
@@ -453,7 +454,7 @@ test("criterion 5: the machine's own findings are harvested too: a contrast row 
   assert.match(harvest[0].line, /the review's own measure/);
 });
 
-test("criterion 5: --queue writes each question as one new file of the waiting list, the same file the printed call writes, and nothing else", () => {
+test("criterion 5: --queue writes each question as one new file of the waiting list, a file the builder's --ask would not write, and nothing else", () => {
   const dir = sample();
   const facts = factsOf(dir, "orders");
   const read = readFindings(eyeFile(facts), facts);
@@ -473,19 +474,19 @@ test("criterion 5: --queue writes each question as one new file of the waiting l
       readdirSync(path.join(dir, "design")).includes("waiting"),
     false,
   );
-  // The printed call, run on a copy, writes the very file --queue writes.
+  // The same question through the builder's own --ask is refused, and writes nothing: only the
+  // review's --queue puts it on the waiting list.
   const copy = folder();
   cpSync(dir, copy, { recursive: true });
   const entry = queued.harvest.find((item) => item.ask?.item === "decision:empty-state-words");
-  const call = entry.call.replace(`--target '${dir}'`, `--target '${copy}'`);
+  const call = callOf(entry.ask, { target: copy });
   const done = spawnSync("sh", ["-c", `${call} --on ${DAY}`], { encoding: "utf8" });
-  assert.equal(done.status, EXIT.work, done.stderr);
-  assert.equal(
-    readFileSync(path.join(copy, entry.queued.file), "utf8"),
-    queued.files[entry.queued.file],
-  );
+  assert.equal(done.status, EXIT.wrong, done.stderr);
+  assert.match(done.stderr, /easy to undo is not asked/);
+  assert.equal(existsSync(path.join(copy, WAITING_FOLDER)), false);
   // Asked again once it is there: it waits already, and no file is made for it.
-  cpSync(path.join(copy, WAITING_FOLDER), path.join(dir, WAITING_FOLDER), { recursive: true });
+  mkdirSync(path.join(dir, WAITING_FOLDER), { recursive: true });
+  writeFileSync(path.join(dir, entry.queued.file), queued.files[entry.queued.file]);
   const again = queueOf(
     dir,
     harvestOf(findings, factsOf(dir, "orders"), { target: dir, on: DAY }),
@@ -668,8 +669,9 @@ test("criteria 5 and 8: with an eye's findings the review harvests them, says wh
   assert.match(shown.stdout, new RegExp(`seen by ${EYE_NAME}`));
   assert.doesNotMatch(shown.stdout, /no eye has looked/);
   assert.match(shown.stdout, /add to design\/escapes\.md:\n +\| \d{4}-\d{2}-\d{2} \|/);
-  assert.match(shown.stdout, /decide\.mjs' --target/);
-  assert.match(shown.stdout, /nothing was written: run again with --queue/);
+  assert.doesNotMatch(shown.stdout, /decide\.mjs' --target/);
+  assert.match(shown.stdout, /not asked yet: --queue puts it on the waiting list/);
+  assert.match(shown.stdout, /nothing was written: run again with --queue[^,\n]*\n/);
   assert.deepEqual(tree(dir), before);
 });
 

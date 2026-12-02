@@ -216,7 +216,7 @@ const ask = (dir, item) =>
     "A dialog",
     "--because",
     "two inputs",
-    "--easy-to-undo",
+    "--hard-to-undo",
     "--item",
     item,
   );

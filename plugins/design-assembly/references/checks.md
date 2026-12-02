@@ -994,7 +994,13 @@ or `origin/master`, the first git knows), with what is not committed yet.
   lists, or when a question of the waiting list names it with `item: decision:ID`. It also fails
   where source goes around a decided scale (the same detector as the audit: a raw colour, a type
   size, a spacing or a radius between square brackets, for a decision the ledger has a row for),
-  and where a test of `tests/` names `decision:ID` for an id the ledger has no row for. It covers
+  and where a test of `tests/` names `decision:ID` for an id the ledger has no row for. It fails
+  too on a branch that adds a screen to the ledger of screens, or changes a screen's row, and
+  declares no list of what its builder chose alone for that screen: a file of the waiting list of
+  kind `chosen`, `design/waiting/chosen-<screen>-<n>.json`, which `decide --chosen --screen ID`
+  writes; an empty list counts, a list the main branch had already does not, and a base with no
+  ledger of screens is not compared. The check does not know whether a list names every choice
+  that was made: it holds that one was declared. It covers
   the choices a machine reads: values, components, kinds of screen, states, words and column
   types. Free layout inside one screen is outside it.
 - **`owner-calls`: the wall.** It fails on a page under `design/patterns` that the branch adds,

@@ -924,6 +924,12 @@ decisions, the audit does not count them, and their shape is stated in `waiting.
 shared file `design/waiting-list.json`; never both. The gate reads them for two rows of the
 decisions ledger, `decision-sheet` and `owner-calls`, and `checks.md` says how.
 
+The waiting list may also hold the list of what a builder chose alone for one screen: one file of
+kind `chosen`, `design/waiting/chosen-<screen>-<n>.json`, under the item `chosen:<screen>`. It is
+not a question, and a waiting list written before this kind reads as it did. A question waits on
+the owner only when what it asks is hard to undo, by the closed list `waiting.mjs` states, or when
+two decided sources conflict.
+
 A question may name a hold, under the item `hold:<key>:<value>`: a value the repository keeps
 against outside sources, by a key the bridge in compares (`source-color`, `dark-source-color`,
 `type-scale`, `type-ratio`, `corner-radius`, `text-font`, `heading-font`) and the value as its

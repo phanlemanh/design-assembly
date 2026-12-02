@@ -373,8 +373,11 @@ test("the page of rules tells a building agent how to ask, and that the owner's 
     () => false,
   );
   assert.match(both, /## Questions only the owner answers/);
-  assert.match(both, /\/design-assembly:decide --ask/);
-  assert.ok(both.includes(`one new file, \`${WAITING_FOLDER}/<id>.json\``));
+  // Easy to undo: chosen and declared, one new file, never asked (spec 0024); hard to undo: asked.
+  assert.match(both, /\/design-assembly:decide --chosen --screen ID/);
+  assert.ok(both.includes(`one new file, \`${WAITING_FOLDER}/chosen-<screen>-<n>.json\``));
+  assert.match(both, /\/design-assembly:decide --ask .*--hard-to-undo --item ITEM/);
+  assert.doesNotMatch(both, /--easy-to-undo/);
   assert.match(both, /--item pattern:NAME.*--item source-color:VALUE.*stop there/);
   const neither = rulesPage({}, () => false);
   assert.doesNotMatch(neither, /Questions only the owner answers|--ask/);

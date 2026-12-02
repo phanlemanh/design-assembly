@@ -224,7 +224,9 @@ function harvestLines(result) {
             : null;
       lines.push(
         `  ${entry.finding} a question for the owner: ${saidOf(finding)} (${finderOf(finding)})`,
-        ...(where ? [`      ${where}`] : [`      ${entry.call}`]),
+        ...(where
+          ? [`      ${where}`]
+          : [`      ${entry.call ?? "not asked yet: --queue puts it on the waiting list"}`]),
       );
     } else {
       lines.push(`  ${entry.finding} for a person's eye: ${entry.why}`);
@@ -233,7 +235,7 @@ function harvestLines(result) {
   const unasked = harvest.filter((entry) => entry.group === "question" && entry.queued === null);
   if (unasked.length > 0) {
     lines.push(
-      `nothing was written: run again with --queue to put ${plural(unasked.length, "question", "questions")} on the waiting list, or run each call`,
+      `nothing was written: run again with --queue to put ${plural(unasked.length, "question", "questions")} on the waiting list${unasked.some((entry) => entry.call) ? ", or run each call" : ""}`,
     );
   }
   return lines;

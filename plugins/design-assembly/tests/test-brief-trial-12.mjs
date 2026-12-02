@@ -16,6 +16,7 @@ import { env, execPath } from "node:process";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { queueQuestion } from "./helpers/queue-question.mjs";
 import { rulesPage } from "../scripts/apply.mjs";
 import { readCatalogue } from "../scripts/brief-slots.mjs";
 import { EXIT } from "../scripts/command.mjs";
@@ -111,10 +112,13 @@ test("the sheet says its thirteen slots are not every question of the screen, fo
   // hide on this screen.
   assert.match(result.beyond.note, /thirteen slots/);
   assert.match(result.beyond.note, /not every question of this screen/);
-  assert.match(result.beyond.note, /decide --ask/);
-  assert.match(result.beyond.ask, /^\/design-assembly:decide --ask /);
+  // Any other choice is the builder's, declared once made; only what is hard to undo is asked.
+  assert.match(result.beyond.note, /decide --chosen/);
+  assert.match(result.beyond.note, /decide --ask, only what is hard to undo/);
+  assert.match(result.beyond.ask, /^\/design-assembly:decide --chosen /);
   assert.match(result.beyond.call, /decide\.mjs/);
-  assert.match(result.beyond.call, /--ask /);
+  assert.match(result.beyond.call, /--chosen /);
+  assert.doesNotMatch(result.beyond.call, /--ask /);
   assert.ok(Array.isArray(result.beyond.places));
   // For a person at a terminal.
   const shown = told(dir, NEW);
@@ -130,18 +134,22 @@ test("the sheet says its thirteen slots are not every question of the screen, fo
 });
 
 test("a sheet whose open slots were queued still tells the builder to ask what the slots do not hold", () => {
-  const dir = trial();
+  // The layout slot is open where no ledger of structure is there: it waits on the owner.
+  const dir = trial({ "design/structure.yaml": null });
   const queued = run([NEW, "--target", dir, "--queue"]);
   assert.equal(queued.status, EXIT.work, queued.stderr);
-  assert.match(queued.stdout, /queued: \d+ questions/);
-  // Right where it says what was queued: these are the slots' questions, and no more.
+  assert.match(queued.stdout, /queued: 1 question/);
+  // Right where it says what was queued: these are the slots' questions that wait on the owner,
+  // and any other choice is the builder's, declared once made.
   const [head] = queued.stdout.split("screen brief:");
-  assert.match(head, /a choice of this screen that is on no slot is not among them/);
-  assert.match(head, /decide --ask/);
+  assert.match(head, /the questions of the slots that wait on the owner/);
+  assert.match(head, /any other choice of this screen is yours to make/);
+  assert.match(head, /decide --chosen/);
   assert.match(queued.stdout, /beyond the thirteen slots/);
-  // And once nothing is open any more, the sheet still says so.
+  // And once nothing waits to be asked any more, the sheet still says so.
   const again = sheet(dir, NEW);
-  assert.equal(again.summary.open, 0);
+  assert.ok(again.open.length > 0);
+  assert.ok(again.open.every((slot) => slot.chosen && !slot.call));
   assert.match(again.beyond.note, /not every question of this screen/);
   assert.match(told(dir, NEW), /nothing open on this sheet does not mean nothing is left to ask/);
 });
@@ -258,7 +266,10 @@ test("what the builder added to the data model a minute ago opens slot 10, by na
   assert.match(open.ask.question, /restoreOrder/);
   assert.match(open.ask.recommendation, /shape/);
   assert.notEqual(open.ask.recommendation, recommendOf("model-changes"));
-  assert.ok(open.call.includes(open.ask.recommendation.replace(/'/g, "'\\''")));
+  // The branch only adds to the data model: easy to undo, so the builder chooses and declares it.
+  assert.equal(open.ask.hard_to_undo, false);
+  assert.equal(open.call, undefined);
+  assert.match(open.chosen, /--chosen --screen 'shelf' --choice '\{"kind":"model-changes"/);
   // The same record is shown by the built screen, so its sheet opens the slot too, with the same
   // names: one question a screen that shows the record.
   const shared = slotOf(sheet(dir, BUILT), "model-changes");
@@ -451,7 +462,8 @@ test("a screen that cannot work unless another changes is not told to change no 
   // The action the new screen brings changes a record the built screen shows too.
   assert.match(basis.text, /restoreOrder/);
   assert.equal(basis.kind, "measurement");
-  assert.ok(open.call.includes("--recommend"));
+  assert.equal(open.call, undefined);
+  assert.match(open.chosen, /"kind":"touched-screens"/);
 });
 
 test("where no other screen names what this one names, the recommendation is still to change none", () => {
@@ -496,31 +508,22 @@ test("where no other screen names what this one names, the recommendation is sti
 
 // A question about a slot, as the trial's builder queued it: with the recommendation the list of
 // slots had then.
+// A question about a slot easy to undo that waits already, asked before the rule of spec 0024: put
+// on the waiting list the way the plugin's own commands queue theirs, and read as before.
 function ask(dir, screen, slot, recommendation) {
-  const called = spawnSync(
-    execPath,
-    [
-      DECIDE,
-      "--target",
-      dir,
-      "--ask",
-      `About ${slot} of ${screen}?`,
-      "--recommend",
+  const called = queueQuestion(
+    dir,
+    {
+      question: `About ${slot} of ${screen}?`,
       recommendation,
-      "--because",
-      "What the sheet read.",
-      "--easy-to-undo",
-      "--item",
-      `screen:${screen}:${slot}`,
-      "--id",
-      `screen-${screen}-${slot}`,
-      "--on",
-      "2026-11-21",
-    ],
-    { encoding: "utf8" },
+      basis: "What the sheet read.",
+      hard_to_undo: false,
+      item: `screen:${screen}:${slot}`,
+      id: `screen-${screen}-${slot}`,
+    },
+    { on: "2026-11-21" },
   );
-  // A question waits once it is asked: the decision sheet ends with work left.
-  assert.equal(called.status, EXIT.work, called.stderr);
+  assert.equal(called.status, 1, called.stderr);
 }
 
 test("a sheet run after building says where what stands now goes against a recommendation that waits", () => {
@@ -633,7 +636,7 @@ test("decide --ask refuses a question about a slot of a screen the ledger of scr
         "Last.",
         "--because",
         "The order as it stands.",
-        "--easy-to-undo",
+        "--hard-to-undo",
         "--item",
         item,
       ],
@@ -641,27 +644,29 @@ test("decide --ask refuses a question about a slot of a screen the ledger of scr
     );
   const waiting = () =>
     existsSync(path.join(dir, WAITING_FOLDER)) ? readdirSync(path.join(dir, WAITING_FOLDER)) : [];
-  const refused = asking("screen:nowhere:navigation");
+  // A layout of one screen, as a tool before the shared layout item names it, is hard to undo: the
+  // decision sheet takes it, so the screen it names is looked up.
+  const refused = asking("screen:nowhere:layout");
   assert.equal(refused.status, EXIT.wrong, refused.stdout);
   assert.match(refused.stderr, /nowhere is not a screen of the ledger of screens/);
   assert.match(refused.stderr, new RegExp(`it has: ${BUILT}, ${PLANNED}`));
   assert.match(refused.stderr, /Nothing was written/);
   assert.deepEqual(waiting(), []);
   // A screen the ledger has is asked as before.
-  const taken = asking(`screen:${PLANNED}:navigation`);
+  const taken = asking(`screen:${PLANNED}:layout`);
   assert.equal(taken.status, EXIT.work, taken.stderr);
-  assert.deepEqual(waiting(), [`screen-${PLANNED}-navigation.json`]);
+  assert.deepEqual(waiting(), [`screen-${PLANNED}-layout.json`]);
   // A repository with no ledger of screens has no screen to ask about.
   const bare = keep(briefRepository({ "design/screens.yaml": null }));
-  const none = asking(`screen:${BUILT}:navigation`, bare);
+  const none = asking(`screen:${BUILT}:layout`, bare);
   assert.equal(none.status, EXIT.wrong, none.stdout);
   assert.match(none.stderr, /no ledger of screens/);
   // A ledger of screens that cannot be read is a refusal that names it, not a fault of the code.
   const broken = keep(briefRepository({ "design/screens.yaml": "screens: [\n  - id: {\n" }));
-  const unread = asking(`screen:${BUILT}:navigation`, broken);
+  const unread = asking(`screen:${BUILT}:layout`, broken);
   assert.equal(unread.status, EXIT.wrong, unread.stdout);
   assert.match(unread.stderr, /design\/screens\.yaml/);
   assert.doesNotMatch(unread.stderr, /\n\s+at /);
   // Another kind of item is not looked up among the screens.
-  assert.equal(asking("decision:labels").status, EXIT.work);
+  assert.equal(asking("pattern:labels").status, EXIT.work);
 });

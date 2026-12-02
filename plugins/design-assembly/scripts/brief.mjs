@@ -30,9 +30,9 @@ import { SLOTS_IN_WORDS, writeFiles, writtenFiles } from "./apply.mjs";
 import { older } from "./asking.mjs";
 import { markBrief } from "./brief-marks.mjs";
 import {
-  ASK,
   beyondNote,
   briefLimits,
+  CHOSEN,
   DECIDE,
   sheetOf,
   sourceWords,
@@ -41,9 +41,15 @@ import {
 import { slotsOf } from "./brief-slots.mjs";
 import { finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { DOCUMENT_FLAGS, handOver, plural, requested } from "./document.mjs";
-import { askAll, callOf } from "./queue.mjs";
+import { askAll, callOf, chosenCallOf } from "./queue.mjs";
 import { factsOf } from "./review-pack.mjs";
 import { readStamp } from "./stamp.mjs";
+import {
+  CHOICE_KINDS,
+  chosenScreenProblem,
+  hardToUndo,
+  MODEL_CHANGES,
+} from "../templates/tools/design-assembly/waiting.mjs";
 
 const USAGE =
   "usage: node brief.mjs <screen id> [--target DIR] [--queue] [--json] [--out DIR [--format html|pdf]]\n";
@@ -77,23 +83,55 @@ export function summaryOf(slots) {
 }
 
 // What the sheet says of the choices no slot holds: that the slots are not every question of the
-// screen, how any other choice is asked, as the command a person types and as the call a builder
-// runs, and where such choices hide on this screen. `rules` are the lines of the rules page.
-function beyondOf(target, rules, places) {
+// screen, how any other choice is declared once it is made, as the command a person types and as
+// the call a builder runs, and where such choices hide on this screen. `rules` are the lines of
+// the rules page.
+function beyondOf(target, screen, rules, places) {
   return {
     note: beyondNote(rules),
-    ask: ASK,
-    call: callOf(
-      {
-        question: "QUESTION",
-        recommendation: "WHAT YOU RECOMMEND",
-        basis: "WHAT IT RESTS ON",
-        hard_to_undo: false,
-      },
-      { target },
-    ),
+    ask: CHOSEN,
+    call: chosenScreenProblem(screen) ? null : chosenCallOf({ screen, kind: "other" }, { target }),
     places,
   };
+}
+
+// Whether the question of an open slot waits on the owner before the screen is built (spec 0024):
+// only where its item is on the closed list of what is hard to undo, a change to the data model
+// among it where this branch changes or drops what the main branch has.
+const asksFirst = (ask, data) =>
+  hardToUndo(ask.item) ||
+  (String(ask.item).startsWith(MODEL_CHANGES) &&
+    (data.model_changes?.written ?? []).some((item) => item.change !== "added"));
+
+const withoutKey = (item, name) =>
+  Object.fromEntries(Object.entries(item).filter(([key]) => key !== name));
+
+// An open slot as the builder meets it: one that waits on the owner keeps the call that asks it,
+// and says it is hard to undo; any other gives the call that declares the choice once it is made,
+// and no call that asks.
+function chooseOrAsk(target, screen, slot, data) {
+  if (slot.state !== "open" || !slot.ask) return slot;
+  const rest = withoutKey(slot, "call");
+  if (asksFirst(slot.ask, data)) {
+    const ask = { ...slot.ask, hard_to_undo: true };
+    return { ...rest, ask, call: callOf({ ...ask, basis: ask.basis.text }, { target }) };
+  }
+  // A screen whose id cannot name a list of what was chosen alone gets no call that would be refused.
+  const problem = chosenScreenProblem(screen);
+  if (problem) {
+    const bare = Object.fromEntries(Object.entries(rest).filter(([key]) => key !== "ask"));
+    return { ...bare, cannot_ask: `the list of what is chosen alone cannot take it: ${problem}` };
+  }
+  return { ...rest, chosen: chosenCallOf({ screen, kind: slot.id }, { target }) };
+}
+
+// The same for a place beyond the slots that carries a question of its own.
+function placeChosen(target, screen, place) {
+  if (!place.call || hardToUndo(place.ask?.item)) return place;
+  const rest = withoutKey(place, "call");
+  if (chosenScreenProblem(screen)) return rest;
+  const kind = CHOICE_KINDS.includes(place.slot) ? place.slot : "other";
+  return { ...rest, chosen: chosenCallOf({ screen, kind }, { target }) };
 }
 
 // The brief of one screen, as data: the screen, what the readers found for the keys a machine is
@@ -102,10 +140,13 @@ function beyondOf(target, rules, places) {
 // `waiting` is the waiting list to look questions up on, the repository's own when not given.
 export function brief(target, id, { catalogue, waiting } = {}) {
   const facts = factsOf(target, id, { unbuilt: true });
-  const { slots, data, branch, places } = slotsOf(target, facts, {
+  const found = slotsOf(target, facts, {
     ...(catalogue ? { catalogue } : {}),
     ...(waiting === undefined ? {} : { waiting }),
   });
+  const { data, branch } = found;
+  const slots = found.slots.map((slot) => chooseOrAsk(target, id, slot, data));
+  const places = found.places.map((place) => placeChosen(target, id, place));
   const [own] = facts.ledger_rows;
   const listed = (state, more) =>
     slots
@@ -145,11 +186,14 @@ export function brief(target, id, { catalogue, waiting } = {}) {
     // How the sheet stands against the main branch: whether anything was compared, and why not.
     branch,
     summary: summaryOf(slots),
-    beyond: beyondOf(target, facts.rules.lines, places),
+    beyond: beyondOf(target, id, facts.rules.lines, places),
     slots,
     asked: listed("asked", ({ asked }) => ({ asked })),
-    // An open slot gives its question and the call that asks it, or why it cannot be asked.
-    open: listed("open", ({ ask, call, cannot_ask }) => (ask ? { ask, call } : { cannot_ask })),
+    // An open slot gives its question with the call that asks it, where it waits on the owner; the
+    // call that declares the builder's own choice, where it does not; or why it cannot be asked.
+    open: listed("open", ({ ask, call, chosen, cannot_ask }) =>
+      ask ? (call ? { ask, call } : { ask, chosen }) : { cannot_ask },
+    ),
   };
 }
 
@@ -162,7 +206,8 @@ export const workLeft = (result) => result.slots.some((slot) => slot.state !== "
 // it is not given.
 export function queueOf(target, id, { catalogue, on } = {}) {
   const before = brief(target, id, { catalogue });
-  const asking = before.open.filter((slot) => slot.ask);
+  // Only what waits on the owner is queued: a slot the builder chooses is declared, never asked.
+  const asking = before.open.filter((slot) => slot.call);
   // A tool copied in before the item kind was known reads such a question as broken, and its gate
   // would then read no question at all: none is written there until the repository upgrades.
   const stamp = asking.length > 0 ? readStamp(target) : null;
@@ -230,6 +275,12 @@ function placeQuestion(place) {
   if (place.call) {
     return [`       recommendation: ${place.ask.recommendation}`, `       ask it: ${place.call}`];
   }
+  if (place.chosen) {
+    return [
+      `       recommendation: ${place.ask.recommendation}`,
+      `       choose it, build on it, then declare it: ${place.chosen}`,
+    ];
+  }
   if (place.asked) {
     return [
       `       asked (${place.asked.id}, ${place.asked.file}), waiting on the owner, with the recommendation: ${place.asked.recommendation ?? "none given"}`,
@@ -244,12 +295,14 @@ function placeQuestion(place) {
 
 // The choices no slot holds: what the sheet says of them, the call that asks one, and where they
 // hide on this screen.
-function beyondLines({ beyond }) {
+function beyondLines({ beyond, screen }) {
   return [
     `beyond the ${SLOTS_IN_WORDS} slots:`,
     `  ${beyond.note}`,
-    `  ask it: ${beyond.call}`,
-    "  (--hard-to-undo in place of --easy-to-undo where the choice is costly to go back on)",
+    beyond.call
+      ? `  declare it: ${beyond.call}`
+      : `  declare it: not on this screen as it stands: ${chosenScreenProblem(screen.id)}`,
+    "  (ask first, with decide --ask, only what is hard to undo by the closed list, or what two decided sources say two ways)",
     ...(beyond.places.length > 0
       ? [
           "  where such a choice hides on this screen, as the repository shows:",
@@ -266,22 +319,30 @@ function beyondLines({ beyond }) {
 // The open slots, each with the question the decision sheet would be asked and the call that asks.
 function openLines({ screen, open }) {
   if (open.length === 0) return [];
-  const asking = open.filter((slot) => slot.ask);
+  const asking = open.filter((slot) => slot.call);
+  const mine = open.filter((slot) => slot.chosen);
   return [
-    `open, for the owner to settle before the screen is ${screen.status === "built" ? "changed" : "built"}:`,
+    `open, nothing settles these before the screen is ${screen.status === "built" ? "changed" : "built"}: what is hard to undo waits on the owner, anything else is yours to choose and declare:`,
     ...open.flatMap((slot) => [
       `  ${numbered(slot)} ${slot.name}: ${slot.question}`,
       ...(slot.ask
         ? [
             `       recommendation: ${slot.ask.recommendation}`,
             `       because: ${slot.ask.basis.text}`,
-            `       ask it: ${slot.call}`,
+            slot.call
+              ? `       hard to undo, ask it first: ${slot.call}`
+              : `       choose it, build on it, then declare it: ${slot.chosen}`,
           ]
         : [`       cannot be asked: ${slot.cannot_ask}`]),
     ]),
     asking.length > 0
       ? `  nothing was written: run again with --queue to put ${plural(asking.length, "question", "questions")} on the waiting list, or run each call`
-      : "  nothing was written, and --queue would write nothing: none of these can be asked as it stands",
+      : "  nothing was written, and --queue would write nothing: none of these waits on the owner",
+    ...(mine.length > 0
+      ? [
+          `  ${plural(mine.length, "slot is", "slots are")} yours to choose: never queued, and declared in one list once the screen is built`,
+        ]
+      : []),
     "",
   ];
 }
@@ -363,7 +424,7 @@ async function main(args) {
           : "queued: nothing, no slot of this sheet is open and can be asked",
         ...lines.map((line) => `  ${line}`),
         // What was queued is the slots' own questions, and no more.
-        `  these are the questions of the slots: a choice of this screen that is on no slot is not among them, and is still asked with ${ASK}`,
+        `  these are the questions of the slots that wait on the owner: any other choice of this screen is yours to make, and is declared with ${CHOSEN}`,
         "",
         "",
       ].join("\n")

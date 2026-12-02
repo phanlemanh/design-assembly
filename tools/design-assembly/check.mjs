@@ -1510,6 +1510,10 @@ const KINDS = {
         // The component library's files, read from its settings now: a component added to a
         // folder the library shares is told apart without running the guide again.
         library: state.library ?? undefined,
+        // The three machine counts (spec 0024, 6a): read where the check names them.
+        registry: check.registry ? (state.files?.[check.registry] ?? null) : null,
+        behaviors: check.behaviors ? (state.files?.[check.behaviors] ?? null) : null,
+        screens: check.behaviors ? (state.files?.[LEDGERS.screens.file] ?? null) : null,
       });
     },
     notes: (state) => branchNotes(state.branch ?? null),
@@ -1684,13 +1688,11 @@ function familyCoreOf(root, rows) {
 // The waiting list as the gate reads it: its rows, or why it cannot be read.
 function waitingOf(root, rows) {
   try {
-    return {
-      rows:
-        readWaiting(
-          root,
-          (rows ?? []).map((row) => String(row.id)),
-        )?.rows ?? [],
-    };
+    const list = readWaiting(
+      root,
+      (rows ?? []).map((row) => String(row.id)),
+    );
+    return { rows: list?.rows ?? [], chosen: list?.chosen ?? [] };
   } catch (error) {
     return { problem: error.message };
   }
@@ -1908,6 +1910,7 @@ export function readState(root) {
       check.file,
       check.types,
       check.registry,
+      check.behaviors,
       check.test,
       check.door,
       check.blueprint,

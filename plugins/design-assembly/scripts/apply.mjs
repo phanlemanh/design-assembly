@@ -1697,7 +1697,14 @@ export const DECISION_SHEET = {
     note: "what this branch writes is read from git against the main branch; a person's answer is read from the note of a row, as the decision sheet writes it; the choices it reads are values, components, kinds of screen, states, words and column types, and free layout inside a screen is not read",
   },
   checks: [
-    { kind: "decision-sheet", sources: SOURCE_FOLDER, blueprint: BLUEPRINT, tests: "tests" },
+    {
+      kind: "decision-sheet",
+      sources: SOURCE_FOLDER,
+      blueprint: BLUEPRINT,
+      tests: "tests",
+      registry: "design/component-registry.json",
+      behaviors: "design/behaviors.md",
+    },
   ],
 };
 export const OWNER_CALLS = {
@@ -2100,7 +2107,7 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
   ]);
   section("Questions only the owner answers", [
     held("decision-sheet") &&
-      `A choice that \`design/decisions.yaml\`, the components and the pages of kinds do not settle is not yours to make alone. Ask it on the decision sheet, \`/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --easy-to-undo\` (or \`--hard-to-undo\`; add \`--item decision:ID\` when it is about one row of the ledger), and go on with your recommendation: it writes one new file, \`${WAITING_FOLDER}/<id>.json\`, and touches nothing else. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.`,
+      `A choice that \`design/decisions.yaml\`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with \`/design-assembly:decide --chosen --screen ID --choice '{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}'\`, one \`--choice\` for each; with none, the list says you chose nothing alone. It writes one new file, \`${WAITING_FOLDER}/chosen-<screen>-<n>.json\`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, \`/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM\`, the item one of \`screens:layout:…\`, \`pattern:NAME\`, \`source-color:VALUE\`, \`logo:ID\`, \`icon-set:ID\`, or \`screens:model-changes:NAMES\` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with \`--conflict SOURCE\` twice (\`decision:ID\`, \`answer:ID\` or \`FILE:LINE\`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.`,
     held("owner-calls") &&
       `A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, \`${KINDS_FOLDER}/<kind>.md\`, or change the \`--primary\` line of \`:root\`, ask with \`--item pattern:NAME\` or \`--item source-color:VALUE\`, and stop there: the gate fails on the branch until the owner keeps that very item.`,
     held(STRUCTURE_FIRST) &&

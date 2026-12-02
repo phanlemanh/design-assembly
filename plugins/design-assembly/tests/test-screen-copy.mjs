@@ -134,6 +134,19 @@ test("the copy follows the folder: a changed fragment is in it at the next run, 
     path.join(dir, first.file),
     text(dir, first.file).replace(/^title: .*$/m, "title: renamedTitle"),
   );
+  // A branch that changes a screen's row declares what its builder chose alone (spec 0024), here
+  // nothing: an empty list, so the gate is about the copy alone.
+  const declared = run(
+    path.join(PLUGIN, "scripts/decide.mjs"),
+    "--target",
+    dir,
+    "--chosen",
+    "--screen",
+    path.basename(first.file).replace(/\.ya?ml$/, ""),
+  );
+  // 0, or 1 where questions of the sample wait on the owner; never a refusal.
+  assert.ok([0, 1].includes(declared.status), declared.stderr);
+  assert.match(declared.stdout, /nothing chosen alone/);
   const drawn = check(dir);
   assert.equal(drawn.status, 0, drawn.stderr);
   assert.match(drawn.stdout, new RegExp(`wrote ${LEDGER} again`));
