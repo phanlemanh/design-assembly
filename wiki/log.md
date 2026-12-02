@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-02 — Đề bài 0024 (mục 22.1): ba cơ chế học gu và tuân thủ tuyệt đối, thước đo mới ở dạng đề xuất, chờ chủ repo duyệt — [spec 0024](specs/0024-decide-and-declare-and-learn-from-verdicts.md).
 - 2026-12-02 — Kế hoạch sau lượt đo hai: giai đoạn 22 mới «Học gu, tuân thủ tuyệt đối» (ba cơ chế, thước đo mới, lượt đo ba; trần 3,5 triệu token tính mọi phiên), ba giai đoạn cũ dời thành 23 đến 25 — [quyết định 0160](decisions/0160-after-the-second-run-obey-what-is-decided-and-learn-taste.md).
 - 2026-12-02 — Giai đoạn 21 «Bớt đoán thật» đóng theo lời chủ repo («Theo khuyến nghị», câu 3a của tờ quyết hướng): năm mục xong, lượt đo hai vẫn bốn ngưỡng chết, khoảng 5,77 triệu token trên trần 2,0 triệu; chủ repo chọn hướng mới «tuân thủ tuyệt đối điều đã quyết, học gu từ lời chấm» (câu 1a), kế hoạch mới chờ duyệt — [tờ quyết hướng](../docs/trials/stage-22-direction-sheet.md).
 - 2026-12-02 — Mục 21.5: lượt đo hai của tờ điểm trên plugin 0.114.0, cách đo bản 2: bốn ngưỡng chết (M1 P cao nhất 15; độ lệch P 12, C 11; nhận ngay P 1, C 2 trên 3 màn; câu hỏi P 4→5→4), ngưỡng token sống; chủ repo nhận A ở cả ba màn (C, C, P), ba bản B chưa nhận và không sửa theo lời «Chỉ ghi kết quả» — [lượt đo hai](../docs/scoreboard/runs/2026-12-02-second.json).
