@@ -210,8 +210,9 @@ function writeRows(root, entity, rows) {
     ? readFileSync(full, "utf8")
     : folder
       ? "rows:\n"
-      : `version: ${STRUCTURE_VERSION}\nrows:\n`;
-  if (every) text = text.replace(/^version:\s*1\s*$/m, `version: ${STRUCTURE_VERSION}`);
+      : `version: ${every ? STRUCTURE_VERSION : 1}\nrows:\n`;
+  // A version 1 ledger holds no row for every entity: writing one raises it to 2.
+  if (every) text = text.replace(/^version:\s*1\b.*$/m, `version: ${STRUCTURE_VERSION}`);
   let replaced = 0;
   for (const row of rows) {
     const merged = mergeStructureRow(text, row);

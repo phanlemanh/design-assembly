@@ -405,7 +405,12 @@ export function readStructure(root) {
     // The shared part keeps the rows for every entity, and only those.
     const sharedFile = `${STRUCTURE_FOLDER}/${STRUCTURE_SHARED}`;
     const common = structureOfText(shared, sharedFile);
-    const rows = [...common.rows, ...parts.flatMap((part) => part.rows)];
+    // A row kept in the wrong file is a fault and is not read as an answer.
+    const every = (row) => String(row?.entity ?? "") === EVERY_ENTITY;
+    const rows = [
+      ...common.rows.filter(every),
+      ...parts.flatMap((part) => part.rows.filter((row) => !every(row))),
+    ];
     return {
       file: STRUCTURE_FOLDER,
       ...versionOf(readYaml(shared)?.version),

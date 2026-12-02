@@ -1280,8 +1280,7 @@ function layout({ target, screen, at, keys }) {
             why: [...open].sort((a, b) => (nameOf(a) < nameOf(b) ? -1 : 1)).map((p) => p.question),
             // Where every pair left is asked through the one question for the repository (spec
             // 0023), that question, for a tool that reads its item.
-            ...(facts.repository &&
-            open.every((p) => p.question.endsWith(facts.repository.question))
+            ...(facts.repository && open.some((p) => p.question.endsWith(facts.repository.question))
               ? {
                   repository: {
                     names: [EVERY_ENTITY],
@@ -1289,7 +1288,10 @@ function layout({ target, screen, at, keys }) {
                       [EVERY_ENTITY]: `every entity × ${facts.repository.tasks.join(", ")}`,
                     },
                     why: [
-                      `${open.map((p) => `${p.entity} × ${p.task}`).join(", ")}: asked once for the repository. ${facts.repository.question}`,
+                      `${open
+                        .filter((p) => p.question.endsWith(facts.repository.question))
+                        .map((p) => `${p.entity} × ${p.task}`)
+                        .join(", ")}: asked once for the repository. ${facts.repository.question}`,
                     ],
                   },
                 }

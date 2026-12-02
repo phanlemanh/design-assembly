@@ -733,10 +733,10 @@
     },
     {
       "version": "0.113.0",
-      "templates": "b4e29e245b54e214524cfc1846c61805e6ef228b",
-      "scripts": "b8d03c51bb66802602a8c68951100ab743cc070d",
-      "tool": "f6f636ce42b0ae39f6ff711894063a8748e636a9",
-      "note": "The layout of a screen is decided once for the repository (item 21.2, spec 0023): the structure ledger goes to version 2 with rows for every entity (entity \"*\", one per task; in _shared.yaml of a folder), read by every pair with no row of its own; the first undecided pair asks one question for the repository, screens:layout:*, and structure-record --waiting ID writes its rows as waiting on it; decide --ask refuses a pair's own layout question while that question waits or is answered."
+      "templates": "e451dd2c5c6f2450a7b157c4111d5a59e4dc6dd9",
+      "scripts": "b5a1f98702558de45401781faf91bdbc44a3c493",
+      "tool": "da18b91f1248366f25769dcc3fd6fcbf5af7f864",
+      "note": "The layout of a screen is decided once for the repository (item 21.2, spec 0023): the structure ledger goes to version 2 with rows for every entity (entity \"*\", one per task; in _shared.yaml of a folder), read by every pair with no row of its own except a part that lives by another; the first undecided pair asks one question for the repository, screens:layout:*, and structure-record --waiting ID writes its rows as waiting on it; decide --ask refuses a pair's own layout question while that question waits or is answered."
     }
   ]
 }
