@@ -75,3 +75,6 @@ Ca b cần hai thứ của anh trước lượt đo ở 26.4, chưa cần bây g
 ## Lời chủ repo
 
 «Đồng ý tiến hành mục 26», ngày 2026-12-03, sau khi kế hoạch có giai đoạn 26 được gộp (PR 267).
+
+«Giữ cả năm ca», ngày 2026-12-03, đáp câu «Năm ca trong tờ bảng ca: giữ cả năm?»: bộ ca ở
+[docs/scoreboard/cases/v1.json](../scoreboard/cases/v1.json) giữ nguyên, kể cả bốn chỗ máy tự chọn. Mục 26.1 xong.

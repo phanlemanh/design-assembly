@@ -1247,9 +1247,9 @@
       "items": [
         {
           "id": "26.1",
-          "state": "doing",
+          "state": "done",
           "what": "Bộ ca: năm ca phủ sáu trục trường hợp (giai đoạn repo, nguồn nền, nguồn linh kiện, nguồn khung và khuôn, người dựng, người quyết). Ca a: repo mới chỉ có sàn, plugin chạy một mình, Claude Code dựng. Ca b: repo mới, nguồn nền là tệp thiết kế .fig, nguồn linh kiện và khuôn là một registry có khuôn. Ca c: CRM (crm-onehub), repo đang chạy chưa có sổ của plugin, tuyến adopt, delivery-loop dựng. Ca d: Inventory (onehub-inventory), đã dùng plugin 0.76.0 và một registry, tuyến upgrade, delivery-loop dựng. Ca e: không người, tuyến starter. Mỗi ca chạy trên bản sao; hai repo thật chỉ đọc",
-          "ref": "Chủ repo ngày 2026-12-02: «Nên dùng 2 Repo hiện nay tôi đang thực hiện: Inventory, CRM. Ghi vào kế hoạch», đáp câu «Ghi giai đoạn 26 và tờ quyết của nó vào kế hoạch để anh duyệt?». Máy khai bảng ca theo nguyên tắc N1; chủ repo gạch được. Cả hai repo cùng họ OneHub, nên ô «repo ngoài họ» không có ca: dòng trials-on-this-repository-only chỉ đóng một phần, và ghi rõ là chưa phủ. Thay mục 23.2. Ước 80 nghìn. Chủ repo ngày 2026-12-03: «Đồng ý tiến hành mục 26», sau khi PR 267 được gộp; giai đoạn 26 mở song song với giai đoạn 22, lùi 22.3 và 22.4; 26.4 vẫn chờ thước của 22.4. Tờ bảng ca docs/trials/stage-26-case-sheet.md; bộ ca docs/scoreboard/cases/v1.json, giữ bởi make cases-check."
+          "ref": "Chủ repo ngày 2026-12-02: «Nên dùng 2 Repo hiện nay tôi đang thực hiện: Inventory, CRM. Ghi vào kế hoạch», đáp câu «Ghi giai đoạn 26 và tờ quyết của nó vào kế hoạch để anh duyệt?». Máy khai bảng ca theo nguyên tắc N1; chủ repo gạch được. Cả hai repo cùng họ OneHub, nên ô «repo ngoài họ» không có ca: dòng trials-on-this-repository-only chỉ đóng một phần, và ghi rõ là chưa phủ. Thay mục 23.2. Ước 80 nghìn. Chủ repo ngày 2026-12-03: «Đồng ý tiến hành mục 26», sau khi PR 267 được gộp; giai đoạn 26 mở song song với giai đoạn 22, lùi 22.3 và 22.4; 26.4 vẫn chờ thước của 22.4. Tờ bảng ca docs/trials/stage-26-case-sheet.md; bộ ca docs/scoreboard/cases/v1.json, giữ bởi make cases-check. Xong ngày 2026-12-03: chủ repo đáp «Giữ cả năm ca» cho câu «Năm ca trong tờ bảng ca: giữ cả năm?»; make cases-check báo 62 trên 115 cặp giá trị có thể có, repo thật từ một họ (onehub)."
         },
         {
           "id": "26.2",
