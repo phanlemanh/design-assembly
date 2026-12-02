@@ -2,7 +2,7 @@
 
 Máy soạn ngày 2026-12-02, trước khi có số đo nào: chưa bản dựng nào của lượt đo đầu được làm. Đề bài
 [0022](../../wiki/specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md), câu hỏi mở 1. Ngưỡng nằm ở
-[docs/scoreboard/thresholds.json](../scoreboard/thresholds.json), bản 2, cả năm còn «đề xuất».
+[docs/scoreboard/thresholds.json](../scoreboard/thresholds.json), bản 2, cả năm còn «đề xuất» (lúc soạn).
 
 Lượt đo đầu: ba màn (danh sách, tạo mới, sửa) trên bản sao của kho này, mỗi màn dựng hai lần: nhánh P có plugin, nhánh C
 không có. Mỗi ngưỡng cho đúng một chữ: **sống** hay **chết**.
