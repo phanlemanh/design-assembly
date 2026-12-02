@@ -12,6 +12,8 @@ export interface WalkRow {
   opens: boolean;
   buttons: string[];
   actions: string[];
+  // The actions of the row the model marks planned: never looked for, and a problem when marked.
+  planned: string[];
   holdsAll: boolean;
   runsIn?: Record<string, string[]>;
 }

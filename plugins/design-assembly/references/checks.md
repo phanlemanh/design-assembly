@@ -888,6 +888,27 @@ names what is missing. Adopting installs no test: for a repository that adopted,
 plugin's template to copy into place, and adopting then holds the row. A role that lacks an action
 of the screen does not wait again for a control already found absent.
 
+An action the model marks planned (`status: planned` in `ontology/actions.yaml`) may stand on a
+screen's row before it is built, as a button the product shows as planned. The walking plan lists it
+under `planned` and leaves it out of the role's `buttons`: no role is asked to see it, and a role
+that holds every built action of the screen still reaches every state. A control marked with a
+planned action is a problem wherever the walk meets it: the action is not built. Running the tool
+alone prints each row's planned actions after its buttons.
+
+A state is reached by the steps of `tests/e2e/routes.ts`, each one of `{ press: <button name> }`,
+`{ fill: <field label>, text }`, or `{ cell: { row, column } }`. A cell step opens the cell of a
+data grid, where a product offers an action only inside the cell's editor: the cell under the
+column header named `column`, in the one row whose words hold `row`. Where the grid gives column
+indexes (`aria-colindex`), the column is told by its index, and a row drawn in several containers
+(`aria-rowindex`, a pinned column apart from the rest) is one row; else by the cell's place in the
+header row. The cell opens with a double click; `open: "click"` or `open: "enter"` (a click, then
+Enter) where the grid opens it so. Two rows that hold the words, or none, leave the cell not on the
+page, and a role that lacks an action does not wait for it again, as for a button. A step of no kind
+the test knows stops the state, named in the problem. The steps are taken by
+`tools/design-assembly/adapters/playwright-steps.mjs`, whose type `SeenStep` a repository's own
+type of step may name. What happens inside the editor after it opens (picking an option) is not a
+step: the marks are read once the editor is open.
+
 The row `screen-actions-seen` is held by the tool: the file of ways in is there, and the test is
 there, names `decision:screen-actions-seen`, reads `walkPlanOf` and enters by that file. The tool
 does not run the test. Not checked: what a role that may not open a screen is shown instead; the
