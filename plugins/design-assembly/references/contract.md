@@ -31,7 +31,7 @@ a screen kind, must have its shape.
 | `screen-sizes` | `design/screen-sizes.json`       | The widths every page is checked at                                                  | A person                                   | yes         | 1     |
 | `parts`        | `design/parts.json`              | The parts of the code from the top down                                              | A person                                   | first entry | 1     |
 | `screens`      | `design/screens.yaml`            | Which screens exist, of which kind, with which states                                | A person or an agent, with each new screen | yes         | 1     |
-| `structure`    | `design/structure.yaml`          | On which surface, in which mode and on which screen each task on each entity happens | A person, or `structure-record.mjs`        | first entry | 1     |
+| `structure`    | `design/structure.yaml`          | On which surface, in which mode and on which screen each task on each entity happens | A person, or `structure-record.mjs`        | first entry | 2     |
 | `intake`       | `design/intake.yaml`             | Which need got which block, from where, approved by whom, when                       | The round that takes the block in, once    | first entry | 1     |
 | `sources`      | `design/sources/<id>.json`       | Which outside libraries and fonts come in, at which pin                              | A person, the pinning tool, `font-source`  | first entry | 1     |
 | `conform`      | `design/conform/<need>.json`     | What an outside item brought, how it was conformed, what is let off                  | A person, until the conform command        | first entry | 1     |
@@ -198,7 +198,17 @@ the table of actions the row covers), `surface` (`page`, `panel`, `dialog`, `inl
 carries the surface, `frame`, one in the application's frame, `command`, a command of the command
 menu, and `parent`, the record of the parent; a row that does not say reads as `screen`) and
 `decided` (the source and day of the decision: the owner's words as said, or the id of a gate's
-row). No other key. Adding a value to a list is a change of the contract.
+row, or `waiting:<id>`, a row written the moment the question of that id in `design/waiting/` was
+asked, which the owner's words replace). No other key. Adding a value to a list is a change of the
+contract.
+
+Version 2 adds the rows for every entity: `entity: "*"`, at most one row for each of `view`,
+`create`, `edit`, `remove` and `attach` (a command stays a task of its entity). A pair with no row
+of its own reads the row for every entity of its task, whole; a row of the entity's own wins the
+whole row, never cell by cell. A part that lives by another reads no such row: its home is its
+parent's record. Such rows are written as the one question for the repository's
+layout, item `screens:layout:*` of the waiting list, proposes them. Every reader takes version 1
+and 2; a version 1 ledger has no `"*"` row.
 
 The kind of an action gives its task: `create` is `create`, `query` is `view`, `update` is `edit`,
 `delete` is `remove`, `attach` on a relation is `attach`, and a `command` is a task of its own
@@ -206,10 +216,12 @@ name. A task the entity's `lifecycle` says is `never` or `later` needs no row; a
 by another (`lifecycle: { via: … }`) has `in-parent` for its surface when its row names none.
 
 Like the screens, the ledger may be kept as a folder, `design/structure`: `_shared.yaml` holds
-`version`, and each other file holds the `rows` of the entity it is named after,
-`design/structure/<entity>.yaml`. Every reader takes both: the folder when it holds `_shared.yaml`,
-else the one file. The rows are then read in the order of the files' names; a row kept in the file
-of another entity fails the shape.
+`version` and the `rows` for every entity (`"*"`), and each other file holds the `rows` of the
+entity it is named after, `design/structure/<entity>.yaml`. Every reader takes both: the folder
+when it holds `_shared.yaml`, else the one file. The rows are then read with `_shared.yaml` first,
+then in the order of the files' names; a row kept in the file of another entity, a `"*"` row kept
+outside `_shared.yaml`, and a `decided: waiting:<id>` naming a question the waiting list does not
+hold fail the shape.
 
 The gate holds the ledger through the row `structure-coverage`, which `checks.md` describes.
 
@@ -958,9 +970,16 @@ or the one line `no object × task source: …` when nothing says which pairs th
 written by hand are the pairs), `pairs`, `unknown` (`screens`, `entities`, `actions`: names asked for
 that the repository lacks) and `keys_not_found` (each `key` and `looked_for`, when nothing carries
 the key as spelled), and `faults` (what the ledger's reader found wrong with the ledger itself,
-such as a row kept in the file of another entity; empty when nothing). Each pair has `entity`, `task`, `actions`, `screens` (those that open with or
+such as a row kept in the file of another entity; empty when nothing), and `repository` (null, or
+the one question for the layout of every entity: `item`, `screens:layout:*`; `tasks`, those of
+`view`, `create`, `edit`, `remove` and `attach` that some pair has, that have no row for every
+entity and that some pair has no row of its own for; `question`, in English; and `proposal`, for
+each task the row this tool proposes, as for a pair). Each pair has `entity`, `task`, `actions`, `screens` (those that open with or
 offer one of its actions), `status` (`decided` or `undecided`), `row` (`surface`, `mode`, `screen`,
-`pattern`, `then`, `save`, `entry`, `decided`, each null when unsaid; null when there is no row), `question`
+`pattern`, `then`, `save`, `entry`, `decided`, each null when unsaid; null when there is no row),
+`shared_row` (null, or `entity` `"*"`, `task` and `file` when the row is the row for every entity
+of the task, read because the pair has none of its own; a pair so covered is decided, its `decided`
+the shared row's, `waiting:<id>` while the repository's question waits), `question`
 (null when decided; else the question for the gate's card, in English: the pair, its actions and
 screens, the proposed row to keep or change, the values each cell may take, the parent of a part that lives by another, what the row
 lacks, and the candidates) and `candidates` (null when decided; else `patterns`, the templates of
@@ -972,7 +991,8 @@ entities doing the same task have; else the kind of task and what the model says
 inputs, a draft state); else the outside standards recorded as sources; `then` and `save` only for
 create and edit; null where nothing supports a value). The question gives each value with its reason
 in a few words, naming any outside source by its id. A proposal is never a decision: the pair stays
-`undecided` until `structure-record` writes the owner's words. Version 2 added `faults`, `proposal` and the row's `entry`; every key of
+`undecided` until `structure-record` writes the owner's words. A pair with no row of its own whose
+task the repository's question asks has that question for its `question`. Version 2 added `faults`, `proposal` and the row's `entry`, and later `repository` and `shared_row`; every key of
 version 1 is still there. A pair is decided when its row has a surface and a mode from the
 approved lists. It ends with 0 whatever is decided or unknown, and with 2 on a wrong call, a
 structure ledger of a newer shape, or a repository it cannot read.
@@ -990,3 +1010,13 @@ the lists of the structure ledger, a screen not in the ledger of screens, a name
 words that are empty or not on one line, and a ledger of a newer shape. With `--json`: `version`
 (2), `file`, `row` (the keys of a row of the structure ledger) and `replaced` (how many rows it
 replaced). It ends with 0 once the row is written, and with 2 on a refusal or a wrong call.
+
+`--entity "*"` writes the row for every entity of a task (`view`, `create`, `edit`, `remove` or
+`attach`), into `_shared.yaml` in a ledger kept as a folder, and raises the ledger's version to 2.
+`structure-record.mjs --waiting ID [--keys ...] [--json] [--target DIR]` writes, the moment the
+question ID of the waiting list is asked, the `"*"` rows that the repository's question of
+`structure-facts` proposes, each with `decided: waiting:ID`. It refuses, writing nothing, any other
+value flag, an ID the waiting list does not hold, a question whose item is not `screens:layout:*`,
+one the owner answered, no task left to ask, and a proposal with no surface or mode for a task.
+With `--json` it gives `rows` in place of `row`. The owner's answer is then written row by row with
+`--entity "*" --task TASK … --said`, which replaces `waiting:ID`.

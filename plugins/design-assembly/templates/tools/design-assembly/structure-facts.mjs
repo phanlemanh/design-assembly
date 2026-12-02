@@ -29,15 +29,19 @@ import { recordStatesOf } from "./record-states.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
   ENTRIES,
+  EVERY_ENTITY,
   MODES,
   readScreenLedger,
   readStructure,
+  REPOSITORY_TASKS,
+  repositoryRow,
   STRUCTURE_LEDGER,
   STRUCTURE_VERSION,
   SAVE,
   SURFACES,
   THEN,
 } from "./screen-ledger.mjs";
+import { REPOSITORY_LAYOUT } from "./waiting.mjs";
 
 // The shape of the answer, as the seam in references/contract.md states it.
 export const STRUCTURE_FACTS_VERSION = 2;
@@ -414,6 +418,63 @@ function questionOf(pair, problems, candidates, proposal, reasons = {}) {
   return parts.join(" ");
 }
 
+// The one question for the layout of every entity (spec 0023): for each task of the five that a pair
+// of the model has, with no row for every entity and some pair with no row of its own, the row this
+// tool proposes, as for one pair, with its reasons. Null where no task is left to ask.
+function repositoryQuestion(known, { rows, patterns, raw, everyRow, ownRow }) {
+  const tasks = REPOSITORY_TASKS.filter(
+    (task) =>
+      everyRow(task) === undefined &&
+      known.some((pair) => pair.task === task && !pair.via && ownRow(pair) === undefined),
+  );
+  if (tasks.length === 0) return null;
+  const proposal = {};
+  const lines = [];
+  const open = [];
+  for (const task of tasks) {
+    const pair = {
+      entity: EVERY_ENTITY,
+      task,
+      actions: known
+        .filter((item) => item.task === task && !item.via)
+        .flatMap((item) => item.actions),
+      via: null,
+      screens: [],
+    };
+    const candidates = { patterns, surfaces: surfacesFor(pair, rows) };
+    const found = recommendedRow(pair, null, candidates, { rows, model: raw });
+    proposal[task] = found.proposal;
+    if (found.proposal.surface === null) {
+      open.push(`There is no surface to propose: ${found.reasons.surface} (for ${task}).`);
+    }
+    const said = (key) =>
+      found.proposal[key] === null
+        ? "open"
+        : `${[found.proposal[key]].flat().join(" and ")}${found.reasons[key] ? ` (${found.reasons[key]})` : ""}`;
+    const changes = ["create", "edit"].includes(task);
+    lines.push(
+      `${task}: ${[
+        `surface ${said("surface")}`,
+        `mode ${said("mode")}`,
+        `template ${said("pattern")}`,
+        ...(changes ? [`then ${said("then")}`, `save ${said("save")}`] : []),
+        ...(task === "create" ? [`entry ${said("entry")}`] : []),
+      ].join("; ")}`,
+    );
+  }
+  const question = [
+    `Every entity of this repository × ${tasks.join(", ")}: one layout for each task, decided once for the repository and read by every screen after (${REPOSITORY_LAYOUT}); a row an entity has of its own still wins. For each task, keep this row, or change any cell of it? Proposed: ${lines.join(". ")}.`,
+    ...open,
+    `Surface: ${orList(SURFACES)}.`,
+    `Mode: ${orList(MODES)}.`,
+    `Then: ${orList(THEN)}.`,
+    `Save: ${orList(SAVE)}.`,
+    `Entry, one or more: ${orList(ENTRIES)}.`,
+    ...(patterns.length > 0 ? [`Templates in the repository: ${patterns.join(", ")}.`] : []),
+  ].join(" ");
+  return { item: REPOSITORY_LAYOUT, tasks, question, proposal };
+}
+
 // The answer for the repository at `root`. `asked` names the work: { screens, entities, actions },
 // each a list; nothing named is every pair. `callKeys` spells keys of STRUCTURE_KEYS otherwise.
 export function structureFactsOf(root, asked = {}, callKeys = {}) {
@@ -434,6 +495,8 @@ export function structureFactsOf(root, asked = {}, callKeys = {}) {
   // With nothing that says which pairs there are, the rows written by hand are all there is.
   const known = fromModel.map((pair) => ({ ...pair }));
   for (const row of rows) {
+    // A row for every entity is no pair of its own: it answers the pairs of its task.
+    if (String(row.entity) === EVERY_ENTITY) continue;
     if (
       known.some((pair) => pair.entity === String(row.entity) && pair.task === String(row.task))
     ) {
@@ -483,10 +546,18 @@ export function structureFactsOf(root, asked = {}, callKeys = {}) {
       want.entities.includes(pair.entity) ||
       pair.actions.some((name) => want.actions.includes(name)),
   );
+  // The repository's row of each task, where it reads whole; a pair with no row of its own reads it.
+  // A part that lives by another is not one of every entity: its home is its parent's record.
+  const everyRow = (task, via = null) => {
+    if (via) return undefined;
+    const row = repositoryRow(rows, task);
+    return row && structureRowProblems(row, via).problems.length === 0 ? row : undefined;
+  };
+  const ownRow = (pair) =>
+    rows.find((item) => String(item.entity) === pair.entity && String(item.task) === pair.task);
+  const repository = repositoryQuestion(known, { rows, patterns, raw, everyRow, ownRow });
   const pairs = chosen.map((pair) => {
-    const row = rows.find(
-      (item) => String(item.entity) === pair.entity && String(item.task) === pair.task,
-    );
+    const row = ownRow(pair);
     const problems = row ? structureRowProblems(row, pair.via).problems : [];
     const base = {
       entity: pair.entity,
@@ -499,6 +570,20 @@ export function structureFactsOf(root, asked = {}, callKeys = {}) {
         ...base,
         status: "decided",
         row: rowOf(row, pair.via),
+        shared_row: null,
+        question: null,
+        candidates: null,
+        proposal: null,
+      };
+    }
+    // An entity's own row wins the whole row; with none, the repository's row of the task.
+    const every = row ? undefined : everyRow(pair.task, pair.via);
+    if (every) {
+      return {
+        ...base,
+        status: "decided",
+        row: rowOf(every, pair.via),
+        shared_row: { entity: EVERY_ENTITY, task: pair.task, file },
         question: null,
         candidates: null,
         proposal: null,
@@ -510,11 +595,16 @@ export function structureFactsOf(root, asked = {}, callKeys = {}) {
       rows,
       model: raw,
     });
+    // A pair with no row at all is asked through the one question for the repository.
+    const asked = !row && !pair.via && repository?.tasks.includes(pair.task);
     return {
       ...base,
       status: "undecided",
       row: row ? rowOf(row, pair.via) : null,
-      question: questionOf(pair, problems, candidates, proposal, reasons),
+      shared_row: null,
+      question: asked
+        ? `${pair.entity} × ${pair.task}${pair.actions.length > 0 ? ` (${pair.actions.join(", ")})` : ""}: asked once for the repository. ${repository.question}`
+        : questionOf(pair, problems, candidates, proposal, reasons),
       candidates,
       proposal,
     };
@@ -541,6 +631,8 @@ export function structureFactsOf(root, asked = {}, callKeys = {}) {
         ? `${NO_SOURCE}: ${ACTIONS_FILE} is missing, so only the ${rows.length} row(s) written by hand in ${file} are read`
         : null,
     pairs,
+    // The one question for every entity, or null where every task has its row or needs none.
+    repository,
     unknown,
     keys_not_found: keysNotFound,
     // What the ledger's reader found wrong with the ledger itself, for the caller to say.
@@ -597,8 +689,13 @@ function textOf(result) {
       lines.push(
         `  ${pair.entity} × ${pair.task}: ${surface}, ${mode}${screen ? ` on ${screen}` : ""}${decided ? ` (${decided})` : ""}`,
       );
+    } else if (result.repository && pair.question.endsWith(result.repository.question)) {
+      lines.push(
+        `  ${pair.entity} × ${pair.task}: not decided, asked once for the repository below`,
+      );
     } else lines.push(`  ${pair.entity} × ${pair.task}: not decided. ${pair.question}`);
   }
+  if (result.repository) lines.push(`for the repository: ${result.repository.question}`);
   for (const item of result.keys_not_found) {
     lines.push(
       `nothing carries the key ${item.looked_for} (${item.key}): if the model spells it otherwise, say so with --keys`,

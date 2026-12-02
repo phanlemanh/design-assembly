@@ -4,10 +4,16 @@
 // gets into a design ledger, so each ledger keeps one writer: this plugin. A value outside the
 // approved lists, or no words, is refused, and then nothing is written.
 //
+// The entity `*` is a row for every entity (spec 0023), kept in `_shared.yaml` of a ledger kept as a
+// folder. `--waiting ID` writes those rows as the one question for the repository proposes them,
+// the moment that question is asked, each decided `waiting:ID`; the owner's words replace that.
+//
 // Usage: node tools/design-assembly/structure-record.mjs --entity NAME --task TASK
 //          --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE]
 //          [--screen ID] [--keys key=spelling,...] --said "<the owner's words as said>"
 //          [--json] [--target DIR]
+//        node tools/design-assembly/structure-record.mjs --waiting ID [--keys ...] [--json]
+//          [--target DIR]
 // Ends with 0 once the row is written, and with 2 on a refusal, a wrong call, a ledger of a newer
 // shape, or a repository it cannot read.
 import {
@@ -25,10 +31,12 @@ import { fileURLToPath } from "node:url";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
   ENTRIES,
+  EVERY_ENTITY,
   mergeStructureRow,
   MODES,
   readScreenLedger,
   readStructure,
+  REPOSITORY_TASKS,
   SAVE,
   STRUCTURE_FOLDER,
   STRUCTURE_LEDGER,
@@ -38,11 +46,12 @@ import {
   THEN,
 } from "./screen-ledger.mjs";
 import { Refusal, STRUCTURE_KEYS, structureFactsOf } from "./structure-facts.mjs";
+import { readWaiting, REPOSITORY_LAYOUT } from "./waiting.mjs";
 
 // The shape of what --json gives, as the seam in references/contract.md states it.
 export const STRUCTURE_RECORD_VERSION = 2;
 const USAGE =
-  'Usage: structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...] --said "<words>" [--json] [--target DIR]\n--said takes the next argument as the words said, even when it starts with --\n';
+  'Usage: structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...] --said "<words>" [--json] [--target DIR]\n   or: structure-record.mjs --waiting ID [--keys key=spelling,...] [--json] [--target DIR]\n--said takes the next argument as the words said, even when it starts with --\n';
 const VALUES = [
   "entity",
   "task",
@@ -54,6 +63,7 @@ const VALUES = [
   "entry",
   "screen",
   "said",
+  "waiting",
 ];
 const LISTED = { surface: SURFACES, mode: MODES, then: THEN, save: SAVE };
 const NAME = /^[\p{L}\p{N}_-]+$/u;
@@ -114,7 +124,12 @@ export function answerProblem(call, screenIds) {
   }
   if (/[\r\n]/.test(call.said)) return "--said must be one line, as the ledger keeps it";
   for (const key of ["entity", "task"]) {
-    if (!NAME.test(call[key])) return `--${key} "${call[key]}" is not a name`;
+    if (!(key === "entity" && call[key] === EVERY_ENTITY) && !NAME.test(call[key])) {
+      return `--${key} "${call[key]}" is not a name`;
+    }
+  }
+  if (call.entity === EVERY_ENTITY && !REPOSITORY_TASKS.includes(call.task)) {
+    return `--task "${call.task}" is not one of ${REPOSITORY_TASKS.join(", ")}: a row for every entity ("*") is for one of those, and a command stays with its entity`;
   }
   for (const [key, values] of Object.entries(LISTED)) {
     if (call[key] !== undefined && !values.includes(call[key])) {
@@ -170,25 +185,106 @@ export function recordAnswer(root, call) {
     entry: entriesOf(call.entry),
     decided: `«${call.said}», ${new Date().toISOString().slice(0, 10)}`,
   };
+  const { file, replaced } = writeRows(root, call.entity, [row]);
+  return { version: STRUCTURE_RECORD_VERSION, file, row, replaced };
+}
+
+// Writes rows of one entity into its file of the ledger, and gives the file and how many rows were
+// replaced. The rows for every entity go in the one file, or in `_shared.yaml` of the folder, whose
+// version they raise to 2: a reader of version 1 would take `*` for the name of an entity.
+function writeRows(root, entity, rows) {
   const folder = existsSync(path.join(root, STRUCTURE_FOLDER, STRUCTURE_SHARED));
+  const every = entity === EVERY_ENTITY;
   // The folder's reader passes over a file whose name starts with _ or a dot: the shared file
   // among them. A row written there would be lost, or would overwrite the shared part.
-  if (folder && /^[_.]/.test(call.entity)) {
+  if (folder && !every && /^[_.]/.test(entity)) {
     throw new Refusal(
-      `--entity "${call.entity}" would be written to ${STRUCTURE_FOLDER}/${call.entity}.yaml, which the folder's reader does not read as an entity; nothing was written`,
+      `--entity "${entity}" would be written to ${STRUCTURE_FOLDER}/${entity}.yaml, which the folder's reader does not read as an entity; nothing was written`,
     );
   }
-  const file = folder ? `${STRUCTURE_FOLDER}/${call.entity}.yaml` : STRUCTURE_LEDGER;
+  const file = folder
+    ? `${STRUCTURE_FOLDER}/${every ? STRUCTURE_SHARED : `${entity}.yaml`}`
+    : STRUCTURE_LEDGER;
   const full = path.join(root, file);
-  const before = existsSync(full)
+  let text = existsSync(full)
     ? readFileSync(full, "utf8")
     : folder
       ? "rows:\n"
       : `version: ${STRUCTURE_VERSION}\nrows:\n`;
-  const { text, replaced } = mergeStructureRow(before, row);
+  if (every) text = text.replace(/^version:\s*1\s*$/m, `version: ${STRUCTURE_VERSION}`);
+  let replaced = 0;
+  for (const row of rows) {
+    const merged = mergeStructureRow(text, row);
+    text = merged.text;
+    replaced += merged.replaced;
+  }
   mkdirSync(path.dirname(full), { recursive: true });
   writeFileSync(full, text);
-  return { version: STRUCTURE_RECORD_VERSION, file, row, replaced };
+  return { file, replaced };
+}
+
+// The rows for every entity that the one question for the repository proposes, written the moment
+// it is asked, each decided `waiting:<id>`. Refused, writing nothing, when the waiting list holds
+// no such question, when it is answered (the owner's words are written row by row with --said),
+// when no task is left to ask, or when the proposal leaves a surface or a mode open.
+export function recordWaiting(root, call) {
+  const id = String(call.waiting ?? "");
+  const others = VALUES.filter((key) => key !== "waiting" && call[key] !== undefined);
+  if (others.length > 0) {
+    throw new Refusal(
+      `--waiting takes no ${others.map((key) => `--${key}`).join(", ")}: it writes the rows the question proposes; nothing was written`,
+    );
+  }
+  let waiting;
+  try {
+    waiting = readWaiting(root);
+  } catch (error) {
+    throw new Refusal(`the waiting list cannot be read: ${error.message}; nothing was written`);
+  }
+  const question = (waiting?.rows ?? []).find((row) => String(row.id) === id);
+  if (!question) {
+    throw new Refusal(
+      `--waiting ${id}: the waiting list holds no such question; nothing was written`,
+    );
+  }
+  if (question.item !== REPOSITORY_LAYOUT) {
+    throw new Refusal(
+      `--waiting ${id}: the question is about ${question.item ?? "no item"}, not ${REPOSITORY_LAYOUT}; nothing was written`,
+    );
+  }
+  if (question.answer) {
+    throw new Refusal(
+      `--waiting ${id}: the owner answered it; write the answer with --entity "*" --task TASK ... --said; nothing was written`,
+    );
+  }
+  const structure = readStructure(root);
+  if (structure && typeof structure.version === "number" && structure.version > STRUCTURE_VERSION) {
+    throw new Refusal(
+      `${structure.file} has shape ${structure.version}, newer than this plugin's ${STRUCTURE_VERSION}: update the plugin; nothing was written`,
+    );
+  }
+  const { repository } = structureFactsOf(root, {}, call.keys);
+  if (!repository) {
+    throw new Refusal(
+      `--waiting ${id}: every task already has its row for every entity, or needs none; nothing was written`,
+    );
+  }
+  const open = repository.tasks.filter(
+    (task) => repository.proposal[task].surface === null || repository.proposal[task].mode === null,
+  );
+  if (open.length > 0) {
+    throw new Refusal(
+      `--waiting ${id}: the question proposes no surface or mode for ${open.join(", ")}, so no row can stand for it until the owner answers; nothing was written`,
+    );
+  }
+  const rows = repository.tasks.map((task) => ({
+    entity: EVERY_ENTITY,
+    task,
+    ...repository.proposal[task],
+    decided: `waiting:${id}`,
+  }));
+  const { file, replaced } = writeRows(root, EVERY_ENTITY, rows);
+  return { version: STRUCTURE_RECORD_VERSION, file, rows, replaced };
 }
 
 function main(args) {
@@ -199,6 +295,15 @@ function main(args) {
   }
   if (call.help) {
     stdout.write(USAGE);
+    return 0;
+  }
+  if (call.waiting !== undefined) {
+    const result = recordWaiting(call.target, call);
+    stdout.write(
+      call.json
+        ? `${JSON.stringify(result, null, 2)}\n`
+        : `structure: wrote ${result.rows.map((row) => `* × ${row.task} (${row.surface}, ${row.mode})`).join(", ")} in ${result.file}, waiting on ${call.waiting}\n`,
+    );
     return 0;
   }
   const result = recordAnswer(call.target, call);

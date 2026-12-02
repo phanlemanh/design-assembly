@@ -40,7 +40,9 @@ import {
   questionFile,
   readWaiting,
   replacedBy,
+  REPOSITORY_LAYOUT,
   rowProblems,
+  sharedNames,
   STAMP,
   UNCONFIRMED,
   WAITING_FOLDER,
@@ -825,6 +827,27 @@ export function askOf(root, state, ask) {
     if (predates) {
       throw refused(
         `the repository's copy of the tool, ${TOOL_COPY}, predates reading which candidate of the mark the owner chose, so its gate would stay red for a mark chosen other than the first: bring the tool up with upgrade first, then ask again`,
+      );
+    }
+  }
+  // The layout decided once for the repository: a question about it, waiting or answered, holds the
+  // layout of every pair, so no pair's own layout question is asked beside it (spec 0023).
+  if (ask.item === REPOSITORY_LAYOUT) {
+    const predates = toolPredates(root, {
+      file: "waiting.mjs",
+      word: "REPOSITORY_LAYOUT",
+      part: `the item ${REPOSITORY_LAYOUT} of the waiting list`,
+      what: "question",
+    });
+    if (predates) throw refused(`${predates}, then ask again`);
+  } else if (sharedNames(ask.item, "layout") !== null) {
+    const newer = replacedBy(state.list?.rows ?? []);
+    const holding = (state.list?.rows ?? []).find(
+      (row) => row.item === REPOSITORY_LAYOUT && (row.answer || !newer.has(row.id)),
+    );
+    if (holding) {
+      throw refused(
+        `--item ${ask.item}: the question ${holding.id} (${REPOSITORY_LAYOUT}) ${holding.answer ? "was answered and" : "waits and"} holds the layout of every entity and task; go on with its proposal and name it`,
       );
     }
   }

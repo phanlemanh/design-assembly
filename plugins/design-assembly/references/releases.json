@@ -730,6 +730,13 @@
       "templates": "116340a49185a3be3b9b959ab2907e6ee2f86e3b",
       "scripts": "f4ed3d8b42caecd4ac108e369a074351b922db91",
       "tool": "6baeb3b8182f53ae6f558f0d6803cd6e69f46a43"
+    },
+    {
+      "version": "0.113.0",
+      "templates": "b4e29e245b54e214524cfc1846c61805e6ef228b",
+      "scripts": "b8d03c51bb66802602a8c68951100ab743cc070d",
+      "tool": "f6f636ce42b0ae39f6ff711894063a8748e636a9",
+      "note": "The layout of a screen is decided once for the repository (item 21.2, spec 0023): the structure ledger goes to version 2 with rows for every entity (entity \"*\", one per task; in _shared.yaml of a folder), read by every pair with no row of its own; the first undecided pair asks one question for the repository, screens:layout:*, and structure-record --waiting ID writes its rows as waiting on it; decide --ask refuses a pair's own layout question while that question waits or is answered."
     }
   ]
 }

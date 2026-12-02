@@ -19,7 +19,10 @@ import { readSources } from "../templates/tools/design-assembly/governance.mjs";
 import { REGISTRY } from "../templates/tools/design-assembly/patterns.mjs";
 import { KEYS, modelOf, readModel } from "../templates/tools/design-assembly/screen-actions.mjs";
 import { ledgerText } from "../templates/tools/design-assembly/screen-fragments.mjs";
-import { readScreenLedger } from "../templates/tools/design-assembly/screen-ledger.mjs";
+import {
+  EVERY_ENTITY,
+  readScreenLedger,
+} from "../templates/tools/design-assembly/screen-ledger.mjs";
 import {
   frontMatter,
   readKinds,
@@ -30,6 +33,7 @@ import {
   ID,
   itemProblem,
   readWaiting,
+  REPOSITORY_LAYOUT,
   SCREEN_SLOTS,
   screenItem,
   SHARED_SLOTS,
@@ -60,6 +64,9 @@ export const SHARED_SINCE = "0.26.0";
 // The release whose tool first reads the layout of an entity and task asked once for every screen
 // that carries it. An older tool is asked under the screen's own item, which it reads.
 export const LAYOUT_SHARED_SINCE = "0.96.0";
+// The release whose tool first reads the layout asked once for the whole repository (spec 0023),
+// `screens:layout:*`. An older tool is asked under the names of the pairs, which it reads.
+export const LAYOUT_REPOSITORY_SINCE = "0.113.0";
 // How long the names of a shared question may make its id before the id is a short hash of them.
 const NAMED_ID = 100;
 
@@ -245,6 +252,7 @@ function contextOf(target, facts, catalogue) {
     shares: sharesQuestions(target),
     // The same for the layout of a pair, which a later release of the tool reads.
     shares_layout: sharesQuestions(target, LAYOUT_SHARED_SINCE),
+    shares_repository_layout: sharesQuestions(target, LAYOUT_REPOSITORY_SINCE),
     kind: kindOf(readPages(target), facts.screen.family),
     raw,
     model: modelOf(raw),
@@ -279,6 +287,17 @@ function sharesQuestions(target, since = SHARED_SINCE) {
 const sharesSlot = (context, slot) =>
   slot.id === "layout" ? context.shares_layout : context.shares;
 
+// What a slot read, with the layout asked once for the repository where the repository's tool
+// reads that item, and under the names of its pairs where it does not.
+function askedAs(slot, found, context) {
+  const repository = found.shared?.repository;
+  if (!repository) return found;
+  const pairs = Object.fromEntries(
+    Object.entries(found.shared).filter(([key]) => key !== "repository"),
+  );
+  return { ...found, shared: context.shares_repository_layout ? repository : pairs };
+}
+
 // The item a slot's question is asked under once for every screen it concerns, with its id and
 // the names it is about; null where the question is one screen's own. Principles and direction
 // are the repository's; a change to the data model is shared where its reader names what it is
@@ -294,6 +313,10 @@ function sharedOf(slot, found) {
 
 // The shared item and id of slot 10 for these names, or null where they cannot stand in an item.
 function sharedFor(slot, names) {
+  // The layout of every entity: one question for the repository, under one id.
+  if (slot.id === "layout" && names?.length === 1 && names[0] === EVERY_ENTITY) {
+    return { item: REPOSITORY_LAYOUT, id: "screens-layout-repository", names };
+  }
   if (!Array.isArray(names) || names.length === 0 || !names.every(sharedName)) return null;
   const key = names.join("+");
   const short =
@@ -660,7 +683,11 @@ export function slotsOf(
   const data = {};
   const slots = catalogue.slots.map((slot) => {
     const unheld = [context.status, "always"].includes(slot.unheld?.when);
-    const found = unheld ? { answer: [], why: [slot.unheld.why] } : readers[slot.id](context);
+    const found = askedAs(
+      slot,
+      unheld ? { answer: [], why: [slot.unheld.why] } : readers[slot.id](context),
+      context,
+    );
     Object.assign(data, found.data ?? {});
     const settled = found.why.length === 0;
     // A settled slot one of whose lines was read from what this branch wrote.

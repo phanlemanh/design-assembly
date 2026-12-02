@@ -1160,8 +1160,8 @@
         {
           "id": "21.2",
           "what": "Dựng theo đề bài: ô cấu trúc và câu hỏi được quyết một lần ở mức repo rồi dùng lại",
-          "state": "todo",
-          "ref": "Sửa kỹ năng và cổng đã có, không thêm kỹ năng, phích hay lệnh mới (đóng băng tính năng). Bài kiểm đỏ trước khi có mã. Ước 300 nghìn."
+          "state": "done",
+          "ref": "Plugin 0.113.0. Bảy bài kiểm cho tiêu chí 1–7 của đề bài 0023 (plugins/design-assembly/tests/test-layout-once-per-repository.mjs), đỏ cả bảy trên 0.112.0 trước khi có mã (docs/trials/item-21-2-tests-red-run.txt), xanh sau; make check xanh. Sửa kỹ năng, lệnh và cổng đã có, không thêm kỹ năng, phích hay lệnh mới (đóng băng tính năng). Hợp đồng đổi theo lời 4a: ba đoạn structure, structure-facts, structure-record, và ô bản của sổ cấu trúc trong bảng sổ (1→2), phiên điều phối xác nhận ô ấy nằm trong lời 4a. Ước 300 nghìn."
         },
         {
           "id": "21.3",

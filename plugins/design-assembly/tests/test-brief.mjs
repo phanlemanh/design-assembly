@@ -271,7 +271,8 @@ const SOURCED = [
     says: /Order × view \(listOrders\): surface page, mode read/,
     edit: ["design/structure.yaml", "surface: page", "surface: panel"],
     drop: DROPS.layout,
-    why: /Order × view \(listOrders[^)]*\): keep this row, or change any cell of it\?/,
+    // With no row for the pair nor for every entity, one question for the repository (spec 0023).
+    why: /Every entity of this repository × [a-z, ]*view[a-z, ]*: one layout for each task/,
   },
 ];
 

@@ -170,7 +170,7 @@ test("a repository with no object × task source is told so once; it ends with 2
   assert.equal(text.stdout.split("no object × task source").length - 1, 1);
   // The hand-written rows are still read.
   assert.equal(pair(answer, "Owner", "create").status, "decided");
-  const newer = sample({ "design/structure.yaml": "version: 2\nrows:\n" });
+  const newer = sample({ "design/structure.yaml": "version: 3\nrows:\n" });
   assert.equal(run(FACTS, newer, ["--json"]).status, 2);
   assert.equal(run(FACTS, path.join(newer, "absent"), ["--json"]).status, 2);
 });

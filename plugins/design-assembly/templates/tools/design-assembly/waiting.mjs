@@ -78,10 +78,15 @@ export const SCREEN_SLOTS = [
 // an entity and task is named `Entity.task`, the pairs sorted and joined the same way, and is one
 // question for every screen that carries them.
 export const SHARED_SLOTS = { principles: false, "model-changes": true, layout: true };
+// The layout decided once for the repository (spec 0023): one question for every entity and task
+// of every screen, whose rows the structure ledger keeps as `entity: "*"`.
+export const REPOSITORY_LAYOUT = "screens:layout:*";
 const NAMES = "[A-Za-z0-9_.-]+(?:\\+[A-Za-z0-9_.-]+)*";
 const SHARED = new RegExp(
   `^(?:${Object.entries(SHARED_SLOTS)
-    .map(([slot, keyed]) => (keyed ? `${slot}:${NAMES}` : slot))
+    .map(([slot, keyed]) =>
+      keyed ? `${slot}:${slot === "layout" ? `(?:\\*|${NAMES})` : NAMES}` : slot,
+    )
     .join("|")})$`,
 );
 
