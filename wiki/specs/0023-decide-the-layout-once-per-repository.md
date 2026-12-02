@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Cách bày màn được quyết một lần ở mức repo rồi dùng lại, và cổng structure-first không báo khi màn đã theo cách bày đã chốt
-status: needs-approval
+status: approved
 tier: 1
 links:
   - docs/plan/plan.json
@@ -22,9 +22,13 @@ sources:
 
 # 0023 Cách bày màn quyết một lần ở mức repo
 
-Chờ chủ repo duyệt (mục 21.1 của kế hoạch). Máy viết ngày 2026-12-02 theo quyết định
-[0159](../decisions/0159-after-the-first-run-the-plugin-stops-guessing-first.md). Lời duyệt đề bài không duyệt trước việc
-đổi `contract.md` (câu hỏi mở 4 là lời riêng ấy).
+Máy viết ngày 2026-12-02 theo quyết định
+[0159](../decisions/0159-after-the-first-run-the-plugin-stops-guessing-first.md) (mục 21.1 của kế hoạch). **Chủ repo duyệt
+cùng ngày: «Theo khuyến nghị»**, đáp câu «Đề bài 0023, bốn câu: theo khuyến nghị?» (hai lựa chọn «Theo khuyến nghị» và «Đổi
+vài câu»): cả bốn câu hỏi mở theo khuyến nghị, 1a, 2a, 3a, 4a. Câu 4a là lời cho phép đổi ba đoạn của `contract.md`
+(structure, structure-facts, structure-record; sổ cấu trúc bản 2) ở mục 21.2. Trước lời ấy chủ repo được báo mục 21.1 vượt
+trần 150 nghìn token mới và lời duyệt cho gộp PR dù vậy. Lời duyệt không mở mục 21.2 hay 21.3 trước: mỗi mục là một phiên
+chạy theo kế hoạch.
 
 ## Intent
 
@@ -138,7 +142,7 @@ bày màn mức repo, và việc gộp theo quy tắc sáu điều của quyết
 
 ## Open questions
 
-Đáp một lời «Theo khuyến nghị» cho cả bốn (1a, 2a, 3a, 4a), hay gõ số và chữ cho câu muốn đổi.
+Đã đáp: «Theo khuyến nghị», chủ repo, 2026-12-02, cho cả bốn câu: **1a, 2a, 3a, 4a**.
 
 1. **Cách bày chung nằm ở đâu?** Khuyến nghị: **1a**.
    - 1a. Dòng `entity: "*"` trong sổ cấu trúc, một dòng cho mỗi việc (cần câu 4).

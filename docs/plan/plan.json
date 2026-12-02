@@ -1154,8 +1154,8 @@
         {
           "id": "21.1",
           "what": "Đề bài: ba chỗ hụt của lượt đo đầu (ô cấu trúc không có dòng sổ, câu hỏi không được dùng lại giữa các màn, cổng structure-first báo sai)",
-          "state": "doing",
-          "ref": "Đề bài wiki/specs/0023-decide-the-layout-once-per-repository.md (chờ chủ repo duyệt). Tờ quyết docs/trials/stage-21-redecision-sheet.md, câu 1a; số ở docs/scoreboard/runs/2026-12-02-first.json. Chủ repo duyệt đề bài. Ước 150 nghìn token mới."
+          "state": "done",
+          "ref": "Đề bài wiki/specs/0023-decide-the-layout-once-per-repository.md, chủ repo duyệt ngày 2026-12-02: «Theo khuyến nghị» (1a, 2a, 3a, 4a), đáp câu «Đề bài 0023, bốn câu: theo khuyến nghị?»; PR 250. Token: khoảng 347 nghìn theo bộ đếm, 268 nghìn tính từ mức nền 79 nghìn của phiên, vượt trần 150 nghìn; chủ repo được báo trước khi duyệt. Tờ quyết docs/trials/stage-21-redecision-sheet.md, câu 1a; số ở docs/scoreboard/runs/2026-12-02-first.json. Chủ repo duyệt đề bài. Ước 150 nghìn token mới."
         },
         {
           "id": "21.2",
