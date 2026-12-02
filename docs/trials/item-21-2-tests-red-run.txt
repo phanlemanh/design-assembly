@@ -1,0 +1,32 @@
+# Item 21.2: the red run of spec 0023's criteria 1-7, on plugin 0.112.0 before any code
+# git 7fab0f3; command: node --test plugins/design-assembly/tests/test-layout-once-per-repository.mjs
+
+✖ criterion 1: a pair with no row of its own reads the repository's row of its task
+✖ criterion 2: an entity's own row wins the whole row, never cell by cell
+✖ criterion 3: the first pair nobody decided asks one question for the repository, proposing every task
+✖ criterion 4: three branches, list then new then edit, queue 1, 0 and 0 layout questions, and every pair is covered
+✖ criterion 5: a pair's own layout question is refused while the repository's question waits or is answered
+✖ criterion 6: the repository's rows are written as waiting, and only the owner's words replace that
+✖ criterion 7: version 1 reads as before, version 2 reads the repository's rows, and a wrong shape is a fault
+ℹ tests 7
+ℹ pass 0
+ℹ fail 7
+
+# Why each is red (first assertion that fails):
+  Error: design/structure.yaml has shape 2, newer than this plugin's 1: update the plugin
+  Error: design/structure.yaml has shape 2, newer than this plugin's 1: update the plugin
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: undefined,
+    expected: 'screens:layout:*',
+  AssertionError [ERR_ASSERTION]: design-assembly: --waiting is not a flag of this command
+    actual: 2,
+    expected: 0,
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 1,
+    expected: 2,
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 2,
+    expected: 0,
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 1,
+    expected: 2,

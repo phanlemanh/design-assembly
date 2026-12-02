@@ -156,7 +156,9 @@ test("an undecided pair is open with the question structure-facts writes and its
   assert.equal(undecided.entity, "Order");
   assert.equal(undecided.task, "edit");
   assert.ok(slot.why.includes(undecided.question), slot.why.join("\n"));
-  assert.ok(slot.ask.question.includes(undecided.question));
+  // The pair is asked through the one question for the repository (spec 0023): the sheet asks that.
+  assert.ok(undecided.question.endsWith(facts.repository.question));
+  assert.ok(slot.ask.question.includes(facts.repository.question));
   assert.match(slot.ask.question, /Order × edit/);
   assert.match(slot.ask.question, /Templates in the repository: list, record-panel/);
   assert.equal(slot.ask.hard_to_undo, true);
@@ -172,14 +174,17 @@ test("an undecided pair is open with the question structure-facts writes and its
   assert.equal(ahead.state, "settled", JSON.stringify(ahead.why));
 });
 
-test("a repository with no structure ledger has each pair of the screen open, asked by entity and task", () => {
+// Spec 0023: with no row for any entity either, the pairs are asked through one question for the
+// whole repository, proposing a row for each task, not one question for each pair.
+test("a repository with no structure ledger has the layout open, asked once for the repository with every task", () => {
   const dir = sample({ "design/structure.yaml": null });
   const { result, status } = sheet(dir);
   assert.equal(status, 1);
   const slot = layoutOf(result);
   assert.equal(slot.state, "open");
-  assert.match(slot.ask.question, /Order × view \(listOrders, on orders[^)]*\): keep this row/);
-  assert.match(slot.ask.question, /Order × edit \(cancelOrder, on orders\): keep this row/);
+  assert.equal(slot.ask.item, "screens:layout:*");
+  assert.match(slot.ask.question, /Every entity of this repository × view, edit: one layout/);
+  assert.match(slot.ask.question, /view: surface page[^.]*\. edit: surface /);
   assert.equal(slot.answer.length, 0);
 });
 

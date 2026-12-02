@@ -63,6 +63,15 @@ slots, `then` and `save`. A pair no row decides leaves the slot open, with the q
 or a mode for the owner; once they answer, `structure-record` writes the row. A screen that carries
 no entity and task has nothing to decide there, and the slot is settled.
 
+The layout is decided once for the repository: a pair with no row of its own reads the structure
+ledger's row for every entity of its task (`entity: "*"`). Where a pair has neither, the slot asks
+one question for the whole repository, `screens:layout:*`, proposing a row for every task the model
+has. Right after queueing it, run `structure-record --waiting <its id>`: the rows it proposes are
+written as waiting on it, so every later screen reads them and asks nothing more about its layout.
+Go on with the proposal and name the question, as for any question that waits. Never queue a
+layout question for one pair while `screens:layout:*` waits or is answered: the queue refuses it.
+Once the owner answers, write their words for each task with `structure-record --entity "*"`.
+
 The rules, the principles and the direction on the sheet are the ones the review reads for the
 same screen: one reader gives both.
 

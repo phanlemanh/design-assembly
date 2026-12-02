@@ -150,10 +150,10 @@ function gate(root) {
   return runChecks(state)[0];
 }
 
-test("the contract has the ledger structure, version 1, with the ten keys of the spec and entry", () => {
+test("the contract has the ledger structure, version 2, with the ten keys of the spec and entry", () => {
   const ledger = LEDGERS.structure;
   assert.equal(ledger.file, "design/structure.yaml");
-  assert.equal(ledger.version, 1);
+  assert.equal(ledger.version, 2);
   assert.deepEqual(Object.keys(ledger.root.rows.items.fields), [
     "entity",
     "task",

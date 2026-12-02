@@ -37,6 +37,7 @@ import {
   Refusal as StructureRefusal,
   structureFactsOf,
 } from "../templates/tools/design-assembly/structure-facts.mjs";
+import { EVERY_ENTITY } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import { ACTION_MARK, NO_NAME_EACH, TOAST_BUTTON, WAITING_WORDS } from "./apply.mjs";
 import { MARK } from "../templates/tools/design-assembly/screen-actions-seen.mjs";
 import { Refusal } from "./command.mjs";
@@ -1277,6 +1278,24 @@ function layout({ target, screen, at, keys }) {
               open.map((pair) => [nameOf(pair), `${pair.entity} × ${pair.task}`]),
             ),
             why: [...open].sort((a, b) => (nameOf(a) < nameOf(b) ? -1 : 1)).map((p) => p.question),
+            // Where every pair left is asked through the one question for the repository (spec
+            // 0023), that question, for a tool that reads its item.
+            ...(facts.repository && open.some((p) => p.question.endsWith(facts.repository.question))
+              ? {
+                  repository: {
+                    names: [EVERY_ENTITY],
+                    labels: {
+                      [EVERY_ENTITY]: `every entity × ${facts.repository.tasks.join(", ")}`,
+                    },
+                    why: [
+                      `${open
+                        .filter((p) => p.question.endsWith(facts.repository.question))
+                        .map((p) => `${p.entity} × ${p.task}`)
+                        .join(", ")}: asked once for the repository. ${facts.repository.question}`,
+                    ],
+                  },
+                }
+              : {}),
           },
         }
       : {};

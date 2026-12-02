@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
+import { WAITING_FOLDER, WAITING_LIST } from "./waiting.mjs";
 import { readYaml } from "./yaml.mjs";
 
 export const SCREEN_LEDGER = "design/screens.yaml";
@@ -361,6 +362,18 @@ export const SAVE = ["whole", "part", "with-parent"];
 // Where creating starts (item 17.3): a button on the screen that carries the surface, one in the
 // frame, a command of the command menu, or the record of the parent.
 export const ENTRIES = ["screen", "frame", "command", "parent"];
+// The entity of a row decided for every entity of the repository (spec 0023), and the tasks such a
+// row may be for: a command is a task of one entity, so its rows stay with that entity.
+export const EVERY_ENTITY = "*";
+export const REPOSITORY_TASKS = ["view", "create", "edit", "remove", "attach"];
+// What `decided` says of a row written the moment its question was asked: the question's id.
+export const WAITING_ON = /^waiting:(.+)$/;
+
+// The repository's row of a task, or undefined: the first of the rows for every entity.
+export const repositoryRow = (rows, task) =>
+  REPOSITORY_TASKS.includes(String(task))
+    ? rows.find((row) => String(row?.entity) === EVERY_ENTITY && String(row?.task) === task)
+    : undefined;
 
 const readText = (full) => (existsSync(full) ? readFileSync(full, "utf8") : null);
 const versionOf = (value) =>
@@ -389,22 +402,78 @@ export function readStructure(root) {
         faults: lacking ? [`${file}: rows must be a list`] : read.faults,
       };
     });
+    // The shared part keeps the rows for every entity, and only those.
+    const sharedFile = `${STRUCTURE_FOLDER}/${STRUCTURE_SHARED}`;
+    const common = structureOfText(shared, sharedFile);
+    // A row kept in the wrong file is a fault and is not read as an answer.
+    const every = (row) => String(row?.entity ?? "") === EVERY_ENTITY;
+    const rows = [
+      ...common.rows.filter(every),
+      ...parts.flatMap((part) => part.rows.filter((row) => !every(row))),
+    ];
     return {
       file: STRUCTURE_FOLDER,
       ...versionOf(readYaml(shared)?.version),
-      rows: parts.flatMap((part) => part.rows),
-      faults: parts.flatMap((part) => [
-        ...part.faults,
-        ...part.rows
-          .filter((row) => String(row?.entity ?? "") !== part.name.replace(/\.yaml$/, ""))
-          .map((row) => `${part.file} holds a row of ${row?.entity}`),
-      ]),
+      rows,
+      faults: [
+        ...common.faults,
+        ...common.rows
+          .filter((row) => String(row?.entity ?? "") !== EVERY_ENTITY)
+          .map(
+            (row) =>
+              `${sharedFile} holds a row of ${row?.entity}: it keeps only the rows for every entity ("*")`,
+          ),
+        ...parts.flatMap((part) => [
+          ...part.faults,
+          ...part.rows
+            .filter((row) => String(row?.entity ?? "") !== part.name.replace(/\.yaml$/, ""))
+            .map((row) => `${part.file} holds a row of ${row?.entity}`),
+        ]),
+        ...waitingFaults(root, rows, STRUCTURE_FOLDER),
+      ],
     };
   }
   const text = readText(path.join(root, STRUCTURE_LEDGER));
   if (text === null) return null;
   const { version, rows, faults } = structureOfText(text);
-  return { file: STRUCTURE_LEDGER, ...(version === undefined ? {} : { version }), rows, faults };
+  return {
+    file: STRUCTURE_LEDGER,
+    ...(version === undefined ? {} : { version }),
+    rows,
+    faults: [...faults, ...waitingFaults(root, rows, STRUCTURE_LEDGER)],
+  };
+}
+
+// The ids of the questions of the waiting list, in either of its shapes, read without judging them.
+function waitingIds(root) {
+  const folder = path.join(root, WAITING_FOLDER);
+  const ids = new Set();
+  if (existsSync(folder) && statSync(folder).isDirectory()) {
+    for (const name of readdirSync(folder)) {
+      if (name.endsWith(".json")) ids.add(name.replace(/\.json$/, ""));
+    }
+  }
+  try {
+    const list = JSON.parse(readText(path.join(root, WAITING_LIST)) ?? "null");
+    for (const row of Array.isArray(list?.rows) ? list.rows : []) ids.add(String(row?.id));
+  } catch {
+    // A list that is not JSON is the waiting list's own fault, said by its reader.
+  }
+  return ids;
+}
+
+// A row written as waiting on a question names one the waiting list holds.
+function waitingFaults(root, rows, file) {
+  const pointing = rows.filter((row) => WAITING_ON.test(String(row?.decided ?? "")));
+  if (pointing.length === 0) return [];
+  const ids = waitingIds(root);
+  return pointing
+    .map((row) => [row, WAITING_ON.exec(String(row.decided))[1]])
+    .filter(([, id]) => !ids.has(id))
+    .map(
+      ([row, id]) =>
+        `${file}: ${row.entity} × ${row.task} is decided waiting:${id}, a question the waiting list does not hold`,
+    );
 }
 
 // One file's text as data: `faults` says a `rows` that is there and is not a list, which is read
@@ -422,7 +491,8 @@ export function structureOfText(text, file = STRUCTURE_LEDGER) {
 }
 
 // The shape of the structure ledger this plugin knows; a newer one is never written over.
-export const STRUCTURE_VERSION = 1;
+// Version 2 (spec 0023) adds the rows for every entity; a reader takes 1 and 2 alike.
+export const STRUCTURE_VERSION = 2;
 // The keys of a row, in the order a row is written.
 export const STRUCTURE_ROW_KEYS = [
   "entity",
@@ -450,7 +520,9 @@ export function renderStructureRow(row) {
       if (value.length === 0) continue;
       lines.push(`${lead}${key}:`, ...value.map((item) => `      - ${item}`));
     } else
-      lines.push(`${lead}${key}: ${key === "decided" ? JSON.stringify(String(value)) : value}`);
+      lines.push(
+        `${lead}${key}: ${key === "decided" || value === EVERY_ENTITY ? JSON.stringify(String(value)) : value}`,
+      );
   }
   return lines;
 }

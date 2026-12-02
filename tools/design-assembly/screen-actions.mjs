@@ -19,6 +19,7 @@ import {
   readScreenLedger,
   SAVE,
   ENTRIES,
+  repositoryRow,
   STRUCTURE_LEDGER,
   SURFACES,
   THEN,
@@ -574,9 +575,13 @@ export function structureCoverage({ screens, model, structure }) {
   }
   const pairs = structurePairsOf(screens, modelOf(model)).map((pair) => {
     const where = `${pair.entity} × ${pair.task} on ${pair.screens.join(", ")}`;
-    const matching = rows.filter(
+    const own = rows.filter(
       (item) => String(item.entity) === pair.entity && String(item.task) === pair.task,
     );
+    // With no row of its own, the repository's row of the task answers the pair (spec 0023), but
+    // for a part that lives by another, whose home is its parent's record.
+    const every = own.length === 0 && !pair.via ? repositoryRow(rows, pair.task) : undefined;
+    const matching = every ? [every] : own;
     if (matching.length === 0) {
       problems.push(`${where}: no row in ${file}`);
       return { ...pair, surface: null, mode: null };

@@ -299,7 +299,7 @@ export const LEDGERS = {
       "on which surface, in which mode and on which screen each task on each entity happens",
     born: BORN.firstEntry,
     writer: "a person, the owner's word row by row",
-    version: 1,
+    version: 2,
     format: "yaml-structure",
     fragments: { folder: STRUCTURE_FOLDER, shared: STRUCTURE_SHARED, named_by: "entity" },
     root: {

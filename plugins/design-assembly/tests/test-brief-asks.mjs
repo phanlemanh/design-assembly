@@ -430,8 +430,8 @@ test("each slot is open with nothing, asked with a question that waits, and sett
       id === "model-changes" && screen === BUILT
         ? "screens:model-changes:Return+cancelOrder+listOrders+refundOrder"
         : id === "layout"
-          ? // The pairs nobody decided are one question for every screen that carries them.
-            "screens:layout:Order.edit+Order.view"
+          ? // The pairs nobody decided are one question for the whole repository (spec 0023).
+            "screens:layout:*"
           : askedItem(screen, id);
     assert.equal(open.ask.item, item, id);
     sheet(dir, screen, ["--queue"]);
