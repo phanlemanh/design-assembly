@@ -1,0 +1,214 @@
+{
+  "id": "2026-12-02-first",
+  "day": "2026-12-02",
+  "plugin_version": "0.110.0",
+  "task_set_version": 1,
+  "definition_version": 2,
+  "thresholds_version": 3,
+  "labels_hash": "c715ec67dee178334e7bce062dea7b5f931838024de1c50fdc47d72d0fb0ab66",
+  "screens": [
+    {
+      "id": "pending",
+      "order": 1,
+      "kind": "list",
+      "route": "/pending",
+      "prompt": "Thêm một màn «Mục đang chờ» ở đường dẫn /pending: danh sách các mục có trạng thái pending, cho người dùng lọc theo tên và mở một mục để xem. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "489da9f80dc7..1b77d2133749"
+        },
+        "C": {
+          "range": "999720b346d6..25bef5d92b85"
+        }
+      },
+      "P": {
+        "M1": {
+          "not_measured": "chờ phần người soát"
+        },
+        "M1-machine": 0,
+        "M1-reviewer": {
+          "not_measured": "chờ người soát độc lập"
+        },
+        "deviation": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "M3": 3,
+        "escapes": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "new-tokens": 102960,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 89567,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      }
+    },
+    {
+      "id": "create",
+      "order": 2,
+      "kind": "create",
+      "route": "/pending",
+      "prompt": "Cho người dùng thêm một mục mới từ màn «Mục đang chờ»: nhập tên, trạng thái, ngày và tổng tiền, rồi lưu. Mục mới hiện ra trong danh sách khi trạng thái của nó là pending.",
+      "builds": {
+        "P": {
+          "range": "1b77d2133749..657d06d7f567"
+        },
+        "C": {
+          "range": "25bef5d92b85..c5ab194b0dca"
+        }
+      },
+      "P": {
+        "M1": {
+          "not_measured": "chờ phần người soát"
+        },
+        "M1-machine": 3,
+        "M1-reviewer": {
+          "not_measured": "chờ người soát độc lập"
+        },
+        "deviation": 3,
+        "M2": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "M3": 4,
+        "escapes": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "new-tokens": 191648,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 5,
+        "M2": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 136728,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      }
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "kind": "edit",
+      "route": "/pending",
+      "prompt": "Cho người dùng sửa một mục đã có từ màn «Mục đang chờ»: đổi tên, trạng thái, ngày hay tổng tiền, rồi lưu. Danh sách cho thấy giá trị mới ngay sau khi lưu.",
+      "builds": {
+        "P": {
+          "range": "657d06d7f567..43356f339886"
+        },
+        "C": {
+          "range": "c5ab194b0dca..707868a4ddd6"
+        }
+      },
+      "P": {
+        "M1": {
+          "not_measured": "chờ phần người soát"
+        },
+        "M1-machine": 4,
+        "M1-reviewer": {
+          "not_measured": "chờ người soát độc lập"
+        },
+        "deviation": 4,
+        "M2": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "M3": 5,
+        "escapes": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "new-tokens": 137202,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ: mọi lựa chọn là đoán theo định nghĩa, M1 không so giữa hai nhánh"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để máy so"
+        },
+        "M1-reviewer": {
+          "not_measured": "nhánh C không có sổ: M1 không so giữa hai nhánh"
+        },
+        "deviation": 6,
+        "M2": {
+          "not_measured": "chờ lời chấm của chủ repo"
+        },
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "escapes": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "false-alarms": {
+          "not_measured": "nhánh C không có cổng của nhánh P"
+        },
+        "new-tokens": 132247,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      }
+    }
+  ],
+  "verdicts": [],
+  "finished": false
+}
