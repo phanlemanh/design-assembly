@@ -912,6 +912,13 @@ decisions, the audit does not count them, and their shape is stated in `waiting.
 shared file `design/waiting-list.json`; never both. The gate reads them for two rows of the
 decisions ledger, `decision-sheet` and `owner-calls`, and `checks.md` says how.
 
+A question may name a hold, under the item `hold:<key>:<value>`: a value the repository keeps
+against outside sources, by a key the bridge in compares (`source-color`, `dark-source-color`,
+`type-scale`, `type-ratio`, `corner-radius`, `text-font`, `heading-font`) and the value as its
+question says it. `bring-in` writes it on each of its questions; once the owner kept any question
+that names it, `bring-in` asks about that key and value no more, and says the difference is kept by
+that answer. It is not one of the owner's calls of the wall.
+
 Since item 11.8 of spec 0015 a question may carry `exemptions`, a list of what an item of an outside
 source is let off, each with `rule`, `file` and `reason`, under the item `exemptions:<need>`.
 `intake` asks it before it writes the row of the item, and writes the row only once the owner kept

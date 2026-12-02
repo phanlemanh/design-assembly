@@ -79,6 +79,9 @@ export const THREE_SAMPLES = {
 };
 
 const plain = (text, dir) => String(text).replaceAll(dir, "<repo>");
+// The hold a question names (plugin 0.112.0) is the one line these records of older plugins do not
+// have: it is set aside, and every other byte is compared.
+const withoutHold = (text) => String(text).replace(/^ *"item": "hold:[^"\n]*",\n/gm, "");
 
 // What each kind prints on each repository, as text and as JSON, and how it ends; then the sheet.
 // The bridge run is the plugin's own unless `bringIn` names another copy's; the sheet is drawn only
@@ -112,7 +115,7 @@ export function observe(made, { bringIn = BRING_IN, kinds = SOURCES, sheet = tru
         );
         seen[`${state}, ${kind}${json ? ", --json" : ""}`] = {
           exit: run.status,
-          out: plain(run.stdout, dir),
+          out: withoutHold(plain(run.stdout, dir)),
           err: plain(run.stderr, dir),
         };
       }

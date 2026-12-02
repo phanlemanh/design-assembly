@@ -724,6 +724,12 @@
       "templates": "8c41e307626072d4364bcc3e8f9ce63a4c142bb6",
       "scripts": "81fb72b4c5bcb2806e55317eeac3b81da1535a15",
       "tool": "1bd3ffb1ab3b4fcd0f69c7ef3a3422ed23b82456"
+    },
+    {
+      "version": "0.112.0",
+      "templates": "116340a49185a3be3b9b959ab2907e6ee2f86e3b",
+      "scripts": "f4ed3d8b42caecd4ac108e369a074351b922db91",
+      "tool": "6baeb3b8182f53ae6f558f0d6803cd6e69f46a43"
     }
   ]
 }
