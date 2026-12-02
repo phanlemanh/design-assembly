@@ -1147,24 +1147,72 @@
     },
     {
       "id": 21,
-      "name": "Repo thật đi cùng",
+      "name": "Bớt đoán thật",
       "state": "current",
       "parallel": [],
       "items": [
         {
           "id": "21.1",
+          "what": "Đề bài: ba chỗ hụt của lượt đo đầu (ô cấu trúc không có dòng sổ, câu hỏi không được dùng lại giữa các màn, cổng structure-first báo sai)",
+          "state": "todo",
+          "ref": "Tờ quyết docs/trials/stage-21-redecision-sheet.md, câu 1a; số ở docs/scoreboard/runs/2026-12-02-first.json. Chủ repo duyệt đề bài. Ước 150 nghìn token mới."
+        },
+        {
+          "id": "21.2",
+          "what": "Dựng theo đề bài: ô cấu trúc và câu hỏi được quyết một lần ở mức repo rồi dùng lại",
+          "state": "todo",
+          "ref": "Sửa kỹ năng và cổng đã có, không thêm kỹ năng, phích hay lệnh mới (đóng băng tính năng). Bài kiểm đỏ trước khi có mã. Ước 300 nghìn."
+        },
+        {
+          "id": "21.3",
+          "what": "Dựng theo đề bài: cổng structure-first không báo khi màn đã theo một cách bày đã chốt",
+          "state": "todo",
+          "ref": "Bài kiểm đỏ trước khi có mã. Ước 150 nghìn."
+        },
+        {
+          "id": "21.4",
+          "what": "Cách đo bản 2: chấm từng màn có lựa chọn «cả hai», độ lệch theo sổ ở đầu từng bản dựng, đếm và gạch xong trước khi niêm nhãn, dựng ở thư mục được tin cậy từ đầu, giữ câu người dựng hỏi; năm ngưỡng giữ bản 3",
+          "state": "todo",
+          "ref": "Tờ quyết, câu 2a. Lệnh ở tools/ của kho này. Ước 150 nghìn."
+        },
+        {
+          "id": "21.5",
+          "what": "Lượt đo hai: cùng bộ đề bản 1, ba màn nhân hai nhánh trên một bản đã gắn thẻ; chủ repo chấm kín",
+          "state": "todo",
+          "ref": "Tờ quyết, câu 3a: tối đa 1,3 triệu token mới cho lượt đo, dừng hỏi khi sắp vượt."
+        }
+      ],
+      "done_when": [
+        "Đề bài cho ba chỗ hụt được chủ repo duyệt, và mỗi chỗ có bài kiểm đỏ trước khi có mã",
+        "Cách đo bản 2 có bài kiểm cho bốn chỗ lỏng, và năm ngưỡng vẫn là bản 3",
+        "Lượt đo hai nối thêm một lượt vào tờ điểm, mọi ô một số hay «chưa đo» kèm lý do, và một dòng sống hay chết cho mỗi ngưỡng"
+      ],
+      "needs_owner": [
+        "Duyệt đề bài ở mục 21.1",
+        "Chấm kín ở lượt đo hai (21.5)",
+        "Trần cả giai đoạn 2,0 triệu token mới (tờ quyết, câu 3a)"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Repo thật đi cùng",
+      "state": "next",
+      "parallel": [],
+      "items": [
+        {
+          "id": "22.1",
           "what": "Đưa repo kiểm chứng từ bản 0.76.0 lên bản hiện tại bằng lệnh nâng, trong một phiên của chính repo ấy",
           "state": "todo",
           "ref": "Hai mục gác lại của nhóm «Repo kiểm chứng». Việc ở kho khác: chủ repo cho lời ở đó; kho này chỉ ghi điều lệnh nâng làm sai thành dòng giới hạn và sửa ở plugin."
         },
         {
-          "id": "21.2",
+          "id": "22.2",
           "what": "Một phiên không dựng plugin chạy adopt và apply thật trên bản sao của một repo ngoài họ do chủ repo nêu",
           "state": "todo",
           "ref": "Dòng mức nặng trials-on-this-repository-only (giữ, quyết định 0154; mở lại khi chủ repo nêu repo và cho phép). Bản sao ở thư mục nháp, không ghi gì vào repo thật."
         },
         {
-          "id": "21.3",
+          "id": "22.3",
           "what": "Bộ đề bản 2: thêm một màn của repo kiểm chứng, đo hai nhánh",
           "state": "todo",
           "ref": "Trục «repo» của bộ đề (đề bài 0022). Ước 300 nghìn."
@@ -1176,31 +1224,31 @@
         "Tờ điểm có số của một màn ở repo thứ hai"
       ],
       "needs_owner": [
-        "Quyết lại giai đoạn 21 đến 23 trước khi làm mục nào (quyết định 0158: lượt đo đầu có bốn ngưỡng chết); đến lúc ấy giai đoạn 21 chỉ được đánh dấu mở vì công cụ kế hoạch đòi một giai đoạn đang mở",
+        "Quyết lại theo số của lượt đo hai (tờ quyết docs/trials/stage-21-redecision-sheet.md, câu 1a; quyết định 0159), trước khi làm mục nào",
         "Lời ở repo kiểm chứng cho lượt nâng",
         "Nêu một repo ngoài họ và cho phép chạy trên bản sao"
       ]
     },
     {
-      "id": 22,
+      "id": 23,
       "name": "Kênh lời đáp không giả được",
       "state": "later",
       "parallel": [],
       "items": [
         {
-          "id": "22.1",
+          "id": "23.1",
           "what": "Đề bài: một kênh mang lời của chủ repo mà tác tử không viết được",
           "state": "todo",
           "ref": "Năm dòng mức nặng đang giữ vì cổng tin chữ viết: decide-cannot-tell-who-wrote-the-answers, owner-calls-trusts-a-written-answer, decision-sheet-trusts-the-note, escapes-acceptance-trusts-written-words, new-kind-decided-at-gate-trusts-written-words. Phiên của tác tử dùng chính quyền của chủ repo trên dịch vụ lưu mã, nên một lượt duyệt ở đó không đủ."
         },
         {
-          "id": "22.2",
+          "id": "23.2",
           "what": "Dựng kênh ấy; decide, owner-calls, tờ quyết, sổ lỗi lọt và họ màn mới đọc lời qua nó; tờ điểm nhận lời chấm M2 qua nó",
           "state": "todo",
           "ref": "Có thể đổi hợp đồng sổ: mỗi dòng của contract.md đổi là lời chủ repo."
         },
         {
-          "id": "22.3",
+          "id": "23.3",
           "what": "Lát answers-kept-in-the-ledger: 23 dòng, 12 dòng báo sai",
           "state": "todo",
           "ref": "docs/trials/stage-19-limits-triage.md."
@@ -1211,45 +1259,44 @@
         "Lời chấm M2 của tờ điểm đi qua kênh mới",
         "Lát answers-kept-in-the-ledger không còn dòng báo sai nào mở"
       ],
-      "needs_owner": ["Chọn kênh ở mục 22.1", "Duyệt mỗi thay đổi hợp đồng sổ"]
+      "needs_owner": [
+        "Quyết lại theo số của lượt đo hai (tờ quyết docs/trials/stage-21-redecision-sheet.md, câu 1a; quyết định 0159), trước khi làm mục nào",
+        "Chọn kênh ở mục 22.1",
+        "Duyệt mỗi thay đổi hợp đồng sổ"
+      ]
     },
     {
-      "id": 23,
+      "id": 24,
       "name": "Ngừng báo sai",
       "state": "later",
       "parallel": [],
       "items": [
         {
-          "id": "23.1",
+          "id": "24.1",
           "what": "Lát reports-say-what-is-true: 32 dòng báo sai trong 48 dòng",
           "state": "todo",
           "ref": "docs/trials/stage-19-limits-triage.md. Các dòng còn lại của lát (không báo sai) theo sau nếu còn trần."
         },
         {
-          "id": "23.2",
+          "id": "24.2",
           "what": "Lát thứ hai, chọn theo tờ điểm: lát chứa nhiều lỗi lọt hay nhiều loại M1 nhất",
           "state": "todo",
           "ref": "Chọn khi giai đoạn 20 và 21 có số."
         },
         {
-          "id": "23.3",
+          "id": "24.3",
           "what": "Bước cài trình duyệt của CI có thử lại",
           "state": "todo",
           "ref": "Mục gác lại «Bước cài trình duyệt của bài kiểm trên CI», chủ repo chọn «Để sau» ngày 2026-12-01; điều kiện mở lại của nó là một kế hoạch có việc này."
-        },
-        {
-          "id": "23.4",
-          "what": "Lượt đo hai trên bản đã gắn thẻ: tờ điểm không tụt so với lượt đầu",
-          "state": "todo",
-          "ref": "Đề bài 0022, tiêu chí 8. Ước 0,6 triệu."
         }
       ],
       "done_when": [
         "Hai lát đã chọn không còn dòng báo sai nào mở",
-        "Bước cài trình duyệt của CI có thử lại",
-        "Lượt đo hai nối thêm một dòng vào tờ điểm, và không chỉ số nào tụt quá ngưỡng đã chốt"
+        "Bước cài trình duyệt của CI có thử lại"
       ],
-      "needs_owner": ["Chấm kín ở lượt đo hai"]
+      "needs_owner": [
+        "Quyết lại theo số của lượt đo hai (tờ quyết docs/trials/stage-21-redecision-sheet.md, câu 1a; quyết định 0159), trước khi làm mục nào"
+      ]
     }
   ],
   "parked_groups": [
@@ -1303,7 +1350,7 @@
     {
       "on": "2026-11-21",
       "what": "Đo lại sau khi sổ thiết kế rời PR: tiêu chí 11 của đề bài 0005 (30 PR gộp kế tiếp ở repo kiểm chứng) chưa chạy, và việc tách mảnh design/behaviors.md còn chờ phép đo ấy; phiên giám sát của repo-standards nêu ngày 2026-11-21 (docs/reports/2026-11-20-decision-to-merge-trace.md của kho ấy); phía kho này đã đối chiếu, phía kho kia chưa kiểm ở đây",
-      "stage": 21,
+      "stage": 22,
       "why_not_now": "Không chặn điều kiện đóng của giai đoạn 5; giai đoạn 8 đã đóng bằng ba dòng «xong khi» của nó; đo trên repo kiểm chứng. Chủ repo cho phép ngày 2026-11-21 («Tôi cho phép», sau khi được báo mục này cần lời cho phép); mỗi bước ở repo ấy vẫn nêu trước khi làm.",
       "group": "reference-repo",
       "outcome": "handed-off",
@@ -1313,7 +1360,7 @@
     {
       "on": "2026-11-21",
       "what": "Repo kiểm chứng tụt xa bản plugin (dấu bản công cụ 0.7.1 khi plugin là 0.25.1), không mục nào đưa nó lên tiếp, và giới hạn upgrade-leaves-gate-step (lệnh nâng không ghi mk/design-assembly.mk) chưa có chặng (giới hạn ấy đóng ở plugin 0.35.0, quyết định 0086: lệnh nâng nay ghi cả bước cổng; repo kiểm chứng vẫn chưa được đưa lên); phiên giám sát của repo-standards nêu ngày 2026-11-21 (docs/reports/2026-11-20-decision-to-merge-trace.md của kho ấy); phía kho này đã đối chiếu, phía kho kia chưa kiểm ở đây",
-      "stage": 21,
+      "stage": 22,
       "why_not_now": "Không chặn điều kiện đóng của giai đoạn 5; lên đời ở repo kiểm chứng. Chủ repo cho phép ngày 2026-11-21 («Tôi cho phép», sau khi được báo mục này cần lời cho phép); mỗi bước ở repo ấy vẫn nêu trước khi làm.",
       "group": "reference-repo",
       "outcome": "handed-off",
@@ -1392,7 +1439,7 @@
     {
       "on": "2026-12-01",
       "what": "Bước cài trình duyệt của bài kiểm trên CI (make ui-floor, mk/design.mk, lệnh playwright install --with-deps) không có thử lại. Ngày 2026-12-01 nó làm đỏ năm lượt chạy trên bốn commit, lần nào cũng vì máy chạy CI không tải được gói phông chữ từ máy chủ gói của Ubuntu, không lần nào vì mã: lượt đầu của PR 234, lượt đầu của PR 235, hai lượt đầu của PR 236, và lượt của main ở 4f079e9 (lượt ấy chưa được chạy lại). Mỗi lần mất một lượt chạy lại, và PR 236 chạm cờ dừng «đỏ hai lần liền». Việc sửa là thêm vài lần thử lại cho riêng bước ấy ở mk/design.mk, không chạm .github/workflows/.",
-      "stage": 23,
+      "stage": 24,
       "why_not_now": "Không dòng «xong khi» nào cần; là việc ngoài kế hoạch và đổi một tệp mà CI chạy, nên không chen vào PR đang chờ của giai đoạn 19.",
       "group": "small",
       "outcome": "waits-on-owner",
@@ -1402,7 +1449,7 @@
     {
       "on": "2026-12-02",
       "what": "Lệnh font-source không viết được dòng sổ nguồn cho một phông mà bộ nạp phông của bản dựng tải từ máy chủ phông Google lúc dựng (ví dụ Inter của onehub-inventory): lệnh chỉ nhận một gói mà lockfile khoá (--package) hay tệp phông có trong repo (--files), và phông ấy không là cả hai, nên không có gì để băm hay ghim bản. Thấy khi làm bring-in đọc phông từ lời gọi của bộ nạp (plugin 0.111.0): nay bring-in so được họ phông ấy với Figma, nhưng sổ nguồn vẫn không giữ được nó.",
-      "stage": 21,
+      "stage": 22,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 20 cần; cách ghim một phông tải lúc dựng (ghim theo tên và trục, hay chép tệp vào repo) là việc thiết kế của sổ nguồn, cần lời chủ repo, không chen vào PR sửa bring-in.",
       "group": "breadth"
     }
