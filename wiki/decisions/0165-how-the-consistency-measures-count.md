@@ -65,16 +65,21 @@ luật trên, không viết luật thứ hai.
 3. **D2** đọc phần vẽ chính của một màn là lần return cuối của linh kiện đứng cho tệp màn: linh kiện xuất mặc định, hay
    linh kiện xuất trùng tên tệp (`kr-sheet.tsx` là `KrSheet`). Lần return cuối là `return` cuối ở mức nông nhất của linh
    kiện: một return sớm (`if (loading) return <Khung/>`) ở trước không thay cho nó, một hàm khai sau nó hay một callback
-   return ở sâu hơn. Return một phép chọn (`a ? <X/> : <Y/>`) cho hai cây, xét cả hai; một nhánh không là JSX (một tên
-   biến, `null`) không là cây. Return một biến (`return page`) là cây của biến ấy (`const page = (...)`). Khi trang nêu
-   khung, mỗi cây của phần vẽ chính phải **chứa** khung (`khuon.ten`) hay một lớp trình bày của nó, ở đâu trong cây cũng
-   được, kể cả trong một thuộc tính: dưới một đầu trang, một lớp kiểm quyền, `Suspense`, một provider hay một
-   `<div className="contents">`. Cây chứa khung khi chữ của nó có thẻ của khung (theo tên nhập, tên đổi `{ X as F }`, hay
-   thành viên của namespace `P.SheetFrame`), khi nó vẽ một biến của linh kiện (`{page}`) giữ khung, một linh kiện của
-   chính tệp vẽ khung, hay một linh kiện của mã repo vẽ khung ở tệp của nó, xuống một tệp (`SentGrid` vẽ `DataRegion`).
-   Một cây không chứa khung thì màn lệch: «the main render does not draw the frame». Chính khung phải nhập từ đúng tệp
+   return ở sâu hơn. Return một phép chọn (`a ? <X/> : <Y/>`) cho hai cây, và một cây chứa khung là đủ, như khi một
+   return sớm vẽ chờ tải rồi return cuối vẽ khung; một nhánh không là JSX (một tên biến, `null`) không là cây. Return một
+   biến (`return page`) là các cây của biến ấy. Khi trang nêu khung, phần vẽ chính phải có một cây **chứa** khung
+   (`khuon.ten`) hay một lớp trình bày của nó, ở đâu trong cây cũng được, kể cả trong một thuộc tính: dưới một đầu trang,
+   một lớp kiểm quyền, `Suspense`, một provider hay một `<div className="contents">`. Cây chứa khung khi chữ của nó có thẻ
+   của khung (theo tên nhập, tên đổi `{ X as F }`, hay thành viên của namespace `P.SheetFrame`), khi nó vẽ một tên của
+   linh kiện giữ khung (một biến `{page}`, gán ngay hay gán sau ở từng nhánh của một `if`, `useMemo(() => <X/>)`, một hàm
+   vẽ `{renderList()}` mà thân trả JSX ngay), một linh kiện của chính tệp vẽ khung, hay một linh kiện của mã repo vẽ
+   khung, theo vào phần vẽ chính của tệp nó, tới ba tệp dưới tệp màn (`members/page.tsx` vẽ `MembersScreen`, vẽ
+   `MembersList`, vẽ `FramedList`). Chỉ linh kiện mà phần vẽ chính vẽ được theo, không mọi dòng nhập; thư viện nền và tệp
+   của khung không được theo. Không cây nào chứa khung thì màn lệch: «the main render does not draw the frame», kèm câu
+   nói đã theo ba tệp. Chính khung phải nhập từ đúng tệp
    `khuon.nhap` trỏ tới (qua tệp chỉ xuất lại): một khung cùng tên từ tệp khác, hay tự định nghĩa trong màn, không là khung
-   của trang. Lớp trình bày thì xét theo tên, như kit, ở tệp nào cũng được. Đường nhập đọc như TypeScript đọc: theo
+   của trang. Lớp trình bày thì xét theo tên, như kit, ở tệp nào cũng được, nhưng phải được nhập: một lớp cùng tên mà tệp
+   vẽ nó tự định nghĩa không là lớp của trang («draws a KhungNgan of its own»), như kit gạch nó. Đường nhập đọc như TypeScript đọc: theo
    `compilerOptions.paths` (và `baseUrl`) của `tsconfig.json` gần nhất phía trên tệp, qua `extends` bằng đường dẫn trong
    repo; một đường nhập không đọc ra tệp nào (alias lạ) thì lệnh không biết nó có là khung của trang không, và không cho
    số (`not_compared`), không bao giờ gạch là lệch. Bố cục là khung ấy và thứ tự các phần con trực tiếp của nó trong cây;
@@ -97,8 +102,8 @@ luật trên, không viết luật thứ hai.
    dòng `ngoai_le` có `khoi` và `ly_do` cho một tệp miễn đúng tên ấy ở tệp ấy, dòng không có khoá `khoi` cho tệp rời
    nhóm; tệp có nhập động (`import(`, `require(`) thì không đọc. Vì phép kiểm đọc dòng nhập, linh kiện cấm chỉ vẽ trong một
    thuộc tính hay một khe của khung (`actions={busy ? <Spinner/> : null}`) vẫn bị thấy. Lệnh kiểm đúng các tệp kit kiểm:
-   tệp màn, và tệp mà cách đọc khung đi tới (view của một trang mỏng, linh kiện của repo vẽ khung), trừ tệp của khung;
-   không kiểm mọi linh kiện chúng vẽ. Bản trước kiểm thêm tệp linh kiện riêng của màn, một tầng; khi đường nhập được đọc
+   tệp màn, và mọi tệp mà cách đọc khung đi qua để tới khung, ở mọi nhánh có khung (view của một trang mỏng, linh kiện
+   của repo vẽ khung, tới ba tệp), trừ tệp của khung; không kiểm linh kiện dùng chung vẽ cạnh đường ấy. Bản trước kiểm thêm tệp linh kiện riêng của màn, một tầng; khi đường nhập được đọc
    theo `tsconfig.json`, tầng ấy với tới linh kiện dùng chung của CRM (`detail-sheet.tsx`, `timeline.tsx`) và làm mọi ngăn
    thật của CRM lệch, nên bỏ. Cách đọc trang cũng so với `docBanDo` của kit khi kit có trên máy chạy (khung, lớp trình bày,
    linh kiện cấm, họ cấm, `thay_cho`, ngoại lệ, mẫu tên tệp). Một khác biệt ở tầng YAML, không ở luật: trong một danh sách
@@ -136,16 +141,18 @@ Năm điều dưới đây không có trong lời chủ repo trên tờ chốt. 
   màn mẫu để so, nên chỉ hai điều đầu. Lý do: một luật lỏng hơn (cho lệch một phần, so theo tỉ lệ) cần một ngưỡng mà chủ
   repo chưa nói, còn luật khắt khe thì đếm được và đọc lại được; màn đọc sai do người soát gạch, có ghi lý do. Gạch lựa
   chọn này thì một bản sau đặt mức lệch cho phép.
-- **Phần vẽ chính chứa khung.** Kit chỉ đòi tệp màn nhập và vẽ khung ở đâu đó trong tệp. Máy đòi mỗi cây của phần vẽ
-  chính (lần return cuối của linh kiện đứng cho tệp; hai nhánh của một phép chọn) chứa khung, hay một lớp trình bày của
-  nó, theo vào biến, linh kiện cùng tệp, và linh kiện của repo xuống một tệp. Lý do: một màn `if (loading) return <Khung/>`
+- **Phần vẽ chính chứa khung.** Kit chỉ đòi tệp màn nhập và vẽ khung ở đâu đó trong tệp. Máy đòi phần vẽ chính (lần
+  return cuối của linh kiện đứng cho tệp) chứa khung, hay một lớp trình bày của nó, ở một cây (một nhánh của phép chọn là
+  đủ, như return sớm), theo vào biến, hàm vẽ, linh kiện cùng tệp, và linh kiện của repo tới ba tệp. Lý do: một màn `if (loading) return <Khung/>`
   rồi vẽ cả màn bằng `<div>` có vẽ khung trong tệp mà không theo khuôn; kit cho qua, máy không. Lần soát thứ ba đòi khung ở
   ngoài cùng; luật ấy gạch nhầm màn thật dựng đúng (khung dưới đầu trang, lớp kiểm quyền, `Suspense`,
   `<div className="contents">`: `nhap-tep`, `sent`, `inventory` của Inventory, `objective-sheet` của CRM), nên lần soát
-  thứ tư (người điều phối, 2026-12-03) chọn «chứa» thay cho «ngoài cùng». Hệ quả: một màn bọc khung trong một `<div>` cạnh
-  phần khác (màn thử `rv-wild` của Inventory) là đúng khuôn theo điều kiện này, vì nó cùng dáng với khung dưới một đầu
-  trang; ở loại có màn mẫu là một màn, phép so bố cục vẫn bắt nó khi khung có phần con khác, còn ở loại mà màn mẫu là tệp
-  của khung thì không có gì bắt nó. Gạch lựa chọn này thì một bản sau trở về luật của kit: tệp vẽ khung ở đâu đó là đủ.
+  thứ tư (người điều phối, 2026-12-03) chọn «chứa» thay cho «ngoài cùng». Lần soát thứ năm bỏ hai chỗ máy khắt khe hơn kit
+  mà không có lý do: phép chọn từng phải chứa khung ở cả hai nhánh (một return sớm thì không), và linh kiện của repo chỉ
+  được theo một tệp, nên `members/page.tsx` của Inventory, khung ở tệp thứ hai, bị gạch nhầm. Hệ quả: một màn bọc khung
+  trong một `<div>` cạnh phần khác (màn thử `rv-wild` của Inventory) là đúng khuôn theo điều kiện này, vì nó cùng dáng
+  với khung dưới một đầu trang. Phép so bố cục cũng không bắt nó: phép ấy so khung và thứ tự các phần con của khung,
+  không so cái vẽ cạnh khung. Gạch lựa chọn này thì một bản sau trở về luật của kit: tệp vẽ khung ở đâu đó là đủ.
 - **Lớp trình bày đứng như khung.** Trang nêu `lop_trinh_bay` (trong `khuon` hay cấp đầu); kit tính tệp vẽ thẳng lớp
   trình bày là theo khuôn. Máy làm như vậy cả ở bố cục: màn vẽ một lớp trình bày thay khung được ghi là vẽ khung
   (`RecordSheetFrame > ...` cho một màn vẽ `KhungNgan`), nên so được với màn mẫu vẽ khung. Gạch lựa chọn này thì lớp trình
@@ -181,13 +188,22 @@ Năm điều dưới đây không có trong lời chủ repo trên tờ chốt. 
   lệnh chỉ kiểm tệp màn và tệp nó đi tới để tìm khung, nên `objective-sheet` đúng khuôn. Một lượt đo nêu một trong hai tệp
   ấy làm màn (hay sửa `objective-sheet.tsx` để nhập thẳng hai tên ấy) thì có D2 ít nhất 1, cho tới khi trang thêm ngoại
   lệ cho từng tên.
+- Chỗ mù của cách theo, cho ra lệch chứ không cho ra đúng: một JSX nằm trong một biểu thức lớn hơn
+  (`const body = a ? <X/> : null`, một hàm vẽ có đối số `{render(row)}`, một hàm vẽ mà thân không mở bằng `return`), một
+  khung qua đối tượng ghép (`const List = { Frame: FramedList }` rồi `<List.Frame/>`), và một khung vẽ dưới hơn ba tệp.
+  Ngược lại, khung trong một nhánh `{false && <X/>}` hay trong một hộp thoại vẫn tính là chứa, vì phép đọc theo chữ, không
+  chạy mã.
 - Thử trên bản sao, chỉ đọc, 2026-12-03, với luật «chứa khung». CRM: mọi ngăn thật đúng khuôn (`deal`, `contact`,
   `company`, `plan`, `objective`, `kr`, `so-kr`, và `apps/app/components/viec/khung-viec.tsx`, nơi
   `@/components/crm/record-sheet/record-parts` đọc theo `apps/app/tsconfig.json` ra đúng tệp của khung); bảy màn thử của
   người soát lệch (linh kiện cấm trong thuộc tính, trong khe, trong hàm phụ, phần con cấm, return sớm vẽ khung rồi vẽ
   `<div>`, khung cùng tên từ tệp khác, phần con khác ngăn mẫu). Inventory: `nhap-tep`, `sent`, `inventory`,
-  `company-layer` và `members-list` đúng khuôn; màn thử `rv-wild2` (return sớm) lệch, `rv-wild` (khung trong `<div>`)
-  đúng, như điều N1 «Phần vẽ chính chứa khung» nói. Cặp thử của ca d, dải `HEAD~40..HEAD` của Inventory (6038c5d4), hai màn
+  `company-layer` và `members/page.tsx` đúng khuôn (khung ở tệp thứ hai: `members-screen.tsx` rồi
+  `src/modules/identity/ui/members-list.tsx`); màn thử `rv-wild2` (return sớm) lệch, `rv-wild` (khung trong `<div>`) đúng,
+  như điều N1 «Phần vẽ chính chứa khung» nói. Màn thử của lần soát thứ năm: phép chọn chờ tải, hàm vẽ, `useMemo`, biến
+  gán sau, ba tệp xuống, namespace, lớp kiểm quyền với `Suspense` đúng khuôn; màn vẽ `<div>` mà để khung trong một hàm
+  không dùng, alias của một `tsconfig.json` gần hơn trỏ sang tệp khác, đối tượng ghép, và lớp `KhungNgan` tự định nghĩa
+  trong màn của CRM lệch. Cặp thử của ca d, dải `HEAD~40..HEAD` của Inventory (6038c5d4), hai màn
   `company-layer/page.tsx` và `inventory/page.tsx` (`src/app/(app)/`) nêu với loại `luoi` mà trang của nó phủ: D1 0, D1-repo
   6, D2 0, D2-repo 3, D3 50, D3-repo 171. Nêu với một loại không có trang (`list`), màn đầu đứng làm khuôn và D2 là 1
   (bố cục của `inventory` khác `company-layer`). D2-repo 3 là ba tệp không vẽ khung của loại mình ở đâu cả

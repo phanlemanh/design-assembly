@@ -375,7 +375,7 @@ test("D2: a main render that holds the frame under a page header, a guard, Suspe
   assert.equal(built.layout, "SheetFrame > (no part)");
 });
 
-test("D2: a ternary main render is judged on both branches: a branch that draws no frame is off", () => {
+test("D2: a ternary main render holds the frame when one branch draws it, as an early return does; neither branch is off", () => {
   const D2 = sheetCase({
     "app/sheets/both-sheet.tsx": lines(
       'import { SheetFrame } from "./parts";',
@@ -385,15 +385,33 @@ test("D2: a ternary main render is judged on both branches: a branch that draws 
     ),
     "app/sheets/half-sheet.tsx": lines(
       'import { SheetFrame } from "./parts";',
-      "export function HalfSheet({ a }) {",
-      '  return a ? <SheetFrame title="x" /> : <div>nope</div>;',
+      "export function HalfSheet({ loading }) {",
+      '  return loading ? <p>wait</p> : <SheetFrame title="x" />;',
+      "}",
+    ),
+    "app/sheets/early-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function EarlySheet({ loading }) {",
+      "  if (loading) return <p>wait</p>;",
+      '  return <SheetFrame title="x" />;',
+      "}",
+    ),
+    "app/sheets/none-sheet.tsx": lines(
+      "export function NoneSheet({ a }) {",
+      "  return a ? <div>one</div> : <p>two</p>;",
       "}",
     ),
   });
   const off = Object.fromEntries(D2.screens.map((screen) => [screen.id, screen.off]));
   assert.deepEqual(
     off,
-    { deal: false, "both-sheet": false, "half-sheet": true },
+    {
+      deal: false,
+      "both-sheet": false,
+      "half-sheet": false,
+      "early-sheet": false,
+      "none-sheet": true,
+    },
     JSON.stringify(D2.screens),
   );
 });

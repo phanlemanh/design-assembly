@@ -20,15 +20,22 @@ import {
   globPattern,
   KINDS_FOLDER,
 } from "../plugins/design-assembly/templates/tools/design-assembly/screens.mjs";
-import { escapeRe, forbiddenIn, importedFile, readAt, resolveSpec } from "./scoreboard_imports.mjs";
 import {
+  escapeRe,
+  FOLLOW,
+  forbiddenIn,
+  importedFile,
+  readAt,
+  resolveSpec,
+} from "./scoreboard_imports.mjs";
+import {
+  heldRoots,
   mainOf,
   mainRootsOf,
   nodeAt,
   outermostOf,
   partsOf,
   sourceFrom,
-  variableRoot,
 } from "./scoreboard_render.mjs";
 import { REGISTRY_KEY } from "./scoreboard_templates.mjs";
 
@@ -68,21 +75,23 @@ const frameTagsOf = (source, frames) =>
   });
 
 // Where a tree of a source draws the frame or one of its layers: its tag in the tree's text (a prop
-// included), a variable of the component the tree draws ({page}), a component of the same file it
-// draws, or one component of the repository's own one file down. Null when it does not.
+// included), what the component keeps under a name the tree draws ({page}, {renderList()}), a
+// component of the same file it draws, or a component of the repository's own it draws, followed into
+// that file's main render, `budget` files down. `via`: the files walked to the hit. Null when none.
 const frameIn = (look, source, from, to, budget, seen) => {
   const span = source.code.slice(from, to);
   for (const item of frameTagsOf(source, look.frames)) {
     const found = new RegExp(`<${escapeRe(item.tag)}(?![\\w$.])`).exec(span);
     if (found) return { ...item, source, at: from + found.index };
   }
-  for (const [, name] of span.matchAll(/\{\s*([A-Za-z_$][\w$]*)\s*\}/g)) {
+  for (const [, name] of span.matchAll(/\{\s*([A-Za-z_$][\w$]*)\s*(?:\(\s*\))?\s*\}/g)) {
     const key = `${source.file}#${name}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const held = variableRoot(source, name);
-    const hit = held && frameIn(look, source, held.at, held.end, budget, seen);
-    if (hit) return hit;
+    for (const held of heldRoots(source, name)) {
+      const hit = frameIn(look, source, held.at, held.end, budget, seen);
+      if (hit) return hit;
+    }
   }
   for (const [, name] of span.matchAll(/<([A-Z][\w$]*)(?![\w$.])/g)) {
     const key = `${source.file}#${name}`;
@@ -105,18 +114,26 @@ const frameIn = (look, source, from, to, budget, seen) => {
     if (!other) continue;
     for (const root of mainOf(other, look.frames, entry.original)) {
       const hit = frameIn(look, other, root.at, root.end, budget - 1, seen);
-      if (hit) return hit;
+      if (hit) return { ...hit, via: [other.file, ...(hit.via ?? [])] };
     }
   }
   return null;
 };
 
 // Why the frame a screen draws is not the page's, or null: the frame itself must come from the file
-// the page names (khuon.nhap); a presentation layer is the frame by its name, as the kit reads it.
-// A file that cannot be told (an alias read nowhere) is not compared, never off.
+// the page names (khuon.nhap); a presentation layer is the frame by its name, as the kit reads it,
+// when it is imported, not defined in the file that draws it. A file that cannot be told (an alias
+// read nowhere) is not compared, never off.
 const frameOrigin = (repo, screen, hit, template) => {
-  if (hit.original !== template.frame || !template.frameImport) return {};
   const page = template.page;
+  if (hit.original !== template.frame) {
+    return hit.from === null
+      ? {
+          why: `${screen} draws a ${hit.original} of its own (${hit.source.file}), not the layer of ${page} imported`,
+        }
+      : {};
+  }
+  if (!template.frameImport) return {};
   const named = template.frameFile ?? template.frameImport;
   if (hit.from === null) {
     return hit.source.file === template.frameFile
@@ -160,7 +177,10 @@ const screenLayout = (repo, file, template, ctx) => {
   const trees = mainOf(source, frames);
   const look = { repo, ctx, frames, frameFile, load };
   const hits = frames.length
-    ? trees.map((tree) => ({ tree, hit: frameIn(look, source, tree.at, tree.end, 1, new Set()) }))
+    ? trees.map((tree) => ({
+        tree,
+        hit: frameIn(look, source, tree.at, tree.end, FOLLOW, new Set()),
+      }))
     : [];
   const first = hits.find((item) => item.hit)?.hit ?? null;
   let layout;
@@ -186,15 +206,11 @@ const screenLayout = (repo, file, template, ctx) => {
       ? { frame: node.name || "Fragment", parts: partsOf(node, ctx.isOverlay), where: where.file }
       : { frame: null, parts: [], where: file };
   }
-  const read = [
-    ...new Set([
-      file,
-      ...(first ? [first.source.file] : []),
-      ...(layout.where ? [layout.where] : []),
-    ]),
-  ];
-  // The kit checks the files of the kind: the screen's file, and the file the reading went to for
-  // the frame (a thin page's view, a grid of the repository's own); not every component they draw.
+  // Every file walked to the frame, in every branch of the main render.
+  const walked = hits.flatMap(({ hit }) => (hit ? [...(hit.via ?? []), hit.source.file] : []));
+  const read = [...new Set([file, ...walked, ...(layout.where ? [layout.where] : [])])];
+  // The kit checks the files of the kind: the screen's file, and the files the reading went to for
+  // the frame (a thin page's view, a list of the repository's own); not every component they draw.
   const checked = read.filter((where) => where !== frameFile);
   const forbidden = [];
   const dynamic = [];
@@ -205,7 +221,8 @@ const screenLayout = (repo, file, template, ctx) => {
       if (!template.excused(where, item.name)) forbidden.push({ ...item, file: where });
     }
   }
-  const missing = hits.filter((item) => !item.hit).map((item) => item.tree);
+  // One tree that holds the frame is enough: the branches of a ternary are as an early return.
+  const missing = hits.some((item) => item.hit) ? [] : hits.map((item) => item.tree);
   return {
     frame: layout.frame,
     parts: layout.parts,
@@ -222,8 +239,8 @@ export const shown = (layout) => `${layout.frame} > ${layout.parts.join(", ") ||
 
 // ---- judging a screen ----
 
-// Why a screen does not draw the page's frame: every tree of its main render must hold the frame or
-// one of its presentation layers, and the frame itself must come from the page's file. `unread`: the
+// Why a screen does not draw the page's frame: a tree of its main render must hold the frame or one
+// of its presentation layers, and the frame itself must come from the page's file. `unread`: the
 // counter cannot tell, and gives no number.
 const frameProblem = (repo, screen, layout, template) => {
   const page = template.page;
@@ -234,7 +251,7 @@ const frameProblem = (repo, screen, layout, template) => {
   }
   if (layout.missing.length > 0) {
     return {
-      why: `${screen}: the main render does not draw the frame ${template.frame} of ${page}: ${layout.missing.join(" and ")} holds none of it`,
+      why: `${screen}: the main render does not draw the frame ${template.frame} of ${page}: ${layout.missing.length === 1 ? `${layout.missing[0]} does not hold it` : `none of ${layout.missing.join(", ")} holds it`}, with the repository's own components followed ${FOLLOW} files down`,
     };
   }
   for (const hit of layout.hits) {

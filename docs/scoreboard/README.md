@@ -59,7 +59,7 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
 node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<HEAD> --screen <id>=<loại>:<tệp> [--screen ...]
 ```
 
-`tools/scoreboard_consistency.mjs` (bài kiểm `tools/scoreboard_consistency_test.mjs`, `scoreboard_screens_test.mjs` cho D2 và `scoreboard_imports_test.mjs` cho phép kiểm chép từ kit) đếm ở mọi repo, có sổ của plugin hay
+`tools/scoreboard_consistency.mjs` (bài kiểm `tools/scoreboard_consistency_test.mjs`, `scoreboard_screens_test.mjs` và `scoreboard_follow_test.mjs` cho D2, `scoreboard_imports_test.mjs` cho phép kiểm chép từ kit) đếm ở mọi repo, có sổ của plugin hay
 không, và in mỗi thước hai số: `counted` là phần lượt đo dựng hay chạm vào (câu 1a, số được phán), `repo` là cả repo ở HEAD
 (chẩn đoán). Nó bỏ tệp kiểm, cấu hình, mã sinh ra, thư viện nền (`components/ui/`, `packages/ui/`), tệp của khối lấy từ
 nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đúng như một bản của tệp ấy trong lịch sử của bản checkout chạy lệnh, và nêu những gì đã bỏ
@@ -74,17 +74,17 @@ nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đú
   một phần tử của một nhu cầu (mang nhu cầu ấy) ở `wrappers`, phần của linh kiện ghép ở `parts`.
 - **D2** (`tools/scoreboard_screens.mjs`, đọc qua `scoreboard_jsx.mjs`, `scoreboard_imports.mjs`, `scoreboard_render.mjs` và
   `scoreboard_templates.mjs`): khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại
-  (`template_from`; «page+first-screen» khi trang có mà màn mẫu của nó không có). Mỗi cây của phần vẽ chính (lần return
-  cuối của linh kiện đứng cho tệp màn, cả hai nhánh của một phép chọn) phải chứa khung của trang hay một lớp trình bày của
-  nó (`lop_trinh_bay`, trong `khuon` hay cấp đầu), ở đâu trong cây cũng được, xuống một tệp vào linh kiện của repo; chính
+  (`template_from`; «page+first-screen» khi trang có mà màn mẫu của nó không có). Phần vẽ chính (lần return cuối của
+  linh kiện đứng cho tệp màn; một nhánh của phép chọn là đủ, như return sớm) phải chứa khung của trang hay một lớp trình
+  bày được nhập của nó (`lop_trinh_bay`, trong `khuon` hay cấp đầu), ở đâu trong cây cũng được, qua biến, hàm vẽ và tới ba
+  tệp vào linh kiện của repo; chính
   khung nhập từ đúng tệp `khuon.nhap`, đường nhập đọc theo `tsconfig.json`; linh kiện cấm đọc theo phép kiểm của kit
   nghiệm thu (`ban-do-khuon.cjs`, chép sang `scoreboard_imports.mjs` vì không nhập được): theo dòng nhập, kể cả họ `cam_ho` và namespace, ở tệp màn
-  và tệp cách đọc khung đi tới, trừ tệp của khung và dòng `ngoai_le` có `khoi`; màn mà trang đưa ra khỏi loại không bị xét
+  và các tệp cách đọc khung đi qua tới khung, trừ tệp của khung và dòng `ngoai_le` có `khoi`; màn mà trang đưa ra khỏi loại không bị xét
   (`left_out`); trang nêu màn qua sổ (`dang_ky`) thì D2-repo «chưa đo»; thiếu tệp màn, một màn một mình không trang, một tệp
   nhập động, hay một khung nhập qua alias không đọc ra tệp, thì không cho số (`not_compared`).
 - **D3:** cùng luật giá trị viết thẳng với M1, ở mọi thư mục mã, không cần sổ token.
 
 Ngưỡng bản 5: D1, D2, D3 của nhánh P bằng 0 ở mọi ca (câu 2a, 3a, 4a); K2 cộng mọi màn của các ca có người quyết (câu 5a);
 ngưỡng đọc theo màn chỉ phán màn của ca có người quyết (câu 7a, `scope`). Năm lựa chọn của máy, không có trong lời chủ repo,
-chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted`; D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch); mỗi
-cây của phần vẽ chính phải chứa khung; lớp trình bày đứng như khung; màn mẫu là tệp của khung thì khung là khuôn.
+chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted`; D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch); phần vẽ chính phải chứa khung; lớp trình bày đứng như khung; màn mẫu là tệp của khung thì khung là khuôn.

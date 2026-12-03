@@ -95,8 +95,9 @@ const braceDepths = (code) => {
 
 // The trees a component's main render draws: those of its final return, the last `return` at the
 // shallowest depth of the component (a function declared after it, or a callback, returns deeper);
-// both branches of a ternary are two trees. An arrow that returns JSX with no `return` draws the
-// shallowest trees it holds.
+// both branches of a ternary are two trees, and the render holds the frame when one of them does, as
+// an early return would. An arrow that returns JSX with no `return` draws the shallowest trees it
+// holds.
 export const mainRootsOf = (source, item) => {
   const inside = source.roots.filter((root) => root.at >= item.at && root.at < item.end);
   if (inside.length === 0) return [];
@@ -113,18 +114,31 @@ export const mainRootsOf = (source, item) => {
   const last = returns.filter((at) => level(at) === top).at(-1);
   const after = inside.filter((root) => root.at > last && level(root.at) === top);
   if (after.length > 0) return after;
-  // `return page;`: the tree the component keeps in that variable.
+  // `return page;`: the trees the component keeps under that name.
   const named = /^return\s+\(?\s*([A-Za-z_$][\w$]*)\s*\)?\s*;?/.exec(source.code.slice(last));
-  const held = named ? variableRoot(source, named[1]) : null;
-  return held ? [held] : [];
+  return named ? heldRoots(source, named[1]) : [];
 };
-// The tree a source keeps in a variable (const page = (<>...</>)).
-export const variableRoot = (source, name) =>
-  source.roots.find((root) =>
-    new RegExp(`\\b(?:const|let|var)\\s+${escapeRe(name)}\\s*=\\s*\\(?\\s*$`).test(
-      source.code.slice(Math.max(0, root.at - 200), root.at),
-    ),
-  ) ?? null;
+// How far back from a tree the text that names it is read.
+const NAMING_WINDOW = 200;
+// The trees a source keeps under a name: a variable (const page = (<>...</>)), one assigned later
+// (content = <X/>, on each branch of an if), useMemo or useCallback of an arrow, a render function
+// (const render = () => <X/>, or one whose body starts with its return). A tree inside a larger
+// expression (const body = a ? <X/> : null, a call with arguments) is not followed (decision 0165).
+export const heldRoots = (source, name) => {
+  const n = escapeRe(name);
+  const hook = "(?:(?:React\\.)?(?:useMemo|useCallback)\\(\\s*)?";
+  const arrow = "(?:async\\s+)?\\([^()]*\\)\\s*=>\\s*";
+  const naming = [
+    `\\b${n}\\s*=\\s*\\(?\\s*$`,
+    `\\b${n}\\s*=\\s*${hook}${arrow}\\(?\\s*$`,
+    `\\b${n}\\s*=\\s*${hook}${arrow}\\{\\s*return\\s*\\(?\\s*$`,
+    `\\bfunction\\s+${n}\\s*\\([^()]*\\)\\s*\\{\\s*return\\s*\\(?\\s*$`,
+  ].map((pattern) => new RegExp(pattern));
+  return source.roots.filter((root) => {
+    const before = source.code.slice(Math.max(0, root.at - NAMING_WINDOW), root.at);
+    return naming.some((pattern) => pattern.test(before));
+  });
+};
 // With no component to read (a fragment of code), the largest tree, or the largest that draws the
 // frame.
 const largestRender = (roots, frames) => {

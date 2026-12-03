@@ -240,3 +240,37 @@ SyntaxError: The requested module './scoreboard_run.mjs' does not provide an exp
 # found on the CRM clone once tsconfig aliases are read: the parts one level down reach shared components
 # node --test --test-name-pattern="shared component" tools/scoreboard_consistency_test.mjs
 ✖ D2 (kit's rule): a shared component the screen draws is not checked for forbidden components; the kit checks the files of the kind (258.589125ms)
+
+== fifth review of PR 276, before the code: three files down, one branch is enough, render functions, a layer of its own (2399bc2)
+# node --test tools/scoreboard_screens_test.mjs
+✔ D2: with no page of the kind, the first screen of the kind is its template, said so (353.629916ms)
+✔ D2: a screen alone of its kind with no page has nothing to be compared with (239.287542ms)
+✔ D2: a screen whose file the head does not have is not compared, and no number is given (247.238833ms)
+✔ the layout of a screen is its outer frame and the order of its frame's own parts (0.469708ms)
+✔ D2: a page whose reference screen is not at the head keeps its frame, and says the first screen stood in (283.208625ms)
+✔ D2-repo: a kind whose page names its screens through a registry, not file patterns, is not compared (244.18675ms)
+✔ D2: with a frame named by the page, a screen's layout is read at the tree that draws it, not at a larger helper (243.360666ms)
+✔ D2: a screen that draws the frame's presentation layer the page names (lop_trinh_bay) draws the frame (242.873583ms)
+✔ D2: a page whose reference screen is the frame's own file makes the frame the template: a screen drawing it is on it (245.427583ms)
+✔ D2: a main render that does not draw the frame is off, even when an early return draws it (244.466875ms)
+✔ D2: a frame of the same name from another file is not the page's frame (243.92275ms)
+✔ D2: a presentation layer named at the top level of the page (lop_trinh_bay) is the frame too, as the kit reads it (248.291875ms)
+✔ D2: a screen that draws, in a fragment, one component of its own file that draws the frame, and a dialog on a condition, is on the frame (249.616708ms)
+✔ D2: with the frame's own file as reference, a main render that holds the frame is on, one that does not is off (485.394958ms)
+✔ D2: a main render that holds the frame under a page header, a guard, Suspense or a wrapper of no box is on (244.344958ms)
+✖ D2: a ternary main render holds the frame when one branch draws it, as an early return does; neither branch is off (269.869459ms)
+✔ D2: a main render that draws the frame through a variable of the component, or one component of the repository's own (one file down), holds it (252.344ms)
+✔ D2: a function declared after the final return is not the main render (240.509833ms)
+✔ D2: a frame drawn through a namespace import (P.SheetFrame) is the frame, from its file only (485.381792ms)
+✔ D2: a presentation layer in a file of its own is checked by its name, as the kit does (240.468ms)
+✔ D2: the top-level presentation layer joins the frame's own (templatesOf) (61.710625ms)
+✔ D2: an alias of a monorepo app is read through its tsconfig paths; an alias read nowhere is not compared, never off (487.389667ms)
+✔ D2-repo: the frame's own file is not judged as a screen of its kind (235.022625ms)
+✖ D2: a frame drawn three files down (page, screen, list) is followed; four files down it is not, and the reason says so (254.876708ms)
+✖ D2: the files walked to the frame are checked for forbidden components, in every branch; a shared component beside them is not (257.292542ms)
+✖ D2: a frame drawn through a render function, useMemo, or a variable assigned later is followed (266.742167ms)
+✖ D2: a presentation layer the screen defines itself, not imported, is not the page's layer, as the kit reads it (241.509ms)
+# 5 red, for the reasons named: deep-sheet off (one file down only); fork-sheet on (only the first branch's files read);
+# half-sheet off (both branches asked); fn-sheet, decl-sheet, memo-sheet and let-sheet off (not followed); own-sheet on (a layer of its own).
+# edge-sheet (the frame exactly three files below the page) was added to the first test after this run; under the old code it is off too (one file down).
+# The four tests of the fifth review were moved, unchanged, to tools/scoreboard_follow_test.mjs to keep each file under 800 lines.
