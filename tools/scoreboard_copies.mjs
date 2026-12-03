@@ -62,7 +62,7 @@ const PLUGIN = [
   "tests/e2e/frame.spec.ts",
 ];
 const KEEP_IN_C = ["design/columns.json"];
-const RECORD = "copies.json";
+export const RECORD = "copies.json";
 // The ledgers a build is measured against, kept by a snapshot: those `m1` reads (countSilent); the
 // ledger of decisions and the waiting list are read by `m3` only, on the copy itself.
 const SNAPSHOT = [LEDGER.tokens, LEDGER.registry, LEDGER.behaviors, LEDGER.states];
@@ -71,7 +71,7 @@ const SNAPSHOT = [LEDGER.tokens, LEDGER.registry, LEDGER.behaviors, LEDGER.state
 const ASKED = [/^design\/waiting\//, /^design\/decisions\.yaml$/, /^wiki\/decisions\/[^/]+\.md$/];
 const ASKED_PLACES = ["design/waiting", "design/decisions.yaml", "wiki/decisions"];
 
-const run = (command, args, options = {}) => {
+export const run = (command, args, options = {}) => {
   const done = spawnSync(command, args, { encoding: "utf8", ...options });
   if (done.error) throw new Error(`${command} ${args.join(" ")}: ${done.error.message}`);
   if (done.status !== 0) {
@@ -79,7 +79,7 @@ const run = (command, args, options = {}) => {
   }
   return String(done.stdout).trim();
 };
-const git = (dir, ...args) => run("git", ["-C", dir, ...args]);
+export const git = (dir, ...args) => run("git", ["-C", dir, ...args]);
 
 // Every file under dir, as paths relative to it, outside .git.
 const filesOf = (dir, under = "") =>
@@ -119,13 +119,18 @@ const dropFloor = (file) => {
 
 // The root a headless builder trusts: ~/dev itself, as the real path says, never a temporary
 // folder or a session's scratchpad (a link into one included).
-const trustedRoot = () => path.join(homedir(), "dev");
-const untrusted = (root) => {
+export const trustedRoot = () => path.join(homedir(), "dev");
+export const untrusted = (root) => {
   const real = (dir) => (existsSync(dir) ? realpathSync(dir) : path.resolve(dir));
   return real(root) !== real(trustedRoot());
 };
 const NEUTRAL = /^workbench-[0-9a-f]{6}$/;
-const neutralName = () => `workbench-${randomBytes(3).toString("hex")}`;
+export const neutralName = () => `workbench-${randomBytes(3).toString("hex")}`;
+// The commits a copy starts from: its own root commit, or all of a clone's.
+export const rootsOf = (dir) =>
+  git(dir, "rev-list", "--max-parents=0", "HEAD").split("\n").filter(Boolean).sort();
+const holds = (dir, commit) =>
+  spawnSync("git", ["-C", dir, "merge-base", "--is-ancestor", commit, "HEAD"]).status === 0;
 
 function makeCopy({ repo, tag, dir, branch }) {
   mkdirSync(dir);
@@ -237,10 +242,11 @@ export function removeCopies({ notes, into }) {
       path.dirname(dir) === path.resolve(root) &&
       existsSync(dir) &&
       realpathSync(git(dir, "rev-parse", "--show-toplevel")) === home &&
-      git(dir, "rev-list", "--max-parents=0", "HEAD") === copy.base;
+      rootsOf(dir).join() === [...(copy.roots ?? [copy.base])].sort().join() &&
+      holds(dir, copy.base);
     if (!fits) {
       throw new Error(
-        `${copy.dir} is not a copy this run made (a workbench folder directly under ${root}, its own repository, starting at ${copy.base}): nothing is removed`,
+        `${copy.dir} is not a copy this run made (a workbench folder directly under ${root}, its own repository, holding ${copy.base}): nothing is removed`,
       );
     }
   }

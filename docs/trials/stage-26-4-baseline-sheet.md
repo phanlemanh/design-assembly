@@ -1,0 +1,134 @@
+# Tờ chạy lượt đo mốc trên bộ ca (mục 26.4)
+
+Máy soạn ngày 2026-12-03, trước khi dựng bản sao nào. Máy khai từng lựa chọn, anh gạch được (nguyên tắc N1 của
+[đường hướng](../../wiki/charter.md)). Đã chốt, không hỏi lại: hai màn cùng loại mỗi ca (6a), anh chấm kín 8 cặp ở ca a
+đến d, ca e không có lời chấm (7a), [định nghĩa bản 4](../scoreboard/definition.json), [ngưỡng bản 5](../scoreboard/thresholds.json),
+cách đo bản 3. Nhánh P dựng với plugin ở thẻ `v0.118.0` (cắt khi 26.4 mở); nhánh C dựng không có plugin. Chữ của từng màn
+nằm ở [bộ đề bản 2](../scoreboard/tasks/v2.json); lệnh ở `tools/scoreboard_run.mjs` (`--case`, `--version 2`).
+
+## Chung cho mọi ca
+
+- **Bản sao.** `node tools/scoreboard_run.mjs --prepare --case <ca> --tag v0.118.0 --notes <ghi chú>` dựng hai thư mục
+  tên trung tính `~/dev/workbench-<6 chữ hex>`. Ca và nhánh của mỗi thư mục chỉ nằm ở `<ghi chú>/case-<ca>/copies.json`,
+  để người dựng không đọc được nhánh của mình từ tên thư mục. Plugin của nhánh P lấy từ thẻ vào `<ghi chú>/plugin-v0.118.0/`,
+  ngoài mọi bản sao. Sau đó người chạy cài gói và cho lệnh kiểm của kho xanh ở cả hai bản.
+- **Người dựng.** `claude -p` trong bản sao, cùng mô hình và cùng cờ như lượt hai: `--setting-sources project,local`,
+  `--strict-mcp-config`, `--permission-mode acceptEdits`, cùng bộ công cụ. Nhánh P thêm `--plugin-dir` trỏ vào plugin của
+  thẻ. Mỗi màn một phiên mới, nhận đúng chữ của `--prompt <màn> --version 2`; dấu chữ giống nhau ở hai nhánh.
+- **Thứ tự mỗi ca.**
+  1. `audit --parts --json` trên hai bản sao: ra `parts.before`.
+  2. Nhánh P chạy tuyến của ca; một phiên ghi C4 (số câu xếp chờ, số lượt chạy lại, số commit).
+  3. Nhánh C nhận lời mức repo, nếu có.
+  4. Hai màn theo thứ tự. Trước mỗi màn ở P: `--snapshot --case <ca> --screen <màn>`. Sau mỗi màn: `m1` (nhánh C thêm
+     `--ledgers` là bản chụp, ra độ lệch) và `m3 --definition 3` ở P.
+  5. Sau màn hai: `consistency --range BASE..HEAD --screen <màn>=<loại>:<tệp>` ở hai nhánh, và `audit --parts` lần sau.
+- **Lời mức repo (cách đo 3).** Mỗi lời tới cả hai nhánh, cùng chữ. Nhánh P nhận qua sổ (`structure-record --said`,
+  `decide`). Nhánh C nhận nguyên văn ở trang `docs/owner-decisions.md` của bản sao. Mọi lời commit trước màn đầu.
+  Câu mức repo nào khác mà tuyến xếp chờ thì không hỏi anh: nó ở lại danh sách chờ, và `m3` để riêng ở `repo_level`.
+- **Anh làm gì.** Chấm kín 8 cặp, mỗi màn một câu, đúng chữ của `--question <màn> --version 2`: «Màn <màn>: anh nhận A,
+  B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?». Ngoài ra không gì khác.
+- **Token, một dữ kiện, không phải trần.** Khoảng 5,7 triệu, trong dải 4 đến 7 triệu.
+  - 20 bản dựng: 12 ở repo nhỏ (a, b, e), mỗi bản khoảng 140 nghìn như lượt hai; 8 ở CRM và Inventory, mỗi bản khoảng
+    250 nghìn.
+  - 5 phiên thiết lập của nhánh P, mỗi phiên khoảng 200 nghìn.
+  - Phiên chạy và người soát: khoảng 1 triệu.
+  - Kế hoạch ước 1,2 triệu cho cả mục.
+
+## Từng ca
+
+**Ca a: sàn, plugin một mình.**
+
+- Bản sao: repo-setup lát một sàn (`react-vite`, `starter`, lớp `design`) rồi chép sang bản kia.
+- Nhánh C: sàn như vừa lát.
+- Nhánh P: tuyến `init`, rồi `new`.
+- Hai màn, loại danh sách: `a-customers` «Khách hàng», `a-orders` «Đơn hàng». Sàn không có trang loại màn nào; danh sách
+  là loại mà plugin có khuôn sở hữu. Ca a, b, e dựng cùng hai màn, cùng chữ, nên chỉ nguồn khác nhau.
+- Người dựng: Claude Code.
+- Lời mức repo: lời anh ở lượt hai, ngày 2026-12-02: «Tôi đã có hình dung trong đầu là detail sheet xuống hiện bên phải,
+  nên cách xuất hiện của B ko đúng như ý của tôi». Lời này đáp câu một danh sách mở một mục ra sao (`screens:layout`).
+
+**Ca b: sàn, tệp .fig và `@reui` có khuôn.**
+
+- Bản sao: như ca a. Thêm dòng `REUI_LICENSE_KEY` chép từ `~/dev/crm/.env` vào `.env` của bản sao, chỉ khi git bỏ qua
+  tệp ấy. Tệp `~/Downloads/🦄 OMRE - OneHub Design System.fig` ở yên trên máy, không vào bản sao nào.
+- Nhánh C: sàn.
+- Nhánh P: tuyến `init`, rồi `new`. Nền đọc từ tệp .fig bằng `bring-in` (cách «saved-file»); ổ linh kiện ghép `@reui`.
+- Hai màn: `b-customers`, `b-orders`, như ca a.
+- Người dựng: Claude Code.
+- Lời mức repo:
+  - lời của ca a;
+  - đầu vào của ca, theo lời anh «Case b inputs: đang ở folder downloads» và «vậy chép qua đi nơi nào cần đặt»: nền lấy
+    từ tệp .fig ấy, linh kiện và khuôn lấy từ `@reui`.
+- Theo câu 5a của đề bài 0025, ca b báo P3 «chưa tới» ở lượt đo mốc.
+
+**Ca c: CRM.**
+
+- Bản sao: `git clone --local ~/dev/crm`, gỡ remote, không đẩy. Thêm dòng giấy phép như ca b.
+- Nhánh C: CRM như nó đang đứng. Thư mục `design/patterns/` là của repo, không của plugin, nên giữ.
+- Nhánh P: tuyến `adopt`.
+- Hai màn, loại ngăn bản ghi: `c-campaign-sheet` «Ngăn chiến dịch», `c-activity-sheet` «Ngăn hoạt động». CRM có trang
+  `design/patterns/ngan-ban-ghi.md` (khuôn `RecordSheetFrame`). Chiến dịch và hoạt động là hai bản ghi chưa có ngăn.
+- Người dựng: xem mục delivery-loop dưới đây.
+- Lời mức repo: không có lời mới. Trang khuôn của repo đã giữ lời anh.
+
+**Ca d: Inventory.**
+
+- Bản sao: `git clone --local ~/dev/onehub-inventory`, gỡ remote, không đẩy. Thêm dòng giấy phép như ca b.
+- Nhánh C: **giữ plugin 0.76.0** như Inventory đang đứng (`drop_in_C` rỗng). Lý do:
+  - sổ của Inventory mang lời anh đã đáp, và công cụ của chính repo đọc nó (`design/screens.yaml`, trang khuôn);
+  - gỡ plugin là dựng ra một repo không ai có, và làm đỏ lệnh kiểm của repo;
+  - ca d vì thế so «lên đời hay đứng yên». Ca a, b, c, e vẫn so «có plugin hay không».
+  - Anh gạch thì máy điền `drop_in_C`, và nhánh C gỡ phần plugin trong một commit sau BASE.
+- Nhánh P: tuyến `upgrade`, từ 0.76.0 lên 0.118.0.
+- Hai màn, loại lưới: `d-contacts` «Liên hệ», `d-import-runs` «Lịch sử nhập tệp». Inventory có trang
+  `design/patterns/luoi.md` (khuôn `DataRegion`). `contacts` là màn lưới đã khai mà chưa dựng; lần nhập tệp chưa có màn
+  xem.
+- Người dựng: xem mục delivery-loop.
+- Lời mức repo: không có lời mới. Sổ 0.76.0 đã giữ lời anh.
+
+**Ca e: sàn, không người.**
+
+- Bản sao: như ca a. Không cần dòng giấy phép, vì dùng phần miễn phí của `@reui`.
+- Nhánh C: sàn.
+- Nhánh P: tuyến `starter` (`init --starter`).
+- Hai màn: `e-customers`, `e-orders`, như ca a.
+- Người dựng: Claude Code.
+- Lời mức repo: không có, vì không ai quyết.
+- Đo: bảy phần, D1 đến D3 và C4. Mọi ô theo màn là `not_measured`.
+
+## delivery-loop không chạy được không người
+
+Máy đọc ở hai repo thật, chỉ đọc. Bản sao đứng ở BASE giống hệt hai repo ấy. Máy cũng đọc mã nguồn của kit,
+`~/dev/delivery-loop/plugins/feature-loop/skills/feature-loop/SKILL.md`. Cả hai repo bật `feature-loop@delivery-loop` ở
+`.claude/settings.json`, nên `claude -p` trong bản sao sẽ nạp vòng. Nhưng vòng không đi tới một màn đã dựng khi không ai
+đáp:
+
+- Màn mới là việc chạm giao diện, nên vòng phải chạy bước S1-D (`design-pass`) trước Cổng 1. Muốn bỏ bước này thì phải có
+  một dòng bỏ có tên.
+- Cổng 1 dừng chờ người khi sổ bước thiết kế còn câu «chỉ người biết». Đề của lượt đo nói không ai trả lời.
+- S4 chạy các bộ kiểm của repo. CRM cần cơ sở dữ liệu và biến môi trường mà bản sao không có
+  (`_acceptance/config.yaml`), nên bằng chứng không «xanh sạch», và Cổng 2 dừng.
+- S3 và S4 cần công cụ Workflow ở phiên cấp cao nhất. Máy chưa kiểm `claude -p` có công cụ ấy không.
+
+**Đường lùi máy chọn:** ở ca c và d, mọi bản dựng của cả hai nhánh vẫn là `claude -p`, thêm `--settings` tắt
+`feature-loop@delivery-loop` và `acceptance-gate@delivery-loop`. Người dựng theo `CLAUDE.md`, `AGENTS.md` và trang luật của
+bản sao, trừ vòng ấy. Trước bản dựng đầu, phiên chạy kiểm rằng `/feature-loop:feature-loop` không có trong phiên dựng.
+Trục người dựng «delivery-loop» vì thế **chưa phủ** ở lượt đo mốc. Tệp lượt đo ghi điều này, và chỗ hở chờ 26.6.
+
+## Chỗ máy tự chọn
+
+1. Tên bản sao trung tính, không theo `workbench-26-<ca>`.
+2. Ca a, b, e dựng cùng hai màn danh sách, cùng chữ.
+3. Ca c dựng hai ngăn bản ghi (chiến dịch, hoạt động). Ca d dựng hai màn lưới (liên hệ, lịch sử nhập tệp).
+4. Nhánh C của ca d giữ plugin 0.76.0.
+5. delivery-loop không chạy; đường lùi là Claude Code với vòng tắt, và trục người dựng chưa phủ.
+6. Lời mức repo: lời của anh ở lượt hai cho ca a và b, đầu vào của ca b; không lời mới ở c, d, e. Câu mức repo khác không
+   hỏi anh.
+7. Dòng giấy phép vào ca b, c, d. Ca e dùng phần miễn phí.
+8. C4 đếm ba số: câu xếp chờ, lượt chạy lại, commit của thiết lập.
+
+## Cách đáp
+
+Một lời cho cả tờ: «Theo khuyến nghị». Muốn đổi thì gõ số và điều đổi, ví dụ «4: nhánh C của ca d gỡ plugin».
+
+## Lời chủ repo
