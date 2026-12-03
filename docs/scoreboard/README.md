@@ -6,14 +6,14 @@ phép kiểm nào của nó vào cổng của một repo dùng plugin.
 
 | Tệp                 | Là gì                                                                                                                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `definition.json`   | Bản 3: bốn chỉ số then chốt (M2 và M4 là hai số chính), độ lệch, ba chỉ số chẩn đoán và hai thước canh; mỗi thứ một danh sách đóng của thứ được đếm, và các ô nó ghi                                              |
-| `thresholds.json`   | Bản 4: sáu ngưỡng, mỗi ngưỡng «proposed» (số của máy) hay «settled» (lời chủ repo nguyên văn, ngày, câu hỏi); năm ngưỡng bản 3 nguyên vẹn ở `superseded`                                                          |
+| `definition.json`   | Bản 4: bốn chỉ số then chốt (M2 và M4 là hai số chính), ba thước nhất quán đếm theo ca (D1, D2, D3), độ lệch, ba chỉ số chẩn đoán và hai thước canh; mỗi thứ một danh sách đóng của thứ được đếm, và các ô nó ghi |
+| `thresholds.json`   | Bản 5: chín ngưỡng, mỗi ngưỡng «proposed» (số của máy) hay «settled» (lời chủ repo nguyên văn, ngày, câu hỏi), và phạm vi của câu 7a; các ngưỡng đã thay nguyên vẹn ở `superseded`                                |
 | `tasks/v1.json`     | Bộ đề bản 1: ba màn (danh sách, tạo mới, sửa) trên đối tượng mẫu Item, cùng chữ cho hai nhánh, và cách chuẩn bị hai bản sao                                                                                       |
 | `cases/v1.json`     | Bộ ca của giai đoạn 26: năm repo (ba repo bỏ đi, CRM và Inventory chỉ đọc), mỗi ca một giá trị trên sáu trục, cùng các khoảng chưa phủ; `make cases-check` (`tools/cases.mjs`) giữ hình và đếm cặp giá trị đã phủ |
 | `blind-verdicts.md` | Cách dựng, đo, niêm phong nhãn, chấm kín và mở nhãn; hình của tệp lượt đo `runs/<id>.json`                                                                                                                        |
 | `versions.json`     | Dấu (sha256 của nội dung) của từng số bản của định nghĩa, ngưỡng và bộ đề                                                                                                                                         |
 
-Luật, giữ bởi `make scoreboard-check` (`tools/scoreboard.mjs`, bài kiểm `tools/scoreboard_test.mjs`):
+Luật, giữ bởi `make scoreboard-check` (`tools/scoreboard.mjs`, bài kiểm `tools/scoreboard_test.mjs` và `tools/scoreboard_rules_test.mjs`):
 
 - Đổi định nghĩa hay ngưỡng mà không lên số bản và ghi dấu mới vào `versions.json` thì đỏ.
 - Ngưỡng «proposed» không phán: lượt đo in «chưa chốt» cạnh nó, không in sống hay chết.
@@ -47,6 +47,44 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
   nghĩa bản 3 chỉ còn ô cấu trúc không dòng sổ mà không được khai hay hỏi, và người soát gạch mọi chỗ có trong danh sách
   đã khai.
 - **Độ lệch:** chạy `m1` trên bản dựng của nhánh C với `--ledgers` là bản sao của nhánh P.
+- **D1, D2, D3 (định nghĩa bản 4):** `consistency` đọc dải commit của cả lượt đo trong một bản sao (một nhánh của một ca) và
+  các màn lượt đo dựng; xem mục «Thước nhất quán» dưới đây.
 - **M3:** câu bản dựng thêm vào `design/waiting/` và dòng sổ quyết định bản dựng làm thành «chưa xác nhận», tính cho màn ấy;
   câu gọi tên một màn được đo tính cho màn đó; câu đã chờ từ trước, không gọi tên màn nào, là câu ở mức repo, không tính
   cho màn nào. Với `--definition 3`, câu mang item `screens:…` cũng là câu ở mức repo, kể cả khi một bản dựng hỏi nó.
+
+## Thước nhất quán (định nghĩa bản 4, mục 26.4)
+
+```bash
+node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<HEAD> --screen <id>=<loại>:<tệp> [--screen ...]
+```
+
+`tools/scoreboard_consistency.mjs` (bài kiểm `tools/scoreboard_consistency_test.mjs`, `scoreboard_screens_test.mjs` và `scoreboard_follow_test.mjs` cho D2, `scoreboard_imports_test.mjs` cho phép kiểm chép từ kit) đếm ở mọi repo, có sổ của plugin hay
+không, và in mỗi thước hai số: `counted` là phần lượt đo dựng hay chạm vào (câu 1a, số được phán), `repo` là cả repo ở HEAD
+(chẩn đoán). Nó bỏ tệp kiểm, cấu hình, mã sinh ra, thư viện nền (`components/ui/`, `packages/ui/`), tệp của khối lấy từ
+nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đúng như một bản của tệp ấy trong lịch sử của bản checkout chạy lệnh, và nêu những gì đã bỏ
+ở `left_out`; mọi thư mục khác được đếm, kể cả `design/`. Lệnh từ chối chạy khi không có `--screen` nào, khi bản sao không
+đứng ở HEAD của dải, khi bản sao có sửa đổi chưa commit, khi có tệp git không theo dõi dưới `design/` hay ở tệp mã (đường dẫn
+đọc nguyên văn, kể cả có dấu cách), hay khi một màn nêu ở `--screen` có ở bản sao mà không có trong commit (git bỏ qua nó). Cách
+đếm và đường lùi:
+[quyết định 0165](../../wiki/decisions/0165-how-the-consistency-measures-count.md).
+
+- **D1:** nhu cầu của một linh kiện theo sổ khối khi có, không thì theo danh sách đóng mười bốn nhu cầu (`needs_from`);
+  linh kiện không thuộc nhu cầu nào nêu ở `no_need`, linh kiện repo tự ghép ở `composed`, linh kiện repo định nghĩa chỉ trên
+  một phần tử của một nhu cầu (mang nhu cầu ấy) ở `wrappers`, phần của linh kiện ghép ở `parts`.
+- **D2** (`tools/scoreboard_screens.mjs`, đọc qua `scoreboard_jsx.mjs`, `scoreboard_imports.mjs`, `scoreboard_render.mjs` và
+  `scoreboard_templates.mjs`): khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại
+  (`template_from`; «page+first-screen» khi trang có mà màn mẫu của nó không có). Phần vẽ chính (lần return cuối của
+  linh kiện đứng cho tệp màn; một nhánh của phép chọn là đủ, như return sớm) phải chứa khung của trang hay một lớp trình
+  bày được nhập của nó (`lop_trinh_bay`, trong `khuon` hay cấp đầu), ở đâu trong cây cũng được, qua biến, hàm vẽ và tới ba
+  tệp vào linh kiện của repo, không xuyên qua khung của loại khác; chính
+  khung nhập từ đúng tệp `khuon.nhap`, đường nhập đọc theo `tsconfig.json`; linh kiện cấm đọc theo phép kiểm của kit
+  nghiệm thu (`ban-do-khuon.cjs`, chép sang `scoreboard_imports.mjs` vì không nhập được): theo dòng nhập, kể cả họ `cam_ho` và namespace, ở tệp màn
+  và các tệp cách đọc khung đi qua tới khung, trừ tệp của khung và dòng `ngoai_le` có `khoi`; màn mà trang đưa ra khỏi loại không bị xét
+  (`left_out`); trang nêu màn qua sổ (`dang_ky`) thì D2-repo «chưa đo»; thiếu tệp màn, một màn một mình không trang, một tệp
+  nhập động, hay một khung nhập qua alias không đọc ra tệp, thì không cho số (`not_compared`).
+- **D3:** cùng luật giá trị viết thẳng với M1, ở mọi thư mục mã, không cần sổ token.
+
+Ngưỡng bản 5: D1, D2, D3 của nhánh P bằng 0 ở mọi ca (câu 2a, 3a, 4a); K2 cộng mọi màn của các ca có người quyết (câu 5a);
+ngưỡng đọc theo màn chỉ phán màn của ca có người quyết (câu 7a, `scope`). Năm lựa chọn của máy, không có trong lời chủ repo,
+chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted`; D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch); phần vẽ chính phải chứa khung; lớp trình bày đứng như khung; màn mẫu là tệp của khung thì khung là khuôn.

@@ -1563,6 +1563,34 @@
       "stage": 26,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",
       "group": "first-run"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "intakeAtBase của choose-first.mjs (và hàm sinh đôi của nó) coi một tệp ở gốc nhánh mà git không đọc được là tệp không có. Ở một bản sao thiếu phần chạy với GIT_NO_LAZY_FETCH, điều ấy giấu sổ khối. Hướng sửa: như atBase của branchFacts, lùi về ls-tree, và báo lỗi khi tệp có tên trong cây mà không đọc được.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: các bản sao mốc của bộ ca là bản sao đầy đủ, không nông, không thiếu phần. Thấy ở lượt soát độc lập thứ ba của PR 275 (audit --parts), sau khi PR đã gộp.",
+      "group": "breadth"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Bài kiểm bản sao thiếu phần của test-release-parts.mjs không bao giờ chạm tới các lần đọc ở gốc nhánh của readOnlyGit, vì origin/HEAD của bản sao thử trỏ vào nhánh tính năng. Hướng sửa: git remote set-head origin -d trong bài kiểm, và khẳng định không có gì được tải về.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: các bản sao mốc của bộ ca là bản sao đầy đủ, không nông, không thiếu phần. Thấy ở lượt soát độc lập thứ ba của PR 275 (audit --parts), sau khi PR đã gộp.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Ở một bản sao nông hay thiếu phần, P6 báo «chưa tới — N check(s) fail» chỉ vì thiếu lịch sử, không vì repo trượt. Hướng sửa: P6 nói nó không biết được, hay mang một dòng của limits.json cho trường hợp ấy.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: các bản sao mốc của bộ ca là bản sao đầy đủ, không nông, không thiếu phần. Thấy ở lượt soát độc lập thứ ba của PR 275 (audit --parts), sau khi PR đã gộp.",
+      "group": "breadth"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Không bài kiểm nào giữ --diff-filter=ACMRT ở bộ đọc dấu P7. Hướng sửa: một bài kiểm gỡ dấu rồi đặt lại, để bộ đọc phải bỏ qua lần gỡ.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: các bản sao mốc của bộ ca là bản sao đầy đủ, không nông, không thiếu phần. Thấy ở lượt soát độc lập thứ ba của PR 275 (audit --parts), sau khi PR đã gộp.",
+      "group": "small"
     }
   ]
 }

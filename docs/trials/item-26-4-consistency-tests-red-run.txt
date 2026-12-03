@@ -1,0 +1,290 @@
+# Item 26.4, consistency measures: the tests before the code (red run)
+# 2026-12-03, branch claude/stage-26-4-consistency
+# node --test tools/scoreboard_test.mjs tools/scoreboard_consistency_test.mjs tools/scoreboard_run_test.mjs
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-4-consistency/tools/scoreboard_consistency.mjs' imported from /Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-4-consistency/tools/scoreboard_consistency_test.mjs
+✖ tools/scoreboard_consistency_test.mjs (36.31575ms)
+SyntaxError: The requested module './scoreboard_run.mjs' does not provide an export named 'caseCellsFor'
+✖ tools/scoreboard_run_test.mjs (38.722416ms)
+✔ the definition and the thresholds as they stand are in order (3.684417ms)
+✖ the definition names four key measures, three consistency measures, three diagnostics and two guards (0.495958ms)
+✔ definition 3, choice 1a, kept in definition 4: M4 counts the owner's words for a screen, M3 splits right and wrong, M1 counts only what was not declared (2.470542ms)
+✖ definition 4, choices 1a, 6a and 7a: three consistency measures counted per case, the run's part judged, the whole repository beside (0.432167ms)
+✔ each measure has a closed list of what it counts, each line saying who counts it (0.338833ms)
+✔ changing a definition without raising its version is red (1.055166ms)
+✔ an older version's fingerprint is never rewritten to fit (0.58925ms)
+✔ changing the thresholds without raising their version is red (0.234375ms)
+✔ a settled threshold carries the owner's words, the day and the question they answered (1.046291ms)
+✔ a proposed threshold carries no settled words, and only known statuses and rules pass (0.571125ms)
+✖ a run refuses to judge with a proposed threshold, and says which one is not settled (0.273584ms)
+✖ thresholds 5 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet (0.1475ms)
+✖ thresholds 5: choices 2a to 5a of the consistency sheet, settled in the owner's words (0.371ms)
+✖ the thresholds a run was judged by stay whole as superseded, so the runs they judged still hold (0.175375ms)
+✔ a settled threshold of version 5 judges a run: sống when it holds, chết when it does not (0.393916ms)
+✔ words per screen: each P screen at most two words, and P's total not above C's (0.261541ms)
+✔ deviation after striking: P zero on every screen; C is written beside and not judged (0.16325ms)
+✔ wrong questions: judged on the M3-wrong cell, so right questions cost nothing (0.179458ms)
+✔ first-time takes of version 4: two thirds of the screens, and not fewer than C, a tie living (0.527125ms)
+✔ the thresholds of version 3 still judge a run of their own shape as they did (0.588958ms)
+✔ a rule of several parts lives only when every part does, and each part is checked (0.34825ms)
+✔ a threshold whose cell is not measured gets no verdict, and the reason is kept (0.091875ms)
+✔ a threshold that judged a run is not changed in place: the old one stays as superseded (0.69375ms)
+✔ a superseded line keeps its day and its reason (0.253125ms)
+✔ a fingerprint on the main branch is never rewritten, even to match an edited definition (0.56775ms)
+✔ versions run 1, 2, 3 with none left out (0.27275ms)
+✔ each run says which definition and threshold versions it was measured by (0.108ms)
+✔ a threshold marked settled without the owner's words still does not judge (0.102416ms)
+✔ a book of settled and proposed thresholds judges only the settled ones (0.086375ms)
+✖ every judged measure has a threshold (0.424583ms)
+✔ a rule's branches are P or C and its values are numbers (0.156041ms)
+✔ a cell that is blank, not a number or below zero is not measured (0.59ms)
+✔ each threshold lives on its edge and dies just past it, as the spec's lines on dying say (0.248458ms)
+✔ first-time takes need two thirds of the screens on their own, whatever the other branch does (0.099125ms)
+✖ D1, D2, D3: branch P zero in every case lives; one case above zero dies, and C is not judged (0.264542ms)
+✖ choice 7a: the screen thresholds judge only the cases with a decider, so case e leaves them measured (0.247041ms)
+✖ choice 5a: first-time takes added up over the cases with a decider, each case written beside (0.162708ms)
+✖ a rule per case judges a measure counted per case, and a rule per screen does not (0.230625ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 27
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.956958
+✖ tools/scoreboard_consistency_test.mjs (36.31575ms)
+✖ tools/scoreboard_run_test.mjs (38.722416ms)
+✖ the definition names four key measures, three consistency measures, three diagnostics and two guards (0.495958ms)
+  AssertionError [ERR_ASSERTION]: consistency:D1 is missing
+    actual: false,
+    expected: true,
+✖ definition 4, choices 1a, 6a and 7a: three consistency measures counted per case, the run's part judged, the whole repository beside (0.432167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 3,
+    expected: 4,
+✖ a run refuses to judge with a proposed threshold, and says which one is not settled (0.273584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 6,
+    expected: 9,
+✖ thresholds 5 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet (0.1475ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 4,
+    expected: 5,
+✖ thresholds 5: choices 2a to 5a of the consistency sheet, settled in the owner's words (0.371ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+    actual: {},
+    expected: { '2a': 'one-need-one-component', '3a': 'screens-on-their-template', '4a': 'values-from-tokens', '5a': 'accepted-first-time' },
+✖ the thresholds a run was judged by stay whole as superseded, so the runs they judged still hold (0.175375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+    actual: [ 'accepted-first-time', 'deviation', 'questions-fall', 'silent-decisions', 'token-cost' ],
+    expected: [ 'accepted-first-time', 'accepted-first-time', 'deviation', 'questions-fall', 'silent-decisions', 'token-cost' ],
+✖ every judged measure has a threshold (0.424583ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no threshold judges D1/. Input:
+    actual: '',
+    expected: /no threshold judges D1/,
+✖ D1, D2, D3: branch P zero in every case lives; one case above zero dies, and C is not judged (0.264542ms)
+  TypeError: Cannot read properties of undefined (reading 'verdict')
+✖ choice 7a: the screen thresholds judge only the cases with a decider, so case e leaves them measured (0.247041ms)
+  AssertionError [ERR_ASSERTION]: silent-decisions: chưa đo: e-1 P: ca e không người quyết (7a); e-2 P: ca e không người quyết (7a)
+    actual: 'not-measured',
+    expected: 'sống',
+✖ choice 5a: first-time takes added up over the cases with a decider, each case written beside (0.162708ms)
+  AssertionError [ERR_ASSERTION]: chưa đo: e-1 P: ca e không người quyết (7a); e-1 C: ca e không người quyết (7a); e-2 P: ca e không người quyết (7a); e-2 C: ca e không người quyết (7a)
+    actual: 'not-measured',
+    expected: 'sống',
+✖ a rule per case judges a measure counted per case, and a rule per screen does not (0.230625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /silent-decisions: each-case-at-most judges a measure counted per case, and M1 is counted per screen/. Input:
+    actual: 'silent-decisions: the rule type each-case-at-most is not known',
+    expected: /silent-decisions: each-case-at-most judges a measure counted per case, and M1 is counted per screen/,
+
+# The review of PR 276 (63e9565): the tests before the fixes (red run)
+# 2026-12-03, branch claude/stage-26-4-consistency
+# node --test tools/scoreboard_consistency_test.mjs
+
+✔ D3: raw values in what the run added, in any folder; the vendored library, tests and comments left out
+✔ D1: a need the run used with a component the repository did not use for it before counts once
+✔ D1: a component the repository composes in its own code answers no need itself; what it draws does
+✔ D1: a part of a compound component (InputGroupButton of InputGroup) is not a second button
+✔ D1: the closed list tells a need from a component's name, parts of a component are not one
+✔ D2: with no page of the kind, the first screen of the kind is its template, said so
+✔ D2: a screen alone of its kind with no page has nothing to be compared with
+✔ D2: a screen whose file the head does not have is not compared, and no number is given
+✔ D2: the page of the kind is the template: its frame, what it forbids, and its reference screen
+✔ D1: the catalog's need joins the closed list's when one component carries both
+✔ D3: a block taken from an outside source is left out, and the leaving out is said
+✔ the counter refuses a copy that does not stand at the head of the range
+✔ the layout of a screen is its outer frame and the order of its frame's own parts
+✔ the counting command prints the three measures for a range and its screens
+✖ the counter refuses a range given with no screen: D2 is never a silent 0
+✖ the counter refuses a copy with edits not committed: the ledgers and screens are read from it
+✖ the plugin's tool as one of its versions ships it is left out and said; what the run wrote beside it, and design/, count
+✖ D1: a component the repository defines over one element of a need answers that need, so a raw element beside it counts
+✖ D1: a name that starts with another component's is a part only when drawn inside it (IconButton is no part of Icon)
+✔ D2: a screen laid out as its template that uses a component the page forbids is off
+✖ D2: a page whose reference screen is not at the head keeps its frame, and says the first screen stood in
+
+# The forbidden-component test, run with the check of cam_ngoai_khuon taken out of
+# tools/scoreboard_consistency.mjs (const forbidden = []), then put back: it holds the check.
+# node --test --test-name-pattern="forbids is off" tools/scoreboard_consistency_test.mjs
+
+✖ D2: a screen laid out as its template that uses a component the page forbids is off
+
+# The second review of PR 276: the tests before the fixes (red run)
+# 2026-12-03, branch claude/stage-26-4-consistency
+# node --test tools/scoreboard_consistency_test.mjs
+
+✔ D3: raw values in what the run added, in any folder; the vendored library, tests and comments left out
+✔ D1: a need the run used with a component the repository did not use for it before counts once
+✔ D1: a component the repository composes in its own code answers no need itself; what it draws does
+✔ D1: a part of a compound component (InputGroupButton of InputGroup) is not a second button
+✔ D1: the closed list tells a need from a component's name, parts of a component are not one
+✔ D2: with no page of the kind, the first screen of the kind is its template, said so
+✔ D2: a screen alone of its kind with no page has nothing to be compared with
+✔ D2: a screen whose file the head does not have is not compared, and no number is given
+✔ D2: the page of the kind is the template: its frame, what it forbids, and its reference screen
+✔ D1: the catalog's need joins the closed list's when one component carries both
+✔ D3: a block taken from an outside source is left out, and the leaving out is said
+✔ the counter refuses a copy that does not stand at the head of the range
+✔ the layout of a screen is its outer frame and the order of its frame's own parts
+✔ the counting command prints the three measures for a range and its screens
+✔ the counter refuses a range given with no screen: D2 is never a silent 0
+✔ the counter refuses a copy with edits not committed: the ledgers and screens are read from it
+✔ the plugin's tool as one of its versions ships it is left out and said; what the run wrote beside it, and design/, count
+✔ D1: a component the repository defines over one element of a need answers that need, so a raw element beside it counts
+✔ D1: a name that starts with another component's is a part only when drawn inside it (IconButton is no part of Icon)
+✔ D2: a screen laid out as its template that uses a component the page forbids is off
+✔ D2: a page whose reference screen is not at the head keeps its frame, and says the first screen stood in
+✖ D2: what the frame itself draws is no use of a forbidden component by its screens
+✖ D2: an exception of the page lets one file use a forbidden component, and only that file
+✖ D2-repo: a kind whose page names its screens through a registry, not file patterns, is not compared
+✖ the counter refuses a copy with files git does not follow where it reads: a screen or design/
+✖ D1: a component of the base library's shape outside its folder (Slot or one element) answers the element's need
+✖ D2: with a frame named by the page, a screen's layout is read at the tree that draws it, not at a larger helper
+✖ D2: a screen that draws the frame's presentation layer the page names (lop_trinh_bay) draws the frame
+✖ D2: a page whose reference screen is the frame's own file makes the frame the template: a screen drawing it is on it
+
+# The third review of PR 276: the tests before the fixes (red run). The fixtures of earlier tests now import
+# what they draw, as the kit requires; the two green new tests (top-level lop_trinh_bay, the kr-sheet shape) hold
+# shapes that must stay on template.
+# 2026-12-03, branch claude/stage-26-4-consistency
+# node --test tools/scoreboard_consistency_test.mjs
+
+✔ D3: raw values in what the run added, in any folder; the vendored library, tests and comments left out
+✔ D1: a need the run used with a component the repository did not use for it before counts once
+✔ D1: a component the repository composes in its own code answers no need itself; what it draws does
+✔ D1: a part of a compound component (InputGroupButton of InputGroup) is not a second button
+✔ D1: the closed list tells a need from a component's name, parts of a component are not one
+✔ D2: with no page of the kind, the first screen of the kind is its template, said so
+✔ D2: a screen alone of its kind with no page has nothing to be compared with
+✔ D2: a screen whose file the head does not have is not compared, and no number is given
+✔ D2: the page of the kind is the template: its frame, what it forbids, and its reference screen
+✔ D1: the catalog's need joins the closed list's when one component carries both
+✔ D3: a block taken from an outside source is left out, and the leaving out is said
+✔ the counter refuses a copy that does not stand at the head of the range
+✔ the layout of a screen is its outer frame and the order of its frame's own parts
+✔ the counting command prints the three measures for a range and its screens
+✔ the counter refuses a range given with no screen: D2 is never a silent 0
+✔ the counter refuses a copy with edits not committed: the ledgers and screens are read from it
+✔ the plugin's tool as one of its versions ships it is left out and said; what the run wrote beside it, and design/, count
+✔ D1: a component the repository defines over one element of a need answers that need, so a raw element beside it counts
+✔ D1: a name that starts with another component's is a part only when drawn inside it (IconButton is no part of Icon)
+✔ D2: a screen laid out as its template that uses a component the page forbids is off
+✔ D2: a page whose reference screen is not at the head keeps its frame, and says the first screen stood in
+✔ D2: what the frame itself draws is no use of a forbidden component by its screens
+✔ D2: an exception of the page lets one file use a forbidden component, and only that file
+✔ D2-repo: a kind whose page names its screens through a registry, not file patterns, is not compared
+✔ the counter refuses a copy with files git does not follow where it reads: a screen or design/
+✔ D1: a component of the base library's shape outside its folder (Slot or one element) answers the element's need
+✔ D2: with a frame named by the page, a screen's layout is read at the tree that draws it, not at a larger helper
+✔ D2: a screen that draws the frame's presentation layer the page names (lop_trinh_bay) draws the frame
+✔ D2: a page whose reference screen is the frame's own file makes the frame the template: a screen drawing it is on it
+✖ D2 (kit's rule): a forbidden component the screen imports counts, even drawn only inside a prop of the frame
+✖ D2 (kit's rule): a forbidden component drawn in a slot, or by a helper of the same file, counts
+✖ D2 (kit's rule): cam_ho forbids a family: a part of a forbidden component counts too
+✖ D2: a main render that does not draw the frame is off, even when an early return draws it
+✖ D2: a frame of the same name from another file is not the page's frame
+✔ D2: a presentation layer named at the top level of the page (lop_trinh_bay) is the frame too, as the kit reads it
+✔ D2: a screen that draws, in a fragment, one component of its own file that draws the frame, and a dialog on a condition, is on the frame
+✖ D2: with the frame's own file as reference, a screen whose main render is not the frame is off
+✖ the counter refuses a path with a space git does not follow, and a screen git ignores
+
+== third review of PR 276, after the code: the port of the kit's rule pinned
+# Two tests added with the port (tools/scoreboard_screens.mjs), not before it: one pins the answers of
+# the ported rule on eight sources (aliases, a default import, a type import, a namespace, a family,
+# two imports on the fly); the other gives the same sources to the kit's own lechTrongTep
+# (acceptance-gate/scripts/ban-do-khuon.cjs) where the kit is installed, and was green on this machine.
+# node --test --test-name-pattern="kit's rule, ported" tools/scoreboard_consistency_test.mjs
+✔ D2 (kit's rule, ported): forbidden components by the imports, their families and namespaces; an import on the fly is not read
+✔ D2 (kit's rule, ported): the kit's own lechTrongTep gives the same answers, where it is installed
+
+== fourth review of PR 276, before the code: the main render holds the frame (a74b2d9)
+# node --test tools/scoreboard_consistency_test.mjs
+✖ D2: with the frame's own file as reference, a main render that holds the frame is on, one that does not is off (242.929917ms)
+✔ the counter refuses a path with a space git does not follow, and a screen git ignores (281.277375ms)
+✔ D2 (kit's rule, ported): forbidden components by the imports, their families and namespaces; an import on the fly is not read (0.286833ms)
+✔ D2 (kit's rule, ported): the kit's own lechTrongTep gives the same answers, where it is installed (2.014625ms)
+✖ D2: a main render that holds the frame under a page header, a guard, Suspense or a wrapper of no box is on (241.425709ms)
+✔ D2: a ternary main render is judged on both branches: a branch that draws no frame is off (250.981583ms)
+✖ D2: a main render that draws the frame through a variable of the component, or one component of the repository's own (one file down), holds it (249.443209ms)
+✖ D2: a function declared after the final return is not the main render (242.264291ms)
+✖ D2: a frame drawn through a namespace import (P.SheetFrame) is the frame, from its file only (242.790667ms)
+✖ D2: a presentation layer in a file of its own is checked by its name, as the kit does (239.301041ms)
+✔ D2: the top-level presentation layer joins the frame's own (templatesOf) (61.438167ms)
+✖ D2: an alias of a monorepo app is read through its tsconfig paths; an alias read nowhere is not compared, never off (240.712208ms)
+✖ D2-repo: the frame's own file is not judged as a screen of its kind (231.155042ms)
+✖ D2: an empty item of cam_ho forbids nothing, as the kit drops it (240.170291ms)
+✖ D2: a screen the page takes out of its kind (ngoai_le with no khoi) is not counted (244.708209ms)
+✖ D2 (kit's rule, ported): the kit's own docBanDo reads the pages as the counter does, where it is installed (183.212417ms)
+
+
+# found on the CRM clone once tsconfig aliases are read: the parts one level down reach shared components
+# node --test --test-name-pattern="shared component" tools/scoreboard_consistency_test.mjs
+✖ D2 (kit's rule): a shared component the screen draws is not checked for forbidden components; the kit checks the files of the kind (258.589125ms)
+
+== fifth review of PR 276, before the code: three files down, one branch is enough, render functions, a layer of its own (2399bc2)
+# node --test tools/scoreboard_screens_test.mjs
+✔ D2: with no page of the kind, the first screen of the kind is its template, said so (353.629916ms)
+✔ D2: a screen alone of its kind with no page has nothing to be compared with (239.287542ms)
+✔ D2: a screen whose file the head does not have is not compared, and no number is given (247.238833ms)
+✔ the layout of a screen is its outer frame and the order of its frame's own parts (0.469708ms)
+✔ D2: a page whose reference screen is not at the head keeps its frame, and says the first screen stood in (283.208625ms)
+✔ D2-repo: a kind whose page names its screens through a registry, not file patterns, is not compared (244.18675ms)
+✔ D2: with a frame named by the page, a screen's layout is read at the tree that draws it, not at a larger helper (243.360666ms)
+✔ D2: a screen that draws the frame's presentation layer the page names (lop_trinh_bay) draws the frame (242.873583ms)
+✔ D2: a page whose reference screen is the frame's own file makes the frame the template: a screen drawing it is on it (245.427583ms)
+✔ D2: a main render that does not draw the frame is off, even when an early return draws it (244.466875ms)
+✔ D2: a frame of the same name from another file is not the page's frame (243.92275ms)
+✔ D2: a presentation layer named at the top level of the page (lop_trinh_bay) is the frame too, as the kit reads it (248.291875ms)
+✔ D2: a screen that draws, in a fragment, one component of its own file that draws the frame, and a dialog on a condition, is on the frame (249.616708ms)
+✔ D2: with the frame's own file as reference, a main render that holds the frame is on, one that does not is off (485.394958ms)
+✔ D2: a main render that holds the frame under a page header, a guard, Suspense or a wrapper of no box is on (244.344958ms)
+✖ D2: a ternary main render holds the frame when one branch draws it, as an early return does; neither branch is off (269.869459ms)
+✔ D2: a main render that draws the frame through a variable of the component, or one component of the repository's own (one file down), holds it (252.344ms)
+✔ D2: a function declared after the final return is not the main render (240.509833ms)
+✔ D2: a frame drawn through a namespace import (P.SheetFrame) is the frame, from its file only (485.381792ms)
+✔ D2: a presentation layer in a file of its own is checked by its name, as the kit does (240.468ms)
+✔ D2: the top-level presentation layer joins the frame's own (templatesOf) (61.710625ms)
+✔ D2: an alias of a monorepo app is read through its tsconfig paths; an alias read nowhere is not compared, never off (487.389667ms)
+✔ D2-repo: the frame's own file is not judged as a screen of its kind (235.022625ms)
+✖ D2: a frame drawn three files down (page, screen, list) is followed; four files down it is not, and the reason says so (254.876708ms)
+✖ D2: the files walked to the frame are checked for forbidden components, in every branch; a shared component beside them is not (257.292542ms)
+✖ D2: a frame drawn through a render function, useMemo, or a variable assigned later is followed (266.742167ms)
+✖ D2: a presentation layer the screen defines itself, not imported, is not the page's layer, as the kit reads it (241.509ms)
+# 5 red, for the reasons named: deep-sheet off (one file down only); fork-sheet on (only the first branch's files read);
+# half-sheet off (both branches asked); fn-sheet, decl-sheet, memo-sheet and let-sheet off (not followed); own-sheet on (a layer of its own).
+# edge-sheet (the frame exactly three files below the page) was added to the first test after this run; under the old code it is off too (one file down).
+# The four tests of the fifth review were moved, unchanged, to tools/scoreboard_follow_test.mjs to keep each file under 800 lines.
+
+== sixth review of PR 276, before the code: visits by file and component with their depth, a renamed import through a barrel, names read in their own component, no walk through another kind's frame (502f2cf)
+# node --test tools/scoreboard_follow_test.mjs
+✔ D2: the repository's own components are followed three files below the page (page, screen, list, frame drawn); four below is off, and the reason says so (356.237166ms)
+✔ D2: the files walked to the frame are checked for forbidden components, in every branch; a shared component beside them is not (302.46325ms)
+✔ D2: a frame drawn through a render function, useMemo, or a variable assigned later is followed (295.016875ms)
+✔ D2: a presentation layer the screen defines itself, not imported, is not the page's layer, as the kit reads it (278.052ms)
+✖ D2: two components from one file are each followed: the first not drawing the frame does not hide the second (276.022417ms)
+✖ D2: a file reached first with no depth left is followed again when reached with more (559.676625ms)
+✖ D2: a component imported under another name through a barrel is followed by its own name (250.288125ms)
+✖ D2: a name the main render draws is read in its own component, not in another of the same file (249.674917ms)
+✖ D2: the walk does not go through the frame of another kind to reach this kind's frame (257.502666ms)
+# 5 red, for the reasons named: two-sheet and both-sheet off (the file was visited once); again-sheet off (the alias looked up in the barrel);
+# scope-sheet on (content read in another component); grid-sheet on (walked through the grid kind's frame).

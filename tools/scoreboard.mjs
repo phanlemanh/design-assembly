@@ -14,25 +14,38 @@ const BOARD = path.join(ROOT, "docs/scoreboard");
 
 const REQUIRED_MEASURES = {
   key: ["M1", "M2", "M3"],
+  consistency: [],
   comparison: ["deviation"],
   diagnostic: ["escapes", "false-alarms"],
   guard: ["new-tokens", "time-to-merge"],
 };
-// Definition 3 (item 22.4, choice 1a): the owner's words per screen, and the declared list.
-const ADDED_IN_THREE = { key: ["M4"], diagnostic: ["declared"] };
+// What later definitions add: definition 3 (item 22.4, choice 1a) the owner's words per screen and
+// the declared list; definition 4 (item 26.4, choice 1a of the consistency sheet) the three
+// consistency measures, counted per case.
+const ADDED = {
+  3: { key: ["M4"], diagnostic: ["declared"] },
+  4: { consistency: ["D1", "D2", "D3"] },
+};
 const requiredMeasures = (version) =>
-  version >= 3
-    ? Object.fromEntries(
-        Object.entries(REQUIRED_MEASURES).map(([kind, ids]) => [
-          kind,
-          [...ids, ...(ADDED_IN_THREE[kind] ?? [])],
-        ]),
-      )
-    : REQUIRED_MEASURES;
+  Object.fromEntries(
+    Object.entries(REQUIRED_MEASURES).map(([kind, ids]) => [
+      kind,
+      [
+        ...ids,
+        ...Object.entries(ADDED)
+          .filter(([from]) => version >= Number(from))
+          .flatMap(([, added]) => added[kind] ?? []),
+      ],
+    ]),
+  );
 const MEASURE_KINDS = Object.keys(REQUIRED_MEASURES);
 // Each of these measures has a threshold a run is judged by.
 const JUDGED_MEASURES = ["M1", "deviation", "M2", "M3", "new-tokens"];
-const judgedMeasures = (version) => (version >= 3 ? [...JUDGED_MEASURES, "M4"] : JUDGED_MEASURES);
+const judgedMeasures = (version) => [
+  ...JUDGED_MEASURES,
+  ...(version >= 3 ? ["M4"] : []),
+  ...(version >= 4 ? ["D1", "D2", "D3"] : []),
+];
 const BRANCHES = ["P", "C"];
 const COUNTERS = ["machine", "reviewer", "owner"];
 const STATUSES = ["proposed", "settled"];
@@ -159,7 +172,36 @@ const cellOf = (rule) => rule.cell ?? rule.measure;
 // A share of the screens, read as a whole number of screens: two thirds of three is two, whatever
 // the last digit of 2/3 in floating point.
 const screensFor = (count, share) => Math.ceil(count * share - 1e-9);
+// A case's diagnostic of first-time takes: how many screens of each branch were taken at once.
+const takenIn = (screens, branch) =>
+  `${screens.filter((screen) => screen[branch]?.M2 === 0).length}/${screens.length}`;
 const RULES = {
+  // A measure counted per case (definition 4): its highest case of the branch, against the value.
+  "each-case-at-most": (rule, _cells, run) => {
+    const values = run.cases.map((one) => ({ id: one.id, value: one[rule.branch][cellOf(rule)] }));
+    const worst = Math.max(...values.map((one) => one.value));
+    return {
+      holds: worst <= rule.value,
+      shown: `${rule.branch} ${values.map((one) => `ca ${one.id} ${one.value}`).join(", ")}; ngưỡng ${rule.value} ở mọi ca`,
+    };
+  },
+  // Choice 5a of the consistency sheet: the first-time takes of the screens judged, added up over
+  // the cases; each case is written beside as a diagnostic and judges nothing.
+  "cases-accepted-first-time-not-fewer": (rule, cells, run) => {
+    const whole = RULES["accepted-first-time-not-fewer"](rule, cells, run);
+    const named = [...new Set(run.screens.map((screen) => screen.case).filter(Boolean))].sort();
+    const each = named.map((id) => {
+      const mine = run.screens.filter((screen) => screen.case === id);
+      return `ca ${id}: ${rule.branch} ${takenIn(mine, rule.branch)}, ${rule.against} ${takenIn(mine, rule.against)}`;
+    });
+    return {
+      holds: whole.holds,
+      shown: [
+        whole.shown,
+        ...(each.length > 0 ? [`chẩn đoán từng ca, không phán: ${each.join("; ")}`] : []),
+      ].join("; "),
+    };
+  },
   "each-screen-at-most": (rule, cells) => {
     const worst = Math.max(...cells(rule.branch));
     return {
@@ -213,21 +255,25 @@ const RULES = {
     };
   },
   // Every part lives, or the threshold dies; each part says its own numbers.
-  "all-of": (rule, _cells, screens) => {
-    const parts = rule.rules.map((part) => evaluate(part, screens));
+  "all-of": (rule, _cells, run) => {
+    const parts = rule.rules.map((part) => evaluate(part, run));
     return {
       holds: parts.every((part) => part.holds),
       shown: parts.map((part) => part.shown).join("; "),
     };
   },
 };
-const evaluate = (rule, screens) =>
+// The rules that read a measure counted per case (definition 4), not per screen.
+const CASE_RULES = new Set(["each-case-at-most"]);
+const evaluate = (rule, run) =>
   RULES[rule.type](
     rule,
-    (branch) => screens.map((screen) => screen[branch][cellOf(rule)]),
-    screens,
+    (branch) => run.screens.map((screen) => screen[branch][cellOf(rule)]),
+    run,
   );
 const RULE_FIELDS = {
+  "each-case-at-most": ["branch", "value"],
+  "cases-accepted-first-time-not-fewer": ["branch", "against", "at_least_share"],
   "each-screen-at-most": ["branch", "value"],
   "sum-ratio-at-most": ["branch", "against", "value"],
   "sum-at-most-against": ["branch", "against"],
@@ -267,6 +313,15 @@ const ruleProblems = (label, rule = {}, measure, definition) => {
   if (given && rule.type !== "all-of" && !cellsOf(given).includes(cellOf(rule))) {
     found.push(`${label}: ${measure} reports no cell ${cellOf(rule)}`);
   }
+  // A rule per case reads a measure counted per case, and a rule per screen one counted per screen.
+  const perCase = given?.unit === "case";
+  if (given && rule.type !== "all-of" && CASE_RULES.has(rule.type) !== perCase) {
+    found.push(
+      CASE_RULES.has(rule.type)
+        ? `${label}: ${rule.type} judges a measure counted per case, and ${measure} is counted per screen`
+        : `${label}: ${rule.type} judges a measure counted per screen, and ${measure} is counted per case`,
+    );
+  }
   if (rule.type === "all-of" && Array.isArray(rule.rules)) {
     for (const part of rule.rules) found.push(...ruleProblems(label, part, measure, definition));
   }
@@ -302,8 +357,19 @@ const supersededProblems = (old) => {
   return found;
 };
 
-export const thresholdProblems = (book, definition) => {
+// Choice 7a of the consistency sheet: the thresholds read per screen judge only the screens of the
+// cases with a decider; a case with none has no owner's verdict.
+const SCOPES = ["cases-with-decider"];
+const scopeProblems = (scope) => {
+  if (scope === undefined) return [];
   const found = [];
+  if (!SCOPES.includes(scope?.screens)) found.push(`scope: screens is ${SCOPES.join(" or ")}`);
+  found.push(...settledProblems({ id: "scope", status: "settled", settled: scope?.settled }));
+  return found;
+};
+
+export const thresholdProblems = (book, definition) => {
+  const found = [...scopeProblems(book?.scope)];
   const measures = new Set((definition?.measures ?? []).map((m) => m.id));
   if (book?.definition_version !== definition?.version) {
     found.push(
@@ -371,11 +437,24 @@ export const runProblems = (runs, versions = {}) => {
 // A cell is a number that is not below zero, or a reason it was not measured.
 const notMeasured = (value) => !(Number.isFinite(value) && value >= 0);
 
-const gapsOf = (screens, rule) => {
+const gapsOf = (run, rule) => {
   if (rule.type === "all-of") {
-    return [...new Set(rule.rules.flatMap((part) => gapsOf(screens, part)))];
+    return [...new Set(rule.rules.flatMap((part) => gapsOf(run, part)))];
   }
+  const { screens } = run;
   const gaps = [];
+  if (CASE_RULES.has(rule.type)) {
+    for (const one of run.cases) {
+      const value = one[rule.branch]?.[cellOf(rule)];
+      if (notMeasured(value)) {
+        gaps.push(
+          `ca ${one.id} ${rule.branch}: ${value?.not_measured ?? "ô trống hay không phải một số"}`,
+        );
+      }
+    }
+    if (run.cases.length === 0) gaps.push("lượt đo không có ca nào");
+    return gaps;
+  }
   for (const screen of screens) {
     for (const branch of [rule.branch, rule.against].filter(Boolean)) {
       const value = screen[branch]?.[cellOf(rule)];
@@ -394,7 +473,16 @@ const gapsOf = (screens, rule) => {
 // owner's words, never gives sống or chết; a threshold whose cells are not all measured gives the
 // reasons instead.
 export const judge = (book, cells) => {
-  const screens = [...(cells?.screens ?? [])].sort((a, b) => a.order - b.order);
+  const cases = cells?.cases ?? [];
+  const undecided = new Set(
+    book?.scope?.screens === "cases-with-decider"
+      ? cases.filter((one) => one.decider === "none").map((one) => one.id)
+      : [],
+  );
+  const screens = [...(cells?.screens ?? [])]
+    .filter((screen) => !undecided.has(screen.case))
+    .sort((a, b) => a.order - b.order);
+  const run = { screens, cases };
   return (book?.thresholds ?? []).map((threshold) => {
     const { id, rule } = threshold;
     if (threshold.status !== "settled" || settledProblems(threshold).length > 0) {
@@ -404,9 +492,9 @@ export const judge = (book, cells) => {
         why: `${id} chưa chốt: ngưỡng còn là đề xuất của máy, chủ repo chưa chốt`,
       };
     }
-    const gaps = gapsOf(screens, rule);
+    const gaps = gapsOf(run, rule);
     if (gaps.length > 0) return { id, verdict: "not-measured", why: `chưa đo: ${gaps.join("; ")}` };
-    const { holds, shown } = evaluate(rule, screens);
+    const { holds, shown } = evaluate(rule, run);
     return { id, verdict: holds ? LIVES : DIES, why: shown };
   });
 };

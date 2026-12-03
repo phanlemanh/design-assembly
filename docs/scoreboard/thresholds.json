@@ -1,13 +1,14 @@
 {
-  "version": 4,
-  "definition_version": 3,
+  "version": 5,
+  "definition_version": 4,
   "rules": [
     "Ngưỡng «proposed» là số của máy. Lượt đo không in sống hay chết cạnh nó, và nói nó chưa chốt.",
     "Ngưỡng «settled» mang lời chủ repo nguyên văn, ngày và câu hỏi lời ấy đáp; máy không viết lời ấy.",
     "Một ngưỡng đã được dùng để phán ở một lượt đo thì không sửa tại chỗ, kể cả lời, trạng thái hay chữ của nó: bản cũ nguyên vẹn sang «superseded» (trường old) kèm ngày và lý do.",
     "Mọi đổi của tệp này lên số bản, và số bản ghi vào docs/scoreboard/versions.json.",
     "Mỗi ngưỡng phán sống hay chết, không có ô giữa: điều không làm ngưỡng sống là chết. Chủ repo chốt điều này ngày 2026-12-02 (câu 6, phương án 6a của tờ chốt ngưỡng), cùng lời với năm ngưỡng.",
-    "Ngưỡng nói theo phần của số màn, không theo một số màn cố định: lượt đo ba chạy trên bộ năm ca của giai đoạn 26, không chỉ trên ba màn của ứng dụng mẫu (tờ chốt docs/trials/stage-22-threshold-sheet.md)."
+    "Ngưỡng nói theo phần của số màn, không theo một số màn cố định: lượt đo ba chạy trên bộ năm ca của giai đoạn 26, không chỉ trên ba màn của ứng dụng mẫu (tờ chốt docs/trials/stage-22-threshold-sheet.md).",
+    "Theo câu 7a của tờ chốt thước nhất quán (scope): ngưỡng đọc theo màn chỉ phán các màn của ca có người quyết; ngưỡng đọc theo ca (D1, D2, D3) phán mọi ca, kể cả ca không người quyết."
   ],
   "thresholds": [
     {
@@ -51,9 +52,9 @@
     {
       "id": "accepted-first-time",
       "measure": "M2",
-      "says": "Sống khi nhánh P được nhận ngay lần đầu ở ít nhất hai phần ba số màn của lượt đo, và ở không ít màn hơn nhánh C (bằng C vẫn sống). Chết khi P dưới hai phần ba, hay ít hơn C.",
+      "says": "Sống khi, cộng mọi màn của các ca có người quyết (a, b, c, d), nhánh P được nhận ngay lần đầu ở ít nhất hai phần ba số màn, và ở không ít màn hơn nhánh C (bằng C vẫn sống). Chết khi P dưới hai phần ba, hay ít hơn C. Mỗi ca ghi riêng làm chẩn đoán, không phán. Là ngưỡng 2a của bản 4, tính trên bộ ca.",
       "rule": {
-        "type": "accepted-first-time-not-fewer",
+        "type": "cases-accepted-first-time-not-fewer",
         "measure": "M2",
         "branch": "P",
         "against": "C",
@@ -61,11 +62,11 @@
       },
       "status": "settled",
       "settled": {
-        "words": "Theo khuyến nghị",
+        "words": "5a, cộng các ca",
         "on": "2026-12-03",
-        "question": "Tám câu thước đo bản 3, ngưỡng bản 4: theo khuyến nghị?",
-        "choice": "2a",
-        "sheet": "docs/trials/stage-22-threshold-sheet.md"
+        "question": "Câu 5 của tờ chốt thước nhất quán: K2 (anh nhận ngay) trên bộ ca, 5a ngưỡng 2a của bản 4 tính trên mọi màn của các ca có người quyết cộng lại, hay 5b phải đạt ở từng ca?",
+        "choice": "5a",
+        "sheet": "docs/trials/stage-26-4-consistency-sheet.md"
       }
     },
     {
@@ -137,6 +138,63 @@
         "question": "Tám câu thước đo bản 3, ngưỡng bản 4: theo khuyến nghị?",
         "choice": "7a",
         "sheet": "docs/trials/stage-22-threshold-sheet.md"
+      }
+    },
+    {
+      "id": "one-need-one-component",
+      "measure": "D1",
+      "says": "Sống khi nhánh P bằng 0 ở mọi ca, kể cả ca không người quyết, tính số sau khi người soát gạch chỗ máy đếm nhầm; một ca trên 0 là chết. D1 của nhánh C và của cả repo ghi cạnh, không phán.",
+      "rule": {
+        "type": "each-case-at-most",
+        "measure": "D1",
+        "branch": "P",
+        "value": 0
+      },
+      "status": "settled",
+      "settled": {
+        "words": "C1: 1a · C2: 2a · C3: 3a · C4: 4a · C6: 6a · C7: 7a · Case b inputs: đang ở folder downloads",
+        "on": "2026-12-03",
+        "question": "Câu 2 của tờ chốt thước nhất quán: ngưỡng D1, một nhu cầu một linh kiện; 2a nhánh P bằng 0 ở mọi ca, 2b không quá 1 ở mỗi ca, hay 2c không quá một nửa nhánh C?",
+        "choice": "2a",
+        "sheet": "docs/trials/stage-26-4-consistency-sheet.md"
+      }
+    },
+    {
+      "id": "screens-on-their-template",
+      "measure": "D2",
+      "says": "Sống khi nhánh P bằng 0 ở mọi ca, kể cả ca không người quyết, tính số sau khi người soát gạch chỗ máy đếm nhầm; một ca trên 0 là chết. D2 của nhánh C và của cả repo ghi cạnh, không phán.",
+      "rule": {
+        "type": "each-case-at-most",
+        "measure": "D2",
+        "branch": "P",
+        "value": 0
+      },
+      "status": "settled",
+      "settled": {
+        "words": "C1: 1a · C2: 2a · C3: 3a · C4: 4a · C6: 6a · C7: 7a · Case b inputs: đang ở folder downloads",
+        "on": "2026-12-03",
+        "question": "Câu 3 của tờ chốt thước nhất quán: ngưỡng D2, màn đúng khuôn của loại; 3a nhánh P bằng 0 ở mọi ca, hay 3b không quá 1 ở mỗi ca?",
+        "choice": "3a",
+        "sheet": "docs/trials/stage-26-4-consistency-sheet.md"
+      }
+    },
+    {
+      "id": "values-from-tokens",
+      "measure": "D3",
+      "says": "Sống khi nhánh P bằng 0 ở mọi ca, kể cả ca không người quyết, tính số sau khi người soát gạch chỗ máy đếm nhầm; một ca trên 0 là chết. D3 của nhánh C và của cả repo ghi cạnh, không phán.",
+      "rule": {
+        "type": "each-case-at-most",
+        "measure": "D3",
+        "branch": "P",
+        "value": 0
+      },
+      "status": "settled",
+      "settled": {
+        "words": "C1: 1a · C2: 2a · C3: 3a · C4: 4a · C6: 6a · C7: 7a · Case b inputs: đang ở folder downloads",
+        "on": "2026-12-03",
+        "question": "Câu 4 của tờ chốt thước nhất quán: ngưỡng D3, giá trị ngoài token; 4a nhánh P bằng 0 ở mọi ca, hay 4b không quá một nửa nhánh C?",
+        "choice": "4a",
+        "sheet": "docs/trials/stage-26-4-consistency-sheet.md"
       }
     }
   ],
@@ -268,6 +326,43 @@
           "sheet": "docs/trials/stage-20-threshold-sheet.md"
         }
       }
+    },
+    {
+      "id": "accepted-first-time",
+      "status": "superseded",
+      "on": "2026-12-03",
+      "why": "Thay bằng ngưỡng bản 5 theo câu 5a của tờ chốt thước nhất quán (docs/trials/stage-26-4-consistency-sheet.md): cùng phép đo, tính trên mọi màn của các ca có người quyết cộng lại, mỗi ca ghi riêng làm chẩn đoán; chủ repo đáp «5a, cộng các ca» ngày 2026-12-03. Ngưỡng bản 4 chưa phán lượt đo nào; giữ nguyên ở đây để không sửa tại chỗ.",
+      "old": {
+        "id": "accepted-first-time",
+        "measure": "M2",
+        "says": "Sống khi nhánh P được nhận ngay lần đầu ở ít nhất hai phần ba số màn của lượt đo, và ở không ít màn hơn nhánh C (bằng C vẫn sống). Chết khi P dưới hai phần ba, hay ít hơn C.",
+        "rule": {
+          "type": "accepted-first-time-not-fewer",
+          "measure": "M2",
+          "branch": "P",
+          "against": "C",
+          "at_least_share": 0.6666666666666666
+        },
+        "status": "settled",
+        "settled": {
+          "words": "Theo khuyến nghị",
+          "on": "2026-12-03",
+          "question": "Tám câu thước đo bản 3, ngưỡng bản 4: theo khuyến nghị?",
+          "choice": "2a",
+          "sheet": "docs/trials/stage-22-threshold-sheet.md"
+        }
+      }
     }
-  ]
+  ],
+  "scope": {
+    "screens": "cases-with-decider",
+    "says": "Ngưỡng đọc theo màn (M1, độ lệch, M2, M3, M4, token) chỉ phán các màn của ca có người quyết (a, b, c, d); ca e không có lời chấm, chỉ đo bảy phần, D1, D2, D3 và C4.",
+    "settled": {
+      "words": "C1: 1a · C2: 2a · C3: 3a · C4: 4a · C6: 6a · C7: 7a · Case b inputs: đang ở folder downloads",
+      "on": "2026-12-03",
+      "question": "Câu 7 của tờ chốt thước nhất quán: ca e (không người quyết), 7a không có lời chấm, hay 7b anh vẫn chấm kín màn của ca e?",
+      "choice": "7a",
+      "sheet": "docs/trials/stage-26-4-consistency-sheet.md"
+    }
+  }
 }
