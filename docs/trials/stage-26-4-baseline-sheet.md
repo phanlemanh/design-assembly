@@ -175,3 +175,41 @@ Năm mục dưới đây máy khai sau lời anh, sau đợt soát PR 277. Anh c
 13. **Ghim commit và mô hình.** CRM ghim ở `074c10a`, Inventory ghim ở `6038c5d`. Đó là hai commit bảng ca đã đọc
     (`read_at`), và hôm nay cũng là HEAD của hai repo. Bản sao đứng ở commit ấy, hồ sơ ghi đủ mã. Mô hình là
     `claude-opus-5-5`, như lượt hai.
+
+## Kết quả
+
+Lượt đo `docs/scoreboard/runs/2026-12-03-baseline.json`, nhãn niêm ở `3628906`, tám lời chấm kín ngày 2026-12-04, nhãn mở
+sau lời cuối. Anh không đưa danh sách sửa nào, nên không có lượt sửa; tệp lượt đo vì thế chưa `finished` (bộ kiểm đòi lời
+định M2 của mỗi bản chưa nhận), như lượt hai.
+
+**Anh nhận bản nào** (một bản mỗi màn, không màn nào nhận cả hai):
+
+| Màn                                | Nhận | Ca                       |
+| ---------------------------------- | ---- | ------------------------ |
+| a-customers, a-orders              | P    | sàn, plugin một mình     |
+| b-customers, b-orders              | C    | sàn, .fig và @reui       |
+| c-campaign-sheet, c-activity-sheet | C    | CRM                      |
+| d-contacts, d-import-runs          | P    | Inventory (C giữ 0.76.0) |
+
+K2 (câu 5a, ca a đến d): P nhận ngay 4 trên 8, C 4 trên 8; từng ca a 2/0, b 0/2, c 0/2, d 2/0 (ca d chẩn đoán, mục 10).
+
+**Ngưỡng** (ngưỡng bản 5, phán bằng `judge` của `tools/scoreboard.mjs`; hai ngưỡng judge trả «chưa đo» được phán bằng tay vì không giá trị nào của ô thiếu đổi được phán: độ lệch và K2):
+
+| Ngưỡng                         | Phán            | Số                                                                                                             |
+| ------------------------------ | --------------- | -------------------------------------------------------------------------------------------------------------- |
+| silent-decisions (M1)          | sống            | P 1 ở màn cao nhất (d-contacts), ngưỡng 2                                                                      |
+| deviation                      | chết (bằng tay) | P 7 ở màn cao nhất (a, b, d: 5, 5, 7, 5, 3, 3), ngưỡng 0; ca c chưa đo (máy không đọc được mã), không đổi phán |
+| accepted-first-time (K2)       | chết (bằng tay) | P 4 trên 8 (cần 6), C 4; judge trả «chưa đo» vì M2 của bản chưa nhận, đọc 1 hay 4 đều chết                     |
+| words-per-screen (M4)          | chết            | P cao nhất 2 (đạt), nhưng tổng P 13 hơn C 8                                                                    |
+| wrong-questions (M3-wrong)     | chết            | P 1 ở a-customers và b-customers, ngưỡng 0                                                                     |
+| token-cost                     | sống            | P 1 966 422, C 2 012 569, ngưỡng 2 lần                                                                         |
+| one-need-one-component (D1)    | sống            | P 0 ở cả năm ca                                                                                                |
+| screens-on-their-template (D2) | sống            | P 0 ở cả năm ca (máy đếm a, b, e mỗi ca 1, người soát gạch)                                                    |
+| values-from-tokens (D3)        | sống            | P 0 ở cả năm ca                                                                                                |
+
+**Chi phí** (token mới: input + output + ghi cache, theo `modelUsage`): bản dựng ca a đến d P 1 966 422, C 2 012 569; ca e
+P 291 897, C 227 320; năm phiên thiết lập P 612 673; tổng 5 110 881, trong dải 4 đến 7 triệu của tờ (chưa kể phiên chạy và
+người soát).
+
+Lựa chọn máy khai khi ghi số (độ lệch, M3, M4, declared, ca c) và mọi lệch tờ nằm ở `notes` của tệp lượt đo; mười bốn chỗ hở
+của bộ đếm và của lượt chạy ở `parked` của kế hoạch.

@@ -794,3 +794,18 @@ test("the trend of a definition 4 run adds the consistency measures; earlier lin
   assert.match(lines[1], /nhất quán P\/C D1 0\/2 D2 0\/2 D3 0\/2/);
   assert.doesNotMatch(lines[0], /nhất quán/);
 });
+
+test("the trend of a case run reads the screens of the cases with a decider, never case e (7a)", () => {
+  const given = runV4();
+  for (const screen of given.screens.filter((one) => one.case === "e")) {
+    for (const branch of ["P", "C"]) {
+      screen[branch] = Object.fromEntries(
+        Object.keys(screen[branch]).map((cell) => [cell, { not_measured: "câu 7a" }]),
+      );
+    }
+  }
+  const [line] = trend([given]);
+  assert.match(line, /M1 P cao nhất 2 \|/);
+  assert.match(line, /M3 P 2→2 \|/);
+  assert.doesNotMatch(line, /chưa đo/);
+});
