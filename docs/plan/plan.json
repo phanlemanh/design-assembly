@@ -1235,7 +1235,7 @@
       "needs_owner": [
         "Duyệt đề bài ở mục 22.1",
         "Chốt từng ngưỡng bản 4 ở mục 22.4, trước khi có số nào",
-        "Trần cả giai đoạn 3,5 triệu token mới, tính mọi phiên (tờ quyết hướng, câu 4a); máy báo khi tới 70%"
+        "Không đặt trần token. Chủ repo ngày 2026-12-03: «Tôi muốn bạn bám kế hoạch và nhanh chóng đi tới, tôi không quan trọng trần token nên việc này đối với tôi không ý nghĩa, Tôi duyệt theo khuyến nghị và Lưu nếp lại để chạy.» Trần token không còn là cổng dừng hay câu hỏi cho chủ repo; máy chỉ ghi số token vào ref như một dữ kiện. Thay dòng cũ: trần cả giai đoạn 3,5 triệu, báo khi tới 70%."
       ]
     },
     {
@@ -1253,21 +1253,21 @@
         },
         {
           "id": "26.2",
-          "state": "todo",
+          "state": "done",
           "what": "Đề bài: hợp đồng «Bản design system», bảy phần mà mọi tuyến và mọi ca phải tới: sổ quyết định và nguyên tắc; nền; khung (khung ứng dụng, loại màn và khuôn, cách bày); danh mục (mỗi nhu cầu một linh kiện, nguồn ghim); giao kèo với người dựng; cổng kiểm; phiên bản (số bản, ghi chú phát hành, làn đề xuất đổi luật). Mỗi phần nói vật nào, ai đọc, phép kiểm nào, và đường lùi khi repo không có nguồn nào",
-          "ref": "Đường hướng wiki/charter.md: Purpose, N2, N5, N6, N7, N8. Có mục «Charter fit». Chủ repo duyệt đề bài. Ước 150 nghìn."
+          "ref": "Đường hướng wiki/charter.md: Purpose, N2, N5, N6, N7, N8. Có mục «Charter fit». Chủ repo duyệt đề bài. Ước 150 nghìn. Đề bài wiki/specs/0025-the-design-system-release-in-seven-parts.md. Xong ngày 2026-12-03: chủ repo đáp «Theo khuyến nghị» cho câu «Năm câu của đề bài 0025: theo khuyến nghị?» (1a đến 5a)."
         },
         {
           "id": "26.3",
-          "state": "todo",
+          "state": "done",
           "what": "Rà năng lực: hai mươi năng lực, mỗi năng lực một dòng: phục vụ mục tiêu và nguyên tắc nào, chạy ở ca nào của bộ ca, đường lùi khi không có công cụ, kết luận giữ, sửa, đóng băng hay bỏ. Kèm rà lại giai đoạn 24 và 25 theo đường hướng",
-          "ref": "references/capabilities.json của plugin; năm mục gác lại của nhóm «Lần dùng đầu» là đầu vào. Tên công cụ thành lớp nguồn (đề bài 0008, luật năm). Chủ repo gạch một lần. Ước 250 nghìn."
+          "ref": "references/capabilities.json của plugin; năm mục gác lại của nhóm «Lần dùng đầu» là đầu vào. Tên công cụ thành lớp nguồn (đề bài 0008, luật năm). Chủ repo gạch một lần. Ước 250 nghìn. Chủ repo ngày 2026-12-03: «Tiếp tục», sau khi duyệt đường hướng bản 2. Bảng rà docs/trials/stage-26-capability-review.md: 6 giữ, 12 sửa, 2 đóng băng, 0 bỏ; giai đoạn 24 và 25 giữ ở «later», quyết lại sau 26.6. Cột «Phần» theo đề bài 0025, đã duyệt. Xong ngày 2026-12-03: chủ repo đáp «Tôi duyệt theo khuyến nghị» cho câu «Anh muốn gạch bảng 26.3 ngay bây giờ («Theo khuyến nghị» hay đổi dòng nào), hay đặt trần token trước?»: giữ cả hai mươi kết luận và hai dòng của giai đoạn 24, 25."
         },
         {
           "id": "26.4",
           "state": "todo",
           "what": "Lượt đo ba, trên bộ ca: định nghĩa thước nhất quán (một nhu cầu đang dùng mấy linh kiện khác nhau; mấy màn cùng loại lệch khuôn của loại ấy; mấy giá trị nằm ngoài token), máy đếm được ở mọi repo; rồi đo mốc K1, K2, C1, C4 và thước nhất quán ở từng ca, theo định nghĩa bản 3 và ngưỡng bản 4 của mục 22.4; chủ repo chấm kín",
-          "ref": "Thay mục 22.5 (lượt đo ba trên ứng dụng mẫu) và mục 23.3 (một màn ở repo thứ hai). Ngưỡng của thước nhất quán do chủ repo chốt trước khi có số. Trần của 22.5 là 1,0 triệu token; năm ca cần trần mới do chủ repo đặt. Ước 1,2 triệu."
+          "ref": "Thay mục 22.5 (lượt đo ba trên ứng dụng mẫu) và mục 23.3 (một màn ở repo thứ hai). Ngưỡng của thước nhất quán do chủ repo chốt trước khi có số. Trần của 22.5 là 1,0 triệu token; năm ca không có trần (chủ repo ngày 2026-12-03). Ước 1,2 triệu. Theo câu 3a của đề bài 0025: mục này mở bằng một lệnh chỉ đọc in bảy dòng tới, lùi hay chưa tới cho mỗi ca, dựng trước lượt đo mốc, khoảng 100 nghìn token; mốc và lượt đo lại của 26.6 dùng cùng lệnh ấy. Theo câu 5a: ca b báo P3 chưa tới ở lượt đo mốc."
         },
         {
           "id": "26.5",
@@ -1293,7 +1293,7 @@
         "Gạch bảng rà năng lực ở 26.3",
         "Chốt ngưỡng của thước nhất quán trước khi có số; đáp các câu ở mức repo mà lượt đo đưa cho người dựng; chấm kín ở 26.4",
         "Ca b: tự cấu hình máy chủ của registry bằng tài khoản của mình, và đưa đường dẫn tệp .fig",
-        "Đặt trần token cho cả giai đoạn; ước khoảng 2,7 triệu chưa kể phần dựng ở 26.6"
+        "Không đặt trần token. Chủ repo ngày 2026-12-03: «Tôi muốn bạn bám kế hoạch và nhanh chóng đi tới, tôi không quan trọng trần token nên việc này đối với tôi không ý nghĩa, Tôi duyệt theo khuyến nghị và Lưu nếp lại để chạy.» Trần token không còn là cổng dừng hay câu hỏi cho chủ repo; máy chỉ ghi số token vào ref như một dữ kiện."
       ]
     },
     {
