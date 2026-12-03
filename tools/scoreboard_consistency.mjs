@@ -59,7 +59,7 @@ const LIBRARY = /(^|\/)(components\/ui|packages\/ui)\//;
 const LEFT_OUT = [
   "tests, stories, configuration (*.config.*), type declarations (.d.ts), generated code and build folders (node_modules, dist, build, out, coverage, .next, .turbo, generated)",
   "the base library taken in whole: every file under a components/ui/ folder (the shadcn convention) or under packages/ui/ (the ui package of a monorepo)",
-  "the plugin's own tool: a file under tools/design-assembly/ whose content is one the plugin has shipped at that path (a blob of plugins/design-assembly/templates/tools/design-assembly/ in the history of the design-assembly repository); a file there that the plugin never shipped is the run's, and is counted",
+  "the plugin's own tool: a file under tools/design-assembly/ whose content is a version of the plugin's file at that path in the history of the design-assembly checkout the counter runs from (a blob of plugins/design-assembly/templates/tools/design-assembly/ that its HEAD reaches); a file there that this history never held is the run's, and is counted",
 ];
 
 // ---- the plugin's own tool, as it ships it ----
@@ -75,7 +75,7 @@ const shippedBlobs = (pluginRepo) => {
   const log = git(
     pluginRepo,
     "log",
-    "--all",
+    "HEAD",
     "--format=",
     "--raw",
     "--no-abbrev",
@@ -173,6 +173,7 @@ const OVERLAYS = new Set(["dialog", "confirm", "side-panel"]);
 
 // The need of one tag by the closed list, or null. `rest` is what follows the tag on its line.
 export function needOf(tag, rest = "") {
+  if (!tag) return null;
   const element = /^[a-z]/.test(tag);
   for (const entry of NEEDS) {
     if (element ? entry.element?.(tag, rest) : entry.name.test(tag)) return entry.need;
@@ -225,6 +226,17 @@ const byFile = (lines) => {
 // starts with it at the left margin to the next such line.
 const TOP =
   /^(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function|const|let|var|class|type|interface)\s+([A-Za-z_$][\w$]*)/;
+// The element a definition draws: the tag itself, or, in the base library's shape, the element a
+// local name stands for when it is chosen between a Slot and that element
+// (const Comp = asChild ? Slot : "button").
+const elementOf = (tag, rows) => {
+  if (/^[a-z]/.test(tag)) return tag;
+  const chosen = new RegExp(
+    `\\b(?:const|let|var)\\s+${tag}\\s*=[^;]*?\\?\\s*(?:\\w*Slot\\w*\\s*:\\s*["']([a-z]+)["']|["']([a-z]+)["']\\s*:\\s*\\w*Slot\\w*)`,
+  );
+  const found = rows.map((row) => chosen.exec(row.text)).find(Boolean);
+  return found ? (found[1] ?? found[2]) : null;
+};
 const wrappersIn = (lines) => {
   const wrappers = new Map();
   const absorbed = new Set();
@@ -240,8 +252,8 @@ const wrappersIn = (lines) => {
       const drawn = own.flatMap((row) =>
         everyTagOfLine(row.text).map((tag) => ({ ...tag, at: `${file}:${row.line}` })),
       );
-      if (drawn.length !== 1 || !/^[a-z]/.test(drawn[0].name)) continue;
-      const need = needOf(drawn[0].name, drawn[0].rest);
+      if (drawn.length !== 1) continue;
+      const need = needOf(elementOf(drawn[0].name, own), drawn[0].rest);
       if (!need) continue;
       wrappers.set(name, need);
       absorbed.add(drawn[0].at);
@@ -446,15 +458,25 @@ const allNames = (nodes) => nodes.flatMap((node) => [node.name, ...allNames(node
 // The layout of a screen's source: the frame its main render is drawn in (the outermost element of
 // the largest tree, so a small helper does not stand for it) and the order of the frame's own parts,
 // a part repeated in a row once, an overlay left out.
-export function layoutOf(text) {
+// When the page of the kind names a frame, the main render is the largest tree that draws the frame,
+// so a larger helper of the same file (a section drawn into one of the frame's slots) does not
+// stand for the screen.
+// The frame's names are its name and its presentation layers; a screen drawing a layer is shown as
+// drawing the frame.
+export function layoutOf(text, frame = null) {
+  const frames = Array.isArray(frame) ? frame : frame ? [frame] : [];
   const roots = jsxForest(text);
   if (roots.length === 0) return { frame: null, parts: [] };
-  const main = roots.reduce((best, node) => (size(node) >= size(best) ? node : best));
+  const holds = (node) => frames.includes(node.name) || node.children.some(holds);
+  const framed = frames.length > 0 ? roots.filter(holds) : [];
+  const main = (framed.length > 0 ? framed : roots).reduce((best, node) =>
+    size(node) >= size(best) ? node : best,
+  );
   const parts = main.children
     .map((child) => child.name || "Fragment")
     .filter((name) => !OVERLAYS.has(needOf(name)))
     .filter((name, index, all) => index === 0 || all[index - 1] !== name);
-  return { frame: main.name || "Fragment", parts };
+  return { frame: frames.includes(main.name) ? frames[0] : main.name || "Fragment", parts };
 }
 
 const readAt = (repo, file) => {
@@ -475,20 +497,27 @@ const ENDINGS = [
   "/index.ts",
   "/index.js",
 ];
+// The source file an import names, from the file that imports it: its own folder, the `@/` alias, or
+// a path from the root of the repository; null when none is in the copy.
+const sourceOf = (repo, file, spec) => {
+  const bases = spec.startsWith(".")
+    ? [path.posix.join(path.posix.dirname(file), spec)]
+    : spec.startsWith("@/")
+      ? [spec.slice(2), `src/${spec.slice(2)}`]
+      : [spec];
+  return (
+    bases
+      .flatMap((base) => ENDINGS.map((end) => `${base}${end}`))
+      .find((item) => /\.[jt]sx?$/.test(item) && readAt(repo, item) !== null) ?? null
+  );
+};
 const importedFile = (repo, file, text, name, depth = 0) => {
   const found = new RegExp(
     `(?:import|export)\\s*(?:type\\s+)?(?:\\{[^}]*\\b${name}\\b[^}]*\\}|${name})\\s*from\\s*["']([^"']+)["']`,
   ).exec(text);
   const spec = found?.[1];
   if (!spec) return null;
-  const bases = spec.startsWith(".")
-    ? [path.posix.join(path.posix.dirname(file), spec)]
-    : spec.startsWith("@/")
-      ? [spec.slice(2), `src/${spec.slice(2)}`]
-      : [];
-  const hit = bases
-    .flatMap((base) => ENDINGS.map((end) => `${base}${end}`))
-    .find((item) => /\.[jt]sx?$/.test(item) && readAt(repo, item) !== null);
+  const hit = spec.startsWith(".") || spec.startsWith("@/") ? sourceOf(repo, file, spec) : null;
   if (!hit) return null;
   const next = readAt(repo, hit);
   // A file with no JSX that names the component again only passes it on.
@@ -503,9 +532,16 @@ const importedFile = (repo, file, text, name, depth = 0) => {
 // component the screen imports from its code, one level down, not from the base library), so a
 // frame drawn inside a part of the screen is seen.
 const FOLLOW = 3;
-const screenLayout = (repo, file) => {
+const screenLayout = (repo, file, frame = null) => {
   const read = [];
   const used = new Set();
+  // Which file draws which component, so what the frame's own file draws is told apart.
+  const usedBy = new Map();
+  const draws = (where, source) => {
+    const names = allNames(jsxForest(source));
+    usedBy.set(where, new Set([...(usedBy.get(where) ?? []), ...names]));
+    names.forEach((name) => used.add(name));
+  };
   let at = file;
   let layout = null;
   let text = null;
@@ -513,25 +549,39 @@ const screenLayout = (repo, file) => {
     text = readAt(repo, at);
     if (text === null) return null;
     read.push(at);
-    allNames(jsxForest(text)).forEach((name) => used.add(name));
-    layout = layoutOf(text);
-    const thin = layout.parts.length === 0 && /^[A-Z]/.test(layout.frame ?? "");
+    draws(at, text);
+    layout = layoutOf(text, frame);
+    // A screen that draws the kind's frame is read where it draws it, not in the frame's file.
+    const thin =
+      layout.parts.length === 0 &&
+      /^[A-Z]/.test(layout.frame ?? "") &&
+      !(Array.isArray(frame) ? frame : [frame]).includes(layout.frame);
     const next = thin ? importedFile(repo, at, text, layout.frame) : null;
     if (!next) break;
     at = next;
   }
-  const parts = [...used]
-    .filter((name) => /^[A-Z]/.test(name))
-    .map((name) => importedFile(repo, at, text, name))
-    .filter((part) => part && !LIBRARY.test(part) && !read.includes(part));
-  for (const part of new Set(parts)) {
-    allNames(jsxForest(readAt(repo, part))).forEach((name) => used.add(name));
-  }
-  return { ...layout, read, parts_read: [...new Set(parts)].sort(), used };
+  const from = new Map(
+    [...used]
+      .filter((name) => /^[A-Z]/.test(name))
+      .map((name) => [name, importedFile(repo, at, text, name)])
+      .filter(([, part]) => part),
+  );
+  const parts = [...new Set(from.values())].filter(
+    (part) => !LIBRARY.test(part) && !read.includes(part),
+  );
+  for (const part of parts) draws(part, readAt(repo, part));
+  return { ...layout, read, parts_read: parts.sort(), used, usedBy, from };
 };
 
 const shown = (layout) => `${layout.frame} > ${layout.parts.join(", ") || "(no part)"}`;
 const asList = (value) => (Array.isArray(value) ? value : value ? [value] : []);
+
+// The key under which a page names a registry of its screens instead of file patterns
+// (nhan_dien.dang_ky); the plugin's reader does not read it, and neither does this counter.
+const REGISTRY_KEY = "dang_ky";
+// The key under which a page names the frame's presentation layers (khuon.lop_trinh_bay), which the
+// acceptance kit reads: a screen that draws one draws the frame.
+const PRESENTATION_KEY = "lop_trinh_bay";
 
 // The template of each kind a page describes: its frame, what it forbids, its reference screen.
 const templatesOf = (repo) => {
@@ -540,14 +590,35 @@ const templatesOf = (repo) => {
     readKinds(pages).map((kind) => {
       const data = frontMatter(pages[kind.file]) ?? {};
       const frame = data[KEY.frame] && typeof data[KEY.frame] === "object" ? data[KEY.frame] : {};
+      const named = data[KEY.files];
+      // An exception that names a component lets one file use it (ngoai_le: tep, khoi).
+      const excused = new Map();
+      for (const item of asList(data[KEY.exceptions])) {
+        if (!item || typeof item !== "object" || typeof item[KEY.file] !== "string") continue;
+        const parts = asList(item[KEY.part]).filter((name) => typeof name === "string");
+        if (parts.length > 0) {
+          excused.set(item[KEY.file], new Set([...(excused.get(item[KEY.file]) ?? []), ...parts]));
+        }
+      }
+      const frameImport = frame[KEY.frameImport];
+      const frameName = typeof frame[KEY.frameName] === "string" ? frame[KEY.frameName] : null;
+      const layers = asList(frame[PRESENTATION_KEY]).filter((name) => typeof name === "string");
       return [
         kind.name,
         {
           page: kind.file,
-          frame: typeof frame[KEY.frameName] === "string" ? frame[KEY.frameName] : null,
+          frame: frameName,
+          frames: frameName ? [frameName, ...layers] : [],
+          frameFile:
+            typeof frameImport === "string" ? sourceOf(repo, kind.file, frameImport) : null,
           forbidden: asList(data[KEY.forbidden]).filter((name) => typeof name === "string"),
+          excused,
           reference: kind.reference || null,
           globs: kind.globs,
+          registry:
+            named && typeof named === "object" && typeof named[REGISTRY_KEY] === "string"
+              ? named[REGISTRY_KEY]
+              : null,
           left: kind.left,
         },
       ];
@@ -557,14 +628,39 @@ const templatesOf = (repo) => {
 
 // Why one screen is off its template, or null.
 const offTemplate = (screen, layout, template, reference) => {
-  if (template?.frame && !layout.used.has(template.frame)) {
+  if (template?.frame && !template.frames.some((name) => layout.used.has(name))) {
     return `${screen} does not use the frame ${template.frame} of ${template.page}`;
   }
-  const forbidden = (template?.forbidden ?? []).filter((name) => layout.used.has(name));
+  // What a screen uses directly: not what the frame's own file draws (the frame may use what its
+  // screens may not), and not what an exception of the page lets that file use.
+  const frameFiles = new Set(
+    [template?.frameFile, ...(template?.frames ?? []).map((name) => layout.from.get(name))].filter(
+      Boolean,
+    ),
+  );
+  const forbidden = [
+    ...new Set(
+      [...layout.usedBy]
+        .filter(([file]) => !frameFiles.has(file))
+        .flatMap(([file, names]) =>
+          (template?.forbidden ?? []).filter(
+            (name) => names.has(name) && !template.excused.get(file)?.has(name),
+          ),
+        ),
+    ),
+  ];
   if (forbidden.length > 0) {
     return `${screen} uses ${forbidden.join(", ")}, which ${template.page} forbids outside the frame`;
   }
-  if (reference && reference.file !== screen && shown(reference.layout) !== shown(layout)) {
+  // A reference screen that is the frame's own file makes the frame itself the template: a screen
+  // that draws the frame is laid out on it, and there is no layout of a screen to compare with.
+  const frameIsReference = reference && frameFiles.has(reference.file);
+  if (
+    reference &&
+    !frameIsReference &&
+    reference.file !== screen &&
+    shown(reference.layout) !== shown(layout)
+  ) {
     return `${screen} lays out ${shown(layout)} where ${reference.file} lays out ${shown(reference.layout)}`;
   }
   return null;
@@ -581,16 +677,19 @@ function countScreens(repo, screens, templates) {
   }
   const alone = [];
   const judged = screens.map((screen) => {
-    const layout = screenLayout(repo, screen.file);
     const template = templates.get(screen.kind) ?? null;
+    const layout = screenLayout(repo, screen.file, template?.frames);
     const ofKind = screens.filter((other) => other.kind === screen.kind);
     const pageReference =
       template?.reference && screenLayout(repo, template.reference)
-        ? { file: template.reference, layout: screenLayout(repo, template.reference) }
+        ? {
+            file: template.reference,
+            layout: screenLayout(repo, template.reference, template.frames),
+          }
         : null;
     const reference = pageReference ?? {
       file: ofKind[0].file,
-      layout: screenLayout(repo, ofKind[0].file),
+      layout: screenLayout(repo, ofKind[0].file, template?.frames),
     };
     if (!template && ofKind.length < 2) alone.push(screen.id);
     const why = offTemplate(screen.file, layout, template, reference);
@@ -626,13 +725,28 @@ function countRepositoryScreens(repo, head, templates) {
   if (templates.size === 0) {
     return { not_compared: `no page under ${KINDS_FOLDER} says which files are of which kind` };
   }
+  const unlisted = [...templates].filter(([, template]) => template.globs.length === 0);
+  if (unlisted.length > 0) {
+    return {
+      not_compared: unlisted
+        .map(([name, template]) =>
+          template.registry
+            ? `the kind ${name} names its screens through ${template.registry} (nhan_dien.${REGISTRY_KEY} of ${template.page}), which the counter does not read`
+            : `the kind ${name} names no file pattern of its screens in ${template.page}`,
+        )
+        .join("; "),
+    };
+  }
   const listed = git(repo, "ls-tree", "-r", "--name-only", head);
   const files = listed.status === 0 ? listed.stdout.split("\n").filter(Boolean) : [];
   const off = [];
   for (const [, template] of templates) {
     const reference =
       template.reference && screenLayout(repo, template.reference)
-        ? { file: template.reference, layout: screenLayout(repo, template.reference) }
+        ? {
+            file: template.reference,
+            layout: screenLayout(repo, template.reference, template.frames),
+          }
         : null;
     const ofKind = files.filter(
       (file) =>
@@ -640,7 +754,7 @@ function countRepositoryScreens(repo, head, templates) {
         template.globs.some((glob) => globPattern(glob).test(file)),
     );
     for (const file of ofKind) {
-      const layout = screenLayout(repo, file);
+      const layout = screenLayout(repo, file, template.frames);
       const why = layout && offTemplate(file, layout, template, reference);
       if (why) off.push(why);
     }
@@ -713,11 +827,23 @@ export function countConsistency({ repo, base, head, screens = [], pluginRepo = 
   if (revision(repo, "HEAD") !== to) {
     throw new Error(`${repo} is not checked out at ${head}: its ledgers would not be the build's`);
   }
-  const edits = git(repo, "--no-optional-locks", "status", "--porcelain", "--untracked-files=no");
-  if (edits.status !== 0) throw new Error(`git cannot read the state of ${repo}: ${edits.stderr}`);
-  if (edits.stdout.trim() !== "") {
+  const state = git(repo, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all");
+  if (state.status !== 0) throw new Error(`git cannot read the state of ${repo}: ${state.stderr}`);
+  const entries = state.stdout.split("\n").filter(Boolean);
+  const edits = entries.filter((entry) => !entry.startsWith("?? "));
+  if (edits.length > 0) {
     throw new Error(
-      `${repo} has edits not committed (${edits.stdout.trim().split("\n").length} file(s)): its ledgers and screens would not be the build's`,
+      `${repo} has edits not committed (${edits.length} file(s)): its ledgers and screens would not be the build's`,
+    );
+  }
+  // A file git does not follow is read like any other where the counter reads (the ledgers under
+  // design/, the screens and the files they import): it would be judged though the build has none.
+  const strays = entries
+    .map((entry) => entry.slice(3))
+    .filter((file) => file.startsWith("design/") || SOURCE.test(file));
+  if (strays.length > 0) {
+    throw new Error(
+      `${repo} has files git does not follow where the counter reads (${strays.slice(0, 3).join(", ")}${strays.length > 3 ? ", ..." : ""}): they are not the build's`,
     );
   }
   const catalog = catalogOf(repo);

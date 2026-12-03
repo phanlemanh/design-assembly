@@ -62,16 +62,18 @@ node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<
 `tools/scoreboard_consistency.mjs` (bài kiểm `tools/scoreboard_consistency_test.mjs`) đếm ở mọi repo, có sổ của plugin hay
 không, và in mỗi thước hai số: `counted` là phần lượt đo dựng hay chạm vào (câu 1a, số được phán), `repo` là cả repo ở HEAD
 (chẩn đoán). Nó bỏ tệp kiểm, cấu hình, mã sinh ra, thư viện nền (`components/ui/`, `packages/ui/`), tệp của khối lấy từ
-nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đúng như một bản plugin đã phát hành, và nêu những gì đã bỏ
+nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đúng như một bản của tệp ấy trong lịch sử của bản checkout chạy lệnh, và nêu những gì đã bỏ
 ở `left_out`; mọi thư mục khác được đếm, kể cả `design/`. Lệnh từ chối chạy khi không có `--screen` nào, khi bản sao không
-đứng ở HEAD của dải, hay khi bản sao có sửa đổi chưa commit. Cách đếm và đường lùi:
+đứng ở HEAD của dải, khi bản sao có sửa đổi chưa commit, hay có tệp git không theo dõi dưới `design/` hay ở tệp mã. Cách đếm và đường lùi:
 [quyết định 0165](../../wiki/decisions/0165-how-the-consistency-measures-count.md).
 
 - **D1:** nhu cầu của một linh kiện theo sổ khối khi có, không thì theo danh sách đóng mười bốn nhu cầu (`needs_from`);
   linh kiện không thuộc nhu cầu nào nêu ở `no_need`, linh kiện repo tự ghép ở `composed`, linh kiện repo định nghĩa chỉ trên
   một phần tử của một nhu cầu (mang nhu cầu ấy) ở `wrappers`, phần của linh kiện ghép ở `parts`.
 - **D2:** khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại (`template_from`; «page+first-screen»
-  khi trang có mà màn mẫu của nó không có); thiếu tệp màn, hay
+  khi trang có mà màn mẫu của nó không có); khung gồm cả lớp trình bày trang nêu (`lop_trinh_bay`), điều tệp của khung tự vẽ
+  không tính là màn dùng linh kiện cấm, và dòng `ngoai_le` có `khoi` cho phép một tệp; trang nêu màn qua sổ (`dang_ky`)
+  thì D2-repo «chưa đo»; thiếu tệp màn, hay
   một màn một mình không trang, thì không cho số (`not_compared`).
 - **D3:** cùng luật giá trị viết thẳng với M1, ở mọi thư mục mã, không cần sổ token.
 

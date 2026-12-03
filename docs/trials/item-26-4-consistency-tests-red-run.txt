@@ -128,3 +128,37 @@ SyntaxError: The requested module './scoreboard_run.mjs' does not provide an exp
 # node --test --test-name-pattern="forbids is off" tools/scoreboard_consistency_test.mjs
 
 ✖ D2: a screen laid out as its template that uses a component the page forbids is off
+
+# The second review of PR 276: the tests before the fixes (red run)
+# 2026-12-03, branch claude/stage-26-4-consistency
+# node --test tools/scoreboard_consistency_test.mjs
+
+✔ D3: raw values in what the run added, in any folder; the vendored library, tests and comments left out
+✔ D1: a need the run used with a component the repository did not use for it before counts once
+✔ D1: a component the repository composes in its own code answers no need itself; what it draws does
+✔ D1: a part of a compound component (InputGroupButton of InputGroup) is not a second button
+✔ D1: the closed list tells a need from a component's name, parts of a component are not one
+✔ D2: with no page of the kind, the first screen of the kind is its template, said so
+✔ D2: a screen alone of its kind with no page has nothing to be compared with
+✔ D2: a screen whose file the head does not have is not compared, and no number is given
+✔ D2: the page of the kind is the template: its frame, what it forbids, and its reference screen
+✔ D1: the catalog's need joins the closed list's when one component carries both
+✔ D3: a block taken from an outside source is left out, and the leaving out is said
+✔ the counter refuses a copy that does not stand at the head of the range
+✔ the layout of a screen is its outer frame and the order of its frame's own parts
+✔ the counting command prints the three measures for a range and its screens
+✔ the counter refuses a range given with no screen: D2 is never a silent 0
+✔ the counter refuses a copy with edits not committed: the ledgers and screens are read from it
+✔ the plugin's tool as one of its versions ships it is left out and said; what the run wrote beside it, and design/, count
+✔ D1: a component the repository defines over one element of a need answers that need, so a raw element beside it counts
+✔ D1: a name that starts with another component's is a part only when drawn inside it (IconButton is no part of Icon)
+✔ D2: a screen laid out as its template that uses a component the page forbids is off
+✔ D2: a page whose reference screen is not at the head keeps its frame, and says the first screen stood in
+✖ D2: what the frame itself draws is no use of a forbidden component by its screens
+✖ D2: an exception of the page lets one file use a forbidden component, and only that file
+✖ D2-repo: a kind whose page names its screens through a registry, not file patterns, is not compared
+✖ the counter refuses a copy with files git does not follow where it reads: a screen or design/
+✖ D1: a component of the base library's shape outside its folder (Slot or one element) answers the element's need
+✖ D2: with a frame named by the page, a screen's layout is read at the tree that draws it, not at a larger helper
+✖ D2: a screen that draws the frame's presentation layer the page names (lop_trinh_bay) draws the frame
+✖ D2: a page whose reference screen is the frame's own file makes the frame the template: a screen drawing it is on it

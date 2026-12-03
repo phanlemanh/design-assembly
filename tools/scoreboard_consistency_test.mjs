@@ -490,7 +490,7 @@ test("the counter refuses a copy with edits not committed: the ledgers and scree
   const { dir, base, head } = plain();
   writeFileSync(path.join(dir, "app/vendors/page.tsx"), "export default function Page() {}\n");
   assert.throws(() => countConsistency({ repo: dir, base, head, screens: LISTS }), /not committed/);
-  // A file git does not follow changes nothing the counter reads, and is no reason to refuse.
+  // A file git does not follow, outside design/ and the source files, is nothing the counter reads.
   git(dir, "checkout", "-q", "--", "app/vendors/page.tsx");
   writeFileSync(path.join(dir, "notes.txt"), "a note\n");
   assert.equal(countConsistency({ repo: dir, base, head, screens: LISTS }).D2.counted, 1);
@@ -624,4 +624,243 @@ test("D2: a page whose reference screen is not at the head keeps its frame, and 
   const [teams] = D2.screens;
   assert.equal(teams.template_from, "page+first-screen");
   assert.equal(teams.reference, "app/teams/page.tsx");
+});
+
+// ---- the second review of PR 276 ----
+
+// A page whose frame the repository draws in its own code; the frame itself draws a component the
+// page forbids screens to use directly.
+const FRAMED_PAGE = (extra = []) =>
+  lines(
+    "---",
+    "nhom: list",
+    "doi_tuong: A screen that shows many items of one type.",
+    "khuon:",
+    "  ten: ListFrame",
+    "  nhap: app/frames/list-frame.tsx",
+    "nhan_dien:",
+    '  - "app/*/page.tsx"',
+    "mau_dang_chay:",
+    "  tep: app/orders/page.tsx",
+    "khe_bat_buoc: []",
+    "cam_ngoai_khuon: [Card, Spinner]",
+    ...extra,
+    "nhan_viec: Find one item",
+    "---",
+  );
+const FRAME = lines(
+  'import { Card } from "@/components/ui/card";',
+  "export function ListFrame({ children }) {",
+  "  return (",
+  "    <Card>",
+  "      <Spinner />",
+  "      {children}",
+  "    </Card>",
+  "  );",
+  "}",
+);
+const framedScreen = (title, inside = "") =>
+  lines(
+    'import { ListFrame } from "../frames/list-frame";',
+    "export default function Page() {",
+    "  return (",
+    `    <ListFrame title="${title}">`,
+    `      <DataTable rows={[]}>${inside}</DataTable>`,
+    "    </ListFrame>",
+    "  );",
+    "}",
+  );
+const FRAMED_SCREENS = [
+  { id: "orders", kind: "list", file: "app/orders/page.tsx" },
+  { id: "teams", kind: "list", file: "app/teams/page.tsx" },
+];
+
+test("D2: what the frame itself draws is no use of a forbidden component by its screens", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    "design/patterns/list.md": FRAMED_PAGE(["ngoai_le: []"]),
+    "app/frames/list-frame.tsx": FRAME,
+    "app/orders/page.tsx": framedScreen("Orders"),
+  });
+  const head = commit(dir, { "app/teams/page.tsx": framedScreen("Teams") });
+  const { D2 } = countConsistency({ repo: dir, base, head, screens: FRAMED_SCREENS });
+  assert.equal(D2.counted, 0, JSON.stringify(D2.screens));
+  assert.ok(D2.screens.every((screen) => screen.off === false));
+});
+
+test("D2: an exception of the page lets one file use a forbidden component, and only that file", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    "design/patterns/list.md": FRAMED_PAGE([
+      "ngoai_le:",
+      "  - tep: app/teams/page.tsx",
+      "    khoi: Spinner",
+      "    ly_do: the loading of one section inside a body already loaded",
+    ]),
+    "app/frames/list-frame.tsx": FRAME,
+    "app/orders/page.tsx": framedScreen("Orders"),
+  });
+  const head = commit(dir, {
+    "app/teams/page.tsx": framedScreen("Teams", "<Spinner />"),
+    "app/vendors/page.tsx": framedScreen("Vendors", "<Spinner />"),
+  });
+  const screens = [
+    ...FRAMED_SCREENS,
+    { id: "vendors", kind: "list", file: "app/vendors/page.tsx" },
+  ];
+  const { D2 } = countConsistency({ repo: dir, base, head, screens });
+  const off = D2.screens.filter((screen) => screen.off).map((screen) => screen.id);
+  assert.deepEqual(off, ["vendors"], JSON.stringify(D2.screens));
+  assert.match(D2.screens.find((screen) => screen.id === "vendors").why, /Spinner/);
+});
+
+test("D2-repo: a kind whose page names its screens through a registry, not file patterns, is not compared", () => {
+  const dir = repo();
+  const page = FRAMED_PAGE(["ngoai_le: []"]).replace(
+    'nhan_dien:\n  - "app/*/page.tsx"\n',
+    "nhan_dien:\n  dang_ky: app/host.tsx\n  kind: [orders, teams]\n",
+  );
+  assert.match(page, /dang_ky/);
+  const base = commit(dir, {
+    "design/patterns/list.md": page,
+    "app/frames/list-frame.tsx": FRAME,
+    "app/orders/page.tsx": framedScreen("Orders"),
+  });
+  const head = commit(dir, { "app/teams/page.tsx": framedScreen("Teams") });
+  const { D2 } = countConsistency({ repo: dir, base, head, screens: FRAMED_SCREENS });
+  assert.equal(D2.counted, 0);
+  assert.equal(typeof D2.repo, "object", JSON.stringify(D2.repo));
+  assert.match(D2.repo.not_compared, /list.*app\/host\.tsx/);
+});
+
+test("the counter refuses a copy with files git does not follow where it reads: a screen or design/", () => {
+  const { dir, base, head } = plain();
+  write(dir, { "app/extra/page.tsx": lines("export default function Page() {}") });
+  assert.throws(() => countConsistency({ repo: dir, base, head, screens: LISTS }), /not follow/);
+  rmSync(path.join(dir, "app/extra"), { recursive: true });
+  write(dir, { "design/patterns/list.md": PAGE });
+  assert.throws(() => countConsistency({ repo: dir, base, head, screens: LISTS }), /not follow/);
+});
+
+test("D1: a component of the base library's shape outside its folder (Slot or one element) answers the element's need", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    "src/components/button.tsx": lines(
+      'import { Slot } from "@radix-ui/react-slot";',
+      "function Button({ asChild = false, ...props }) {",
+      '  const Comp = asChild ? Slot : "button";',
+      '  return <Comp data-slot="button" {...props} />;',
+      "}",
+      "export { Button };",
+    ),
+    "src/app/a/page.tsx": lines(
+      "export default function Page() {",
+      "  return <main><Button>Go</Button></main>;",
+      "}",
+    ),
+  });
+  const head = commit(dir, {
+    "src/app/b/page.tsx": lines(
+      "export default function Page() {",
+      "  return <main><button>Go</button></main>;",
+      "}",
+    ),
+  });
+  const screens = [{ id: "b", kind: "form", file: "src/app/b/page.tsx" }];
+  const { D1 } = countConsistency({ repo: dir, base, head, screens });
+  assert.deepEqual(D1.wrappers, [{ name: "Button", need: "button" }]);
+  assert.equal(D1.counted, 1, JSON.stringify(D1.needs));
+});
+
+test("D2: with a frame named by the page, a screen's layout is read at the tree that draws it, not at a larger helper", () => {
+  const sheet = (title, helper) =>
+    lines(
+      'import { ListFrame } from "../frames/list-frame";',
+      "export default function Page() {",
+      `  return <ListFrame title="${title}" body={<Body />} />;`,
+      "}",
+      "function Body() {",
+      "  return (",
+      ...helper,
+      "  );",
+      "}",
+    );
+  const dir = repo();
+  const base = commit(dir, {
+    "design/patterns/list.md": FRAMED_PAGE(["ngoai_le: []"]),
+    "app/frames/list-frame.tsx": FRAME,
+    "app/orders/page.tsx": sheet("Orders", [
+      "    <section><DataTable rows={[]} /><Pager /></section>",
+    ]),
+  });
+  const head = commit(dir, {
+    "app/teams/page.tsx": sheet("Teams", [
+      "    <div>",
+      "      <Stats />",
+      "      <History />",
+      "      <section><Notes /></section>",
+      "    </div>",
+    ]),
+  });
+  const { D2 } = countConsistency({ repo: dir, base, head, screens: FRAMED_SCREENS });
+  assert.deepEqual(
+    D2.screens.map((screen) => screen.layout),
+    ["ListFrame > (no part)", "ListFrame > (no part)"],
+  );
+  assert.equal(D2.counted, 0, JSON.stringify(D2.screens));
+  assert.deepEqual(layoutOf("<A><B /></A>; <C />", "C"), { frame: "C", parts: [] });
+});
+
+test("D2: a screen that draws the frame's presentation layer the page names (lop_trinh_bay) draws the frame", () => {
+  const dir = repo();
+  const page = FRAMED_PAGE(["ngoai_le: []"]).replace(
+    "  nhap: app/frames/list-frame.tsx\n",
+    "  nhap: app/frames/list-frame.tsx\n  lop_trinh_bay: ListLayer\n",
+  );
+  assert.match(page, /lop_trinh_bay/);
+  const base = commit(dir, {
+    "design/patterns/list.md": page,
+    "app/frames/list-frame.tsx": FRAME,
+    "app/orders/page.tsx": lines(
+      'import { ListFrame } from "../frames/list-frame";',
+      "export default function Page() {",
+      '  return <ListFrame title="Orders" />;',
+      "}",
+    ),
+  });
+  const head = commit(dir, {
+    "app/teams/page.tsx": lines(
+      'import { ListLayer } from "../frames/list-layer";',
+      "export default function Page() {",
+      '  return <ListLayer title="Teams" />;',
+      "}",
+    ),
+  });
+  const { D2 } = countConsistency({ repo: dir, base, head, screens: FRAMED_SCREENS });
+  assert.deepEqual(
+    D2.screens.map((screen) => [screen.layout, screen.off]),
+    [
+      ["ListFrame > (no part)", false],
+      ["ListFrame > (no part)", false],
+    ],
+    JSON.stringify(D2.screens),
+  );
+});
+
+test("D2: a page whose reference screen is the frame's own file makes the frame the template: a screen drawing it is on it", () => {
+  const dir = repo();
+  const page = FRAMED_PAGE(["ngoai_le: []"]).replace(
+    "  tep: app/orders/page.tsx\n",
+    "  tep: app/frames/list-frame.tsx\n",
+  );
+  assert.match(page, /tep: app\/frames\/list-frame\.tsx/);
+  const base = commit(dir, {
+    "design/patterns/list.md": page,
+    "app/frames/list-frame.tsx": FRAME,
+    "app/orders/page.tsx": framedScreen("Orders"),
+  });
+  const head = commit(dir, { "app/teams/page.tsx": framedScreen("Teams") });
+  const { D2 } = countConsistency({ repo: dir, base, head, screens: FRAMED_SCREENS });
+  assert.equal(D2.counted, 0, JSON.stringify(D2.screens));
+  assert.ok(D2.screens.every((screen) => screen.reference === "app/frames/list-frame.tsx"));
 });
