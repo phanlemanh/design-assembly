@@ -11,14 +11,14 @@ links:
 sources:
   - "chủ repo, 2026-12-03, gõ ở phiên: lúc thiết lập ban đầu đã thống nhất vài nguyên tắc UX — Claude như chuyên gia tư vấn, cố vấn hàng đầu dẫn dắt; Claude đề xuất, người dùng chọn; chọn dựa trên hình hay tương tác, như cách /design tạo một artifact cho người dùng chọn — «Những điều này có nên bổ sung vào? nếu bổ sung vào thì làm như thế nào?»"
   - "chủ repo, 2026-12-03: «Soạn bản 2», đáp câu «Soạn bản 2 của đường hướng có thêm N9 để anh duyệt?»"
+  - "chủ repo, 2026-12-03: «Duyệt bản 2», ngày 2026-12-03, đáp câu «Duyệt đường hướng bản 2 với N9 như đã soạn?»"
 ---
 
 # 0164 Đường hướng bản 2: cố vấn dẫn, chủ repo chọn bằng mắt
 
 ## Status
 
-Proposed, 2026-12-03. Chờ chủ repo duyệt bản 2 của đường hướng. Khi chủ repo duyệt, trạng thái đổi thành Accepted kèm
-lời duyệt nguyên văn, và dòng đầu của đường hướng thôi ghi «chờ duyệt».
+Accepted, 2026-12-03. Chủ repo: «Duyệt bản 2», ngày 2026-12-03, đáp câu «Duyệt đường hướng bản 2 với N9 như đã soạn?». Đường hướng bản 2 có hiệu lực từ ngày ấy.
 
 ## Context
 

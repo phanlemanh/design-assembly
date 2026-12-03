@@ -179,3 +179,4 @@ giới hạn đóng. Chúng giải thích vì sao K và C đổi; chúng không 
 - 2026-12-03: chủ repo hỏi có nên thêm các nguyên tắc UX thống nhất lúc đầu (Claude là cố vấn hàng đầu dẫn dắt;
   Claude đề xuất, người dùng chọn; chọn bằng hình hay bản bấm được), rồi đáp «Soạn bản 2» cho câu «Soạn bản 2 của
   đường hướng có thêm N9 để anh duyệt?». N9 thêm vào đây cùng nguồn của nó.
+- 2026-12-03: chủ repo «Duyệt bản 2», ngày 2026-12-03, đáp câu «Duyệt đường hướng bản 2 với N9 như đã soạn?». Bản 2 của wiki/charter.md có hiệu lực.

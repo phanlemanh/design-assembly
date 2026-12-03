@@ -11,13 +11,14 @@ sources:
   - docs/charter/decision-sheet.md
   - "chủ repo, 2026-12-02: «Đúng ý tôi» (câu 1, 15, 16) và «Theo khuyến nghị» (mười ba câu còn lại)"
   - "chủ repo, 2026-12-03: «Soạn bản 2», đáp câu «Soạn bản 2 của đường hướng có thêm N9 để anh duyệt?»"
+  - "chủ repo, 2026-12-03: «Duyệt bản 2», ngày 2026-12-03, đáp câu «Duyệt đường hướng bản 2 với N9 như đã soạn?»"
   - wiki/decisions/0019-show-then-ask.md
   - wiki/decisions/0065-new-shows-whole-directions-before-any-single-value.md
 ---
 
 # Đường hướng của design-assembly
 
-Bản 2, chờ chủ repo duyệt (bản 1 duyệt ngày 2026-12-02). Trang này đứng dưới [đường hướng chung ba kho](../docs/charter/three-repos.md)
+Bản 2, chủ repo duyệt ngày 2026-12-03 (bản 1 ngày 2026-12-02). Trang này đứng dưới [đường hướng chung ba kho](../docs/charter/three-repos.md)
 và trên kế hoạch, mọi đề bài, mọi quyết định của kho này: chỗ nào trang dưới nói khác thì trang này thắng. Chỉ lời chủ
 repo đổi được nó, và mỗi lần đổi là một bản mới ở mục cuối. Từng câu lấy từ nguồn nào:
 [bản nháp có ghi nguồn](../docs/charter/design-assembly-draft.md).
@@ -162,6 +163,6 @@ Chúng giải thích vì sao K và C đổi; chúng không là lý do để làm
 - Bản 1, 2026-12-02. Chủ repo: «Đúng ý tôi» và «Theo khuyến nghị», trên [tờ quyết](../docs/charter/decision-sheet.md)
   mười sáu câu, mọi câu nhận phương án `a`. Bản quyết định
   [0162](decisions/0162-the-charter-and-what-holds-it.md).
-- Bản 2, 2026-12-03, chờ chủ repo duyệt. Thêm N9 và một dòng ở mục Authority, theo lời chủ repo về các nguyên tắc
+- Bản 2, 2026-12-03. Chủ repo: «Duyệt bản 2», ngày 2026-12-03, đáp câu «Duyệt đường hướng bản 2 với N9 như đã soạn?». Thêm N9 và một dòng ở mục Authority, theo lời chủ repo về các nguyên tắc
   UX thống nhất lúc đầu; không bỏ gì của bản 1. Bản quyết định
   [0164](decisions/0164-charter-v2-the-advisor-leads-the-owner-chooses-by-sight.md).

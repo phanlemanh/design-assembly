@@ -7,7 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
-- 2026-12-03 — Soạn đường hướng bản 2, chờ chủ repo duyệt: nguyên tắc N9 «Cố vấn dẫn, chủ repo chọn bằng mắt» và một dòng ở Authority — [0164](decisions/0164-charter-v2-the-advisor-leads-the-owner-chooses-by-sight.md), [đường hướng](charter.md).
+- 2026-12-03 — Đường hướng bản 2, chủ repo duyệt («Duyệt bản 2»): nguyên tắc N9 «Cố vấn dẫn, chủ repo chọn bằng mắt» và một dòng ở Authority — [0164](decisions/0164-charter-v2-the-advisor-leads-the-owner-chooses-by-sight.md), [đường hướng](charter.md).
 - 2026-12-03 — Mở giai đoạn 26 song song với 22 theo lời chủ repo; mục 26.1 khai bộ năm ca, chủ repo giữ cả năm (ba repo bỏ đi, CRM và Inventory chỉ đọc) trên sáu trục, cùng `make cases-check` đếm phần đã phủ (62 trên 115 cặp) và nêu khoảng chưa phủ — [tờ bảng ca](../docs/trials/stage-26-case-sheet.md), [0163](decisions/0163-stage-26-review-against-the-charter.md).
 - 2026-12-02 — Kế hoạch thêm giai đoạn 26 «Rà theo đường hướng» (serves G1–G4): bộ năm ca dùng CRM và Inventory cùng ba repo bỏ đi, hợp đồng «Bản design system», rà năng lực, lượt đo ba trên bộ ca kèm thước nhất quán, bốn đề bài, dựng và đo lại; mục 22.5 và giai đoạn 23 nhập vào — [0163](decisions/0163-stage-26-review-against-the-charter.md).
 - 2026-12-02 — Đường hướng bản 1 được chủ repo duyệt («Đúng ý tôi», «Theo khuyến nghị»: mười sáu câu, mọi câu phương án a) và thành `wiki/charter.md`; ba chỗ giữ nó: `CLAUDE.md` nạp trang, đề bài từ 0025 có mục «Charter fit», giai đoạn từ 26 có `serves`, giữ bằng `make charter-check`; các luật bị thay chưa đổi trong mã — [0162](decisions/0162-the-charter-and-what-holds-it.md), [đường hướng](charter.md).
