@@ -253,9 +253,14 @@ export const unreadLine = (problem) =>
 // What the check reads of the branch for the repository at `root`: the ledger of screens and the
 // domain model where this branch left the main one. `base` is null where nothing is compared, with
 // `note` saying why, or with `problem` where git is there and cannot say. `main` names the main
-// branch where it has another name.
-export function readStructureBranch(root, check = STRUCTURE_FIRST_CHECK, main = null) {
-  const found = branchBase(root, { main: check.main ?? main });
+// branch where it has another name. With `fetch` false a shallow checkout is not fetched into.
+export function readStructureBranch(
+  root,
+  check = STRUCTURE_FIRST_CHECK,
+  main = null,
+  { fetch = true } = {},
+) {
+  const found = branchBase(root, { main: check.main ?? main, fetch });
   if (found === null) return { base: null, note: NOT_IN_GIT };
   if (found.problem) return { base: null, problem: found.problem };
   if (found.unborn) return { base: null, note: NO_COMMIT };

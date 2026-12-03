@@ -1877,7 +1877,9 @@ function coveredPairs(state) {
   );
 }
 
-export function readState(root) {
+// With `fetch` false, a shallow checkout's history is never fetched: a reader that writes nothing,
+// such as the audit's seven parts, reads the branch as git has it, and says so where it lacks it.
+export function readState(root, { fetch = true } = {}) {
   const read = (file) => {
     const full = path.join(root, file);
     return existsSync(full) ? readFileSync(full, "utf8") : null;
@@ -1949,6 +1951,7 @@ export function readState(root) {
           stylesheet,
           ledger: FILES.ledger,
           main: asking.find((check) => check.main)?.main ?? null,
+          fetch,
         });
   const testsOf = asking.find((check) => check.tests)?.tests;
   const choosing = checks.find((check) => check.kind === "choose-first") ?? null;
@@ -2012,11 +2015,13 @@ export function readState(root) {
     waiting: asking.length === 0 ? null : waitingOf(root, rows),
     branch,
     // What the check that holds the choice compares: read only where a check asks.
-    choice: choosing ? readChoice(root, choosing) : null,
+    choice: choosing ? readChoice(root, choosing, { fetch }) : null,
     // The ledger of screens and the model where this branch left the main one: read only where
     // the check that holds structure first is laid.
     structureBranch: structuring
-      ? readStructureBranch(root, structuring, checks.find((check) => check.main)?.main ?? null)
+      ? readStructureBranch(root, structuring, checks.find((check) => check.main)?.main ?? null, {
+          fetch,
+        })
       : null,
     // The family core the repository pinned, and how it holds each answer: read only where the
     // check of its locked answers is laid.

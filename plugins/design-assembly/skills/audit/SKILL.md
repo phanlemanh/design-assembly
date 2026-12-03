@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Audit a repository's design system without changing it — measure how many of the standard design decisions it answers, say which are held, claimed, recorded, not held, bypassed or have no row, which deliverable tier the repository has reached, what the next tier is missing, and which skill to run next. Works on any repository, whether it has no design system, a partial one or a complete one. Use when the user asks where their design system stands, how deterministic or complete it is, what to do next, or why a design check fails.
+description: Audit a repository's design system without changing it — measure how many of the standard design decisions it answers, say which are held, claimed, recorded, not held, bypassed or have no row, which deliverable tier the repository has reached, what the next tier is missing, and which skill to run next; or, with --parts, how far it reaches each of the seven parts of the design system release. Works on any repository, whether it has no design system, a partial one or a complete one. Use when the user asks where their design system stands, how deterministic or complete it is, what to do next, or why a design check fails.
 ---
 
 # Audit the design system of a repository
@@ -132,5 +132,40 @@ command is run, never against the repository. With `--json`, `files` lists what 
   says so. Do not present it as a conformance report.
 - Give the person the path the screen prints after `document:`. Do not rewrite the document's
   findings in your own words, and do not add a recommendation it does not make.
+
+## 7. The seven parts of the design system release
+
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/audit.mjs --target <repo> --parts` prints seven lines, one for
+each part of the release: P1 decisions and principles,
+P2 foundations, P3 frame, P4 components, P5 contract with the builder, P6 gate, P7 version. Each
+line is `P<n> <state> — <reason>`, the state one of:
+
+- `tới`: its files are there, their checks pass, and what it decides reaches the builder: the rules
+  page names it, or sends the builder to the screen brief that reads it.
+- `lùi`: it runs on the plugin's fallback (the standard decisions, the floor's tokens, the owned
+  frame, the starter kit). Not a fault. The reason says whether the fallback is declared; no
+  repository can declare one yet, so it says it is not.
+- `chưa tới`: a file is missing, a check fails, or what is decided does not reach the builder. The
+  reason names the first thing found. Among them: no principle written at all (P1); a typeface or
+  icon set in use with no pin in `design/sources/` (P2); a frame the plugin cannot read yet, a
+  registry the library's settings name or a frame of the repository's own, even beside the owned
+  frame (P3, gap S1); a rules page whose front matter does not read (P5); a stamp that git shows
+  was upgraded, since an upgrade leaves no release note yet (P7, gap S4).
+
+It is asked alone: `--all`, `--out` and `--format` are refused beside it. `--json` gives the same
+seven parts as data. It ends with `0` for any folder it can read, whatever the parts say, and with
+`2` when the target is not a folder. It writes nothing and runs no `make` and no build. The gate's
+checks are this plugin's, run in memory as the rest of the audit runs them, and P6 says so with the
+plugin's version when the stamp names another. Two things run outside the process. Git is read
+with several commands (`rev-parse`, `merge-base`, `ls-tree`, `show`, `diff`, `ls-files`,
+`check-ignore`, `log`): no lock is taken, the index is read through a copy so a refresh never
+reaches it, and nothing is fetched, not in a shallow clone nor for an object a partial clone left
+out. The checks of a lint decision run the repository's own `eslint.config.*` in a child process:
+that file is the repository's code, so what it does when loaded is the repository's, and the
+command cannot promise it only reads. A file the repository keeps out of git that is not written
+yet is named, not counted as a failure.
+
+Give the seven lines as printed. Do not turn a `lùi` into a fault, and do not call a part `tới`
+that the command did not.
 
 Use the terms in `references/vocabulary.json`.
