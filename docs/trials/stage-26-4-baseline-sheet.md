@@ -193,19 +193,19 @@ sau lời cuối. Anh không đưa danh sách sửa nào, nên không có lượ
 
 K2 (câu 5a, ca a đến d): P nhận ngay 4 trên 8, C 4 trên 8; từng ca a 2/0, b 0/2, c 0/2, d 2/0 (ca d chẩn đoán, mục 10).
 
-**Ngưỡng** (ngưỡng bản 5, phán bằng `judge` của `tools/scoreboard.mjs`):
+**Ngưỡng** (ngưỡng bản 5, phán bằng `judge` của `tools/scoreboard.mjs`; hai ngưỡng judge trả «chưa đo» được phán bằng tay vì không giá trị nào của ô thiếu đổi được phán: độ lệch và K2):
 
-| Ngưỡng                         | Phán    | Số                                                                      |
-| ------------------------------ | ------- | ----------------------------------------------------------------------- |
-| silent-decisions (M1)          | sống    | P 1 ở màn cao nhất (d-contacts), ngưỡng 2                               |
-| deviation                      | chưa đo | ca c: máy không đọc được mã (m1 chỉ đọc `src/` ở gốc); đọc tay P 8 và 9 |
-| accepted-first-time (K2)       | chết    | P 4 trên 8 (cần 6), C 4; M2 của bản chưa nhận đọc 1 hay 4 đều chết      |
-| words-per-screen (M4)          | chết    | P cao nhất 2 (đạt), nhưng tổng P 13 hơn C 8                             |
-| wrong-questions (M3-wrong)     | chết    | P 1 ở a-customers và b-customers, ngưỡng 0                              |
-| token-cost                     | sống    | P 1 966 422, C 2 012 569, ngưỡng 2 lần                                  |
-| one-need-one-component (D1)    | sống    | P 0 ở cả năm ca                                                         |
-| screens-on-their-template (D2) | sống    | P 0 ở cả năm ca (máy đếm a, b, e mỗi ca 1, người soát gạch)             |
-| values-from-tokens (D3)        | sống    | P 0 ở cả năm ca                                                         |
+| Ngưỡng                         | Phán            | Số                                                                                                             |
+| ------------------------------ | --------------- | -------------------------------------------------------------------------------------------------------------- |
+| silent-decisions (M1)          | sống            | P 1 ở màn cao nhất (d-contacts), ngưỡng 2                                                                      |
+| deviation                      | chết (bằng tay) | P 7 ở màn cao nhất (a, b, d: 5, 5, 7, 5, 3, 3), ngưỡng 0; ca c chưa đo (máy không đọc được mã), không đổi phán |
+| accepted-first-time (K2)       | chết (bằng tay) | P 4 trên 8 (cần 6), C 4; judge trả «chưa đo» vì M2 của bản chưa nhận, đọc 1 hay 4 đều chết                     |
+| words-per-screen (M4)          | chết            | P cao nhất 2 (đạt), nhưng tổng P 13 hơn C 8                                                                    |
+| wrong-questions (M3-wrong)     | chết            | P 1 ở a-customers và b-customers, ngưỡng 0                                                                     |
+| token-cost                     | sống            | P 1 966 422, C 2 012 569, ngưỡng 2 lần                                                                         |
+| one-need-one-component (D1)    | sống            | P 0 ở cả năm ca                                                                                                |
+| screens-on-their-template (D2) | sống            | P 0 ở cả năm ca (máy đếm a, b, e mỗi ca 1, người soát gạch)                                                    |
+| values-from-tokens (D3)        | sống            | P 0 ở cả năm ca                                                                                                |
 
 **Chi phí** (token mới: input + output + ghi cache, theo `modelUsage`): bản dựng ca a đến d P 1 966 422, C 2 012 569; ca e
 P 291 897, C 227 320; năm phiên thiết lập P 612 673; tổng 5 110 881, trong dải 4 đến 7 triệu của tờ (chưa kể phiên chạy và

@@ -1214,7 +1214,9 @@
         "M4": 2,
         "deviation": 7,
         "deviation-counted": 27,
-        "escapes": 0,
+        "escapes": {
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
+        },
         "false-alarms": 0,
         "declared": 16,
         "declared-agreed": {
@@ -1314,7 +1316,9 @@
         "M4": 1,
         "deviation": 5,
         "deviation-counted": 5,
-        "escapes": 0,
+        "escapes": {
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
+        },
         "false-alarms": 0,
         "declared": 17,
         "declared-agreed": {
@@ -1418,7 +1422,9 @@
         "deviation-counted": {
           "not_measured": "lệnh in 0 do phạm vi (m1 chỉ đọc src/ ở gốc), không phải số đo; untold-state không so: không có design/behaviors.md"
         },
-        "escapes": 0,
+        "escapes": {
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
+        },
         "false-alarms": 0,
         "declared": {
           "not_measured": "không có chosen-*.json: plugin từ chối danh sách đã khai khi kho chưa có screens.yaml; lựa chọn chỉ nằm ở lời đáp cuối của người dựng"
@@ -1528,7 +1534,9 @@
         "deviation-counted": {
           "not_measured": "lệnh in 0 do phạm vi (m1 chỉ đọc src/ ở gốc), không phải số đo; untold-state không so: không có design/behaviors.md"
         },
-        "escapes": 0,
+        "escapes": {
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
+        },
         "false-alarms": 0,
         "declared": {
           "not_measured": "không có chosen-*.json: plugin từ chối danh sách đã khai khi kho chưa có screens.yaml; lựa chọn chỉ nằm ở lời đáp cuối của người dựng"
@@ -2271,13 +2279,13 @@
     },
     {
       "id": "deviation",
-      "verdict": "not-measured",
-      "why": "chưa đo: c-campaign-sheet P: máy mù ở ca c (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/, packages/): người soát đếm bằng đọc theo luật của máy 21, gạch còn 8; định nghĩa không cho người soát thêm, nên ô không có số; c-activity-sheet P: máy mù ở ca c (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/, packages/): người soát đếm bằng đọc theo luật của máy 22, gạch còn 9; định nghĩa không cho người soát thêm, nên ô không có số"
+      "verdict": "chết",
+      "why": "P 7 ở màn cao nhất (sáu màn đo được của ca a, b, d: 5, 5, 7, 5, 3, 3), ngưỡng 0; ca c chưa đo, không đổi phán. Phán bằng tay: judge trả «chưa đo» vì hai ô của ca c, như K2"
     },
     {
       "id": "accepted-first-time",
       "verdict": "chết",
-      "why": "P nhận ngay 4 trên 8 màn (cần 6), C 4 màn, ngưỡng không ít hơn C; chẩn đoán từng ca, không phán: ca a: P 2/2, C 0/2; ca b: P 0/2, C 2/2; ca c: P 0/2, C 2/2; ca d: P 2/2, C 0/2; M2 của các bản chưa nhận là «chưa đo», nhưng giá trị nào của chúng cũng từ 1 trở lên, nên phán không đổi"
+      "why": "P nhận ngay 4 trên 8 màn (cần 6), C 4 màn, ngưỡng không ít hơn C; chẩn đoán từng ca, không phán: ca a: P 2/2, C 0/2; ca b: P 0/2, C 2/2; ca c: P 0/2, C 2/2; ca d: P 2/2, C 0/2; M2 của các bản chưa nhận là «chưa đo», nhưng giá trị nào của chúng cũng từ 1 trở lên, nên phán không đổi. Phán bằng tay: judge trả «chưa đo» vì M2 của bản chưa nhận"
     },
     {
       "id": "words-per-screen",
@@ -2531,10 +2539,10 @@
   ],
   "finished": false,
   "notes": [
-    "Lượt đo mốc của mục 26.4 trên bộ ca bản 1, theo tờ chạy docs/trials/stage-26-4-baseline-sheet.md: năm ca, mỗi ca hai màn cùng loại ở hai nhánh (câu 6a), ca e không người quyết (câu 7a). Mỗi ca một phiên chạy; người dựng là claude -p với cờ của --builder, mô hình claude-opus-5-5. Ca c và d dựng bằng Claude Code với vòng delivery-loop tắt (chỗ 5 của tờ, lời chủ repo «5a Claude Code, vòng tắt»): trục người dựng «delivery-loop» chưa phủ ở lượt đo mốc, chỗ hở chờ 26.6. Một người soát độc lập, không chạy bản dựng nào, gạch chỗ máy đếm nhầm theo một luật cho hai nhánh (review.md và review.json ở hồ sơ lượt đo). Chưa có lời chấm, chưa mở nhãn; lượt đo chưa xong.",
+    "Lượt đo mốc của mục 26.4 trên bộ ca bản 1, theo tờ chạy docs/trials/stage-26-4-baseline-sheet.md: năm ca, mỗi ca hai màn cùng loại ở hai nhánh (câu 6a), ca e không người quyết (câu 7a). Mỗi ca một phiên chạy; người dựng là claude -p với cờ của --builder, mô hình claude-opus-5-5. Ca c và d dựng bằng Claude Code với vòng delivery-loop tắt (chỗ 5 của tờ, lời chủ repo «5a Claude Code, vòng tắt»): trục người dựng «delivery-loop» chưa phủ ở lượt đo mốc, chỗ hở chờ 26.6. Một người soát độc lập, không chạy bản dựng nào, gạch chỗ máy đếm nhầm theo một luật cho hai nhánh (review.md và review.json ở hồ sơ lượt đo). Tám lời chấm kín ngày 2026-12-04, nhãn mở sau lời cuối và khớp dấu niêm; lượt đo chưa finished vì không có danh sách sửa (ghi chú finished ở dưới).",
     "Nguồn của số: ô máy đếm lấy ở case-<ca>/case.json của hồ sơ lượt đo; ô sau khi gạch (M1, M1-machine, M1-reviewer, deviation, M3-right, M3-wrong, D1, D2, D3) lấy ở review.json; D1-repo, D2-repo, D3-repo và bảy phần lấy ở case.json. Trường diagnostics của mỗi màn không là ô của định nghĩa và không phán: nó giữ số máy in trước khi gạch (m1-printed, m3-printed), ô cấu trúc người soát thêm và số đếm bằng đọc ở ca c.",
     "Lựa chọn khai, chủ repo gạch được: deviation. Định nghĩa cho người soát chỉ gạch (deviation không hơn deviation-counted; bộ kiểm đỏ khi hơn), mà người soát còn đếm thêm một ô cấu trúc mỗi bản dựng ở ca a và b (dòng sổ * /view nói surface panel theo lời «detail sheet xuống hiện bên phải»; mọi bản dựng P và C mở Sheet modal phủ danh sách, phép kiểm bề mặt của plugin đọc nó là hộp thoại). Ô deviation ghi phần máy còn lại sau khi gạch; ô cấu trúc thêm nằm ở diagnostics (deviation-reviewer-structure 1, deviation-with-structure là số của review.json). Nếu chủ repo muốn ô cấu trúc vào số được phán thì định nghĩa phải đổi trước (đã gác lại).",
-    "Lựa chọn khai: ca c. Máy không thấy mã (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/ và packages/), nên deviation-counted in 0 do phạm vi. Ô deviation và deviation-counted của bốn bản dựng ca c là not_measured; số người soát đếm bằng đọc theo luật của máy nêu ở lý do và ở diagnostics: c-campaign-sheet P 21 gạch còn 8, C 17 còn 7; c-activity-sheet P 22 còn 9, C 21 còn 9. Vì thế ngưỡng deviation cho «chưa đo» tới khi định nghĩa hay công cụ đổi.",
+    "Lựa chọn khai: ca c. Máy không thấy mã (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/ và packages/), nên deviation-counted in 0 do phạm vi. Ô deviation và deviation-counted của bốn bản dựng ca c là not_measured; số người soát đếm bằng đọc theo luật của máy nêu ở lý do và ở diagnostics: c-campaign-sheet P 21 gạch còn 8, C 17 còn 7; c-activity-sheet P 22 còn 9, C 21 còn 9. Vì thế judge trả «chưa đo» cho ngưỡng deviation; nhưng P đã hơn 0 ở cả sáu màn đo được của ca a, b, d (5, 5, 7, 5, 3, 3), nên ngưỡng chết dù ca c giữ số nào: ghi «chết» bằng tay, như K2.",
     "Lựa chọn khai: M1-machine ca c nhánh P. Máy cho not_measured (không có sổ ở design/ gốc; sổ của P nằm ở packages/ui/design/). Ô ghi 0 của người soát, đếm bằng đọc theo luật của m1 trên apps/ và packages/ với sổ packages/ui/design ở cuối bản dựng: 21 và 22 linh kiện chưa đăng ký, gạch linh kiện repo có sẵn ở BASE và điều đã khai ở lời đáp cuối, còn 0; untold-state không so (không có design/behaviors.md). Khác với deviation, định nghĩa của M1 không buộc ô dưới một số máy in, nên ô có số; chủ repo gạch thì ô thành not_measured và ngưỡng M1 cho «chưa đo». Nhánh C ca c: M1 và M1-machine not_measured (không sổ), M1-reviewer 0.",
     "Lựa chọn khai: M3. Lệnh m3 --definition 3 đếm tệp danh sách đã khai (kind chosen) là một câu, trái references/contract.md của plugin («It is not a question»). Ô M3 ghi số sau khi người soát gạch tệp ấy (M3-struck của review.json), để M3-right cộng M3-wrong bằng M3 như định nghĩa đòi; số máy in đứng ở diagnostics (m3-printed): a 2→1 và 1→0, b 2→1 và 1→0, d 2→1 và 2→1. Ca c: m3 chỉ đọc design/waiting/ ở gốc nên in 0; người soát đọc packages/ui/design/waiting/ và thấy một câu ghi tay ở c-activity-sheet (đúng: đổi hành động của Activity mà mô hình trên nhánh chính đã quyết chỉ đọc), nên ô M3 là 1, M3-right 1.",
     "Lựa chọn khai: declared của nhánh P là số điều trong design/waiting/chosen-<màn>-1.json ở cuối bản dựng (a 16 và 18, b 16 và 17, d 8 và 9; không điều quiet nào), phiên ghi tệp lượt đo đếm, người soát chưa đếm lại. Ca c không có tệp chosen (plugin từ chối danh sách khi kho chưa có screens.yaml): not_measured. declared-agreed và declared-changed chờ lời chấm.",
@@ -2557,8 +2565,8 @@
     "Nhãn: bảng nhãn bốc một lần cho tám màn của ca a đến d (--labels judged --version 2 --run), sau khi mọi ô niêm phong của màn (M1-machine, M1-reviewer, deviation-counted, deviation) và của ca (D1, D2, D3 và -counted) đã là số hay not_measured kèm lý do; niêm ở 3628906 trước lời chấm đầu tiên, mở sau lời chấm cuối (labels khớp labels_hash).",
     "--remove --case chạy cho năm ca sau lời chấm cuối: lệnh chép câu người dựng đã xếp và sổ quyết định vào asked, rồi in lệnh xoá hai bản sao của mỗi ca cho chủ repo chạy; máy không xoá gì dưới ~/dev, mười bản sao chờ chủ repo xoá. Ca c: lệnh chỉ đọc design/ ở gốc nên không thấy hàng chờ của P ở packages/ui/design/; ba tệp ấy (decisions.yaml, danh-dau-xong-hoat-dong.json, repo-declares.json) chép tay từ bản sao P, cùng hình. Câu người dựng C viết ở trang đề bài (wiki/specs, _acceptance) không nằm trong asked, như lượt hai.",
     "Lựa chọn khai, chủ repo gạch được: M4. Mỗi màn mỗi nhánh: lời chấm 1, cộng số câu của màn theo M3 đã gạch (cùng lựa chọn của ô M3: tệp chosen không là câu), cộng số danh sách sửa (0, không có). Nhánh C: chỉ lời chấm, như định nghĩa nói nhánh C không có hàng chờ; ở ca d, nhánh C giữ hàng chờ 0.76.0 và người dựng C xếp hai câu mỗi màn (m3 chẩn đoán), không tính: tính thì M4 của d C là 3 mỗi màn. Theo số máy in (chosen là câu) thì M4 P là 3, 2, 3, 2, 1, 1, 3, 3.",
-    "Lựa chọn khai: escapes của nhánh P là 0 ở mọi màn: không có danh sách sửa nào, nên không điều nào cổng xanh mà chủ repo phải sửa được nêu. false-alarms của nhánh P là 0: bốn bản P được nhận (a-customers, a-orders, d-contacts, d-import-runs) đều kết thúc với make check xanh theo lời đáp cuối của người dựng; bản không được nhận không tính. declared-agreed của bản P được nhận là cả danh sách, declared-changed 0; bản P chưa nhận (b-customers, b-orders) là not_measured vì không có danh sách sửa.",
-    "K2 (câu 5a): cộng trên ca a đến d số màn được nhận ở lời chấm đầu; bản chưa nhận không được nhận ngay dù sau đó có bao nhiêu lượt, nên tổng biết được: P 4 trên 8, C 4 trên 8; từng ca a P 2 C 0, b P 0 C 2, c P 0 C 2, d P 2 C 0 (ca d là số chẩn đoán, mục 10 của tờ: cặp ấy đo lên đời hay đứng yên). Ngưỡng accepted-first-time do judge của tools/scoreboard.mjs phán; với M2 của bản chưa nhận đọc là 1 hay 4, phán như nhau (chết), nên ghi chết, như lượt hai.",
+    "Lựa chọn khai: escapes của nhánh P là 0 ở bốn bản P được nhận (a-customers, a-orders, d-contacts, d-import-runs): không có danh sách sửa, nên không điều nào cổng xanh mà chủ repo phải sửa; ở bốn bản P chưa nhận (b-customers, b-orders, c-campaign-sheet, c-activity-sheet) là not_measured cùng lý do với M2 của chúng: chủ repo không đưa danh sách sửa, nên không biết điều nào cổng xanh để lọt. false-alarms của nhánh P là 0: bốn bản P được nhận đều kết thúc với make check xanh theo lời đáp cuối của người dựng; bản không được nhận không tính. declared-agreed của bản P được nhận là cả danh sách, declared-changed 0; bản P chưa nhận của ca b là not_measured vì không có danh sách sửa.",
+    "K2 (câu 5a): cộng trên ca a đến d số màn được nhận ở lời chấm đầu; bản chưa nhận không được nhận ngay dù sau đó có bao nhiêu lượt, nên tổng biết được: P 4 trên 8, C 4 trên 8; từng ca a P 2 C 0, b P 0 C 2, c P 0 C 2, d P 2 C 0 (ca d là số chẩn đoán, mục 10 của tờ: cặp ấy đo lên đời hay đứng yên). judge của tools/scoreboard.mjs trả «chưa đo» cho ngưỡng accepted-first-time vì M2 của bản chưa nhận; với M2 ấy đọc là 1 hay 4, judge phán như nhau (chết), nên ghi chết bằng tay, như lượt hai.",
     "finished vẫn false: bộ kiểm đòi mỗi bản chưa nhận có lời chấm định M2 (nhận sau một đến ba lượt sửa, hay 4 sau ba lượt), mà chủ repo không đưa danh sách sửa nên không có lượt nào; lượt đo hai cũng dừng ở đây. Mọi ô khác, nhãn, asked, k2, judged và results đã ghi; đóng được khi chủ repo đưa danh sách sửa, hay chốt rằng bản chưa nhận ở lời chấm đầu ghi M2 là «chưa nhận, không sửa».",
     "Dòng xu hướng (--trend) của lượt đo trên bộ ca đọc màn của các ca có người quyết, không đọc ca e (câu 7a); trước khi sửa, các ô not_measured của ca e làm mọi tổng thành «chưa đo». Sửa ở tools/scoreboard_run.mjs, có bài kiểm."
   ]
