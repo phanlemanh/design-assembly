@@ -28,7 +28,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BOARD = path.join(ROOT, "docs/scoreboard");
 
 export const BRANCHES = ["P", "C"];
-// The cells of each branch of each screen of a run.
+// The cells of each branch of each screen of a run measured by definition 1 or 2.
 export const CELLS = [
   "M1",
   "M1-machine",
@@ -41,6 +41,35 @@ export const CELLS = [
   "new-tokens",
   "time-to-merge",
 ];
+// The cells of a run measured by definition 3 (item 22.4, choice 1a): those of definition 2, the
+// owner's words per screen (M4), the questions split right and wrong, the deviation counted before
+// the reviewer struck it, and the declared list. definition.json names the same in each measure's
+// cells; a test holds the two together.
+const CELLS_THREE = [
+  "M1",
+  "M1-machine",
+  "M1-reviewer",
+  "M2",
+  "M3",
+  "M3-right",
+  "M3-wrong",
+  "M4",
+  "deviation",
+  "deviation-counted",
+  "escapes",
+  "false-alarms",
+  "declared",
+  "declared-agreed",
+  "declared-changed",
+  "new-tokens",
+  "time-to-merge",
+];
+const CELLS_BY_DEFINITION = { 1: CELLS, 2: CELLS, 3: CELLS_THREE };
+export const cellsFor = (definitionVersion) => {
+  const cells = CELLS_BY_DEFINITION[definitionVersion];
+  if (!cells) throw new Error(`the cells of definition version ${definitionVersion} are not known`);
+  return cells;
+};
 const SCREEN_KEYS = ["id", "order", "kind", "route", "prompt"];
 const VERSIONS = ["plugin_version", "task_set_version", "definition_version", "thresholds_version"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -52,8 +81,16 @@ const NOT_MEASURED = "chưa đo";
 // the five thresholds are the same under both: only how a run is taken changes.
 export const METHOD_TWO = 2;
 const secondMethod = (run) => Number(run?.method_version ?? 1) >= METHOD_TWO;
+// The method's third version (item 22.4, choices 4a and 8a of the threshold sheet): the
+// repository-level words the owner gave before the first screen are kept apart, and the deviation
+// the reviewer struck in both branches is sealed with the labels too. It measures by definition 3.
+export const METHOD_THREE = 3;
+const METHODS = [1, METHOD_TWO, METHOD_THREE];
+const thirdMethod = (run) => Number(run?.method_version ?? 1) >= METHOD_THREE;
 // The counts a reviewer and the machine give before anyone sees a build: sealed with the labels.
 const SEALED_CELLS = ["M1-machine", "M1-reviewer"];
+const SEALED_CELLS_THREE = [...SEALED_CELLS, "deviation-counted", "deviation"];
+const sealedCellsOf = (run) => (thirdMethod(run) ? SEALED_CELLS_THREE : SEALED_CELLS);
 
 // What the owner is asked on one screen: both builds may be taken, or neither.
 export const verdictQuestion = (screenId) =>
@@ -103,7 +140,9 @@ const countsOf = (run) =>
       ...Object.fromEntries(
         BRANCHES.map((branch) => [
           branch,
-          Object.fromEntries(SEALED_CELLS.map((cell) => [cell, screen[branch]?.[cell] ?? null])),
+          Object.fromEntries(
+            sealedCellsOf(run).map((cell) => [cell, screen[branch]?.[cell] ?? null]),
+          ),
         ]),
       ),
     }))
@@ -111,7 +150,7 @@ const countsOf = (run) =>
 const unfinalCounts = (run) =>
   countsOf(run).flatMap((screen) =>
     BRANCHES.flatMap((branch) =>
-      SEALED_CELLS.map((cell) =>
+      sealedCellsOf(run).map((cell) =>
         cellProblem(`${screen.id} ${branch} ${cell}`, screen[branch][cell]),
       ),
     ).filter(Boolean),
@@ -215,11 +254,88 @@ const labelProblems = (run) => {
   return found;
 };
 
+// Method 3: the words the owner gave before the first screen, for the whole repository, each with
+// the question it answered and its day; counted for no screen.
+const repositoryWordsProblems = (run) => {
+  if (!thirdMethod(run)) return [];
+  if (!Array.isArray(run.repository_words)) {
+    return [
+      `${run.id}: method 3 keeps the repository-level words apart in repository_words (an empty list when none was given)`,
+    ];
+  }
+  return run.repository_words.flatMap((given, index) => {
+    const label = `${run.id}: repository word ${index + 1}`;
+    const found = [];
+    if (!filled(given?.words)) found.push(`${label} has no words of the owner`);
+    if (!DAY.test(given?.on ?? "")) found.push(`${label} has no day (YYYY-MM-DD)`);
+    if (!filled(given?.question))
+      found.push(`${label} does not say the question the words answered`);
+    return found;
+  });
+};
+
+// Definition 3 promises how its split cells add up (definition.json, reported_as): a whole is the
+// sum of its parts, the agreed and changed choices are among those declared, and the reviewer only
+// strikes, so deviation after striking is never above the count. Read only when every cell named
+// is a number: a cell not measured keeps its reason.
+const SUMS_THREE = [
+  { whole: "M1", parts: ["M1-machine", "M1-reviewer"], equal: true },
+  { whole: "M3", parts: ["M3-right", "M3-wrong"], equal: true },
+  { whole: "declared", parts: ["declared-agreed", "declared-changed"], equal: false },
+];
+const measuredNumber = (value) => Number.isFinite(value) && value >= 0;
+const sumProblem = (label, cells, { whole, parts, equal }) => {
+  const values = parts.map((part) => cells[part]);
+  if (![cells[whole], ...values].every(measuredNumber)) return null;
+  const total = values.reduce((a, b) => a + b, 0);
+  const named = parts.map((part, i) => `${part} ${values[i]}`).join(" and ");
+  if (equal && total !== cells[whole])
+    return `${label}: ${named} add up to ${total}, not ${whole} ${cells[whole]}`;
+  if (!equal && total > cells[whole])
+    return `${label}: ${named} are more than ${whole} ${cells[whole]}`;
+  return null;
+};
+const struckProblem = (label, cells) => {
+  const [struck, counted] = [cells.deviation, cells["deviation-counted"]];
+  if (!measuredNumber(struck) || !measuredNumber(counted) || struck <= counted) return null;
+  return `${label}: deviation ${struck} after striking is more than deviation-counted ${counted}`;
+};
+const splitProblems = (run) => {
+  if (run?.definition_version !== 3) return [];
+  return (run.screens ?? []).flatMap((screen) =>
+    BRANCHES.flatMap((branch) => {
+      const label = `${screen.id} ${branch}`;
+      const cells = screen[branch] ?? {};
+      return [
+        ...SUMS_THREE.map((sum) => sumProblem(label, cells, sum)),
+        struckProblem(label, cells),
+      ].filter(Boolean);
+    }),
+  );
+};
+
+// The cells a run fills: those of the definition it names; a definition this file does not know
+// is said, and its cells are not read.
+const cellsOfRun = (run) => {
+  try {
+    return { cells: cellsFor(run?.definition_version ?? 1), found: [] };
+  } catch (error) {
+    return { cells: [], found: [`${run?.id}: ${error.message}`] };
+  }
+};
+
 export const runFileProblems = (run, tasks) => {
   const found = [];
-  if (run?.method_version !== undefined && ![1, 2].includes(run.method_version)) {
-    found.push(`${run?.id}: method_version is 1 or 2, not ${JSON.stringify(run.method_version)}`);
+  if (run?.method_version !== undefined && !METHODS.includes(run.method_version)) {
+    found.push(
+      `${run?.id}: method_version is 1, 2 or 3, not ${JSON.stringify(run.method_version)}`,
+    );
   }
+  if (thirdMethod(run) && run.definition_version !== 3) {
+    found.push(`${run.id}: method 3 measures by definition 3, not ${run.definition_version}`);
+  }
+  const { cells, found: unknown } = cellsOfRun(run);
+  found.push(...unknown);
   if (!filled(run?.id)) found.push("a run has no id");
   if (!DAY.test(run?.day ?? "")) found.push(`${run?.id} has no day`);
   for (const key of VERSIONS) {
@@ -235,7 +351,7 @@ export const runFileProblems = (run, tasks) => {
       continue;
     }
     for (const branch of BRANCHES) {
-      for (const cell of CELLS) {
+      for (const cell of cells) {
         const problem = cellProblem(`${task.id} ${branch} ${cell}`, screen[branch]?.[cell]);
         if (problem) found.push(problem);
       }
@@ -248,6 +364,8 @@ export const runFileProblems = (run, tasks) => {
     );
   }
   found.push(...labelProblems(run ?? {}));
+  found.push(...repositoryWordsProblems(run ?? {}));
+  found.push(...splitProblems(run));
   if (secondMethod(run) && run.finished === true && !Array.isArray(run.asked)) {
     found.push(
       `${run.id} keeps no questions the builders asked: copy them into asked before the copies go`,
@@ -369,6 +487,13 @@ export const trend = (runs) =>
         `nhận ngay P/C ${firstTime(screens, "P")}/${firstTime(screens, "C")}`,
         `M3 P ${curve(screens, "P", "M3")}`,
         `token P/C ${sum(screens, "P", "new-tokens")}/${sum(screens, "C", "new-tokens")}`,
+        // Definition 3 adds its two numbers; the lines of earlier runs stay as they were.
+        ...(run.definition_version >= 3
+          ? [
+              `lời P/C ${sum(screens, "P", "M4")}/${sum(screens, "C", "M4")}`,
+              `câu sai P cao nhất ${max(screens, "P", "M3-wrong")}`,
+            ]
+          : []),
       ].join(" | ");
     });
 

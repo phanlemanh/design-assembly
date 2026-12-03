@@ -66,11 +66,14 @@ const RECORD = "copies.json";
 // The ledgers a build is measured against, kept by a snapshot: those `m1` reads (countSilent); the
 // ledger of decisions and the waiting list are read by `m3` only, on the copy itself.
 const SNAPSHOT = [LEDGER.tokens, LEDGER.registry, LEDGER.behaviors, LEDGER.states];
-// What a builder writes for the owner to answer.
+// What a builder writes for the owner to answer, and the places git is asked about: only these, so a
+// large untracked folder elsewhere (the copy's node_modules) never reaches the output.
 const ASKED = [/^design\/waiting\//, /^design\/decisions\.yaml$/, /^wiki\/decisions\/[^/]+\.md$/];
+const ASKED_PLACES = ["design/waiting", "design/decisions.yaml", "wiki/decisions"];
 
 const run = (command, args, options = {}) => {
   const done = spawnSync(command, args, { encoding: "utf8", ...options });
+  if (done.error) throw new Error(`${command} ${args.join(" ")}: ${done.error.message}`);
   if (done.status !== 0) {
     throw new Error(`${command} ${args.join(" ")}: ${String(done.stderr || done.stdout).trim()}`);
   }
@@ -202,12 +205,11 @@ export function snapshotLedgers(from, into) {
 
 // What the builders of a copy wrote for the owner, since the copy was made, committed or not.
 const askedIn = (copy) => {
+  const changed = ["diff", "--name-only", "--no-renames", "--diff-filter=AM", copy.base];
   const added = [
-    ...git(copy.dir, "diff", "--name-only", "--no-renames", "--diff-filter=AM", copy.base).split(
-      "\n",
-    ),
+    ...git(copy.dir, ...changed, "--", ...ASKED_PLACES).split("\n"),
     // Untracked files, ignored ones too: a waiting list the copy ignores is still what was asked.
-    ...git(copy.dir, "ls-files", "--others").split("\n"),
+    ...git(copy.dir, "ls-files", "--others", "--", ...ASKED_PLACES).split("\n"),
   ].filter(Boolean);
   return [...new Set(added)]
     .filter((rel) => ASKED.some((rule) => rule.test(rel)))

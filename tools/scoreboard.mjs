@@ -18,9 +18,21 @@ const REQUIRED_MEASURES = {
   diagnostic: ["escapes", "false-alarms"],
   guard: ["new-tokens", "time-to-merge"],
 };
+// Definition 3 (item 22.4, choice 1a): the owner's words per screen, and the declared list.
+const ADDED_IN_THREE = { key: ["M4"], diagnostic: ["declared"] };
+const requiredMeasures = (version) =>
+  version >= 3
+    ? Object.fromEntries(
+        Object.entries(REQUIRED_MEASURES).map(([kind, ids]) => [
+          kind,
+          [...ids, ...(ADDED_IN_THREE[kind] ?? [])],
+        ]),
+      )
+    : REQUIRED_MEASURES;
 const MEASURE_KINDS = Object.keys(REQUIRED_MEASURES);
 // Each of these measures has a threshold a run is judged by.
 const JUDGED_MEASURES = ["M1", "deviation", "M2", "M3", "new-tokens"];
+const judgedMeasures = (version) => (version >= 3 ? [...JUDGED_MEASURES, "M4"] : JUDGED_MEASURES);
 const BRANCHES = ["P", "C"];
 const COUNTERS = ["machine", "reviewer", "owner"];
 const STATUSES = ["proposed", "settled"];
@@ -102,6 +114,22 @@ const countsProblems = (measure) => {
   return found;
 };
 
+// The cells of a run a measure reports: its own name, or those it names, each the measure's name or
+// the measure's name and a part (M3-wrong).
+export const cellsOf = (measure) => measure?.cells ?? [measure?.id];
+const cellsProblems = (measure) => {
+  if (measure.cells === undefined) return [];
+  if (!Array.isArray(measure.cells) || !measure.cells.includes(measure.id)) {
+    return [`${measure.id} names its cells without its own: the cells include ${measure.id}`];
+  }
+  return measure.cells
+    .filter((cell) => cell !== measure.id && !String(cell).startsWith(`${measure.id}-`))
+    .map(
+      (cell) =>
+        `${measure.id} reports the cell ${cell}, which is not ${measure.id} or a part of it`,
+    );
+};
+
 export const definitionProblems = (definition) => {
   const found = [];
   const measures = definition?.measures ?? [];
@@ -111,9 +139,9 @@ export const definitionProblems = (definition) => {
     seen.add(measure.id);
     if (!MEASURE_KINDS.includes(measure.kind)) found.push(`${measure.id} has no known kind`);
     if (!filled(measure.definition)) found.push(`${measure.id} has no definition`);
-    found.push(...countsProblems(measure));
+    found.push(...countsProblems(measure), ...cellsProblems(measure));
   }
-  for (const [kind, ids] of Object.entries(REQUIRED_MEASURES)) {
+  for (const [kind, ids] of Object.entries(requiredMeasures(definition?.version))) {
     for (const id of ids) {
       if (!measures.some((m) => m.id === id && m.kind === kind)) {
         found.push(`the ${kind} measure ${id} is missing`);
@@ -124,8 +152,13 @@ export const definitionProblems = (definition) => {
 };
 
 // What each kind of rule needs to judge, and how it judges. Each rule gives sống or chết, never a
-// third answer: what does not make it live makes it die, as the spec's lines on dying say.
+// third answer: what does not make it live makes it die, as the spec's lines on dying say. A rule
+// reads the cell it names (M3-wrong), or the cell of its measure.
 const sum = (values) => values.reduce((a, b) => a + b, 0);
+const cellOf = (rule) => rule.cell ?? rule.measure;
+// A share of the screens, read as a whole number of screens: two thirds of three is two, whatever
+// the last digit of 2/3 in floating point.
+const screensFor = (count, share) => Math.ceil(count * share - 1e-9);
 const RULES = {
   "each-screen-at-most": (rule, cells) => {
     const worst = Math.max(...cells(rule.branch));
@@ -143,6 +176,14 @@ const RULES = {
       shown: `${rule.branch} ${mine}, ${rule.against} ${theirs}, ngưỡng ${rule.value} lần`,
     };
   },
+  "sum-at-most-against": (rule, cells) => {
+    const mine = sum(cells(rule.branch));
+    const theirs = sum(cells(rule.against));
+    return {
+      holds: mine <= theirs,
+      shown: `tổng ${rule.branch} ${mine}, ${rule.against} ${theirs}, ngưỡng không hơn ${rule.against}`,
+    };
+  },
   "accepted-first-time": (rule, cells) => {
     const all = cells(rule.branch);
     const mine = all.filter((n) => n === 0).length;
@@ -150,6 +191,16 @@ const RULES = {
     return {
       holds: mine >= all.length * rule.at_least_share && mine > theirs,
       shown: `${rule.branch} nhận ngay ${mine} trên ${all.length} màn, ${rule.against} ${theirs} màn, ngưỡng ${rule.at_least_share} số màn`,
+    };
+  },
+  "accepted-first-time-not-fewer": (rule, cells) => {
+    const all = cells(rule.branch);
+    const mine = all.filter((n) => n === 0).length;
+    const theirs = cells(rule.against).filter((n) => n === 0).length;
+    const needed = screensFor(all.length, rule.at_least_share);
+    return {
+      holds: mine >= needed && mine >= theirs,
+      shown: `${rule.branch} nhận ngay ${mine} trên ${all.length} màn (cần ${needed}), ${rule.against} ${theirs} màn, ngưỡng không ít hơn ${rule.against}`,
     };
   },
   "last-to-first-at-most": (rule, cells) => {
@@ -161,18 +212,38 @@ const RULES = {
       shown: `${rule.branch} màn đầu ${first}, màn cuối ${last}, ngưỡng ${rule.value} lần`,
     };
   },
+  // Every part lives, or the threshold dies; each part says its own numbers.
+  "all-of": (rule, _cells, screens) => {
+    const parts = rule.rules.map((part) => evaluate(part, screens));
+    return {
+      holds: parts.every((part) => part.holds),
+      shown: parts.map((part) => part.shown).join("; "),
+    };
+  },
 };
+const evaluate = (rule, screens) =>
+  RULES[rule.type](
+    rule,
+    (branch) => screens.map((screen) => screen[branch][cellOf(rule)]),
+    screens,
+  );
 const RULE_FIELDS = {
   "each-screen-at-most": ["branch", "value"],
   "sum-ratio-at-most": ["branch", "against", "value"],
+  "sum-at-most-against": ["branch", "against"],
   "accepted-first-time": ["branch", "against", "at_least_share"],
+  "accepted-first-time-not-fewer": ["branch", "against", "at_least_share"],
   "last-to-first-at-most": ["branch", "value"],
+  "all-of": ["rules"],
 };
 const NUMBER_FIELDS = ["value", "at_least_share"];
 const BRANCH_FIELDS = ["branch", "against"];
 
 const fieldProblem = (label, field, value) => {
   if (value === undefined) return `${label}: the rule needs ${field}`;
+  if (field === "rules" && !(Array.isArray(value) && value.length > 0)) {
+    return `${label}: rules lists the parts of the rule, at least one`;
+  }
   if (NUMBER_FIELDS.includes(field) && !(Number.isFinite(value) && value >= 0)) {
     return `${label}: ${field} is a number`;
   }
@@ -182,14 +253,22 @@ const fieldProblem = (label, field, value) => {
   return null;
 };
 
-const ruleProblems = (label, threshold) => {
-  const rule = threshold.rule ?? {};
+// A rule, and each part of a rule of several parts, measures the threshold's measure, and reads a
+// cell the definition gives that measure.
+const ruleProblems = (label, rule = {}, measure, definition) => {
   if (!RULES[rule.type]) return [`${label}: the rule type ${rule.type} is not known`];
   const found = RULE_FIELDS[rule.type]
     .map((field) => fieldProblem(label, field, rule[field]))
     .filter(Boolean);
-  if (rule.measure !== threshold.measure) {
-    found.push(`${label}: the rule measures ${rule.measure}, the threshold ${threshold.measure}`);
+  if (rule.measure !== measure) {
+    found.push(`${label}: the rule measures ${rule.measure}, the threshold ${measure}`);
+  }
+  const given = (definition?.measures ?? []).find((m) => m.id === measure);
+  if (given && rule.type !== "all-of" && !cellsOf(given).includes(cellOf(rule))) {
+    found.push(`${label}: ${measure} reports no cell ${cellOf(rule)}`);
+  }
+  if (rule.type === "all-of" && Array.isArray(rule.rules)) {
+    for (const part of rule.rules) found.push(...ruleProblems(label, part, measure, definition));
   }
   return found;
 };
@@ -240,12 +319,12 @@ export const thresholdProblems = (book, definition) => {
       found.push(`${threshold.id} judges ${threshold.measure}, which the definition does not have`);
     }
     if (!filled(threshold.says)) found.push(`${threshold.id} does not say what it holds`);
-    found.push(...ruleProblems(threshold.id, threshold));
+    found.push(...ruleProblems(threshold.id, threshold.rule, threshold.measure, definition));
     if (!STATUSES.includes(threshold.status)) {
       found.push(`${threshold.id}: status is one of ${STATUSES.join(", ")}`);
     } else found.push(...settledProblems(threshold));
   }
-  for (const measure of JUDGED_MEASURES) {
+  for (const measure of judgedMeasures(definition?.version)) {
     if (!thresholds.some((t) => t.measure === measure))
       found.push(`no threshold judges ${measure}`);
   }
@@ -293,10 +372,13 @@ export const runProblems = (runs, versions = {}) => {
 const notMeasured = (value) => !(Number.isFinite(value) && value >= 0);
 
 const gapsOf = (screens, rule) => {
+  if (rule.type === "all-of") {
+    return [...new Set(rule.rules.flatMap((part) => gapsOf(screens, part)))];
+  }
   const gaps = [];
   for (const screen of screens) {
     for (const branch of [rule.branch, rule.against].filter(Boolean)) {
-      const value = screen[branch]?.[rule.measure];
+      const value = screen[branch]?.[cellOf(rule)];
       if (notMeasured(value)) {
         gaps.push(
           `${screen.id} ${branch}: ${value?.not_measured ?? "ô trống hay không phải một số"}`,
@@ -324,8 +406,7 @@ export const judge = (book, cells) => {
     }
     const gaps = gapsOf(screens, rule);
     if (gaps.length > 0) return { id, verdict: "not-measured", why: `chưa đo: ${gaps.join("; ")}` };
-    const values = (branch) => screens.map((screen) => screen[branch][rule.measure]);
-    const { holds, shown } = RULES[rule.type](rule, values);
+    const { holds, shown } = evaluate(rule, screens);
     return { id, verdict: holds ? LIVES : DIES, why: shown };
   });
 };

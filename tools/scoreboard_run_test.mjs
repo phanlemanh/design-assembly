@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { fingerprint } from "./scoreboard.mjs";
 import {
   CELLS,
+  cellsFor,
   frozenProblems,
   makeLabels,
   promptFor,
@@ -505,6 +506,34 @@ test("method 2: --remove copies the builders' questions and decision pages into 
   assert.throws(() => removeCopies({ notes, into }), /no copies/);
 });
 
+// An untracked node_modules whose list of paths alone is larger than spawnSync's default buffer
+// (1 MiB): long names, few files, so the test stays quick.
+const LONG = "n".repeat(240);
+const plantModules = (dir) => {
+  const deep = path.join(dir, "node_modules", LONG, LONG);
+  mkdirSync(deep, { recursive: true });
+  for (let i = 0; i < 1600; i += 1) writeFileSync(path.join(deep, `${i}-${LONG}`), "");
+};
+
+test("method 2: --remove works on a copy with a large untracked node_modules, and still keeps an ignored question", () => {
+  const lab = sampleLab();
+  const notes = mkdtempSync(path.join(tmpdir(), "scoreboard-notes-"));
+  const root = mkdtempSync(path.join(tmpdir(), "scoreboard-root-"));
+  made.push(notes, root);
+  const copies = prepareCopies({ repo: lab, tag: "v9.9.9", root, notes, untrustedRootOk: true });
+  const p = copies.find((copy) => copy.branch === "P").dir;
+  writeFileSync(path.join(p, ".gitignore"), "node_modules/\n*.local.json\n");
+  plantModules(p);
+  mkdirSync(path.join(p, "design/waiting"), { recursive: true });
+  writeFileSync(path.join(p, "design/waiting/q2.local.json"), '{"question": "which list?"}\n');
+  const asked = removeCopies({ notes, into: path.join(notes, "asked.json") });
+  assert.deepEqual(
+    asked.map((item) => `${item.branch} ${item.file}`),
+    ["P design/waiting/q2.local.json"],
+  );
+  for (const copy of copies) assert.equal(existsSync(copy.dir), false);
+});
+
 test("method 2, kept safe: a link in the tagged tree is removed as a link, never followed, and a tampered record removes nothing", () => {
   const lab = sampleLab();
   const outside = mkdtempSync(path.join(tmpdir(), "scoreboard-outside-"));
@@ -533,10 +562,133 @@ test("method 2, kept safe: a link in the tagged tree is removed as a link, never
 test("method 2, read strictly: an unknown method_version and one question for several screens are red", () => {
   assert.match(
     runFileProblems({ ...runV2(), method_version: "two" }, tasks()).join("\n"),
-    /method_version is 1 or 2/,
+    /method_version is 1, 2 or 3/,
   );
   const joined = runV2();
   joined.verdicts[0].question =
     "Màn pending, create, edit: anh nhận A, B, cả hai hay không cái nào?";
   assert.match(runFileProblems(joined, tasks()).join("\n"), /both and neither, per screen/);
+});
+
+// ---- the method's third version (method_version 3; item 22.4, choices 4a and 8a of the sheet) ----
+
+const definition = () =>
+  JSON.parse(readFileSync(path.join(ROOT, "docs/scoreboard/definition.json"), "utf8"));
+const measuredFor = (version, value) =>
+  Object.fromEntries(cellsFor(version).map((cell) => [cell, value]));
+// Cells of definition 3 whose parts add up as the definition says: each part is `value`, each whole
+// the sum of its parts.
+const cellsThree = (value) => ({
+  ...measuredFor(3, value),
+  M1: value * 2,
+  M3: value * 2,
+  declared: value * 2,
+});
+const runV3 = () => {
+  const given = run();
+  const v3 = {
+    ...given,
+    method_version: 3,
+    definition_version: 3,
+    thresholds_version: 4,
+    screens: given.screens.map((screen) => ({
+      ...screen,
+      P: cellsThree(1),
+      C: cellsThree(2),
+    })),
+    repository_words: [
+      {
+        words: "Mỗi màn mới là một trang riêng",
+        on: "2026-12-04",
+        question: "Màn mới của repo bày thế nào?",
+        item: "screens:layout:repository",
+      },
+    ],
+  };
+  v3.verdicts = [{ ...given.verdicts[0], question: verdictQuestion("pending") }];
+  v3.labels_hash = sealFingerprint(given.labels, v3);
+  return v3;
+};
+
+test("the cells of a run are those its definition version names: definition 3's from definition.json", () => {
+  const named = definition().measures.flatMap((measure) => measure.cells ?? [measure.id]);
+  assert.deepEqual([...cellsFor(3)].sort(), [...named].sort());
+  assert.deepEqual(cellsFor(2), CELLS);
+  assert.deepEqual(cellsFor(1), CELLS);
+  assert.throws(() => cellsFor(9), /definition version 9/);
+});
+
+test("method 3: a run of definition 3 fills its cells, and keeps the repository-level words apart", () => {
+  assert.deepEqual(runFileProblems(runV3(), tasks()), []);
+  const noM4 = runV3();
+  delete noM4.screens[0].P.M4;
+  assert.match(runFileProblems(noM4, tasks()).join("\n"), /pending P M4 is empty/);
+  const bare = runV3();
+  delete bare.repository_words;
+  assert.match(runFileProblems(bare, tasks()).join("\n"), /repository_words/);
+  const unasked = runV3();
+  delete unasked.repository_words[0].question;
+  assert.match(
+    runFileProblems(unasked, tasks()).join("\n"),
+    /repository word 1 .*question the words answered/,
+  );
+  const older = { ...runV3(), definition_version: 2 };
+  assert.match(runFileProblems(older, tasks()).join("\n"), /method 3 .*definition 3/);
+});
+
+test("method 3: the seal covers the deviation the reviewer struck, in both branches", () => {
+  const struck = runV3();
+  struck.screens[1].C.deviation = 0;
+  assert.match(runFileProblems(struck, tasks()).join("\n"), /do not match the fingerprint/);
+  const counted = runV3();
+  counted.screens[1].P["deviation-counted"] = 7;
+  assert.match(runFileProblems(counted, tasks()).join("\n"), /do not match the fingerprint/);
+});
+
+test("the trend of a definition 3 run adds the owner's words and the wrong questions; earlier lines stay", () => {
+  const before = trend([run()]);
+  const lines = trend([run(), { ...runV3(), id: "2026-12-20-third", day: "2026-12-20" }]);
+  assert.deepEqual(lines.slice(0, 1), before);
+  assert.match(lines[1], /lời P\/C 3\/6/);
+  assert.match(lines[1], /câu sai P cao nhất 1/);
+  assert.doesNotMatch(lines[0], /lời P\/C/);
+});
+
+test("definition 3: the parts of a cell add up as the definition says, and struck deviation never exceeds the count", () => {
+  const split = runV3();
+  split.screens[0].P["M3-wrong"] = 2;
+  assert.match(
+    runFileProblems(split, tasks()).join("\n"),
+    /pending P: M3-right 1 and M3-wrong 2 add up to 3, not M3 2/,
+  );
+  const silent = runV3();
+  silent.screens[1].C.M1 = 5;
+  assert.match(
+    runFileProblems(silent, tasks()).join("\n"),
+    /create C: M1-machine 2 and M1-reviewer 2 add up to 4, not M1 5/,
+  );
+  const struck = runV3();
+  struck.screens[2].P.deviation = 2;
+  assert.match(
+    runFileProblems(struck, tasks()).join("\n"),
+    /edit P: deviation 2 after striking is more than deviation-counted 1/,
+  );
+  const declared = runV3();
+  declared.screens[0].C["declared-changed"] = 3;
+  assert.match(
+    runFileProblems(declared, tasks()).join("\n"),
+    /pending C: declared-agreed 2 and declared-changed 3 are more than declared 4/,
+  );
+  // A part not measured is not added: the reason stands for the cell.
+  const open = runV3();
+  open.screens[0].C["M3-right"] = { not_measured: "nhánh C không có danh sách chờ" };
+  open.screens[0].C["M3-wrong"] = { not_measured: "nhánh C không có danh sách chờ" };
+  open.screens[0].C.M3 = { not_measured: "nhánh C không có danh sách chờ" };
+  open.screens[0].C["declared-agreed"] = { not_measured: "nhánh C không khai" };
+  open.labels_hash = sealFingerprint(open.labels, open);
+  assert.deepEqual(runFileProblems(open, tasks()), []);
+  // Runs of definition 2 keep their own cells, which were never held to these sums.
+  const older = run();
+  older.screens[0].P.M1 = 9;
+  assert.deepEqual(runFileProblems(older, tasks()), []);
 });

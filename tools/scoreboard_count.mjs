@@ -6,8 +6,10 @@
 //     M1, the silent decisions of one build, by kind, against the ledgers of DIR as it stands (the
 //     copy checked out at the end of its build, its gate run). --ledgers reads the ledgers of
 //     another copy (branch P) to measure a build of the control branch against them: the deviation.
-//   node tools/scoreboard_count.mjs m3 --repo DIR --build SCREEN=BASE..HEAD [--build ...]
-//     M3, the design questions each build cost the owner, the builds given in the order they ran.
+//   node tools/scoreboard_count.mjs m3 --repo DIR --definition 2|3 --build SCREEN=BASE..HEAD [--build ...]
+//     M3, the design questions each build cost the owner, the builds given in the order they ran,
+//     by the version of the definition the run names: under definition 3 a question whose item
+//     starts with screens: is repository-level, as are questions waiting before every build.
 //
 // Each prints JSON. A kind with no ledger to compare with says `not_compared` and why: it is never
 // counted as 0. Ends with 0 when it counted, 2 on a wrong call or a range git cannot read.
@@ -149,8 +151,10 @@ const rawValuesOf = ({ file, line, text: written }) => {
   return kept.map((span) => ({ file, line, what: span.what, value: span.value }));
 };
 
-// A JSX tag of a component; a one-letter name or one followed by extends is a type parameter.
-const COMPONENT = /(?<![\w$.])<([A-Z][A-Za-z0-9]+)(?:\.[A-Za-z0-9.]+)?(?!\s+extends\b)(?=[\s/>])/g;
+// A JSX tag of a component; a one-letter name or one followed by extends is a type parameter. Lines
+// are read one at a time, so a name that ends its line (the props below) ends at the line's end.
+const COMPONENT =
+  /(?<![\w$.])<([A-Z][A-Za-z0-9]+)(?:\.[A-Za-z0-9.]+)?(?!\s+extends\b)(?=[\s/>]|$)/g;
 
 const toldStates = (behaviors, states) => {
   const told = new Set(ALWAYS_TOLD);
@@ -302,7 +306,18 @@ const screenOf = (item) => {
   return end === -1 ? item.slice(SCREEN_ITEM.length) : item.slice(SCREEN_ITEM.length, end);
 };
 
-export function countQuestions({ repo, builds }) {
+// A question for every screen it covers (item screens:…), repository-level under definition 3.
+const SCREENS_ITEM = "screens:";
+const DEFINITIONS = [2, 3];
+const forEveryScreen = (definition, item) =>
+  definition >= 3 && Boolean(item?.startsWith(SCREENS_ITEM));
+
+export function countQuestions({ repo, builds, definition }) {
+  if (!DEFINITIONS.includes(definition)) {
+    throw new Error(
+      `name the definition version the run is measured by (${DEFINITIONS.join(" or ")}), not ${definition}`,
+    );
+  }
   const names = builds.map((b) => b.screen);
   const twice = names.find((name, index) => names.indexOf(name) !== index);
   if (twice) throw new Error(`the screen ${twice} is given twice: one build per screen`);
@@ -313,16 +328,21 @@ export function countQuestions({ repo, builds }) {
   }));
   const screens = new Map(measured.map((b) => [b.screen, []]));
   const owner = new Map();
-  // A question a build added counts for that build's screen, or for the screen its item names.
+  // A question a build added counts for that build's screen, or for the screen its item names;
+  // under definition 3 a question for every screen counts for none.
+  const repoLevel = [];
   for (const build of measured) {
     for (const [id, q] of build.to.questions) {
-      if (build.from.questions.has(id) || owner.has(id)) continue;
+      if (build.from.questions.has(id) || owner.has(id) || repoLevel.includes(id)) continue;
+      if (forEveryScreen(definition, q.item)) {
+        repoLevel.push(id);
+        continue;
+      }
       const named = screenOf(q.item);
       owner.set(id, named && screens.has(named) ? named : build.screen);
     }
   }
   // A question no build added counts for the screen its item names, or for none.
-  const repoLevel = [];
   for (const build of measured) {
     for (const [id, q] of [...build.from.questions, ...build.to.questions]) {
       if (owner.has(id)) continue;
@@ -333,6 +353,7 @@ export function countQuestions({ repo, builds }) {
   }
   for (const [id, screen] of owner) screens.get(screen).push(id);
   return {
+    definition,
     screens: measured.map((build) => {
       if (!build.to.kept) {
         return {
@@ -349,7 +370,7 @@ export function countQuestions({ repo, builds }) {
 
 const USAGE = `usage:
   node tools/scoreboard_count.mjs m1 --repo DIR --range BASE..HEAD [--ledgers DIR]
-  node tools/scoreboard_count.mjs m3 --repo DIR --build SCREEN=BASE..HEAD [--build ...]`;
+  node tools/scoreboard_count.mjs m3 --repo DIR --definition 2|3 --build SCREEN=BASE..HEAD [--build ...]`;
 
 const parseRange = (text) => {
   const at = (text ?? "").indexOf("..");
@@ -361,7 +382,10 @@ const flagsOf = (args) => {
   const flags = { build: [] };
   for (let i = 0; i < args.length; i += 2) {
     const name = args[i]?.replace(/^--/, "");
-    if (!["repo", "range", "ledgers", "build"].includes(name) || args[i + 1] === undefined) {
+    if (
+      !["repo", "range", "ledgers", "build", "definition"].includes(name) ||
+      args[i + 1] === undefined
+    ) {
       throw new Error(`unknown or empty flag ${args[i]}`);
     }
     if (name === "build") flags.build.push(args[i + 1]);
@@ -387,7 +411,7 @@ const main = ([what, ...args]) => {
         const [screen, range] = text.split("=");
         return { screen, ...parseRange(range) };
       });
-      result = countQuestions({ repo: flags.repo, builds });
+      result = countQuestions({ repo: flags.repo, builds, definition: Number(flags.definition) });
     } else throw new Error(USAGE);
     console.log(JSON.stringify(result, null, 2));
     return 0;
