@@ -7,7 +7,7 @@
 // families (cam_ho), what stands for a forbidden component (thay_cho), and the exceptions (ngoai_le).
 // The kit is a plugin of another repository, written in CommonJS, that CI does not install: it cannot
 // be imported here, so its rules are ported and pinned by the tests of
-// tools/scoreboard_consistency_test.mjs (decision 0165). The reading is split by concern: the JSX of a
+// tools/scoreboard_imports_test.mjs (decision 0165). The reading is split by concern: the JSX of a
 // source (tools/scoreboard_jsx.mjs), its imports and the files they reach, with the kit's port
 // (tools/scoreboard_imports.mjs), its main render (tools/scoreboard_render.mjs), and the template of
 // each kind (tools/scoreboard_templates.mjs); this file reads a screen's layout and judges it.

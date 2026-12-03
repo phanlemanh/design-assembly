@@ -59,7 +59,7 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
 node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<HEAD> --screen <id>=<loại>:<tệp> [--screen ...]
 ```
 
-`tools/scoreboard_consistency.mjs` (bài kiểm `tools/scoreboard_consistency_test.mjs`) đếm ở mọi repo, có sổ của plugin hay
+`tools/scoreboard_consistency.mjs` (bài kiểm `tools/scoreboard_consistency_test.mjs`, `scoreboard_screens_test.mjs` cho D2 và `scoreboard_imports_test.mjs` cho phép kiểm chép từ kit) đếm ở mọi repo, có sổ của plugin hay
 không, và in mỗi thước hai số: `counted` là phần lượt đo dựng hay chạm vào (câu 1a, số được phán), `repo` là cả repo ở HEAD
 (chẩn đoán). Nó bỏ tệp kiểm, cấu hình, mã sinh ra, thư viện nền (`components/ui/`, `packages/ui/`), tệp của khối lấy từ
 nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đúng như một bản của tệp ấy trong lịch sử của bản checkout chạy lệnh, và nêu những gì đã bỏ

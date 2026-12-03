@@ -2,7 +2,7 @@
 // item 26.4). The kit's reading of imports and forbidden components (delivery-loop,
 // acceptance-gate/scripts/ban-do-khuon.cjs: phanTichNhap, lechTrongTep) is ported here, since the kit is
 // a plugin of another repository, in CommonJS, that CI does not install; the tests of
-// tools/scoreboard_consistency_test.mjs pin the port against it (decision 0165). Import paths are read
+// tools/scoreboard_imports_test.mjs pin the port against it (decision 0165). Import paths are read
 // as TypeScript reads them: a relative path, the nearest tsconfig.json's paths and baseUrl, then `@/`
 // and a path from the repository's root.
 import { existsSync, readFileSync } from "node:fs";
