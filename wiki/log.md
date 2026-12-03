@@ -7,7 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
-- 2026-12-03 — Đề bài 0025 cho mục 26.2: hợp đồng «Bản design system» bảy phần, chờ chủ repo duyệt; bảy chỗ hở hôm nay giao cho S1 đến S4 — [0025](specs/0025-the-design-system-release-in-seven-parts.md).
+- 2026-12-03 — Đề bài 0025 cho mục 26.2: hợp đồng «Bản design system» bảy phần, chủ repo duyệt («Theo khuyến nghị», 1a–5a); bảy chỗ hở hôm nay giao cho S1 đến S4 — [0025](specs/0025-the-design-system-release-in-seven-parts.md).
 - 2026-12-03 — Mở giai đoạn 26 song song với 22 theo lời chủ repo; mục 26.1 khai bộ năm ca, chủ repo giữ cả năm (ba repo bỏ đi, CRM và Inventory chỉ đọc) trên sáu trục, cùng `make cases-check` đếm phần đã phủ (62 trên 115 cặp) và nêu khoảng chưa phủ — [tờ bảng ca](../docs/trials/stage-26-case-sheet.md), [0163](decisions/0163-stage-26-review-against-the-charter.md).
 - 2026-12-02 — Kế hoạch thêm giai đoạn 26 «Rà theo đường hướng» (serves G1–G4): bộ năm ca dùng CRM và Inventory cùng ba repo bỏ đi, hợp đồng «Bản design system», rà năng lực, lượt đo ba trên bộ ca kèm thước nhất quán, bốn đề bài, dựng và đo lại; mục 22.5 và giai đoạn 23 nhập vào — [0163](decisions/0163-stage-26-review-against-the-charter.md).
 - 2026-12-02 — Đường hướng bản 1 được chủ repo duyệt («Đúng ý tôi», «Theo khuyến nghị»: mười sáu câu, mọi câu phương án a) và thành `wiki/charter.md`; ba chỗ giữ nó: `CLAUDE.md` nạp trang, đề bài từ 0025 có mục «Charter fit», giai đoạn từ 26 có `serves`, giữ bằng `make charter-check`; các luật bị thay chưa đổi trong mã — [0162](decisions/0162-the-charter-and-what-holds-it.md), [đường hướng](charter.md).

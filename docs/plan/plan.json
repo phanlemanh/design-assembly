@@ -1253,9 +1253,9 @@
         },
         {
           "id": "26.2",
-          "state": "doing",
+          "state": "done",
           "what": "Đề bài: hợp đồng «Bản design system», bảy phần mà mọi tuyến và mọi ca phải tới: sổ quyết định và nguyên tắc; nền; khung (khung ứng dụng, loại màn và khuôn, cách bày); danh mục (mỗi nhu cầu một linh kiện, nguồn ghim); giao kèo với người dựng; cổng kiểm; phiên bản (số bản, ghi chú phát hành, làn đề xuất đổi luật). Mỗi phần nói vật nào, ai đọc, phép kiểm nào, và đường lùi khi repo không có nguồn nào",
-          "ref": "Đường hướng wiki/charter.md: Purpose, N2, N5, N6, N7, N8. Có mục «Charter fit». Chủ repo duyệt đề bài. Ước 150 nghìn. Đề bài wiki/specs/0025-the-design-system-release-in-seven-parts.md, chờ chủ repo duyệt (năm câu mở)."
+          "ref": "Đường hướng wiki/charter.md: Purpose, N2, N5, N6, N7, N8. Có mục «Charter fit». Chủ repo duyệt đề bài. Ước 150 nghìn. Đề bài wiki/specs/0025-the-design-system-release-in-seven-parts.md, chờ chủ repo duyệt (năm câu mở). Xong ngày 2026-12-03: chủ repo đáp «Theo khuyến nghị» cho câu «Năm câu của đề bài 0025: theo khuyến nghị?» (1a đến 5a)."
         },
         {
           "id": "26.3",
@@ -1267,7 +1267,7 @@
           "id": "26.4",
           "state": "todo",
           "what": "Lượt đo ba, trên bộ ca: định nghĩa thước nhất quán (một nhu cầu đang dùng mấy linh kiện khác nhau; mấy màn cùng loại lệch khuôn của loại ấy; mấy giá trị nằm ngoài token), máy đếm được ở mọi repo; rồi đo mốc K1, K2, C1, C4 và thước nhất quán ở từng ca, theo định nghĩa bản 3 và ngưỡng bản 4 của mục 22.4; chủ repo chấm kín",
-          "ref": "Thay mục 22.5 (lượt đo ba trên ứng dụng mẫu) và mục 23.3 (một màn ở repo thứ hai). Ngưỡng của thước nhất quán do chủ repo chốt trước khi có số. Trần của 22.5 là 1,0 triệu token; năm ca cần trần mới do chủ repo đặt. Ước 1,2 triệu."
+          "ref": "Thay mục 22.5 (lượt đo ba trên ứng dụng mẫu) và mục 23.3 (một màn ở repo thứ hai). Ngưỡng của thước nhất quán do chủ repo chốt trước khi có số. Trần của 22.5 là 1,0 triệu token; năm ca cần trần mới do chủ repo đặt. Ước 1,2 triệu. Theo câu 3a của đề bài 0025: mục này mở bằng một lệnh chỉ đọc in bảy dòng tới, lùi hay chưa tới cho mỗi ca, dựng trước lượt đo mốc, khoảng 100 nghìn token; mốc và lượt đo lại của 26.6 dùng cùng lệnh ấy. Theo câu 5a: ca b báo P3 chưa tới ở lượt đo mốc."
         },
         {
           "id": "26.5",
