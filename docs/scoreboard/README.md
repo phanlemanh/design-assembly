@@ -73,15 +73,17 @@ nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đú
   linh kiện không thuộc nhu cầu nào nêu ở `no_need`, linh kiện repo tự ghép ở `composed`, linh kiện repo định nghĩa chỉ trên
   một phần tử của một nhu cầu (mang nhu cầu ấy) ở `wrappers`, phần của linh kiện ghép ở `parts`.
 - **D2** (`tools/scoreboard_screens.mjs`): khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại
-  (`template_from`; «page+first-screen» khi trang có mà màn mẫu của nó không có). Phần vẽ chính (lần return cuối của linh
-  kiện đứng cho tệp màn) phải vẽ ở ngoài cùng khung của trang hay một lớp trình bày của nó (`lop_trinh_bay`, trong `khuon`
-  hay cấp đầu), nhập từ đúng tệp `khuon.nhap`; linh kiện cấm đọc theo phép kiểm của kit nghiệm thu (`ban-do-khuon.cjs`,
-  chép sang vì không nhập được): theo dòng nhập, kể cả họ `cam_ho` và namespace, trừ tệp của khung và dòng `ngoai_le` có
-  `khoi`; trang nêu màn qua sổ (`dang_ky`) thì D2-repo «chưa đo»; thiếu tệp màn, một màn một mình không trang, hay một tệp
-  nhập động, thì không cho số (`not_compared`).
+  (`template_from`; «page+first-screen» khi trang có mà màn mẫu của nó không có). Mỗi cây của phần vẽ chính (lần return
+  cuối của linh kiện đứng cho tệp màn, cả hai nhánh của một phép chọn) phải chứa khung của trang hay một lớp trình bày của
+  nó (`lop_trinh_bay`, trong `khuon` hay cấp đầu), ở đâu trong cây cũng được, xuống một tệp vào linh kiện của repo; chính
+  khung nhập từ đúng tệp `khuon.nhap`, đường nhập đọc theo `tsconfig.json`; linh kiện cấm đọc theo phép kiểm của kit
+  nghiệm thu (`ban-do-khuon.cjs`, chép sang vì không nhập được): theo dòng nhập, kể cả họ `cam_ho` và namespace, ở tệp màn
+  và tệp cách đọc khung đi tới, trừ tệp của khung và dòng `ngoai_le` có `khoi`; màn mà trang đưa ra khỏi loại không bị xét
+  (`left_out`); trang nêu màn qua sổ (`dang_ky`) thì D2-repo «chưa đo»; thiếu tệp màn, một màn một mình không trang, một tệp
+  nhập động, hay một khung nhập qua alias không đọc ra tệp, thì không cho số (`not_compared`).
 - **D3:** cùng luật giá trị viết thẳng với M1, ở mọi thư mục mã, không cần sổ token.
 
 Ngưỡng bản 5: D1, D2, D3 của nhánh P bằng 0 ở mọi ca (câu 2a, 3a, 4a); K2 cộng mọi màn của các ca có người quyết (câu 5a);
 ngưỡng đọc theo màn chỉ phán màn của ca có người quyết (câu 7a, `scope`). Năm lựa chọn của máy, không có trong lời chủ repo,
-chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted`; D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch); phần
-vẽ chính phải vẽ khung ở ngoài cùng; lớp trình bày đứng như khung; màn mẫu là tệp của khung thì khung là khuôn.
+chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted`; D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch); mỗi
+cây của phần vẽ chính phải chứa khung; lớp trình bày đứng như khung; màn mẫu là tệp của khung thì khung là khuôn.

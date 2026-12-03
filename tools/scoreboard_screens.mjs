@@ -10,8 +10,9 @@
 // tools/scoreboard_consistency_test.mjs (decision 0165).
 //
 // D2 is stricter than the kit on one point, a choice of the machine (decision 0165, N1): the kit asks
-// that a screen draw the frame somewhere in its file; D2 asks that the screen's main render draw it as
-// its outermost element, from the file the page names.
+// that a screen's file draw the frame somewhere; D2 asks that every tree of the screen's main render
+// (its last return, both branches of a ternary) hold the frame or a presentation layer, and that the
+// frame itself come from the file the page names.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -83,6 +84,7 @@ export const jsxForest = (text) => {
       const at = stack.map((node) => node.name).lastIndexOf(name);
       if (at !== -1) {
         stack[at].empty = code.slice(stack[at].inner, i).trim() === "";
+        for (const open of stack.slice(at)) open.end = i + closing[0].length;
         stack.length = at;
       }
       continue;
@@ -97,6 +99,7 @@ export const jsxForest = (text) => {
       children: [],
       inExpression: false,
       empty: false,
+      end: code.length,
     };
     add(node);
     if (opening[1] === undefined) {
@@ -106,6 +109,7 @@ export const jsxForest = (text) => {
     const { end, closes } = tagEnd(code, i + opening[0].length);
     node.inner = end + 1;
     node.empty = closes;
+    if (closes) node.end = end + 1;
     if (!closes) stack.push(node);
     i = end;
   }
@@ -113,7 +117,6 @@ export const jsxForest = (text) => {
 };
 
 const size = (node) => node.children.reduce((total, child) => total + 1 + size(child), 0);
-const allNames = (nodes) => nodes.flatMap((node) => [node.name, ...allNames(node.children)]);
 
 // ---- the kit's reading of imports and forbidden components (ban-do-khuon.cjs) ----
 
@@ -130,7 +133,10 @@ export function importsOf(text) {
   )) {
     const names = found[1].trim();
     const namespace = /\*\s*as\s+([A-Za-z_$][\w$]*)/.exec(names);
-    if (namespace) namespaces.push(namespace[1]);
+    if (namespace) {
+      namespaces.push(namespace[1]);
+      spec.set(namespace[1], { original: "*", from: found[2], namespace: true });
+    }
     const braced = /\{([^}]*)\}/.exec(names);
     if (braced) {
       for (const item of braced[1].split(",")) {
@@ -197,36 +203,124 @@ const ENDINGS = [
   "/index.ts",
   "/index.js",
 ];
-// The source file an import names, from the file that imports it: its own folder, the `@/` alias, or
-// a path from the root of the repository; null when none is in the copy.
+
+// A tsconfig.json as it is written: comments and trailing commas allowed (JSONC).
+const parseJsonc = (text) => {
+  let out = "";
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (char === '"') {
+      let end = i + 1;
+      while (end < text.length && text[end] !== '"') end += text[end] === "\\" ? 2 : 1;
+      out += text.slice(i, end + 1);
+      i = end;
+    } else if (char === "/" && text[i + 1] === "/") {
+      const end = text.indexOf("\n", i);
+      i = end === -1 ? text.length : end - 1;
+    } else if (char === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end === -1 ? text.length : end + 1;
+    } else out += char;
+  }
+  try {
+    return JSON.parse(out.replace(/,(\s*[}\]])/g, "$1"));
+  } catch {
+    return null;
+  }
+};
+// The aliases of a tsconfig file (compilerOptions.paths) and the folder they are read from (baseUrl,
+// else the file's own folder), through a parent it extends by a path of the repository.
+const aliasesOf = (repo, file, depth = 0) => {
+  const text = readAt(repo, file);
+  const data = text === null ? null : parseJsonc(text);
+  if (!data) return null;
+  const folder = path.posix.dirname(file);
+  const options = data.compilerOptions ?? {};
+  const parent =
+    typeof data.extends === "string" && data.extends.startsWith(".") && depth < FOLLOW
+      ? aliasesOf(
+          repo,
+          path.posix.join(
+            folder,
+            data.extends.endsWith(".json") ? data.extends : `${data.extends}.json`,
+          ),
+          depth + 1,
+        )
+      : null;
+  const base =
+    typeof options.baseUrl === "string" ? path.posix.join(folder, options.baseUrl) : null;
+  if (options.paths && typeof options.paths === "object") {
+    return { paths: options.paths, from: base ?? folder };
+  }
+  if (parent) return base ? { ...parent, from: base } : parent;
+  return null;
+};
+// The nearest tsconfig.json above a file: the one TypeScript reads for it.
+const nearestConfig = (repo, file) => {
+  for (let folder = path.posix.dirname(file); ; folder = path.posix.dirname(folder)) {
+    const config = folder === "." ? "tsconfig.json" : `${folder}/tsconfig.json`;
+    if (readAt(repo, config) !== null) return config;
+    if (folder === "." || folder === "/" || folder === "") return null;
+  }
+};
+const aliasBases = (repo, file, spec) => {
+  const config = nearestConfig(repo, file);
+  const aliases = config ? aliasesOf(repo, config) : null;
+  if (!aliases) return [];
+  const bases = [];
+  const matches = Object.entries(aliases.paths)
+    .filter(([pattern]) => {
+      const [prefix, suffix = null] = pattern.split("*");
+      return suffix === null
+        ? spec === pattern
+        : spec.startsWith(prefix) && spec.endsWith(suffix) && spec.length >= pattern.length - 1;
+    })
+    .sort(([a], [b]) => b.length - a.length);
+  for (const [pattern, targets] of matches) {
+    const [prefix, suffix = ""] = pattern.split("*");
+    const star = pattern.includes("*")
+      ? spec.slice(prefix.length, spec.length - suffix.length)
+      : "";
+    for (const target of Array.isArray(targets) ? targets : []) {
+      bases.push(path.posix.normalize(path.posix.join(aliases.from, target.replace("*", star))));
+    }
+  }
+  return bases;
+};
+// The source file an import names, from the file that imports it: its own folder, an alias of the
+// nearest tsconfig.json (compilerOptions.paths), the `@/` alias of the root, or a path from the root of
+// the repository; null when none is in the copy (a package, or an alias read nowhere).
 const sourceOf = (repo, file, spec) => {
   const bases = spec.startsWith(".")
     ? [path.posix.join(path.posix.dirname(file), spec)]
-    : spec.startsWith("@/")
-      ? [spec.slice(2), `src/${spec.slice(2)}`]
-      : [spec];
+    : [
+        ...aliasBases(repo, file, spec),
+        ...(spec.startsWith("@/") ? [spec.slice(2), `src/${spec.slice(2)}`] : []),
+        spec,
+      ];
   return (
     bases
       .flatMap((base) => ENDINGS.map((end) => `${base}${end}`))
       .find((item) => /\.[jt]sx?$/.test(item) && readAt(repo, item) !== null) ?? null
   );
 };
-// The file a source takes a component from, through a file that only passes it on (an index that
-// re-exports it); null for a package.
-const importedFile = (repo, file, text, name, depth = 0) => {
-  const found = new RegExp(
-    `(?:import|export)\\s*(?:type\\s+)?(?:\\{[^}]*\\b${escapeRe(name)}\\b[^}]*\\}|${escapeRe(name)})\\s*from\\s*["']([^"']+)["']`,
-  ).exec(text);
-  const spec = found?.[1];
-  if (!spec) return null;
-  const hit = spec.startsWith(".") || spec.startsWith("@/") ? sourceOf(repo, file, spec) : null;
+// The file an import names, through a file that only passes the component on (an index that
+// re-exports it).
+const resolveSpec = (repo, file, spec, name, depth = 0) => {
+  const hit = sourceOf(repo, file, spec);
   if (!hit) return null;
   const next = readAt(repo, hit);
-  // A file with no JSX that names the component again only passes it on.
   if (jsxForest(next).length === 0 && depth < FOLLOW) {
     return importedFile(repo, hit, next, name, depth + 1) ?? hit;
   }
   return hit;
+};
+// The file a source takes a component from; null for a package.
+const importedFile = (repo, file, text, name, depth = 0) => {
+  const found = new RegExp(
+    `(?:import|export)\\s*(?:type\\s+)?(?:\\{[^}]*\\b${escapeRe(name)}\\b[^}]*\\}|${escapeRe(name)})\\s*from\\s*["']([^"']+)["']`,
+  ).exec(text);
+  return found ? resolveSpec(repo, file, found[1], name, depth) : null;
 };
 
 // ---- the main render of a source ----
@@ -282,10 +376,71 @@ const mainComponent = (components, roots, file, wanted) => {
   }
   return null;
 };
-// The main render of a component: its final return, the last tree of JSX it draws (an early return
-// comes before it).
-const finalRender = (roots, item) =>
-  roots.filter((root) => root.at >= item.at && root.at < item.end).at(-1) ?? null;
+
+// The depth of braces at each place of a source, strings and template literals skipped; a quote
+// right after a letter is text of JSX (it's), not a string.
+const braceDepths = (code) => {
+  const depths = new Int32Array(code.length + 1);
+  let depth = 0;
+  const skip = (from, to) => {
+    for (let k = from; k <= to && k < code.length; k += 1) depths[k] = depth;
+  };
+  for (let i = 0; i < code.length; i += 1) {
+    const char = code[i];
+    depths[i] = depth;
+    if ((char === '"' || char === "'") && !/[\p{L}\p{N}_$]/u.test(code[i - 1] ?? "")) {
+      let end = i + 1;
+      while (end < code.length && code[end] !== char && code[end] !== "\n") {
+        end += code[end] === "\\" ? 2 : 1;
+      }
+      if (code[end] === char) {
+        skip(i, end);
+        i = end;
+      }
+    } else if (char === "`") {
+      let end = i + 1;
+      while (end < code.length && code[end] !== "`") end += code[end] === "\\" ? 2 : 1;
+      skip(i, end);
+      i = end;
+    } else if (char === "{") depth += 1;
+    else if (char === "}") depth -= 1;
+  }
+  depths[code.length] = depth;
+  return depths;
+};
+
+// The trees a component's main render draws: those of its final return, the last `return` at the
+// shallowest depth of the component (a function declared after it, or a callback, returns deeper);
+// both branches of a ternary are two trees. An arrow that returns JSX with no `return` draws the
+// shallowest trees it holds.
+const mainRootsOf = (source, item) => {
+  const inside = source.roots.filter((root) => root.at >= item.at && root.at < item.end);
+  if (inside.length === 0) return [];
+  const inJsx = (at) => source.roots.some((root) => root.at < at && at < root.end);
+  const returns = [...source.code.slice(item.at, item.end).matchAll(/\breturn\b/g)]
+    .map((match) => item.at + match.index)
+    .filter((at) => !inJsx(at));
+  const level = (at) => source.depths[at];
+  if (returns.length === 0) {
+    const top = Math.min(...inside.map((root) => level(root.at)));
+    return inside.filter((root) => level(root.at) === top);
+  }
+  const top = Math.min(...returns.map(level));
+  const last = returns.filter((at) => level(at) === top).at(-1);
+  const after = inside.filter((root) => root.at > last && level(root.at) === top);
+  if (after.length > 0) return after;
+  // `return page;`: the tree the component keeps in that variable.
+  const named = /^return\s+\(?\s*([A-Za-z_$][\w$]*)\s*\)?\s*;?/.exec(source.code.slice(last));
+  const held = named ? variableRoot(source, named[1]) : null;
+  return held ? [held] : [];
+};
+// The tree a source keeps in a variable (const page = (<>...</>)).
+const variableRoot = (source, name) =>
+  source.roots.find((root) =>
+    new RegExp(`\\b(?:const|let|var)\\s+${escapeRe(name)}\\s*=\\s*\\(?\\s*$`).test(
+      source.code.slice(Math.max(0, root.at - 200), root.at),
+    ),
+  ) ?? null;
 // With no component to read (a fragment of code), the largest tree, or the largest that draws the
 // frame.
 const largestRender = (roots, frames) => {
@@ -303,87 +458,219 @@ const partsOf = (node, isOverlay) =>
     .filter((name) => !isOverlay(name))
     .filter((name, index, all) => index === 0 || all[index - 1] !== name);
 
-// The element that stands for a screen in one source: the main render, through a fragment that holds
-// one element (beside what it draws on a condition, or an overlay), and through a component of the
-// same file given nothing between its tags (a KhungKr that draws the frame). A component that wraps
-// what it is given ({page}) is the outermost element itself.
-const outermostIn = (code, file, frames, isOverlay, wanted) => {
-  const roots = jsxForest(code);
-  const components = componentsOf(code);
-  const main = mainComponent(components, roots, file, wanted);
-  let node = main ? finalRender(roots, main) : largestRender(roots, frames);
-  const { spec } = importsOf(code);
+// A source read once: its text, its code without comments, its JSX, its definitions and imports.
+const sourceFrom = (file, text) => {
+  const code = blankComments(text);
+  return {
+    file,
+    text,
+    code,
+    roots: jsxForest(code),
+    depths: braceDepths(code),
+    components: componentsOf(code),
+    imports: importsOf(code),
+  };
+};
+const nodeAt = (nodes, at) => {
+  for (const node of nodes) {
+    if (node.at === at) return node;
+    const inner = nodeAt(node.children, at);
+    if (inner) return inner;
+  }
+  return null;
+};
+// The trees that stand for a source: the main render of its main component, or the largest tree.
+const mainOf = (source, frames, wanted = null) => {
+  const main = mainComponent(source.components, source.roots, source.file, wanted);
+  if (main) return mainRootsOf(source, main);
+  const largest = largestRender(source.roots, frames);
+  return largest ? [largest] : [];
+};
+
+// The element that stands for a tree with no frame to look for: through a fragment that holds one
+// element (beside what it draws on a condition, or an overlay), and through a component of the same
+// file given nothing between its tags. A component that wraps what it is given ({page}) is the
+// outermost element itself.
+const outermostOf = (source, node, isOverlay) => {
   for (let step = 0; node && step <= FOLLOW; step += 1) {
-    const original = spec.get(node.name)?.original ?? node.name;
-    if (frames.includes(original)) break;
     if (node.name === "") {
       const held = node.children.filter((child) => !child.inExpression && !isOverlay(child.name));
       if (held.length !== 1) break;
       [node] = held;
       continue;
     }
-    const own = node.empty && components.find((item) => item.name === node.name);
-    if (!own) break;
-    node = finalRender(roots, own) ?? node;
+    const own = node.empty && source.components.find((item) => item.name === node.name);
+    const next = own ? mainRootsOf(source, own).at(-1) : null;
+    if (!next) break;
+    node = next;
   }
   return node;
 };
 
 // ---- the layout of a screen ----
 
-const shownName = (node, original, frames) =>
-  frames.includes(original) ? frames[0] : node?.name || "Fragment";
-
-// The layout of a source: the element its main render draws outermost (the frame, when it is the
-// frame or one of its presentation layers) and the order of that element's own parts, a part
-// repeated in a row once, an overlay left out.
+// The layout of a source: the element its main render draws outermost and the order of that
+// element's own parts, a part repeated in a row once, an overlay left out; when a frame is named and
+// the tree holds it, the frame and its own parts.
 export function layoutIn(text, frame, isOverlay) {
   const frames = Array.isArray(frame) ? frame : frame ? [frame] : [];
-  const node = outermostIn(blankComments(text), null, frames, isOverlay, null);
+  const source = sourceFrom(null, text);
+  const node = outermostOf(source, mainOf(source, frames).at(-1) ?? null, isOverlay);
   if (!node) return { frame: null, parts: [] };
-  return { frame: shownName(node, node.name, frames), parts: partsOf(node, isOverlay) };
+  return {
+    frame: frames.includes(node.name) ? frames[0] : node.name || "Fragment",
+    parts: partsOf(node, isOverlay),
+  };
 }
 
-// A screen as one file stands for it: the files read to its main render (a thin page that only draws
-// a component of its own, given nothing between its tags, is read through to it), the element drawn outermost, where that element
-// comes from, the parts of its own the files draw (one level down, not the base library), and the
-// forbidden components each of those files uses by the kit's rule.
-const screenLayout = (repo, file, template, ctx) => {
-  const frames = template?.frames ?? [];
-  const read = [];
-  let at = file;
-  let wanted = null;
-  let found = null;
-  for (let step = 0; step <= FOLLOW && at; step += 1) {
-    const text = readAt(repo, at);
-    if (text === null) return null;
-    read.push(at);
-    const code = blankComments(text);
-    const node = outermostIn(code, at, frames, ctx.isOverlay, wanted);
-    const entry = node ? importsOf(code).spec.get(node.name) : null;
-    const original = entry?.original ?? node?.name ?? null;
-    found = { node, original, file: at, text, from: entry?.from ?? null };
-    if (!node || frames.includes(original)) break;
-    const thin = /^[A-Z]/.test(node.name) && node.empty;
-    const next = thin ? importedFile(repo, at, text, node.name) : null;
-    if (!next || ctx.library.test(next) || read.includes(next)) break;
-    at = next;
-    wanted = original;
+// The tags in a source by which it draws one of the frame's names: as it imports it (an alias, a
+// member of a namespace), or by the name itself when it does not import it.
+const frameTagsOf = (source, frames) =>
+  frames.flatMap((name) => {
+    const named = [...source.imports.spec]
+      .filter(([, entry]) => entry.original === name && !entry.namespace)
+      .map(([local, entry]) => ({ tag: local, original: name, from: entry.from }));
+    const spaced = source.imports.namespaces.map((namespace) => ({
+      tag: `${namespace}.${name}`,
+      original: name,
+      from: source.imports.spec.get(namespace)?.from ?? null,
+    }));
+    return [
+      ...named,
+      ...spaced,
+      ...(named.length === 0 ? [{ tag: name, original: name, from: null }] : []),
+    ];
+  });
+
+// Where a tree of a source draws the frame or one of its layers: its tag in the tree's text (a prop
+// included), a variable of the component the tree draws ({page}), a component of the same file it
+// draws, or one component of the repository's own one file down. Null when it does not.
+const frameIn = (look, source, from, to, budget, seen) => {
+  const span = source.code.slice(from, to);
+  for (const item of frameTagsOf(source, look.frames)) {
+    const found = new RegExp(`<${escapeRe(item.tag)}(?![\\w$.])`).exec(span);
+    if (found) return { ...item, source, at: from + found.index };
   }
-  const frameFile = template?.frameFile ?? null;
-  const ownParts = new Set();
-  for (const where of read) {
-    const text = readAt(repo, where);
-    for (const name of new Set(allNames(jsxForest(text)))) {
-      if (!/^[A-Z]/.test(name)) continue;
-      const part = importedFile(repo, where, text, name);
-      if (part && !ctx.library.test(part) && !read.includes(part) && part !== frameFile) {
-        ownParts.add(part);
+  for (const [, name] of span.matchAll(/\{\s*([A-Za-z_$][\w$]*)\s*\}/g)) {
+    const key = `${source.file}#${name}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const held = variableRoot(source, name);
+    const hit = held && frameIn(look, source, held.at, held.end, budget, seen);
+    if (hit) return hit;
+  }
+  for (const [, name] of span.matchAll(/<([A-Z][\w$]*)(?![\w$.])/g)) {
+    const key = `${source.file}#${name}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const own = source.components.find((item) => item.name === name);
+    if (own) {
+      for (const root of mainRootsOf(source, own)) {
+        const hit = frameIn(look, source, root.at, root.end, budget, seen);
+        if (hit) return hit;
       }
+      continue;
+    }
+    if (budget === 0) continue;
+    const entry = source.imports.spec.get(name);
+    const file = entry ? importedFile(look.repo, source.file, source.text, name) : null;
+    if (!file || look.ctx.library.test(file) || file === look.frameFile || seen.has(file)) continue;
+    seen.add(file);
+    const other = look.load(file);
+    if (!other) continue;
+    for (const root of mainOf(other, look.frames, entry.original)) {
+      const hit = frameIn(look, other, root.at, root.end, budget - 1, seen);
+      if (hit) return hit;
     }
   }
-  const parts_read = [...ownParts].sort();
-  const checked = [...read, ...parts_read].filter((where) => where !== frameFile);
+  return null;
+};
+
+// Why the frame a screen draws is not the page's, or null: the frame itself must come from the file
+// the page names (khuon.nhap); a presentation layer is the frame by its name, as the kit reads it.
+// A file that cannot be told (an alias read nowhere) is not compared, never off.
+const frameOrigin = (repo, screen, hit, template) => {
+  if (hit.original !== template.frame || !template.frameImport) return {};
+  const page = template.page;
+  const named = template.frameFile ?? template.frameImport;
+  if (hit.from === null) {
+    return hit.source.file === template.frameFile
+      ? {}
+      : {
+          why: `${screen} draws a ${hit.original} of its own (${hit.source.file}), not the frame of ${page} from ${named}`,
+        };
+  }
+  const file = resolveSpec(repo, hit.source.file, hit.from, hit.original);
+  if (file && template.frameFile) {
+    return file === template.frameFile
+      ? {}
+      : {
+          why: `${screen} draws ${hit.original} from ${file}, not the frame of ${page} from ${named}`,
+        };
+  }
+  if (hit.from === template.frameImport) return {};
+  return {
+    unread: file
+      ? `${screen}: ${page} names the frame's file ${template.frameImport}, which is not in the copy`
+      : `${screen}: the counter cannot tell which file ${hit.from} (the import of ${hit.original} in ${hit.source.file}) is, so not whether it is the frame of ${page}`,
+  };
+};
+
+// A screen as one file stands for it: its main render, the frame each of its trees holds (or the
+// element drawn outermost, with no frame to look for), the files read, and the forbidden components
+// each of those files uses by the kit's rule.
+const screenLayout = (repo, file, template, ctx) => {
+  const frames = template?.frames ?? [];
+  const frameFile = template?.frameFile ?? null;
+  const cache = new Map();
+  const load = (where) => {
+    if (!cache.has(where)) {
+      const text = readAt(repo, where);
+      cache.set(where, text === null ? null : sourceFrom(where, text));
+    }
+    return cache.get(where);
+  };
+  const source = load(file);
+  if (!source) return null;
+  const trees = mainOf(source, frames);
+  const look = { repo, ctx, frames, frameFile, load };
+  const hits = frames.length
+    ? trees.map((tree) => ({ tree, hit: frameIn(look, source, tree.at, tree.end, 1, new Set()) }))
+    : [];
+  const first = hits.find((item) => item.hit)?.hit ?? null;
+  let layout;
+  if (first) {
+    const node = nodeAt(first.source.roots, first.at);
+    layout = { frame: frames[0], parts: node ? partsOf(node, ctx.isOverlay) : [] };
+  } else {
+    let node = outermostOf(source, trees.at(-1) ?? null, ctx.isOverlay);
+    let where = source;
+    // A thin page that only draws a component of its own, given nothing between its tags.
+    const entry =
+      node && node.empty && /^[A-Z]/.test(node.name) ? source.imports.spec.get(node.name) : null;
+    const next = entry ? importedFile(repo, file, source.text, node.name) : null;
+    if (next && !ctx.library.test(next) && load(next)) {
+      where = load(next);
+      node = outermostOf(
+        where,
+        mainOf(where, frames, entry.original).at(-1) ?? null,
+        ctx.isOverlay,
+      );
+    }
+    layout = node
+      ? { frame: node.name || "Fragment", parts: partsOf(node, ctx.isOverlay), where: where.file }
+      : { frame: null, parts: [], where: file };
+  }
+  const read = [
+    ...new Set([
+      file,
+      ...(first ? [first.source.file] : []),
+      ...(layout.where ? [layout.where] : []),
+    ]),
+  ];
+  // The kit checks the files of the kind: the screen's file, and the file the reading went to for
+  // the frame (a thin page's view, a grid of the repository's own); not every component they draw.
+  const checked = read.filter((where) => where !== frameFile);
   const forbidden = [];
   const dynamic = [];
   for (const where of checked) {
@@ -393,21 +680,25 @@ const screenLayout = (repo, file, template, ctx) => {
       if (!template.excused(where, item.name)) forbidden.push({ ...item, file: where });
     }
   }
-  const node = found?.node ?? null;
+  const missing = hits.filter((item) => !item.hit).map((item) => item.tree);
   return {
-    frame: node ? shownName(node, found.original, frames) : null,
-    parts: node ? partsOf(node, ctx.isOverlay) : [],
+    frame: layout.frame,
+    parts: layout.parts,
     read,
-    parts_read,
-    drawn: found,
+    trees: trees.length,
+    missing: missing.map((tree) => `${tree.name || "a fragment"} (${file})`),
+    hits: hits.map((item) => item.hit).filter(Boolean),
     forbidden,
     dynamic,
   };
 };
 
 export const shown = (layout) => `${layout.frame} > ${layout.parts.join(", ") || "(no part)"}`;
+// A value as a list, as the kit's mang reads it: an empty item or null is dropped.
 const asList = (value) =>
-  Array.isArray(value) ? value : value == null || value === "" ? [] : [value];
+  (Array.isArray(value) ? value : value == null ? [] : [value]).filter(
+    (item) => item !== null && item !== undefined && item !== "",
+  );
 
 // ---- the template of each kind ----
 
@@ -500,30 +791,26 @@ export const templatesOf = (repo) => {
 
 // ---- judging a screen ----
 
-// Why the element a screen draws outermost is not the page's frame, or null: it must be the frame or
-// one of its presentation layers, taken from the file the page names (khuon.nhap), not a frame of the
-// same name from elsewhere.
+// Why a screen does not draw the page's frame: every tree of its main render must hold the frame or
+// one of its presentation layers, and the frame itself must come from the page's file. `unread`: the
+// counter cannot tell, and gives no number.
 const frameProblem = (repo, screen, layout, template) => {
-  const drawn = layout.drawn;
   const page = template.page;
-  if (!drawn?.node || !template.frames.includes(drawn.original)) {
-    const what = drawn?.node ? `${drawn.node.name || "a fragment"} (${drawn.file})` : "no JSX";
-    return `${screen}: the main render does not draw the frame ${template.frame} of ${page}; it draws ${what}`;
+  if (layout.trees === 0) {
+    return {
+      why: `${screen}: the main render draws no JSX, so not the frame ${template.frame} of ${page}`,
+    };
   }
-  if (!template.frameImport) return null;
-  const named = template.frameFile ?? template.frameImport;
-  if (drawn.from === null) {
-    return drawn.file === template.frameFile
-      ? null
-      : `${screen} draws a ${drawn.original} of its own (${drawn.file}), not the frame of ${page} from ${named}`;
+  if (layout.missing.length > 0) {
+    return {
+      why: `${screen}: the main render does not draw the frame ${template.frame} of ${page}: ${layout.missing.join(" and ")} holds none of it`,
+    };
   }
-  const hit = importedFile(repo, drawn.file, drawn.text, drawn.node.name);
-  const same = template.frameFile
-    ? hit === template.frameFile
-    : drawn.from === template.frameImport;
-  return same
-    ? null
-    : `${screen} draws ${drawn.original} from ${hit ?? drawn.from}, not the frame of ${page} from ${named}`;
+  for (const hit of layout.hits) {
+    const origin = frameOrigin(repo, screen, hit, template);
+    if (origin.why || origin.unread) return origin;
+  }
+  return {};
 };
 
 const forbiddenProblem = (screen, layout, template) => {
@@ -539,7 +826,9 @@ const forbiddenProblem = (screen, layout, template) => {
 // frame the template: there is no layout of a screen to compare with, and the main render drawing
 // the frame is the whole of it.
 const offTemplate = (repo, screen, layout, template, reference) => {
-  const frame = template?.frame ? frameProblem(repo, screen, layout, template) : null;
+  const { why: frame = null, unread = null } = template?.frame
+    ? frameProblem(repo, screen, layout, template)
+    : {};
   const forbidden = template ? forbiddenProblem(screen, layout, template) : null;
   const frameIsReference = Boolean(
     reference && template?.frameFile && reference.file === template.frameFile,
@@ -553,7 +842,7 @@ const offTemplate = (repo, screen, layout, template, reference) => {
       ? `${screen} lays out ${shown(layout)} where ${reference.file} lays out ${shown(reference.layout)}`
       : null;
   const why = [frame, forbidden, compared].filter(Boolean);
-  return why.length > 0 ? why.join("; ") : null;
+  return { why: why.length > 0 ? why.join("; ") : null, unread };
 };
 
 const pageReference = (repo, template, ctx) => {
@@ -591,18 +880,26 @@ export function countScreens(repo, screens, templates, ctx) {
     if (!template && ofKind.length < 2) alone.push(screen.id);
     const cannot = unreadable(layout);
     if (cannot) unread.push(`${screen.id}: ${cannot}`);
-    const why = offTemplate(repo, screen.file, layout, template, reference);
+    // A file the page takes out of its kind (ngoai_le with no khoi) is not judged by it, as the kit.
+    const left = template?.left.includes(screen.file)
+      ? `${template.page} takes ${screen.file} out of the kind ${screen.kind} (ngoai_le with no khoi)`
+      : null;
+    const judgedAs = left
+      ? { why: null, unread: null }
+      : offTemplate(repo, screen.file, layout, template, reference);
+    if (judgedAs.unread) unread.push(judgedAs.unread);
+    const why = judgedAs.why;
     return {
       id: screen.id,
       kind: screen.kind,
       file: screen.file,
       read: layout.read,
-      parts_read: layout.parts_read,
       layout: shown(layout),
       template_from: !template ? "first-screen" : fromPage ? "page" : "page+first-screen",
       reference: reference.file,
       off: why !== null,
       ...(why ? { why } : {}),
+      ...(left ? { left_out: left } : {}),
     };
   });
   const problems = [
@@ -641,6 +938,7 @@ export function countRepositoryScreens(repo, files, templates, ctx) {
     const ofKind = files.filter(
       (file) =>
         !template.left.includes(file) &&
+        file !== template.frameFile &&
         template.globs.some((glob) => globPattern(glob).test(file)),
     );
     for (const file of ofKind) {
@@ -651,8 +949,9 @@ export function countRepositoryScreens(repo, files, templates, ctx) {
         unread.push(`${file}: ${cannot}`);
         continue;
       }
-      const why = offTemplate(repo, file, layout, template, reference);
-      if (why) off.push(why);
+      const { why, unread: cannotTell } = offTemplate(repo, file, layout, template, reference);
+      if (cannotTell) unread.push(cannotTell);
+      else if (why) off.push(why);
     }
   }
   return { count: off.length, off, unread };

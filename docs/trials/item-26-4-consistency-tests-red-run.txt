@@ -216,3 +216,27 @@ SyntaxError: The requested module './scoreboard_run.mjs' does not provide an exp
 # node --test --test-name-pattern="kit's rule, ported" tools/scoreboard_consistency_test.mjs
 ✔ D2 (kit's rule, ported): forbidden components by the imports, their families and namespaces; an import on the fly is not read
 ✔ D2 (kit's rule, ported): the kit's own lechTrongTep gives the same answers, where it is installed
+
+== fourth review of PR 276, before the code: the main render holds the frame (a74b2d9)
+# node --test tools/scoreboard_consistency_test.mjs
+✖ D2: with the frame's own file as reference, a main render that holds the frame is on, one that does not is off (242.929917ms)
+✔ the counter refuses a path with a space git does not follow, and a screen git ignores (281.277375ms)
+✔ D2 (kit's rule, ported): forbidden components by the imports, their families and namespaces; an import on the fly is not read (0.286833ms)
+✔ D2 (kit's rule, ported): the kit's own lechTrongTep gives the same answers, where it is installed (2.014625ms)
+✖ D2: a main render that holds the frame under a page header, a guard, Suspense or a wrapper of no box is on (241.425709ms)
+✔ D2: a ternary main render is judged on both branches: a branch that draws no frame is off (250.981583ms)
+✖ D2: a main render that draws the frame through a variable of the component, or one component of the repository's own (one file down), holds it (249.443209ms)
+✖ D2: a function declared after the final return is not the main render (242.264291ms)
+✖ D2: a frame drawn through a namespace import (P.SheetFrame) is the frame, from its file only (242.790667ms)
+✖ D2: a presentation layer in a file of its own is checked by its name, as the kit does (239.301041ms)
+✔ D2: the top-level presentation layer joins the frame's own (templatesOf) (61.438167ms)
+✖ D2: an alias of a monorepo app is read through its tsconfig paths; an alias read nowhere is not compared, never off (240.712208ms)
+✖ D2-repo: the frame's own file is not judged as a screen of its kind (231.155042ms)
+✖ D2: an empty item of cam_ho forbids nothing, as the kit drops it (240.170291ms)
+✖ D2: a screen the page takes out of its kind (ngoai_le with no khoi) is not counted (244.708209ms)
+✖ D2 (kit's rule, ported): the kit's own docBanDo reads the pages as the counter does, where it is installed (183.212417ms)
+
+
+# found on the CRM clone once tsconfig aliases are read: the parts one level down reach shared components
+# node --test --test-name-pattern="shared component" tools/scoreboard_consistency_test.mjs
+✖ D2 (kit's rule): a shared component the screen draws is not checked for forbidden components; the kit checks the files of the kind (258.589125ms)

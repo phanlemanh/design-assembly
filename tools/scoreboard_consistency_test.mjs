@@ -13,7 +13,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { countConsistency, layoutOf, needOf } from "./scoreboard_consistency.mjs";
-import { forbiddenIn } from "./scoreboard_screens.mjs";
+import { forbiddenIn, templatesOf } from "./scoreboard_screens.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const made = [];
@@ -1073,7 +1073,7 @@ test("D2: a screen that draws, in a fragment, one component of its own file that
   assert.equal(built.layout, "SheetFrame > (no part)");
 });
 
-test("D2: with the frame's own file as reference, a screen whose main render is not the frame is off", () => {
+test("D2: with the frame's own file as reference, a main render that holds the frame is on, one that does not is off", () => {
   const page = (extra) =>
     SHEET_PAGE(extra).replace(
       "  tep: app/sheets/deal-sheet.tsx\n",
@@ -1108,9 +1108,11 @@ test("D2: with the frame's own file as reference, a screen whose main render is 
       "}",
     ),
   });
+  // The frame drawn beside other parts inside a wrapper is held by the main render (the fourth review's
+  // rule): with the frame's own file as reference there is no layout to compare, so it is on.
   assert.deepEqual(
     wrapped.screens.map((screen) => screen.off),
-    [false, true],
+    [false, false],
     JSON.stringify(wrapped.screens),
   );
   const early = run({
@@ -1221,3 +1223,343 @@ test(
     }
   },
 );
+
+// ---- the fourth review of PR 276: the main render holds the frame ----
+
+test("D2: a main render that holds the frame under a page header, a guard, Suspense or a wrapper of no box is on", () => {
+  const D2 = sheetCase({
+    "app/sheets/guard.tsx": lines(
+      "export function Guard({ children }) {",
+      "  return <>{children}</>;",
+      "}",
+    ),
+    "app/sheets/header-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      'import { Guard } from "./guard";',
+      'import { Suspense } from "react";',
+      "export function HeaderSheet() {",
+      "  return (",
+      "    <>",
+      "      <h1>Head</h1>",
+      "      <Guard>",
+      "        <Suspense fallback={null}>",
+      '          <div className="contents">',
+      '            <SheetFrame title="x" />',
+      "          </div>",
+      "        </Suspense>",
+      "      </Guard>",
+      "    </>",
+      "  );",
+      "}",
+    ),
+  });
+  const built = builtSheet(D2);
+  assert.equal(built.off, false, JSON.stringify(D2.screens));
+  assert.equal(built.layout, "SheetFrame > (no part)");
+});
+
+test("D2: a ternary main render is judged on both branches: a branch that draws no frame is off", () => {
+  const D2 = sheetCase({
+    "app/sheets/both-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function BothSheet({ a }) {",
+      '  return a ? <SheetFrame title="x" /> : <SheetFrame title="y" loading />;',
+      "}",
+    ),
+    "app/sheets/half-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function HalfSheet({ a }) {",
+      '  return a ? <SheetFrame title="x" /> : <div>nope</div>;',
+      "}",
+    ),
+  });
+  const off = Object.fromEntries(D2.screens.map((screen) => [screen.id, screen.off]));
+  assert.deepEqual(
+    off,
+    { deal: false, "both-sheet": false, "half-sheet": true },
+    JSON.stringify(D2.screens),
+  );
+});
+
+test("D2: a main render that draws the frame through a variable of the component, or one component of the repository's own (one file down), holds it", () => {
+  const D2 = sheetCase({
+    "app/sheets/var-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function VarSheet({ stand }) {",
+      "  const page = (",
+      "    <>",
+      "      <h1>Head</h1>",
+      '      <SheetFrame title="x" />',
+      "    </>",
+      "  );",
+      "  return stand ? <Roles>{page}</Roles> : page;",
+      "}",
+    ),
+    "app/sheets/grid.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function Grid() {",
+      '  return <SheetFrame title="g" />;',
+      "}",
+    ),
+    "app/sheets/grid-sheet.tsx": lines(
+      'import { Grid } from "./grid";',
+      "export default function Page() {",
+      "  return (",
+      "    <>",
+      "      <h1>Sent</h1>",
+      "      <Grid />",
+      "    </>",
+      "  );",
+      "}",
+    ),
+  });
+  const off = Object.fromEntries(D2.screens.map((screen) => [screen.id, screen.off]));
+  assert.deepEqual(
+    off,
+    { deal: false, "var-sheet": false, "grid-sheet": false },
+    JSON.stringify(D2.screens),
+  );
+});
+
+test("D2: a function declared after the final return is not the main render", () => {
+  const D2 = sheetCase({
+    "app/sheets/after-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function AfterSheet() {",
+      '  return <SheetFrame title="x" />;',
+      "  function local() {",
+      "    return <div><p /></div>;",
+      "  }",
+      "}",
+    ),
+  });
+  assert.equal(builtSheet(D2).off, false, JSON.stringify(D2.screens));
+});
+
+test("D2: a frame drawn through a namespace import (P.SheetFrame) is the frame, from its file only", () => {
+  const on = sheetCase({
+    "app/sheets/ns-sheet.tsx": lines(
+      'import * as P from "./parts";',
+      "export function NsSheet() {",
+      '  return <P.SheetFrame title="x" />;',
+      "}",
+    ),
+  });
+  assert.equal(builtSheet(on).off, false, JSON.stringify(on.screens));
+  const off = sheetCase({
+    "app/sheets/other.tsx": lines("export function SheetFrame() {", "  return <div />;", "}"),
+    "app/sheets/nsx-sheet.tsx": lines(
+      'import * as P from "./other";',
+      "export function NsxSheet() {",
+      '  return <P.SheetFrame title="x" />;',
+      "}",
+    ),
+  });
+  assert.equal(builtSheet(off).off, true, JSON.stringify(off.screens));
+  assert.match(builtSheet(off).why, /app\/sheets\/parts\.tsx/);
+});
+
+test("D2: a presentation layer in a file of its own is checked by its name, as the kit does", () => {
+  const D2 = sheetCase(
+    {
+      "app/sheets/layer.tsx": lines(
+        'import { SheetFrame } from "./parts";',
+        "export function SheetLayer(props) {",
+        "  return <SheetFrame {...props} />;",
+        "}",
+      ),
+      "app/sheets/lay-sheet.tsx": lines(
+        'import { SheetLayer } from "./layer";',
+        "export function LaySheet() {",
+        '  return <SheetLayer title="L" />;',
+        "}",
+      ),
+    },
+    ["lop_trinh_bay: SheetLayer"],
+  );
+  assert.equal(builtSheet(D2).off, false, JSON.stringify(D2.screens));
+});
+
+test("D2: the top-level presentation layer joins the frame's own (templatesOf)", () => {
+  const dir = repo();
+  commit(dir, {
+    "design/patterns/sheet.md": SHEET_PAGE(["lop_trinh_bay: [SheetLayer, SheetFrame]"]).replace(
+      "  nhap: app/sheets/parts.tsx\n",
+      "  nhap: app/sheets/parts.tsx\n  lop_trinh_bay: [KhungNgan, SheetLayer]\n",
+    ),
+    "app/sheets/parts.tsx": PARTS,
+  });
+  assert.deepEqual(templatesOf(dir).get("sheet").frames, ["SheetFrame", "KhungNgan", "SheetLayer"]);
+});
+
+test("D2: an alias of a monorepo app is read through its tsconfig paths; an alias read nowhere is not compared, never off", () => {
+  const page = SHEET_PAGE()
+    .replace("  nhap: app/sheets/parts.tsx\n", "  nhap: apps/web/sheets/parts.tsx\n")
+    .replace('  - "app/sheets/*-sheet.tsx"\n', '  - "apps/web/sheets/*-sheet.tsx"\n')
+    .replace("  tep: app/sheets/deal-sheet.tsx\n", "  tep: apps/web/sheets/deal-sheet.tsx\n");
+  const run = (screen) => {
+    const dir = repo();
+    const base = commit(dir, {
+      "design/patterns/sheet.md": page,
+      "tsconfig.base.json": lines("{", '  "compilerOptions": { "strict": true }', "}"),
+      "apps/web/tsconfig.json": lines(
+        "{",
+        "  // the app's own aliases",
+        '  "extends": "../../tsconfig.base.json",',
+        '  "compilerOptions": {',
+        '    "paths": { "@/*": ["./*"] },',
+        "  },",
+        "}",
+      ),
+      "apps/web/sheets/parts.tsx": PARTS,
+      "apps/web/sheets/deal-sheet.tsx": DEAL,
+    });
+    const head = commit(dir, { "apps/web/views/view-sheet.tsx": screen });
+    const screens = [
+      { id: "deal", kind: "sheet", file: "apps/web/sheets/deal-sheet.tsx" },
+      { id: "view", kind: "sheet", file: "apps/web/views/view-sheet.tsx" },
+    ];
+    return countConsistency({ repo: dir, base, head, screens }).D2;
+  };
+  const viaAlias = run(
+    lines(
+      'import { SheetFrame } from "@/sheets/parts";',
+      "export function ViewSheet() {",
+      '  return <SheetFrame title="v" />;',
+      "}",
+    ),
+  );
+  assert.equal(viaAlias.counted, 0, JSON.stringify(viaAlias));
+  const unknown = run(
+    lines(
+      'import { SheetFrame } from "~web/sheets/parts";',
+      "export function ViewSheet() {",
+      '  return <SheetFrame title="v" />;',
+      "}",
+    ),
+  );
+  assert.equal(unknown.counted, undefined, JSON.stringify(unknown));
+  assert.match(unknown.not_compared, /~web\/sheets\/parts/);
+});
+
+test("D2-repo: the frame's own file is not judged as a screen of its kind", () => {
+  const dir = repo();
+  const page = SHEET_PAGE().replace('  - "app/sheets/*-sheet.tsx"\n', '  - "app/sheets/*.tsx"\n');
+  const base = commit(dir, {
+    "design/patterns/sheet.md": page,
+    "app/sheets/parts.tsx": PARTS,
+    "app/sheets/deal-sheet.tsx": DEAL,
+  });
+  const head = commit(dir, { "app/sheets/deal-sheet.tsx": DEAL.replace('"Deal"', '"Deal 2"') });
+  const screens = [{ id: "deal", kind: "sheet", file: "app/sheets/deal-sheet.tsx" }];
+  const { D2 } = countConsistency({ repo: dir, base, head, screens });
+  assert.equal(D2.repo, 0, JSON.stringify(D2.repo_off));
+});
+
+test("D2: an empty item of cam_ho forbids nothing, as the kit drops it", () => {
+  const D2 = sheetCase(
+    {
+      "app/sheets/plain-sheet.tsx": lines(
+        'import { Button } from "@/components/ui/button";',
+        'import { SheetFrame } from "./parts";',
+        "export function PlainSheet() {",
+        '  return <SheetFrame title="x" actions={<Button />} />;',
+        "}",
+      ),
+    },
+    ['cam_ho: ["", null]'],
+  );
+  assert.equal(builtSheet(D2).off, false, JSON.stringify(D2.screens));
+});
+
+test("D2: a screen the page takes out of its kind (ngoai_le with no khoi) is not counted", () => {
+  const D2 = sheetCase(
+    {
+      "app/sheets/odd-sheet.tsx": lines(
+        "export function OddSheet() {",
+        "  return <div>odd</div>;",
+        "}",
+      ),
+    },
+    ["ngoai_le:", "  - tep: app/sheets/odd-sheet.tsx", "    ly_do: a sheet of another kind"],
+  );
+  const odd = builtSheet(D2);
+  assert.equal(odd.off, false, JSON.stringify(D2.screens));
+  assert.match(odd.left_out, /ngoai_le/);
+  assert.equal(D2.counted, 0);
+});
+
+test(
+  "D2 (kit's rule, ported): the kit's own docBanDo reads the pages as the counter does, where it is installed",
+  { skip: existsSync(KIT) ? false : `the kit is not installed at ${KIT}` },
+  () => {
+    const { docBanDo } = createRequire(import.meta.url)(KIT);
+    const pages = [
+      SHEET_PAGE(),
+      SHEET_PAGE([
+        "cam_ho: [Sheet]",
+        "lop_trinh_bay: SheetLayer",
+        "thay_cho:",
+        "  Spinner: SheetLoading",
+      ]),
+      SHEET_PAGE(['cam_ho: ["", Sheet]']).replace(
+        "ngoai_le: []\n",
+        [
+          "ngoai_le:",
+          "  - tep: app/sheets/a-sheet.tsx",
+          "    khoi: [Spinner, Dialog]",
+          "    ly_do: one loading section",
+          "  - tep: app/sheets/b-sheet.tsx",
+          "    ly_do: another kind",
+          "  - tep: app/sheets/c-sheet.tsx",
+          "    khoi: Sheet",
+          "",
+        ].join("\n"),
+      ),
+    ];
+    for (const text of pages) {
+      const dir = repo();
+      commit(dir, { "design/patterns/sheet.md": text, "app/sheets/parts.tsx": PARTS });
+      const mine = templatesOf(dir).get("sheet");
+      const kit = docBanDo(text, "design/patterns/sheet.md").nhom;
+      assert.equal(mine.frame, kit.khuon.ten);
+      assert.equal(mine.frameImport, kit.khuon.nhap);
+      assert.deepEqual(mine.frames.slice(1), kit.khuon.lop_trinh_bay);
+      assert.deepEqual(mine.forbidden, kit.cam_ngoai_khuon);
+      assert.deepEqual(mine.families, kit.cam_ho);
+      assert.deepEqual(mine.replacements, kit.thay_cho);
+      assert.deepEqual(mine.globs, kit.nhan_dien);
+      assert.deepEqual(
+        mine.left,
+        kit.ngoai_le.filter((item) => item.khoi === null && item.ly_do).map((item) => item.tep),
+      );
+      for (const item of kit.ngoai_le.filter((entry) => entry.khoi !== null)) {
+        assert.equal(mine.excused(item.tep, item.khoi), Boolean(item.ly_do), JSON.stringify(item));
+      }
+    }
+  },
+);
+
+test("D2 (kit's rule): a shared component the screen draws is not checked for forbidden components; the kit checks the files of the kind", () => {
+  const D2 = sheetCase({
+    "app/shared/timeline.tsx": lines(
+      'import { Spinner } from "@/components/ui/spinner";',
+      "export function Timeline({ busy }) {",
+      "  return <ol>{busy ? <Spinner /> : null}</ol>;",
+      "}",
+    ),
+    "app/sheets/history-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      'import { Timeline } from "../shared/timeline";',
+      "export function HistorySheet() {",
+      "  return (",
+      "    <>",
+      '      <SheetFrame title="x" />',
+      "      <Timeline busy />",
+      "    </>",
+      "  );",
+      "}",
+    ),
+  });
+  assert.equal(builtSheet(D2).off, false, JSON.stringify(D2.screens));
+});
