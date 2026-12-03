@@ -57,6 +57,14 @@ Two more kinds are listed and take no answer here:
 - `only the owner gives these`: permissions. The owner gives one step by step, in conversation; it
   is never "kept" or "refused", and it is not counted.
 
+One more part, no question and never counted as waiting: **the lists of what a builder chose alone**
+(`design/waiting/chosen-<screen>-<n>.json`). Each list that waits for the owner's verdict on its
+screen is printed with its choices numbered, each with its kind, what was chosen, where and what it
+rests on. A choice of a quiet kind is not printed: the line says how many are quiet behind the
+ones shown. Below the lists, each kind is counted: how many choices were declared, how many the
+owner agreed with, how many the words changed, and `quiet` where the last five verdicts of the kind
+all agreed (one change brings it back; `other` is never quiet).
+
 The last line names what this sheet cannot see, by the id of each limit in
 `references/limits.json`. "No question waits" means: none in these two sources.
 
@@ -70,6 +78,9 @@ The last line names what this sheet cannot see, by the id of each limit in
   stays on the sheet.
 - A question of taste has no specimen in this version: say so, and offer to draw the options with
   the guide's specimen sheet before they answer.
+- A list of what was chosen alone is answered with the screen, in one touch: the owner looks at the
+  screen and the choices shown, and says «nhận» (taken) or «chưa nhận» with why. Never ask them to
+  judge each choice: taken agrees every choice shown, and their words say what was wrong.
 
 ## 4. Write what the person answered
 
@@ -85,6 +96,32 @@ C1 Màn thật
 - `ID bác SENTENCE` (or `refuse`): refused. The sentence says what to change; it may be left out.
 - `ID VALUE`: the person's own answer, in their words, when it is neither of the two.
 - Empty lines and lines that start with `#` are skipped. An id is answered once.
+
+The owner's verdict on a screen answers its list, by the list's id:
+
+```text
+chosen-returns-1 nhận
+chosen-orders-2 chưa nhận: Tôi đã có hình dung detail sheet hiện bên phải
+chosen-orders-2 reading {"changed": [2], "structure": {"task": "view", "surface": "panel"}}
+```
+
+- `ID nhận[: WORDS]` (or `taken`, `keep`): the screen is taken. Every choice shown is `agreed`; a
+  quiet one takes no verdict. Words after «:» or «,» are kept as said; «nhận» before any other word
+  («nhận xét: …») is no verdict, and the file is refused.
+- `ID chưa nhận: WORDS` (or `not-taken`, `refuse`): not taken. The words are the owner's, as said,
+  and are needed: with none the file is refused.
+- `ID reading JSON`: with «chưa nhận» only, and needed with it. It is your reading of the owner's
+  words, not theirs: `changed` lists the numbers of the choices the words touch (`[]` where none;
+  every other choice is `no-verdict`), and the row they become, one of two:
+  - words about the structure (surface, mode, template, after saving, how it saves, entry):
+    `"structure": {"task": TASK, ...cells}`, the task one of view, create, edit, remove, attach. The
+    repository's row for every entity of that task is copied whole and only the cells you name
+    change; the owner's words and the day become its `decided`, through the structure ledger's own
+    seam.
+  - any other words: `"judgment": {"id": ID, "layer": LAYER}`, a new judgment row of
+    `design/decisions.yaml`, its source the list, its note `answered by NAME on DATE: «WORDS»`.
+    Do not ask the owner to confirm your reading: the next build declares it (kind `reading`) and
+    their next verdict corrects it.
 
 Then run it twice:
 
@@ -108,11 +145,16 @@ What it writes:
 - **A row of the waiting list:** it gains `answer` (`keep`, `refuse`, `value`), `said` when the
   person said something, `by` and `on`. The row stays. Kept as one file per question, only the
   answered questions' own files are written.
+- **A list of what was chosen alone:** it gains `verdict`, `said`, `by` and `on`, and each choice
+  its own `verdict`. Not taken, the row of the reading is written too, in the structure ledger or
+  the decisions ledger. No row is ever written without the owner's words.
 
 One answer that cannot be taken refuses the whole file: an id the sheet does not have, a
-permission, a call with no row, a question answered before, a line with no answer. Nothing is
-written; fix the file with the person and run again. A recorded answer is not changed by this
-command.
+permission, a call with no row, a question answered before, a line with no answer, a list already
+given its verdict, «chưa nhận» with no words or no reading, a reading with «nhận», a reading a
+ledger cannot take. Nothing is written; fix the file with the person and run again. A recorded
+answer or verdict is not changed by this command; a row written from a verdict is replaced only by
+a later verdict.
 
 ## 5. After the answers
 
@@ -147,6 +189,10 @@ each thing chosen alone:
   screen's row of the ledger of screens and declares no list for that screen.
 - On a repository whose installed tool predates the list, the script refuses and names upgrade
   first.
+- A choice of a kind the owner agreed with five times running is still declared: the script marks
+  it `quiet: true`, and the sheet does not show it. Declare it as any other.
+- Where the brief of the screen gives a reading to declare (a row an owner's verdict wrote), add it
+  as a `--choice` of kind `reading`, saying how you read the owner's words into this screen.
 
 **Ask first, what is hard to undo.**
 
@@ -205,16 +251,18 @@ or `on` into a question's file by hand.
 
 ## 7. With `--json`
 
-| Key           | Holds                                                                                                                              |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `questions`   | `id`, `source`, `group`, `question`, `recommendation`, `basis`, `hard_to_undo`, `where`, `if_refused`                              |
-| `answered`    | `id`, `source`, `answer` (`keep`, `refuse`, `value`), `said`, `by`, `on`                                                           |
-| `elsewhere`   | Calls with no row: `id`, `source`, `question`, `recommendation`, `basis`, `answer_with`                                            |
-| `permissions` | `id`, `source`, `group`, `what`                                                                                                    |
-| `dry_run`     | Whether the call was a preview that wrote nothing                                                                                  |
-| `files`       | The files written, or that would be: `path`, `change` (`create`, `update`, `remove`). Empty without answers, a question or a split |
-| `recorded`    | Only with `--answers`: `by`, `on`, and `changes`, what changed in each file, by its path                                           |
-| `asked`       | Only with `--ask`: `id`, `file`, `item`, and `may_go_on`, false for the owner's calls                                              |
+| Key            | Holds                                                                                                                                                             |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `questions`    | `id`, `source`, `group`, `question`, `recommendation`, `basis`, `hard_to_undo`, `where`, `if_refused`                                                             |
+| `answered`     | `id`, `source`, `answer` (`keep`, `refuse`, `value`), `said`, `by`, `on`                                                                                          |
+| `elsewhere`    | Calls with no row: `id`, `source`, `question`, `recommendation`, `basis`, `answer_with`                                                                           |
+| `permissions`  | `id`, `source`, `group`, `what`                                                                                                                                   |
+| `dry_run`      | Whether the call was a preview that wrote nothing                                                                                                                 |
+| `files`        | The files written, or that would be: `path`, `change` (`create`, `update`, `remove`). Empty without answers, a question or a split                                |
+| `recorded`     | Only with `--answers`: `by`, `on`, and `changes`, what changed in each file, by its path; `verdicts` where lists were judged                                      |
+| `asked`        | Only with `--ask`: `id`, `file`, `item`, and `may_go_on`, false for the owner's calls                                                                             |
+| `chosen_lists` | Only where there are lists: `id`, `screen`, `choices`, `chosen_on`, `shown` (the choices shown, numbered), `quiet`, `verdict`, and `by`, `on`, `said` once judged |
+| `choice_kinds` | Only where there are lists: each kind declared, with `declared`, `agreed`, `changed`, and `quiet`                                                                 |
 
 `source` is `ledger` or `waiting-list`. `hard_to_undo` is `true`, `false`, or `null` when the row
 does not say. `basis` is `null` when the waiting list gives none. With `--answers` the four lists

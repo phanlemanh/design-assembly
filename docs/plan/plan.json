@@ -1218,8 +1218,8 @@
         {
           "id": "22.3",
           "what": "Dựng theo đề bài: lời chê của chủ repo ở một màn thành một dòng sổ ở mức repo mà lần dựng sau phải theo, và mỗi lựa chọn đã khai được ghi cạnh lời chấm (trùng hay đổi)",
-          "state": "todo",
-          "ref": "Tờ quyết hướng, câu 1a, cơ chế một và ba. Lời chê ở lượt đo hai («detail sheet … hiện bên phải») chưa vào sổ nào. Bài kiểm đỏ trước khi có mã; mỗi dòng của contract.md đổi là lời chủ repo. Ước 450 nghìn."
+          "state": "done",
+          "ref": "Tờ quyết hướng, câu 1a, cơ chế một và ba. Lời chê ở lượt đo hai («detail sheet … hiện bên phải») chưa vào sổ nào. Bài kiểm đỏ trước khi có mã; mỗi dòng của contract.md đổi là lời chủ repo. Ước 450 nghìn. Xong ngày 2026-12-03, bản 0.117.0: tiêu chí 10–17 của đề bài 0024 có 24 test ở plugins/design-assembly/tests/test-verdict-rows.mjs, chạy đỏ trước ở docs/trials/item-22-3-tests-red-run.txt (lần đầu 21 test: 16 đỏ, 5 xanh, tiêu chí 16 và 17 là hồi quy, ba test xanh vì lý do ghi trong tệp; sau lượt soát độc lập thêm 3 test và mở rộng 1, cả 4 đỏ trước khi sửa). Lời chấm trên tờ quyết: «nhận» ghi verdict taken, mỗi lựa chọn bày ra là agreed; «chưa nhận» cần lời và một dòng reading của máy, lựa chọn máy nêu là changed, còn lại no-verdict, và lời thành một dòng: dòng «*» của sổ cấu trúc qua seam structure-record (chép dòng cũ, chỉ đổi ô lời chạm tới) hay dòng judgment của design/decisions.yaml có ghi chú «answered by … on …: «lời»». decide --json và status --json đếm theo loại (khai, trùng, đổi, quiet sau năm lần trùng liền; other không bao giờ lặng); --chosen đánh dấu quiet. Phiếu dựng màn đưa dòng từ lời chê là đã quyết kèm lời, và đưa sẵn mục reading. Phép kiểm trình duyệt structure-rules bấm nút lối vào của việc và đỏ khi mở hộp thoại thay tấm cạnh hay ngược lại; thu hẹp giới hạn structure-rules-record-pages-not-read và structure-rules-first-view-only, và câu «a dialog or panel that opens only after a press» của checks.md. contract.md chỉ đổi ở chỗ câu 7a và 9a cho phép. Lệnh mới không có; phần lời chấm nằm ở tệp mới scripts/verdict.mjs. Token: khoảng 360 nghìn."
         },
         {
           "id": "22.4",

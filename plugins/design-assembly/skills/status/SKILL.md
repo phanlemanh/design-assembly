@@ -52,6 +52,11 @@ It ends with:
   default plug, and the id of each empty one, whose reason is a row of `references/limits.json`.
   `plugged in here` follows only when a plug from outside (`references/plugs/`) is found in this
   repository. The whole board is in `--json`.
+- `choices made alone, by kind`: only where builders declared lists of what they chose alone. For
+  each kind, how many choices were declared, how many the owner agreed with when taking a screen,
+  and how many their words changed when not taking one; `quiet` where the last five verdicts of
+  the kind all agreed, so the decision sheet no longer shows choices of that kind. One change
+  brings it back. Counted from the lists alone.
 - `status does not see`: the limits of this report, by id, in `references/limits.json`.
 - `next`, then `then`: the commands to run, in order. On a repository with no design floor (no
   stylesheet, or a Makefile that does not include `mk/*.mk`), the last line says what is missing
@@ -82,18 +87,19 @@ It ends with:
 
 ## 4. With `--json`
 
-| Key       | Holds                                                                                                           |
-| --------- | --------------------------------------------------------------------------------------------------------------- |
-| `tier`    | `id` of the tier reached or `null`, `state` (`reached`, `claimed`, `none`), `next`                              |
-| `held`    | Core decisions this plugin's tool ran again now                                                                 |
-| `claimed` | Core decisions that rest on a check nothing here ran again                                                      |
-| `rhythms` | One entry per rhythm: `id`, `name`, `says`                                                                      |
-| `waiting` | One entry per answer: `id`, `source`, `question`, `recommendation`, `basis`, `answer`                           |
-| `tool`    | `recorded` (the tool stamp or `null`), `installed`, `copy`, `differs`, `says`                                   |
-| `next`    | Commands in order: `command`, `why`. Empty when this version has nothing to run                                 |
-| `sockets` | One entry per capability: `id`, `name`, `plug`, `state` (`plugged`, `empty`), `limit`, `outside` (`id`, `here`) |
-| `missing` | What the repository lacks before the plugin can build on it, as one sentence, or `null` on a floor              |
-| `files`   | Only with `--out`: each file written, `path` and `change` (`create` or `update`)                                |
+| Key            | Holds                                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `tier`         | `id` of the tier reached or `null`, `state` (`reached`, `claimed`, `none`), `next`                                     |
+| `held`         | Core decisions this plugin's tool ran again now                                                                        |
+| `claimed`      | Core decisions that rest on a check nothing here ran again                                                             |
+| `rhythms`      | One entry per rhythm: `id`, `name`, `says`                                                                             |
+| `waiting`      | One entry per answer: `id`, `source`, `question`, `recommendation`, `basis`, `answer`                                  |
+| `tool`         | `recorded` (the tool stamp or `null`), `installed`, `copy`, `differs`, `says`                                          |
+| `next`         | Commands in order: `command`, `why`. Empty when this version has nothing to run                                        |
+| `sockets`      | One entry per capability: `id`, `name`, `plug`, `state` (`plugged`, `empty`), `limit`, `outside` (`id`, `here`)        |
+| `missing`      | What the repository lacks before the plugin can build on it, as one sentence, or `null` on a floor                     |
+| `files`        | Only with `--out`: each file written, `path` and `change` (`create` or `update`)                                       |
+| `choice_kinds` | Only where there are lists of what was chosen alone: each kind declared, with `declared`, `agreed`, `changed`, `quiet` |
 
 `source` is `ledger` or `waiting-list`.
 

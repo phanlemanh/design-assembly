@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-03 — Mục 22.3: lời chấm của chủ repo trên tờ quyết trả lời danh sách đã khai («nhận» hay «chưa nhận» kèm lời), lời chê thành một dòng sổ mức repo (dòng «*» của sổ cấu trúc hay dòng judgment), tờ quyết và status đếm từng loại lựa chọn và cho loại trùng năm lần liền thành lặng, phép kiểm trình duyệt structure-rules bấm nút lối vào và đọc bề mặt mở ra (plugin 0.117.0) — [đề bài](specs/0024-decide-and-declare-and-learn-from-verdicts.md), [lượt đỏ](../docs/trials/item-22-3-tests-red-run.txt).
 - 2026-12-03 — Mục 26.3: bảng rà hai mươi năng lực theo đường hướng bản 2 (6 giữ, 12 sửa, 2 đóng băng, 0 bỏ; việc sửa chia cho S1 đến S4), giai đoạn 24 và 25 giữ ở «later»; chủ repo duyệt theo khuyến nghị và bỏ trần token của giai đoạn 22 và 26 («tôi không quan trọng trần token») — [bảng rà](../docs/trials/stage-26-capability-review.md).
 - 2026-12-03 — Đề bài 0025 cho mục 26.2: hợp đồng «Bản design system» bảy phần, chủ repo duyệt («Theo khuyến nghị», 1a–5a); bảy chỗ hở hôm nay giao cho S1 đến S4 — [0025](specs/0025-the-design-system-release-in-seven-parts.md).
 - 2026-12-03 — Đường hướng bản 2, chủ repo duyệt («Duyệt bản 2»): nguyên tắc N9 «Cố vấn dẫn, chủ repo chọn bằng mắt» và một dòng ở Authority — [0164](decisions/0164-charter-v2-the-advisor-leads-the-owner-chooses-by-sight.md), [đường hướng](charter.md).

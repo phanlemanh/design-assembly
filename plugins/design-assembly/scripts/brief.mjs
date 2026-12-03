@@ -29,6 +29,7 @@ import { stdout } from "node:process";
 import { SLOTS_IN_WORDS, writeFiles, writtenFiles } from "./apply.mjs";
 import { older } from "./asking.mjs";
 import { markBrief } from "./brief-marks.mjs";
+import { fromVerdicts } from "./brief-readers.mjs";
 import {
   beyondNote,
   briefLimits,
@@ -49,6 +50,7 @@ import {
   chosenScreenProblem,
   hardToUndo,
   MODEL_CHANGES,
+  readWaiting,
 } from "../templates/tools/design-assembly/waiting.mjs";
 
 const USAGE =
@@ -134,6 +136,53 @@ function placeChosen(target, screen, place) {
   return { ...rest, chosen: chosenCallOf({ screen, kind }, { target }) };
 }
 
+// The rows the owner's verdicts wrote that this screen meets, each with a reading ready to declare
+// once the screen is built (spec 0024, answer 4a): every judgment, and each row for every entity
+// that decides a pair of the screen. A row is offered until a later list declares its reading.
+function readingsOf(target, id, layout) {
+  let lists;
+  try {
+    lists = readWaiting(target)?.chosen ?? [];
+  } catch {
+    return [];
+  }
+  const meets = (row) =>
+    row.kind === "judgment" ||
+    layout.some(
+      (pair) =>
+        pair.status === "decided" &&
+        pair.task === row.task &&
+        pair.row?.decided === row.row.decided,
+    );
+  const declared = (row) =>
+    lists.some(
+      (list) =>
+        list.id !== row.list &&
+        list.choices.some((entry) => entry.kind === "reading" && entry.where === row.where),
+    );
+  return fromVerdicts(target)
+    .filter((row) => meets(row) && !declared(row))
+    .map((row) => {
+      const as =
+        row.kind === "judgment"
+          ? `the judgment ${row.id} (${row.layer})`
+          : `surface ${row.row.surface}, mode ${row.row.mode} for every entity × ${row.task}`;
+      const choice = {
+        kind: "reading",
+        what: `«${row.said}» read as ${as}, followed on this screen as: SAY HOW`,
+        where: row.where,
+        basis: `the owner's words on ${row.on}, not taking the screen of ${row.list}; the reading is the machine's, and the owner's next verdict corrects it`,
+      };
+      return {
+        row: row.where,
+        said: row.said,
+        on: row.on,
+        choice: JSON.stringify(choice),
+        call: chosenScreenProblem(id) ? null : chosenCallOf({ screen: id, ...choice }, { target }),
+      };
+    });
+}
+
 // The brief of one screen, as data: the screen, what the readers found for the keys a machine is
 // promised, the slots, how they stand, the ones that are asked and the ones still open.
 // Nothing is written. `catalogue` is the list of slots to read, the plugin's own when not given;
@@ -148,6 +197,7 @@ export function brief(target, id, { catalogue, waiting } = {}) {
   const slots = found.slots.map((slot) => chooseOrAsk(target, id, slot, data));
   const places = found.places.map((place) => placeChosen(target, id, place));
   const [own] = facts.ledger_rows;
+  const readings = readingsOf(target, id, data.layout ?? []);
   const listed = (state, more) =>
     slots
       .filter((slot) => slot.state === state)
@@ -187,6 +237,9 @@ export function brief(target, id, { catalogue, waiting } = {}) {
     branch,
     summary: summaryOf(slots),
     beyond: beyondOf(target, id, facts.rules.lines, places),
+    // The rows the owner's verdicts wrote that this screen follows, each with its reading to
+    // declare: only where there is one.
+    ...(readings.length > 0 ? { readings } : {}),
     slots,
     asked: listed("asked", ({ asked }) => ({ asked })),
     // An open slot gives its question with the call that asks it, where it waits on the owner; the
@@ -293,6 +346,20 @@ function placeQuestion(place) {
   return [];
 }
 
+// The rows the owner's verdicts wrote that this screen follows: decided, with the owner's words,
+// and the reading to declare once the screen is built.
+function readingLines({ readings }) {
+  if (!readings) return [];
+  return [
+    "decided by the owner's verdicts, with the words as said; declare how you read each, once the screen is built:",
+    ...readings.flatMap((item) => [
+      `  ${item.row}: «${item.said}», ${item.on}`,
+      `       declare the reading: ${item.call ?? `--choice '${item.choice}'`}`,
+    ]),
+    "",
+  ];
+}
+
 // The choices no slot holds: what the sheet says of them, the call that asks one, and where they
 // hide on this screen.
 function beyondLines({ beyond, screen }) {
@@ -388,6 +455,7 @@ export function report(result) {
     "",
     ...openLines(result),
     ...askedLines(result),
+    ...readingLines(result),
     ...beyondLines(result),
     "what the sheet does not see:",
     ...briefLimits().map((limit) => `  ${limit.id}: ${limit.note}`),

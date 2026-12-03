@@ -6,10 +6,16 @@
 //     (data-model-action); the task of an action is the task of the structure ledger's row that
 //     lists it. No list of verbs is kept: the verbs are the repository's own, in its own language,
 //     and only their clash is red.
-//   way-back: every dialog or panel open as a built screen first shows has a control to close it or
-//     go back that a person can see: one marked `data-close`, one whose name says close, cancel,
-//     back or dismiss, or one drawn as an icon alone with a name. The page of one record is not read
-//     yet (limit structure-rules-record-pages-not-read).
+//   way-back: every dialog or panel open as a built screen first shows, or opened by pressing the
+//     button that opens a task, has a control to close it or go back that a person can see: one
+//     marked `data-close`, one whose name says close, cancel, back or dismiss, or one drawn as an
+//     icon alone with a name. The page of one record reached by its own route is not read yet
+//     (limit structure-rules-record-pages-not-read).
+// Beside the decisions, the surface the structure ledger decides (spec 0024, answer 5a): the test
+// presses the button on the screen that opens each task whose row puts it on a dialog or a panel,
+// where the row's entry is the screen or the frame (or says none), and reads what opens: a dialog
+// where the row says panel, or a panel where it says dialog, is red. A press that opens neither is
+// said, not red: the task may open a page or happen in place.
 //   errors-after-input: as a built screen first shows, no field is marked wrong (aria-invalid): an
 //     error waits until the person has typed in the field and left it, or sent the form.
 //   submit-not-disabled: the button that sends a form is not disabled as the screen first shows:
@@ -27,6 +33,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { readStructure } from "./screen-ledger.mjs";
+import { structureFactsOf } from "./structure-facts.mjs";
 
 export const VERBS_DECISION = "button-verbs-by-task";
 export const WAY_BACK_DECISION = "way-back";
@@ -117,6 +124,54 @@ const PANEL = 'aside[aria-label], [role="complementary"][aria-label]';
 const WAY_OUT = /^(close|cancel|back|dismiss|done)\b|\b(close|go back)\b/i;
 // The mark a repository may put on its own control that closes a surface.
 export const CLOSE_MARK = "data-close";
+
+// The surfaces a press can open, as the structure ledger decides them, and where a press is made
+// from: a button on the screen or in the frame.
+const OPENED = ["dialog", "panel"];
+const PRESSED_FROM = ["screen", "frame"];
+// How long a press is given to open what it opens, in milliseconds.
+const PRESS_MS = 2000;
+// The mark the test puts on each dialog and panel open before a press, so that what the press
+// opens is told apart.
+const SEEN_MARK = "data-structure-seen";
+
+// The tasks a press on a screen opens on a dialog or a panel, by action: each with its entity, its
+// task, the surface its row decides and the ledger's file. A row whose entry is only the command
+// menu or a parent's record is not pressed from the screen. Nothing where the ledger cannot be
+// read: its own checks say why.
+export function opensOf(root) {
+  let facts;
+  try {
+    facts = structureFactsOf(root, {});
+  } catch {
+    return {};
+  }
+  const opens = {};
+  for (const pair of facts.pairs) {
+    const row = pair.row;
+    if (pair.status !== "decided" || !OPENED.includes(row?.surface)) continue;
+    if (row.entry && !row.entry.some((place) => PRESSED_FROM.includes(place))) continue;
+    for (const action of pair.actions) {
+      opens[action] ??= {
+        entity: pair.entity,
+        task: pair.task,
+        surface: row.surface,
+        file: facts.ledger ?? "the structure ledger",
+      };
+    }
+  }
+  return opens;
+}
+
+// One sentence where a press opened a surface other than the one the row decides. `opened` are the
+// surfaces the press opened, `open` what the row decides for the action, `control` the button.
+export function surfaceProblems(opened, open, control) {
+  const kinds = [...new Set(opened.map((one) => one.surface))];
+  if (kinds.length === 0 || kinds.includes(open.surface)) return [];
+  return [
+    `structure: on ${control.screen} (${control.route}), pressing «${control.name}» (${control.action}) opens a ${kinds.join(" and a ")}, and the structure ledger decides a ${open.surface} for ${open.entity} × ${open.task} (${open.file}): open it on the surface the row says`,
+  ];
+}
 
 // The task of each action the structure ledger lists for create, attach or edit. An action listed
 // under two of those tasks takes neither, and is named.
@@ -469,8 +524,109 @@ export function collectInPage({ mark, close, dialog, panel, wide }) {
   return { controls, surfaces, fields, submits, forms };
 }
 
+// Marks each dialog and panel that shows now, so that what a press opens is told apart. One kept
+// in the page hidden is not marked: the press that shows it opens it. Shows as openedInPage reads
+// it: a box with width and height, and not hidden. Runs inside the browser.
+export function markSurfaces({ dialog, panel, seen }) {
+  const { document, getComputedStyle } = globalThis;
+  for (const el of document.querySelectorAll(`${dialog}, ${panel}`)) {
+    const box = el.getBoundingClientRect();
+    const shows = box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden";
+    if (shows) el.setAttribute(seen, "");
+  }
+}
+
+// Whether a dialog or a panel opened since the mark: one that shows and was not marked. Runs inside
+// the browser.
+export function hasOpened({ dialog, panel, seen }) {
+  const { document, getComputedStyle } = globalThis;
+  return [...document.querySelectorAll(`${dialog}, ${panel}`)].some((el) => {
+    const box = el.getBoundingClientRect();
+    const shows = box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden";
+    return !el.hasAttribute(seen) && shows;
+  });
+}
+
+// The dialogs and panels opened since the mark, each with the controls of its own that run no
+// action, as a way back is read. Runs inside the browser.
+export function openedInPage({ dialog, panel, seen, close, mark }) {
+  const { document, getComputedStyle } = globalThis;
+  const shows = (el) => {
+    const box = el.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden";
+  };
+  const textOf = (el) => {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('[aria-hidden="true"], svg').forEach((part) => part.remove());
+    return (copy.textContent || "").trim();
+  };
+  const ways = (root) =>
+    [...root.querySelectorAll("button, a[href], [role='button']")]
+      .filter(shows)
+      .filter((el) => !el.hasAttribute(mark))
+      .map((el) => ({
+        label: el.getAttribute("aria-label"),
+        text: textOf(el),
+        close: el.hasAttribute(close),
+      }));
+  const fresh = (el) => !el.hasAttribute(seen) && shows(el);
+  return [
+    ...[...document.querySelectorAll(dialog)]
+      .filter(fresh)
+      .map((el) => ({ surface: "dialog", ways: ways(el) })),
+    ...[...document.querySelectorAll(panel)]
+      .filter(fresh)
+      .filter((el) => !el.closest(dialog))
+      .map((el) => ({ surface: "panel", ways: ways(el) })),
+  ];
+}
+
+// Presses, on a screen opened afresh each time, the button of each action whose row puts its task
+// on a dialog or a panel, as the screen first showed it on its page, and reads what opens: the
+// surface against the row, and its way back. A press that cannot be made or opens nothing is said.
+async function pressedProblems(page, screen, plan, controls, mark) {
+  const opens = plan.opens ?? {};
+  const pressable = controls.filter((one) => one.surface === "page" && opens[one.action]);
+  const problems = [];
+  const notes = [];
+  const marks = { dialog: DIALOG, panel: PANEL, seen: SEEN_MARK };
+  for (const action of [...new Set(pressable.map((one) => one.action))]) {
+    const control = pressable.find((one) => one.action === action);
+    const said = `${screen.id} (${screen.route}): pressing «${control.name}» (${action})`;
+    await page.goto(screen.route);
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(markSurfaces, marks);
+    try {
+      await page.locator(`[${mark}="${action}"]:visible`).first().click({ timeout: PRESS_MS });
+    } catch {
+      notes.push(`${said} could not be pressed, so what it opens was not read`);
+      continue;
+    }
+    await page.waitForFunction(hasOpened, marks, { timeout: PRESS_MS }).catch(() => null);
+    const opened = await page.evaluate(openedInPage, { ...marks, close: CLOSE_MARK, mark });
+    if (opened.length === 0) {
+      notes.push(
+        `${said} opened no dialog or panel, so the ${opens[action].surface} its row decides was not seen`,
+      );
+    }
+    problems.push(
+      ...surfaceProblems(opened, opens[action], control),
+      ...wayBackProblems(
+        opened.map((one) => ({
+          ...one,
+          screen: screen.id,
+          route: screen.route,
+          ways: one.ways.filter(isWayOut).length,
+        })),
+      ),
+    );
+  }
+  return { problems, notes };
+}
+
 // The check of one built screen, as the browser adapter runs it on a page: what it collects as the
-// screen first shows, held by both rules. A screen whose route names one record is not opened.
+// screen first shows, held by both rules, then what each press of a task's button opens. A screen
+// whose route names one record is not opened.
 export async function checkRulesScreen(page, screen, plan, mark = "data-model-action") {
   if (!isListRoute(screen.route)) {
     return {
@@ -490,13 +646,12 @@ export async function checkRulesScreen(page, screen, plan, mark = "data-model-ac
   const at = { screen: screen.id, route: screen.route };
   const named = (items = []) => items.map((one) => ({ ...one, ...at, name: nameOf(one) }));
   const submits = named(seen.submits);
+  const controls = named(seen.controls);
+  const pressed = await pressedProblems(page, screen, plan, controls, mark);
   return {
     problems: [
       ...plan.problems,
-      ...verbClashes(
-        seen.controls.map((control) => ({ ...control, ...at, name: nameOf(control) })),
-        plan.tasks,
-      ),
+      ...verbClashes(controls, plan.tasks),
       ...wayBackProblems(
         seen.surfaces.map((one) => ({ ...one, ...at, ways: one.ways.filter(isWayOut).length })),
       ),
@@ -507,8 +662,9 @@ export async function checkRulesScreen(page, screen, plan, mark = "data-model-ac
         (seen.forms ?? []).map((one) => ({ ...formOf(one), ...at })),
         plan.layout ?? {},
       ),
+      ...pressed.problems,
     ],
-    notes: [],
+    notes: pressed.notes,
   };
 }
 
@@ -521,6 +677,7 @@ export function rulesPlanOf(root, built) {
     problems,
     places: commitPlacesOf(root),
     layout: formLayoutOf(root),
+    opens: opensOf(root),
     screens: built.map((screen) => ({ id: screen.id, route: screen.path })),
   };
 }

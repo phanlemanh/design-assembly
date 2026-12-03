@@ -757,6 +757,13 @@
       "scripts": "7693eaead406d201ab3c11c507317985004b50e2",
       "tool": "94e4f94e67fec0c2649229a182308c5ac23a00b8",
       "note": "The browser test by role fits a real repository (off-plan, for onehub-inventory): an action the model marks planned may stand on a screen's row before it is built, is listed under planned in the walking plan and printed so, is never a button a role must see, and a control marked with it is a problem since the action is not built; a step { cell: { row, column, open? } } opens the cell of a data grid by the words of its row and the header of its column, through the new adapter playwright-steps.mjs (type SeenStep), which the installed test now takes every step through; the book says a cell step in its own words."
+    },
+    {
+      "version": "0.117.0",
+      "templates": "07d498c7426173770354a5185cd1c7154ebc98cc",
+      "scripts": "2e87a22a49bcf4fb53bff7d9bcfead66f3331de7",
+      "tool": "f2d8d897fabee6e9c628833a43d43ac2e09a4e91",
+      "note": "The owner's verdict on a screen's list of what its builder chose alone becomes a row: a structure row for every entity, or a judgment of the decisions ledger, from the owner's words alone; the sheet and status count each kind of choice, and a kind whose last five verdicts agreed goes quiet. The browser test of the structure rules now presses each task's entry button and reads what opens, so a repository's own browser test can go red after upgrading on structure rows it already had, where a screen opens a dialog for a row that says panel or the reverse. The gate stays green: no gate row changes."
     }
   ]
 }

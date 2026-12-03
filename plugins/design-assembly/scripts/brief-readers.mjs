@@ -15,7 +15,7 @@ import {
   REGISTRY as COMPONENTS,
   regenerated,
 } from "../templates/tools/design-assembly/components.mjs";
-import { LEDGER, literally } from "../templates/tools/design-assembly/ledger.mjs";
+import { LEDGER, literally, readLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import {
   readScreens,
   REGISTRY,
@@ -37,12 +37,19 @@ import {
   Refusal as StructureRefusal,
   structureFactsOf,
 } from "../templates/tools/design-assembly/structure-facts.mjs";
-import { EVERY_ENTITY } from "../templates/tools/design-assembly/screen-ledger.mjs";
+import {
+  EVERY_ENTITY,
+  readStructure,
+  STRUCTURE_FOLDER,
+  STRUCTURE_SHARED,
+} from "../templates/tools/design-assembly/screen-ledger.mjs";
+import { readWaiting } from "../templates/tools/design-assembly/waiting.mjs";
 import { ACTION_MARK, NO_NAME_EACH, TOAST_BUTTON, WAITING_WORDS } from "./apply.mjs";
 import { MARK } from "../templates/tools/design-assembly/screen-actions-seen.mjs";
 import { Refusal } from "./command.mjs";
 import { plural } from "./document.mjs";
 import { ROW_PREFIX } from "./principles.mjs";
+import { verdictRows } from "./verdict.mjs";
 
 const BLUEPRINT = "design/blueprint.json";
 const ACTIONS = `${MODEL}/actions.yaml`;
@@ -594,21 +601,66 @@ function words({ facts, screen, at }) {
   return settled(said);
 }
 
+// The rows the owner's verdicts wrote (spec 0024, mechanism 1), each with where it stands: the
+// judgments of the decisions ledger, and the rows for every entity of the structure ledger. None
+// where the waiting list or a ledger cannot be read: the slots that read those say why.
+export function fromVerdicts(target) {
+  let lists;
+  let structure;
+  try {
+    lists = readWaiting(target)?.chosen ?? [];
+    structure = readStructure(target);
+  } catch {
+    return [];
+  }
+  const shared =
+    structure?.file === STRUCTURE_FOLDER
+      ? `${STRUCTURE_FOLDER}/${STRUCTURE_SHARED}`
+      : (structure?.file ?? "the structure ledger");
+  const rows = verdictRows(target, {
+    ledgerRows: readLedger(target) ?? [],
+    structureRows: structure?.rows ?? [],
+    lists,
+  });
+  return rows.map((row) => ({
+    ...row,
+    where:
+      row.kind === "judgment"
+        ? `${LEDGER} (judgment ${row.id})`
+        : `${shared} (${EVERY_ENTITY} × ${row.task})`,
+  }));
+}
+
+// The judgments the owner's verdicts wrote, as lines of the rules slot: decided, with the owner's
+// words as said.
+const verdictRules = (target) =>
+  fromVerdicts(target)
+    .filter((row) => row.kind === "judgment")
+    .map((row) =>
+      answer(
+        `«${row.said}»: the owner's words on ${row.on}, not taking a screen (${row.list}), decided as the judgment ${row.id} (${row.layer}); how they read into this screen is yours to declare`,
+        { file: LEDGER, row: row.id },
+      ),
+    );
+
 // Slot 7: the lines of the rules page that apply to the screen, one rule a line, as the review
-// reads them. Open where there is no rules page, or its paths leave the screen's file out.
-function rules({ facts, screen }) {
+// reads them, and the judgments the owner's verdicts wrote. Open where there is no rules page, or
+// its paths leave the screen's file out.
+function rules({ facts, screen, target }) {
   const { file, present, covers, lines } = facts.rules;
-  if (!present) return { answer: [], why: [`the repository has no rules page (${file})`] };
+  const owners = verdictRules(target);
+  if (!present) return { answer: owners, why: [`the repository has no rules page (${file})`] };
   if (covers === false) {
     return {
-      answer: [],
+      answer: owners,
       why: [`the rules page (${file}) does not take in ${screen.file}: its paths leave it out`],
     };
   }
-  if (lines.length === 0) return { answer: [], why: [`the rules page (${file}) has no rule`] };
-  return settled(
-    lines.map((line) => answer(line.text, { file, line: line.line, section: line.section })),
-  );
+  if (lines.length === 0) return { answer: owners, why: [`the rules page (${file}) has no rule`] };
+  return settled([
+    ...owners,
+    ...lines.map((line) => answer(line.text, { file, line: line.line, section: line.section })),
+  ]);
 }
 
 // Why the slot of principles is open where the owner fixed none: the ones that stand in the

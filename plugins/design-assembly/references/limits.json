@@ -8459,7 +8459,7 @@
       "opened": "2026-11-30",
       "where": ["spec 0021", "checks.md, structure rules in a browser"],
       "status": "open",
-      "note": "The structure rules read each built screen as it first shows, at one width: verbs are compared among the buttons of one screen, not across screens; a dialog or panel is read only when it is open as the screen loads; a screen whose route names one record is not opened, so its page's way back is not read in a browser; a control of an action that lacks its mark is not seen. The rules themselves are tested on what such a walk collects, not in a browser."
+      "note": "The structure rules read each built screen as it first shows, at one width: verbs are compared among the buttons of one screen, not across screens; a dialog or panel is read only when it is open as the screen loads, or, since d0024, when a press of the button that opens a task opens it; a screen whose route names one record is not opened, so its page's way back is not read in a browser; a control of an action that lacks its mark is not seen. The rules themselves are tested on what such a walk collects, not in a browser."
     },
     {
       "id": "structure-rules-record-pages-not-read",
@@ -8470,7 +8470,7 @@
       "opened": "2026-11-30",
       "where": ["spec 0021", "checks.md, structure rules in a browser"],
       "status": "open",
-      "note": "The way back of the page of one record is not read: the browser test opens no screen whose route names a record, having no record to open it with, so only open dialogs and panels are read. It needs a sample record for each such route.",
+      "note": "The way back of the page of one record reached by its own route is not read: the browser test opens no screen whose route names a record, having no record to open it with. Since d0024 it presses the button that opens each task whose row puts it on a dialog or a panel, so a record opened that way is read, its surface and its way back; a record shown on a page of its own is not. It needs a sample record for each such route.",
       "slice": "browser-walks-more-states"
     },
     {

@@ -19,23 +19,23 @@ a screen kind, must have its shape.
 
 ## The ledgers
 
-| Ledger         | File                             | Question                                                                             | Writer                                     | From birth  | Shape |
-| -------------- | -------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------ | ----------- | ----- |
-| `decisions`    | `design/decisions.yaml`          | What the repository decided, and what holds each decision                            | People, and the guide for its own rows     | yes         | 1     |
-| `blueprint`    | `design/blueprint.json`          | What the person answered, layer by layer                                             | The person, through the guide              | first entry | 1     |
-| `tokens`       | `design/tokens.json`             | Which values exist                                                                   | `make design-tokens`                       | yes         | none  |
-| `components`   | `design/component-registry.json` | Which components exist, where, and of what                                           | `make design-components`                   | yes         | 2     |
-| `column-types` | `design/column-types.json`       | Which column types the repository has                                                | A person                                   | yes         | 1     |
-| `columns`      | `design/columns.json`            | How each column type is aligned and sized, and each field's type                     | `make design-columns`                      | first entry | 1     |
-| `states`       | `design/states.json`             | Which states every screen declares, and which are excused                            | A person                                   | yes         | 1     |
-| `screen-sizes` | `design/screen-sizes.json`       | The widths every page is checked at                                                  | A person                                   | yes         | 1     |
-| `parts`        | `design/parts.json`              | The parts of the code from the top down                                              | A person                                   | first entry | 1     |
-| `screens`      | `design/screens.yaml`            | Which screens exist, of which kind, with which states                                | A person or an agent, with each new screen | yes         | 1     |
-| `structure`    | `design/structure.yaml`          | On which surface, in which mode and on which screen each task on each entity happens | A person, or `structure-record.mjs`        | first entry | 2     |
-| `intake`       | `design/intake.yaml`             | Which need got which block, from where, approved by whom, when                       | The round that takes the block in, once    | first entry | 1     |
-| `sources`      | `design/sources/<id>.json`       | Which outside libraries and fonts come in, at which pin                              | A person, the pinning tool, `font-source`  | first entry | 1     |
-| `conform`      | `design/conform/<need>.json`     | What an outside item brought, how it was conformed, what is let off                  | A person, until the conform command        | first entry | 1     |
-| `screen-kinds` | `design/patterns/<kind>.md`      | How a screen of each kind is built                                                   | A person                                   | first entry | none  |
+| Ledger         | File                             | Question                                                                             | Writer                                                                               | From birth  | Shape |
+| -------------- | -------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ----------- | ----- |
+| `decisions`    | `design/decisions.yaml`          | What the repository decided, and what holds each decision                            | People, the guide for its own rows, and the decision sheet, from the owner's verdict | yes         | 1     |
+| `blueprint`    | `design/blueprint.json`          | What the person answered, layer by layer                                             | The person, through the guide                                                        | first entry | 1     |
+| `tokens`       | `design/tokens.json`             | Which values exist                                                                   | `make design-tokens`                                                                 | yes         | none  |
+| `components`   | `design/component-registry.json` | Which components exist, where, and of what                                           | `make design-components`                                                             | yes         | 2     |
+| `column-types` | `design/column-types.json`       | Which column types the repository has                                                | A person                                                                             | yes         | 1     |
+| `columns`      | `design/columns.json`            | How each column type is aligned and sized, and each field's type                     | `make design-columns`                                                                | first entry | 1     |
+| `states`       | `design/states.json`             | Which states every screen declares, and which are excused                            | A person                                                                             | yes         | 1     |
+| `screen-sizes` | `design/screen-sizes.json`       | The widths every page is checked at                                                  | A person                                                                             | yes         | 1     |
+| `parts`        | `design/parts.json`              | The parts of the code from the top down                                              | A person                                                                             | first entry | 1     |
+| `screens`      | `design/screens.yaml`            | Which screens exist, of which kind, with which states                                | A person or an agent, with each new screen                                           | yes         | 1     |
+| `structure`    | `design/structure.yaml`          | On which surface, in which mode and on which screen each task on each entity happens | A person, or `structure-record.mjs`                                                  | first entry | 2     |
+| `intake`       | `design/intake.yaml`             | Which need got which block, from where, approved by whom, when                       | The round that takes the block in, once                                              | first entry | 1     |
+| `sources`      | `design/sources/<id>.json`       | Which outside libraries and fonts come in, at which pin                              | A person, the pinning tool, `font-source`                                            | first entry | 1     |
+| `conform`      | `design/conform/<need>.json`     | What an outside item brought, how it was conformed, what is let off                  | A person, until the conform command                                                  | first entry | 1     |
+| `screen-kinds` | `design/patterns/<kind>.md`      | How a screen of each kind is built                                                   | A person                                                                             | first entry | none  |
 
 ### decisions
 
@@ -43,6 +43,13 @@ Block-style YAML: `version`, then `decisions`, a list of rows. A row has `id`, `
 of `standard`, `formula`, `closed`, `judgment`) and `source`, and may have `check` (written
 `test:`, `e2e:`, `tool:` or `eslint:` and a target) and `note`. No other key. What each row means
 is in `checks.md`.
+
+The decision sheet writes one row of its own (spec 0024, answer 9a): where the owner does not take a
+screen and says why, and the words are not about the structure, they become a `judgment` row whose
+`source` is the list of what was chosen alone that the verdict answers
+(`design/waiting/chosen-<screen>-<n>.json`) and whose note is `answered by <name> on <day>:
+«<words>»`, the owner's words as said. The row's id and layer are the machine's reading of the
+words; the words are the owner's. Only a later verdict replaces such a row.
 
 In a repository of a family, the note of a row whose id is an answer of the core it pinned begins
 with a mark (spec 0016): `inherited from the family core at <pin>`; `changed from the family core
@@ -929,6 +936,14 @@ kind `chosen`, `design/waiting/chosen-<screen>-<n>.json`, under the item `chosen
 not a question, and a waiting list written before this kind reads as it did. A question waits on
 the owner only when what it asks is hard to undo, by the closed list `waiting.mjs` states, or when
 two decided sources conflict.
+
+The list also keeps the owner's verdict on its screen, once the decision sheet records it (spec
+0024, answer 7a): `verdict` is `taken` or `not-taken`, with `by` and `on`, and `said`, the owner's
+words, which a screen not taken always has. Each choice then carries its own `verdict`: `agreed`
+where the screen was taken, `changed` where the machine's reading of the words touches it, and
+`no-verdict` elsewhere. A choice of a kind whose last five verdicts all agreed with it (a verdict
+counts once for a kind, however many of its choices the list holds) is written with `quiet: true` and is not shown on the sheet; it takes no verdict when the screen is taken. A list
+with no verdict reads as before.
 
 A question may name a hold, under the item `hold:<key>:<value>`: a value the repository keeps
 against outside sources, by a key the bridge in compares (`source-color`, `dark-source-color`,
