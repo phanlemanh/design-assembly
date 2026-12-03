@@ -64,19 +64,24 @@ không, và in mỗi thước hai số: `counted` là phần lượt đo dựng 
 (chẩn đoán). Nó bỏ tệp kiểm, cấu hình, mã sinh ra, thư viện nền (`components/ui/`, `packages/ui/`), tệp của khối lấy từ
 nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đúng như một bản của tệp ấy trong lịch sử của bản checkout chạy lệnh, và nêu những gì đã bỏ
 ở `left_out`; mọi thư mục khác được đếm, kể cả `design/`. Lệnh từ chối chạy khi không có `--screen` nào, khi bản sao không
-đứng ở HEAD của dải, khi bản sao có sửa đổi chưa commit, hay có tệp git không theo dõi dưới `design/` hay ở tệp mã. Cách đếm và đường lùi:
+đứng ở HEAD của dải, khi bản sao có sửa đổi chưa commit, khi có tệp git không theo dõi dưới `design/` hay ở tệp mã (đường dẫn
+đọc nguyên văn, kể cả có dấu cách), hay khi một màn nêu ở `--screen` có ở bản sao mà không có trong commit (git bỏ qua nó). Cách
+đếm và đường lùi:
 [quyết định 0165](../../wiki/decisions/0165-how-the-consistency-measures-count.md).
 
 - **D1:** nhu cầu của một linh kiện theo sổ khối khi có, không thì theo danh sách đóng mười bốn nhu cầu (`needs_from`);
   linh kiện không thuộc nhu cầu nào nêu ở `no_need`, linh kiện repo tự ghép ở `composed`, linh kiện repo định nghĩa chỉ trên
   một phần tử của một nhu cầu (mang nhu cầu ấy) ở `wrappers`, phần của linh kiện ghép ở `parts`.
-- **D2:** khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại (`template_from`; «page+first-screen»
-  khi trang có mà màn mẫu của nó không có); khung gồm cả lớp trình bày trang nêu (`lop_trinh_bay`), điều tệp của khung tự vẽ
-  không tính là màn dùng linh kiện cấm, và dòng `ngoai_le` có `khoi` cho phép một tệp; trang nêu màn qua sổ (`dang_ky`)
-  thì D2-repo «chưa đo»; thiếu tệp màn, hay
-  một màn một mình không trang, thì không cho số (`not_compared`).
+- **D2** (`tools/scoreboard_screens.mjs`): khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại
+  (`template_from`; «page+first-screen» khi trang có mà màn mẫu của nó không có). Phần vẽ chính (lần return cuối của linh
+  kiện đứng cho tệp màn) phải vẽ ở ngoài cùng khung của trang hay một lớp trình bày của nó (`lop_trinh_bay`, trong `khuon`
+  hay cấp đầu), nhập từ đúng tệp `khuon.nhap`; linh kiện cấm đọc theo phép kiểm của kit nghiệm thu (`ban-do-khuon.cjs`,
+  chép sang vì không nhập được): theo dòng nhập, kể cả họ `cam_ho` và namespace, trừ tệp của khung và dòng `ngoai_le` có
+  `khoi`; trang nêu màn qua sổ (`dang_ky`) thì D2-repo «chưa đo»; thiếu tệp màn, một màn một mình không trang, hay một tệp
+  nhập động, thì không cho số (`not_compared`).
 - **D3:** cùng luật giá trị viết thẳng với M1, ở mọi thư mục mã, không cần sổ token.
 
 Ngưỡng bản 5: D1, D2, D3 của nhánh P bằng 0 ở mọi ca (câu 2a, 3a, 4a); K2 cộng mọi màn của các ca có người quyết (câu 5a);
-ngưỡng đọc theo màn chỉ phán màn của ca có người quyết (câu 7a, `scope`). Hai lựa chọn của máy, không có trong lời chủ repo,
-chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted` và D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch).
+ngưỡng đọc theo màn chỉ phán màn của ca có người quyết (câu 7a, `scope`). Năm lựa chọn của máy, không có trong lời chủ repo,
+chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted`; D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch); phần
+vẽ chính phải vẽ khung ở ngoài cùng; lớp trình bày đứng như khung; màn mẫu là tệp của khung thì khung là khuôn.

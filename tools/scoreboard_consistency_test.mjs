@@ -5,13 +5,15 @@
 // Run with `node --test tools/scoreboard_consistency_test.mjs`.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { countConsistency, layoutOf, needOf } from "./scoreboard_consistency.mjs";
+import { forbiddenIn } from "./scoreboard_screens.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const made = [];
@@ -295,6 +297,7 @@ const LEDGERED_BEFORE = {
   "design/patterns/list.md": PAGE,
   "design/intake.yaml": INTAKE,
   "app/orders/page.tsx": lines(
+    'import { ListFrame } from "@/frames/list";',
     "export default function Page() {",
     '  return <ListFrame title="Orders"><DataTable rows={[]} /></ListFrame>;',
     "}",
@@ -310,6 +313,7 @@ const LEDGERED_BUILT = {
   ),
   // Its view keeps the reference's layout: an overlay (a side panel) is not a part of the layout.
   "app/teams/view.tsx": lines(
+    'import { ListFrame } from "@/frames/list";',
     "export function TeamsView() {",
     "  return (",
     '    <ListFrame title="Teams">',
@@ -332,6 +336,8 @@ const LEDGERED_BUILT = {
     "}",
   ),
   "app/vendors/page.tsx": lines(
+    'import { ListFrame } from "@/frames/list";',
+    'import { Card } from "@/components/ui/card";',
     "export default function Page() {",
     '  return <ListFrame title="Vendors"><Card /></ListFrame>;',
     "}",
@@ -592,6 +598,8 @@ test("D2: a screen laid out as its template that uses a component the page forbi
   const head = commit(dir, {
     ...LEDGERED_BUILT,
     "app/partners/page.tsx": lines(
+      'import { ListFrame } from "@/frames/list";',
+      'import { Card } from "@/components/ui/card";',
       "export default function Page() {",
       "  return (",
       '    <ListFrame title="Partners">',
@@ -659,9 +667,10 @@ const FRAME = lines(
   "  );",
   "}",
 );
-const framedScreen = (title, inside = "") =>
+const framedScreen = (title, inside = "", imports = []) =>
   lines(
     'import { ListFrame } from "../frames/list-frame";',
+    ...imports,
     "export default function Page() {",
     "  return (",
     `    <ListFrame title="${title}">`,
@@ -701,8 +710,12 @@ test("D2: an exception of the page lets one file use a forbidden component, and 
     "app/orders/page.tsx": framedScreen("Orders"),
   });
   const head = commit(dir, {
-    "app/teams/page.tsx": framedScreen("Teams", "<Spinner />"),
-    "app/vendors/page.tsx": framedScreen("Vendors", "<Spinner />"),
+    "app/teams/page.tsx": framedScreen("Teams", "<Spinner />", [
+      'import { Spinner } from "@/components/ui/spinner";',
+    ]),
+    "app/vendors/page.tsx": framedScreen("Vendors", "<Spinner />", [
+      'import { Spinner } from "@/components/ui/spinner";',
+    ]),
   });
   const screens = [
     ...FRAMED_SCREENS,
@@ -830,7 +843,7 @@ test("D2: a screen that draws the frame's presentation layer the page names (lop
   });
   const head = commit(dir, {
     "app/teams/page.tsx": lines(
-      'import { ListLayer } from "../frames/list-layer";',
+      'import { ListLayer } from "../frames/list-frame";',
       "export default function Page() {",
       '  return <ListLayer title="Teams" />;',
       "}",
@@ -864,3 +877,347 @@ test("D2: a page whose reference screen is the frame's own file makes the frame 
   assert.equal(D2.counted, 0, JSON.stringify(D2.screens));
   assert.ok(D2.screens.every((screen) => screen.reference === "app/frames/list-frame.tsx"));
 });
+
+// ---- the third review of PR 276: the kit's rules, and the main render ----
+
+const SHEET_PAGE = (extra = []) =>
+  lines(
+    "---",
+    "nhom: sheet",
+    "doi_tuong: [deal]",
+    "khuon:",
+    "  ten: SheetFrame",
+    "  nhap: app/sheets/parts.tsx",
+    "nhan_dien:",
+    '  - "app/sheets/*-sheet.tsx"',
+    "mau_dang_chay:",
+    "  tep: app/sheets/deal-sheet.tsx",
+    "khe_bat_buoc: [title]",
+    "cam_ngoai_khuon: [Spinner, Dialog, Sheet]",
+    "ngoai_le: []",
+    ...extra,
+    "nhan_viec: Read one record",
+    "---",
+  );
+const PARTS = lines(
+  'import { Spinner } from "@/components/ui/spinner";',
+  "export function SheetFrame(props) {",
+  "  return <aside>{props.loading ? <Spinner /> : props.body}</aside>;",
+  "}",
+  "export function SheetLayer(props) {",
+  "  return <SheetFrame {...props} />;",
+  "}",
+);
+const DEAL = lines(
+  'import { SheetFrame } from "./parts";',
+  "export function DealSheet() {",
+  '  return <SheetFrame title="Deal" />;',
+  "}",
+);
+// A repository with the sheet kind and its reference screen; each test adds one built screen.
+const sheetCase = (files, extra = []) => {
+  const dir = repo();
+  const base = commit(dir, {
+    "design/patterns/sheet.md": SHEET_PAGE(extra),
+    "app/sheets/parts.tsx": PARTS,
+    "app/sheets/deal-sheet.tsx": DEAL,
+  });
+  const head = commit(dir, files);
+  const screens = [
+    { id: "deal", kind: "sheet", file: "app/sheets/deal-sheet.tsx" },
+    ...Object.keys(files)
+      .filter((file) => file.endsWith("-sheet.tsx"))
+      .map((file) => ({ id: path.basename(file, ".tsx"), kind: "sheet", file })),
+  ];
+  return countConsistency({ repo: dir, base, head, screens }).D2;
+};
+const builtSheet = (D2) => D2.screens.find((screen) => screen.id !== "deal");
+
+test("D2 (kit's rule): a forbidden component the screen imports counts, even drawn only inside a prop of the frame", () => {
+  const D2 = sheetCase({
+    "app/sheets/busy-sheet.tsx": lines(
+      'import { Spinner } from "@/components/ui/spinner";',
+      'import { SheetFrame } from "./parts";',
+      "export function BusySheet({ busy }) {",
+      '  return <SheetFrame title="x" actions={busy ? <Spinner /> : null} />;',
+      "}",
+    ),
+  });
+  const built = builtSheet(D2);
+  assert.equal(built.off, true, JSON.stringify(D2.screens));
+  assert.match(built.why, /Spinner/);
+});
+
+test("D2 (kit's rule): a forbidden component drawn in a slot, or by a helper of the same file, counts", () => {
+  const slot = sheetCase({
+    "app/sheets/slot-sheet.tsx": lines(
+      'import { Dialog, DialogContent } from "@/components/ui/dialog";',
+      'import { SheetFrame } from "./parts";',
+      "export function SlotSheet() {",
+      "  return (",
+      '    <SheetFrame title="x" body={<Dialog open><DialogContent>hi</DialogContent></Dialog>} />',
+      "  );",
+      "}",
+    ),
+  });
+  assert.equal(builtSheet(slot).off, true, JSON.stringify(slot.screens));
+  assert.match(builtSheet(slot).why, /Dialog/);
+  const helper = sheetCase({
+    "app/sheets/helper-sheet.tsx": lines(
+      'import { Dialog } from "@/components/ui/dialog";',
+      'import { SheetFrame } from "./parts";',
+      "function Body() {",
+      "  return <Dialog open />;",
+      "}",
+      "export function HelperSheet() {",
+      '  return <SheetFrame title="x" body={<Body />} />;',
+      "}",
+    ),
+  });
+  assert.equal(builtSheet(helper).off, true, JSON.stringify(helper.screens));
+});
+
+test("D2 (kit's rule): cam_ho forbids a family: a part of a forbidden component counts too", () => {
+  const D2 = sheetCase(
+    {
+      "app/sheets/family-sheet.tsx": lines(
+        'import { SheetContent } from "@/components/ui/sheet";',
+        'import { SheetFrame } from "./parts";',
+        "export function FamilySheet() {",
+        '  return <SheetFrame title="x" body={<SheetContent />} />;',
+        "}",
+      ),
+    },
+    ["cam_ho: [Sheet]"],
+  );
+  assert.equal(builtSheet(D2).off, true, JSON.stringify(D2.screens));
+  assert.match(builtSheet(D2).why, /SheetContent/);
+});
+
+test("D2: a main render that does not draw the frame is off, even when an early return draws it", () => {
+  const D2 = sheetCase({
+    "app/sheets/rogue-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function RogueSheet({ loading }) {",
+      '  if (loading) return <SheetFrame loading title="x" />;',
+      "  return (",
+      "    <div>",
+      "      <h1>Rogue</h1>",
+      "      <section><p>a</p><p>b</p></section>",
+      "      <table><tbody><tr><td>1</td></tr></tbody></table>",
+      "      <footer>f</footer>",
+      "    </div>",
+      "  );",
+      "}",
+    ),
+  });
+  const built = builtSheet(D2);
+  assert.equal(built.off, true, JSON.stringify(D2.screens));
+  assert.match(built.why, /main render/);
+});
+
+test("D2: a frame of the same name from another file is not the page's frame", () => {
+  const D2 = sheetCase({
+    "app/sheets/own-frame.tsx": lines(
+      "export function SheetFrame({ title }) {",
+      "  return <div>{title}</div>;",
+      "}",
+    ),
+    "app/sheets/fake-sheet.tsx": lines(
+      'import { SheetFrame } from "./own-frame";',
+      "export function FakeSheet() {",
+      '  return <SheetFrame title="x" />;',
+      "}",
+    ),
+  });
+  const built = builtSheet(D2);
+  assert.equal(built.off, true, JSON.stringify(D2.screens));
+  assert.match(built.why, /app\/sheets\/parts\.tsx/);
+});
+
+test("D2: a presentation layer named at the top level of the page (lop_trinh_bay) is the frame too, as the kit reads it", () => {
+  const D2 = sheetCase(
+    {
+      "app/sheets/layer-sheet.tsx": lines(
+        'import { SheetLayer } from "./parts";',
+        "export function LayerSheet() {",
+        '  return <SheetLayer title="x" />;',
+        "}",
+      ),
+    },
+    ["lop_trinh_bay: SheetLayer"],
+  );
+  assert.equal(builtSheet(D2).off, false, JSON.stringify(D2.screens));
+  assert.equal(builtSheet(D2).layout, "SheetFrame > (no part)");
+});
+
+test("D2: a screen that draws, in a fragment, one component of its own file that draws the frame, and a dialog on a condition, is on the frame", () => {
+  const D2 = sheetCase({
+    "app/sheets/kr-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function KhungKr({ title }) {",
+      "  return <SheetFrame title={title} />;",
+      "}",
+      "export function KrSheet({ open }) {",
+      "  return (",
+      "    <>",
+      '      <KhungKr title="Kr" />',
+      "      {open ? <Picker /> : null}",
+      "    </>",
+      "  );",
+      "}",
+    ),
+  });
+  const built = builtSheet(D2);
+  assert.equal(built.off, false, JSON.stringify(D2.screens));
+  assert.equal(built.layout, "SheetFrame > (no part)");
+});
+
+test("D2: with the frame's own file as reference, a screen whose main render is not the frame is off", () => {
+  const page = (extra) =>
+    SHEET_PAGE(extra).replace(
+      "  tep: app/sheets/deal-sheet.tsx\n",
+      "  tep: app/sheets/parts.tsx\n",
+    );
+  const run = (files) => {
+    const dir = repo();
+    const base = commit(dir, {
+      "design/patterns/sheet.md": page([]),
+      "app/sheets/parts.tsx": PARTS,
+      "app/sheets/deal-sheet.tsx": DEAL,
+    });
+    const head = commit(dir, files);
+    const screens = [
+      { id: "deal", kind: "sheet", file: "app/sheets/deal-sheet.tsx" },
+      { id: "built", kind: "sheet", file: Object.keys(files)[0] },
+    ];
+    return countConsistency({ repo: dir, base, head, screens }).D2;
+  };
+  const wrapped = run({
+    "app/sheets/wild-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function WildSheet() {",
+      "  return (",
+      "    <div>",
+      "      <aside>side</aside>",
+      "      <section><h2>Chart</h2></section>",
+      '      <SheetFrame title="x" />',
+      "      <footer>f</footer>",
+      "    </div>",
+      "  );",
+      "}",
+    ),
+  });
+  assert.deepEqual(
+    wrapped.screens.map((screen) => screen.off),
+    [false, true],
+    JSON.stringify(wrapped.screens),
+  );
+  const early = run({
+    "app/sheets/wild2-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "export function Wild2Sheet({ empty }) {",
+      '  if (empty) return <SheetFrame title="x" />;',
+      "  return <main><h1>Other</h1><ul><li>a</li></ul></main>;",
+      "}",
+    ),
+  });
+  assert.deepEqual(
+    early.screens.map((screen) => screen.off),
+    [false, true],
+    JSON.stringify(early.screens),
+  );
+});
+
+test("the counter refuses a path with a space git does not follow, and a screen git ignores", () => {
+  const { dir, base, head } = plain();
+  write(dir, { "app/odd name/page.tsx": lines("export default function Page() {}") });
+  assert.throws(() => countConsistency({ repo: dir, base, head, screens: LISTS }), /not follow/);
+  rmSync(path.join(dir, "app/odd name"), { recursive: true });
+  const ignored = repo();
+  const from = commit(ignored, { ".gitignore": "app/hidden/\n", ...BEFORE });
+  const to = commit(ignored, BUILT);
+  write(ignored, { "app/hidden/page.tsx": lines("export default function Page() {}") });
+  const screens = [...LISTS, { id: "hidden", kind: "list", file: "app/hidden/page.tsx" }];
+  assert.throws(
+    () => countConsistency({ repo: ignored, base: from, head: to, screens }),
+    /not in the commit/,
+  );
+});
+
+// The kit's rule of forbidden components, ported (decision 0165): the same answers on the same
+// sources. Where the kit is installed beside this checkout, its own function gives them too.
+const KIT_CASES = [
+  {
+    text: 'import { Spinner as Loading } from "@/components/ui/spinner";\nconst a = <Loading />;\nconst b = <Loading size="s" />;\n',
+    found: [{ name: "Spinner", times: 2 }],
+  },
+  {
+    text: 'import { Dialog } from "@/components/ui/dialog";\n',
+    found: [{ name: "Dialog", times: 1 }],
+  },
+  {
+    text: 'import type { Sheet } from "@/components/ui/sheet";\n',
+    found: [{ name: "Sheet", times: 1 }],
+  },
+  {
+    text: 'import Spinner from "./spinner";\nconst a = <Spinner />;\n',
+    found: [{ name: "Spinner", times: 1 }],
+  },
+  {
+    text: 'import * as Ui from "@/components/ui";\nconst a = <Ui.Dialog />;\nconst b = Ui.SheetContent;\n',
+    found: [
+      { name: "Dialog", times: 1 },
+      { name: "SheetContent", times: 1 },
+    ],
+  },
+  {
+    text: 'import { SheetContent, SheetHeader, Button } from "@/components/ui/sheet";\nconst a = <SheetContent><SheetHeader /></SheetContent>;\n',
+    found: [
+      { name: "SheetContent", times: 1 },
+      { name: "SheetHeader", times: 1 },
+    ],
+  },
+  { text: 'const Chart = dynamic(() => import("./chart"));\n', dynamic: true },
+  { text: 'const x = require("./x");\n', dynamic: true },
+];
+const KIT_RULES = { forbidden: ["Spinner", "Dialog", "Sheet"], families: ["Sheet"] };
+
+test("D2 (kit's rule, ported): forbidden components by the imports, their families and namespaces; an import on the fly is not read", () => {
+  for (const item of KIT_CASES) {
+    const result = forbiddenIn(KIT_RULES, item.text);
+    assert.equal(result.dynamic, Boolean(item.dynamic), item.text);
+    assert.deepEqual(result.found, item.found ?? [], item.text);
+  }
+});
+
+const KIT = path.join(
+  homedir(),
+  ".claude/plugins/marketplaces/delivery-loop/plugins/acceptance-gate/scripts/ban-do-khuon.cjs",
+);
+test(
+  "D2 (kit's rule, ported): the kit's own lechTrongTep gives the same answers, where it is installed",
+  { skip: existsSync(KIT) ? false : `the kit is not installed at ${KIT}` },
+  () => {
+    const { lechTrongTep } = createRequire(import.meta.url)(KIT);
+    const kind = {
+      khuon: { ten: "SheetFrame", nhap: "", lop_trinh_bay: [] },
+      cam_ngoai_khuon: KIT_RULES.forbidden,
+      cam_ho: KIT_RULES.families,
+      thay_cho: {},
+      khe_bat_buoc: [],
+      don_vi: "man",
+    };
+    for (const item of KIT_CASES) {
+      const kit = lechTrongTep(kind, "a.tsx", item.text);
+      assert.equal(kit.khong_do.includes("nhập động"), Boolean(item.dynamic), item.text);
+      assert.deepEqual(
+        kit.lech
+          .filter((row) => row.loai === "cam")
+          .map((row) => ({ name: row.khoi, times: row.so })),
+        item.found ?? [],
+        item.text,
+      );
+    }
+  },
+);
