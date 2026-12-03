@@ -7,6 +7,7 @@
   "thresholds_version": 5,
   "method_version": 3,
   "labels_hash": "0e9546877d17fffe83c7841d5b080e684bdbad5e120565e6b1d8d2ef5e441e15",
+  "labels_sealed_in": "36289064c9ff04890728b3cfbaa9a3cf6141ab27",
   "cases": [
     {
       "id": "a",
@@ -2126,7 +2127,6 @@
       "C": "docs/owner-decisions.md của bản sao C, nguyên văn; commit 30d468c81358"
     }
   ],
-  "verdicts": [],
   "finished": false,
   "notes": [
     "Lượt đo mốc của mục 26.4 trên bộ ca bản 1, theo tờ chạy docs/trials/stage-26-4-baseline-sheet.md: năm ca, mỗi ca hai màn cùng loại ở hai nhánh (câu 6a), ca e không người quyết (câu 7a). Mỗi ca một phiên chạy; người dựng là claude -p với cờ của --builder, mô hình claude-opus-5-5. Ca c và d dựng bằng Claude Code với vòng delivery-loop tắt (chỗ 5 của tờ, lời chủ repo «5a Claude Code, vòng tắt»): trục người dựng «delivery-loop» chưa phủ ở lượt đo mốc, chỗ hở chờ 26.6. Một người soát độc lập, không chạy bản dựng nào, gạch chỗ máy đếm nhầm theo một luật cho hai nhánh (review.md và review.json ở hồ sơ lượt đo). Chưa có lời chấm, chưa mở nhãn; lượt đo chưa xong.",
@@ -2154,5 +2154,71 @@
     "Lời mức repo ở nhánh P qua structure-record mang ngày ghi 2026-12-03 thay ngày chủ repo nói 2026-12-02: lệnh không có cờ ngày (đã gác lại). Ca c, d, e không có lời mức repo mới.",
     "Nhãn: bảng nhãn bốc một lần cho tám màn của ca a đến d (--labels judged --version 2 --run), sau khi mọi ô niêm phong của màn (M1-machine, M1-reviewer, deviation-counted, deviation) và của ca (D1, D2, D3 và -counted) đã là số hay not_measured kèm lý do. Bảng nhãn và muối nằm ở thư mục ghi chú chung của lượt (labels.json), không vào kho; tệp này chỉ ghi labels_hash. labels_sealed_in ghi khi commit niêm phong được đẩy, trước lời chấm đầu tiên.",
     "Bản sao P và C của mọi ca ở lại chờ chủ repo xoá; --remove chưa chạy (sau lời chấm cuối). Tệp này không ghi đường dẫn bản sao: ca và nhánh của mỗi bản sao chỉ nằm ở copies.json của hồ sơ lượt đo."
+  ],
+  "verdicts": [
+    {
+      "screen": "a-customers",
+      "label": "A",
+      "accepted": false,
+      "words": "B",
+      "on": "2026-12-04",
+      "question": "Màn a-customers: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "a-customers",
+      "label": "B",
+      "accepted": true,
+      "words": "B",
+      "on": "2026-12-04",
+      "question": "Màn a-customers: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "a-orders",
+      "label": "A",
+      "accepted": true,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn a-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "a-orders",
+      "label": "B",
+      "accepted": false,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn a-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "b-customers",
+      "label": "A",
+      "accepted": true,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn b-customers: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "b-customers",
+      "label": "B",
+      "accepted": false,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn b-customers: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "b-orders",
+      "label": "A",
+      "accepted": false,
+      "words": "B",
+      "on": "2026-12-04",
+      "question": "Màn b-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "b-orders",
+      "label": "B",
+      "accepted": true,
+      "words": "B",
+      "on": "2026-12-04",
+      "question": "Màn b-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    }
   ]
 }
