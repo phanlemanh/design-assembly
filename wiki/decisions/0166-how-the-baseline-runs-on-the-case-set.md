@@ -16,8 +16,12 @@ sources:
 
 ## Status
 
-Proposed, 2026-12-03. Máy khai các lựa chọn ở [tờ chạy](../../docs/trials/stage-26-4-baseline-sheet.md), và chủ repo gạch
-được (N1). Trang này đổi thành Accepted khi tờ có lời chủ repo.
+Accepted, 2026-12-03, cho tám chỗ máy tự chọn của [tờ chạy](../../docs/trials/stage-26-4-baseline-sheet.md). Chủ repo
+đáp trên phiếu chọn: chỗ 4 giữ 0.76.0, chỗ 5 Claude Code với vòng tắt, sáu chỗ còn lại theo khuyến nghị. Lời anh nằm
+nguyên văn ở mục «Lời chủ repo» của tờ.
+
+Năm mục 9 đến 13 máy khai sau lời anh, sau đợt soát PR 277: lệnh kiểm không cần dịch vụ, K2 tính cả ca d, plugin khác
+tắt ở hai nhánh, `--remove` tự xoá, ghim commit và mô hình. Các mục ấy chờ anh gạch (N1); trang này ghi chúng là đề xuất.
 
 ## Context
 
@@ -36,13 +40,22 @@ Công cụ của tờ điểm chỉ biết ba màn của ứng dụng mẫu (b�
   - ca sàn lát một sàn rồi chép sang bản kia, nên hai bản giống nhau ở BASE;
   - ca repo thật `git clone --local` rồi gỡ remote, và repo thật chỉ được đọc;
   - dòng giấy phép vào `.env` của bản sao chỉ khi git bỏ qua tệp ấy; giá trị không in, không vào hồ sơ;
-  - lệnh gỡ nhận bản sao clone, vì gốc của nó không là commit BASE.
+  - lệnh gỡ nhận bản sao clone, vì gốc của nó không là commit BASE; vì một clone khác của cùng nguồn có cùng gốc, mỗi
+    bản sao mang một dấu ngẫu nhiên của lượt trong `.git/config`, và lệnh gỡ đòi đúng dấu ấy, không xoá một liên kết;
+  - lệnh gỡ không ghi câu hỏi nào mang giá trị của `.env` của bản sao, và lời báo không nói giá trị;
+  - clone đứng ở commit ghim trong bộ đề (commit bảng ca đã đọc);
+  - plugin của nhánh P, tệp settings của người dựng và danh sách lõi rỗng nằm ở `<notes>-plugin`, ngoài bản sao và ngoài
+    ghi chú.
+- **Người dựng** (`--builder`): hai nhánh cùng mô hình, cờ và tệp settings. Tệp cấm đọc `.env` ở mọi ca và tắt mọi
+  plugin mà bản sao bật; nhánh P thêm `--plugin-dir`.
 - **Hình tệp lượt đo của bộ đề bản 2:**
   - mỗi nhánh của mỗi ca giữ bảy dòng `audit --parts` trước và sau;
   - nhánh P giữ thiết lập (C4);
   - ca không người quyết không có ô màn được đo, lời chấm hay nhãn;
   - `k2` cộng trên các ca có người quyết;
-  - các trường ấy là hồ sơ, không là ô của định nghĩa, nên định nghĩa và ngưỡng không lên bản.
+  - các trường ấy là hồ sơ, không là ô của định nghĩa, nên định nghĩa và ngưỡng không lên bản;
+  - ở cách đo 3, D1 đến D3 sau khi gạch và số máy đếm được niêm phong cùng nhãn, như độ lệch. Lượt không có ô ca giữ
+    dấu niêm phong cũ.
 - **delivery-loop:** ở ca c và d, bản dựng chạy `claude -p` với vòng tắt. Lý do: vòng dừng ở bước thiết kế và ở Cổng 1, và
   Cổng 2 cần bộ kiểm mà bản sao không chạy được. Trục người dựng «delivery-loop» ghi là chưa phủ.
 - **Nhánh C của ca d** giữ plugin 0.76.0. Ca ấy so «lên đời hay đứng yên»; `drop_in_C` để gỡ khi chủ repo gạch.

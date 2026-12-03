@@ -4,11 +4,13 @@
 // neutral folders directly under a trusted root, and which is which branch stays in the notes. A
 // floor case lays one floor (repo-setup) and copies it, so both start the same; a real repository is
 // cloned (git clone --local), its remote removed so nothing is pushed back, and the repository itself
-// is only read. A case that uses a licensed registry gets the one licence line in each copy's .env,
-// only when git ignores that file; the value is never printed, recorded or committed. Branch P runs
-// the plugin at the tag of the run, kept in the notes, outside every copy.
+// is only read, at the commit the case set read. A case that uses a licensed registry gets the one
+// licence line in each copy's .env, only when git ignores that file; the value is never printed,
+// recorded or committed, and the builders' settings deny reading it. Branch P runs the plugin at the
+// tag of the run, kept beside the notes (<notes>-plugin), outside every copy and outside the notes.
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -23,6 +25,7 @@ import path from "node:path";
 import {
   RECORD,
   git,
+  markCopy,
   neutralName,
   removeCopies,
   rootsOf,
@@ -34,6 +37,21 @@ import {
 
 const PLUGIN = "plugins/design-assembly";
 const BUILDER = ["-c", "user.name=Builder", "-c", "user.email=builder@example.invalid"];
+// The model and the flags of every build, the same on both branches, as in the second run.
+const MODEL = "claude-opus-5-5";
+const TOOLS = "Bash,Skill,Agent,Read,Edit,Write,Glob,Grep";
+// What a builder may not read: the copy's .env, which holds the licence line. Bash rules match the
+// start of a command only, so they narrow the door; --remove refusing a leaked value closes it.
+const DENY = [
+  "Read(./.env)",
+  "Read(./.env.*)",
+  "Edit(./.env)",
+  "Bash(cat .env*)",
+  "Bash(head .env*)",
+  "Bash(tail .env*)",
+  "Bash(less .env*)",
+  "Bash(grep * .env*)",
+];
 
 export const caseNotes = (notes, caseId) => path.join(notes, `case-${caseId}`);
 
@@ -81,11 +99,16 @@ const placeLicence = (dir, line, key) => {
     throw new Error(`${path.basename(dir)}: .env already holds a ${key} line`);
   const joint = before === "" || before.endsWith("\n") ? "" : "\n";
   writeFileSync(file, `${before}${joint}${line}\n`, { mode: 0o600 });
+  // The mode of writeFileSync holds only for a new file: a .env the copy had keeps its own.
+  chmodSync(file, 0o600);
 };
 
+// Beside the notes, never in them: what a builder is pointed at (the plugin, its settings, an empty
+// list of cores) must not lead it to the notes, which say which copy is which branch.
+const besideNotes = (notes) => `${path.resolve(notes)}-plugin`;
 // The plugin at the tag, once per notes folder, outside every copy.
 const pluginAt = (lab, tag, notes) => {
-  const into = path.join(notes, `plugin-${tag}`);
+  const into = path.join(besideNotes(notes), tag);
   if (!existsSync(path.join(into, PLUGIN))) {
     mkdirSync(into, { recursive: true });
     const archive = spawnSync("git", ["-C", lab, "archive", "--format=tar", tag, PLUGIN], {
@@ -112,11 +135,17 @@ const layFloors = (dirs, floor) => {
   return dirs.map(startRepository);
 };
 
-// The real repository, cloned into each folder; the clone's remote goes so nothing is pushed back.
-const cloneSource = (dirs, source) =>
+// The real repository, cloned into each folder at the commit pinned; the clone's remote goes so
+// nothing is pushed back.
+const cloneSource = (dirs, source, commit) =>
   dirs.map((dir) => {
     run("git", ["clone", "--local", "--quiet", source, dir]);
     git(dir, "remote", "remove", "origin");
+    if (commit) {
+      const known = spawnSync("git", ["-C", dir, "cat-file", "-e", `${commit}^{commit}`]);
+      if (known.status !== 0) throw new Error(`${source} has no commit ${commit}`);
+      git(dir, "reset", "-q", "--hard", commit);
+    }
     return git(dir, "rev-parse", "HEAD");
   });
 
@@ -128,15 +157,15 @@ const dropFromC = (dir, paths) => {
   git(dir, ...BUILDER, "commit", "-q", "-m", "chore: remove design tooling");
 };
 
-const checkInputs = ({ tag, caseId, spec, notes, root, floor, untrustedRootOk }) => {
+const checkInputs = ({ tag, caseId, spec, notes, root, floor, untrustedRootOk, home }) => {
   if (!tag) throw new Error("--tag names the tag of the plugin measured");
   if (!caseId) throw new Error("--case names the case of the run");
   if (!notes) throw new Error("--notes names the run's notes folder, outside the copies");
   if (!existsSync(root) || !statSync(root).isDirectory())
     throw new Error(`${root} is not a folder`);
-  if (untrusted(root) && !untrustedRootOk) {
+  if (untrusted(root, home) && !untrustedRootOk) {
     throw new Error(
-      `${root} is not trusted by a headless builder: make the copies directly under ${trustedRoot()}, never in a temporary folder or a scratchpad`,
+      `${root} is not trusted by a headless builder: make the copies directly under ${trustedRoot(home)}, never in a temporary folder or a scratchpad`,
     );
   }
   const record = path.join(caseNotes(notes, caseId), RECORD);
@@ -150,6 +179,31 @@ const checkInputs = ({ tag, caseId, spec, notes, root, floor, untrustedRootOk })
   if (!["floor", "clone"].includes(spec.from))
     throw new Error(`case ${caseId}: a copy comes from floor or clone, not ${spec.from}`);
   return record;
+};
+
+// The settings every builder of the case runs with, on both branches: no reading .env, and each
+// plugin the copies turn on turned off, so the branches differ by the plugin of branch P alone.
+export const builderSettings = (dirs) => {
+  const on = dirs.flatMap((dir) => {
+    const file = path.join(dir, ".claude/settings.json");
+    if (!existsSync(file)) return [];
+    const given = JSON.parse(readFileSync(file, "utf8")).enabledPlugins ?? {};
+    return Object.keys(given).filter((name) => given[name] === true);
+  });
+  return {
+    enabledPlugins: Object.fromEntries([...new Set(on)].sort().map((name) => [name, false])),
+    permissions: { deny: DENY },
+  };
+};
+const writeBuilderFiles = (notes, caseId, dirs) => {
+  const beside = besideNotes(notes);
+  mkdirSync(beside, { recursive: true });
+  const settings = path.join(beside, `builder-settings-${caseId}.json`);
+  writeFileSync(settings, `${JSON.stringify(builderSettings(dirs), null, 2)}\n`);
+  // An empty list of cores, so no build reads or writes the machine's own (as in the second run).
+  const cores = path.join(beside, "cores-empty.json");
+  if (!existsSync(cores)) writeFileSync(cores, "");
+  return { settings, cores };
 };
 
 // Both copies of one case at once, in new neutral folders directly under `root`. The notes of the
@@ -166,12 +220,14 @@ export function prepareCaseCopies(options) {
   }
   let made;
   try {
-    const bases = spec.from === "floor" ? layFloors(dirs, floor) : cloneSource(dirs, spec.source);
+    const bases =
+      spec.from === "floor" ? layFloors(dirs, floor) : cloneSource(dirs, spec.source, spec.commit);
     made = ["P", "C"].map((branch, i) => ({
       branch,
       dir: dirs[i],
       base: bases[i],
       roots: rootsOf(dirs[i]),
+      marker: markCopy(dirs[i]),
     }));
     dropFromC(dirs[1], spec.drop_in_C);
     if (line) for (const dir of dirs) placeLicence(dir, line, licence.key);
@@ -181,12 +237,15 @@ export function prepareCaseCopies(options) {
     throw error;
   }
   mkdirSync(path.dirname(record), { recursive: true });
+  const { settings, cores } = writeBuilderFiles(notes, caseId, dirs);
   const kept = {
     case: caseId,
     tag,
     root,
     plugin,
-    ...(spec.source ? { source: spec.source } : {}),
+    settings,
+    cores,
+    ...(spec.source ? { source: spec.source, commit: made[0].base } : {}),
     ...(spec.design_file ? { design_file: spec.design_file } : {}),
     licence: line !== null,
     made,
@@ -203,6 +262,31 @@ export function snapshotCase({ notes, caseId, screen }) {
   const { made } = JSON.parse(readFileSync(record, "utf8"));
   const p = made.find((copy) => copy.branch === "P");
   return snapshotLedgers(p.dir, path.join(caseNotes(notes, caseId), `ledgers-${screen}`));
+}
+
+// The command each branch's builder runs for one screen of the case: the same model, flags,
+// settings and words on both; branch P adds the plugin at the tag.
+const quote = (text) => `'${String(text).replaceAll("'", "'\\''")}'`;
+export function builderCommands({ lab, notes, caseId, screen }) {
+  const record = path.join(caseNotes(notes ?? "", caseId), RECORD);
+  if (!notes || !existsSync(record)) throw new Error(`no copies are recorded in ${record}`);
+  if (!String(screen ?? "").startsWith(`${caseId}-`))
+    throw new Error(`${screen} is not a screen of case ${caseId}`);
+  const kept = JSON.parse(readFileSync(record, "utf8"));
+  return kept.made.map((copy) => {
+    const words = `node ${quote(path.join(lab, "tools/scoreboard_run.mjs"))} --prompt ${screen} --branch ${copy.branch} --version 2 --case ${caseId}`;
+    const parts = [
+      `cd ${quote(copy.dir)} &&`,
+      `DESIGN_ASSEMBLY_CORES=${quote(kept.cores)}`,
+      `claude -p "$(${words})"`,
+      `--model ${MODEL}`,
+      "--setting-sources project,local --strict-mcp-config",
+      `--settings ${quote(kept.settings)}`,
+      `--permission-mode acceptEdits --allowedTools ${TOOLS}`,
+      ...(copy.branch === "P" ? [`--plugin-dir ${quote(kept.plugin)}`] : []),
+    ];
+    return { branch: copy.branch, command: parts.join(" ") };
+  });
 }
 
 // What the builders of the case asked, kept; then the case's copies go, and only those.
@@ -229,8 +313,8 @@ export const repoSetupFloor = (dir, floor) => (target) =>
     "owner=Builder",
   ]);
 
-// The newest repo-setup the machine has installed.
-const newestRepoSetup = (home) => {
+// The newest repo-setup the machine has installed, by the numbers of its version.
+export const newestRepoSetup = (home) => {
   const folder = path.join(home, ".claude/plugins/cache/repo-standards/repo-setup");
   const versions = existsSync(folder)
     ? readdirSync(folder).filter((v) => /^\d+(\.\d+)*$/.test(v))
@@ -253,7 +337,7 @@ const option = (args, name, fallback) => {
   return at >= 0 && args[at + 1] !== undefined ? args[at + 1] : fallback;
 };
 
-// The command line of one case: --prepare, --snapshot or --remove with --case.
+// The command line of one case: --prepare, --snapshot, --builder or --remove with --case.
 export const caseCommand = (flag, args, { lab, tasks, home }) => {
   const caseId = option(args, "--case", "");
   if (!(tasks?.cases ?? []).some((one) => one.id === caseId))
@@ -269,6 +353,7 @@ export const caseCommand = (flag, args, { lab, tasks, home }) => {
       licence,
       root: option(args, "--root", root),
       notes,
+      home,
       floor:
         spec.from === "floor"
           ? repoSetupFloor(option(args, "--repo-setup", null) ?? newestRepoSetup(home), floor)
@@ -276,11 +361,15 @@ export const caseCommand = (flag, args, { lab, tasks, home }) => {
     });
     return JSON.stringify(made, null, 2);
   }
-  if (flag === "--snapshot") {
-    const screen = option(args, "--screen", "");
-    const own = tasks.cases.find((one) => one.id === caseId).screens.map((s) => s.id);
-    if (!own.includes(screen)) throw new Error(`${screen} is not a screen of case ${caseId}`);
-    return snapshotCase({ notes, caseId, screen }).join("\n");
+  const screen = option(args, "--screen", "");
+  const own = tasks.cases.find((one) => one.id === caseId).screens.map((s) => s.id);
+  if (["--snapshot", "--builder"].includes(flag) && !own.includes(screen))
+    throw new Error(`${screen} is not a screen of case ${caseId}`);
+  if (flag === "--snapshot") return snapshotCase({ notes, caseId, screen }).join("\n");
+  if (flag === "--builder") {
+    return builderCommands({ lab, notes, caseId, screen })
+      .map((line) => `${line.branch}\t${line.command}`)
+      .join("\n");
   }
   const asked = removeCaseCopies({ notes, caseId, into: option(args, "--into", "") });
   return `${asked.length} file(s) the builders of case ${caseId} wrote, kept; its copies are removed`;

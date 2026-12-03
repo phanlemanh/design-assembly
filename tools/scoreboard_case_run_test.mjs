@@ -152,6 +152,11 @@ test("the command line gives the words, the labels and the question per case and
   assert.equal(labels.status, 0, labels.stderr);
   assert.equal(Object.keys(JSON.parse(labels.stdout).labels.screens).length, 8);
   assert.equal(cli("--labels", "e-customers", "--version", "2").status, 2);
+  // Without --version 2 the labels are drawn on task set 1, which has no screen of a case.
+  const unversioned = cli("--labels", "a-customers");
+  assert.equal(unversioned.status, 2);
+  assert.match(unversioned.stderr, /a-customers is not a screen of task set 1: .*--version 2/);
+  assert.equal(cli("--labels", "judged").status, 2);
   const asked = cli("--question", "b-orders", "--version", "2");
   assert.equal(asked.stdout.trim(), verdictQuestion("b-orders"));
   assert.equal(cli("--question", "e-orders", "--version", "2").status, 2);
@@ -330,4 +335,47 @@ test("K2 adds up the screens taken at once over the cases with a decider, never 
     problems(finished),
     /k2: a finished case run adds up K2 over the cases with a decider/,
   );
+});
+
+test("under method 3 the struck D1 to D3 of each case and their counts are sealed with the labels, like the deviation", () => {
+  const labels = {
+    salt: "s".repeat(32),
+    screens: Object.fromEntries(
+      judgedScreenIds(tasks(), caseSet()).map((id) => [id, { A: "P", B: "C" }]),
+    ),
+  };
+  const sealed = sealFingerprint(labels, runV4());
+  const counted = runV4();
+  counted.cases[0].P["D1-counted"] = 3;
+  assert.notEqual(sealFingerprint(labels, counted), sealed);
+  const struck = runV4();
+  struck.cases[2].C["D2-counted"] = 2;
+  const before = sealFingerprint(labels, struck);
+  struck.cases[2].C.D2 = 1;
+  assert.notEqual(sealFingerprint(labels, struck), before);
+  const open = runV4();
+  open.cases[1].P.D3 = null;
+  assert.throws(() => sealFingerprint(labels, open), /not final before the seal: .*case b P D3/);
+  // A run that kept the sealed cells moves nothing; one changed after the seal is red.
+  const kept = { ...runV4(), labels, labels_hash: sealed };
+  assert.equal(problems(kept), "");
+  kept.cases[3].P["D3-counted"] = 4;
+  assert.match(
+    problems(kept),
+    /the labels do not match the fingerprint sealed before the verdicts/,
+  );
+});
+
+test("a clone of task set 2 is pinned at a commit", () => {
+  const given = tasks();
+  assert.equal(given.copies.cases.c.commit, "074c10a");
+  assert.equal(given.copies.cases.d.commit, "6038c5d");
+  const loose = structuredClone(given);
+  delete loose.copies.cases.c.commit;
+  assert.match(
+    caseTaskSetProblems(loose, caseSet()).join("\n"),
+    /case c: a clone names the commit it is pinned at/,
+  );
+  loose.copies.cases.c.commit = "main";
+  assert.match(caseTaskSetProblems(loose, caseSet()).join("\n"), /case c: main is not a commit id/);
 });

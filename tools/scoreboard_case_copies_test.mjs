@@ -6,12 +6,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
+  statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,15 +23,24 @@ import path from "node:path";
 import { after, test } from "node:test";
 
 import {
+  builderCommands,
+  caseCommand,
   caseNotes,
   caseSpec,
+  newestRepoSetup,
   prepareCaseCopies,
   removeCaseCopies,
   snapshotCase,
 } from "./scoreboard_case_copies.mjs";
 
 const made = [];
-after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+// The plugin of branch P sits beside a notes folder, in <notes>-plugin: gone with it.
+after(() =>
+  made.forEach((dir) => {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(`${dir}-plugin`, { recursive: true, force: true });
+  }),
+);
 const temp = (name) => {
   const dir = mkdtempSync(path.join(tmpdir(), `scoreboard-${name}-`));
   made.push(dir);
@@ -74,6 +87,9 @@ const sampleReal = () => {
   const dir = temp("real");
   write(dir, {
     ".gitignore": ".env\n.env.*\n",
+    ".claude/settings.json": JSON.stringify({
+      enabledPlugins: { "feature-loop@kit": true, "superpowers@official": true, "old@kit": false },
+    }),
     "design/patterns/grid.md": "grid\n",
     "design/tool-stamp.json": '{"version": "0.76.0"}\n',
     "src/page.tsx": "page\n",
@@ -131,8 +147,10 @@ test("a floor case: one floor laid in both copies, neutral folders, one commit, 
   const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
   assert.equal(record.case, "a");
   assert.equal(record.made.length, 2);
-  // Branch P runs the plugin at the tag, kept beside the notes, never inside a copy.
+  // Branch P runs the plugin at the tag, kept in a folder beside the notes: never inside a copy, and
+  // never inside the notes, whose questions and ledgers the plugin's own tools could read.
   assert.equal(existsSync(path.join(record.plugin, "README.md")), true);
+  assert.ok(record.plugin.startsWith(`${notes}-plugin${path.sep}`), record.plugin);
   assert.equal(existsSync(path.join(branchOf(copies, "P"), "plugins")), false);
   assert.throws(() => prepare({ caseId: "a", spec: { from: "floor" }, root, notes }), /already/);
 });
@@ -304,4 +322,216 @@ test("the case's spec is read from task set 2, with ~ read as the home folder", 
   assert.equal(spec.root, "/home/someone/dev");
   assert.equal(caseSpec(tasks, "e", "/h").licence, null);
   assert.throws(() => caseSpec(tasks, "z", "/h"), /task set 2 has no copies for case z/);
+});
+
+// ---- after the review of PR 277 ----
+
+test("--remove takes only the copies this run made: another clone of the same source and a link in a copy's place are refused", () => {
+  const real = sampleReal();
+  const root = temp("root");
+  const [mine, theirs] = [temp("notes"), temp("notes")];
+  const ours = prepare({ caseId: "d", spec: { from: "clone", source: real }, root, notes: mine });
+  const other = prepare({
+    caseId: "d",
+    spec: { from: "clone", source: real },
+    root,
+    notes: theirs,
+  });
+  const file = path.join(caseNotes(mine, "d"), "copies.json");
+  const given = JSON.parse(readFileSync(file, "utf8"));
+  for (const copy of given.made) {
+    assert.match(copy.marker, /^[0-9a-f]{16}$/);
+    assert.equal(git(copy.dir, "config", "--local", "scoreboard.copy"), copy.marker);
+  }
+  const into = path.join(mine, "asked.json");
+  // A workbench clone of the same source has the same roots; its marker is not this run's.
+  const swapped = { ...given, made: [{ ...given.made[0], dir: branchOf(other, "P") }] };
+  writeFileSync(file, JSON.stringify(swapped));
+  assert.throws(() => removeCaseCopies({ notes: mine, caseId: "d", into }), /nothing is removed/);
+  for (const copy of [...ours, ...other]) assert.equal(existsSync(copy.dir), true);
+  writeFileSync(file, JSON.stringify(given));
+  // A link where a copy was is not removed through, even to the very copy.
+  const away = path.join(temp("away"), path.basename(branchOf(ours, "P")));
+  renameSync(branchOf(ours, "P"), away);
+  symlinkSync(away, branchOf(ours, "P"));
+  assert.throws(() => removeCaseCopies({ notes: mine, caseId: "d", into }), /nothing is removed/);
+  assert.equal(existsSync(path.join(away, "src/page.tsx")), true);
+  rmSync(branchOf(ours, "P"));
+  renameSync(away, branchOf(ours, "P"));
+  removeCaseCopies({ notes: mine, caseId: "d", into });
+  for (const copy of ours) assert.equal(existsSync(copy.dir), false);
+  for (const copy of other) assert.equal(existsSync(copy.dir), true);
+});
+
+test("the command line of a case: --prepare, --snapshot and --remove reach their case, under the trusted root of the home given", () => {
+  const home = temp("home");
+  mkdirSync(path.join(home, "dev"));
+  const real = sampleReal();
+  const tasks = {
+    cases: [
+      { id: "c", screens: [{ id: "c-campaign-sheet" }, { id: "c-activity-sheet" }] },
+      { id: "d", screens: [{ id: "d-contacts" }, { id: "d-import-runs" }] },
+    ],
+    copies: { root: "~/dev", cases: { d: { from: "clone", source: real } } },
+  };
+  const notes = temp("notes");
+  const lab = sampleLab();
+  const say = (...args) => caseCommand(args[0], args, { lab, tasks, home });
+  assert.throws(() => say("--prepare", "--case", "z", "--tag", "v9.9.9"), /no case z/);
+  assert.throws(
+    () => say("--prepare", "--case", "d", "--tag", "v9.9.9", "--notes", notes, "--root", temp("r")),
+    /not trusted/,
+  );
+  const copies = JSON.parse(say("--prepare", "--case", "d", "--tag", "v9.9.9", "--notes", notes));
+  for (const copy of copies) assert.equal(path.dirname(copy.dir), path.join(home, "dev"));
+  write(branchOf(copies, "P"), { "design/tokens.json": "{}\n" });
+  assert.throws(
+    () => say("--snapshot", "--case", "d", "--notes", notes, "--screen", "c-campaign-sheet"),
+    /c-campaign-sheet is not a screen of case d/,
+  );
+  assert.equal(
+    say("--snapshot", "--case", "d", "--notes", notes, "--screen", "d-contacts"),
+    "design/tokens.json",
+  );
+  const into = path.join(notes, "asked-d.json");
+  assert.match(say("--remove", "--case", "d", "--notes", notes, "--into", into), /case d/);
+  for (const copy of copies) assert.equal(existsSync(copy.dir), false);
+  assert.equal(existsSync(into), true);
+});
+
+test("the newest repo-setup is chosen by its numbers: 0.10.4 comes after 0.9.0", () => {
+  const home = temp("home");
+  const folder = path.join(home, ".claude/plugins/cache/repo-standards/repo-setup");
+  assert.throws(() => newestRepoSetup(home), /no repo-setup/);
+  for (const version of ["0.9.0", "0.10.4", "0.2.11", "notes"])
+    mkdirSync(path.join(folder, version), { recursive: true });
+  assert.equal(newestRepoSetup(home), path.join(folder, "0.10.4"));
+});
+
+test("a .env the copy already has keeps its lines, takes the licence line, and is made readable by its owner only", () => {
+  const withEnv = (dir) => {
+    floor(dir);
+    write(dir, { ".env": "OTHER=1\n" });
+    chmodSync(path.join(dir, ".env"), 0o644);
+  };
+  const copies = prepare({
+    caseId: "b",
+    spec: { from: "floor", licence: true },
+    licence: { from: sampleEnv(), key: KEY },
+    root: temp("root"),
+    notes: temp("notes"),
+    floor: withEnv,
+  });
+  for (const copy of copies) {
+    const file = path.join(copy.dir, ".env");
+    assert.equal(readFileSync(file, "utf8"), `OTHER=1\n${KEY}=${VALUE}\n`);
+    assert.equal(statSync(file).mode & 0o777, 0o600);
+  }
+});
+
+test("--remove keeps nothing that carries the licence value, and its message never says it", () => {
+  const root = temp("root");
+  const notes = temp("notes");
+  const copies = prepare({
+    caseId: "b",
+    spec: { from: "floor", licence: true },
+    licence: { from: sampleEnv(), key: KEY },
+    root,
+    notes,
+  });
+  write(branchOf(copies, "P"), { "design/waiting/q.json": `{"question": "is ${VALUE} right?"}\n` });
+  const into = path.join(notes, "asked-b.json");
+  let said = "";
+  try {
+    removeCaseCopies({ notes, caseId: "b", into });
+  } catch (error) {
+    said = error.message;
+  }
+  assert.match(said, /carries the value of REUI_LICENSE_KEY/);
+  assert.doesNotMatch(said, new RegExp(VALUE));
+  assert.equal(existsSync(into), false);
+  for (const copy of copies) assert.equal(existsSync(copy.dir), true);
+  write(branchOf(copies, "P"), { "design/waiting/q.json": '{"question": "which list?"}\n' });
+  assert.equal(removeCaseCopies({ notes, caseId: "b", into }).length, 1);
+  assert.doesNotMatch(readFileSync(into, "utf8"), new RegExp(VALUE));
+});
+
+test("the builders' settings deny reading .env in every case and turn off the copy's plugins on both branches; the commands differ only by the plugin", () => {
+  const notes = temp("notes");
+  const lab = sampleLab();
+  const copies = prepareCaseCopies({
+    lab,
+    tag: "v9.9.9",
+    untrustedRootOk: true,
+    caseId: "d",
+    spec: { from: "clone", source: sampleReal() },
+    root: temp("root"),
+    notes,
+  });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "d"), "copies.json"), "utf8"));
+  const settings = JSON.parse(readFileSync(record.settings, "utf8"));
+  for (const rule of ["Read(./.env)", "Read(./.env.*)", "Bash(cat .env*)"])
+    assert.ok(settings.permissions.deny.includes(rule), rule);
+  assert.deepEqual(settings.enabledPlugins, {
+    "feature-loop@kit": false,
+    "superpowers@official": false,
+  });
+  const lines = builderCommands({ lab, notes, caseId: "d", screen: "d-contacts" });
+  assert.deepEqual(lines.map((line) => line.branch).sort(), ["C", "P"]);
+  for (const line of lines) {
+    const copy = copies.find((one) => one.branch === line.branch);
+    assert.ok(line.command.startsWith(`cd '${copy.dir}' && `), line.command);
+    assert.match(line.command, /--model claude-opus-5-5/);
+    assert.match(line.command, /--setting-sources project,local --strict-mcp-config/);
+    assert.ok(line.command.includes(`--settings '${record.settings}'`));
+    assert.match(line.command, /--prompt d-contacts --branch [PC] --version 2 --case d/);
+  }
+  const [p, c] = ["P", "C"].map((branch) => lines.find((line) => line.branch === branch).command);
+  assert.ok(p.includes(`--plugin-dir '${record.plugin}'`));
+  assert.doesNotMatch(c, /--plugin-dir/);
+  assert.throws(
+    () => builderCommands({ lab, notes, caseId: "d", screen: "c-campaign-sheet" }),
+    /c-campaign-sheet is not a screen of case d/,
+  );
+  // A floor case is denied the same reads.
+  const floorNotes = temp("notes");
+  prepare({ caseId: "a", spec: { from: "floor" }, root: temp("root"), notes: floorNotes });
+  const floorRecord = JSON.parse(
+    readFileSync(path.join(caseNotes(floorNotes, "a"), "copies.json"), "utf8"),
+  );
+  const floorSettings = JSON.parse(readFileSync(floorRecord.settings, "utf8"));
+  assert.ok(floorSettings.permissions.deny.includes("Read(./.env)"));
+});
+
+test("a clone is pinned at the commit the case set read, checked out in both copies and recorded", () => {
+  const real = sampleReal();
+  const first = git(real, "rev-list", "--max-parents=0", "HEAD");
+  const root = temp("root");
+  const notes = temp("notes");
+  const copies = prepare({
+    caseId: "c",
+    spec: { from: "clone", source: real, commit: first.slice(0, 7) },
+    root,
+    notes,
+  });
+  for (const copy of copies) {
+    assert.equal(git(copy.dir, "rev-parse", "HEAD"), first);
+    assert.equal(copy.base, first);
+    assert.equal(git(copy.dir, "status", "--porcelain"), "");
+    assert.equal(existsSync(path.join(copy.dir, "src/other.tsx")), false);
+  }
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "c"), "copies.json"), "utf8"));
+  assert.equal(record.commit, first);
+  const empty = temp("root");
+  assert.throws(
+    () =>
+      prepare({
+        caseId: "c",
+        spec: { from: "clone", source: real, commit: "0123abc" },
+        root: empty,
+        notes: temp("notes"),
+      }),
+    /has no commit 0123abc/,
+  );
+  assert.deepEqual(readdirSync(empty), []);
 });

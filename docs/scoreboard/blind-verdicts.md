@@ -78,7 +78,9 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
   7a) đo thước nhất quán như mọi ca, và mọi ô theo màn của nó là `not_measured`.
 
 **Bộ đề bản 2 (lượt đo trên bộ ca):** mỗi ca chuẩn bị riêng bằng `--prepare --case <ca>`; trước bản dựng của màn ở nhánh P,
-`--snapshot --case <ca> --notes <ghi chú> --screen <màn>`; khi xong, `--remove --case <ca>`. Màn của ca không người quyết
+`--snapshot --case <ca> --notes <ghi chú> --screen <màn>`; lệnh của người dựng hai nhánh do `--builder --case <ca>
+--notes <ghi chú> --screen <màn>` in ra; khi xong, `--remove --case <ca>`. Ở cách đo 3, D1 đến D3 sau khi gạch và số máy
+đếm của mỗi ca vào dấu niêm phong cùng nhãn, như độ lệch: `--labels --run` từ chối khi một ô ấy chưa xong. Màn của ca không người quyết
 (ca e) không có lời chấm, không nhãn, và mọi ô của nó là `not_measured` (câu 7a): `--labels` và `--question` từ chối nó, và
 `--labels judged --version 2` bốc nhãn cho tám màn của bốn ca kia. Cách chạy từng ca: [tờ chạy](../trials/stage-26-4-baseline-sheet.md).
 

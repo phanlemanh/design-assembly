@@ -34,8 +34,13 @@ Lượt đo trên bộ ca (bộ đề bản 2, `tools/scoreboard_case_copies.mjs
 `tools/scoreboard_case_copies_test.mjs` và `tools/scoreboard_case_run_test.mjs`): `--prepare`, `--snapshot` và `--remove`
 nhận `--case <ca>`, và dựng, chụp hay gỡ đúng hai bản sao của ca ấy, hồ sơ ở `<ghi chú>/case-<ca>/copies.json`. Ca sàn lát
 một sàn bằng repo-setup rồi chép sang bản kia; ca repo thật `git clone --local` rồi gỡ remote, repo thật chỉ được đọc; dòng
-giấy phép vào `.env` của bản sao khi git bỏ qua tệp ấy, không in, không ghi vào hồ sơ. `--prompt`, `--labels` và `--question`
-nhận `--version 2` (và `--case`); `--labels judged` bốc nhãn cho tám màn của bốn ca có người quyết. Tệp lượt đo của bộ đề bản 2
+giấy phép vào `.env` của bản sao khi git bỏ qua tệp ấy, không in, không ghi vào hồ sơ. Clone đứng ở commit ghim trong bộ
+đề. Mỗi bản sao mang dấu của lượt trong `.git/config`; `--remove` chỉ xoá bản sao mang đúng dấu ấy, không xoá một liên
+kết, và không ghi câu hỏi nào mang giá trị của `.env`. `--builder --case <ca> --screen <màn>` in lệnh của người dựng hai
+nhánh: cùng mô hình, cờ và tệp settings cấm đọc `.env`, tắt plugin của bản sao; plugin của nhánh P, tệp settings và danh
+sách lõi rỗng nằm ở `<ghi chú>-plugin`. Ở cách đo 3, D1 đến D3 và số máy đếm của mỗi ca được niêm phong cùng nhãn.
+`--prompt`, `--labels` và `--question`
+nhận `--version 2` (và `--case`); không có `--version 2` thì `--labels` từ chối màn của ca; `--labels judged` bốc nhãn cho tám màn của bốn ca có người quyết. Tệp lượt đo của bộ đề bản 2
 giữ thêm, cho mỗi nhánh của mỗi ca, bảy dòng của `audit --parts` trước và sau (`parts`) và thiết lập của nhánh P (`setup`, C4
 của đường hướng); màn của ca không người quyết không có ô nào được đo, không lời chấm, không nhãn (câu 7a); `k2` cộng số màn
 được nhận ngay trên các ca có người quyết (câu 5a). Tờ chạy: [stage-26-4-baseline-sheet.md](../trials/stage-26-4-baseline-sheet.md).

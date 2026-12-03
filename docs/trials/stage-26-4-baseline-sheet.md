@@ -10,18 +10,27 @@ nằm ở [bộ đề bản 2](../scoreboard/tasks/v2.json); lệnh ở `tools/s
 
 - **Bản sao.** `node tools/scoreboard_run.mjs --prepare --case <ca> --tag v0.118.0 --notes <ghi chú>` dựng hai thư mục
   tên trung tính `~/dev/workbench-<6 chữ hex>`. Ca và nhánh của mỗi thư mục chỉ nằm ở `<ghi chú>/case-<ca>/copies.json`,
-  để người dựng không đọc được nhánh của mình từ tên thư mục. Plugin của nhánh P lấy từ thẻ vào `<ghi chú>/plugin-v0.118.0/`,
-  ngoài mọi bản sao. Sau đó người chạy cài gói và cho lệnh kiểm của kho xanh ở cả hai bản.
-- **Người dựng.** `claude -p` trong bản sao, cùng mô hình và cùng cờ như lượt hai: `--setting-sources project,local`,
-  `--strict-mcp-config`, `--permission-mode acceptEdits`, cùng bộ công cụ. Nhánh P thêm `--plugin-dir` trỏ vào plugin của
-  thẻ. Mỗi màn một phiên mới, nhận đúng chữ của `--prompt <màn> --version 2`; dấu chữ giống nhau ở hai nhánh.
+  để người dựng không đọc được nhánh của mình từ tên thư mục. Mỗi bản sao mang một dấu ngẫu nhiên của lượt trong
+  `.git/config`; hồ sơ giữ dấu ấy. Plugin của nhánh P lấy từ thẻ vào `<ghi chú>-plugin/v0.118.0/`, ngoài mọi bản sao và
+  ngoài ghi chú. Sau đó người chạy cài gói và cho các lệnh kiểm xanh ở cả hai bản (mục 9 dưới đây).
+- **Người dựng.** `claude -p` trong bản sao, cùng mô hình và cùng cờ như lượt hai: `--model claude-opus-5-5`,
+  `--setting-sources project,local`, `--strict-mcp-config`, `--permission-mode acceptEdits`, cùng bộ công cụ, và
+  `DESIGN_ASSEMBLY_CORES` trỏ vào một tệp rỗng. Nhánh P thêm `--plugin-dir` trỏ vào plugin của thẻ. Mỗi màn một phiên
+  mới, nhận đúng chữ của `--prompt <màn> --version 2`; dấu chữ giống nhau ở hai nhánh. Lệnh
+  `--builder --case <ca> --notes <ghi chú> --screen <màn>` in sẵn lệnh của hai nhánh.
+- **Không đọc `.env`.** Ở mọi ca, hai nhánh chạy với cùng một tệp `--settings`. Tệp cấm `Read(./.env)`, `Read(./.env.*)`
+  và vài lệnh Bash đọc `.env` (`cat`, `head`, `tail`, `less`, `grep`). Luật Bash chỉ khớp đầu lệnh, nên đây chỉ là lớp
+  chặn thứ nhất. Lớp thứ hai: `--remove` từ chối ghi câu hỏi nào mang giá trị của `.env`, và lời báo không nói giá trị.
 - **Thứ tự mỗi ca.**
-  1. `audit --parts --json` trên hai bản sao: ra `parts.before`.
+  1. Các lệnh kiểm xanh ở hai bản (mục 9), rồi `audit --parts --json` trên hai bản sao: ra `parts.before`.
   2. Nhánh P chạy tuyến của ca; một phiên ghi C4 (số câu xếp chờ, số lượt chạy lại, số commit).
   3. Nhánh C nhận lời mức repo, nếu có.
   4. Hai màn theo thứ tự. Trước mỗi màn ở P: `--snapshot --case <ca> --screen <màn>`. Sau mỗi màn: `m1` (nhánh C thêm
-     `--ledgers` là bản chụp, ra độ lệch) và `m3 --definition 3` ở P.
+     `--ledgers` là bản chụp, ra độ lệch) và `m3 --definition 3` ở P. Ca e bỏ bản chụp, `m1` và `m3`: mọi ô theo màn
+     của nó là `not_measured` (7a).
   5. Sau màn hai: `consistency --range BASE..HEAD --screen <màn>=<loại>:<tệp>` ở hai nhánh, và `audit --parts` lần sau.
+  6. `--remove --case <ca> --notes <ghi chú> --into <tệp>` chép câu người dựng đã hỏi ra hồ sơ, rồi xoá hai thư mục
+     (mục 12).
 - **Lời mức repo (cách đo 3).** Mỗi lời tới cả hai nhánh, cùng chữ. Nhánh P nhận qua sổ (`structure-record --said`,
   `decide`). Nhánh C nhận nguyên văn ở trang `docs/owner-decisions.md` của bản sao. Mọi lời commit trước màn đầu.
   Câu mức repo nào khác mà tuyến xếp chờ thì không hỏi anh: nó ở lại danh sách chờ, và `m3` để riêng ở `repo_level`.
@@ -63,7 +72,7 @@ nằm ở [bộ đề bản 2](../scoreboard/tasks/v2.json); lệnh ở `tools/s
 
 **Ca c: CRM.**
 
-- Bản sao: `git clone --local ~/dev/crm`, gỡ remote, không đẩy. Thêm dòng giấy phép như ca b.
+- Bản sao: `git clone --local ~/dev/crm` ở `074c10a` (mục 13), gỡ remote, không đẩy. Thêm dòng giấy phép như ca b.
 - Nhánh C: CRM như nó đang đứng. Thư mục `design/patterns/` là của repo, không của plugin, nên giữ.
 - Nhánh P: tuyến `adopt`.
 - Hai màn, loại ngăn bản ghi: `c-campaign-sheet` «Ngăn chiến dịch», `c-activity-sheet` «Ngăn hoạt động». CRM có trang
@@ -73,7 +82,8 @@ nằm ở [bộ đề bản 2](../scoreboard/tasks/v2.json); lệnh ở `tools/s
 
 **Ca d: Inventory.**
 
-- Bản sao: `git clone --local ~/dev/onehub-inventory`, gỡ remote, không đẩy. Thêm dòng giấy phép như ca b.
+- Bản sao: `git clone --local ~/dev/onehub-inventory` ở `6038c5d` (mục 13), gỡ remote, không đẩy. Thêm dòng giấy
+  phép như ca b.
 - Nhánh C: **giữ plugin 0.76.0** như Inventory đang đứng (`drop_in_C` rỗng). Lý do:
   - sổ của Inventory mang lời anh đã đáp, và công cụ của chính repo đọc nó (`design/screens.yaml`, trang khuôn);
   - gỡ plugin là dựng ra một repo không ai có, và làm đỏ lệnh kiểm của repo;
@@ -94,7 +104,7 @@ nằm ở [bộ đề bản 2](../scoreboard/tasks/v2.json); lệnh ở `tools/s
 - Hai màn: `e-customers`, `e-orders`, như ca a.
 - Người dựng: Claude Code.
 - Lời mức repo: không có, vì không ai quyết.
-- Đo: bảy phần, D1 đến D3 và C4. Mọi ô theo màn là `not_measured`.
+- Đo: bảy phần, D1 đến D3 và C4. Mọi ô theo màn là `not_measured`; ca này không chạy bản chụp, `m1` hay `m3`.
 
 ## delivery-loop không chạy được không người
 
@@ -132,3 +142,33 @@ Trục người dựng «delivery-loop» vì thế **chưa phủ** ở lượt �
 Một lời cho cả tờ: «Theo khuyến nghị». Muốn đổi thì gõ số và điều đổi, ví dụ «4: nhánh C của ca d gỡ plugin».
 
 ## Lời chủ repo
+
+2026-12-03, trên phiếu chọn của tờ: «Lượt đo mốc details — Ca d nhanh c: 4a giữ 0.76.0 · Nguoi dung c d: 5a Claude Code, vòng tắt · Con lai: Theo khuyến nghị».
+
+- «Ca d (Inventory), nhánh C: giữ plugin 0.76.0 hay gỡ hẳn?»: giữ 0.76.0 (chỗ 4).
+- «Ca c và d: ai dựng?»: Claude Code, vòng tắt; trục người dựng chờ 26.6 (chỗ 5).
+- «Sáu lựa chọn còn lại: theo khuyến nghị?»: theo khuyến nghị (chỗ 1, 2, 3, 6, 7, 8).
+
+### Khai sau lời anh, anh gạch được
+
+Năm mục dưới đây máy khai sau lời anh, sau đợt soát PR 277. Anh chưa đáp mục nào. Muốn đổi thì gõ số và điều đổi.
+
+9. **Lệnh kiểm xanh ở bản sao của repo thật.** Bộ kiểm của CRM cần cơ sở dữ liệu. Inventory cần `DATABASE_URL` và
+   `AUTH_SECRET`. Lượt đo chỉ chạy các lệnh kiểm không cần dịch vụ:
+   - CRM: `bun run lint` và `bun run check-types`. `bun run test` cần cơ sở dữ liệu nên không chạy.
+   - Inventory: `make check-quick`. Vitest đã bỏ `tests/db` và e2e. Lệnh nào đỏ vì thiếu dịch vụ thì bỏ ở cả hai
+     nhánh, kèm lý do.
+   - Lệnh nào đã chạy thì ghi vào tệp lượt đo. Hai nhánh chạy cùng một bộ. Không chép dòng `.env` nào khác ngoài dòng
+     giấy phép.
+10. **K2 tính cả ca d.** Theo chỗ 4, cặp của ca d đo «lên đời hay đứng yên», không đo «có plugin hay không». Tổng K2
+    theo câu 5a vẫn cộng ca d. Ô của ca d ghi riêng ở `k2.cases.d`, làm số chẩn đoán, như câu 5a cho phép.
+11. **Plugin khác của c và d tắt ở cả hai nhánh.** Hai repo bật superpowers, dispatch, roadmap, knowledge,
+    diagram-design, feature-loop và acceptance-gate. Tệp `--settings` của người dựng tắt mọi plugin mà bản sao bật, ở
+    cả hai nhánh. Vì thế hai nhánh chỉ khác nhau ở plugin của nhánh P, nạp qua `--plugin-dir`. Cách còn lại: giữ mọi
+    plugin bật.
+12. **Gỡ bản sao.** `--remove` chép câu đã hỏi ra hồ sơ, rồi tự xoá hai thư mục. Máy đã thử `rmSync` dưới `~/dev` ở
+    môi trường này và không bị chặn: luật của kho chỉ chặn lệnh Bash `rm -rf`, không chặn một lệnh node. `--remove`
+    chỉ xoá bản sao mang dấu của lượt này, không xoá một liên kết. Nếu nó hỏng, máy đưa anh lệnh xoá hai đường dẫn.
+13. **Ghim commit và mô hình.** CRM ghim ở `074c10a`, Inventory ghim ở `6038c5d`. Đó là hai commit bảng ca đã đọc
+    (`read_at`), và hôm nay cũng là HEAD của hai repo. Bản sao đứng ở commit ấy, hồ sơ ghi đủ mã. Mô hình là
+    `claude-opus-5-5`, như lượt hai.

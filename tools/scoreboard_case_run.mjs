@@ -17,6 +17,7 @@ const CASE_KEYS = ["id", "kind", "screens"];
 const SCREENS_PER_CASE = 2;
 const NO_DECIDER = "none";
 const COPY_FROM = ["floor", "clone"];
+const COMMIT = /^[0-9a-f]{7,40}$/;
 
 const filled = (text) => typeof text === "string" && text.trim() !== "";
 const measuredNumber = (value) => Number.isFinite(value) && value >= 0;
@@ -87,6 +88,10 @@ const copiesProblems = (tasks, ids) => {
       found.push(`case ${id}: a copy comes from ${COPY_FROM.join(" or ")}, not ${spec.from}`);
     if (spec.from === "clone" && !filled(spec.source))
       found.push(`case ${id}: a clone names its source`);
+    if (spec.from === "clone" && spec.commit === undefined)
+      found.push(`case ${id}: a clone names the commit it is pinned at`);
+    else if (spec.commit !== undefined && !COMMIT.test(String(spec.commit)))
+      found.push(`case ${id}: ${spec.commit} is not a commit id`);
     if (spec.licence === true && !filled(copies.licence?.from))
       found.push(`case ${id}: the licence line has no source file`);
   }
@@ -140,14 +145,25 @@ export const askable = (tasks, caseSet, screenId) => {
   return screenId;
 };
 
-// The screens a table of labels covers: "judged" for every screen the owner judges, or a list.
-export const labelScreens = (tasks, caseSet, list) =>
-  list === "judged"
+// The screens a table of labels covers: "judged" for every screen the owner judges, or a list. A
+// task set with no cases (version 1) takes only its own screens, so a screen of a case is refused.
+export const labelScreens = (tasks, caseSet, list) => {
+  const ids = String(list ?? "")
+    .split(",")
+    .filter(Boolean);
+  if (!Array.isArray(tasks?.cases)) {
+    const own = screensOfTasks(tasks).map((screen) => screen.id);
+    for (const id of ids.filter((one) => !own.includes(one))) {
+      throw new Error(
+        `${id} is not a screen of task set ${tasks?.version}: the screens of a case are drawn with --version 2`,
+      );
+    }
+    return ids;
+  }
+  return list === "judged"
     ? judgedScreenIds(tasks, caseSet)
-    : String(list ?? "")
-        .split(",")
-        .filter(Boolean)
-        .map((id) => askable(tasks, caseSet, id));
+    : ids.map((id) => askable(tasks, caseSet, id));
+};
 
 // The cases of a run with no decider, and the screens the owner judged: those of the others.
 const undecidedOf = (run) =>

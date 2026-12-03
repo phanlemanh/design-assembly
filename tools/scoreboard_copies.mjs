@@ -119,10 +119,10 @@ const dropFloor = (file) => {
 
 // The root a headless builder trusts: ~/dev itself, as the real path says, never a temporary
 // folder or a session's scratchpad (a link into one included).
-export const trustedRoot = () => path.join(homedir(), "dev");
-export const untrusted = (root) => {
+export const trustedRoot = (home = homedir()) => path.join(home, "dev");
+export const untrusted = (root, home = homedir()) => {
   const real = (dir) => (existsSync(dir) ? realpathSync(dir) : path.resolve(dir));
-  return real(root) !== real(trustedRoot());
+  return real(root) !== real(trustedRoot(home));
 };
 const NEUTRAL = /^workbench-[0-9a-f]{6}$/;
 export const neutralName = () => `workbench-${randomBytes(3).toString("hex")}`;
@@ -131,6 +131,20 @@ export const rootsOf = (dir) =>
   git(dir, "rev-list", "--max-parents=0", "HEAD").split("\n").filter(Boolean).sort();
 const holds = (dir, commit) =>
   spawnSync("git", ["-C", dir, "merge-base", "--is-ancestor", commit, "HEAD"]).status === 0;
+// A mark of the run in a copy's own git configuration, kept in the notes: a clone has its source's
+// roots, so another workbench clone of the same source is told apart by this alone.
+const MARK = "scoreboard.copy";
+export const markCopy = (dir) => {
+  const marker = randomBytes(8).toString("hex");
+  git(dir, "config", "--local", MARK, marker);
+  return marker;
+};
+const markOf = (dir) => {
+  const read = spawnSync("git", ["-C", dir, "config", "--local", "--get", MARK], {
+    encoding: "utf8",
+  });
+  return read.status === 0 ? read.stdout.trim() : null;
+};
 
 function makeCopy({ repo, tag, dir, branch }) {
   mkdirSync(dir);
@@ -185,6 +199,7 @@ export function prepareCopies({ repo, tag, root, notes, untrustedRootOk = false 
       while (existsSync(dir)) dir = path.join(root, neutralName());
       made.push({ branch, dir });
       made[made.length - 1].base = makeCopy({ repo, tag, dir, branch });
+      made[made.length - 1].marker = markCopy(dir);
     }
   } catch (error) {
     // Half a pair is no pair: the folders this call made go, so no orphan stays under the root.
@@ -228,6 +243,46 @@ const askedIn = (copy) => {
     }));
 };
 
+// A copy this run made: a workbench folder directly under the root, not a link, its own repository,
+// from the roots and holding the base recorded, with the run's mark in its git configuration.
+const madeByThisRun = (copy, root) => {
+  const dir = path.resolve(copy.dir);
+  if (!NEUTRAL.test(path.basename(dir)) || path.dirname(dir) !== path.resolve(root)) return false;
+  if (!existsSync(dir) || lstatSync(dir).isSymbolicLink()) return false;
+  return (
+    realpathSync(git(dir, "rev-parse", "--show-toplevel")) === realpathSync(dir) &&
+    typeof copy.marker === "string" &&
+    markOf(dir) === copy.marker &&
+    rootsOf(dir).join() === [...(copy.roots ?? [copy.base])].sort().join() &&
+    holds(dir, copy.base)
+  );
+};
+
+// The values a copy's .env holds, read here and never said: long enough to be a secret.
+const SECRET_LENGTH = 8;
+const envValues = (dir) => {
+  const file = path.join(dir, ".env");
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8")
+    .split(/\r?\n/)
+    .map((line) => line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/))
+    .filter(Boolean)
+    .map(([, key, value]) => ({ key, value: value.trim().replace(/^(['"])(.*)\1$/, "$2") }))
+    .filter(({ value }) => value.length >= SECRET_LENGTH);
+};
+// What the builders asked goes into the run's record only if no value of a copy's .env is in it;
+// the message names the key and the file, never the value.
+const leakProblem = (made, asked) => {
+  const secrets = made.flatMap((copy) => envValues(copy.dir));
+  for (const item of asked) {
+    const hit = secrets.find(({ value }) => item.text.includes(value) || item.file.includes(value));
+    if (hit) {
+      return `${item.copy}/${item.file} carries the value of ${hit.key} from a copy's .env: nothing is written or removed; take the value out of that file and remove again`;
+    }
+  }
+  return null;
+};
+
 // Copy what the builders asked into `into`, then remove the copies the notes name, and only those.
 export function removeCopies({ notes, into }) {
   const record = path.join(notes ?? "", RECORD);
@@ -235,22 +290,15 @@ export function removeCopies({ notes, into }) {
   if (!into) throw new Error("--into names the file of the run's record that keeps the questions");
   const { root, made } = JSON.parse(readFileSync(record, "utf8"));
   for (const copy of made) {
-    const dir = path.resolve(copy.dir);
-    const home = existsSync(dir) ? realpathSync(dir) : dir;
-    const fits =
-      NEUTRAL.test(path.basename(dir)) &&
-      path.dirname(dir) === path.resolve(root) &&
-      existsSync(dir) &&
-      realpathSync(git(dir, "rev-parse", "--show-toplevel")) === home &&
-      rootsOf(dir).join() === [...(copy.roots ?? [copy.base])].sort().join() &&
-      holds(dir, copy.base);
-    if (!fits) {
+    if (!madeByThisRun(copy, root)) {
       throw new Error(
-        `${copy.dir} is not a copy this run made (a workbench folder directly under ${root}, its own repository, holding ${copy.base}): nothing is removed`,
+        `${copy.dir} is not a copy this run made (a workbench folder directly under ${root}, not a link, its own repository, holding ${copy.base}, with the run's mark): nothing is removed`,
       );
     }
   }
   const asked = made.flatMap(askedIn);
+  const leak = leakProblem(made, asked);
+  if (leak) throw new Error(leak);
   mkdirSync(path.dirname(into), { recursive: true });
   writeFileSync(into, `${JSON.stringify(asked, null, 2)}\n`);
   for (const copy of made) rmSync(copy.dir, { recursive: true, force: true });

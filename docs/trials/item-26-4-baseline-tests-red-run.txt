@@ -442,3 +442,43 @@ test at tools/scoreboard_case_run_test.mjs:293:1
     syscall: 'open',
     path: '<repo>/docs/scoreboard/tasks/v2.json'
   }
+
+
+# Second red run, 2026-12-03: the should-fix items of the review of PR 277, written before the code.
+# `node --test tools/scoreboard_case_copies_test.mjs tools/scoreboard_case_run_test.mjs`, the new
+# exports stubbed so each test fails on its own. The sort of repo-setup versions already held: the
+# test covers a behaviour that had none.
+
+✖ a floor case: one floor laid in both copies, neutral folders, one commit, no remote, the record in the case's notes (331.589875ms)
+✔ a real repository is cloned with its history, its remote removed, and the repository itself left as it was (350.221792ms)
+✔ a struck choice can strip the plugin from branch C of a real repository, in a commit after the base (320.551834ms)
+✔ the licence line goes only into each copy's ignored .env, never into git, the record or a message (240.291917ms)
+✔ a copy whose .env git would track, or a missing licence line, makes no copy and never says the value (317.011042ms)
+✔ a design file named by the case must be there; it is recorded, never copied into a copy (243.247334ms)
+✔ snapshot and remove work per case: the ledgers of copy P, then only that case's copies go (551.625417ms)
+✔ the case's spec is read from task set 2, with ~ read as the home folder (0.201084ms)
+✖ --remove takes only the copies this run made: another clone of the same source and a link in a copy's place are refused (445.465167ms)
+✖ the command line of a case: --prepare, --snapshot and --remove reach their case, under the trusted root of the home given (131.839625ms)
+✔ the newest repo-setup is chosen by its numbers: 0.10.4 comes after 0.9.0 (0.90025ms)
+✖ a .env the copy already has keeps its lines, takes the licence line, and is made readable by its owner only (192.863791ms)
+✖ --remove keeps nothing that carries the licence value, and its message never says it (308.682083ms)
+✖ the builders' settings deny reading .env in every case and turn off the copy's plugins on both branches; the commands differ only by the plugin (276.474917ms)
+✖ a clone is pinned at the commit the case set read, checked out in both copies and recorded (278.698667ms)
+✔ the seven parts a run keeps are those audit --parts prints, in order, with its three states (0.685666ms)
+✔ task set 2 gives each case of the case set two screens of one kind, in order (0.641583ms)
+✔ task set 2 is recorded: its fingerprint is in versions.json (0.401625ms)
+✔ task set 2 is read strictly: a case outside the case set, a third screen, two kinds, words for one branch (0.953ms)
+✔ both branches of a case get the very same words for each screen, and a wrong case is refused (0.337584ms)
+✔ the labels and the questions are for the eight screens of the cases with a decider, never case e (0.373959ms)
+✖ the command line gives the words, the labels and the question per case and screen (194.1655ms)
+✔ a case run in order passes (1.478542ms)
+✔ each branch of each case keeps the seven parts before and after, as audit --parts says them (2.820083ms)
+✔ the setup of branch P is kept per case: questions, re-runs and commits (C4) (1.131375ms)
+✔ a case run names every case of the task set, each with the decider of the case set (1.094334ms)
+✔ case e, with no decider, measures no screen cell and has no verdict and no label (choice 7a) (7.406958ms)
+✔ K2 adds up the screens taken at once over the cases with a decider, never case e (choice 5a) (1.888875ms)
+✖ under method 3 the struck D1 to D3 of each case and their counts are sealed with the labels, like the deviation (0.703917ms)
+✖ a clone of task set 2 is pinned at a commit (0.173917ms)
+ℹ tests 30
+ℹ pass 20
+ℹ fail 10
