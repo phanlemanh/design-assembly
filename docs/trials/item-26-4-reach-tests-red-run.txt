@@ -1,0 +1,185 @@
+# Red run of item 26.4, before the code: node --test plugins/design-assembly/tests/test-release-parts.mjs
+# 2026-12-03, plugin 0.117.0, with release-parts.mjs a stub that exports nothing and builds nothing
+# 10 of 11 red. «the parts are asked alone» was green for the wrong reason: --parts was not a flag yet, so audit refused it with exit 2.
+# After this run the floor fixture of the test gained DESIGN.md and the installed packages (a check reads what the stylesheet imports), and the
+# writes-nothing snapshot leaves the packages out; no expectation changed.
+
+✖ the seven parts, in order, each with its name (1.095541ms)
+✖ a repository built from the floor reaches or falls back on every part, none not reached (25.776625ms)
+✖ a fallback says whether the declared list holds it (22.350791ms)
+✖ without the rules page, the contract with the builder is not reached (21.859625ms)
+✖ a choice of plug the rules page does not read leaves the contract not reached (23.314459ms)
+✖ with no frame to draw from, the frame part is not reached (24.986417ms)
+✖ a stamp of an older plugin leaves the version part not reached (23.067708ms)
+✖ a repository with no design folder says what each part lacks (0.46925ms)
+✖ the command prints seven lines, ends with 0 and writes nothing (24.889792ms)
+✖ a path that is not a repository ends with 2 and prints no answer (50.87075ms)
+✔ the parts are asked alone: no document, no list of every decision beside them (97.749666ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 444.4545
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:62:1
+✖ the seven parts, in order, each with its name (1.095541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'P1',
+  -   'P2',
+  -   'P3',
+  -   'P4',
+  -   'P5',
+  -   'P6',
+  -   'P7'
+  - ]
+  
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:63:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [
+      'P1', 'P2',
+      'P3', 'P4',
+      'P5', 'P6',
+      'P7'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:70:1
+✖ a repository built from the floor reaches or falls back on every part, none not reached (25.776625ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:71:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:80:1
+✖ a fallback says whether the declared list holds it (22.350791ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:81:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:88:1
+✖ without the rules page, the contract with the builder is not reached (21.859625ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:91:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:100:1
+✖ a choice of plug the rules page does not read leaves the contract not reached (23.314459ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:108:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:113:1
+✖ with no frame to draw from, the frame part is not reached (24.986417ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:116:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:121:1
+✖ a stamp of an older plugin leaves the version part not reached (23.067708ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:125:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:130:1
+✖ a repository with no design folder says what each part lacks (0.46925ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:131:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:147:1
+✖ the command prints seven lines, ends with 0 and writes nothing (24.889792ms)
+  Error: EISDIR: illegal operation on a directory, read
+      at Object.readSync (node:fs:896:18)
+      at tryReadSync (node:fs:477:20)
+      at readFileSync (node:fs:585:19)
+      at file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/helpers/core-family.mjs:99:34
+      at Array.flatMap (<anonymous>)
+      at snapshot (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/helpers/core-family.mjs:95:6)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:149:20)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18) {
+    errno: -21,
+    code: 'EISDIR',
+    syscall: 'read'
+  }
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:165:1
+✖ a path that is not a repository ends with 2 and prints no answer (50.87075ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not a folder/. Input:
+  
+  'design-assembly: --parts is not a flag of this command\n' +
+    'usage: node audit.mjs [--target DIR] [--json] [--all] [--out DIR [--format html|pdf]]\n'
+  
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:171:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: --parts is not a flag of this command\nusage: node audit.mjs [--target DIR] [--json] [--all] [--out DIR [--format html|pdf]]\n',
+    expected: /not a folder/,
+    operator: 'match',
+    diff: 'simple'
+  }

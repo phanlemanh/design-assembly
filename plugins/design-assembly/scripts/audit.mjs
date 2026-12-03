@@ -3,9 +3,13 @@
 // tier the repository has reached. Read-only. Works on any repository, with or without the design
 // floor. The same repository state always gives the same report. With --out it also hands the
 // report over as a document, the design audit report, written to that folder and nowhere else.
+// With --parts it says instead, in seven lines, how far the repository reaches each part of the
+// design system release (spec 0025): reached, on its fallback, or not reached, with the reason.
 // Usage: node audit.mjs [--target DIR] [--json] [--all] [--out DIR [--format html|pdf]]
+//        node audit.mjs [--target DIR] [--json] --parts
 // Exit: 0 done; 1 a decision is not held, failing or gone around, or the document was written in
-// fewer formats than asked; 2 a wrong call, or a repository that cannot be read.
+// fewer formats than asked; 2 a wrong call, or a repository that cannot be read. With --parts:
+// 0 for any repository that can be read, whatever its parts say; 2 as above.
 import { differences, presentLedgers } from "../templates/tools/design-assembly/contract.mjs";
 import { adapterOf } from "../templates/tools/design-assembly/adapters/index.mjs";
 import { adapter as values } from "../templates/tools/design-assembly/adapters/tailwind.mjs";
@@ -38,6 +42,7 @@ import { UNCONFIRMED } from "../templates/tools/design-assembly/waiting.mjs";
 import { finish, readCall, refuse, start } from "./command.mjs";
 import { DOCUMENT_FLAGS, handOver, plural, requested } from "./document.mjs";
 import { findProofs } from "./proofs.mjs";
+import { partsText, releaseParts } from "./release-parts.mjs";
 import {
   DEFAULT_FOLDER,
   leftOut,
@@ -1087,12 +1092,24 @@ export function documentOf(result, origin, { all = false } = {}) {
 }
 
 const CALL =
-  "usage: node audit.mjs [--target DIR] [--json] [--all] [--out DIR [--format html|pdf]]\n";
+  "usage: node audit.mjs [--target DIR] [--json] [--all] [--out DIR [--format html|pdf]]\n" +
+  "       node audit.mjs [--target DIR] [--json] --parts\n";
+
+// The seven parts are asked alone: they are a measure of their own, not a part of the report.
+function partsCall(call) {
+  const beside = Object.keys(call.flags).filter((flag) => flag !== "--parts");
+  if (beside.length > 0) {
+    return refuse(`--parts is asked alone: ${beside.join(", ")} cannot be given with it`, CALL);
+  }
+  const result = releaseParts(call.target);
+  return finish({ json: call.json, result, text: partsText(result), work: false });
+}
 
 async function main(args) {
-  const call = readCall(args, { "--all": "switch", ...DOCUMENT_FLAGS });
+  const call = readCall(args, { "--all": "switch", "--parts": "switch", ...DOCUMENT_FLAGS });
   if (call.problem) return refuse(call.problem, CALL);
   if (call.help) return void stdout.write(CALL);
+  if (call.flags["--parts"] === true) return partsCall(call);
   // A wrong call for a document is refused before anything is read.
   const asked = requested(call);
   const all = call.flags["--all"] === true;
