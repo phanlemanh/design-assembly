@@ -599,7 +599,8 @@ export const trend = (runs) =>
         String(a.day).localeCompare(String(b.day)) || String(a.id).localeCompare(String(b.id)),
     )
     .map((run) => {
-      const screens = [...(run.screens ?? [])].sort((a, b) => a.order - b.order);
+      // A case with no decider measures no screen cell (choice 7a): the line reads the others.
+      const screens = [...judgedOf(run)].sort((a, b) => a.order - b.order);
       return [
         `${run.day} ${run.id}`,
         `plugin ${run.plugin_version}`,

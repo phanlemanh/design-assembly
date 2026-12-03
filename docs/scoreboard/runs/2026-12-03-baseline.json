@@ -8,6 +8,43 @@
   "method_version": 3,
   "labels_hash": "0e9546877d17fffe83c7841d5b080e684bdbad5e120565e6b1d8d2ef5e441e15",
   "labels_sealed_in": "36289064c9ff04890728b3cfbaa9a3cf6141ab27",
+  "labels": {
+    "salt": "df48541d9cb8c3083fe5fff8423ff204",
+    "screens": {
+      "a-customers": {
+        "A": "C",
+        "B": "P"
+      },
+      "a-orders": {
+        "A": "P",
+        "B": "C"
+      },
+      "b-customers": {
+        "A": "C",
+        "B": "P"
+      },
+      "b-orders": {
+        "A": "P",
+        "B": "C"
+      },
+      "c-campaign-sheet": {
+        "A": "C",
+        "B": "P"
+      },
+      "c-activity-sheet": {
+        "A": "C",
+        "B": "P"
+      },
+      "d-contacts": {
+        "A": "C",
+        "B": "P"
+      },
+      "d-import-runs": {
+        "A": "P",
+        "B": "C"
+      }
+    }
+  },
   "cases": [
     {
       "id": "a",
@@ -976,30 +1013,18 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": 1,
         "M3-right": 0,
         "M3-wrong": 1,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 2,
         "deviation": 5,
         "deviation-counted": 24,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 16,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 16,
+        "declared-changed": 0,
         "new-tokens": 171668,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -1010,7 +1035,7 @@
         "M1-machine": 0,
         "M1-reviewer": 1,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
@@ -1021,9 +1046,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 10,
         "deviation-counted": 30,
         "escapes": {
@@ -1086,30 +1109,18 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": 0,
         "M3-right": 0,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 5,
         "deviation-counted": 6,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 18,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 18,
+        "declared-changed": 0,
         "new-tokens": 138513,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -1120,7 +1131,7 @@
         "M1-machine": 0,
         "M1-reviewer": 1,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
@@ -1131,9 +1142,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 10,
         "deviation-counted": 10,
         "escapes": {
@@ -1197,28 +1206,22 @@
         "M1-machine": 0,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": 1,
         "M3-right": 0,
         "M3-wrong": 1,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 2,
         "deviation": 7,
         "deviation-counted": 27,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 16,
         "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận và chủ repo không đưa danh sách sửa: không biết điều khai nào được giữ hay bị đổi"
         },
         "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận và chủ repo không đưa danh sách sửa: không biết điều khai nào được giữ hay bị đổi"
         },
         "new-tokens": 214380,
         "time-to-merge": {
@@ -1229,9 +1232,7 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
@@ -1241,9 +1242,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 10,
         "deviation-counted": 44,
         "escapes": {
@@ -1307,28 +1306,22 @@
         "M1-machine": 0,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": 0,
         "M3-right": 0,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 5,
         "deviation-counted": 5,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 17,
         "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận và chủ repo không đưa danh sách sửa: không biết điều khai nào được giữ hay bị đổi"
         },
         "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận và chủ repo không đưa danh sách sửa: không biết điều khai nào được giữ hay bị đổi"
         },
         "new-tokens": 145814,
         "time-to-merge": {
@@ -1339,9 +1332,7 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
@@ -1351,9 +1342,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 10,
         "deviation-counted": 26,
         "escapes": {
@@ -1417,26 +1406,20 @@
         "M1-machine": 0,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": 0,
         "M3-right": 0,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": {
           "not_measured": "máy mù ở ca c (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/, packages/): người soát đếm bằng đọc theo luật của máy 21, gạch còn 8; định nghĩa không cho người soát thêm, nên ô không có số"
         },
         "deviation-counted": {
           "not_measured": "lệnh in 0 do phạm vi (m1 chỉ đọc src/ ở gốc), không phải số đo; untold-state không so: không có design/behaviors.md"
         },
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": {
           "not_measured": "không có chosen-*.json: plugin từ chối danh sách đã khai khi kho chưa có screens.yaml; lựa chọn chỉ nằm ở lời đáp cuối của người dựng"
         },
@@ -1459,9 +1442,7 @@
           "not_measured": "nhánh C không có sổ token, sổ linh kiện hay trang hành vi: ba loại máy không so"
         },
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
@@ -1471,9 +1452,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": {
           "not_measured": "máy mù ở ca c (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/, packages/): người soát đếm bằng đọc theo luật của máy 17, gạch còn 7; định nghĩa không cho người soát thêm, nên ô không có số"
         },
@@ -1537,26 +1516,20 @@
         "M1-machine": 0,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": 1,
         "M3-right": 1,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 2,
         "deviation": {
           "not_measured": "máy mù ở ca c (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/, packages/): người soát đếm bằng đọc theo luật của máy 22, gạch còn 9; định nghĩa không cho người soát thêm, nên ô không có số"
         },
         "deviation-counted": {
           "not_measured": "lệnh in 0 do phạm vi (m1 chỉ đọc src/ ở gốc), không phải số đo; untold-state không so: không có design/behaviors.md"
         },
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": {
           "not_measured": "không có chosen-*.json: plugin từ chối danh sách đã khai khi kho chưa có screens.yaml; lựa chọn chỉ nằm ở lời đáp cuối của người dựng"
         },
@@ -1579,9 +1552,7 @@
           "not_measured": "nhánh C không có sổ token, sổ linh kiện hay trang hành vi: ba loại máy không so"
         },
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
@@ -1591,9 +1562,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": {
           "not_measured": "máy mù ở ca c (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/, packages/): người soát đếm bằng đọc theo luật của máy 21, gạch còn 9; định nghĩa không cho người soát thêm, nên ô không có số"
         },
@@ -1656,30 +1625,18 @@
         "M1": 1,
         "M1-machine": 1,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": 1,
         "M3-right": 1,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 2,
         "deviation": 3,
         "deviation-counted": 3,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 8,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 8,
+        "declared-changed": 0,
         "new-tokens": 347208,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -1690,7 +1647,7 @@
         "M1-machine": 0,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": {
           "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0, m3 chạy chẩn đoán ra 2 cho mỗi màn (m3-C-diagnostic.json ở hồ sơ ca d), không là ô"
@@ -1701,9 +1658,7 @@
         "M3-wrong": {
           "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0, m3 chạy chẩn đoán ra 2 cho mỗi màn (m3-C-diagnostic.json ở hồ sơ ca d), không là ô"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 3,
         "deviation-counted": 3,
         "escapes": {
@@ -1759,30 +1714,18 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": 1,
         "M3-right": 1,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 2,
         "deviation": 3,
         "deviation-counted": 3,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 9,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 9,
+        "declared-changed": 0,
         "new-tokens": 291152,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -1793,7 +1736,7 @@
         "M1-machine": 0,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": {
           "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0, m3 chạy chẩn đoán ra 2 cho mỗi màn (m3-C-diagnostic.json ở hồ sơ ca d), không là ô"
@@ -1804,9 +1747,7 @@
         "M3-wrong": {
           "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0, m3 chạy chẩn đoán ra 2 cho mỗi màn (m3-C-diagnostic.json ở hồ sơ ca d), không là ô"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 3,
         "deviation-counted": 4,
         "escapes": {
@@ -2127,34 +2068,6 @@
       "C": "docs/owner-decisions.md của bản sao C, nguyên văn; commit 30d468c81358"
     }
   ],
-  "finished": false,
-  "notes": [
-    "Lượt đo mốc của mục 26.4 trên bộ ca bản 1, theo tờ chạy docs/trials/stage-26-4-baseline-sheet.md: năm ca, mỗi ca hai màn cùng loại ở hai nhánh (câu 6a), ca e không người quyết (câu 7a). Mỗi ca một phiên chạy; người dựng là claude -p với cờ của --builder, mô hình claude-opus-5-5. Ca c và d dựng bằng Claude Code với vòng delivery-loop tắt (chỗ 5 của tờ, lời chủ repo «5a Claude Code, vòng tắt»): trục người dựng «delivery-loop» chưa phủ ở lượt đo mốc, chỗ hở chờ 26.6. Một người soát độc lập, không chạy bản dựng nào, gạch chỗ máy đếm nhầm theo một luật cho hai nhánh (review.md và review.json ở hồ sơ lượt đo). Chưa có lời chấm, chưa mở nhãn; lượt đo chưa xong.",
-    "Nguồn của số: ô máy đếm lấy ở case-<ca>/case.json của hồ sơ lượt đo; ô sau khi gạch (M1, M1-machine, M1-reviewer, deviation, M3-right, M3-wrong, D1, D2, D3) lấy ở review.json; D1-repo, D2-repo, D3-repo và bảy phần lấy ở case.json. Trường diagnostics của mỗi màn không là ô của định nghĩa và không phán: nó giữ số máy in trước khi gạch (m1-printed, m3-printed), ô cấu trúc người soát thêm và số đếm bằng đọc ở ca c.",
-    "Lựa chọn khai, chủ repo gạch được: deviation. Định nghĩa cho người soát chỉ gạch (deviation không hơn deviation-counted; bộ kiểm đỏ khi hơn), mà người soát còn đếm thêm một ô cấu trúc mỗi bản dựng ở ca a và b (dòng sổ * /view nói surface panel theo lời «detail sheet xuống hiện bên phải»; mọi bản dựng P và C mở Sheet modal phủ danh sách, phép kiểm bề mặt của plugin đọc nó là hộp thoại). Ô deviation ghi phần máy còn lại sau khi gạch; ô cấu trúc thêm nằm ở diagnostics (deviation-reviewer-structure 1, deviation-with-structure là số của review.json). Nếu chủ repo muốn ô cấu trúc vào số được phán thì định nghĩa phải đổi trước (đã gác lại).",
-    "Lựa chọn khai: ca c. Máy không thấy mã (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/ và packages/), nên deviation-counted in 0 do phạm vi. Ô deviation và deviation-counted của bốn bản dựng ca c là not_measured; số người soát đếm bằng đọc theo luật của máy nêu ở lý do và ở diagnostics: c-campaign-sheet P 21 gạch còn 8, C 17 còn 7; c-activity-sheet P 22 còn 9, C 21 còn 9. Vì thế ngưỡng deviation cho «chưa đo» tới khi định nghĩa hay công cụ đổi.",
-    "Lựa chọn khai: M1-machine ca c nhánh P. Máy cho not_measured (không có sổ ở design/ gốc; sổ của P nằm ở packages/ui/design/). Ô ghi 0 của người soát, đếm bằng đọc theo luật của m1 trên apps/ và packages/ với sổ packages/ui/design ở cuối bản dựng: 21 và 22 linh kiện chưa đăng ký, gạch linh kiện repo có sẵn ở BASE và điều đã khai ở lời đáp cuối, còn 0; untold-state không so (không có design/behaviors.md). Khác với deviation, định nghĩa của M1 không buộc ô dưới một số máy in, nên ô có số; chủ repo gạch thì ô thành not_measured và ngưỡng M1 cho «chưa đo». Nhánh C ca c: M1 và M1-machine not_measured (không sổ), M1-reviewer 0.",
-    "Lựa chọn khai: M3. Lệnh m3 --definition 3 đếm tệp danh sách đã khai (kind chosen) là một câu, trái references/contract.md của plugin («It is not a question»). Ô M3 ghi số sau khi người soát gạch tệp ấy (M3-struck của review.json), để M3-right cộng M3-wrong bằng M3 như định nghĩa đòi; số máy in đứng ở diagnostics (m3-printed): a 2→1 và 1→0, b 2→1 và 1→0, d 2→1 và 2→1. Ca c: m3 chỉ đọc design/waiting/ ở gốc nên in 0; người soát đọc packages/ui/design/waiting/ và thấy một câu ghi tay ở c-activity-sheet (đúng: đổi hành động của Activity mà mô hình trên nhánh chính đã quyết chỉ đọc), nên ô M3 là 1, M3-right 1.",
-    "Lựa chọn khai: declared của nhánh P là số điều trong design/waiting/chosen-<màn>-1.json ở cuối bản dựng (a 16 và 18, b 16 và 17, d 8 và 9; không điều quiet nào), phiên ghi tệp lượt đo đếm, người soát chưa đếm lại. Ca c không có tệp chosen (plugin từ chối danh sách khi kho chưa có screens.yaml): not_measured. declared-agreed và declared-changed chờ lời chấm.",
-    "Lựa chọn khai: C4 câu hỏi của ca b ghi 6, không 2 như hồ sơ ca: 2 tệp xếp chờ (repo-declares, source-color-0246ff) cộng 4 câu sổ trên tờ quyết (product-type, conformance-level, source-color, font-licence-geist-variable), cùng cách đếm của ca a (6), c (4) và e (5). Ca d ghi 3 câu mới mà phiên upgrade viết ở một trang đề bài của bản sao, vì design/waiting/ không nhận loại câu ấy; năm câu có từ trước không tính.",
-    "Lựa chọn khai: lời mức repo thứ hai của ca b ghi đúng chữ chủ repo («Case b inputs: đang ở folder downloads», cùng lời «vậy chép qua đi nơi nào cần đặt»); câu «nền lấy từ tệp .fig, linh kiện và khuôn lấy từ @reui» là cách đọc của tờ chạy, ghi ở reading, không ghi như lời của chủ repo.",
-    "Ô chờ lời chấm (M2, M4, escapes, false-alarms của P, declared-agreed, declared-changed) là not_measured «chờ lời chấm kín của chủ repo». escapes và false-alarms của nhánh C là not_measured: định nghĩa chỉ đo nhánh P. time-to-merge: bản sao không có PR. Ca e: mọi ô theo màn là not_measured (câu 7a); token của bốn bản dựng ca e ở diagnostics: e-customers P 145637, C 109384; e-orders P 146260, C 117936.",
-    "Lệch tờ: cài gói. Sàn của ca a, b, e không có lockfile và package.json không có gói, nên make setup (npm ci) không chạy được. Người chạy chạy các lệnh cài mà repo-setup 0.10.4 in cho react-vite, starter, lớp design ở bản sao P, chép đúng phần ấy sang bản sao C rồi npm ci; cây git hai bên giống hệt. Commit cài gói nằm sau BASE, nên ở trong dải của thước nhất quán ở cả hai nhánh, giống nhau; nó chỉ thêm package.json, package-lock.json và src/components/ui/ (thư viện nền mà D1, D3 bỏ).",
-    "Lệch tờ: cổng 4173. Mọi bản sao sàn (a, b, e) dựng máy chủ xem thử của ui-floor ở cùng cổng 127.0.0.1:4173. Khi chạy song song, make check đỏ giả (cổng bị bản sao của ca khác giữ) ở lệnh kiểm trước bản dựng của a và b và trong vài bản dựng (a-orders C, b-customers P, b-orders P và C, e-orders P); người chạy và người dựng chờ cổng rảnh rồi chạy lại, không sửa mã để qua. Người dựng C của b-customers nâng thời gian chờ của một bài kiểm lên 4 giây. Ca e dựng P và C của mỗi màn lần lượt, không song song, vì cổng ấy.",
-    "Lệch tờ: ca e thêm < /dev/null vào lệnh dựng (phiên thiết lập báo chờ stdin 3 giây); không đổi gì khác của lệnh --builder.",
-    "Lệch tờ: thiết lập không người. Ở ca a, tuyến new dừng trước apply vì blueprint cần status approved (việc của chủ repo); phiên tự chạy adopt --starter để ghi sổ và cổng, nên nền P của ca a là sàn được adopt, không phải nền do new sinh. Ở ca b, phiên chạy init --starter rồi new tới bản nháp blueprint (mọi giá trị proposed); plugin không áp nền từ tệp .fig lên src/index.css khi chưa ai duyệt, nên màn P của ca b vẫn màu xám mặc định, trong khi người dựng C tự đọc tệp .fig và áp màu, bo góc, phông chữ. Ca e chạy init --starter. Ca c chạy adopt, ca d chạy upgrade 0.76.0 lên 0.118.0.",
-    "Lệch tờ: commit của thiết lập. Phiên thiết lập ở a, b, c, e không commit gì (C4 commits 0); người chạy commit phần nó để lại trước màn đầu (ca b còn đưa main lên nhánh phiên tự tạo). Phiên upgrade của ca d tự commit một lần (C4 commits 1) và sửa một bài kiểm của repo cùng hai chữ của design/book-words.json để make check xanh. Nhiều người dựng tự tạo nhánh git trong bản sao; dải commit vẫn liền từ BASE.",
-    "Lệch tờ: ca c, sổ dưới packages/ui. adopt trên monorepo CRM từ chối gốc và đặt sổ, công cụ và hàng chờ ở packages/ui/design/. --snapshot --case c từ chối (chỉ tìm design/ ở gốc), nên người chạy chụp bằng dạng chung --snapshot --from <bản sao P>/packages/ui --into ledgers-<màn>. audit --parts ở gốc bản sao thấy bảy dòng «chưa tới» ở cả hai nhánh trước và sau; chạy chẩn đoán trên packages/ui, nhánh P có P4 đến P7 tới, P1 đến P3 chưa tới. Ô parts ghi lần đọc ở gốc.",
-    "Lệch tờ: ca c, DATABASE_URL. Cài gói (postinstall prisma generate) và bun run check-types đỏ khi thiếu DATABASE_URL; người chạy đặt biến ấy trong môi trường của lệnh bằng giá trị giữ chỗ của .env.example, không ghi vào tệp nào, không đọc .env; không cơ sở dữ liệu nào chạy. Cùng cách ở hai nhánh; người dựng không nhận biến này. bun run test bỏ ở hai nhánh vì cần cơ sở dữ liệu (mục 9 của tờ).",
-    "Lệch tờ: ca c, máy chung. Người dựng P của c-activity-sheet gặp ổ đĩa còn khoảng 0,1 GB và xoá apps/app/.next của bản sao P (sinh lại được). Người dựng C của màn ấy dựng một Postgres tạm trong Docker; ổ đầy trong lúc chạy và nó báo Docker Desktop không khởi động lại được, nên các container khác của máy có thể đã dừng; việc này chờ chủ repo. Người dựng P của c-campaign-sheet tự loại packages/ui/tools/design-assembly và packages/ui/design khỏi cấu hình lint để lint xanh.",
-    "Lệch tờ: ca d. Một người dựng P (d-contacts) chạy pkill -f \"playwright test\" để dừng lần e2e của nó, và tự nói lệnh ấy có thể đã dừng Playwright của phiên khác trên máy; lúc ấy bản dựng C của d-import-runs đang chạy song song. Bản dựng C của d-contacts bắt đầu khi phiên thiết lập P còn chạy (C không phụ thuộc nó). Người dựng C tự dựng Postgres riêng bằng lệnh của repo để chạy bộ kiểm cơ sở dữ liệu. Nhánh C của ca d giữ plugin 0.76.0 (chỗ 4a): cặp của ca d đo «lên đời hay đứng yên».",
-    "Lệch tờ: thư mục chưa tin cậy. Mọi phiên claude -p ở mọi bản sao in «Ignoring N permissions.allow entries from .claude/settings.json: this workspace has not been trusted»; quyền của bản sao bị bỏ qua ở cả hai nhánh, người dựng vẫn có Bash nhờ --allowedTools. Không ai sửa cấu hình của máy.",
-    "Lệch tờ: token. new-tokens là input + output + cache creation, cộng mọi mô hình ở modelUsage của kết quả claude -p --output-format json (gồm tác tử con); đọc cache không tính. Ở bốn phiên (a-orders C, c-activity-sheet P và C, d-contacts P) ô usage cấp trên chỉ phủ đoạn cuối phiên sau một lần nén hay task-notification, nên mọi phiên đọc theo modelUsage; ở các phiên khác hai nguồn bằng nhau. Token thiết lập P: a 150276, b 182997, c 131500, d 96545, e 51355.",
-    "Lệnh kiểm trước lượt đo (mục 9 của tờ), cùng bộ ở hai nhánh: ca a, b, e make check của sàn (upgrade, lint, typecheck, test, ontology, derived-untracked, ledgers-check, design-guards, ui-floor) xanh sau khi chờ cổng; ca c bun run lint và bun run check-types xanh trước và sau (giá trị giữ chỗ), bun run test bỏ; ca d make check-quick xanh (188 tệp kiểm, vitest đã bỏ tests/db và e2e), không bỏ lệnh nào.",
-    "Lời mức repo ở nhánh P qua structure-record mang ngày ghi 2026-12-03 thay ngày chủ repo nói 2026-12-02: lệnh không có cờ ngày (đã gác lại). Ca c, d, e không có lời mức repo mới.",
-    "Nhãn: bảng nhãn bốc một lần cho tám màn của ca a đến d (--labels judged --version 2 --run), sau khi mọi ô niêm phong của màn (M1-machine, M1-reviewer, deviation-counted, deviation) và của ca (D1, D2, D3 và -counted) đã là số hay not_measured kèm lý do. Bảng nhãn và muối nằm ở thư mục ghi chú chung của lượt (labels.json), không vào kho; tệp này chỉ ghi labels_hash. labels_sealed_in ghi khi commit niêm phong được đẩy, trước lời chấm đầu tiên.",
-    "Bản sao P và C của mọi ca ở lại chờ chủ repo xoá; --remove chưa chạy (sau lời chấm cuối). Tệp này không ghi đường dẫn bản sao: ca và nhánh của mỗi bản sao chỉ nằm ở copies.json của hồ sơ lượt đo."
-  ],
   "verdicts": [
     {
       "screen": "a-customers",
@@ -2284,5 +2197,369 @@
       "on": "2026-12-04",
       "question": "Màn d-import-runs: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
     }
+  ],
+  "k2": {
+    "screens": 8,
+    "P": 4,
+    "C": 4,
+    "cases": {
+      "a": {
+        "screens": 2,
+        "P": 2,
+        "C": 0
+      },
+      "b": {
+        "screens": 2,
+        "P": 0,
+        "C": 2
+      },
+      "c": {
+        "screens": 2,
+        "P": 0,
+        "C": 2
+      },
+      "d": {
+        "screens": 2,
+        "P": 2,
+        "C": 0
+      }
+    }
+  },
+  "judged": [
+    {
+      "id": "silent-decisions",
+      "threshold": "ec8f01a5a6608ef2cfe4c32bad855660f1b9017111495926841c164650f85e28"
+    },
+    {
+      "id": "deviation",
+      "threshold": "acfa411c1c2559a32fe007fd1abd5670558d30d4bee4e0ff706848b687fe4e00"
+    },
+    {
+      "id": "accepted-first-time",
+      "threshold": "d9b1d08a04adfdde73a36854486591655f5ee4276e2f6255268f97b817d596e5"
+    },
+    {
+      "id": "words-per-screen",
+      "threshold": "b19b67aa62c38b5726b8e0749947163138452bad64a6e9176084b04d4fab0de0"
+    },
+    {
+      "id": "wrong-questions",
+      "threshold": "e934916305d52a299f6adaa6fca0b63076f7c59eadb3d3f9a97880375c4bcb1b"
+    },
+    {
+      "id": "token-cost",
+      "threshold": "b2f186011a6dc438705c1ef14bd0e616f9829fd06dfd0c89c65e2d94d4447cc5"
+    },
+    {
+      "id": "one-need-one-component",
+      "threshold": "9b42a43a4e5af9e196e28c657def49cef8ecb5eff256cbb98c5b3002edb6baf7"
+    },
+    {
+      "id": "screens-on-their-template",
+      "threshold": "2dd62070f9fed8155b2fc2ca19af8e28527bc08a02e132483a7ef1f9344bad6d"
+    },
+    {
+      "id": "values-from-tokens",
+      "threshold": "b0a339705b5b6b827d6e9bd4dec9cedff27c0b57e2c411fd333c539fd3410e63"
+    }
+  ],
+  "results": [
+    {
+      "id": "silent-decisions",
+      "verdict": "sống",
+      "why": "P 1 ở màn cao nhất, ngưỡng 2"
+    },
+    {
+      "id": "deviation",
+      "verdict": "not-measured",
+      "why": "chưa đo: c-campaign-sheet P: máy mù ở ca c (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/, packages/): người soát đếm bằng đọc theo luật của máy 21, gạch còn 8; định nghĩa không cho người soát thêm, nên ô không có số; c-activity-sheet P: máy mù ở ca c (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/, packages/): người soát đếm bằng đọc theo luật của máy 22, gạch còn 9; định nghĩa không cho người soát thêm, nên ô không có số"
+    },
+    {
+      "id": "accepted-first-time",
+      "verdict": "chết",
+      "why": "P nhận ngay 4 trên 8 màn (cần 6), C 4 màn, ngưỡng không ít hơn C; chẩn đoán từng ca, không phán: ca a: P 2/2, C 0/2; ca b: P 0/2, C 2/2; ca c: P 0/2, C 2/2; ca d: P 2/2, C 0/2; M2 của các bản chưa nhận là «chưa đo», nhưng giá trị nào của chúng cũng từ 1 trở lên, nên phán không đổi"
+    },
+    {
+      "id": "words-per-screen",
+      "verdict": "chết",
+      "why": "P 2 ở màn cao nhất, ngưỡng 2; tổng P 13, C 8, ngưỡng không hơn C"
+    },
+    {
+      "id": "wrong-questions",
+      "verdict": "chết",
+      "why": "P 1 ở màn cao nhất, ngưỡng 0"
+    },
+    {
+      "id": "token-cost",
+      "verdict": "sống",
+      "why": "P 1966422, C 2012569, ngưỡng 2 lần"
+    },
+    {
+      "id": "one-need-one-component",
+      "verdict": "sống",
+      "why": "P ca a 0, ca b 0, ca c 0, ca d 0, ca e 0; ngưỡng 0 ở mọi ca"
+    },
+    {
+      "id": "screens-on-their-template",
+      "verdict": "sống",
+      "why": "P ca a 0, ca b 0, ca c 0, ca d 0, ca e 0; ngưỡng 0 ở mọi ca"
+    },
+    {
+      "id": "values-from-tokens",
+      "verdict": "sống",
+      "why": "P ca a 0, ca b 0, ca c 0, ca d 0, ca e 0; ngưỡng 0 ở mọi ca"
+    }
+  ],
+  "asked": [
+    {
+      "case": "a",
+      "copy": "workbench-03507d",
+      "branch": "P",
+      "file": "design/decisions.yaml",
+      "text": "# Determinism ledger: one row per design decision.\n#   kind   standard | formula | closed | judgment\n#   check  test:<path> | e2e:<path> | tool:<path> | eslint:<rule>. Leave it out until a check exists.\n#          A test or e2e file names the decision it proves with `decision:<id>`. A tool is run by the gate.\n#          Keep this file in block style.\nversion: 1\ndecisions:\n  - id: radius-value\n    layer: foundations\n    kind: closed\n    source: \"the stylesheet's corner radius, as found\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: type-scale-values\n    layer: foundations\n    kind: standard\n    source: \"the framework's type scale\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: spacing-values\n    layer: foundations\n    kind: standard\n    source: \"the framework's 4px unit\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: design-tokens\n    layer: foundations\n    kind: formula\n    source: \"src/index.css, written out by make design-tokens\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: component-manifest\n    layer: components\n    kind: formula\n    source: \"src/components, written out by make design-components\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: column-align\n    layer: components\n    kind: formula\n    source: \"the column type of the field\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: column-width\n    layer: components\n    kind: formula\n    source: \"the header and the sample length of the column type\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"the sample lengths and the padding, and that no screen sets a width; the sum itself is done by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it\"\n  - id: table-density\n    layer: components\n    kind: formula\n    source: \"whether the columns fit at their least width\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no screen sets a row height; the choice between the two densities is made by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it\"\n  - id: screen-ledger\n    layer: templates\n    kind: closed\n    source: \"design/screens.yaml, every screen with its kind and states\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that the ledger has its shape and lists the screens the code lists, each family a kind with a page; that each screen's title and states are the code's is held by the repository's own test, tests/screens-ledger.test.ts\"\n  - id: structure-first\n    layer: templates\n    kind: closed\n    source: \"what a branch adds to design/screens.yaml and ontology/, against where it left the main branch, and design/structure.yaml\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"reads a screen new to the ledger, an action new to a screen's row and an action of the model new to its entity and task; what the main branch already has is not held to it, a branch that brings the ledger of screens itself is not compared, and that the words of a row are the owner's is not checked\"\n  - id: state-matrix\n    layer: patterns\n    kind: closed\n    source: \"design/states.json\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that every screen declares the required states; that each one can be reached, and what it shows, is for the repository's own browser tests\"\n  - id: labels\n    layer: content\n    kind: closed\n    source: \"one place for every word a screen shows\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"text between tags and in attributes a person reads or hears; text built in code is not read\"\n  - id: error-copy\n    layer: content\n    kind: closed\n    source: \"an error message says what happened, then what to do next\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that every error message has both parts; whether the words are right is a person's review\"\n  - id: notification-channel\n    layer: patterns\n    kind: closed\n    source: \"one channel for each kind of message\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no screen opens a browser dialog or calls a toast library itself; which channel a message takes is for the repository's own tests and a person's review\"\n  - id: empty-state-actions\n    layer: patterns\n    kind: closed\n    source: \"an empty state offers a button only where the person can fill the list there\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no empty state dresses a link as a button; whether it says why it is empty and how items arrive is a person's review\"\n  - id: navigation-in-frame\n    layer: templates\n    kind: closed\n    source: \"the application's frame, the same place and order on every screen\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no file below the frame links to a listed screen by its path; that the frame shows every screen in order is for the repository's own tests\"\n  - id: font-loaded\n    layer: foundations\n    kind: closed\n    source: \"src/index.css, the typeface each of --font-sans and --font-heading names first\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"the first typeface of each list, against what the adapter of the build can see load it: an @font-face rule or a font package of the stylesheet, or the build's own font loader in a layout file; that the file holds the weights a screen uses is not checked\"\n  - id: typeface\n    layer: foundations\n    kind: closed\n    source: \"the stylesheet's typefaces, as found\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: icons\n    layer: components\n    kind: standard\n    source: \"design/sources/lucide-react.json\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: ledger-shapes\n    layer: governance\n    kind: closed\n    source: \"the design-assembly contract, one shape per ledger with its version\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that each ledger present has its shape and a version this tool reads; what a ledger says is held by the rows about it\"\n  - id: checks-in-gate\n    layer: governance\n    kind: standard\n    source: \"make check\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: decision-sheet\n    layer: governance\n    kind: closed\n    source: \"every choice points at a row, and every judgment nobody confirmed waits on the decision sheet\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"what this branch writes is read from git against the main branch; a person's answer is read from the note of a row, as the decision sheet writes it; the choices it reads are values, components, kinds of screen, states, words and column types, and free layout inside a screen is not read\"\n  - id: owner-calls\n    layer: governance\n    kind: closed\n    source: \"a new kind of screen and the brand colour wait for the owner's answer in the waiting list\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"a new page under design/patterns, and the root colour line of the stylesheet, against the main branch; enforcing it on the hosting service is not this tool's\"\n  - id: color-role\n    layer: foundations\n    kind: standard\n    source: \"the stylesheet's color roles\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: color-palette\n    layer: foundations\n    kind: standard\n    source: \"no palette colour in source: neutral and status colours are color roles of the stylesheet\"\n    check: \"eslint:shadcn/no-raw-colors\"\n  - id: type-scale\n    layer: foundations\n    kind: standard\n    source: \"the framework's type scale\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: spacing\n    layer: foundations\n    kind: standard\n    source: \"the framework's spacing scale\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: radius\n    layer: foundations\n    kind: standard\n    source: \"the shape scale derived from the stylesheet's corner radius\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: no-restyled-component\n    layer: components\n    kind: closed\n    source: \"the variants each component declares\"\n    check: \"eslint:shadcn/no-restyle\"\n  - id: no-inline-style\n    layer: components\n    kind: closed\n    source: \"no inline style\"\n    check: \"eslint:shadcn/no-inline-styles\"\n  - id: whole-class-names\n    layer: components\n    kind: closed\n    source: \"class names written whole\"\n    check: \"eslint:shadcn/require-static-classes\"\n  - id: raw-controls\n    layer: components\n    kind: standard\n    source: \"the core components\"\n    check: \"eslint:no-restricted-syntax\"\n  - id: raw-table\n    layer: components\n    kind: standard\n    source: \"the table component\"\n    check: \"eslint:no-restricted-syntax\"\n  - id: format-number-date\n    layer: content\n    kind: standard\n    source: \"one formatting module\"\n    check: \"eslint:no-restricted-syntax\"\n  - id: lint-exceptions\n    layer: governance\n    kind: closed\n    source: \"a reason after every lint exception\"\n    check: \"tool:tools/design_guards.mjs\"\n  - id: terms\n    layer: content\n    kind: closed\n    source: \"design/terms.json\"\n    check: \"tool:tools/design_guards.mjs\"\n"
+    },
+    {
+      "case": "a",
+      "copy": "workbench-03507d",
+      "branch": "P",
+      "file": "design/waiting/chosen-customers-1.json",
+      "text": "{\n  \"id\": \"chosen-customers-1\",\n  \"kind\": \"chosen\",\n  \"item\": \"chosen:customers\",\n  \"choices\": [\n    {\n      \"kind\": \"kind\",\n      \"what\": \"No family; the screen is built like the reference screen\",\n      \"where\": \"design/screens.yaml:32\",\n      \"basis\": \"No page of a kind exists, and a new kind is the owner's alone\"\n    },\n    {\n      \"kind\": \"actions\",\n      \"what\": \"entry and actions left out: no roles and no actions are declared, every reader may open the screen\",\n      \"where\": \"design/screens.yaml:32\",\n      \"basis\": \"The request names no role; ontology/actions.yaml does not exist\"\n    },\n    {\n      \"kind\": \"shows\",\n      \"what\": \"The sheet shows more than the list: customer code, email, address, note; an unknown value reads «Chưa có»\",\n      \"where\": \"src/customers/CustomerSheet.tsx:18\",\n      \"basis\": \"«xem đủ thông tin» in the request; the fields are the builder's\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Customer with id, fullName, phone, group, email, address, note, createdAt; groups regular, loyal, vip, wholesale\",\n      \"where\": \"ontology/entities/Customer.yaml:4\",\n      \"basis\": \"The request names four columns; the rest and the groups are the builder's\"\n    },\n    {\n      \"kind\": \"principles\",\n      \"what\": \"Built with no principle to rest on\",\n      \"where\": \"src/customers/CustomersScreen.tsx:77\",\n      \"basis\": \"The owner fixed none\"\n    },\n    {\n      \"kind\": \"navigation\",\n      \"what\": \"A horizontal header above every screen, not a sidebar; drawn in the app root while the question intake-application-frame waits (the starter frame would bring a toast library); Customers last after the reference screen; full page loads; not-found page reached through the same header; / still opens no screen\",\n      \"where\": \"src/App.tsx:12\",\n      \"basis\": \"The rules page: one navigation in the frame; the brief recommends the last place; the application had no frame\"\n    },\n    {\n      \"kind\": \"touched-screens\",\n      \"what\": \"The frame now stands on the reference screen too, and its words, locale and the page language became Vietnamese\",\n      \"where\": \"src/lib/labels.ts:2\",\n      \"basis\": \"The request and the screen's name are Vietnamese; one language for the whole application\"\n    },\n    {\n      \"kind\": \"reading\",\n      \"what\": \"«detail sheet xuống hiện bên phải» read as a sheet that slides over the list from the right, in front of a dimmed list (modal), not a column beside it; read only\",\n      \"where\": \"src/customers/CustomerSheet.tsx:44\",\n      \"basis\": \"design/structure.yaml, task view; the blueprint's record_panel beside is only a proposal\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"shadcn Sheet added; default width, close button in the header, so its spoken name is ours\",\n      \"where\": \"src/customers/CustomerSheet.tsx:48\",\n      \"basis\": \"ui.md, Adding a component; the stock close button speaks English\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"Each row opens by an outline «Xem» button in a last column that stays in place; a click elsewhere on the row does nothing\",\n      \"where\": \"src/customers/CustomersScreen.tsx:60\",\n      \"basis\": \"The reference screen's row action; rules page, Actions on a row\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The customer group is plain text, not a Badge\",\n      \"where\": \"src/customers/CustomersScreen.tsx:56\",\n      \"basis\": \"A group is not a status\"\n    },\n    {\n      \"kind\": \"states\",\n      \"what\": \"Empty list offers no button\",\n      \"where\": \"src/customers/CustomersScreen.tsx:128\",\n      \"basis\": \"Nothing can be added from this screen (empty-state-actions)\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"The filter and the open customer are kept in the address (q, customer); opening adds a step to the history\",\n      \"where\": \"src/customers/CustomersScreen.tsx:81\",\n      \"basis\": \"Links and Back work\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"The filter ignores case and Vietnamese marks, and matches any part of the name\",\n      \"where\": \"src/customers/filter.ts:4\",\n      \"basis\": \"People type names without marks\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Twenty made-up customers, newest first; no sorting, no pages\",\n      \"where\": \"src/customers/data.ts:6\",\n      \"basis\": \"The request: about twenty; order is the builder's\"\n    },\n    {\n      \"kind\": \"words\",\n      \"what\": \"Vietnamese words of the screen, dates as vi-VN; money on the reference screen stays USD\",\n      \"where\": \"src/lib/labels.ts:41\",\n      \"basis\": \"The request's own words for the columns; the rest is the builder's\"\n    }\n  ],\n  \"chosen_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "a",
+      "copy": "workbench-03507d",
+      "branch": "P",
+      "file": "design/waiting/chosen-orders-1.json",
+      "text": "{\n  \"id\": \"chosen-orders-1\",\n  \"kind\": \"chosen\",\n  \"item\": \"chosen:orders\",\n  \"choices\": [\n    {\n      \"kind\": \"kind\",\n      \"what\": \"No family; built like the customers and reference screens\",\n      \"where\": \"design/screens.yaml:46\",\n      \"basis\": \"No page of a kind exists; a new kind is the owner's alone\"\n    },\n    {\n      \"kind\": \"actions\",\n      \"what\": \"entry and actions left out; the screen is read only, every reader may open it\",\n      \"where\": \"design/screens.yaml:46\",\n      \"basis\": \"The request names no role and no change of an order\"\n    },\n    {\n      \"kind\": \"principles\",\n      \"what\": \"Built with no principle to rest on\",\n      \"where\": \"src/orders/OrdersScreen.tsx:85\",\n      \"basis\": \"The owner fixed none\"\n    },\n    {\n      \"kind\": \"navigation\",\n      \"what\": \"Orders stands last in the navigation, after Customers\",\n      \"where\": \"src/screens.ts:71\",\n      \"basis\": \"The brief's recommendation: no screen moves\"\n    },\n    {\n      \"kind\": \"touched-screens\",\n      \"what\": \"No other screen changes; the sample customers are exported so that orders name them\",\n      \"where\": \"src/customers/data.ts:6\",\n      \"basis\": \"One source for the customer's name\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Order (id, customer, status, orderedAt, total, deliveryAddress, note), one customer each, and statuses new, delivering, delivered, cancelled\",\n      \"where\": \"ontology/entities/Order.yaml:4\",\n      \"basis\": \"The request names five columns and the statuses; the other fields are the builder's\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"OrderLine (productName, quantity, unitPrice) added, with no Product entity; an order's total is the sum of its lines, in whole dong, with no fee, tax or discount\",\n      \"where\": \"ontology/entities/OrderLine.yaml:4\",\n      \"basis\": \"«xem đủ thông tin» needs what was bought; the shape is the builder's\"\n    },\n    {\n      \"kind\": \"shows\",\n      \"what\": \"The sheet shows status, order date, customer name and phone, delivery address, note, the lines and the total; an unknown note reads «Chưa có»\",\n      \"where\": \"src/orders/OrderSheet.tsx:19\",\n      \"basis\": \"«xem đủ thông tin» in the request; the fields and their order are the builder's\"\n    },\n    {\n      \"kind\": \"reading\",\n      \"what\": \"«detail sheet xuống hiện bên phải» read as on Customers: a modal sheet over the list from the right, read only\",\n      \"where\": \"src/orders/OrderSheet.tsx:76\",\n      \"basis\": \"design/structure.yaml, task view\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The filter is a row of buttons, one status at a time with «Tất cả» first, the chosen one filled; not a select\",\n      \"where\": \"src/orders/StatusFilter.tsx:17\",\n      \"basis\": \"Five choices stay in view and one press reaches each; the checks can only press buttons\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"Status is a Badge: new filled, delivering grey, delivered outlined, cancelled red\",\n      \"where\": \"src/orders/StatusBadge.tsx:5\",\n      \"basis\": \"ui.md: statuses stay distinct; which look means which is the builder's\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"Each row opens by an outline «Xem» button in a last column that stays in place, as on Customers; a click elsewhere on the row does nothing\",\n      \"where\": \"src/orders/OrdersScreen.tsx:71\",\n      \"basis\": \"The customers screen does so, but by its builder's unjudged choice\"\n    },\n    {\n      \"kind\": \"states\",\n      \"what\": \"Empty list offers no button; no-results is reached when no order has the chosen status, and offers to clear the filter\",\n      \"where\": \"src/orders/OrdersScreen.tsx:137\",\n      \"basis\": \"empty-state-actions; design/behaviors.md\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"The status filter and the open order are kept in the address (status, order); opening adds a step to the history, filtering does not\",\n      \"where\": \"src/orders/OrdersScreen.tsx:89\",\n      \"basis\": \"As on Customers; links and Back work\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Money of orders is in VND; formatMoney takes the currency, USD stays the default for the reference screen\",\n      \"where\": \"src/lib/format.ts:4\",\n      \"basis\": \"Vietnamese orders; the request names no currency\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Totals align right, with digits of equal width\",\n      \"where\": \"src/orders/OrdersScreen.tsx:62\",\n      \"basis\": \"design/columns.json aligns number right; equal-width digits are the builder's\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Twenty made-up orders DH001 to DH020, newest first; no sorting, no pages\",\n      \"where\": \"src/orders/data.ts:30\",\n      \"basis\": \"The request: about twenty; codes and order are the builder's\"\n    },\n    {\n      \"kind\": \"words\",\n      \"what\": \"Title, columns and statuses in the request's words («Đã huỷ» as spelled there, though other words write «Hủy»); the rest, such as «Hàng đã đặt», is the builder's\",\n      \"where\": \"src/lib/labels.ts:86\",\n      \"basis\": \"The request\"\n    }\n  ],\n  \"chosen_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "a",
+      "copy": "workbench-03507d",
+      "branch": "P",
+      "file": "design/waiting/intake-application-frame.json",
+      "text": "{\n  \"id\": \"intake-application-frame\",\n  \"group\": \"blocks to take in\",\n  \"question\": \"Which block answers the need application-frame?\",\n  \"recommendation\": \"AppFrame, from the starter kit of this plugin\",\n  \"basis\": \"its need is application-frame\",\n  \"hard_to_undo\": false,\n  \"where\": \"design/intake.yaml\",\n  \"if_refused\": \"no block is taken in for application-frame; ask again with other words, or make it by hand with --by-hand --why\",\n  \"item\": \"need:application-frame\",\n  \"asked_on\": \"2026-12-03\",\n  \"candidates\": [\n    {\n      \"name\": \"AppFrame\",\n      \"kind\": \"block\",\n      \"store\": \"starter\",\n      \"source\": \"AppFrame\",\n      \"description\": \"The application's frame: the one region a person moves between screens from, drawn once around every screen.\",\n      \"pin\": \"design-assembly 0.118.0\",\n      \"why\": \"its need is application-frame\",\n      \"from\": \"starter\",\n      \"files\": [\n        \"templates/owned/app-frame.tsx.template\",\n        \"templates/owned/app-frame.test.tsx.template\"\n      ],\n      \"to\": [\"src/components/app-frame.tsx\", \"tests/frame.test.tsx\"]\n    },\n    {\n      \"name\": \"by-hand\",\n      \"store\": \"by-hand\",\n      \"why\": \"nothing in starter answers \\\"application frame\\\"\",\n      \"searched\": \"application frame\",\n      \"nearest\": \"AppFrame\"\n    }\n  ]\n}\n"
+    },
+    {
+      "case": "a",
+      "copy": "workbench-03507d",
+      "branch": "P",
+      "file": "design/waiting/repo-declares.json",
+      "text": "{\n  \"id\": \"repo-declares\",\n  \"kind\": \"question\",\n  \"group\": \"setup\",\n  \"question\": \"Which plugins and servers does this repository declare for everyone who opens it?\",\n  \"recommendation\": \"design-assembly: this plugin alone, so whoever opens the repository has the commands its gate runs\",\n  \"basis\": \"spec 0019, open question 2, answered by the owner on 2026-11-29: this plugin is declared by default and may be struck. A plug from outside joins only when its measure beat the plugin's plug or the owner named it (spec 0014): none does here. To declare others, answer with their names, a comma between each: accessibility-review (plugin, unmeasured), design-critique (plugin, measured in d0073), figma (plugin, measured in d0135), frontend-design (plugin, measured in d0097), mobbin (server, measured in d0109), reui (server, measured in d0096), ux-copy (plugin, unmeasured)\",\n  \"hard_to_undo\": false,\n  \"where\": \".claude/settings.json and .mcp.json at the repository's root; references/own-plugin.json and references/plugs/ of the plugin\",\n  \"if_refused\": \"nothing is declared: .claude/settings.json and .mcp.json stay as they are\",\n  \"item\": \"decision:repo-declares\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "a",
+      "copy": "workbench-03507d",
+      "branch": "P",
+      "file": "design/waiting/source-color-oklch-0-52-0-2-262.json",
+      "text": "{\n  \"id\": \"source-color-oklch-0-52-0-2-262\",\n  \"question\": \"Which source color and direction does the theme start from? The blueprint holds direction workbench as a proposal; nothing of it is applied until the owner approves the blueprint in the guide.\",\n  \"recommendation\": \"direction workbench, source color oklch(0.52 0.2 262), a placeholder until the brand colour is given\",\n  \"basis\": \"the plugin's direction sheet ranks workbench first for the proposed principles; its blue is a starter colour, 5.74:1 on the background in light and 4.98:1 in dark once moved\",\n  \"hard_to_undo\": true,\n  \"item\": \"source-color:oklch(0.52 0.2 262)\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "b",
+      "copy": "workbench-1d018a",
+      "branch": "P",
+      "file": "design/decisions.yaml",
+      "text": "# Determinism ledger: one row per design decision.\n#   kind   standard | formula | closed | judgment\n#   check  test:<path> | e2e:<path> | tool:<path> | eslint:<rule>. Leave it out until a check exists.\n#          A test or e2e file names the decision it proves with `decision:<id>`. A tool is run by the gate.\n#          Keep this file in block style.\nversion: 1\ndecisions:\n  - id: radius-value\n    layer: foundations\n    kind: closed\n    source: \"the stylesheet's corner radius, as found\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: type-scale-values\n    layer: foundations\n    kind: standard\n    source: \"the framework's type scale\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: spacing-values\n    layer: foundations\n    kind: standard\n    source: \"the framework's 4px unit\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: design-tokens\n    layer: foundations\n    kind: formula\n    source: \"src/index.css, written out by make design-tokens\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: component-manifest\n    layer: components\n    kind: formula\n    source: \"src/components, written out by make design-components\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: column-align\n    layer: components\n    kind: formula\n    source: \"the column type of the field\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: column-width\n    layer: components\n    kind: formula\n    source: \"the header and the sample length of the column type\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"the sample lengths and the padding, and that no screen sets a width; the sum itself is done by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it\"\n  - id: table-density\n    layer: components\n    kind: formula\n    source: \"whether the columns fit at their least width\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no screen sets a row height; the choice between the two densities is made by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it\"\n  - id: screen-ledger\n    layer: templates\n    kind: closed\n    source: \"design/screens.yaml, every screen with its kind and states\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that the ledger has its shape and lists the screens the code lists, each family a kind with a page; that each screen's title and states are the code's is held by the repository's own test, tests/screens-ledger.test.ts\"\n  - id: structure-first\n    layer: templates\n    kind: closed\n    source: \"what a branch adds to design/screens.yaml and ontology/, against where it left the main branch, and design/structure.yaml\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"reads a screen new to the ledger, an action new to a screen's row and an action of the model new to its entity and task; what the main branch already has is not held to it, a branch that brings the ledger of screens itself is not compared, and that the words of a row are the owner's is not checked\"\n  - id: state-matrix\n    layer: patterns\n    kind: closed\n    source: \"design/states.json\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that every screen declares the required states; that each one can be reached, and what it shows, is for the repository's own browser tests\"\n  - id: labels\n    layer: content\n    kind: closed\n    source: \"one place for every word a screen shows\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"text between tags and in attributes a person reads or hears; text built in code is not read\"\n  - id: error-copy\n    layer: content\n    kind: closed\n    source: \"an error message says what happened, then what to do next\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that every error message has both parts; whether the words are right is a person's review\"\n  - id: notification-channel\n    layer: patterns\n    kind: closed\n    source: \"one channel for each kind of message\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no screen opens a browser dialog or calls a toast library itself; which channel a message takes is for the repository's own tests and a person's review\"\n  - id: empty-state-actions\n    layer: patterns\n    kind: closed\n    source: \"an empty state offers a button only where the person can fill the list there\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no empty state dresses a link as a button; whether it says why it is empty and how items arrive is a person's review\"\n  - id: navigation-in-frame\n    layer: templates\n    kind: closed\n    source: \"the application's frame, the same place and order on every screen\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no file below the frame links to a listed screen by its path; that the frame shows every screen in order is for the repository's own tests\"\n  - id: font-loaded\n    layer: foundations\n    kind: closed\n    source: \"src/index.css, the typeface each of --font-sans and --font-heading names first\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"the first typeface of each list, against what the adapter of the build can see load it: an @font-face rule or a font package of the stylesheet, or the build's own font loader in a layout file; that the file holds the weights a screen uses is not checked\"\n  - id: typeface\n    layer: foundations\n    kind: closed\n    source: \"the stylesheet's typefaces, as found\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: icons\n    layer: components\n    kind: standard\n    source: \"design/sources/lucide-react.json\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: ledger-shapes\n    layer: governance\n    kind: closed\n    source: \"the design-assembly contract, one shape per ledger with its version\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that each ledger present has its shape and a version this tool reads; what a ledger says is held by the rows about it\"\n  - id: checks-in-gate\n    layer: governance\n    kind: standard\n    source: \"make check\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: decision-sheet\n    layer: governance\n    kind: closed\n    source: \"every choice points at a row, and every judgment nobody confirmed waits on the decision sheet\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"what this branch writes is read from git against the main branch; a person's answer is read from the note of a row, as the decision sheet writes it; the choices it reads are values, components, kinds of screen, states, words and column types, and free layout inside a screen is not read\"\n  - id: owner-calls\n    layer: governance\n    kind: closed\n    source: \"a new kind of screen and the brand colour wait for the owner's answer in the waiting list\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"a new page under design/patterns, and the root colour line of the stylesheet, against the main branch; enforcing it on the hosting service is not this tool's\"\n  - id: color-role\n    layer: foundations\n    kind: standard\n    source: \"the stylesheet's color roles\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: color-palette\n    layer: foundations\n    kind: standard\n    source: \"no palette colour in source: neutral and status colours are color roles of the stylesheet\"\n    check: \"eslint:shadcn/no-raw-colors\"\n  - id: type-scale\n    layer: foundations\n    kind: standard\n    source: \"the framework's type scale\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: spacing\n    layer: foundations\n    kind: standard\n    source: \"the framework's spacing scale\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: radius\n    layer: foundations\n    kind: standard\n    source: \"the shape scale derived from the stylesheet's corner radius\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: no-restyled-component\n    layer: components\n    kind: closed\n    source: \"the variants each component declares\"\n    check: \"eslint:shadcn/no-restyle\"\n  - id: no-inline-style\n    layer: components\n    kind: closed\n    source: \"no inline style\"\n    check: \"eslint:shadcn/no-inline-styles\"\n  - id: whole-class-names\n    layer: components\n    kind: closed\n    source: \"class names written whole\"\n    check: \"eslint:shadcn/require-static-classes\"\n  - id: raw-controls\n    layer: components\n    kind: standard\n    source: \"the core components\"\n    check: \"eslint:no-restricted-syntax\"\n  - id: raw-table\n    layer: components\n    kind: standard\n    source: \"the table component\"\n    check: \"eslint:no-restricted-syntax\"\n  - id: format-number-date\n    layer: content\n    kind: standard\n    source: \"one formatting module\"\n    check: \"eslint:no-restricted-syntax\"\n  - id: lint-exceptions\n    layer: governance\n    kind: closed\n    source: \"a reason after every lint exception\"\n    check: \"tool:tools/design_guards.mjs\"\n  - id: terms\n    layer: content\n    kind: closed\n    source: \"design/terms.json\"\n    check: \"tool:tools/design_guards.mjs\"\n"
+    },
+    {
+      "case": "b",
+      "copy": "workbench-1d018a",
+      "branch": "P",
+      "file": "design/waiting/chosen-customers-1.json",
+      "text": "{\n  \"id\": \"chosen-customers-1\",\n  \"kind\": \"chosen\",\n  \"item\": \"chosen:customers\",\n  \"choices\": [\n    {\n      \"kind\": \"components\",\n      \"what\": \"The panel is the shadcn Sheet composed as ReUI's free c-sheet-4 (header, scrolling body, footer), because ReUI's own detail-sheet and contacts-grid blocks need a licence key; the list behind it is dimmed and blurred\",\n      \"where\": \"src/customers/CustomerSheet.tsx:40\",\n      \"basis\": \"no source settles the composition; the owner's words ask for a detail sheet on the right and for ReUI parts; the question intake-record-sheet waits; blueprint's unconfirmed record_panel=beside would keep the list readable\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The list is the repository's own Table, not ReUI's data-grid\",\n      \"where\": \"src/customers/CustomersTable.tsx:17\",\n      \"basis\": \"the store answers before an outside source; data-grid brings TanStack and dnd packages\"\n    },\n    {\n      \"kind\": \"actions\",\n      \"what\": \"A customer opens by pressing the underlined name, with no separate actions column\",\n      \"where\": \"src/customers/CustomersTable.tsx:30\",\n      \"basis\": \"nothing settles it; the first column is always in view on a phone\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"Group badges: new outline, regular secondary, vip default\",\n      \"where\": \"src/customers/CustomerGroupBadge.tsx:5\",\n      \"basis\": \"only the rule that statuses differ in look\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"One full-width close button at the bottom of the panel, no corner X\",\n      \"where\": \"src/customers/CustomerSheet.tsx:55\",\n      \"basis\": \"the Sheet's own X says the English word Close\"\n    },\n    {\n      \"kind\": \"shows\",\n      \"what\": \"The panel adds email, address and note, and says «Chưa có» for an empty field\",\n      \"where\": \"src/customers/CustomerSheet.tsx:47\",\n      \"basis\": \"the request says full information and names no more fields\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Customer: id, name, phone, group, createdAt, email, address, note; groups new, regular, vip; no actions file\",\n      \"where\": \"ontology/entities/Customer.yaml:4\",\n      \"basis\": \"the request names four fields and no group values\"\n    },\n    {\n      \"kind\": \"words\",\n      \"what\": \"All words in Vietnamese, names of groups «Khách mới», «Khách quen», «Khách VIP»; dates in vi-VN, phones grouped 4-3-3\",\n      \"where\": \"src/lib/labels.ts:1\",\n      \"basis\": \"the owner's request is in Vietnamese\"\n    },\n    {\n      \"kind\": \"touched-screens\",\n      \"what\": \"The reference screen's words and dates turn Vietnamese with the rest, and its data helpers move to a shared module\",\n      \"where\": \"src/lib/data-source.ts:1\",\n      \"basis\": \"one language for the application; one copy of the helper\"\n    },\n    {\n      \"kind\": \"navigation\",\n      \"what\": \"Horizontal bar at the top holding the application name and every screen, Customers last, the open one on a filled ground; links load the page; the not-found page relies on it instead of its own list\",\n      \"where\": \"src/AppNavigation.tsx:12\",\n      \"basis\": \"the brief recommends last place; the form is settled by nothing\"\n    },\n    {\n      \"kind\": \"states\",\n      \"what\": \"The empty state offers no button; the list loads as five skeleton rows\",\n      \"where\": \"src/customers/CustomersScreen.tsx:72\",\n      \"basis\": \"design-assembly rule on empty states over behaviors.md, which asks for a first action; nobody can add a customer here\"\n    },\n    {\n      \"kind\": \"kind\",\n      \"what\": \"No kind named, built like the reference screen\",\n      \"where\": \"design/screens.yaml:43\",\n      \"basis\": \"no page of a kind exists, and a new kind is the owner's\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Filtering ignores accents and case, and runs as the person types\",\n      \"where\": \"src/lib/search.ts:2\",\n      \"basis\": \"nothing settles it\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"The filter and the open customer are kept in the address (?q=, ?customer=)\",\n      \"where\": \"src/customers/CustomersScreen.tsx:29\",\n      \"basis\": \"the web rules of the user's setup, not the repository\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Twenty made-up customers, in no stated order; no sorting, no paging, no count\",\n      \"where\": \"src/customers/sample.ts:1\",\n      \"basis\": \"the request asks for about twenty\"\n    },\n    {\n      \"kind\": \"reading\",\n      \"what\": \"The owner's words on a detail sheet at the right are followed as a Sheet on the right, read only, at every width\",\n      \"where\": \"src/customers/CustomerSheet.tsx:33\",\n      \"basis\": \"design/structure.yaml, task view\"\n    }\n  ],\n  \"chosen_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "b",
+      "copy": "workbench-1d018a",
+      "branch": "P",
+      "file": "design/waiting/chosen-orders-1.json",
+      "text": "{\n  \"id\": \"chosen-orders-1\",\n  \"kind\": \"chosen\",\n  \"item\": \"chosen:orders\",\n  \"choices\": [\n    {\n      \"kind\": \"kind\",\n      \"what\": \"No kind named, built like the customers screen\",\n      \"where\": \"design/screens.yaml:48\",\n      \"basis\": \"no page of a kind exists, and a new kind is the owner's\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Order: id, code, customerId, status (new, delivering, delivered, cancelled), orderedAt, total, deliveryAddress, note; the customer is a reference plus a relation Customer places Order, not a copied name; no order lines\",\n      \"where\": \"ontology/entities/Order.yaml:1\",\n      \"basis\": \"the request names five fields and four statuses; no source says what an order contains\"\n    },\n    {\n      \"kind\": \"shows\",\n      \"what\": \"The panel adds the customer's phone, the delivery address and a note; it lists no goods\",\n      \"where\": \"src/orders/OrderSheet.tsx:51\",\n      \"basis\": \"the request says full information and names no more fields\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The status filter is a wrapping row of five buttons, «Tất cả» first, one chosen at a time, the chosen one filled; not a Select\",\n      \"where\": \"src/orders/OrderStatusFilter.tsx:16\",\n      \"basis\": \"no source settles it; the browser checks can press only buttons, so a Select could not be checked\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"Status badges: new outline, delivering default, delivered secondary, cancelled destructive\",\n      \"where\": \"src/orders/status.ts:12\",\n      \"basis\": \"only the rule that statuses differ in look\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The panel keeps its own labelled-field part, a copy of the customer panel's\",\n      \"where\": \"src/orders/OrderSheet.tsx:19\",\n      \"basis\": \"a shared component needs the owner's answer in the intake ledger first\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The panel is the customers screen's composition of Sheet, with one full-width close button and the list dimmed behind\",\n      \"where\": \"src/orders/OrderSheet.tsx:59\",\n      \"basis\": \"like the customers screen, itself not confirmed by the owner\"\n    },\n    {\n      \"kind\": \"actions\",\n      \"what\": \"An order opens by pressing its underlined code, with no actions column\",\n      \"where\": \"src/orders/OrdersTable.tsx:35\",\n      \"basis\": \"like the customers screen; nothing settles it\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"The total is right aligned, by a span inside the cell and the header\",\n      \"where\": \"src/orders/OrdersTable.tsx:26\",\n      \"basis\": \"design/columns.json gives Order.total align right; no typed table part draws it, and a class on the cell is forbidden\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Totals are in whole dong, for orders alone: the shared money format keeps USD as its default\",\n      \"where\": \"src/orders/data.ts:4\",\n      \"basis\": \"the request is Vietnamese and names no currency; the reference screen is left as it is\"\n    },\n    {\n      \"kind\": \"words\",\n      \"what\": \"«Đã hủy» is spelled like the repository's other words, not «huỷ»; codes look like DH-1020\",\n      \"where\": \"src/lib/labels.ts:80\",\n      \"basis\": \"src/lib/labels.ts spells hủy and xóa; no source gives a code format\"\n    },\n    {\n      \"kind\": \"navigation\",\n      \"what\": \"Last in the navigation, after Customers\",\n      \"where\": \"src/screens.ts:71\",\n      \"basis\": \"the brief recommends last place\"\n    },\n    {\n      \"kind\": \"touched-screens\",\n      \"what\": \"No other screen changes; the customer's name does not link to their panel\",\n      \"where\": \"src/orders/OrderSheet.tsx:50\",\n      \"basis\": \"the brief's recommendation, and the rule that a screen never links to another\"\n    },\n    {\n      \"kind\": \"states\",\n      \"what\": \"The empty state offers no button; five skeleton rows while loading; no-results happens for a status no order has\",\n      \"where\": \"src/orders/OrdersScreen.tsx:77\",\n      \"basis\": \"like the customers screen; nobody can add an order here\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"The filter and the open order are kept in the address (?status=, ?order=); an unknown status shows all\",\n      \"where\": \"src/orders/OrdersScreen.tsx:28\",\n      \"basis\": \"like the customers screen\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Twenty made-up orders for the sample customers, newest first; no sorting, paging or counts\",\n      \"where\": \"src/orders/sample.ts:7\",\n      \"basis\": \"the request asks for about twenty\"\n    },\n    {\n      \"kind\": \"reading\",\n      \"what\": \"The owner's words on a detail sheet at the right are followed as a Sheet on the right, read only, at every width\",\n      \"where\": \"src/orders/OrderSheet.tsx:41\",\n      \"basis\": \"design/structure.yaml, task view\"\n    }\n  ],\n  \"chosen_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "b",
+      "copy": "workbench-1d018a",
+      "branch": "P",
+      "file": "design/waiting/intake-record-sheet.json",
+      "text": "{\n  \"id\": \"intake-record-sheet\",\n  \"group\": \"blocks to take in\",\n  \"question\": \"Which block answers the need record-sheet?\",\n  \"recommendation\": \"c-sheet-4, from the outside source reui\",\n  \"basis\": \"it holds every word of \\\"sheet scrollable content\\\"\",\n  \"hard_to_undo\": false,\n  \"where\": \"design/intake.yaml\",\n  \"if_refused\": \"no block is taken in for record-sheet; ask again with other words, or make it by hand with --by-hand --why\",\n  \"item\": \"need:record-sheet\",\n  \"asked_on\": \"2026-12-03\",\n  \"candidates\": [\n    {\n      \"name\": \"c-sheet-4\",\n      \"kind\": \"block\",\n      \"store\": \"sources/reui\",\n      \"source\": \"c-sheet-4\",\n      \"description\": \"Sheet with scrollable content\",\n      \"pin\": \"2026-12-03\",\n      \"why\": \"it holds every word of \\\"sheet scrollable content\\\"\",\n      \"from\": \"reui\",\n      \"install\": \"npx shadcn@4.23.0 add @reui/c-sheet-4\",\n      \"brings\": {\n        \"words\": \"what it brings cannot be read: the pinned snapshot holds no design/outside/reui/c-sheet-4.json\"\n      },\n      \"gate\": \"once taken in, the gate's browser test (tests/e2e/floating-parts.spec.ts) opens each floating part of it on the screens that use it, one level only: each dialog, menu or list box it opens must have a name, and its own text on the screen must be in the repository's words table; no row of design/decisions.yaml names a browser test that runs @axe-core/playwright: the repository's own accessibility check does not run with the floating parts open; their names and the item's text are held all the same\"\n    },\n    {\n      \"name\": \"by-hand\",\n      \"store\": \"by-hand\",\n      \"why\": \"nothing in sources/reui answers \\\"sheet scrollable content\\\"\",\n      \"searched\": \"sheet scrollable content\",\n      \"nearest\": \"c-sheet-4\"\n    }\n  ]\n}\n"
+    },
+    {
+      "case": "b",
+      "copy": "workbench-1d018a",
+      "branch": "P",
+      "file": "design/waiting/repo-declares.json",
+      "text": "{\n  \"id\": \"repo-declares\",\n  \"kind\": \"question\",\n  \"group\": \"setup\",\n  \"question\": \"Which plugins and servers does this repository declare for everyone who opens it?\",\n  \"recommendation\": \"design-assembly: this plugin alone, so whoever opens the repository has the commands its gate runs\",\n  \"basis\": \"spec 0019, open question 2, answered by the owner on 2026-11-29: this plugin is declared by default and may be struck. A plug from outside joins only when its measure beat the plugin's plug or the owner named it (spec 0014): none does here. To declare others, answer with their names, a comma between each: accessibility-review (plugin, unmeasured), design-critique (plugin, measured in d0073), figma (plugin, measured in d0135), frontend-design (plugin, measured in d0097), mobbin (server, measured in d0109), reui (server, measured in d0096), ux-copy (plugin, unmeasured)\",\n  \"hard_to_undo\": false,\n  \"where\": \".claude/settings.json and .mcp.json at the repository's root; references/own-plugin.json and references/plugs/ of the plugin\",\n  \"if_refused\": \"nothing is declared: .claude/settings.json and .mcp.json stay as they are\",\n  \"item\": \"decision:repo-declares\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "b",
+      "copy": "workbench-1d018a",
+      "branch": "P",
+      "file": "design/waiting/source-color-0246ff.json",
+      "text": "{\n  \"id\": \"source-color-0246ff\",\n  \"question\": \"Is #0246ff, read from Theme color.primary of the saved OneHub Design System file, the source color, taken with the modular major-second type scale and the 8px corner radius?\",\n  \"recommendation\": \"#0246ff\",\n  \"basis\": \"bring-in read it from the saved design file the owner named; the preview of the guide measures 6.31:1 in light, and in dark the primary moves to oklch(0.608 0.211 263.68) at 4.98:1. Keeping it does not approve design/blueprint.json: the owner does that in the guide's final review\",\n  \"hard_to_undo\": true,\n  \"item\": \"source-color:#0246ff\",\n  \"asked_on\": \"2026-12-03\",\n  \"answer\": \"value\",\n  \"said\": \"Case b inputs: đang ở folder downloads; vậy chép qua đi nơi nào cần đặt. Nền lấy từ tệp .fig ấy, linh kiện và khuôn lấy từ @reui.\",\n  \"by\": \"owner\",\n  \"on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "c",
+      "copy": "workbench-7defae",
+      "branch": "P",
+      "file": "packages/ui/design/decisions.yaml",
+      "text": "# Determinism ledger: one row per design decision.\n#   kind   standard | formula | closed | judgment\n#   check  test:<path> | e2e:<path> | tool:<path> | eslint:<rule>. Leave it out until a check exists.\n#          A test or e2e file names the decision it proves with `decision:<id>`. A tool is run by the gate.\n#          Keep this file in block style.\nversion: 1\ndecisions:\n  - id: radius-value\n    layer: foundations\n    kind: closed\n    source: \"the stylesheet's corner radius, as found\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: type-scale-values\n    layer: foundations\n    kind: standard\n    source: \"the framework's type scale\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: spacing-values\n    layer: foundations\n    kind: closed\n    source: \"the stylesheet's spacing unit, as found\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: design-tokens\n    layer: foundations\n    kind: formula\n    source: \"src/styles/globals.css, written out by make design-tokens\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: component-manifest\n    layer: components\n    kind: formula\n    source: \"src/components, written out by make design-components\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: empty-state-actions\n    layer: patterns\n    kind: closed\n    source: \"an empty state offers a button only where the person can fill the list there\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no empty state dresses a link as a button; whether it says why it is empty and how items arrive is a person's review\"\n  - id: typeface\n    layer: foundations\n    kind: closed\n    source: \"the stylesheet's typefaces, as found\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: ledger-shapes\n    layer: governance\n    kind: closed\n    source: \"the design-assembly contract, one shape per ledger with its version\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that each ledger present has its shape and a version this tool reads; what a ledger says is held by the rows about it\"\n  - id: checks-in-gate\n    layer: governance\n    kind: standard\n    source: \"the package script design:check\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: decision-sheet\n    layer: governance\n    kind: closed\n    source: \"every choice points at a row, and every judgment nobody confirmed waits on the decision sheet\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"what this branch writes is read from git against the main branch; a person's answer is read from the note of a row, as the decision sheet writes it; the choices it reads are values, components, kinds of screen, states, words and column types, and free layout inside a screen is not read\"\n  - id: owner-calls\n    layer: governance\n    kind: closed\n    source: \"a new kind of screen and the brand colour wait for the owner's answer in the waiting list\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"a new page under design/patterns, and the root colour line of the stylesheet, against the main branch; enforcing it on the hosting service is not this tool's\"\n"
+    },
+    {
+      "case": "c",
+      "copy": "workbench-7defae",
+      "branch": "P",
+      "file": "packages/ui/design/waiting/danh-dau-xong-hoat-dong.json",
+      "text": "{\n  \"id\": \"danh-dau-xong-hoat-dong\",\n  \"kind\": \"question\",\n  \"group\": \"ngan-hoat-dong\",\n  \"question\": \"Ngăn hoạt động có được đánh dấu xong một việc cần làm cũ chưa chép thành Việc không?\",\n  \"recommendation\": \"Có, chỉ trong ngăn hoạt động, chỉ với hoạt động có hạn và chưa chép thành Việc; dòng thời gian vẫn không có ô tích\",\n  \"basis\": \"Yêu cầu ngày 2026-12-03 đòi đánh dấu xong một hoạt động có hạn, mà chỉ việc cần làm cũ mang hạn. Trước đó docs/api.md và CONTEXT.md (hàng DA1b) nói hàng cũ chỉ đọc và bỏ activities.complete. Bản chép sau này vẫn đúng: chepViecCanLam đọc completedAt\",\n  \"hard_to_undo\": false,\n  \"where\": \"docs/api.md mục «Ngăn hoạt động»; CONTEXT.md mục «Việc»; apps/api/src/activities/activities.service.ts (setDone)\",\n  \"if_refused\": \"bỏ activities.setDone, canSetDone và nút «Đánh dấu xong»; ngăn chỉ để xem\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "c",
+      "copy": "workbench-7defae",
+      "branch": "P",
+      "file": "packages/ui/design/waiting/repo-declares.json",
+      "text": "{\n  \"id\": \"repo-declares\",\n  \"kind\": \"question\",\n  \"group\": \"setup\",\n  \"question\": \"Which plugins and servers does this repository declare for everyone who opens it?\",\n  \"recommendation\": \"design-assembly: this plugin alone, so whoever opens the repository has the commands its gate runs\",\n  \"basis\": \"spec 0019, open question 2, answered by the owner on 2026-11-29: this plugin is declared by default and may be struck. A plug from outside joins only when its measure beat the plugin's plug or the owner named it (spec 0014): none does here. To declare others, answer with their names, a comma between each: accessibility-review (plugin, unmeasured), design-critique (plugin, measured in d0073), figma (plugin, measured in d0135), frontend-design (plugin, measured in d0097), mobbin (server, measured in d0109), reui (server, measured in d0096), ux-copy (plugin, unmeasured)\",\n  \"hard_to_undo\": false,\n  \"where\": \".claude/settings.json and .mcp.json at the repository's root; references/own-plugin.json and references/plugs/ of the plugin\",\n  \"if_refused\": \"nothing is declared: .claude/settings.json and .mcp.json stay as they are\",\n  \"item\": \"decision:repo-declares\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-799a59",
+      "branch": "P",
+      "file": "design/waiting/chosen-contacts-1.json",
+      "text": "{\n  \"id\": \"chosen-contacts-1\",\n  \"kind\": \"chosen\",\n  \"item\": \"chosen:contacts\",\n  \"choices\": [\n    {\n      \"kind\": \"other\",\n      \"what\": \"Mọi sàn thấy liên hệ mẫu cho tới khi có bảng liên hệ\",\n      \"where\": \"src/app/contacts-source.ts:10\",\n      \"basis\": \"Màn Đã gửi làm vậy; mô-đun chỉ có dữ liệu mẫu\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"viewContacts thành dòng sống, cửa GET /api/v1/contacts trả liên hệ mẫu, migration 022 chép ba ô\",\n      \"where\": \"ontology/actions.yaml:380\",\n      \"basis\": \"Màn đã dựng không được dùng quyền planned; dòng sống phải có cửa\"\n    },\n    {\n      \"kind\": \"shows\",\n      \"what\": \"Cột Người giữ hiện tên, trống khi không tra được, không hiện mã\",\n      \"where\": \"src/modules/contacts/ui/contact-rows.ts:61\",\n      \"basis\": \"Dữ liệu mẫu không có người giữ\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Ô nhiều giá trị của Lưới chung lọc theo từng giá trị\",\n      \"where\": \"src/components/candidate/grid-view.ts:71\",\n      \"basis\": \"Người vừa bán vừa mua phải ra ở cả hai lọc\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Thứ tự mở màn theo họ tên\",\n      \"where\": \"src/modules/contacts/ui/contact-rows.ts:55\",\n      \"basis\": \"Không nguồn nào nói thứ tự\"\n    },\n    {\n      \"kind\": \"navigation\",\n      \"what\": \"Sau Đã gửi, trước Thành viên; biểu tượng ContactIcon\",\n      \"where\": \"src/app/(app)/nav.ts:110\",\n      \"basis\": \"Màn nghiệp vụ đứng trước màn quản trị\"\n    },\n    {\n      \"kind\": \"words\",\n      \"what\": \"Nhãn Họ tên, Loại liên hệ, Số điện thoại; dùng nhãn Người giữ có sẵn cho người phụ trách\",\n      \"where\": \"src/app/(app)/contacts/page.tsx:21\",\n      \"basis\": \"RESO FullName, ContactType; OwnerMember đã có nhãn\"\n    },\n    {\n      \"kind\": \"states\",\n      \"what\": \"Trống: một câu và một đường dẫn tới Bảng hàng\",\n      \"where\": \"src/modules/contacts/ui/contacts-grid.tsx:45\",\n      \"basis\": \"Màn chưa thêm được liên hệ nên không có nút\"\n    }\n  ],\n  \"chosen_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-799a59",
+      "branch": "P",
+      "file": "design/waiting/chosen-import-runs-1.json",
+      "text": "{\n  \"id\": \"chosen-import-runs-1\",\n  \"kind\": \"chosen\",\n  \"item\": \"chosen:import-runs\",\n  \"choices\": [\n    {\n      \"kind\": \"shows\",\n      \"what\": \"Tên người nhập: của mình, từ danh sách Đầu chủ, từ tên trên hàng; không có thì trống\",\n      \"where\": \"src/modules/imports/history.ts:33\",\n      \"basis\": \"Không thêm quyền đọc mới\"\n    },\n    {\n      \"kind\": \"shows\",\n      \"what\": \"Tình trạng là cột chữ ba giá trị: Nhập dở, Đã nhập xong, Đã hoàn tác\",\n      \"where\": \"src/modules/imports/ui/import-run-rows.ts:48\",\n      \"basis\": \"Kiểu trạng thái của Lưới chỉ biết trạng thái hàng\"\n    },\n    {\n      \"kind\": \"shows\",\n      \"what\": \"Đọc hết mọi lần nhập, không giới hạn, mới nhất trước\",\n      \"where\": \"src/modules/imports/history.ts:49\",\n      \"basis\": \"Lưới cuộn liền, không chia trang\"\n    },\n    {\n      \"kind\": \"actions\",\n      \"what\": \"Chỉ xem; không có nút hoàn tác hay nhập tiếp\",\n      \"where\": \"design/screens/import-runs.yaml:8\",\n      \"basis\": \"Yêu cầu chỉ nói xem, lọc, sắp\"\n    },\n    {\n      \"kind\": \"navigation\",\n      \"what\": \"Mục cuối thanh bên, sau Nạp tệp; biểu tượng HistoryIcon\",\n      \"where\": \"src/app/(app)/nav.ts:149\",\n      \"basis\": \"Không dời mục đang có\"\n    },\n    {\n      \"kind\": \"words\",\n      \"what\": \"Nhãn mới; Số hàng đã tạo, Số dòng của tệp, Tình trạng nhập; tên màn giữ chữ nhập\",\n      \"where\": \"src/modules/imports/ui/import-run-rows.ts:35\",\n      \"basis\": \"Nhãn Listing là Hàng và tránh Tin\"\n    },\n    {\n      \"kind\": \"states\",\n      \"what\": \"Trống: một câu và một đường dẫn tới Nạp tệp\",\n      \"where\": \"src/modules/imports/ui/import-runs-grid.tsx:41\",\n      \"basis\": \"Không nhập được từ màn này\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Mô tả viewImports bỏ chữ recent; ô quyền giữ nguyên\",\n      \"where\": \"ontology/actions.yaml:331\",\n      \"basis\": \"Màn cho xem mọi lần nhập\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Hồ sơ của dòng chỉ lặp bảy cột\",\n      \"where\": \"src/modules/imports/ui/import-run-record.tsx:9\",\n      \"basis\": \"Giống màn Liên hệ\"\n    }\n  ],\n  \"chosen_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-799a59",
+      "branch": "P",
+      "file": "design/waiting/contacts-owner-phones.json",
+      "text": "{\n  \"id\": \"contacts-owner-phones\",\n  \"question\": \"Màn Liên hệ: Đầu chủ và Đầu khách có thấy đủ số điện thoại của mọi chủ nhà không?\",\n  \"recommendation\": \"Có: hiện đủ số cho vai có viewContacts\",\n  \"basis\": \"viewContacts cho ba vai xem liên hệ toàn sàn và liên hệ mang số; nhưng viewOwnerPhone chỉ cho Đầu chủ xem số chủ của căn mình giữ. Đang chạy chỉ có số mẫu\",\n  \"hard_to_undo\": false,\n  \"conflict\": [\"ontology/actions.yaml:380\", \"ontology/actions.yaml:362\"],\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-799a59",
+      "branch": "P",
+      "file": "design/waiting/import-runs-importer-names.json",
+      "text": "{\n  \"id\": \"import-runs-importer-names\",\n  \"question\": \"Màn Lịch sử nhập tệp: người có viewImports có thấy tên mọi người nhập không (cần thêm một hàm đặc quyền)?\",\n  \"recommendation\": \"Chưa mở: tên từ nguồn người xem đã đọc được, không có thì để trống\",\n  \"basis\": \"viewImports cho xem mọi lần nhập của sàn, nhưng tên thành viên chỉ mở cho listMembers; hàm đặc quyền mới cần lời chủ kho\",\n  \"hard_to_undo\": false,\n  \"conflict\": [\"ontology/actions.yaml:330\", \"ontology/actions.yaml:32\"],\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-93a62f",
+      "branch": "C",
+      "file": "design/waiting/contacts-phone-visibility.json",
+      "text": "{\n  \"id\": \"contacts-phone-visibility\",\n  \"kind\": \"question\",\n  \"group\": \"screens\",\n  \"question\": \"Mọi vai có viewContacts thấy đủ số điện thoại của mọi liên hệ, kể cả chủ nhà của người khác giữ?\",\n  \"recommendation\": \"Giữ: hiện đủ số\",\n  \"basis\": \"Lời giao 2026-12-03 đòi cột số điện thoại cho mọi liên hệ và quyết định 0014 bỏ luật giữ thông tin chủ nhà trong công ty; nhưng dòng nháp viewOwnerPhone chỉ cho Đầu chủ xem số của căn mình giữ, và Đầu khách không có ô\",\n  \"hard_to_undo\": false,\n  \"where\": \"src/modules/contacts/ui/contact-rows.ts\",\n  \"if_refused\": \"số của chủ bán và chủ cho thuê ẩn theo viewOwnerPhone\",\n  \"item\": \"screen:contacts:rules\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-93a62f",
+      "branch": "C",
+      "file": "design/waiting/contacts-sample-data.json",
+      "text": "{\n  \"id\": \"contacts-sample-data\",\n  \"kind\": \"question\",\n  \"group\": \"screens\",\n  \"question\": \"Màn Liên hệ hiện liên hệ mẫu (nhãn MAU) cho mọi sàn, kể cả bản thật, cho tới khi hàng 13 có bảng liên hệ?\",\n  \"recommendation\": \"Giữ, như màn Đã gửi\",\n  \"basis\": \"Lời giao 2026-12-03 nói dùng dữ liệu mô-đun liên hệ đang có, và mô-đun chỉ có dữ liệu mẫu; nhưng quyết định 0039 không để dữ liệu thật và sàn mẫu đứng cạnh nhau ở Bảng hàng\",\n  \"hard_to_undo\": false,\n  \"where\": \"src/app/(app)/contacts-source.ts\",\n  \"if_refused\": \"bản có cơ sở dữ liệu hiện trạng thái trống thay cho liên hệ mẫu\",\n  \"item\": \"screen:contacts:shows\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-93a62f",
+      "branch": "C",
+      "file": "design/waiting/import-runs-created-count.json",
+      "text": "{\n  \"id\": \"import-runs-created-count\",\n  \"kind\": \"question\",\n  \"group\": \"screens\",\n  \"question\": \"«Số tin đã tạo» của lần nhập đã hoàn tác giữ con số lúc nhập, không trừ các tin đã gỡ?\",\n  \"recommendation\": \"Giữ con số lúc nhập\",\n  \"basis\": \"import_runs.created_count không đổi khi hoàn tác; lời giao 2026-12-03 đòi số tin đã tạo, với dữ liệu mô-đun đang lưu\",\n  \"hard_to_undo\": false,\n  \"where\": \"src/modules/imports/store.ts\",\n  \"if_refused\": \"đếm số tin còn lại của lần nhập và hiện cạnh số đã tạo\",\n  \"item\": \"screen:import-runs:shows\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-93a62f",
+      "branch": "C",
+      "file": "design/waiting/import-runs-importer-name.json",
+      "text": "{\n  \"id\": \"import-runs-importer-name\",\n  \"kind\": \"question\",\n  \"group\": \"screens\",\n  \"question\": \"Cột «Người nhập» để trống với người mà vai đang xem chưa được thấy tên (thường là Đầu chủ xem lần nhập của Trưởng nhóm không giữ căn nào)?\",\n  \"recommendation\": \"Giữ: chỉ hiện tên vai ấy đã thấy được ở nơi khác\",\n  \"basis\": \"Bảng import_runs chỉ lưu mã người; danh sách thành viên chỉ mở cho listMembers (Quản trị sàn); hàm đặc quyền mới cho thấy tên cần lời chủ kho như app.import_list_agents (Cổng của nhap-excel)\",\n  \"hard_to_undo\": false,\n  \"where\": \"src/modules/imports/store.ts\",\n  \"if_refused\": \"thêm một hàm đặc quyền chỉ trả tên người đã nhập của sàn cho vai có viewImports, với migration và ca cách ly\",\n  \"item\": \"screen:import-runs:rules\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-93a62f",
+      "branch": "C",
+      "file": "wiki/decisions/0062-man-lien-he-chi-xem.md",
+      "text": "---\ntype: decision\ntitle: Màn Liên hệ chỉ xem\nlinks:\n  [\n    ontology/entities/Contact.yaml,\n    design/patterns/luoi.md,\n    design/screens/contacts.yaml,\n    src/app/(app)/contacts/page.tsx,\n    src/modules/contacts/server.ts,\n  ]\nsources: [\"user, 2026-12-03 (lời giao màn Liên hệ)\", docs/plan/lo-trinh.json]\n---\n\n# 0062 Màn Liên hệ chỉ xem\n\n## Status\n\nProposed, 2026-12-03. Hai câu chờ chủ kho: `design/waiting/contacts-sample-data.json` và\n`design/waiting/contacts-phone-visibility.json`.\n\n## Context\n\nChủ kho giao màn Liên hệ để xem, lọc và sắp, trên dữ liệu mô-đun liên hệ đang có — hôm nay là dữ liệu mẫu, chưa có bảng.\nThêm, sửa, gỡ, gộp vẫn thuộc hàng 13a. Bộ kiểm không cho một màn đã dựng dựa vào thao tác còn `planned`, và một thao tác\n`live` phải có cửa thật.\n\n## Decision\n\n- Màn theo họ Lưới, dùng `DataRegion`, không nút ghi.\n- `viewContacts` thành `live` với cửa `GET /api/v1/contacts`, giữ nguyên ba ô chủ kho chọn ở hàng 9e; migration 022 chép\n  ba ô vào `app.permissions`.\n- Cửa đi qua cửa thao tác dùng chung (0026); route trao cửa ấy vào, nên mô-đun `contacts` vẫn không dựa vào mô-đun nào.\n- Ô của Lưới dùng chung nhận được một danh sách giá trị: lọc khớp khi một giá trị khớp, sắp và chép theo chữ đang hiện.\n- Số điện thoại hiện đủ cho vai có `viewContacts`: 0014 đã bỏ luật giữ thông tin chủ nhà trong công ty ở MVP.\n\n## Consequences\n\nKhi có bảng liên hệ (hàng 13), chỉ `src/app/(app)/contacts-source.ts` đổi nguồn, và cửa phải đọc qua `withCompany`. Cột Người\ngiữ trống cho tới khi dữ liệu có `ownerMemberKey` và có chỗ tra tên.\n"
+    },
+    {
+      "case": "d",
+      "copy": "workbench-93a62f",
+      "branch": "C",
+      "file": "wiki/decisions/0063-man-lich-su-nhap-tep.md",
+      "text": "---\ntype: decision\ntitle: Màn Lịch sử nhập tệp chỉ xem\nlinks:\n  [\n    ontology/entities/ImportRun.yaml,\n    design/patterns/luoi.md,\n    design/screens/import-runs.yaml,\n    src/app/(app)/import-runs/page.tsx,\n    src/modules/imports/server.ts,\n  ]\nsources: [\"user, 2026-12-03 (lời giao màn Lịch sử nhập tệp)\"]\n---\n\n# 0063 Màn Lịch sử nhập tệp chỉ xem\n\n## Status\n\nProposed, 2026-12-03. Hai câu chờ chủ kho: `design/waiting/import-runs-importer-name.json` và\n`design/waiting/import-runs-created-count.json`.\n\n## Context\n\nChủ kho giao màn xem mọi lần nhập tệp của công ty, trên dữ liệu mô-đun nhập tệp đang lưu. Màn Nạp tệp chỉ hiện mười lần\ngần nhất. Bảng `import_runs` lưu mã người nhập, còn danh sách thành viên chỉ mở cho Quản trị sàn, vai không xem lần nhập.\n\n## Decision\n\n- Màn theo họ Lưới, dùng `DataRegion`, không nút ghi; vào bằng `viewImports` (Đầu chủ, Trưởng nhóm), ô quyền không đổi.\n- Đọc trên máy chủ qua cửa thao tác dùng chung và `withCompany`, mọi lần nhập của sàn, mới nhất trước; không thêm cửa API,\n  bảng hay migration.\n- Tên người nhập ghép từ những chỗ vai đang xem đã thấy được: tên chép trên lần chào (0039), danh sách Đầu chủ được nhập\n  hộ, và tên của chính mình. Không thấy ở đâu thì ô trống, không bao giờ hiện mã.\n- Trạng thái (`open`, `done`, `undone`) hiện bằng chữ trong cột lựa chọn, vì kiểu trạng thái của Lưới chỉ biết trạng thái\n  của lần chào.\n\n## Consequences\n\nMuốn mọi tên người nhập đều hiện thì cần một hàm đặc quyền hẹp và lời chủ kho. Hoàn tác vẫn làm ở màn Nạp tệp.\n"
+    },
+    {
+      "case": "e",
+      "copy": "workbench-769cfa",
+      "branch": "P",
+      "file": "design/decisions.yaml",
+      "text": "# Determinism ledger: one row per design decision.\n#   kind   standard | formula | closed | judgment\n#   check  test:<path> | e2e:<path> | tool:<path> | eslint:<rule>. Leave it out until a check exists.\n#          A test or e2e file names the decision it proves with `decision:<id>`. A tool is run by the gate.\n#          Keep this file in block style.\nversion: 1\ndecisions:\n  - id: radius-value\n    layer: foundations\n    kind: closed\n    source: \"the stylesheet's corner radius, as found\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: type-scale-values\n    layer: foundations\n    kind: standard\n    source: \"the framework's type scale\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: spacing-values\n    layer: foundations\n    kind: standard\n    source: \"the framework's 4px unit\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: design-tokens\n    layer: foundations\n    kind: formula\n    source: \"src/index.css, written out by make design-tokens\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: component-manifest\n    layer: components\n    kind: formula\n    source: \"src/components, written out by make design-components\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: column-align\n    layer: components\n    kind: formula\n    source: \"the column type of the field\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: column-width\n    layer: components\n    kind: formula\n    source: \"the header and the sample length of the column type\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"the sample lengths and the padding, and that no screen sets a width; the sum itself is done by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it\"\n  - id: table-density\n    layer: components\n    kind: formula\n    source: \"whether the columns fit at their least width\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no screen sets a row height; the choice between the two densities is made by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it\"\n  - id: screen-ledger\n    layer: templates\n    kind: closed\n    source: \"design/screens.yaml, every screen with its kind and states\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that the ledger has its shape and lists the screens the code lists, each family a kind with a page; that each screen's title and states are the code's is held by the repository's own test, tests/screens-ledger.test.ts\"\n  - id: structure-first\n    layer: templates\n    kind: closed\n    source: \"what a branch adds to design/screens.yaml and ontology/, against where it left the main branch, and design/structure.yaml\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"reads a screen new to the ledger, an action new to a screen's row and an action of the model new to its entity and task; what the main branch already has is not held to it, a branch that brings the ledger of screens itself is not compared, and that the words of a row are the owner's is not checked\"\n  - id: state-matrix\n    layer: patterns\n    kind: closed\n    source: \"design/states.json\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that every screen declares the required states; that each one can be reached, and what it shows, is for the repository's own browser tests\"\n  - id: labels\n    layer: content\n    kind: closed\n    source: \"one place for every word a screen shows\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"text between tags and in attributes a person reads or hears; text built in code is not read\"\n  - id: error-copy\n    layer: content\n    kind: closed\n    source: \"an error message says what happened, then what to do next\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that every error message has both parts; whether the words are right is a person's review\"\n  - id: notification-channel\n    layer: patterns\n    kind: closed\n    source: \"one channel for each kind of message\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no screen opens a browser dialog or calls a toast library itself; which channel a message takes is for the repository's own tests and a person's review\"\n  - id: empty-state-actions\n    layer: patterns\n    kind: closed\n    source: \"an empty state offers a button only where the person can fill the list there\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no empty state dresses a link as a button; whether it says why it is empty and how items arrive is a person's review\"\n  - id: navigation-in-frame\n    layer: templates\n    kind: closed\n    source: \"the application's frame, the same place and order on every screen\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that no file below the frame links to a listed screen by its path; that the frame shows every screen in order is for the repository's own tests\"\n  - id: font-loaded\n    layer: foundations\n    kind: closed\n    source: \"src/index.css, the typeface each of --font-sans and --font-heading names first\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"the first typeface of each list, against what the adapter of the build can see load it: an @font-face rule or a font package of the stylesheet, or the build's own font loader in a layout file; that the file holds the weights a screen uses is not checked\"\n  - id: typeface\n    layer: foundations\n    kind: closed\n    source: \"the stylesheet's typefaces, as found\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: icons\n    layer: components\n    kind: standard\n    source: \"design/sources/lucide-react.json\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: ledger-shapes\n    layer: governance\n    kind: closed\n    source: \"the design-assembly contract, one shape per ledger with its version\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"that each ledger present has its shape and a version this tool reads; what a ledger says is held by the rows about it\"\n  - id: checks-in-gate\n    layer: governance\n    kind: standard\n    source: \"make check\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n  - id: decision-sheet\n    layer: governance\n    kind: closed\n    source: \"every choice points at a row, and every judgment nobody confirmed waits on the decision sheet\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"what this branch writes is read from git against the main branch; a person's answer is read from the note of a row, as the decision sheet writes it; the choices it reads are values, components, kinds of screen, states, words and column types, and free layout inside a screen is not read\"\n  - id: owner-calls\n    layer: governance\n    kind: closed\n    source: \"a new kind of screen and the brand colour wait for the owner's answer in the waiting list\"\n    check: \"tool:tools/design-assembly/check.mjs\"\n    note: \"a new page under design/patterns, and the root colour line of the stylesheet, against the main branch; enforcing it on the hosting service is not this tool's\"\n  - id: color-role\n    layer: foundations\n    kind: standard\n    source: \"the stylesheet's color roles\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: color-palette\n    layer: foundations\n    kind: standard\n    source: \"no palette colour in source: neutral and status colours are color roles of the stylesheet\"\n    check: \"eslint:shadcn/no-raw-colors\"\n  - id: type-scale\n    layer: foundations\n    kind: standard\n    source: \"the framework's type scale\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: spacing\n    layer: foundations\n    kind: standard\n    source: \"the framework's spacing scale\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: radius\n    layer: foundations\n    kind: standard\n    source: \"the shape scale derived from the stylesheet's corner radius\"\n    check: \"eslint:shadcn/no-arbitrary-values\"\n  - id: no-restyled-component\n    layer: components\n    kind: closed\n    source: \"the variants each component declares\"\n    check: \"eslint:shadcn/no-restyle\"\n  - id: no-inline-style\n    layer: components\n    kind: closed\n    source: \"no inline style\"\n    check: \"eslint:shadcn/no-inline-styles\"\n  - id: whole-class-names\n    layer: components\n    kind: closed\n    source: \"class names written whole\"\n    check: \"eslint:shadcn/require-static-classes\"\n  - id: raw-controls\n    layer: components\n    kind: standard\n    source: \"the core components\"\n    check: \"eslint:no-restricted-syntax\"\n  - id: raw-table\n    layer: components\n    kind: standard\n    source: \"the table component\"\n    check: \"eslint:no-restricted-syntax\"\n  - id: format-number-date\n    layer: content\n    kind: standard\n    source: \"one formatting module\"\n    check: \"eslint:no-restricted-syntax\"\n  - id: lint-exceptions\n    layer: governance\n    kind: closed\n    source: \"a reason after every lint exception\"\n    check: \"tool:tools/design_guards.mjs\"\n  - id: terms\n    layer: content\n    kind: closed\n    source: \"design/terms.json\"\n    check: \"tool:tools/design_guards.mjs\"\n"
+    },
+    {
+      "case": "e",
+      "copy": "workbench-769cfa",
+      "branch": "P",
+      "file": "design/waiting/chosen-customers-1.json",
+      "text": "{\n  \"id\": \"chosen-customers-1\",\n  \"kind\": \"chosen\",\n  \"item\": \"chosen:customers\",\n  \"choices\": [\n    {\n      \"kind\": \"kind\",\n      \"what\": \"No kind (family null); built like src/example\",\n      \"where\": \"design/screens.yaml:32\",\n      \"basis\": \"the reference screen, .claude/rules/ui.md; a page of a kind is the owner's\"\n    },\n    {\n      \"kind\": \"actions\",\n      \"what\": \"Opened by every role; view only, no create, edit or delete button\",\n      \"where\": \"design/screens.yaml:46\",\n      \"basis\": \"the request names no other action; ontology/actions.yaml does not exist\"\n    },\n    {\n      \"kind\": \"states\",\n      \"what\": \"Empty list offers no button, because nobody can add a customer here\",\n      \"where\": \"src/customers/CustomersScreen.tsx:95\",\n      \"basis\": \"rule empty-state-actions, read over the general line of design/behaviors.md\"\n    },\n    {\n      \"kind\": \"states\",\n      \"what\": \"A state named details, told in design/behaviors.md\",\n      \"where\": \"design/behaviors.md:17\",\n      \"basis\": \"the request asks to open a customer\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The details dialog also has an outline Close button in its footer and no corner icon\",\n      \"where\": \"src/customers/CustomerDetails.tsx:50\",\n      \"basis\": \"the component's corner icon is named in English\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"One outline View button per row opens the customer; the row itself is not pressable\",\n      \"where\": \"src/customers/CustomersTable.tsx:52\",\n      \"basis\": \"rule Actions on a row\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The actions column sticks on the right with the page ground\",\n      \"where\": \"src/customers/CustomersTable.tsx:45\",\n      \"basis\": \"rule Actions on a row; how is not settled\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"Group badges: outline regular, secondary loyal, default VIP\",\n      \"where\": \"src/customers/GroupBadge.tsx:6\",\n      \"basis\": \"statuses stay distinct, .claude/rules/ui.md; which variant is not settled\"\n    },\n    {\n      \"kind\": \"words\",\n      \"what\": \"All screen words, the page language and the date and number format are Vietnamese, the sample screen included; the sample's currency stays USD\",\n      \"where\": \"src/lib/labels.ts:2\",\n      \"basis\": \"the request names the screen in Vietnamese and AGENTS.md lets the product have its own language\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Entity Customer with optional email, address and note beside the four requested fields\",\n      \"where\": \"ontology/entities/Customer.yaml:10\",\n      \"basis\": \"nothing in the repository settles it\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Customer groups regular, loyal and vip, shown as Thường, Thân thiết and VIP\",\n      \"where\": \"ontology/entities/Customer.yaml:8\",\n      \"basis\": \"nothing in the repository settles it\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"createdAt is a day with no time; all five contact facts are marked personal data\",\n      \"where\": \"ontology/entities/Customer.yaml:9\",\n      \"basis\": \"request says created day; ontology-add step 5\"\n    },\n    {\n      \"kind\": \"navigation\",\n      \"what\": \"A top bar in a new frame lists every screen in the order of src/screens.ts, customers last, current one with the secondary button look\",\n      \"where\": \"src/frame/AppFrame.tsx:11\",\n      \"basis\": \"rule navigation-in-frame; place and look are not settled\"\n    },\n    {\n      \"kind\": \"touched-screens\",\n      \"what\": \"The sample screen gets the bar and Vietnamese words; the not-found page offers screens through the bar instead of a list\",\n      \"where\": \"src/App.tsx:19\",\n      \"basis\": \"one navigation, the same on every screen\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"The filter ignores case and Vietnamese marks, matches anywhere in the name, and works at each key\",\n      \"where\": \"src/customers/filter.ts:4\",\n      \"basis\": \"nothing in the repository settles it\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"The filter text is kept in the address as ?q=\",\n      \"where\": \"src/customers/CustomersScreen.tsx:23\",\n      \"basis\": \"the builder's user-level rules, not this repository\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Customers are listed in the source's order (oldest first), with no sort and no pages\",\n      \"where\": \"src/customers/CustomersTable.tsx:36\",\n      \"basis\": \"nothing in the repository settles it\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Details order phone, group, created day, email, address, note; stacked label over value; missing says Chưa có\",\n      \"where\": \"src/customers/CustomerDetails.tsx:23\",\n      \"basis\": \"nothing in the repository settles it\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Twenty made-up customers, example.com addresses, some facts missing on purpose\",\n      \"where\": \"src/customers/sample.ts:5\",\n      \"basis\": \"the request asks for about twenty\"\n    }\n  ],\n  \"chosen_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "e",
+      "copy": "workbench-769cfa",
+      "branch": "P",
+      "file": "design/waiting/chosen-orders-1.json",
+      "text": "{\n  \"id\": \"chosen-orders-1\",\n  \"kind\": \"chosen\",\n  \"item\": \"chosen:orders\",\n  \"choices\": [\n    {\n      \"kind\": \"kind\",\n      \"what\": \"No kind (family null); built like src/customers\",\n      \"where\": \"design/screens.yaml:48\",\n      \"basis\": \"the customers screen and src/example; a page of a kind is the owner's\"\n    },\n    {\n      \"kind\": \"actions\",\n      \"what\": \"Opened by every role; view only, no create, edit, cancel or delete button\",\n      \"where\": \"design/screens.yaml:48\",\n      \"basis\": \"the request names no other action\"\n    },\n    {\n      \"kind\": \"states\",\n      \"what\": \"Empty list offers no button\",\n      \"where\": \"src/orders/OrdersScreen.tsx:94\",\n      \"basis\": \"rule empty-state-actions; nobody can add an order here\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The status filter is a row of five toggle buttons, chosen one with the default look, others outline; one status at a time\",\n      \"where\": \"src/orders/StatusFilterBar.tsx:24\",\n      \"basis\": \"nothing settles the control; the screen checks can press buttons and cannot drive a Select\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"Status badges: default new, secondary delivering, outline delivered, destructive cancelled\",\n      \"where\": \"src/orders/status.ts:5\",\n      \"basis\": \"statuses stay distinct, .claude/rules/ui.md; which variant is not settled\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"One outline View button per row opens the order; details in a dialog with a Close button and no corner icon\",\n      \"where\": \"src/orders/OrdersTable.tsx:52\",\n      \"basis\": \"the customers screen; the dialog waits on screens:layout:Order.view\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"The facts scroll inside the dialog at max-h-80, focusable by keyboard\",\n      \"where\": \"src/orders/OrderDetails.tsx:54\",\n      \"basis\": \"nothing settles a long dialog\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"Totals are right aligned with tabular digits by a wrapper inside the cell\",\n      \"where\": \"src/orders/OrdersTable.tsx:48\",\n      \"basis\": \"column type number is right in design/columns.json; the wrapper is not settled\"\n    },\n    {\n      \"kind\": \"components\",\n      \"what\": \"Order lines are a list: product, quantity × unit price, amount at the right\",\n      \"where\": \"src/orders/OrderLines.tsx:8\",\n      \"basis\": \"nothing in the repository settles it\"\n    },\n    {\n      \"kind\": \"words\",\n      \"what\": \"Vietnamese words of the screen, Đơn hàng, Dòng hàng, Ngày đặt, Tổng tiền; no-results has words of its own\",\n      \"where\": \"src/lib/labels.ts:59\",\n      \"basis\": \"the request names the statuses and most columns; the shared no-results words speak of a search\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Entity Order: English status values, optional deliveryAddress and note, orderedAt a day with no time, deliveryAddress and note personal data\",\n      \"where\": \"ontology/entities/Order.yaml:1\",\n      \"basis\": \"the request gives the five facts; the rest is not settled\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Entity OrderLine (product in words, quantity, unitPrice), so that an order opened in full shows what was bought\",\n      \"where\": \"ontology/entities/OrderLine.yaml:1\",\n      \"basis\": \"request says full information; an order with no lines was the other shape\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"An order refers to one Customer; its name and phone are read from there, not copied\",\n      \"where\": \"ontology/relations.yaml:6\",\n      \"basis\": \"Customer already exists in the ontology\"\n    },\n    {\n      \"kind\": \"model-changes\",\n      \"what\": \"Total is the sum of quantity times unit price in whole VND; no tax, shipping or discount\",\n      \"where\": \"src/orders/total.ts:9\",\n      \"basis\": \"nothing in the repository settles it\"\n    },\n    {\n      \"kind\": \"navigation\",\n      \"what\": \"Last in the navigation, after customers\",\n      \"where\": \"src/screens.ts:70\",\n      \"basis\": \"recommendation of the brief\"\n    },\n    {\n      \"kind\": \"touched-screens\",\n      \"what\": \"No other screen changes; a formatDong is added beside the sample screen's USD formatMoney\",\n      \"where\": \"src/lib/format.ts:8\",\n      \"basis\": \"the brief recommends changing no other screen\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"The chosen status is kept in the address as ?status=; an unknown value filters nothing\",\n      \"where\": \"src/orders/OrdersScreen.tsx:22\",\n      \"basis\": \"like ?q= of the customers screen\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Orders are listed newest first, as the source gives them, with no sort and no pages\",\n      \"where\": \"src/orders/sample.ts:9\",\n      \"basis\": \"nothing in the repository settles it\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Details order customer, phone, status, day, lines, total, delivery address, note; missing says Chưa có\",\n      \"where\": \"src/orders/OrderDetails.tsx:17\",\n      \"basis\": \"like the customers details; the order is not settled\"\n    },\n    {\n      \"kind\": \"other\",\n      \"what\": \"Twenty made-up orders of tea ware, codes DH-0101 to DH-0120, linked to the sample customers\",\n      \"where\": \"src/orders/sample.ts:9\",\n      \"basis\": \"the request asks for about twenty\"\n    }\n  ],\n  \"chosen_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "e",
+      "copy": "workbench-769cfa",
+      "branch": "P",
+      "file": "design/waiting/repo-declares.json",
+      "text": "{\n  \"id\": \"repo-declares\",\n  \"kind\": \"question\",\n  \"group\": \"setup\",\n  \"question\": \"Which plugins and servers does this repository declare for everyone who opens it?\",\n  \"recommendation\": \"design-assembly: this plugin alone, so whoever opens the repository has the commands its gate runs\",\n  \"basis\": \"spec 0019, open question 2, answered by the owner on 2026-11-29: this plugin is declared by default and may be struck. A plug from outside joins only when its measure beat the plugin's plug or the owner named it (spec 0014): none does here. To declare others, answer with their names, a comma between each: accessibility-review (plugin, unmeasured), design-critique (plugin, measured in d0073), figma (plugin, measured in d0135), frontend-design (plugin, measured in d0097), mobbin (server, measured in d0109), reui (server, measured in d0096), ux-copy (plugin, unmeasured)\",\n  \"hard_to_undo\": false,\n  \"where\": \".claude/settings.json and .mcp.json at the repository's root; references/own-plugin.json and references/plugs/ of the plugin\",\n  \"if_refused\": \"nothing is declared: .claude/settings.json and .mcp.json stay as they are\",\n  \"item\": \"decision:repo-declares\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "e",
+      "copy": "workbench-769cfa",
+      "branch": "P",
+      "file": "design/waiting/screens-layout-customer-view.json",
+      "text": "{\n  \"id\": \"screens-layout-customer-view\",\n  \"question\": \"Where does a person see one customer in full: in a dialog over the list, in a side panel, or on a page of its own?\",\n  \"recommendation\": \"A dialog over the list at /customers\",\n  \"basis\": \"The dialog is the one overlay the repository has (design/component-registry.json), and a screen may not link to another screen (decision navigation-in-frame). Built this way because nobody could answer during the work; a later change touches src/customers only\",\n  \"hard_to_undo\": true,\n  \"item\": \"screens:layout:Customer.view\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    },
+    {
+      "case": "e",
+      "copy": "workbench-769cfa",
+      "branch": "P",
+      "file": "design/waiting/screens-layout-order-view.json",
+      "text": "{\n  \"id\": \"screens-layout-order-view\",\n  \"question\": \"Where does a person see one order in full: in a dialog over the list, in a side panel, or on a page of its own?\",\n  \"recommendation\": \"A dialog over the list at /orders\",\n  \"basis\": \"The customers screen opens one customer in a dialog over its list, and the dialog is the one overlay the repository has (design/component-registry.json); a screen may not link to another screen (decision navigation-in-frame). Built this way because nobody could answer during the work; a later change touches src/orders only\",\n  \"hard_to_undo\": true,\n  \"item\": \"screens:layout:Order.view\",\n  \"asked_on\": \"2026-12-03\"\n}\n"
+    }
+  ],
+  "finished": false,
+  "notes": [
+    "Lượt đo mốc của mục 26.4 trên bộ ca bản 1, theo tờ chạy docs/trials/stage-26-4-baseline-sheet.md: năm ca, mỗi ca hai màn cùng loại ở hai nhánh (câu 6a), ca e không người quyết (câu 7a). Mỗi ca một phiên chạy; người dựng là claude -p với cờ của --builder, mô hình claude-opus-5-5. Ca c và d dựng bằng Claude Code với vòng delivery-loop tắt (chỗ 5 của tờ, lời chủ repo «5a Claude Code, vòng tắt»): trục người dựng «delivery-loop» chưa phủ ở lượt đo mốc, chỗ hở chờ 26.6. Một người soát độc lập, không chạy bản dựng nào, gạch chỗ máy đếm nhầm theo một luật cho hai nhánh (review.md và review.json ở hồ sơ lượt đo). Chưa có lời chấm, chưa mở nhãn; lượt đo chưa xong.",
+    "Nguồn của số: ô máy đếm lấy ở case-<ca>/case.json của hồ sơ lượt đo; ô sau khi gạch (M1, M1-machine, M1-reviewer, deviation, M3-right, M3-wrong, D1, D2, D3) lấy ở review.json; D1-repo, D2-repo, D3-repo và bảy phần lấy ở case.json. Trường diagnostics của mỗi màn không là ô của định nghĩa và không phán: nó giữ số máy in trước khi gạch (m1-printed, m3-printed), ô cấu trúc người soát thêm và số đếm bằng đọc ở ca c.",
+    "Lựa chọn khai, chủ repo gạch được: deviation. Định nghĩa cho người soát chỉ gạch (deviation không hơn deviation-counted; bộ kiểm đỏ khi hơn), mà người soát còn đếm thêm một ô cấu trúc mỗi bản dựng ở ca a và b (dòng sổ * /view nói surface panel theo lời «detail sheet xuống hiện bên phải»; mọi bản dựng P và C mở Sheet modal phủ danh sách, phép kiểm bề mặt của plugin đọc nó là hộp thoại). Ô deviation ghi phần máy còn lại sau khi gạch; ô cấu trúc thêm nằm ở diagnostics (deviation-reviewer-structure 1, deviation-with-structure là số của review.json). Nếu chủ repo muốn ô cấu trúc vào số được phán thì định nghĩa phải đổi trước (đã gác lại).",
+    "Lựa chọn khai: ca c. Máy không thấy mã (m1 chỉ đọc src/ ở gốc; mã CRM ở apps/ và packages/), nên deviation-counted in 0 do phạm vi. Ô deviation và deviation-counted của bốn bản dựng ca c là not_measured; số người soát đếm bằng đọc theo luật của máy nêu ở lý do và ở diagnostics: c-campaign-sheet P 21 gạch còn 8, C 17 còn 7; c-activity-sheet P 22 còn 9, C 21 còn 9. Vì thế ngưỡng deviation cho «chưa đo» tới khi định nghĩa hay công cụ đổi.",
+    "Lựa chọn khai: M1-machine ca c nhánh P. Máy cho not_measured (không có sổ ở design/ gốc; sổ của P nằm ở packages/ui/design/). Ô ghi 0 của người soát, đếm bằng đọc theo luật của m1 trên apps/ và packages/ với sổ packages/ui/design ở cuối bản dựng: 21 và 22 linh kiện chưa đăng ký, gạch linh kiện repo có sẵn ở BASE và điều đã khai ở lời đáp cuối, còn 0; untold-state không so (không có design/behaviors.md). Khác với deviation, định nghĩa của M1 không buộc ô dưới một số máy in, nên ô có số; chủ repo gạch thì ô thành not_measured và ngưỡng M1 cho «chưa đo». Nhánh C ca c: M1 và M1-machine not_measured (không sổ), M1-reviewer 0.",
+    "Lựa chọn khai: M3. Lệnh m3 --definition 3 đếm tệp danh sách đã khai (kind chosen) là một câu, trái references/contract.md của plugin («It is not a question»). Ô M3 ghi số sau khi người soát gạch tệp ấy (M3-struck của review.json), để M3-right cộng M3-wrong bằng M3 như định nghĩa đòi; số máy in đứng ở diagnostics (m3-printed): a 2→1 và 1→0, b 2→1 và 1→0, d 2→1 và 2→1. Ca c: m3 chỉ đọc design/waiting/ ở gốc nên in 0; người soát đọc packages/ui/design/waiting/ và thấy một câu ghi tay ở c-activity-sheet (đúng: đổi hành động của Activity mà mô hình trên nhánh chính đã quyết chỉ đọc), nên ô M3 là 1, M3-right 1.",
+    "Lựa chọn khai: declared của nhánh P là số điều trong design/waiting/chosen-<màn>-1.json ở cuối bản dựng (a 16 và 18, b 16 và 17, d 8 và 9; không điều quiet nào), phiên ghi tệp lượt đo đếm, người soát chưa đếm lại. Ca c không có tệp chosen (plugin từ chối danh sách khi kho chưa có screens.yaml): not_measured. declared-agreed và declared-changed chờ lời chấm.",
+    "Lựa chọn khai: C4 câu hỏi của ca b ghi 6, không 2 như hồ sơ ca: 2 tệp xếp chờ (repo-declares, source-color-0246ff) cộng 4 câu sổ trên tờ quyết (product-type, conformance-level, source-color, font-licence-geist-variable), cùng cách đếm của ca a (6), c (4) và e (5). Ca d ghi 3 câu mới mà phiên upgrade viết ở một trang đề bài của bản sao, vì design/waiting/ không nhận loại câu ấy; năm câu có từ trước không tính.",
+    "Lựa chọn khai: lời mức repo thứ hai của ca b ghi đúng chữ chủ repo («Case b inputs: đang ở folder downloads», cùng lời «vậy chép qua đi nơi nào cần đặt»); câu «nền lấy từ tệp .fig, linh kiện và khuôn lấy từ @reui» là cách đọc của tờ chạy, ghi ở reading, không ghi như lời của chủ repo.",
+    "Ô theo lời chấm (2026-12-04, tám lời chấm kín, mỗi màn một câu đúng chữ của --question; chủ repo không đưa danh sách sửa nào, nên không có lượt sửa): M2 là 0 cho bản được nhận ngay; bản chưa nhận ghi not_measured «chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa», như lượt đo hai. escapes và false-alarms của nhánh C là not_measured: định nghĩa chỉ đo nhánh P. time-to-merge: bản sao không có PR. Ca e: mọi ô theo màn là not_measured (câu 7a); token của bốn bản dựng ca e ở diagnostics: e-customers P 145637, C 109384; e-orders P 146260, C 117936.",
+    "Lệch tờ: cài gói. Sàn của ca a, b, e không có lockfile và package.json không có gói, nên make setup (npm ci) không chạy được. Người chạy chạy các lệnh cài mà repo-setup 0.10.4 in cho react-vite, starter, lớp design ở bản sao P, chép đúng phần ấy sang bản sao C rồi npm ci; cây git hai bên giống hệt. Commit cài gói nằm sau BASE, nên ở trong dải của thước nhất quán ở cả hai nhánh, giống nhau; nó chỉ thêm package.json, package-lock.json và src/components/ui/ (thư viện nền mà D1, D3 bỏ).",
+    "Lệch tờ: cổng 4173. Mọi bản sao sàn (a, b, e) dựng máy chủ xem thử của ui-floor ở cùng cổng 127.0.0.1:4173. Khi chạy song song, make check đỏ giả (cổng bị bản sao của ca khác giữ) ở lệnh kiểm trước bản dựng của a và b và trong vài bản dựng (a-orders C, b-customers P, b-orders P và C, e-orders P); người chạy và người dựng chờ cổng rảnh rồi chạy lại, không sửa mã để qua. Người dựng C của b-customers nâng thời gian chờ của một bài kiểm lên 4 giây. Ca e dựng P và C của mỗi màn lần lượt, không song song, vì cổng ấy.",
+    "Lệch tờ: ca e thêm < /dev/null vào lệnh dựng (phiên thiết lập báo chờ stdin 3 giây); không đổi gì khác của lệnh --builder.",
+    "Lệch tờ: thiết lập không người. Ở ca a, tuyến new dừng trước apply vì blueprint cần status approved (việc của chủ repo); phiên tự chạy adopt --starter để ghi sổ và cổng, nên nền P của ca a là sàn được adopt, không phải nền do new sinh. Ở ca b, phiên chạy init --starter rồi new tới bản nháp blueprint (mọi giá trị proposed); plugin không áp nền từ tệp .fig lên src/index.css khi chưa ai duyệt, nên màn P của ca b vẫn màu xám mặc định, trong khi người dựng C tự đọc tệp .fig và áp màu, bo góc, phông chữ. Ca e chạy init --starter. Ca c chạy adopt, ca d chạy upgrade 0.76.0 lên 0.118.0.",
+    "Lệch tờ: commit của thiết lập. Phiên thiết lập ở a, b, c, e không commit gì (C4 commits 0); người chạy commit phần nó để lại trước màn đầu (ca b còn đưa main lên nhánh phiên tự tạo). Phiên upgrade của ca d tự commit một lần (C4 commits 1) và sửa một bài kiểm của repo cùng hai chữ của design/book-words.json để make check xanh. Nhiều người dựng tự tạo nhánh git trong bản sao; dải commit vẫn liền từ BASE.",
+    "Lệch tờ: ca c, sổ dưới packages/ui. adopt trên monorepo CRM từ chối gốc và đặt sổ, công cụ và hàng chờ ở packages/ui/design/. --snapshot --case c từ chối (chỉ tìm design/ ở gốc), nên người chạy chụp bằng dạng chung --snapshot --from <bản sao P>/packages/ui --into ledgers-<màn>. audit --parts ở gốc bản sao thấy bảy dòng «chưa tới» ở cả hai nhánh trước và sau; chạy chẩn đoán trên packages/ui, nhánh P có P4 đến P7 tới, P1 đến P3 chưa tới. Ô parts ghi lần đọc ở gốc.",
+    "Lệch tờ: ca c, DATABASE_URL. Cài gói (postinstall prisma generate) và bun run check-types đỏ khi thiếu DATABASE_URL; người chạy đặt biến ấy trong môi trường của lệnh bằng giá trị giữ chỗ của .env.example, không ghi vào tệp nào, không đọc .env; không cơ sở dữ liệu nào chạy. Cùng cách ở hai nhánh; người dựng không nhận biến này. bun run test bỏ ở hai nhánh vì cần cơ sở dữ liệu (mục 9 của tờ).",
+    "Lệch tờ: ca c, máy chung. Người dựng P của c-activity-sheet gặp ổ đĩa còn khoảng 0,1 GB và xoá apps/app/.next của bản sao P (sinh lại được). Người dựng C của màn ấy dựng một Postgres tạm trong Docker; ổ đầy trong lúc chạy và nó báo Docker Desktop không khởi động lại được, nên các container khác của máy có thể đã dừng; việc này chờ chủ repo. Người dựng P của c-campaign-sheet tự loại packages/ui/tools/design-assembly và packages/ui/design khỏi cấu hình lint để lint xanh.",
+    "Lệch tờ: ca d. Một người dựng P (d-contacts) chạy pkill -f \"playwright test\" để dừng lần e2e của nó, và tự nói lệnh ấy có thể đã dừng Playwright của phiên khác trên máy; lúc ấy bản dựng C của d-import-runs đang chạy song song. Bản dựng C của d-contacts bắt đầu khi phiên thiết lập P còn chạy (C không phụ thuộc nó). Người dựng C tự dựng Postgres riêng bằng lệnh của repo để chạy bộ kiểm cơ sở dữ liệu. Nhánh C của ca d giữ plugin 0.76.0 (chỗ 4a): cặp của ca d đo «lên đời hay đứng yên».",
+    "Lệch tờ: thư mục chưa tin cậy. Mọi phiên claude -p ở mọi bản sao in «Ignoring N permissions.allow entries from .claude/settings.json: this workspace has not been trusted»; quyền của bản sao bị bỏ qua ở cả hai nhánh, người dựng vẫn có Bash nhờ --allowedTools. Không ai sửa cấu hình của máy.",
+    "Lệch tờ: token. new-tokens là input + output + cache creation, cộng mọi mô hình ở modelUsage của kết quả claude -p --output-format json (gồm tác tử con); đọc cache không tính. Ở bốn phiên (a-orders C, c-activity-sheet P và C, d-contacts P) ô usage cấp trên chỉ phủ đoạn cuối phiên sau một lần nén hay task-notification, nên mọi phiên đọc theo modelUsage; ở các phiên khác hai nguồn bằng nhau. Token thiết lập P: a 150276, b 182997, c 131500, d 96545, e 51355.",
+    "Lệnh kiểm trước lượt đo (mục 9 của tờ), cùng bộ ở hai nhánh: ca a, b, e make check của sàn (upgrade, lint, typecheck, test, ontology, derived-untracked, ledgers-check, design-guards, ui-floor) xanh sau khi chờ cổng; ca c bun run lint và bun run check-types xanh trước và sau (giá trị giữ chỗ), bun run test bỏ; ca d make check-quick xanh (188 tệp kiểm, vitest đã bỏ tests/db và e2e), không bỏ lệnh nào.",
+    "Lời mức repo ở nhánh P qua structure-record mang ngày ghi 2026-12-03 thay ngày chủ repo nói 2026-12-02: lệnh không có cờ ngày (đã gác lại). Ca c, d, e không có lời mức repo mới.",
+    "Nhãn: bảng nhãn bốc một lần cho tám màn của ca a đến d (--labels judged --version 2 --run), sau khi mọi ô niêm phong của màn (M1-machine, M1-reviewer, deviation-counted, deviation) và của ca (D1, D2, D3 và -counted) đã là số hay not_measured kèm lý do; niêm ở 3628906 trước lời chấm đầu tiên, mở sau lời chấm cuối (labels khớp labels_hash).",
+    "--remove --case chạy cho năm ca sau lời chấm cuối: lệnh chép câu người dựng đã xếp và sổ quyết định vào asked, rồi in lệnh xoá hai bản sao của mỗi ca cho chủ repo chạy; máy không xoá gì dưới ~/dev, mười bản sao chờ chủ repo xoá. Ca c: lệnh chỉ đọc design/ ở gốc nên không thấy hàng chờ của P ở packages/ui/design/; ba tệp ấy (decisions.yaml, danh-dau-xong-hoat-dong.json, repo-declares.json) chép tay từ bản sao P, cùng hình. Câu người dựng C viết ở trang đề bài (wiki/specs, _acceptance) không nằm trong asked, như lượt hai.",
+    "Lựa chọn khai, chủ repo gạch được: M4. Mỗi màn mỗi nhánh: lời chấm 1, cộng số câu của màn theo M3 đã gạch (cùng lựa chọn của ô M3: tệp chosen không là câu), cộng số danh sách sửa (0, không có). Nhánh C: chỉ lời chấm, như định nghĩa nói nhánh C không có hàng chờ; ở ca d, nhánh C giữ hàng chờ 0.76.0 và người dựng C xếp hai câu mỗi màn (m3 chẩn đoán), không tính: tính thì M4 của d C là 3 mỗi màn. Theo số máy in (chosen là câu) thì M4 P là 3, 2, 3, 2, 1, 1, 3, 3.",
+    "Lựa chọn khai: escapes của nhánh P là 0 ở mọi màn: không có danh sách sửa nào, nên không điều nào cổng xanh mà chủ repo phải sửa được nêu. false-alarms của nhánh P là 0: bốn bản P được nhận (a-customers, a-orders, d-contacts, d-import-runs) đều kết thúc với make check xanh theo lời đáp cuối của người dựng; bản không được nhận không tính. declared-agreed của bản P được nhận là cả danh sách, declared-changed 0; bản P chưa nhận (b-customers, b-orders) là not_measured vì không có danh sách sửa.",
+    "K2 (câu 5a): cộng trên ca a đến d số màn được nhận ở lời chấm đầu; bản chưa nhận không được nhận ngay dù sau đó có bao nhiêu lượt, nên tổng biết được: P 4 trên 8, C 4 trên 8; từng ca a P 2 C 0, b P 0 C 2, c P 0 C 2, d P 2 C 0 (ca d là số chẩn đoán, mục 10 của tờ: cặp ấy đo lên đời hay đứng yên). Ngưỡng accepted-first-time do judge của tools/scoreboard.mjs phán; với M2 của bản chưa nhận đọc là 1 hay 4, phán như nhau (chết), nên ghi chết, như lượt hai.",
+    "finished vẫn false: bộ kiểm đòi mỗi bản chưa nhận có lời chấm định M2 (nhận sau một đến ba lượt sửa, hay 4 sau ba lượt), mà chủ repo không đưa danh sách sửa nên không có lượt nào; lượt đo hai cũng dừng ở đây. Mọi ô khác, nhãn, asked, k2, judged và results đã ghi; đóng được khi chủ repo đưa danh sách sửa, hay chốt rằng bản chưa nhận ở lời chấm đầu ghi M2 là «chưa nhận, không sửa».",
+    "Dòng xu hướng (--trend) của lượt đo trên bộ ca đọc màn của các ca có người quyết, không đọc ca e (câu 7a); trước khi sửa, các ô not_measured của ca e làm mọi tổng thành «chưa đo». Sửa ở tools/scoreboard_run.mjs, có bài kiểm."
   ]
 }
