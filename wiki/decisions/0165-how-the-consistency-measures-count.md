@@ -75,7 +75,12 @@ luật trên, không viết luật thứ hai.
    vẽ `{renderList()}` mà thân trả JSX ngay), một linh kiện của chính tệp vẽ khung, hay một linh kiện của mã repo vẽ
    khung, theo vào phần vẽ chính của tệp nó, tới ba tệp dưới tệp màn (`members/page.tsx` vẽ `MembersScreen`, vẽ
    `MembersList`, vẽ `FramedList`). Chỉ linh kiện mà phần vẽ chính vẽ được theo, không mọi dòng nhập; thư viện nền và tệp
-   của khung không được theo. Không cây nào chứa khung thì màn lệch: «the main render does not draw the frame», kèm câu
+   của khung không được theo, và tệp khung của một loại khác cũng không: lối đi không xuyên qua khung của loại khác để tới
+   khung của loại này. Mỗi linh kiện được theo riêng, với số tầng còn lại lúc tới nó: hai linh kiện nhập từ một tệp là hai
+   lần theo, một linh kiện đã tới ở tầng cuối được đọc lại khi tới từ cao hơn, và một vòng nhập tự dừng vì mỗi lần sang
+   tệp bớt một tầng. Một linh kiện nhập đổi tên (`{ L3 as Again }`) được tìm qua tệp xuất lại bằng tên gốc của nó. Một
+   tên mà cây vẽ (`{content}`) được đọc trong linh kiện vẽ nó, hay ở mức tệp, không trong một linh kiện khác của cùng
+   tệp. Không cây nào chứa khung thì màn lệch: «the main render does not draw the frame», kèm câu
    nói đã theo ba tệp. Chính khung phải nhập từ đúng tệp
    `khuon.nhap` trỏ tới (qua tệp chỉ xuất lại): một khung cùng tên từ tệp khác, hay tự định nghĩa trong màn, không là khung
    của trang. Lớp trình bày thì xét theo tên, như kit, ở tệp nào cũng được, nhưng phải được nhập: một lớp cùng tên mà tệp
@@ -188,6 +193,13 @@ Năm điều dưới đây không có trong lời chủ repo trên tờ chốt. 
   lệnh chỉ kiểm tệp màn và tệp nó đi tới để tìm khung, nên `objective-sheet` đúng khuôn. Một lượt đo nêu một trong hai tệp
   ấy làm màn (hay sửa `objective-sheet.tsx` để nhập thẳng hai tên ấy) thì có D2 ít nhất 1, cho tới khi trang thêm ngoại
   lệ cho từng tên.
+- Khung của loại này vẽ qua khung của loại khác: ở Inventory, `DataRegion` (khung của `luoi`) vẽ `RecordPanel` (khung
+  của `ho-so-can`), nên một màn lưới đem chấm theo `ho-so-can` từng đọc ra là chứa khung, và chỉ bị bắt nhờ `DataGrid` bị
+  cấm. Lần soát thứ sáu chọn cách chặn ở lối đi, không chỉ ghi lại: lối đi không xuyên qua tệp khung của loại khác, và lý
+  do lệch nêu tệp ấy («not through the frame of another kind»). Cái giá: một màn của loại này mà thật sự chỉ vẽ khung của
+  mình bên trong khung của loại khác thì ra lệch; người soát gạch được, và trang sửa được bằng `ngoai_le`. Trên bản sao
+  Inventory, chỉ `nhap-tep/page.tsx` đổi khi đem chấm theo `luoi` và `ho-so-can` (từ «không so được» sang lệch, vì lối
+  đi trước đây đi qua `ImportWizard`, khung của `luong-nhieu-buoc`); dưới loại của chính nó, nó vẫn đúng khuôn.
 - Chỗ mù của cách theo, cho ra lệch chứ không cho ra đúng: một JSX nằm trong một biểu thức lớn hơn
   (`const body = a ? <X/> : null`, một hàm vẽ có đối số `{render(row)}`, một hàm vẽ mà thân không mở bằng `return`), một
   khung qua đối tượng ghép (`const List = { Frame: FramedList }` rồi `<List.Frame/>`), và một khung vẽ dưới hơn ba tệp.

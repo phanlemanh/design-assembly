@@ -77,7 +77,7 @@ nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đú
   (`template_from`; «page+first-screen» khi trang có mà màn mẫu của nó không có). Phần vẽ chính (lần return cuối của
   linh kiện đứng cho tệp màn; một nhánh của phép chọn là đủ, như return sớm) phải chứa khung của trang hay một lớp trình
   bày được nhập của nó (`lop_trinh_bay`, trong `khuon` hay cấp đầu), ở đâu trong cây cũng được, qua biến, hàm vẽ và tới ba
-  tệp vào linh kiện của repo; chính
+  tệp vào linh kiện của repo, không xuyên qua khung của loại khác; chính
   khung nhập từ đúng tệp `khuon.nhap`, đường nhập đọc theo `tsconfig.json`; linh kiện cấm đọc theo phép kiểm của kit
   nghiệm thu (`ban-do-khuon.cjs`, chép sang `scoreboard_imports.mjs` vì không nhập được): theo dòng nhập, kể cả họ `cam_ho` và namespace, ở tệp màn
   và các tệp cách đọc khung đi qua tới khung, trừ tệp của khung và dòng `ngoai_le` có `khoi`; màn mà trang đưa ra khỏi loại không bị xét

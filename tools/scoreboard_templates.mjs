@@ -55,9 +55,28 @@ const exceptionsOf = (data) =>
     }));
   });
 
+// The frame files of the other kinds, for each kind: the walk to a screen's frame does not go
+// through another kind's frame (a grid's frame that draws a record panel is not a record panel).
+const withOtherFrames = (entries) =>
+  new Map(
+    entries.map(([name, template]) => [
+      name,
+      {
+        ...template,
+        otherFrames: [
+          ...new Set(
+            entries
+              .map(([, other]) => other.frameFile)
+              .filter((file) => file && file !== template.frameFile),
+          ),
+        ],
+      },
+    ]),
+  );
+
 export const templatesOf = (repo) => {
   const pages = readPages(repo);
-  return new Map(
+  return withOtherFrames(
     readKinds(pages).map((kind) => {
       const data = frontMatter(pages[kind.file]) ?? {};
       const frame = data[KEY.frame] && typeof data[KEY.frame] === "object" ? data[KEY.frame] : {};

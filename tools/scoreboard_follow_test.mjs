@@ -240,3 +240,134 @@ test("D2: a presentation layer the screen defines itself, not imported, is not t
   assert.equal(built.off, true, JSON.stringify(D2.screens));
   assert.match(built.why, /SheetLayer of its own/);
 });
+
+// ---- the sixth review of PR 276: a file is visited once per component, with the depth it had ----
+
+const comp = (name, imports, body) =>
+  lines(...imports, `export function ${name}() {`, `  return ${body};`, "}");
+
+test("D2: two components from one file are each followed: the first not drawing the frame does not hide the second", () => {
+  const D2 = sheetCase({
+    "app/sheets/two/bits.tsx": lines(
+      'import { SheetFrame } from "../parts";',
+      "export function Head() {",
+      "  return <h1>Members</h1>;",
+      "}",
+      "export function List() {",
+      '  return <SheetFrame title="x" />;',
+      "}",
+    ),
+    "app/sheets/two-sheet.tsx": lines(
+      'import { Head, List } from "./two/bits";',
+      "export default function Page() {",
+      "  return (",
+      "    <main>",
+      "      <Head />",
+      "      <List />",
+      "    </main>",
+      "  );",
+      "}",
+    ),
+  });
+  assert.equal(builtSheet(D2).off, false, JSON.stringify(D2.screens));
+});
+
+test("D2: a file reached first with no depth left is followed again when reached with more", () => {
+  const files = {
+    "app/sheets/order/a.tsx": comp("A", ['import { X } from "./x";'], "<X />"),
+    "app/sheets/order/x.tsx": comp("X", ['import { Shared } from "./shared";'], "<Shared />"),
+    "app/sheets/order/b.tsx": comp("B", ['import { Shared } from "./shared";'], "<Shared />"),
+    "app/sheets/order/shared.tsx": comp(
+      "Shared",
+      ['import { Inner } from "./inner";'],
+      "<Inner />",
+    ),
+    "app/sheets/order/inner.tsx": comp(
+      "Inner",
+      ['import { SheetFrame } from "../parts";'],
+      '<SheetFrame title="x" />',
+    ),
+  };
+  const both = sheetCase({
+    ...files,
+    "app/sheets/both-sheet.tsx": comp(
+      "BothSheet",
+      ['import { A } from "./order/a";', 'import { B } from "./order/b";'],
+      "<>\n    <A />\n    <B />\n  </>",
+    ),
+  });
+  const alone = sheetCase({
+    ...files,
+    "app/sheets/alone-sheet.tsx": comp("AloneSheet", ['import { B } from "./order/b";'], "<B />"),
+  });
+  assert.equal(builtSheet(alone).off, false, JSON.stringify(alone.screens));
+  assert.equal(builtSheet(both).off, false, JSON.stringify(both.screens));
+});
+
+test("D2: a component imported under another name through a barrel is followed by its own name", () => {
+  const D2 = sheetCase({
+    "app/sheets/lvl/index.ts": 'export { Lst } from "./lst";\n',
+    "app/sheets/lvl/lst.tsx": comp(
+      "Lst",
+      ['import { SheetFrame } from "../parts";'],
+      '<SheetFrame title="x" />',
+    ),
+    "app/sheets/again-sheet.tsx": comp(
+      "AgainSheet",
+      ['import { Lst as Again } from "./lvl";'],
+      "<main>\n    <h1>x</h1>\n    <Again />\n  </main>",
+    ),
+  });
+  assert.equal(builtSheet(D2).off, false, JSON.stringify(D2.screens));
+});
+
+test("D2: a name the main render draws is read in its own component, not in another of the same file", () => {
+  const D2 = sheetCase({
+    "app/sheets/scope-sheet.tsx": lines(
+      'import { SheetFrame } from "./parts";',
+      "function Other() {",
+      '  const content = <SheetFrame title="x" />;',
+      "  return content;",
+      "}",
+      "export function ScopeSheet() {",
+      "  const content = <p>none</p>;",
+      "  return <main>{content}</main>;",
+      "}",
+    ),
+  });
+  assert.equal(builtSheet(D2).off, true, JSON.stringify(D2.screens));
+});
+
+test("D2: the walk does not go through the frame of another kind to reach this kind's frame", () => {
+  const D2 = sheetCase({
+    "design/patterns/grid.md": lines(
+      "---",
+      "nhom: grid",
+      "doi_tuong: A screen of many rows.",
+      "khuon:",
+      "  ten: GridFrame",
+      "  nhap: app/grid/grid-frame.tsx",
+      "nhan_dien:",
+      '  - "app/grid/*-page.tsx"',
+      "mau_dang_chay:",
+      "  tep: app/grid/grid-frame.tsx",
+      "khe_bat_buoc: []",
+      "cam_ngoai_khuon: []",
+      "nhan_viec: Find a row",
+      "---",
+    ),
+    "app/grid/grid-frame.tsx": comp(
+      "GridFrame",
+      ['import { SheetFrame } from "../sheets/parts";'],
+      '<section>\n    <table />\n    <SheetFrame title="row" />\n  </section>',
+    ),
+    "app/sheets/grid-sheet.tsx": comp(
+      "GridSheet",
+      ['import { GridFrame } from "../grid/grid-frame";'],
+      "<GridFrame />",
+    ),
+  });
+  const built = builtSheet(D2);
+  assert.equal(built.off, true, JSON.stringify(D2.screens));
+  assert.match(built.why, /frame of another kind/);
+});

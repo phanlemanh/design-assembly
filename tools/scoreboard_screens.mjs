@@ -20,14 +20,7 @@ import {
   globPattern,
   KINDS_FOLDER,
 } from "../plugins/design-assembly/templates/tools/design-assembly/screens.mjs";
-import {
-  escapeRe,
-  FOLLOW,
-  forbiddenIn,
-  importedFile,
-  readAt,
-  resolveSpec,
-} from "./scoreboard_imports.mjs";
+import { escapeRe, FOLLOW, forbiddenIn, readAt, resolveSpec } from "./scoreboard_imports.mjs";
 import {
   heldRoots,
   mainOf,
@@ -74,31 +67,38 @@ const frameTagsOf = (source, frames) =>
     ];
   });
 
+// A visit of a component or a name, kept with the depth it had left (seen: key to depth). A second
+// visit with no more depth adds nothing, so a cycle stops; a component reached first at the bottom
+// is read again when reached higher; two components of one file are two visits.
+const firstVisit = (seen, key, budget) => {
+  if ((seen.get(key) ?? -1) >= budget) return false;
+  seen.set(key, budget);
+  return true;
+};
+
 // Where a tree of a source draws the frame or one of its layers: its tag in the tree's text (a prop
 // included), what the component keeps under a name the tree draws ({page}, {renderList()}), a
 // component of the same file it draws, or a component of the repository's own it draws, followed into
-// that file's main render, `budget` files down. `via`: the files walked to the hit. Null when none.
+// that file's main render, `budget` files down, never through another kind's frame (look.passed
+// keeps those). `via`: the files walked to the hit. Null when none.
 const frameIn = (look, source, from, to, budget, seen) => {
   const span = source.code.slice(from, to);
   for (const item of frameTagsOf(source, look.frames)) {
     const found = new RegExp(`<${escapeRe(item.tag)}(?![\\w$.])`).exec(span);
     if (found) return { ...item, source, at: from + found.index };
   }
+  const scope = source.components.find((item) => item.at <= from && from < item.end) ?? null;
   for (const [, name] of span.matchAll(/\{\s*([A-Za-z_$][\w$]*)\s*(?:\(\s*\))?\s*\}/g)) {
-    const key = `${source.file}#${name}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    for (const held of heldRoots(source, name)) {
+    if (!firstVisit(seen, `${source.file}#${scope?.name ?? ""}{${name}}`, budget)) continue;
+    for (const held of heldRoots(source, name, scope)) {
       const hit = frameIn(look, source, held.at, held.end, budget, seen);
       if (hit) return hit;
     }
   }
   for (const [, name] of span.matchAll(/<([A-Z][\w$]*)(?![\w$.])/g)) {
-    const key = `${source.file}#${name}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
     const own = source.components.find((item) => item.name === name);
     if (own) {
+      if (!firstVisit(seen, `${source.file}#${name}`, budget)) continue;
       for (const root of mainRootsOf(source, own)) {
         const hit = frameIn(look, source, root.at, root.end, budget, seen);
         if (hit) return hit;
@@ -107,9 +107,15 @@ const frameIn = (look, source, from, to, budget, seen) => {
     }
     if (budget === 0) continue;
     const entry = source.imports.spec.get(name);
-    const file = entry ? importedFile(look.repo, source.file, source.text, name) : null;
-    if (!file || look.ctx.library.test(file) || file === look.frameFile || seen.has(file)) continue;
-    seen.add(file);
+    if (!entry || entry.namespace) continue;
+    // By the name the component has in its own file: an import renamed through a barrel included.
+    const file = resolveSpec(look.repo, source.file, entry.from, entry.original);
+    if (!file || look.ctx.library.test(file) || file === look.frameFile) continue;
+    if (look.otherFrames.includes(file)) {
+      look.passed.add(file);
+      continue;
+    }
+    if (!firstVisit(seen, `${file}#${entry.original}`, budget - 1)) continue;
     const other = look.load(file);
     if (!other) continue;
     for (const root of mainOf(other, look.frames, entry.original)) {
@@ -175,11 +181,19 @@ const screenLayout = (repo, file, template, ctx) => {
   const source = load(file);
   if (!source) return null;
   const trees = mainOf(source, frames);
-  const look = { repo, ctx, frames, frameFile, load };
+  const look = {
+    repo,
+    ctx,
+    frames,
+    frameFile,
+    load,
+    otherFrames: template?.otherFrames ?? [],
+    passed: new Set(),
+  };
   const hits = frames.length
     ? trees.map((tree) => ({
         tree,
-        hit: frameIn(look, source, tree.at, tree.end, FOLLOW, new Set()),
+        hit: frameIn(look, source, tree.at, tree.end, FOLLOW, new Map()),
       }))
     : [];
   const first = hits.find((item) => item.hit)?.hit ?? null;
@@ -193,7 +207,7 @@ const screenLayout = (repo, file, template, ctx) => {
     // A thin page that only draws a component of its own, given nothing between its tags.
     const entry =
       node && node.empty && /^[A-Z]/.test(node.name) ? source.imports.spec.get(node.name) : null;
-    const next = entry ? importedFile(repo, file, source.text, node.name) : null;
+    const next = entry ? resolveSpec(repo, file, entry.from, entry.original) : null;
     if (next && !ctx.library.test(next) && load(next)) {
       where = load(next);
       node = outermostOf(
@@ -229,6 +243,7 @@ const screenLayout = (repo, file, template, ctx) => {
     read,
     trees: trees.length,
     missing: missing.map((tree) => `${tree.name || "a fragment"} (${file})`),
+    passed: [...look.passed],
     hits: hits.map((item) => item.hit).filter(Boolean),
     forbidden,
     dynamic,
@@ -251,7 +266,7 @@ const frameProblem = (repo, screen, layout, template) => {
   }
   if (layout.missing.length > 0) {
     return {
-      why: `${screen}: the main render does not draw the frame ${template.frame} of ${page}: ${layout.missing.length === 1 ? `${layout.missing[0]} does not hold it` : `none of ${layout.missing.join(", ")} holds it`}, with the repository's own components followed ${FOLLOW} files down`,
+      why: `${screen}: the main render does not draw the frame ${template.frame} of ${page}: ${layout.missing.length === 1 ? `${layout.missing[0]} does not hold it` : `none of ${layout.missing.join(", ")} holds it`}, with the repository's own components followed ${FOLLOW} files down${layout.passed.length > 0 ? `, not through the frame of another kind (${layout.passed.join(", ")})` : ""}`,
     };
   }
   for (const hit of layout.hits) {

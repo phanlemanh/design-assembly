@@ -116,7 +116,7 @@ export const mainRootsOf = (source, item) => {
   if (after.length > 0) return after;
   // `return page;`: the trees the component keeps under that name.
   const named = /^return\s+\(?\s*([A-Za-z_$][\w$]*)\s*\)?\s*;?/.exec(source.code.slice(last));
-  return named ? heldRoots(source, named[1]) : [];
+  return named ? heldRoots(source, named[1], item) : [];
 };
 // How far back from a tree the text that names it is read.
 const NAMING_WINDOW = 200;
@@ -124,7 +124,8 @@ const NAMING_WINDOW = 200;
 // (content = <X/>, on each branch of an if), useMemo or useCallback of an arrow, a render function
 // (const render = () => <X/>, or one whose body starts with its return). A tree inside a larger
 // expression (const body = a ? <X/> : null, a call with arguments) is not followed (decision 0165).
-export const heldRoots = (source, name) => {
+// With `scope`, the component that draws the name: a tree of another component of the file is not it.
+export const heldRoots = (source, name, scope = null) => {
   const n = escapeRe(name);
   const hook = "(?:(?:React\\.)?(?:useMemo|useCallback)\\(\\s*)?";
   const arrow = "(?:async\\s+)?\\([^()]*\\)\\s*=>\\s*";
@@ -134,7 +135,11 @@ export const heldRoots = (source, name) => {
     `\\b${n}\\s*=\\s*${hook}${arrow}\\{\\s*return\\s*\\(?\\s*$`,
     `\\bfunction\\s+${n}\\s*\\([^()]*\\)\\s*\\{\\s*return\\s*\\(?\\s*$`,
   ].map((pattern) => new RegExp(pattern));
+  const within = (root, item) => root.at >= item.at && root.at < item.end;
+  const inScope = (root) =>
+    !scope || within(root, scope) || !source.components.some((item) => within(root, item));
   return source.roots.filter((root) => {
+    if (!inScope(root)) return false;
     const before = source.code.slice(Math.max(0, root.at - NAMING_WINDOW), root.at);
     return naming.some((pattern) => pattern.test(before));
   });
