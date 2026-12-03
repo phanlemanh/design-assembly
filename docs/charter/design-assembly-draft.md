@@ -129,6 +129,15 @@ người dùng cần biết để quyết. [0019, tên đề bài; mới ở ph�
 Giữ nguyên, không nhắc lại ở đây: từ vựng chuẩn của ngành (0004); mỗi luật một chỗ (`AGENTS.md`); bậc thang thay người
 (đường hướng chung).
 
+**N9. Cố vấn dẫn, chủ repo chọn bằng mắt.** Khi chủ repo phải quyết, Claude Code dẫn như một cố vấn hàng đầu: đóng
+khung vấn đề, đưa hai hay ba phương án trọn vẹn, khuyến nghị đứng đầu kèm lý do và khi nào nó sai. Chủ repo chọn trên
+hình hay bản bấm được của chính repo, không trên mã màu, tên nấc hay đoạn chữ dài. Chọn là xác nhận. [0019 «chọn bằng
+mắt, giữ bằng máy», lời 11-12 «một cố vấn hàng đầu dẫn qua từng hạng mục bằng thị giác»; 0065 hướng đi trọn vẹn trước
+giá trị rời; đề bài 0004 «chuẩn của một studio», lời 11-15; lời 12-03 về các nguyên tắc UX thống nhất lúc đầu]
+
+- Thử: chủ repo có chọn được chỉ bằng cách nhìn không? Phương án có khuyến nghị, lý do và khi nào nó sai không?
+- Đã vi phạm: hỏi màu bằng mã hex trước quyết định 0019; câu hỏi của `init` và tờ quyết hôm nay chỉ có chữ.
+
 ## Metrics
 
 Định nghĩa và ngưỡng nằm ở `docs/scoreboard/`; chủ repo chốt từng ngưỡng (mục 22.4). Trang này chỉ nói số nào dẫn đường.
@@ -167,3 +176,7 @@ giới hạn đóng. Chúng giải thích vì sao K và C đổi; chúng không 
 - 2026-12-02: chủ repo xác nhận cách ghi ý định, «Đúng ý tôi», đáp câu «Cách ghi ý định này đã đúng ý anh chưa?»: câu
   mục đích, đoạn «Vì sao», mục «Authority» (ba vùng, làn đề xuất), N8, G4 và K3. Mười ba câu khác của tờ quyết còn chờ,
   nên cả trang vẫn là bản nháp.
+- 2026-12-03: chủ repo hỏi có nên thêm các nguyên tắc UX thống nhất lúc đầu (Claude là cố vấn hàng đầu dẫn dắt;
+  Claude đề xuất, người dùng chọn; chọn bằng hình hay bản bấm được), rồi đáp «Soạn bản 2» cho câu «Soạn bản 2 của
+  đường hướng có thêm N9 để anh duyệt?». N9 thêm vào đây cùng nguồn của nó.
+- 2026-12-03: chủ repo «Duyệt bản 2», ngày 2026-12-03, đáp câu «Duyệt đường hướng bản 2 với N9 như đã soạn?». Bản 2 của wiki/charter.md có hiệu lực.
