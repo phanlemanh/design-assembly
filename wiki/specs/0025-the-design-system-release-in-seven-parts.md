@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Hợp đồng «Bản design system» — bảy phần mà mọi tuyến và mọi ca phải tới, mỗi phần có vật, người đọc, phép kiểm và đường lùi
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -22,9 +22,12 @@ sources:
   - plugins/design-assembly/skills/intake/SKILL.md
   - plugins/design-assembly/skills/status/SKILL.md
   - docs/trials/setup-journey-simulated.md
+  - "chủ repo, 2026-12-03: «Theo khuyến nghị», ngày 2026-12-03, đáp câu «Năm câu của đề bài 0025: theo khuyến nghị?»"
 ---
 
 # 0025 Hợp đồng «Bản design system»
+
+Máy viết ngày 2026-12-03 cho mục 26.2. **Chủ repo duyệt cùng ngày: «Theo khuyến nghị», ngày 2026-12-03, đáp câu «Năm câu của đề bài 0025: theo khuyến nghị?»**: câu 1a, 2a, 3a, 4a, 5a.
 
 ## Intent
 
@@ -164,7 +167,7 @@ Tier 1 cho đề bài này: chỉ viết, chủ repo duyệt. Phần dựng theo
 
 ## Open questions
 
-Đáp một lời «Theo khuyến nghị» cho cả năm câu, hay gõ số và chữ cho câu muốn đổi.
+Chủ repo đáp «Theo khuyến nghị» ngày 2026-12-03: 1a, 2a, 3a, 4a, 5a.
 
 1. **Bảy phần như bảng trên?** Khuyến nghị **1a**.
    - 1a. Giữ bảy phần: P1 sổ quyết định và nguyên tắc, P2 nền, P3 khung, P4 danh mục, P5 giao kèo với người dựng, P6
