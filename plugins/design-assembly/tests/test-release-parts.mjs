@@ -14,6 +14,7 @@ import {
   readFileSync,
   rmSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -225,6 +226,27 @@ test("a typeface in use with no pin leaves the foundations not reached, named", 
   assert.match(part(result, "P2").reason, /pin/);
 });
 
+test("an icon set the library's settings name with no pin leaves the foundations not reached, named", () => {
+  const dir = floor();
+  rmSync(path.join(dir, "design/sources/lucide-react.json"));
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P2").state, STATES.missing);
+  assert.match(part(result, "P2").reason, /lucide-react/);
+  assert.match(part(result, "P2").reason, /pin/);
+});
+
+test("a pin that no longer holds what the repository has leaves the foundations not reached", () => {
+  const dir = floor();
+  // The lockfile says which version the package is pinned at; without it the drift cannot be read.
+  cpSync(path.join(ROOT, "package-lock.json"), path.join(dir, "package-lock.json"));
+  const row = JSON.parse(text(dir, "design/sources/geist.json"));
+  put(dir, "design/sources/geist.json", json({ ...row, pin: { ...row.pin, version: "5.2.0" } }));
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P2").state, STATES.missing);
+  assert.match(part(result, "P2").reason, /design\/sources\/geist\.json/);
+  assert.match(part(result, "P2").reason, /pin/);
+});
+
 test("with no frame to draw from, the frame part is not reached", () => {
   const dir = floor();
   rmSync(path.join(dir, "src/components/app-frame.tsx"));
@@ -376,8 +398,19 @@ test("a repository with no design folder says what each part lacks", () => {
   }
 });
 
+// Tracked files whose time changed and whose bytes did not: git would refresh its index for them.
+function touched(dir, names) {
+  const later = new Date(Date.now() + 60_000);
+  for (const name of names) utimesSync(path.join(dir, name), later, later);
+}
+
 test("the command prints seven lines, ends with 0 and writes nothing, its git folder included", () => {
-  for (const dir of [committed(floor()), bare()]) {
+  // On a branch past main, with tracked files touched, so a comparison with main would refresh the
+  // index if it were let.
+  const branched = committed(floor());
+  git(branched, "checkout", "-q", "-b", "feat");
+  touched(branched, ["design/tokens.json", "src/App.tsx", "design/decisions.yaml"]);
+  for (const dir of [branched, bare()]) {
     const before = files(dir, { withGit: true });
     const said = run("--target", dir, "--parts");
     assert.equal(said.status, 0, said.stderr);
@@ -411,6 +444,32 @@ test("in a shallow clone nothing is fetched: the git folder, its refs and files 
   const said = run("--target", clone, "--parts");
   assert.equal(said.status, 0, said.stderr);
   assert.deepEqual({ refs: refs(), files: files(clone, { withGit: true }) }, before);
+});
+
+test("in a partial clone no object is fetched: the git folder, its refs and files stay as they were", () => {
+  // The stamp was upgraded on the branch, so its older version is a blob the clone left out.
+  const origin = floor({ packages: false });
+  const stamp = JSON.parse(text(origin, "design/tool-stamp.json"));
+  put(origin, "design/tool-stamp.json", json({ ...stamp, version: "0.100.0" }));
+  committed(origin);
+  git(origin, "config", "uploadpack.allowFilter", "true");
+  git(origin, "checkout", "-q", "-b", "feature");
+  put(origin, "design/tool-stamp.json", json({ ...stamp, version: VERSION }));
+  committed(origin, "upgrade");
+  const clone = path.join(empty(), "partial-app");
+  const cloned = spawnSync(
+    "git",
+    ["clone", "-q", "--filter=blob:none", "--branch", "feature", `file://${origin}`, clone],
+    { encoding: "utf8" },
+  );
+  assert.equal(cloned.status, 0, cloned.stderr);
+  const refs = () => git(clone, "for-each-ref", "--format=%(refname) %(objectname)").stdout;
+  const before = { refs: refs(), files: files(clone, { withGit: true }) };
+  const said = run("--target", clone, "--parts");
+  assert.equal(said.status, 0, said.stderr);
+  assert.deepEqual({ refs: refs(), files: files(clone, { withGit: true }) }, before);
+  // What the clone does not hold is not claimed: the version part is not reached.
+  assert.match(said.stdout, /^P7 chưa tới — .*cannot be told/m);
 });
 
 test("a path that is not a repository ends with 2 and prints no answer", () => {

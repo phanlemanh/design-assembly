@@ -1,11 +1,14 @@
 // How far a repository reaches the seven parts of «Bản design system» (spec 0025): for each part,
 // reached (tới), on its fallback (lùi) or not reached (chưa tới), with the reason. Read-only: it
 // reads the repository's files and runs the plugin's own checks in memory, as the audit does; it
-// never runs make, a build or the repository's copy of the tool, and it writes nothing. Two things
-// leave the process: the checks of a lint decision run the repository's own lint config in a
-// child process, which reads; and git is asked, read-only, for the history of the stamp. Nothing is
-// fetched, even in a shallow clone. The same command gives the baseline of item 26.4 and the
-// re-measure of item 26.6 (open question 3a).
+// never runs make, a build or the repository's copy of the tool, and writes nothing itself. Two
+// things run outside the process. Git: rev-parse, merge-base, ls-tree, show, diff, ls-files,
+// check-ignore and log, with no lock taken, the index read through a copy so a refresh never
+// reaches it, and nothing fetched, not in a shallow clone nor for an object a partial clone left
+// out. And the checks of a lint decision run the repository's own lint configuration in a child
+// process: that configuration is the repository's code, so what it does is the repository's, not
+// this command's to promise. The same command gives the baseline of item 26.4 and the re-measure
+// of item 26.6 (open question 3a).
 //
 // A part is reached when its things are there, their checks pass and what they say reaches the
 // builder: the rules page or the screen brief reads it (principle N2). Where the code cannot tell,
@@ -657,26 +660,32 @@ export function gatePart(facts) {
 
 // ---- P7 version ---------------------------------------------------------------------------------
 
-// The versions the stamp has said, oldest first, as git keeps them; the stamp on disk last. Read
-// only: git log and git show, no lock taken, nothing fetched. Empty where git keeps no history of
-// the stamp, or is not there.
+// The versions the stamp has said, oldest first, as git keeps them, the stamp on disk last; and
+// how many commits wrote a stamp this clone cannot read, a partial clone having left it out. Read
+// only: git log and git show, no lock taken, and nothing fetched, not even an object a partial
+// clone left out. No version where git keeps no history of the stamp, or is not there.
 function stampVersions(root, now) {
   const ask = (...args) =>
     spawnSync("git", ["--no-optional-locks", "-C", root, ...args], {
       encoding: "utf8",
-      env: { ...env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0" },
+      env: { ...env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1" },
     });
-  const log = ask("log", "--format=%H", "--", STAMP);
-  if (log.status !== 0) return [];
-  const versions = log.stdout
+  // The commits that wrote the stamp, the ones that removed it left out.
+  const log = ask("log", "--format=%H", "--diff-filter=ACMRT", "--", STAMP);
+  if (log.status !== 0) return { versions: [now], unread: 0 };
+  const shown = log.stdout
     .split("\n")
     .filter(Boolean)
     .reverse()
-    .map((commit) => ask("show", `${commit}:./${STAMP}`))
-    .filter((shown) => shown.status === 0)
-    .map((shown) => attempt(() => JSON.parse(shown.stdout)).value?.version)
+    .map((commit) => ask("show", `${commit}:./${STAMP}`));
+  const versions = shown
+    .filter((one) => one.status === 0)
+    .map((one) => attempt(() => JSON.parse(one.stdout)).value?.version)
     .filter((version) => typeof version === "string");
-  return [...new Set([...versions, now])];
+  return {
+    versions: [...new Set([...versions, now])],
+    unread: shown.filter((one) => one.status !== 0).length,
+  };
 }
 
 export function versionPart(facts) {
@@ -706,7 +715,13 @@ export function versionPart(facts) {
   ];
   // An upgrade leaves no release note in the repository today (gap S4): once the stamp has said
   // another version, the part is not reached.
-  const versions = stampVersions(root, stamp.value.version);
+  const { versions, unread } = stampVersions(root, stamp.value.version);
+  if (versions.length === 1 && unread > 0) {
+    return missing("P7", [
+      ...said,
+      `${unread} commit(s) wrote ${STAMP} in a version this clone does not hold, and nothing is fetched to read it: whether it was upgraded cannot be told, so the part is not claimed reached`,
+    ]);
+  }
   if (versions.length > 1) {
     const before = versions.slice(0, -1);
     return missing("P7", [

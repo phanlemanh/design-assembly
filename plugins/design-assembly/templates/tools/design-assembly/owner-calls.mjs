@@ -16,7 +16,16 @@
 // not committed yet. A shallow checkout fetches the history it needs from the remote named origin.
 // Outside git nothing is compared, and the checks say so instead of failing.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { env } from "node:process";
 
@@ -159,13 +168,15 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
   // Never waits on a prompt for a password or a passphrase: a fetch that needs one fails, and
   // says so. `timed` also gives up after a while, for a call that goes to the remote.
   const quiet = { ...env, GIT_TERMINAL_PROMPT: "0", ...sshOverride(root) };
-  const run = (timeout, args) =>
-    spawnSync("git", ["-C", root, ...args], {
-      encoding: "utf8",
-      maxBuffer: 1 << 30,
-      timeout,
-      env: quiet,
-    });
+  const run = fetch
+    ? (timeout, args) =>
+        spawnSync("git", ["-C", root, ...args], {
+          encoding: "utf8",
+          maxBuffer: 1 << 30,
+          timeout,
+          env: quiet,
+        })
+    : readOnlyGit(root, quiet);
   const git = Object.assign((...args) => run(undefined, args), {
     timed: (timeout, ...args) => run(timeout, args),
   });
@@ -220,6 +231,34 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
   const { name: main, base } =
     forks.find((fork) => forks.every((other) => isAncestor(other.base, fork.base))) ?? forks[0];
   return { git, base, main, ...(fetched ? { fetched } : {}) };
+}
+
+// Git that leaves the repository's git folder as it found it, for a reader that must: it never
+// goes to a remote for an object a partial clone left out, and each call reads a copy of the index,
+// taken for that call and removed after it, so a comparison that refreshes the index of files
+// whose time changed refreshes the copy. What it shows is what git shows with the index itself.
+function readOnlyGit(root, quiet) {
+  const said = spawnSync("git", ["-C", root, "rev-parse", "--git-path", "index"], {
+    encoding: "utf8",
+    env: quiet,
+  });
+  const index =
+    said.status === 0 && said.stdout.trim() !== "" ? path.resolve(root, said.stdout.trim()) : null;
+  return (timeout, args) => {
+    const folder = mkdtempSync(path.join(tmpdir(), "design-assembly-index-"));
+    const copy = path.join(folder, "index");
+    try {
+      if (index && existsSync(index)) copyFileSync(index, copy);
+      return spawnSync("git", ["-C", root, ...args], {
+        encoding: "utf8",
+        maxBuffer: 1 << 30,
+        timeout,
+        env: { ...quiet, GIT_NO_LAZY_FETCH: "1", GIT_OPTIONAL_LOCKS: "0", GIT_INDEX_FILE: copy },
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  };
 }
 
 // What this branch adds, read from git: its base, the pages of kinds of screen that were not there,

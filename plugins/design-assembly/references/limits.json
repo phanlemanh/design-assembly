@@ -8894,6 +8894,41 @@
       "status": "open",
       "note": "No test of its own holds that the audit names every decision beyond the core whose check fails, at the head of its report: the code does it, and the escape row that recorded the fault is accepted as not held by this repository.",
       "slice": "tests-for-fixed-faults"
+    },
+    {
+      "id": "parts-version-shallow-sees-one-commit",
+      "area": "audit",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-03",
+      "where": ["spec", "scripts/release-parts.mjs, versionPart"],
+      "status": "open",
+      "note": "In a shallow clone the version part of audit --parts reads only the commits the clone holds, often one, so it can say no upgrade yet for a repository whose stamp was upgraded before that commit.",
+      "slice": "reports-say-what-is-true"
+    },
+    {
+      "id": "parts-foundations-pin-only-type-and-icons",
+      "area": "audit",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-03",
+      "where": ["spec", "scripts/release-parts.mjs, foundationsPart"],
+      "status": "open",
+      "note": "The foundations part of audit --parts holds the pins of typefaces and icon sets only; an outside library of components is held by the components part, through the pin and conform record of each outside block."
+    },
+    {
+      "id": "parts-front-matter-read-narrowly",
+      "area": "audit",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-03",
+      "where": ["scripts/release-parts.mjs, frontMatterProblem"],
+      "status": "open",
+      "note": "The contract part of audit --parts reads the front matter of the rules page with its own narrow reader, which takes a list written in brackets across several lines for a front matter that does not read.",
+      "slice": "reports-say-what-is-true"
     }
   ]
 }

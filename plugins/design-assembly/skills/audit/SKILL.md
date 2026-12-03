@@ -156,11 +156,14 @@ It is asked alone: `--all`, `--out` and `--format` are refused beside it. `--jso
 seven parts as data. It ends with `0` for any folder it can read, whatever the parts say, and with
 `2` when the target is not a folder. It writes nothing and runs no `make` and no build. The gate's
 checks are this plugin's, run in memory as the rest of the audit runs them, and P6 says so with the
-plugin's version when the stamp names another. Two things leave the process, both reading only:
-the checks of a lint decision run the repository's own lint config in a child process, and git is
-asked for the history of `design/tool-stamp.json` (`git log`, `git show`, no lock taken). Nothing
-is fetched, even in a shallow clone. A file the repository keeps out of git that is not written yet
-is named, not counted as a failure.
+plugin's version when the stamp names another. Two things run outside the process. Git is read
+with several commands (`rev-parse`, `merge-base`, `ls-tree`, `show`, `diff`, `ls-files`,
+`check-ignore`, `log`): no lock is taken, the index is read through a copy so a refresh never
+reaches it, and nothing is fetched, not in a shallow clone nor for an object a partial clone left
+out. The checks of a lint decision run the repository's own `eslint.config.*` in a child process:
+that file is the repository's code, so what it does when loaded is the repository's, and the
+command cannot promise it only reads. A file the repository keeps out of git that is not written
+yet is named, not counted as a failure.
 
 Give the seven lines as printed. Do not turn a `lùi` into a fault, and do not call a part `tới`
 that the command did not.

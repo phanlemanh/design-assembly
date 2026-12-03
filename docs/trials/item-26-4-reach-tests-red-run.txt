@@ -281,3 +281,71 @@ test at plugins/design-assembly/tests/test-release-parts.mjs:165:1
 # Note after this run: the contrast test changed a value of src/index.css that a later :root rule overrides, so no check
 # saw it. Corrected to add a last :root rule, it is green on the first version too: P2 already failed on contrast.
 # The first version therefore had 10 red of 23 on the reviewer's findings, the contrast test being a regression test.
+
+# Third red run, after the re-review of 45fabfa, before its fixes: same command
+# 2026-12-03, plugin 0.118.0 as of 45fabfa, with the four tests the re-review asked for. 4 of 26 red.
+# - writes nothing: the repository is on a branch past main with three tracked files touched; git diff against the base
+#   refreshed .git/index (its hash changed), which GIT_OPTIONAL_LOCKS does not stop.
+# - partial clone (--filter=blob:none): git show of the stamp's older version fetched the blob (a new promisor pack).
+# - P2, an icon set with no pin and a pin that no longer holds: the code of 45fabfa already had both branches, so they
+#   were made red by turning the two branches off for this run only (if (false && ...)); the file was put back as
+#   committed, which git diff showed empty, before the fixes began.
+
+✔ the seven parts, in order, each with its name (0.649916ms)
+✔ a repository built from the floor reaches or falls back on every part, none not reached (987.261375ms)
+✔ a fallback says whether the declared list holds it (913.683083ms)
+✔ without the rules page, the contract with the builder is not reached (915.354833ms)
+✔ a choice of plug the rules page does not read leaves the contract not reached (948.903ms)
+✔ without a principle, the decisions part is not reached: the fallback's are not written (900.32375ms)
+✔ a row with no check and no reason leaves the decisions part not reached (976.048375ms)
+✔ a text colour below contrast leaves the foundations not reached (973.307958ms)
+✔ a typeface in use with no pin leaves the foundations not reached, named (986.294292ms)
+✖ an icon set the library's settings name with no pin leaves the foundations not reached, named (997.607375ms)
+✖ a pin that no longer holds what the repository has leaves the foundations not reached (1009.722208ms)
+✔ with no frame to draw from, the frame part is not reached (970.468959ms)
+✔ a registry whose templates could give the frame leaves the frame part not reached (959.558541ms)
+✔ a frame of the repository's own leaves the frame part not reached, owned frame or not (953.438125ms)
+✔ an outside block with no pin and no conform record leaves the components not reached (870.66025ms)
+✔ a rules page with no paths still reaches the builder; one whose front matter breaks does not (1665.115625ms)
+✔ the gate part is not reached without its step, with a failing check or one never seen failing (2731.878458ms)
+✔ a stamp of an older plugin leaves the version part not reached (875.415125ms)
+✔ without its copy of the tool, the version part says the folder is missing (915.019208ms)
+✔ a stamp never upgraded is reached; an upgrade leaves no release note, so it is not (3786.205584ms)
+✔ a repository with no design folder says what each part lacks (0.901375ms)
+✖ the command prints seven lines, ends with 0 and writes nothing, its git folder included (3847.7185ms)
+✔ in a shallow clone nothing is fetched: the git folder, its refs and files stay as they were (970.421167ms)
+✖ in a partial clone no object is fetched: the git folder, its refs and files stay as they were (1680.6805ms)
+✔ a path that is not a repository ends with 2 and prints no answer (52.973667ms)
+✔ the parts are asked alone: no document, no list of every decision beside them (106.75725ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 22
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+✖ failing tests:
+✖ an icon set the library's settings name with no pin leaves the foundations not reached, named (997.607375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'tới' !== 'chưa tới'
+✖ a pin that no longer holds what the repository has leaves the foundations not reached (1009.722208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'tới' !== 'chưa tới'
+✖ the command prints seven lines, ends with 0 and writes nothing, its git folder included (3847.7185ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  +   '.git/index 5dd0ead01047833f3569122128ad1abf658cf0b4db897345289339c182b477aa',
+  -   '.git/index cf364f518aee7814925a03acd00df82f7ed9a202514de6be854331dba611aacb',
+✖ in a partial clone no object is fetched: the git folder, its refs and files stay as they were (1680.6805ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  +     '.git/objects/pack/pack-62ab7019b4736131c6f9d27a1411fe4b9ec9e159.idx 56421a8f7aae5b2632ae9e9b69260d0c5d3622c3a7c3e55167d27d8d08eecf73',
+  +     '.git/objects/pack/pack-62ab7019b4736131c6f9d27a1411fe4b9ec9e159.pack 6e5984f95a56843c6f1566d4e940a023d5171bea3753190cef459413204329d5',
+  +     '.git/objects/pack/pack-62ab7019b4736131c6f9d27a1411fe4b9ec9e159.promisor e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+  +     '.git/objects/pack/pack-62ab7019b4736131c6f9d27a1411fe4b9ec9e159.rev a0346d90e7331db8f0c1ae7a73149b78e9f5875cadaa427d2da86c0a83e78acf',
+
+# Note after this run: the test of a pin that no longer holds was red for a second reason too. The floor copy had no
+# lockfile, so the drift of a package pin could not be read and the branch had nothing to see. The test now copies
+# package-lock.json into its copy; run again alone with the drift branch turned off for that run, it is red as it should be:
+
+✖ a pin that no longer holds what the repository has leaves the foundations not reached (2091.104042ms)
+  'tới' !== 'chưa tới'
