@@ -145,7 +145,7 @@
       "licence: đúng một dòng REUI_LICENSE_KEY=… từ tệp nguồn vào .env của bản sao, sau commit đầu, khi git bỏ qua .env; không in, không ghi vào hồ sơ, không commit. Gỡ bản sao là gỡ luôn khoá.",
       "design_file: tệp phải có trên máy; hồ sơ ghi đường dẫn; tệp không vào bản sao nào.",
       "người dựng: --builder in lệnh của hai nhánh cho một màn; cùng mô hình, cờ và tệp settings (cấm đọc .env, tắt mọi plugin mà bản sao bật); nhánh P thêm --plugin-dir. Plugin, settings và danh sách lõi rỗng nằm ở <notes>-plugin, ngoài bản sao và ngoài ghi chú.",
-      "gỡ: --remove chép câu người dựng đã hỏi ra hồ sơ, từ chối nếu câu nào mang giá trị của .env, rồi xoá hai thư mục; chỉ xoá bản sao mang dấu của lượt này.",
+      "gỡ: --remove chép câu người dựng đã hỏi ra hồ sơ, từ chối nếu câu nào mang giá trị của .env, rồi in lệnh xoá hai thư mục cho chủ repo chạy; máy không tự xoá dưới ~/dev, và chỉ đưa lệnh cho bản sao mang dấu của lượt này.",
       "Sau --prepare và trước bản dựng đầu, việc của người chạy ở mỗi bản sao: cài gói (npm install hay bun install theo kho), cho xanh các lệnh kiểm không cần dịch vụ (ca c, d: không cơ sở dữ liệu, không chép dòng .env nào khác), ghi lệnh nào đã chạy, cùng một bộ ở hai nhánh; rồi audit --parts lần trước."
     ]
   }

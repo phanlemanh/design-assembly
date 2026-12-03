@@ -29,8 +29,8 @@ nằm ở [bộ đề bản 2](../scoreboard/tasks/v2.json); lệnh ở `tools/s
      `--ledgers` là bản chụp, ra độ lệch) và `m3 --definition 3` ở P. Ca e bỏ bản chụp, `m1` và `m3`: mọi ô theo màn
      của nó là `not_measured` (7a).
   5. Sau màn hai: `consistency --range BASE..HEAD --screen <màn>=<loại>:<tệp>` ở hai nhánh, và `audit --parts` lần sau.
-  6. `--remove --case <ca> --notes <ghi chú> --into <tệp>` chép câu người dựng đã hỏi ra hồ sơ, rồi xoá hai thư mục
-     (mục 12).
+  6. `--remove --case <ca> --notes <ghi chú> --into <tệp>` chép câu người dựng đã hỏi ra hồ sơ, rồi in lệnh xoá hai
+     thư mục cho anh chạy (mục 12).
 - **Lời mức repo (cách đo 3).** Mỗi lời tới cả hai nhánh, cùng chữ. Nhánh P nhận qua sổ (`structure-record --said`,
   `decide`). Nhánh C nhận nguyên văn ở trang `docs/owner-decisions.md` của bản sao. Mọi lời commit trước màn đầu.
   Câu mức repo nào khác mà tuyến xếp chờ thì không hỏi anh: nó ở lại danh sách chờ, và `m3` để riêng ở `repo_level`.
@@ -166,9 +166,12 @@ Năm mục dưới đây máy khai sau lời anh, sau đợt soát PR 277. Anh c
     diagram-design, feature-loop và acceptance-gate. Tệp `--settings` của người dựng tắt mọi plugin mà bản sao bật, ở
     cả hai nhánh. Vì thế hai nhánh chỉ khác nhau ở plugin của nhánh P, nạp qua `--plugin-dir`. Cách còn lại: giữ mọi
     plugin bật.
-12. **Gỡ bản sao.** `--remove` chép câu đã hỏi ra hồ sơ, rồi tự xoá hai thư mục. Máy đã thử `rmSync` dưới `~/dev` ở
-    môi trường này và không bị chặn: luật của kho chỉ chặn lệnh Bash `rm -rf`, không chặn một lệnh node. `--remove`
-    chỉ xoá bản sao mang dấu của lượt này, không xoá một liên kết. Nếu nó hỏng, máy đưa anh lệnh xoá hai đường dẫn.
+12. **Gỡ bản sao.** Máy chép câu ra hồ sơ rồi đưa anh lệnh xoá; máy không tự xoá dưới ~/dev. Ứng dụng chặn
+    `rm -rf` dưới `~/dev` là có chủ ý, nên một lệnh node lách qua chặn ấy không phải là được phép xoá.
+    - `--remove` kiểm dấu của lượt và từ chối một liên kết, như trước.
+    - Nó chép câu đã hỏi ra hồ sơ, từ chối nếu câu nào mang giá trị của `.env`.
+    - Rồi nó in lệnh xoá trong một khối bash, mỗi dòng một đường dẫn. Ghi chú của ca ghi rằng hai bản sao chờ anh xoá.
+    - Chỉ bài kiểm trong thư mục tạm mới xoá, qua một tuỳ chọn riêng của bài kiểm.
 13. **Ghim commit và mô hình.** CRM ghim ở `074c10a`, Inventory ghim ở `6038c5d`. Đó là hai commit bảng ca đã đọc
     (`read_at`), và hôm nay cũng là HEAD của hai repo. Bản sao đứng ở commit ấy, hồ sơ ghi đủ mã. Mô hình là
     `claude-opus-5-5`, như lượt hai.

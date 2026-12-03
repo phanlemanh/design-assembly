@@ -122,7 +122,8 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
 Sau lời chấm cuối và lượt sửa cuối, trước khi gỡ:
 `node tools/scoreboard_run.mjs --remove --notes <thư mục ghi chú> --into <thư mục ghi chú>/asked.json`. Lệnh chép mọi câu
 người dựng xếp ở `design/waiting/`, sổ `design/decisions.yaml` và các trang `wiki/decisions/*.md` họ viết hay sửa (đã commit
-hay chưa) vào tệp ấy, rồi gỡ đúng hai thư mục mà `copies.json` ghi, không thư mục nào khác. Nội dung tệp ấy vào trường `asked`
+hay chưa) vào tệp ấy, rồi in lệnh xoá đúng hai thư mục mà `copies.json` ghi, trong một khối bash, cho chủ repo chạy.
+Máy không tự xoá dưới `~/dev`; `copies.json` ghi rằng hai bản sao chờ chủ repo xoá. Nội dung tệp ấy vào trường `asked`
 của tệp lượt đo; lượt đo bản 2 xong mà thiếu `asked` là đỏ.
 
 ## Mở nhãn và phán

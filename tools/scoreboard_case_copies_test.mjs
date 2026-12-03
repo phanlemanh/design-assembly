@@ -22,6 +22,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 
+import { deletionBlock } from "./scoreboard_copies.mjs";
 import {
   builderCommands,
   caseCommand,
@@ -291,7 +292,12 @@ test("snapshot and remove work per case: the ledgers of copy P, then only that c
     true,
   );
   write(branchOf(d, "P"), { "design/waiting/q1.json": '{"question": "which grid?"}\n' });
-  const asked = removeCaseCopies({ notes, caseId: "d", into: path.join(notes, "asked-d.json") });
+  const asked = removeCaseCopies({
+    notes,
+    caseId: "d",
+    into: path.join(notes, "asked-d.json"),
+    deleteForTestOk: true,
+  });
   assert.deepEqual(
     asked.map((item) => `${item.branch} ${item.file}`),
     ["P design/waiting/q1.json"],
@@ -358,7 +364,7 @@ test("--remove takes only the copies this run made: another clone of the same so
   assert.equal(existsSync(path.join(away, "src/page.tsx")), true);
   rmSync(branchOf(ours, "P"));
   renameSync(away, branchOf(ours, "P"));
-  removeCaseCopies({ notes: mine, caseId: "d", into });
+  removeCaseCopies({ notes: mine, caseId: "d", into, deleteForTestOk: true });
   for (const copy of ours) assert.equal(existsSync(copy.dir), false);
   for (const copy of other) assert.equal(existsSync(copy.dir), true);
 });
@@ -394,8 +400,13 @@ test("the command line of a case: --prepare, --snapshot and --remove reach their
     "design/tokens.json",
   );
   const into = path.join(notes, "asked-d.json");
-  assert.match(say("--remove", "--case", "d", "--notes", notes, "--into", into), /case d/);
-  for (const copy of copies) assert.equal(existsSync(copy.dir), false);
+  const said = say("--remove", "--case", "d", "--notes", notes, "--into", into);
+  assert.match(said, /case d/);
+  // The command line never deletes: the owner runs the command it hands over.
+  for (const copy of copies) {
+    assert.equal(existsSync(copy.dir), true);
+    assert.ok(said.includes(`rm -rf -- '${copy.dir}'`), said);
+  }
   assert.equal(existsSync(into), true);
 });
 
@@ -452,7 +463,7 @@ test("--remove keeps nothing that carries the licence value, and its message nev
   assert.equal(existsSync(into), false);
   for (const copy of copies) assert.equal(existsSync(copy.dir), true);
   write(branchOf(copies, "P"), { "design/waiting/q.json": '{"question": "which list?"}\n' });
-  assert.equal(removeCaseCopies({ notes, caseId: "b", into }).length, 1);
+  assert.equal(removeCaseCopies({ notes, caseId: "b", into, deleteForTestOk: true }).length, 1);
   assert.doesNotMatch(readFileSync(into, "utf8"), new RegExp(VALUE));
 });
 
@@ -534,4 +545,33 @@ test("a clone is pinned at the commit the case set read, checked out in both cop
     /has no commit 0123abc/,
   );
   assert.deepEqual(readdirSync(empty), []);
+});
+
+test("--remove never deletes a copy by itself: it keeps the questions, hands the owner the delete command, and notes the copies wait for him", () => {
+  const root = temp("root");
+  const notes = temp("notes");
+  const copies = prepare({ caseId: "a", spec: { from: "floor" }, root, notes });
+  write(branchOf(copies, "P"), { "design/waiting/q.json": '{"question": "which list?"}\n' });
+  const into = path.join(notes, "asked-a.json");
+  const asked = removeCaseCopies({ notes, caseId: "a", into });
+  assert.equal(asked.length, 1);
+  assert.equal(existsSync(into), true);
+  for (const copy of copies) assert.equal(existsSync(copy.dir), true);
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  assert.match(record.awaiting_deletion.since, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(record.awaiting_deletion.by, "owner");
+  const block = deletionBlock(caseNotes(notes, "a"));
+  const lines = block.split("\n");
+  assert.equal(lines[0], "```bash");
+  assert.equal(lines.at(-1), "```");
+  assert.deepEqual(
+    lines.slice(1, -1),
+    copies.map((copy) => `rm -rf -- '${copy.dir}'`),
+  );
+  // Handed over once: a second --remove does not copy the questions again.
+  assert.throws(
+    () => removeCaseCopies({ notes, caseId: "a", into: path.join(notes, "again.json") }),
+    /waiting for the owner to delete them/,
+  );
+  assert.equal(existsSync(path.join(notes, "again.json")), false);
 });

@@ -25,7 +25,7 @@ Luật, giữ bởi `make scoreboard-check` (`tools/scoreboard.mjs`, bài kiểm
 
 `tools/scoreboard_copies.mjs`, gọi qua `tools/scoreboard_run.mjs` (`--prepare`, `--snapshot`, `--remove`), dựng hai bản sao
 của một lượt đo trong hai thư mục tên trung tính ngay dưới `~/dev/`, chụp sổ lúc mỗi bản dựng bắt đầu, và chép các câu người
-dựng hỏi vào hồ sơ lượt đo trước khi gỡ bản sao. Lượt đo ghi `"method_version": 2` thì `make scoreboard-check` giữ thêm: chấm
+dựng hỏi vào hồ sơ lượt đo, rồi in lệnh xoá bản sao cho chủ repo chạy: máy không tự xoá dưới `~/dev`. Lượt đo ghi `"method_version": 2` thì `make scoreboard-check` giữ thêm: chấm
 từng màn có «cả hai» và «không cái nào», số M1 xong và được niêm cùng nhãn, và trường `asked`. Lượt đo ghi
 `"method_version": 3` đo theo định nghĩa bản 3 và giữ thêm: các ô của định nghĩa bản 3, độ lệch trước và sau khi gạch được
 niêm cùng nhãn, và lời mức repo ở `repository_words`. Cách làm từng bước: [blind-verdicts.md](blind-verdicts.md).
@@ -35,7 +35,7 @@ Lượt đo trên bộ ca (bộ đề bản 2, `tools/scoreboard_case_copies.mjs
 nhận `--case <ca>`, và dựng, chụp hay gỡ đúng hai bản sao của ca ấy, hồ sơ ở `<ghi chú>/case-<ca>/copies.json`. Ca sàn lát
 một sàn bằng repo-setup rồi chép sang bản kia; ca repo thật `git clone --local` rồi gỡ remote, repo thật chỉ được đọc; dòng
 giấy phép vào `.env` của bản sao khi git bỏ qua tệp ấy, không in, không ghi vào hồ sơ. Clone đứng ở commit ghim trong bộ
-đề. Mỗi bản sao mang dấu của lượt trong `.git/config`; `--remove` chỉ xoá bản sao mang đúng dấu ấy, không xoá một liên
+đề. Mỗi bản sao mang dấu của lượt trong `.git/config`; `--remove` chỉ đưa lệnh xoá cho bản sao mang đúng dấu ấy, không cho một liên
 kết, và không ghi câu hỏi nào mang giá trị của `.env`. `--builder --case <ca> --screen <màn>` in lệnh của người dựng hai
 nhánh: cùng mô hình, cờ và tệp settings cấm đọc `.env`, tắt plugin của bản sao; plugin của nhánh P, tệp settings và danh
 sách lõi rỗng nằm ở `<ghi chú>-plugin`. Ở cách đo 3, D1 đến D3 và số máy đếm của mỗi ca được niêm phong cùng nhãn.

@@ -3,9 +3,10 @@
 // two new folders with neutral names directly under a trusted root (~/dev by default): a headless
 // builder in an untrusted folder, such as a session's scratchpad, does not load the copy's CLAUDE.md,
 // AGENTS.md or rules, and the first run lost a quarter of a million tokens finding that out. Which
-// folder is which branch stays in the notes of the run, never in the copies. Before the copies go,
+// folder is which branch stays in the notes of the run, never in the copies. When the run is done,
 // what the builders asked (the waiting list, the ledger of decisions, decision pages) is copied into
-// the run's record. A snapshot keeps the ledgers of a copy as they stand when a build starts, so the
+// the run's record, and the owner gets the command that deletes the copies: the machine deletes
+// nothing under the root itself, since the app blocks that on purpose (decision 0166). A snapshot keeps the ledgers of a copy as they stand when a build starts, so the
 // deviation of the other branch is measured against what that build could read.
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -283,12 +284,30 @@ const leakProblem = (made, asked) => {
   return null;
 };
 
-// Copy what the builders asked into `into`, then remove the copies the notes name, and only those.
-export function removeCopies({ notes, into }) {
+// The command that deletes the copies, one path a line, for the owner to run.
+const quote = (text) => `'${String(text).replaceAll("'", "'\\''")}'`;
+const deletionLines = (made) => made.map((copy) => `rm -rf -- ${quote(path.resolve(copy.dir))}`);
+export const deletionBlock = (notes) => {
+  const record = path.join(notes ?? "", RECORD);
+  const kept = existsSync(record) ? JSON.parse(readFileSync(record, "utf8")) : {};
+  if (!kept.awaiting_deletion) throw new Error(`no copies in ${record} wait for the owner`);
+  return ["```bash", ...kept.awaiting_deletion.command, "```"].join("\n");
+};
+
+// Copy what the builders asked into `into`, then hand the owner the command that deletes the copies
+// the notes name, and only those; the notes say they wait for him. Only a test, in temporary
+// folders, deletes them here, and only when it says so.
+export function removeCopies({ notes, into, deleteForTestOk = false }) {
   const record = path.join(notes ?? "", RECORD);
   if (!notes || !existsSync(record)) throw new Error(`no copies are recorded in ${record}`);
   if (!into) throw new Error("--into names the file of the run's record that keeps the questions");
-  const { root, made } = JSON.parse(readFileSync(record, "utf8"));
+  const kept = JSON.parse(readFileSync(record, "utf8"));
+  const { root, made } = kept;
+  if (kept.awaiting_deletion) {
+    throw new Error(
+      `the copies of ${record} were handed over on ${kept.awaiting_deletion.since}: they are waiting for the owner to delete them`,
+    );
+  }
   for (const copy of made) {
     if (!madeByThisRun(copy, root)) {
       throw new Error(
@@ -301,7 +320,13 @@ export function removeCopies({ notes, into }) {
   if (leak) throw new Error(leak);
   mkdirSync(path.dirname(into), { recursive: true });
   writeFileSync(into, `${JSON.stringify(asked, null, 2)}\n`);
-  for (const copy of made) rmSync(copy.dir, { recursive: true, force: true });
-  rmSync(record);
+  if (deleteForTestOk) {
+    for (const copy of made) rmSync(copy.dir, { recursive: true, force: true });
+    rmSync(record);
+    return asked;
+  }
+  const since = new Date().toISOString().slice(0, 10);
+  const waiting = { since, by: "owner", command: deletionLines(made) };
+  writeFileSync(record, `${JSON.stringify({ ...kept, awaiting_deletion: waiting }, null, 2)}\n`);
   return asked;
 }

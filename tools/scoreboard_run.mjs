@@ -12,7 +12,7 @@
 //   node tools/scoreboard_run.mjs --snapshot --from DIR --into DIR
 //   node tools/scoreboard_run.mjs --remove --notes DIR --into FILE
 //     the copies of a run, made in trusted folders, the ledgers as a build starts, and the questions
-//     kept before the copies go (tools/scoreboard_copies.mjs)
+//     kept, with the command the owner runs to delete the copies (tools/scoreboard_copies.mjs)
 //   node tools/scoreboard_run.mjs --prepare --case ID --tag TAG --notes DIR [--root DIR] [--repo-setup DIR]
 //   node tools/scoreboard_run.mjs --snapshot --case ID --notes DIR --screen SCREEN
 //   node tools/scoreboard_run.mjs --builder --case ID --notes DIR --screen SCREEN
@@ -39,7 +39,12 @@ import {
   SCREEN_KEYS,
   screensOfTasks,
 } from "./scoreboard_case_run.mjs";
-import { prepareCopies, removeCopies, snapshotLedgers } from "./scoreboard_copies.mjs";
+import {
+  deletionBlock,
+  prepareCopies,
+  removeCopies,
+  snapshotLedgers,
+} from "./scoreboard_copies.mjs";
 import { caseCommand } from "./scoreboard_case_copies.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -750,7 +755,10 @@ const main = (args) => {
         notes: option(args, "--notes", ""),
         into: option(args, "--into", ""),
       });
-      console.log(`${asked.length} file(s) the builders wrote, kept; the copies are removed`);
+      const block = deletionBlock(option(args, "--notes", ""));
+      console.log(
+        `${asked.length} file(s) the builders wrote, kept. The machine deletes nothing under the root: run this to delete the copies:\n${block}`,
+      );
     } else if (flag === "--trend") {
       const lines = trend(readRuns().map((r) => r.run));
       console.log(lines.length > 0 ? lines.join("\n") : "no run yet");

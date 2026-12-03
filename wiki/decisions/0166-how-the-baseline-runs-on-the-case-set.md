@@ -21,7 +21,7 @@ Accepted, 2026-12-03, cho tám chỗ máy tự chọn của [tờ chạy](../../
 nguyên văn ở mục «Lời chủ repo» của tờ.
 
 Năm mục 9 đến 13 máy khai sau lời anh, sau đợt soát PR 277: lệnh kiểm không cần dịch vụ, K2 tính cả ca d, plugin khác
-tắt ở hai nhánh, `--remove` tự xoá, ghim commit và mô hình. Các mục ấy chờ anh gạch (N1); trang này ghi chúng là đề xuất.
+tắt ở hai nhánh, cách gỡ bản sao, ghim commit và mô hình. Các mục ấy chờ anh gạch (N1); trang này ghi chúng là đề xuất.
 
 ## Context
 
@@ -43,6 +43,9 @@ Công cụ của tờ điểm chỉ biết ba màn của ứng dụng mẫu (b�
   - lệnh gỡ nhận bản sao clone, vì gốc của nó không là commit BASE; vì một clone khác của cùng nguồn có cùng gốc, mỗi
     bản sao mang một dấu ngẫu nhiên của lượt trong `.git/config`, và lệnh gỡ đòi đúng dấu ấy, không xoá một liên kết;
   - lệnh gỡ không ghi câu hỏi nào mang giá trị của `.env` của bản sao, và lời báo không nói giá trị;
+  - máy chép câu ra hồ sơ rồi đưa anh lệnh xoá; máy không tự xoá dưới ~/dev. Ứng dụng chặn `rm -rf` dưới `~/dev` có chủ
+    ý, và một lệnh node lách qua chặn ấy không phải là được phép xoá. Ghi chú ghi rằng bản sao chờ chủ repo xoá; chỉ
+    bài kiểm trong thư mục tạm xoá, qua một tuỳ chọn riêng. Cách này giữ cho cả bản sao của ứng dụng mẫu;
   - clone đứng ở commit ghim trong bộ đề (commit bảng ca đã đọc);
   - plugin của nhánh P, tệp settings của người dựng và danh sách lõi rỗng nằm ở `<notes>-plugin`, ngoài bản sao và ngoài
     ghi chú.

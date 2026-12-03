@@ -24,6 +24,7 @@ import path from "node:path";
 
 import {
   RECORD,
+  deletionBlock,
   git,
   markCopy,
   neutralName,
@@ -289,9 +290,10 @@ export function builderCommands({ lab, notes, caseId, screen }) {
   });
 }
 
-// What the builders of the case asked, kept; then the case's copies go, and only those.
-export const removeCaseCopies = ({ notes, caseId, into }) =>
-  removeCopies({ notes: notes ? caseNotes(notes, caseId) : notes, into });
+// What the builders of the case asked, kept; then the owner gets the command that deletes the case's
+// copies, and only those.
+export const removeCaseCopies = ({ notes, caseId, into, deleteForTestOk = false }) =>
+  removeCopies({ notes: notes ? caseNotes(notes, caseId) : notes, into, deleteForTestOk });
 
 // The floor repo-setup lays, by the preset task set 2 names; the same words in every copy.
 export const repoSetupFloor = (dir, floor) => (target) =>
@@ -372,5 +374,6 @@ export const caseCommand = (flag, args, { lab, tasks, home }) => {
       .join("\n");
   }
   const asked = removeCaseCopies({ notes, caseId, into: option(args, "--into", "") });
-  return `${asked.length} file(s) the builders of case ${caseId} wrote, kept; its copies are removed`;
+  const block = deletionBlock(caseNotes(notes, caseId));
+  return `${asked.length} file(s) the builders of case ${caseId} wrote, kept. The machine deletes nothing under the root: run this to delete the case's copies:\n${block}`;
 };

@@ -497,7 +497,7 @@ test("method 2: --remove copies the builders' questions and decision pages into 
   const stranger = path.join(root, "someone-else");
   mkdirSync(stranger);
   const into = path.join(notes, "asked.json");
-  const asked = removeCopies({ notes, into });
+  const asked = removeCopies({ notes, into, deleteForTestOk: true });
   const files = asked.map((item) => `${item.branch} ${item.file}`).sort();
   assert.deepEqual(files, ["P design/waiting/q1.json", "P wiki/decisions/0002-layout.md"]);
   assert.match(asked.find((item) => item.file.endsWith("q1.json")).text, /which surface/);
@@ -527,7 +527,7 @@ test("method 2: --remove works on a copy with a large untracked node_modules, an
   plantModules(p);
   mkdirSync(path.join(p, "design/waiting"), { recursive: true });
   writeFileSync(path.join(p, "design/waiting/q2.local.json"), '{"question": "which list?"}\n');
-  const asked = removeCopies({ notes, into: path.join(notes, "asked.json") });
+  const asked = removeCopies({ notes, into: `${notes}/asked.json`, deleteForTestOk: true });
   assert.deepEqual(
     asked.map((item) => `${item.branch} ${item.file}`),
     ["P design/waiting/q2.local.json"],

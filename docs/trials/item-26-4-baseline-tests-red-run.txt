@@ -482,3 +482,14 @@ test at tools/scoreboard_case_run_test.mjs:293:1
 ℹ tests 30
 ℹ pass 20
 ℹ fail 10
+
+
+# Third red run, 2026-12-03: --remove hands the owner the delete command and deletes nothing under the
+# root by itself; tests delete only through deleteForTestOk. `node --test tools/scoreboard_case_copies_test.mjs
+# tools/scoreboard_run_test.mjs`, deletionBlock stubbed; the tests that delete in temporary folders already pass the option.
+
+✖ the command line of a case: --prepare, --snapshot and --remove reach their case, under the trusted root of the home given (417.870833ms)
+✖ --remove never deletes a copy by itself: it keeps the questions, hands the owner the delete command, and notes the copies wait for him (305.901709ms)
+ℹ tests 48
+ℹ pass 46
+ℹ fail 2
