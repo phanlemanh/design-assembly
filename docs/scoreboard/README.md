@@ -61,15 +61,20 @@ node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<
 
 `tools/scoreboard_consistency.mjs` (bài kiểm `tools/scoreboard_consistency_test.mjs`) đếm ở mọi repo, có sổ của plugin hay
 không, và in mỗi thước hai số: `counted` là phần lượt đo dựng hay chạm vào (câu 1a, số được phán), `repo` là cả repo ở HEAD
-(chẩn đoán). Nó bỏ tệp kiểm, cấu hình, mã sinh ra, thư viện nền (`components/ui/`, `packages/ui/`) và tệp của khối lấy từ
-nguồn ngoài, và nêu những gì đã bỏ ở `left_out`. Cách đếm và đường lùi:
+(chẩn đoán). Nó bỏ tệp kiểm, cấu hình, mã sinh ra, thư viện nền (`components/ui/`, `packages/ui/`), tệp của khối lấy từ
+nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đúng như một bản plugin đã phát hành, và nêu những gì đã bỏ
+ở `left_out`; mọi thư mục khác được đếm, kể cả `design/`. Lệnh từ chối chạy khi không có `--screen` nào, khi bản sao không
+đứng ở HEAD của dải, hay khi bản sao có sửa đổi chưa commit. Cách đếm và đường lùi:
 [quyết định 0165](../../wiki/decisions/0165-how-the-consistency-measures-count.md).
 
 - **D1:** nhu cầu của một linh kiện theo sổ khối khi có, không thì theo danh sách đóng mười bốn nhu cầu (`needs_from`);
-  linh kiện không thuộc nhu cầu nào nêu ở `no_need`, linh kiện repo tự ghép ở `composed`, phần của linh kiện ghép ở `parts`.
-- **D2:** khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại (`template_from`); thiếu tệp màn, hay
+  linh kiện không thuộc nhu cầu nào nêu ở `no_need`, linh kiện repo tự ghép ở `composed`, linh kiện repo định nghĩa chỉ trên
+  một phần tử của một nhu cầu (mang nhu cầu ấy) ở `wrappers`, phần của linh kiện ghép ở `parts`.
+- **D2:** khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại (`template_from`; «page+first-screen»
+  khi trang có mà màn mẫu của nó không có); thiếu tệp màn, hay
   một màn một mình không trang, thì không cho số (`not_compared`).
 - **D3:** cùng luật giá trị viết thẳng với M1, ở mọi thư mục mã, không cần sổ token.
 
 Ngưỡng bản 5: D1, D2, D3 của nhánh P bằng 0 ở mọi ca (câu 2a, 3a, 4a); K2 cộng mọi màn của các ca có người quyết (câu 5a);
-ngưỡng đọc theo màn chỉ phán màn của ca có người quyết (câu 7a, `scope`).
+ngưỡng đọc theo màn chỉ phán màn của ca có người quyết (câu 7a, `scope`). Hai lựa chọn của máy, không có trong lời chủ repo,
+chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted` và D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch).

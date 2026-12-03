@@ -5,7 +5,7 @@
 // Run with `node --test tools/scoreboard_consistency_test.mjs`.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -153,6 +153,9 @@ test("D1: a need the run used with a component the repository did not use for it
   assert.ok(D1.no_need.includes("Toolbar"));
 });
 
+// One screen of the run, enough to count D1 and D3 (D2 then says it has nothing to compare it with).
+const ONE_FORM = [{ id: "b", kind: "form", file: "app/b/page.tsx" }];
+
 test("D1: a component the repository composes in its own code answers no need itself; what it draws does", () => {
   const dir = repo();
   const base = commit(dir, {
@@ -172,7 +175,7 @@ test("D1: a component the repository composes in its own code answers no need it
       "}",
     ),
   });
-  const { D1 } = countConsistency({ repo: dir, base, head, screens: [] });
+  const { D1 } = countConsistency({ repo: dir, base, head, screens: ONE_FORM });
   assert.equal(D1.counted, 0, JSON.stringify(D1.needs));
   assert.deepEqual(D1.composed, ["RenameDialog", "SaveButton"]);
   assert.ok(!D1.no_need.includes("RenameDialog"));
@@ -200,7 +203,7 @@ test("D1: a part of a compound component (InputGroupButton of InputGroup) is not
       "}",
     ),
   });
-  const { D1 } = countConsistency({ repo: dir, base, head, screens: [] });
+  const { D1 } = countConsistency({ repo: dir, base, head, screens: ONE_FORM });
   assert.equal(D1.counted, 0, JSON.stringify(D1.needs));
   assert.deepEqual(D1.parts, ["InputGroupButton"]);
   // Alert answers a need of its own, so AlertDialog is not a part of it.
@@ -459,4 +462,166 @@ test("the counting command prints the three measures for a range and its screens
   );
   assert.equal(wrong.status, 2);
   assert.match(wrong.stderr, /ID=KIND:FILE/);
+});
+
+// ---- the review of PR 276 ----
+
+test("the counter refuses a range given with no screen: D2 is never a silent 0", () => {
+  const { dir, base, head } = plain();
+  assert.throws(() => countConsistency({ repo: dir, base, head, screens: [] }), /no screen/);
+  assert.throws(() => countConsistency({ repo: dir, base, head }), /no screen/);
+  const run = spawnSync(
+    process.execPath,
+    [
+      path.join(ROOT, "tools/scoreboard_count.mjs"),
+      "consistency",
+      "--repo",
+      dir,
+      "--range",
+      `${base}..${head}`,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /no screen/);
+});
+
+test("the counter refuses a copy with edits not committed: the ledgers and screens are read from it", () => {
+  const { dir, base, head } = plain();
+  writeFileSync(path.join(dir, "app/vendors/page.tsx"), "export default function Page() {}\n");
+  assert.throws(() => countConsistency({ repo: dir, base, head, screens: LISTS }), /not committed/);
+  // A file git does not follow changes nothing the counter reads, and is no reason to refuse.
+  git(dir, "checkout", "-q", "--", "app/vendors/page.tsx");
+  writeFileSync(path.join(dir, "notes.txt"), "a note\n");
+  assert.equal(countConsistency({ repo: dir, base, head, screens: LISTS }).D2.counted, 1);
+});
+
+test("the plugin's tool as one of its versions ships it is left out and said; what the run wrote beside it, and design/, count", () => {
+  const PLUGIN_TOOL = "plugins/design-assembly/templates/tools/design-assembly/color.mjs";
+  const dir = repo();
+  const base = commit(dir, BEFORE);
+  const head = commit(dir, {
+    ...BUILT,
+    "tools/design-assembly/color.mjs": readFileSync(path.join(ROOT, PLUGIN_TOOL), "utf8"),
+    "tools/design-assembly/mine.mjs": lines('export const brand = "#ff0000";'),
+    "design/extra.css": lines(".x {", "  margin: 3px;", "}"),
+  });
+  const { D3, left_out } = countConsistency({ repo: dir, base, head, screens: LISTS });
+  const files = new Set(D3.found.map((found) => found.file));
+  assert.ok(files.has("tools/design-assembly/mine.mjs"), JSON.stringify(D3.found));
+  assert.ok(files.has("design/extra.css"), JSON.stringify(D3.found));
+  assert.ok(!files.has("tools/design-assembly/color.mjs"), JSON.stringify(D3.found));
+  assert.equal(D3.counted, 4, JSON.stringify(D3.found));
+  assert.ok(
+    left_out.some((rule) => /tools\/design-assembly\/color\.mjs/.test(rule)),
+    JSON.stringify(left_out),
+  );
+});
+
+test("D1: a component the repository defines over one element of a need answers that need, so a raw element beside it counts", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    "src/components/Button.tsx": lines(
+      "export function Button(props) {",
+      '  return <button type="button" {...props} />;',
+      "}",
+    ),
+    "src/app/a/page.tsx": lines(
+      'import { Button } from "@/components/Button";',
+      "export default function Page() {",
+      "  return <main><Button>Go</Button></main>;",
+      "}",
+    ),
+  });
+  const head = commit(dir, {
+    "src/app/b/page.tsx": lines(
+      "export default function Page() {",
+      "  return <main><button>Go</button></main>;",
+      "}",
+    ),
+  });
+  const screens = [{ id: "b", kind: "form", file: "src/app/b/page.tsx" }];
+  const { D1 } = countConsistency({ repo: dir, base, head, screens });
+  assert.equal(D1.counted, 1, JSON.stringify(D1.needs));
+  const button = D1.needs.find((need) => need.need === "button");
+  assert.deepEqual(button.before, ["Button"]);
+  assert.deepEqual(button.built, ["button"]);
+  assert.deepEqual(D1.wrappers, [{ name: "Button", need: "button" }]);
+  // The whole repository: Button and the raw button, two components for one need.
+  assert.equal(D1.repo, 1);
+});
+
+test("D1: a name that starts with another component's is a part only when drawn inside it (IconButton is no part of Icon)", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    "app/a/page.tsx": lines(
+      "export default function Page() {",
+      '  return <main><Icon name="x" /><Button>Go</Button></main>;',
+      "}",
+    ),
+  });
+  const head = commit(dir, {
+    "app/b/page.tsx": lines(
+      "export default function Page() {",
+      "  return <main><IconButton /></main>;",
+      "}",
+    ),
+    // A part drawn in a helper of its own, outside its head: the head is a compound all the same,
+    // since another part of no need holds it.
+    "app/b/nav.tsx": lines(
+      "export function Nav() {",
+      "  const entry = () => <SidebarMenuSubButton>Go</SidebarMenuSubButton>;",
+      "  return (",
+      "    <SidebarMenuSubItem>",
+      "      <SidebarMenuSub>{entry()}</SidebarMenuSub>",
+      "    </SidebarMenuSubItem>",
+      "  );",
+      "}",
+    ),
+  });
+  const { D1 } = countConsistency({ repo: dir, base, head, screens: ONE_FORM });
+  assert.deepEqual(D1.parts, ["SidebarMenuSubButton", "SidebarMenuSubItem"]);
+  const button = D1.needs.find((need) => need.need === "button");
+  assert.deepEqual(button.built, ["IconButton"]);
+  assert.equal(D1.counted, 1);
+});
+
+test("D2: a screen laid out as its template that uses a component the page forbids is off", () => {
+  const dir = repo();
+  const base = commit(dir, LEDGERED_BEFORE);
+  const head = commit(dir, {
+    ...LEDGERED_BUILT,
+    "app/partners/page.tsx": lines(
+      "export default function Page() {",
+      "  return (",
+      '    <ListFrame title="Partners">',
+      "      <DataTable rows={[]}>",
+      "        <Card />",
+      "      </DataTable>",
+      "    </ListFrame>",
+      "  );",
+      "}",
+    ),
+  });
+  const screens = [
+    { id: "teams", kind: "list", file: "app/teams/page.tsx" },
+    { id: "partners", kind: "list", file: "app/partners/page.tsx" },
+  ];
+  const { D2 } = countConsistency({ repo: dir, base, head, screens });
+  const partners = D2.screens.find((screen) => screen.id === "partners");
+  assert.equal(partners.layout, "ListFrame > DataTable");
+  assert.equal(partners.off, true);
+  assert.match(partners.why, /Card.*forbids/);
+  assert.equal(D2.counted, 1);
+});
+
+test("D2: a page whose reference screen is not at the head keeps its frame, and says the first screen stood in", () => {
+  const { dir, base } = ledgered();
+  git(dir, "rm", "-q", "app/orders/page.tsx");
+  git(dir, "commit", "-q", "-m", "drop the reference");
+  const head = git(dir, "rev-parse", "HEAD");
+  const { D2 } = countConsistency({ repo: dir, base, head, screens: LEDGERED_SCREENS });
+  const [teams] = D2.screens;
+  assert.equal(teams.template_from, "page+first-screen");
+  assert.equal(teams.reference, "app/teams/page.tsx");
 });

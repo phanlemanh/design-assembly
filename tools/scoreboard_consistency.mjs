@@ -16,6 +16,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { isByHand } from "../plugins/design-assembly/templates/tools/design-assembly/intake-ledger.mjs";
 import { withoutComments as blankComments } from "../plugins/design-assembly/templates/tools/design-assembly/patterns.mjs";
@@ -51,8 +52,6 @@ const NOT_SOURCE = [
   /\.(test|spec|stories)\.[cm]?[jt]sx?$/,
   /\.d\.ts$/,
   /(^|\/)[^/]*\.config\.[cm]?[jt]s$/,
-  /^tools\/design-assembly\//,
-  /^design\//,
 ];
 // The base library a repository takes in whole (the shadcn convention): its values are the
 // source's, and its tags define components rather than use them for a need.
@@ -60,7 +59,64 @@ const LIBRARY = /(^|\/)(components\/ui|packages\/ui)\//;
 const LEFT_OUT = [
   "tests, stories, configuration (*.config.*), type declarations (.d.ts), generated code and build folders (node_modules, dist, build, out, coverage, .next, .turbo, generated)",
   "the base library taken in whole: every file under a components/ui/ folder (the shadcn convention) or under packages/ui/ (the ui package of a monorepo)",
+  "the plugin's own tool: a file under tools/design-assembly/ whose content is one the plugin has shipped at that path (a blob of plugins/design-assembly/templates/tools/design-assembly/ in the history of the design-assembly repository); a file there that the plugin never shipped is the run's, and is counted",
 ];
+
+// ---- the plugin's own tool, as it ships it ----
+
+// The setup the plugin writes into a repository is the run's work and is counted (src/, design/),
+// except its tool: tools/design-assembly/ is copied whole from one version of the plugin, and a
+// person never edits it by hand. A file there is the plugin's when its blob is one the plugin has
+// shipped at the same path; any other file there is code the run wrote.
+const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SHIPPED_FROM = "plugins/design-assembly/templates/tools/design-assembly/";
+const SHIPPED_TO = "tools/design-assembly/";
+const shippedBlobs = (pluginRepo) => {
+  const log = git(
+    pluginRepo,
+    "log",
+    "--all",
+    "--format=",
+    "--raw",
+    "--no-abbrev",
+    "--no-renames",
+    "--",
+    SHIPPED_FROM,
+  );
+  if (log.status !== 0) {
+    throw new Error(`git cannot read the plugin's tool in ${pluginRepo}: ${log.stderr}`);
+  }
+  // Both sides of each change: a version a merge brought in shows only as the side a later change
+  // left. The tree as it stands adds the versions no change has left yet.
+  const shipped = new Set();
+  const add = (file, blob) => {
+    if (file.startsWith(SHIPPED_FROM) && !/^0+$/.test(blob)) {
+      shipped.add(`${file.slice(SHIPPED_FROM.length)}\0${blob}`);
+    }
+  };
+  for (const line of log.stdout.split("\n")) {
+    const found = /^:\d+ \d+ ([0-9a-f]+) ([0-9a-f]+) \w+\t(.+)$/.exec(line);
+    if (found) [found[1], found[2]].forEach((blob) => add(found[3], blob));
+  }
+  const now = git(pluginRepo, "ls-tree", "-r", "HEAD", "--", SHIPPED_FROM);
+  for (const line of now.stdout.split("\n")) {
+    const found = /^\d+ blob ([0-9a-f]+)\t(.+)$/.exec(line);
+    if (found) add(found[2], found[1]);
+  }
+  return shipped;
+};
+const pluginFilesAt = (repo, rev, shipped) => {
+  const listed = git(repo, "ls-tree", "-r", rev, "--", SHIPPED_TO);
+  if (listed.status !== 0)
+    throw new Error(`git cannot list ${SHIPPED_TO} at ${rev}: ${listed.stderr}`);
+  return new Set(
+    listed.stdout
+      .split("\n")
+      .map((line) => /^\d+ blob ([0-9a-f]+)\t(.+)$/.exec(line))
+      .filter((found) => found && shipped.has(`${found[2].slice(SHIPPED_TO.length)}\0${found[1]}`))
+      .map((found) => found[2]),
+  );
+};
 
 // ---- D1: the needs, from the closed list and the catalog ----
 
@@ -128,10 +184,10 @@ export function needOf(tag, rest = "") {
 // identifier is a type argument (useState<Item>), and one followed by extends a type parameter.
 const TAG =
   /(?<![\w$.)\]])<([A-Za-z][A-Za-z0-9]*)(?:\.[A-Za-z0-9.]+)?(?!\s+extends\b)(?=[\s/>]|$)/g;
+const everyTagOfLine = (text) =>
+  [...text.matchAll(TAG)].map((m) => ({ name: m[1], rest: text.slice(m.index + m[0].length) }));
 const tagsOfLine = (text) =>
-  [...text.matchAll(TAG)]
-    .map((m) => ({ name: m[1], rest: text.slice(m.index + m[0].length) }))
-    .filter(({ name }) => /^[A-Z]/.test(name) || ELEMENTS.has(name));
+  everyTagOfLine(text).filter(({ name }) => /^[A-Z]/.test(name) || ELEMENTS.has(name));
 
 // One set of labels joined when one component carries two of them: the catalog's need and the
 // closed list's need of the same component are one need.
@@ -154,23 +210,100 @@ const DEFINES = /\b(?:function|const|let|class)\s+([A-Z][A-Za-z0-9]*)\b/g;
 const definedIn = (lines) =>
   new Set(lines.flatMap((line) => [...line.text.matchAll(DEFINES)].map((m) => m[1])));
 
-// A part of a compound component: a name that starts with the name of another component used in
-// the repository, one that answers no need of the list itself (InputGroupButton of InputGroup,
-// SidebarMenuButton of SidebarMenu). AlertDialog is no part of Alert: Alert answers a need.
-const partOf = (seen) => (name) => {
-  for (const at of [...name.matchAll(/[A-Z]/g)].map((m) => m.index).filter((i) => i > 1)) {
-    const head = name.slice(0, at);
-    if (seen.has(head) && needOf(head) === null) return true;
+const byFile = (lines) => {
+  const files = new Map();
+  for (const line of lines) {
+    if (!files.has(line.file)) files.set(line.file, []);
+    files.get(line.file).push(line);
   }
-  return false;
+  return files;
 };
 
-function countNeeds({ before, built, head, catalog, composed }) {
+// A component the repository defines over one element of a need, and nothing else (a Button that
+// draws one <button>), is the repository's own component for that need: it answers the need, and
+// the element inside its definition is its own, not a second use. A definition runs from a line that
+// starts with it at the left margin to the next such line.
+const TOP =
+  /^(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function|const|let|var|class|type|interface)\s+([A-Za-z_$][\w$]*)/;
+const wrappersIn = (lines) => {
+  const wrappers = new Map();
+  const absorbed = new Set();
+  for (const [file, rows] of byFile(lines)) {
+    const definitions = [];
+    for (const row of [...rows].sort((a, b) => a.line - b.line)) {
+      const top = TOP.exec(row.text);
+      if (top) definitions.push({ name: top[1], rows: [] });
+      definitions.at(-1)?.rows.push(row);
+    }
+    for (const { name, rows: own } of definitions) {
+      if (!/^[A-Z]/.test(name)) continue;
+      const drawn = own.flatMap((row) =>
+        everyTagOfLine(row.text).map((tag) => ({ ...tag, at: `${file}:${row.line}` })),
+      );
+      if (drawn.length !== 1 || !/^[a-z]/.test(drawn[0].name)) continue;
+      const need = needOf(drawn[0].name, drawn[0].rest);
+      if (!need) continue;
+      wrappers.set(name, need);
+      absorbed.add(drawn[0].at);
+    }
+  }
+  return { wrappers, absorbed };
+};
+
+// Which components each component is drawn inside, in the files as they stand.
+const nestingIn = (...revisions) => {
+  const inside = new Map();
+  const walk = (nodes, above) => {
+    for (const node of nodes) {
+      if (!inside.has(node.name)) inside.set(node.name, new Set());
+      above.forEach((name) => inside.get(node.name).add(name));
+      walk(node.children, node.name ? [...above, node.name] : above);
+    }
+  };
+  for (const [, rows] of revisions.flatMap((lines) => [...byFile(lines)])) {
+    const text = [...rows]
+      .sort((a, b) => a.line - b.line)
+      .map((row) => row.text)
+      .join("\n");
+    walk(jsxForest(text), []);
+  }
+  return inside;
+};
+
+// A part of a compound component: a name that starts with the name of another component, the head,
+// which answers no need of the list itself and is a compound in the repository: the name is drawn
+// inside the head (InputGroupButton inside InputGroup), or another part of no need is drawn with the
+// head, one inside the other (SidebarMenuSub inside SidebarMenuSubItem, so SidebarMenuSubButton drawn
+// in a helper of its own is a part too). IconButton drawn beside an Icon is no part of it; AlertDialog
+// is no part of Alert, which answers a need.
+const startsWith = (name, head) =>
+  name.length > head.length && name.startsWith(head) && /[A-Z]/.test(name[head.length]);
+const partOf = (inside) => {
+  const compound = (head) =>
+    [...inside].some(
+      ([other, above]) =>
+        startsWith(other, head) &&
+        needOf(other) === null &&
+        (above.has(head) || inside.get(head)?.has(other)),
+    );
+  return (name) => {
+    for (const at of [...name.matchAll(/[A-Z]/g)].map((m) => m.index).filter((i) => i > 1)) {
+      const head = name.slice(0, at);
+      if (needOf(head) !== null || !inside.has(head)) continue;
+      if (inside.get(name)?.has(head) || compound(head)) return true;
+    }
+    return false;
+  };
+};
+
+function countNeeds({ before, built, head, catalog, composed, wrappers, inside }) {
   const labels = unionFind();
-  const isPart = partOf(new Set([...before, ...built, ...head].map((tag) => tag.name)));
+  const isPart = partOf(inside);
   const labelsOf = ({ name, rest }) => {
-    if (composed.has(name) || (!catalog.has(name) && isPart(name))) return [];
-    const listed = needOf(name, rest);
+    if (composed.has(name) || (!catalog.has(name) && !wrappers.has(name) && isPart(name))) {
+      return [];
+    }
+    const listed = wrappers.get(name) ?? needOf(name, rest);
     return [
       ...(catalog.has(name) ? [`catalog:${catalog.get(name)}`] : []),
       ...(listed ? [`list:${listed}`] : []),
@@ -236,11 +369,19 @@ function countNeeds({ before, built, head, catalog, composed }) {
       ),
     ),
     composed: sorted(new Set(built.map((tag) => tag.name).filter((name) => composed.has(name)))),
+    wrappers: sorted(
+      new Set(
+        [...before, ...built, ...head].map((tag) => tag.name).filter((name) => wrappers.has(name)),
+      ),
+    ).map((name) => ({ name, need: wrappers.get(name) })),
     parts: sorted(
       new Set(
         built
           .map((tag) => tag.name)
-          .filter((name) => !composed.has(name) && !catalog.has(name) && isPart(name)),
+          .filter(
+            (name) =>
+              !composed.has(name) && !catalog.has(name) && !wrappers.has(name) && isPart(name),
+          ),
       ),
     ),
   };
@@ -460,7 +601,7 @@ function countScreens(repo, screens, templates) {
       read: layout.read,
       parts_read: layout.parts_read,
       layout: shown(layout),
-      template_from: template ? "page" : "first-screen",
+      template_from: !template ? "first-screen" : pageReference ? "page" : "page+first-screen",
       reference: reference.file,
       off: why !== null,
       ...(why ? { why } : {}),
@@ -553,6 +694,9 @@ const catalogOf = (repo) => {
 };
 
 const screensProblem = (screens) => {
+  if (screens.length === 0) {
+    return "no screen given: D2 counts the screens the run built, so give each with --screen ID=KIND:FILE";
+  }
   const ids = screens.map((screen) => screen.id);
   const bad = screens.find((screen) => ![screen.id, screen.kind, screen.file].every(Boolean));
   if (bad) return `a screen is ID=KIND:FILE: ${JSON.stringify(bad)} lacks one`;
@@ -560,7 +704,7 @@ const screensProblem = (screens) => {
   return twice ? `the screen ${twice} is given twice` : null;
 };
 
-export function countConsistency({ repo, base, head, screens = [] }) {
+export function countConsistency({ repo, base, head, screens = [], pluginRepo = HERE }) {
   const problem = screensProblem(screens);
   if (problem) throw new Error(problem);
   const from = revision(repo, base);
@@ -569,26 +713,49 @@ export function countConsistency({ repo, base, head, screens = [] }) {
   if (revision(repo, "HEAD") !== to) {
     throw new Error(`${repo} is not checked out at ${head}: its ledgers would not be the build's`);
   }
+  const edits = git(repo, "--no-optional-locks", "status", "--porcelain", "--untracked-files=no");
+  if (edits.status !== 0) throw new Error(`git cannot read the state of ${repo}: ${edits.stderr}`);
+  if (edits.stdout.trim() !== "") {
+    throw new Error(
+      `${repo} has edits not committed (${edits.stdout.trim().split("\n").length} file(s)): its ledgers and screens would not be the build's`,
+    );
+  }
   const catalog = catalogOf(repo);
   const outside = new Set(catalog.outside.map((block) => block.file));
-  const counted = ({ file, text }) =>
-    SOURCE.test(file) &&
-    !NOT_SOURCE.some((re) => re.test(file)) &&
-    !LIBRARY.test(file) &&
-    !outside.has(file) &&
-    !isComment(text);
-  const built = addedLines(repo, from, to, []).filter(counted);
-  const before = linesAt(repo, from).filter(counted);
-  const whole = linesAt(repo, to).filter(counted);
-  const tags = (lines) => lines.flatMap((line) => tagsOfLine(line.text));
+  const shipped = shippedBlobs(pluginRepo);
+  const pluginBefore = pluginFilesAt(repo, from, shipped);
+  const pluginHead = pluginFilesAt(repo, to, shipped);
+  const counted =
+    (plugin) =>
+    ({ file, text }) =>
+      SOURCE.test(file) &&
+      !NOT_SOURCE.some((re) => re.test(file)) &&
+      !LIBRARY.test(file) &&
+      !outside.has(file) &&
+      !plugin.has(file) &&
+      !isComment(text);
+  const built = addedLines(repo, from, to, []).filter(counted(pluginHead));
+  const before = linesAt(repo, from).filter(counted(pluginBefore));
+  const whole = linesAt(repo, to).filter(counted(pluginHead));
+  const ownBefore = wrappersIn(before);
+  const ownHead = wrappersIn(whole);
+  const tags = (lines, absorbed) =>
+    lines.flatMap((line) =>
+      absorbed.has(`${line.file}:${line.line}`) ? [] : tagsOfLine(line.text),
+    );
+  const wrappers = new Map([...ownBefore.wrappers, ...ownHead.wrappers]);
 
   const D1 = {
     ...countNeeds({
-      before: tags(before),
-      built: tags(built),
-      head: tags(whole),
+      before: tags(before, ownBefore.absorbed),
+      built: tags(built, ownHead.absorbed),
+      head: tags(whole, ownHead.absorbed),
       catalog: catalog.needs,
-      composed: new Set([...definedIn(before), ...definedIn(whole)]),
+      composed: new Set(
+        [...definedIn(before), ...definedIn(whole)].filter((name) => !wrappers.has(name)),
+      ),
+      wrappers,
+      inside: nestingIn(before, whole),
     }),
     needs_from: catalog.kept ? "catalog+list" : "list",
     catalog: catalog.kept,
@@ -618,6 +785,12 @@ export function countConsistency({ repo, base, head, screens = [] }) {
         (block) =>
           `${block.file}: the block ${block.name} taken from ${block.source} (${catalog.kept}), not code the run wrote`,
       ),
+      ...[...pluginHead]
+        .sort()
+        .map(
+          (file) =>
+            `${file}: the plugin's tool as one of its versions ships it, not code the run wrote`,
+        ),
     ],
     D1,
     D2,
