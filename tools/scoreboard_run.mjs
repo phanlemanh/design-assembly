@@ -274,6 +274,46 @@ const repositoryWordsProblems = (run) => {
   });
 };
 
+// Definition 3 promises how its split cells add up (definition.json, reported_as): a whole is the
+// sum of its parts, the agreed and changed choices are among those declared, and the reviewer only
+// strikes, so deviation after striking is never above the count. Read only when every cell named
+// is a number: a cell not measured keeps its reason.
+const SUMS_THREE = [
+  { whole: "M1", parts: ["M1-machine", "M1-reviewer"], equal: true },
+  { whole: "M3", parts: ["M3-right", "M3-wrong"], equal: true },
+  { whole: "declared", parts: ["declared-agreed", "declared-changed"], equal: false },
+];
+const measuredNumber = (value) => Number.isFinite(value) && value >= 0;
+const sumProblem = (label, cells, { whole, parts, equal }) => {
+  const values = parts.map((part) => cells[part]);
+  if (![cells[whole], ...values].every(measuredNumber)) return null;
+  const total = values.reduce((a, b) => a + b, 0);
+  const named = parts.map((part, i) => `${part} ${values[i]}`).join(" and ");
+  if (equal && total !== cells[whole])
+    return `${label}: ${named} add up to ${total}, not ${whole} ${cells[whole]}`;
+  if (!equal && total > cells[whole])
+    return `${label}: ${named} are more than ${whole} ${cells[whole]}`;
+  return null;
+};
+const struckProblem = (label, cells) => {
+  const [struck, counted] = [cells.deviation, cells["deviation-counted"]];
+  if (!measuredNumber(struck) || !measuredNumber(counted) || struck <= counted) return null;
+  return `${label}: deviation ${struck} after striking is more than deviation-counted ${counted}`;
+};
+const splitProblems = (run) => {
+  if (run?.definition_version !== 3) return [];
+  return (run.screens ?? []).flatMap((screen) =>
+    BRANCHES.flatMap((branch) => {
+      const label = `${screen.id} ${branch}`;
+      const cells = screen[branch] ?? {};
+      return [
+        ...SUMS_THREE.map((sum) => sumProblem(label, cells, sum)),
+        struckProblem(label, cells),
+      ].filter(Boolean);
+    }),
+  );
+};
+
 // The cells a run fills: those of the definition it names; a definition this file does not know
 // is said, and its cells are not read.
 const cellsOfRun = (run) => {
@@ -325,6 +365,7 @@ export const runFileProblems = (run, tasks) => {
   }
   found.push(...labelProblems(run ?? {}));
   found.push(...repositoryWordsProblems(run ?? {}));
+  found.push(...splitProblems(run));
   if (secondMethod(run) && run.finished === true && !Array.isArray(run.asked)) {
     found.push(
       `${run.id} keeps no questions the builders asked: copy them into asked before the copies go`,

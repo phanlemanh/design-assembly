@@ -576,6 +576,14 @@ const definition = () =>
   JSON.parse(readFileSync(path.join(ROOT, "docs/scoreboard/definition.json"), "utf8"));
 const measuredFor = (version, value) =>
   Object.fromEntries(cellsFor(version).map((cell) => [cell, value]));
+// Cells of definition 3 whose parts add up as the definition says: each part is `value`, each whole
+// the sum of its parts.
+const cellsThree = (value) => ({
+  ...measuredFor(3, value),
+  M1: value * 2,
+  M3: value * 2,
+  declared: value * 2,
+});
 const runV3 = () => {
   const given = run();
   const v3 = {
@@ -585,8 +593,8 @@ const runV3 = () => {
     thresholds_version: 4,
     screens: given.screens.map((screen) => ({
       ...screen,
-      P: measuredFor(3, 1),
-      C: measuredFor(3, 2),
+      P: cellsThree(1),
+      C: cellsThree(2),
     })),
     repository_words: [
       {
@@ -644,4 +652,43 @@ test("the trend of a definition 3 run adds the owner's words and the wrong quest
   assert.match(lines[1], /lời P\/C 3\/6/);
   assert.match(lines[1], /câu sai P cao nhất 1/);
   assert.doesNotMatch(lines[0], /lời P\/C/);
+});
+
+test("definition 3: the parts of a cell add up as the definition says, and struck deviation never exceeds the count", () => {
+  const split = runV3();
+  split.screens[0].P["M3-wrong"] = 2;
+  assert.match(
+    runFileProblems(split, tasks()).join("\n"),
+    /pending P: M3-right 1 and M3-wrong 2 add up to 3, not M3 2/,
+  );
+  const silent = runV3();
+  silent.screens[1].C.M1 = 5;
+  assert.match(
+    runFileProblems(silent, tasks()).join("\n"),
+    /create C: M1-machine 2 and M1-reviewer 2 add up to 4, not M1 5/,
+  );
+  const struck = runV3();
+  struck.screens[2].P.deviation = 2;
+  assert.match(
+    runFileProblems(struck, tasks()).join("\n"),
+    /edit P: deviation 2 after striking is more than deviation-counted 1/,
+  );
+  const declared = runV3();
+  declared.screens[0].C["declared-changed"] = 3;
+  assert.match(
+    runFileProblems(declared, tasks()).join("\n"),
+    /pending C: declared-agreed 2 and declared-changed 3 are more than declared 4/,
+  );
+  // A part not measured is not added: the reason stands for the cell.
+  const open = runV3();
+  open.screens[0].C["M3-right"] = { not_measured: "nhánh C không có danh sách chờ" };
+  open.screens[0].C["M3-wrong"] = { not_measured: "nhánh C không có danh sách chờ" };
+  open.screens[0].C.M3 = { not_measured: "nhánh C không có danh sách chờ" };
+  open.screens[0].C["declared-agreed"] = { not_measured: "nhánh C không khai" };
+  open.labels_hash = sealFingerprint(open.labels, open);
+  assert.deepEqual(runFileProblems(open, tasks()), []);
+  // Runs of definition 2 keep their own cells, which were never held to these sums.
+  const older = run();
+  older.screens[0].P.M1 = 9;
+  assert.deepEqual(runFileProblems(older, tasks()), []);
 });

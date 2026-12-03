@@ -141,16 +141,17 @@ test("definition 3, choice 1a: M4 counts the owner's words for a screen, M3 spli
   const measure = (id) => book.measures.find((m) => m.id === id);
   assert.deepEqual(
     measure("M4").counts.map((line) => line.id),
-    ["verdict", "answered-question", "waiting-at-verdict", "fix-list"],
+    ["verdict", "screen-question", "fix-list"],
   );
   assert.match(measure("M4").not_counted, /screens:/);
-  // The questions of a screen come from m3 --definition 3, which keeps repository-level ones apart.
-  for (const id of ["answered-question", "waiting-at-verdict"]) {
-    const line = measure("M4").counts.find((l) => l.id === id);
-    assert.equal(line.counted_by, "machine", id);
-    assert.match(line.how ?? "", /m3 --definition 3/, id);
-  }
+  // The questions of a screen, answered or still waiting, come from m3 --definition 3, which keeps
+  // repository-level ones apart; each counts once, so the machine needs no split.
+  const asked = measure("M4").counts.find((l) => l.id === "screen-question");
+  assert.equal(asked.counted_by, "machine");
+  assert.match(asked.how ?? "", /m3 --definition 3/);
   assert.match(measure("M3").not_counted, /screens:/);
+  // The judged number is the wrong questions of each screen, toward zero, not a falling curve.
+  assert.equal(measure("M3").good, "toward-zero");
   assert.deepEqual(measure("M3").cells, ["M3", "M3-right", "M3-wrong"]);
   assert.deepEqual(measure("deviation").cells, ["deviation", "deviation-counted"]);
   assert.ok(!measure("M1").counts.some((line) => line.id === "self-declared"));
