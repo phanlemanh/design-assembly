@@ -757,6 +757,12 @@
       "scripts": "7693eaead406d201ab3c11c507317985004b50e2",
       "tool": "94e4f94e67fec0c2649229a182308c5ac23a00b8",
       "note": "The browser test by role fits a real repository (off-plan, for onehub-inventory): an action the model marks planned may stand on a screen's row before it is built, is listed under planned in the walking plan and printed so, is never a button a role must see, and a control marked with it is a problem since the action is not built; a step { cell: { row, column, open? } } opens the cell of a data grid by the words of its row and the header of its column, through the new adapter playwright-steps.mjs (type SeenStep), which the installed test now takes every step through; the book says a cell step in its own words."
+    },
+    {
+      "version": "0.117.0",
+      "templates": "258e2115c1c3cac92b21413b3cc72f9e45c5e195",
+      "scripts": "24763c3f84be0d597bde3461ed4a63fdf33333c0",
+      "tool": "e6eb43811c0573c9e7ff969ad33c99ca88abf01a"
     }
   ]
 }

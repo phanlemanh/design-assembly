@@ -154,6 +154,20 @@ export function answerProblem(call, screenIds) {
 // Writes the answer into the repository at `root`, or refuses. Gives the file, the row and how
 // many rows it replaced.
 export function recordAnswer(root, call) {
+  const made = answerText(root, call);
+  writeText(root, made.file, made.text);
+  return {
+    version: STRUCTURE_RECORD_VERSION,
+    file: made.file,
+    row: made.row,
+    replaced: made.replaced,
+  };
+}
+
+// The answer as the ledger would hold it, or a refusal, and nothing written: the file, its text
+// with the row, the row and how many rows it replaces. `on` is the day the words were said, today
+// unless a caller that writes the words of another day says so (the decision sheet, spec 0024).
+export function answerText(root, call, on = new Date().toISOString().slice(0, 10)) {
   const screens = ledgerText(root);
   const screenIds =
     screens === null
@@ -183,16 +197,29 @@ export function recordAnswer(root, call) {
     then: call.then,
     save: call.save,
     entry: entriesOf(call.entry),
-    decided: `«${call.said}», ${new Date().toISOString().slice(0, 10)}`,
+    decided: `«${call.said}», ${on}`,
   };
-  const { file, replaced } = writeRows(root, call.entity, [row]);
-  return { version: STRUCTURE_RECORD_VERSION, file, row, replaced };
+  return { ...rowsText(root, call.entity, [row]), row };
 }
 
 // Writes rows of one entity into its file of the ledger, and gives the file and how many rows were
-// replaced. The rows for every entity go in the one file, or in `_shared.yaml` of the folder, whose
-// version they raise to 2: a reader of version 1 would take `*` for the name of an entity.
+// replaced.
 function writeRows(root, entity, rows) {
+  const { file, text, replaced } = rowsText(root, entity, rows);
+  writeText(root, file, text);
+  return { file, replaced };
+}
+
+function writeText(root, file, text) {
+  const full = path.join(root, file);
+  mkdirSync(path.dirname(full), { recursive: true });
+  writeFileSync(full, text);
+}
+
+// Rows of one entity put into its file of the ledger, as text, and how many rows they replace.
+// The rows for every entity go in the one file, or in `_shared.yaml` of the folder, whose version
+// they raise to 2: a reader of version 1 would take `*` for the name of an entity.
+function rowsText(root, entity, rows) {
   const folder = existsSync(path.join(root, STRUCTURE_FOLDER, STRUCTURE_SHARED));
   const every = entity === EVERY_ENTITY;
   // The folder's reader passes over a file whose name starts with _ or a dot: the shared file
@@ -219,9 +246,7 @@ function writeRows(root, entity, rows) {
     text = merged.text;
     replaced += merged.replaced;
   }
-  mkdirSync(path.dirname(full), { recursive: true });
-  writeFileSync(full, text);
-  return { file, replaced };
+  return { file, text, replaced };
 }
 
 // The rows for every entity that the one question for the repository proposes, written the moment

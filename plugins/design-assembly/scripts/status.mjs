@@ -898,15 +898,22 @@ export function fullStatus(root) {
       .filter((answer) => answer.state === "kept")
       .map((answer) => coreQuestionId(answer.id, read.core.pin)),
   );
-  let listed;
+  let onSheet;
   try {
-    listed = sheet(root).questions.filter(
-      (item) => item.source === "waiting-list" && !settled.has(item.id),
-    );
+    onSheet = sheet(root);
   } finally {
     reading = null;
   }
-  return resultOf(read, [...read.waiting, ...listed.map(fromList)]);
+  const listed = onSheet.questions.filter(
+    (item) => item.source === "waiting-list" && !settled.has(item.id),
+  );
+  // What the owner's verdicts say of each kind of choice a builder made alone (spec 0024): only a
+  // repository with a list of such choices has this key.
+  const kinds = onSheet.choice_kinds;
+  return {
+    ...resultOf(read, [...read.waiting, ...listed.map(fromList)]),
+    ...(kinds ? { choice_kinds: kinds } : {}),
+  };
 }
 
 const TIER_NOTE = {
@@ -1020,6 +1027,17 @@ export function report(result) {
       const rest = waiting.slice(SHOWN).map((item) => item.id);
       lines.push(`  and ${rest.length} more, listed with --json: ${rest.join(", ")}`);
     }
+  }
+  // What the owner's verdicts say of each kind of choice a builder made alone.
+  if (result.choice_kinds) {
+    lines.push(
+      "",
+      "choices made alone, by kind (declared, agreed, changed), from the owner's verdicts:",
+      ...Object.entries(result.choice_kinds).map(
+        ([kind, count]) =>
+          `  ${kind}: ${count.declared}, ${count.agreed}, ${count.changed}${count.quiet ? "; quiet: kept off the decision sheet until a verdict changes one" : ""}`,
+      ),
+    );
   }
   // The mark the owner chose among candidates: which, by whom, when.
   if (result.marks_chosen) {

@@ -69,6 +69,7 @@ import { principleOfRow } from "./principles.mjs";
 import { status } from "./status.mjs";
 import { TOOL_COPY } from "./stamp.mjs";
 import { toolPredates } from "./tool-knows.mjs";
+import { listLines, listsPart, markQuiet, READING, verdictsOf } from "./verdict.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const json = (file) => JSON.parse(readFileSync(path.join(PLUGIN, file), "utf8"));
@@ -206,21 +207,15 @@ function sheetOf({ rows, waiting, list }) {
       });
     }
   }
-  // The lists of what a builder chose alone: no question, so they are counted apart, and only
-  // where the repository has some.
-  const lists = (list?.chosen ?? []).map((row) => ({
-    id: row.id,
-    screen: row.item.slice(chosenItem("").length),
-    choices: row.choices.length,
-    chosen_on: row.chosen_on ?? null,
-  }));
+  // The lists of what a builder chose alone, with the owner's verdicts and the count of each kind:
+  // no question, so they are counted apart, and only where the repository has some.
   return {
     questions,
     answered,
     elsewhere,
     permissions,
     replaced,
-    ...(lists.length > 0 ? { chosen_lists: lists } : {}),
+    ...listsPart(list?.chosen ?? []),
   };
 }
 
@@ -294,7 +289,17 @@ export function parseAnswers(text) {
     const at = `line ${index + 1}`;
     const [, id, rest] = /^(\S+)(?:\s+(.*))?$/.exec(line);
     if (!rest) throw new Error(`${at}: ${id} has no answer after it`);
-    if (answers.some((answer) => answer.id === id)) {
+    // The machine's reading of the owner's words on a list, beside the owner's verdict: a JSON
+    // object after the word «reading» (spec 0024). It is no answer of the owner.
+    const reading = new RegExp(`^${READING}\\s+(\\{.*\\})$`).exec(rest);
+    if (reading) {
+      if (answers.some((answer) => answer.id === id && answer.answer === READING)) {
+        throw new Error(`${at}: ${id} has two readings`);
+      }
+      answers.push({ id, answer: READING, reading: reading[1] });
+      continue;
+    }
+    if (answers.some((answer) => answer.id === id && answer.answer !== READING)) {
       throw new Error(`${at}: ${id} is answered twice`);
     }
     const [, word, more] = /^(\S+)(?:\s+(.*))?$/.exec(rest);
@@ -408,6 +413,60 @@ function confirmInBlueprint(blueprint, row, { by, on } = {}) {
 // the sheet as it is once they are written. Throws, and nothing is written, when one answer cannot
 // be taken.
 function record(root, state, answers, { by, on, only }) {
+  // The verdicts on lists of what was chosen alone, and the readings beside them, are taken apart
+  // from the answers to questions, after them, on the files those leave.
+  const lists = new Set((state.list?.chosen ?? []).map((row) => row.id));
+  const onLists = answers.filter((item) => item.answer === READING || lists.has(item.id));
+  const outside = only === null ? undefined : onLists.find((item) => !only.includes(item.id));
+  if (outside) throw new Error(`${outside.id} is not one of the lists --only names`);
+  const asked = recordAnswers(
+    root,
+    state,
+    answers.filter((item) => !onLists.includes(item)),
+    { by, on, only },
+  );
+  if (onLists.length === 0) return { ...asked, verdicts: [] };
+  const predates = toolPredates(root, {
+    file: "waiting.mjs",
+    word: "CHOICE_VERDICTS",
+    part: "the owner's verdict on a list of what was chosen alone",
+    what: "list",
+  });
+  if (predates) throw new Error(`${predates}, then give the verdict again`);
+  const judged = verdictsOf(root, state, onLists, {
+    by,
+    on,
+    texts: { [LEDGER]: asked.files[LEDGER] ?? read(root, LEDGER) },
+    lineWidth: lineWidth(root),
+    render: renderJson,
+  });
+  const changes = { ...asked.changes };
+  for (const [file, said] of Object.entries(judged.changes)) {
+    changes[file] = [...(changes[file] ?? []), ...said];
+  }
+  const written = judged.judgments.map((row) => ({
+    id: row.id,
+    source: "ledger",
+    answer: "value",
+    said: STAMP.exec(row.note)[4],
+    by,
+    on,
+  }));
+  return {
+    files: { ...asked.files, ...judged.files },
+    changes,
+    after: {
+      ...asked.after,
+      answered: [...asked.after.answered, ...written],
+      ...listsPart(judged.lists),
+    },
+    moved: asked.moved,
+    verdicts: judged.moved,
+  };
+}
+
+// The answers to questions put where each question lives, as `record` describes.
+function recordAnswers(root, state, answers, { by, on, only }) {
   const before = sheetOf(state);
   const find = (part, id) => before[part].find((item) => item.id === id);
   for (const { id } of answers) {
@@ -598,12 +657,7 @@ export function report(result) {
       `  chosen: ${item.item}, ${choiceSaid({ ...item, candidate: item.chosen, question: item.id })}`,
     );
   }
-  if (result.chosen_lists) {
-    const choices = result.chosen_lists.reduce((sum, item) => sum + item.choices, 0);
-    lines.push(
-      `chosen alone and declared, no question: ${result.chosen_lists.length} list(s), ${choices} choice(s), in ${WAITING_FOLDER}/chosen-<screen>-<n>.json`,
-    );
-  }
+  lines.push(...listLines(result));
   const open = answered
     .filter((item) => item.answer !== "keep" && !item.chosen)
     .map((item) => item.id);
@@ -631,12 +685,24 @@ export function report(result) {
 }
 
 // What a run with answers says before the sheet: each answer, then each file and what changes in it.
-function recordReport({ moved, changes }, written, { by, on, dryRun }) {
+function recordReport({ moved, verdicts = [], changes }, written, { by, on, dryRun }) {
   const lines = [
-    `${dryRun ? "answers that would be recorded" : "answers recorded"}: ${moved.length}, by ${by} on ${on}`,
+    ...(moved.length > 0 || verdicts.length === 0
+      ? [
+          `${dryRun ? "answers that would be recorded" : "answers recorded"}: ${moved.length}, by ${by} on ${on}`,
+        ]
+      : []),
     ...moved.map(
       (item) => `  ${item.id}: ${SAID[item.answer]}${item.said ? `: ${item.said}` : ""}`,
     ),
+    ...(verdicts.length > 0
+      ? [
+          `${dryRun ? "verdicts that would be recorded" : "verdicts recorded"}: ${verdicts.length}, by ${by} on ${on}`,
+          ...verdicts.map(
+            (item) => `  ${item.id}: ${item.verdict}${item.said ? `: «${item.said}»` : ""}`,
+          ),
+        ]
+      : []),
     "files:",
   ];
   for (const line of written) {
@@ -1215,7 +1281,9 @@ function chosenCall(root, state, call) {
     n += 1;
   }
   const id = chosenId(screen, n);
-  const row = { id, kind: "chosen", item: chosenItem(screen), choices, chosen_on: on };
+  // A choice of a kind the owner agreed with five times running is still declared, marked quiet.
+  const marked = markQuiet(choices, state.list?.chosen ?? []);
+  const row = { id, kind: "chosen", item: chosenItem(screen), choices: marked, chosen_on: on };
   const problems = rowProblems(row, id);
   if (problems.length > 0) throw refused(problems.join("; "));
   const file = questionFile(id);
@@ -1223,7 +1291,13 @@ function chosenCall(root, state, call) {
   return {
     file,
     content: renderJson(row, lineWidth(root)),
-    chosen: { id, file, screen, choices: choices.length },
+    chosen: {
+      id,
+      file,
+      screen,
+      choices: choices.length,
+      quiet: marked.filter((entry) => entry.quiet).length,
+    },
     after: sheetOf({ ...state, list: { ...list, chosen: [...(state.list?.chosen ?? []), row] } }),
   };
 }
@@ -1234,7 +1308,7 @@ function chosenReport(chosen, dryRun) {
     `${dryRun ? "a list would be declared" : "declared"}: ${chosen.id}, written to ${chosen.file}`,
     chosen.choices === 0
       ? `nothing chosen alone for the screen ${chosen.screen}: the list is empty, and says so`
-      : `${chosen.choices} choice(s) made alone for the screen ${chosen.screen}`,
+      : `${chosen.choices} choice(s) made alone for the screen ${chosen.screen}${chosen.quiet > 0 ? `, ${chosen.quiet} of a quiet kind, kept off the owner's sheet` : ""}`,
     "it is no question and stops nothing: the owner reads it with the screen",
   ];
   if (dryRun) lines.push(PREVIEW);
@@ -1448,7 +1522,12 @@ function main(args) {
       dry_run: dryRun,
       ...after,
       files: writtenFiles(written),
-      recorded: { by: recorded.by, on: recorded.on, changes: recorded.changes },
+      recorded: {
+        by: recorded.by,
+        on: recorded.on,
+        changes: recorded.changes,
+        ...(recorded.verdicts.length > 0 ? { verdicts: recorded.verdicts } : {}),
+      },
     },
     text: `${recordReport(recorded, written, { by: recorded.by, on: recorded.on, dryRun })}${report(after)}`,
     work: leavesWork(after),

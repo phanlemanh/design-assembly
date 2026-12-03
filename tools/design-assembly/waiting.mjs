@@ -115,8 +115,20 @@ export const CHOICE_KINDS = [
   "reading",
   "other",
 ];
-export const CHOICE_KEYS = ["kind", "what", "where", "basis"];
-const CHOSEN_KEYS = ["id", "kind", "item", "choices", "chosen_on"];
+// A choice also keeps whether it was kept off the owner's sheet as quiet, and what the owner's
+// verdict on the screen made of it (spec 0024, mechanism 3).
+export const CHOICE_KEYS = ["kind", "what", "where", "basis", "quiet", "verdict"];
+// A list keeps the owner's verdict on its screen once it is given: taken or not taken, with the
+// owner's words as said (needed where it is not taken), who gave it and the day.
+const CHOSEN_KEYS = ["id", "kind", "item", "choices", "chosen_on", "verdict", "said", "by", "on"];
+export const VERDICTS = ["taken", "not-taken"];
+// What a verdict makes of each choice: agreed where the screen was taken and the owner saw it,
+// changed where the machine's reading of the owner's words touches it, and no verdict elsewhere.
+export const CHOICE_VERDICTS = ["agreed", "changed", "no-verdict"];
+// A kind the owner agreed with this many times running is kept off the sheet as quiet; one change
+// brings it back. A choice of `other` is never quiet (spec 0024, answer 3a).
+export const QUIET_AFTER = 5;
+const NEVER_QUIET = ["other"];
 // The item of a list of what a builder chose alone for one screen, and the id of its nth list.
 export const chosenItem = (screen) => `chosen:${screen}`;
 export const chosenId = (screen, n) => `chosen-${screen}-${n}`;
@@ -416,7 +428,72 @@ export function choiceProblem(entry) {
   const unwritten = ["what", "where", "basis"].find(
     (key) => typeof entry[key] !== "string" || entry[key].trim() === "",
   );
-  return unwritten === undefined ? null : `${unwritten} is not a written text`;
+  if (unwritten !== undefined) return `${unwritten} is not a written text`;
+  if (entry.quiet !== undefined && entry.quiet !== true) return "quiet is true, or left out";
+  if (entry.verdict !== undefined && !CHOICE_VERDICTS.includes(entry.verdict)) {
+    return `verdict is one of ${CHOICE_VERDICTS.join(", ")}`;
+  }
+  return null;
+}
+
+// Why the owner's verdict on a list cannot be read, or null: none, or one of the two verdicts with
+// who gave it and the day, the words where the screen was not taken, and each choice marked as
+// that verdict marks it.
+function verdictProblem(row) {
+  const given = ["verdict", "said", "by", "on"].filter((key) => row[key] !== undefined);
+  const marked = (row.choices ?? []).some((entry) => entry?.verdict !== undefined);
+  if (row.verdict === undefined) {
+    return given.length > 0 || marked
+      ? "a list with no verdict keeps no words, name, day or choice verdict"
+      : null;
+  }
+  if (!VERDICTS.includes(row.verdict)) return `verdict is one of ${VERDICTS.join(", ")}`;
+  if (typeof row.by !== "string" || row.by.trim() === "") return "a verdict names who gave it";
+  if (!isDay(row.on)) return "on is the day of the verdict, written YYYY-MM-DD";
+  const said = typeof row.said === "string" && row.said.trim() !== "";
+  if (row.said !== undefined && !said) return "said is the owner's words as said";
+  if (row.verdict === "not-taken" && !said) return "a screen not taken keeps the owner's words";
+  const wrong = (row.choices ?? []).findIndex((entry) =>
+    row.verdict === "taken"
+      ? entry?.verdict !== (entry?.quiet ? undefined : "agreed")
+      : !["changed", "no-verdict"].includes(entry?.verdict),
+  );
+  if (wrong === -1) return null;
+  return row.verdict === "taken"
+    ? `choice ${wrong + 1}: a screen taken agrees every choice the owner saw, and no quiet one`
+    : `choice ${wrong + 1}: a screen not taken marks each choice changed or no-verdict`;
+}
+
+// What the owner's verdicts say of each kind of choice, from the lists of the waiting list alone:
+// how many choices of the kind were declared, how many the owner agreed with and how many the
+// words changed, and whether the kind is quiet (its last QUIET_AFTER verdicts all agreed). The
+// verdicts are taken in the order of their days, then of the lists' ids. Only kinds declared are
+// named, in the order of CHOICE_KINDS.
+export function choiceKinds(lists) {
+  const byDay = (a, b) =>
+    String(a.on).localeCompare(String(b.on)) ||
+    String(a.id).localeCompare(String(b.id), "en", { numeric: true });
+  const judged = lists.filter((list) => list.verdict !== undefined).sort(byDay);
+  const counts = {};
+  for (const kind of CHOICE_KINDS) {
+    const declared = lists.flatMap((list) => list.choices ?? []).filter((c) => c.kind === kind);
+    if (declared.length === 0) continue;
+    const marks = judged
+      .flatMap((list) => list.choices ?? [])
+      .filter((c) => c.kind === kind && ["agreed", "changed"].includes(c.verdict))
+      .map((c) => c.verdict);
+    const last = marks.slice(-QUIET_AFTER);
+    counts[kind] = {
+      declared: declared.length,
+      agreed: marks.filter((mark) => mark === "agreed").length,
+      changed: marks.filter((mark) => mark === "changed").length,
+      quiet:
+        !NEVER_QUIET.includes(kind) &&
+        last.length === QUIET_AFTER &&
+        last.every((mark) => mark === "agreed"),
+    };
+  }
+  return counts;
 }
 
 // Every way a list of what a builder chose alone cannot be read, one line each.
@@ -443,6 +520,8 @@ function chosenProblems(row, at) {
   if (row.chosen_on !== undefined && !isDay(row.chosen_on)) {
     found.push(`${at}: chosen_on is a day written YYYY-MM-DD`);
   }
+  const verdict = Array.isArray(row.choices) ? verdictProblem(row) : null;
+  if (verdict) found.push(`${at}: ${verdict}`);
   return found;
 }
 

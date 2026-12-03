@@ -199,6 +199,17 @@ answered. The list is a help, not the whole of it: the shape of a new concept, s
 spoken name of a control, what another screen does with what this one adds are chosen and
 declared the same way when no page settles them.
 
+### Rows the owner's verdicts wrote
+
+Where the owner did not take a screen and said why, the decision sheet wrote their words into one
+row (`/design-assembly:decide`): a row for every entity of the structure ledger, which the layout
+slot reads as decided with `decided «WORDS», DAY`, or a judgment of `design/decisions.yaml`, which
+the rules slot gives as decided with the words. Follow it as decided: the words are the owner's.
+How they were read into the row is the machine's, so `readings` gives, for each such row this
+screen meets, a choice of kind `reading` ready to declare (`choice`, and `call` for this
+repository): replace `SAY HOW` with how you followed the words on this screen, and add it to the
+screen's list once it is built. A row is offered until a list declares its reading.
+
 ## 6. What you do after
 
 - Tell the user how the sheet stands in one line (`summary`), then the slots that are open or
@@ -210,7 +221,8 @@ declared the same way when no page settles them.
 - Slot 12 recommends from what the rows and the data model say: where it names screens to look
   at, look at each before you build, run the brief of each one you change, and say which changed.
 - After building, declare what you chose alone with the `--chosen` call (an empty list where you
-  chose nothing): the gate is red on a branch that adds or changes a screen and declares none.
+  chose nothing), with each reading `readings` gives: the gate is red on a branch that adds or
+  changes a screen and declares none.
   Then run the sheet again and read `against`, run the checks the sheet lists, then
   `/design-assembly:review <screen id>`.
 - The sheet says at its end what it does not see. Repeat those limits when they touch what the

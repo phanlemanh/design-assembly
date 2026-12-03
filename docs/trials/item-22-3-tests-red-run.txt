@@ -1,0 +1,41 @@
+Item 22.3 (spec 0024, mechanisms 3 and 1): the tests of criteria 10 to 17, run on plugin 0.116.0
+before any code of the item was written (2026-12-03, commit bcbe66f).
+
+Command: node --test --test-reporter=spec plugins/design-assembly/tests/test-verdict-rows.mjs
+
+Green before and after, as the spec marks them: criterion 16 (upgrading turns no line of the
+gate red) and criterion 17 (structure-record --said, its flags and its JSON). Green here too,
+each for a reason the run shows: criterion 11's "no list, no count" is the behaviour of today
+that the item keeps; criterion 13's refusals and criterion 15's "a screen that opens what its
+row says is green" pass on 0.116.0 only because no verdict is taken and nothing is pressed yet.
+Criterion 14 is red here because no verdict can be given at all on 0.116.0, so its "taken
+writes no row" half cannot run; criterion 16's second test is red because no count exists.
+
+✖ criterion 10: «nhận» writes verdict taken, every choice shown agreed, with the name, the day and the words (552.680834ms)
+✖ criterion 10: «chưa nhận» writes not-taken, the words as said, changed where the reading says, no-verdict elsewhere (165.680625ms)
+✖ criterion 10: «chưa nhận» with no words is refused, and nothing is written (168.1495ms)
+✖ criterion 10: a verdict already given, a choice the reading names that the list lacks, and a reading with «nhận» are refused (314.306833ms)
+✖ criterion 11: decide --json and status --json count each kind; five agreed running make components quiet, a change keeps words not (91.16725ms)
+✔ criterion 11: a repository with no list has no count, as before (165.780208ms)
+✖ criterion 12: a choice of a quiet kind is still declared, marked quiet, kept off the sheet but counted, and «nhận» does not agree it (90.96575ms)
+✖ criterion 12: one change of a quiet kind ends its quiet at the next declaration (90.571ms)
+✖ criterion 12: other is never quiet (92.437292ms)
+✖ criterion 13: words about the structure become the row for every entity, copied from the old row, the words and the day as decided (166.666292ms)
+✖ criterion 13: other words become a judgment the decision sheet reads as answered, and the brief gives it with the words (163.538792ms)
+✔ criterion 13: a reading that names no row, or a row the ledgers cannot take, is refused and writes nothing (625.61525ms)
+✖ criterion 14: with no word of the owner no row is written, from a recommendation or a declared list alike (395.968209ms)
+✖ criterion 14: a row from a verdict is replaced by a later verdict, and not by the repository's question or the sheet (614.114375ms)
+✖ criterion 15: pressing a task's entry that opens a dialog where the row says panel is red, and a panel where it says dialog (669.325416ms)
+✔ criterion 15: a screen that opens what its row says is green (1097.793667ms)
+✖ criterion 15: what a press opens is read for its way back too (548.773958ms)
+✖ criterion 15: checks.md, the limit and the browser test say the press is read (0.625792ms)
+✔ criterion 16, regression: upgrading a repository with no list and no row from a verdict turns no line of the gate red (906.292042ms)
+✖ criterion 16, regression: a list declared before verdicts reads as it did, with no verdict and no count of agreement (89.571083ms)
+✔ criterion 17, regression: structure-record --said writes the row for every entity as before, same flags and same JSON (129.149959ms)
+
+ℹ tests 21
+ℹ pass 5
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
