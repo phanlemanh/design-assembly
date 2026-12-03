@@ -188,6 +188,7 @@ export const WORDS = {
   scenario: "the data answers",
   press: "press",
   fill: "type into",
+  cell: "open the cell",
   closeTitle: "What this book does not show",
   closeLede: "A book that claims more than it shows is worse than none.",
   notShown: [
@@ -975,6 +976,17 @@ function kindsSheet(facts, w, audience, drawn) {
   );
 }
 
+// One step that reaches a state, in the book's words: press a button, type into a field, or open
+// the cell of a data grid under a column, in a row.
+export function stepWords(w, step) {
+  if (step && "press" in step) return `${escape(w.press)} «${escape(step.press)}»`;
+  if (step && "fill" in step) return `${escape(w.fill)} «${escape(step.fill)}»`;
+  if (step?.cell) {
+    return `${escape(w.cell ?? WORDS.cell)} «${escape(step.cell.column)}» · «${escape(step.cell.row)}»`;
+  }
+  return escape(JSON.stringify(step));
+}
+
 // The states of a screen as a tree: a state hangs under the state its own steps pass through.
 // A state reached without any step is where the data alone leads.
 export function pathsOf(screen, how) {
@@ -1026,11 +1038,7 @@ function pathsSheet(facts, w, audience, drawn) {
   }
   const narrow = facts.widths.length > 0 ? Math.min(...facts.widths) : 1440;
   const label = (node) => {
-    const steps = node.edge.map((step) =>
-      "press" in step
-        ? `${escape(w.press)} «${escape(step.press)}»`
-        : `${escape(w.fill)} «${escape(step.fill)}»`,
-    );
+    const steps = node.edge.map((step) => stepWords(w, step));
     return steps.join("<br />");
   };
   const node = (screen, item) => {
@@ -1074,11 +1082,7 @@ function statesSheet(facts, w, audience, drawn) {
                 ...(how.scenario && audience === "builder"
                   ? [`${w.scenario} <code>${escape(how.scenario)}</code>`]
                   : []),
-                ...how.steps.map((step) =>
-                  "press" in step
-                    ? `${escape(w.press)} «${escape(step.press)}»`
-                    : `${escape(w.fill)} «${escape(step.fill)}»`,
-                ),
+                ...how.steps.map((step) => stepWords(w, step)),
               ]
             : [];
           const picture = (width, cls) => {

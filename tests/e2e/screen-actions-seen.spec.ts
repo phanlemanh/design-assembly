@@ -5,7 +5,9 @@
 // test reads that very plan, enters as the role through tests/e2e/roles.ts, walks every state of
 // the screen by the steps the screen list declares, and records every control marked
 // data-model-action="<action name>". A role sees each of its buttons at least once and none it may not
-// press; a locked button still counts as seen. A role that holds every action of the screen
+// press; a locked button still counts as seen. An action the model marks planned (status: planned
+// in ontology/actions.yaml) may stand on a screen's row before it is built: no role is asked to see
+// it, and a control marked with it is a problem until it is built. A role that holds every action of the screen
 // reaches every state. A role that may not open the screen goes to its route and finds nothing of
 // it there: no control marked with one of its actions and not the words of its first state, on a
 // page that still has one main region and one top heading. What it is shown instead is the
@@ -13,6 +15,13 @@
 // runs only in some states of its record, each control of it is read with the state of the record
 // it sits on (data-record-state="<state>" on the element that shows the record), and is never one
 // a person can press on a record in another state.
+//
+// A state is reached by the steps of tests/e2e/routes.ts, each one of: { press: <button name> },
+// { fill: <field label>, text }, or { cell: { row, column } } to open the cell of a data grid
+// under the column header `column`, in the one row whose words hold `row`, where a product offers
+// an action only inside the cell's editor. A cell opens with a double click; add open: "click" or
+// open: "enter" where the grid opens it so. The repository's Step type may name these three as
+// SeenStep, from tools/design-assembly/adapters/playwright-steps.mjs.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -32,6 +41,11 @@ import {
   type SeenState,
   type WalkRow,
 } from "../../tools/design-assembly/screen-actions-seen.mjs";
+import {
+  findStep,
+  stepOf,
+  takeStep,
+} from "../../tools/design-assembly/adapters/playwright-steps.mjs";
 import { DOORS } from "./roles.ts";
 import { ROUTES, type Route } from "./routes.ts";
 
@@ -92,9 +106,10 @@ const settle = (page: Page) =>
 
 // One state, reached the way a person reaches it. The marks are read before each step as well as
 // at the end, so a control seen on the way counts: the list a row's button opens, for one. A role
-// that lacks an action of the screen may lack the control a step presses: `absent` keeps each
-// control it already waited for in vain, so a later state that needs it stops at once. A role that
-// holds every action passes none, and waits for every control.
+// that lacks an action of the screen may lack the control a step presses, types into or opens:
+// `absent` keeps each control it already waited for in vain, so a later state that needs it stops
+// at once. A role that holds every action passes none, and waits for every control. A step of no
+// kind the test knows stops the state, and is not kept.
 async function walk(page: Page, route: Route, absent?: Set<string>): Promise<SeenState> {
   const name = stateOf(route);
   const marks = new Set<string>();
@@ -112,23 +127,17 @@ async function walk(page: Page, route: Route, absent?: Set<string>): Promise<See
   });
   await page.goto(route.url);
   for (const step of route.steps) {
-    const control =
-      "press" in step
-        ? page.getByRole("button", { name: step.press, exact: true })
-        : page.getByLabel(step.fill, { exact: true });
-    const said =
-      "press" in step ? `the control to press, «${step.press}»` : `the field «${step.fill}»`;
+    const { kind, said } = stepOf(step);
+    if (kind === null) return missed(said);
     if (absent?.has(said)) return missed(`${said} is not on the page`);
-    try {
-      await control.waitFor({ timeout: WAIT_MS });
-    } catch {
+    const control = await findStep(page, step, WAIT_MS);
+    if (control === null) {
       absent?.add(said);
       return missed(`${said} is not on the page`);
     }
     await read();
     try {
-      if ("press" in step) await control.click({ timeout: WAIT_MS });
-      else await control.fill(step.text, { timeout: WAIT_MS });
+      await takeStep(page, step, control, WAIT_MS);
     } catch {
       return missed(`${said} could not be used`);
     }

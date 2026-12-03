@@ -5,9 +5,12 @@
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { execPath } from "node:process";
 import { after, test } from "node:test";
+import { fileURLToPath, URL } from "node:url";
 
 import {
   blockedProblems,
@@ -24,6 +27,9 @@ import {
   screenTable,
 } from "../templates/tools/design-assembly/screen-actions.mjs";
 
+const TOOL = fileURLToPath(
+  new URL("../templates/tools/design-assembly/screen-actions-seen.mjs", import.meta.url),
+);
 const made = [];
 after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
@@ -83,6 +89,7 @@ test("the walking plan is the gate's table, for each built screen and each role"
     opens: true,
     buttons: ["addOrder"],
     actions: ["addOrder", "removeOrder"],
+    planned: [],
     holdsAll: false,
     runsIn: {},
   });
@@ -109,7 +116,7 @@ function repository(actions) {
     `actions:\n${actions
       .map(
         (action) =>
-          `  - name: ${action.name}\n    entity: Order\n    kind: ${action.kind}\n    roles: [${action.roles.join(", ")}]`,
+          `  - name: ${action.name}\n    entity: Order\n    kind: ${action.kind}\n    roles: [${action.roles.join(", ")}]${action.status ? `\n    status: ${action.status}` : ""}`,
       )
       .join("\n")}\n`,
   );
@@ -305,4 +312,69 @@ test("a role sent away from a screen it may not open is the product's choice: on
   // Still a page, wherever it was sent.
   const [shape] = blockedProblems(clerk, blocked({ sent: "/", headings: 0 }));
   assert.match(shape, /the page it was sent to, \/, has 1 main regions and 0 top headings/);
+});
+
+// A screen's row may declare a button ahead of its code: the model marks the action planned, and
+// no control can carry its mark yet. The walk does not ask any role to see it, and a control that
+// does carry its mark is a control of an action that is not built.
+const WITH_PLANNED = {
+  ...MODEL,
+  actions: [
+    ...ACTIONS,
+    { name: "callOwner", entity: "Order", kind: "query", roles: ["clerk"], status: "planned" },
+  ],
+};
+const PLANNED_LEDGER = {
+  ...LEDGER,
+  screens: [{ ...LEDGER.screens[0], actions: ["addOrder", "removeOrder", "callOwner"] }],
+};
+
+test("a planned action of a screen's row is not one a role must see", () => {
+  const plan = walkPlan(PLANNED_LEDGER, WITH_PLANNED);
+  const clerk = rowOf(plan, "orders", "clerk");
+  const lead = rowOf(plan, "orders", "lead");
+  assert.deepEqual(clerk.buttons, ["addOrder"]);
+  assert.deepEqual(lead.buttons, ["addOrder", "removeOrder"]);
+  assert.deepEqual(clerk.planned, ["callOwner"]);
+  assert.deepEqual(lead.planned, ["callOwner"]);
+  // Holding every action of the screen is read over the actions that are built.
+  assert.equal(lead.holdsAll, true);
+  assert.equal(clerk.holdsAll, false);
+  // The lead sees its two built buttons and nothing else: green, with callOwner nowhere.
+  assert.deepEqual(seenProblems(lead, [state("ready", ["addOrder", "removeOrder"])]), []);
+});
+
+test("a control marked with a planned action is a problem: the action is not built", () => {
+  const lead = rowOf(walkPlan(PLANNED_LEDGER, WITH_PLANNED), "orders", "lead");
+  const problems = seenProblems(lead, [state("ready", ["addOrder", "removeOrder", "callOwner"])]);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /^screen orders, role lead, state ready: /);
+  assert.match(problems[0], /data-model-action="callOwner" is on the page/);
+  assert.match(problems[0], /the model marks callOwner planned/);
+  assert.doesNotMatch(problems[0], /may not run/);
+});
+
+test("on disk, an action whose row in actions.yaml says status: planned is left out of what is seen", () => {
+  const dir = repository([
+    ...ACTIONS,
+    { name: "callOwner", kind: "query", roles: ["clerk"], status: "planned" },
+  ]);
+  const file = path.join(dir, "design/screens.yaml");
+  writeFileSync(
+    file,
+    readFileSync(file, "utf8").replace(
+      "      - removeOrder\n",
+      "      - removeOrder\n      - callOwner\n",
+    ),
+  );
+  const plan = walkPlanOf(dir);
+  assert.deepEqual(rowOf(plan, "orders", "clerk").buttons, ["addOrder"]);
+  assert.deepEqual(rowOf(plan, "orders", "clerk").planned, ["callOwner"]);
+  // The plan as printed says so.
+  const said = spawnSync(execPath, [TOOL, "--target", dir], { encoding: "utf8" });
+  assert.equal(said.status, 0, said.stderr);
+  assert.match(
+    said.stdout,
+    /orders \(\/orders\) · clerk: buttons addOrder; planned, not looked for: callOwner/,
+  );
 });

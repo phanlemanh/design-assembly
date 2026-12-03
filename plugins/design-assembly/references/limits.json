@@ -4396,6 +4396,43 @@
       "note": "The browser test by role knows a control of an action only by its data-model-action mark, so a control that runs an action and does not carry the mark is not seen: a role shown a delete button it may not press passes when that button is unmarked, and only the rule of the rules page asks for the mark."
     },
     {
+      "id": "seen-planned-action-required",
+      "area": "checks",
+      "kind": "wrong-signal",
+      "severity": "high",
+      "plan": "fix",
+      "opened": "2026-12-02",
+      "where": ["trials"],
+      "status": "closed",
+      "note": "The walking plan of the browser test by role put every action a screen's row lists into a role's buttons, those the model marks planned included, so a repository whose ledger of screens declares a planned button ahead of its code (onehub-inventory shows them as planned) was red for a control that cannot exist yet.",
+      "closed": "2026-12-02",
+      "closed_by": "plugin 0.116.0: walkPlan lists a row's planned actions under `planned` and leaves them out of `buttons` and of holding every action of the screen; a control marked with a planned action is a problem that says the action is not built; the tool prints the planned actions of each row. Held by tests/test-screen-actions-seen.mjs, seen red before the code (docs/trials/seen-planned-and-cell-steps-tests-red-run.txt)"
+    },
+    {
+      "id": "seen-step-cannot-open-a-grid-cell",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-02",
+      "where": ["trials"],
+      "status": "closed",
+      "note": "The steps that reach a state knew only pressing a button and typing into a field, so an action a product offers only inside the editor of a data grid's cell (onehub-inventory: a listing's status cell moved to Active) could not be reached by any role, and its button was never seen.",
+      "closed": "2026-12-02",
+      "closed_by": "plugin 0.116.0: a step { cell: { row, column, open? } } opens the cell under a column header in the one row holding the words, told by aria-colindex and aria-rowindex where the grid gives them, else by place, with a double click, a click or Enter (tools/design-assembly/adapters/playwright-steps.mjs, type SeenStep); a role that lacks an action does not wait for a cell found absent again. Held by tests/test-screen-actions-seen-steps.mjs on pages served from this machine, through the browser adapter, seen red before the code. What is left is limit seen-step-inside-a-cell-editor"
+    },
+    {
+      "id": "seen-step-inside-a-cell-editor",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-02",
+      "where": ["trials"],
+      "status": "open",
+      "note": "A cell step opens the editor of a grid's cell and the marks are read there; nothing inside the editor is a step (picking an option of its list, committing it), so a state that only follows a change made in a cell editor cannot be reached, and a cell is found only by the words of its row and the header of its column, not by a row's identifier."
+    },
+    {
       "id": "frame-navigation-by-role-unchecked",
       "area": "checks",
       "kind": "no-check",
