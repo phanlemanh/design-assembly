@@ -1,15 +1,16 @@
 {
-  "version": 3,
+  "version": 4,
   "spec": "wiki/specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md",
   "changed_by": {
-    "spec": "wiki/specs/0024-decide-and-declare-and-learn-from-verdicts.md",
-    "words": "Theo khuyến nghị",
+    "spec": "wiki/specs/0025-the-design-system-release-in-seven-parts.md",
+    "words": "C1: 1a · C2: 2a · C3: 3a · C4: 4a · C6: 6a · C7: 7a · Case b inputs: đang ở folder downloads",
     "on": "2026-12-03",
-    "question": "Tám câu thước đo bản 3, ngưỡng bản 4: theo khuyến nghị?",
+    "question": "Tờ chốt thước nhất quán và hình lượt đo mốc (mục 26.4), câu 1 đến 7: theo khuyến nghị, hay đổi câu nào?",
     "choice": "1a",
-    "sheet": "docs/trials/stage-22-threshold-sheet.md"
+    "also": ["6a", "7a"],
+    "sheet": "docs/trials/stage-26-4-consistency-sheet.md"
   },
-  "unit": "Màn: một mục của sổ màn (design/screens/). Mọi số đo tính trên một màn của một nhánh.",
+  "unit": "Màn: một mục của sổ màn (design/screens/). Mọi số đo tính trên một màn của một nhánh, trừ thước nhất quán (D1, D2, D3, unit case): số của một nhánh của một ca.",
   "branches": {
     "P": "Có plugin: bản sao của repo như nó đang đứng, có sổ, trang luật, phiếu dựng màn và cổng.",
     "C": "Đối chứng: cùng bản sao, đã gỡ thư mục design/, trang luật của plugin, công cụ và cổng của plugin; mã của ứng dụng và linh kiện giữ nguyên."
@@ -130,6 +131,66 @@
       ],
       "not_counted": "Câu và lời mức repo: câu mang item screens:… (một câu cho mọi màn nó phủ), câu đã chờ trước mọi bản dựng được đo và không gọi tên màn nào, và lời chủ repo đưa trước màn đầu theo cách đo bản 3. Không tính cho màn nào; ghi riêng ở repository_words của tệp lượt đo.",
       "reported_as": "Một số trên mỗi màn của mỗi nhánh: lời chấm, cộng số câu m3 --definition 3 tính cho màn, cộng số danh sách sửa. Nhánh C không có hàng chờ: chỉ lời chấm và danh sách sửa."
+    },
+    {
+      "id": "D1",
+      "kind": "consistency",
+      "unit": "case",
+      "name": "Một nhu cầu dùng mấy linh kiện",
+      "answers": "Bản dựng có dùng một linh kiện cho một nhu cầu không",
+      "definition": "Với mỗi nhu cầu mà phần lượt đo dựng hay chạm vào dùng (nút, ô nhập, chọn trong danh sách, ô đánh dấu, bảng, hộp thoại, hộp xác nhận, tấm cạnh, chọn ngày, thông báo, trạng thái rỗng, nhãn trạng thái…), số linh kiện khác nhau repo dùng cho nhu cầu ấy sau lượt đo, trừ số linh kiện repo đã dùng cho nó trước lượt đo (ít nhất một); cộng trên các nhu cầu. Theo câu 1a, màn cũ không đều không phải việc của lượt đo: một nhu cầu repo đã dùng hai linh kiện trước lượt đo không tính, trừ khi lượt đo thêm linh kiện thứ ba. Số của cả repo (mỗi nhu cầu, số linh kiện khác nhau trừ một, cộng lại) ghi cạnh làm chẩn đoán.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "extra-component",
+          "what": "Một linh kiện bản dựng dùng cho một nhu cầu, ngoài những linh kiện repo đã dùng cho nhu cầu ấy trước lượt đo (ít nhất một).",
+          "counted_by": "machine",
+          "how": "node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<HEAD> --screen <ID>=<LOẠI>:<TỆP> [--screen ...]: đọc thẻ JSX (linh kiện viết hoa, và các phần tử button, input, select, textarea, table, dialog) trong các dòng dải commit thêm vào, và trong mọi tệp mã của repo ở BASE và ở HEAD (git grep, không cần sổ); bỏ tệp kiểm, stories, cấu hình (*.config.*), khai kiểu (.d.ts), mã sinh ra, thư mục dựng (node_modules, dist, build, out, coverage, .next, .turbo, generated), mọi tệp dưới một thư mục components/ui/ hay packages/ui/ (thư viện nền lấy nguyên: quy ước shadcn, gói ui của monorepo) và tệp của khối mà sổ khối ghi là lấy từ nguồn ngoài; đầu ra nêu những gì đã bỏ ở left_out. Một linh kiện được nhận bằng tên thẻ; một phần của linh kiện (DialogContent, TableRow) không là linh kiện của nhu cầu nào. Linh kiện repo tự định nghĩa trong mã của mình (không ở thư viện nền, không là khối lấy từ nguồn ngoài) là linh kiện ghép: tự nó không thuộc nhu cầu nào, thẻ nó vẽ được đếm ở chỗ nó được định nghĩa (composed của đầu ra), nên một RenameDialog vẽ từ Dialog là một hộp thoại, không phải hai. Một tên bắt đầu bằng tên một linh kiện khác repo dùng, mà linh kiện ấy không thuộc nhu cầu nào của danh sách, là một phần của linh kiện ghép (InputGroupButton của InputGroup; parts của đầu ra)."
+        }
+      ],
+      "fallback": "Nhu cầu của một linh kiện: theo sổ khối (design/intake.yaml hay các mảnh của nó, khối có đúng tên ấy) khi repo có sổ; không thì theo danh sách đóng mười bốn nhu cầu của tools/scoreboard_consistency.mjs, đọc từ tên linh kiện hay phần tử (và kiểu của input). Một linh kiện mang cả nhu cầu của sổ và nhu cầu của danh sách thì hai nhu cầu ấy là một. Linh kiện không thuộc nhu cầu nào không tính và được nêu tên ở no_need của đầu ra; needs_from nói đã đọc theo sổ và danh sách («catalog+list») hay chỉ danh sách («list»). Thông báo gọi bằng hàm (toast(...)) không là thẻ, máy không thấy.",
+      "reported_as": "Ba ô trên mỗi ca của mỗi nhánh: D1-counted là số máy đếm; D1 là số sau khi người soát gạch chỗ máy đếm nhầm (người soát chỉ gạch, không thêm, nên D1 không hơn D1-counted); D1-repo là số của cả repo ở HEAD, chẩn đoán, không phán (câu 1a).",
+      "cells": ["D1", "D1-counted", "D1-repo"]
+    },
+    {
+      "id": "D2",
+      "kind": "consistency",
+      "unit": "case",
+      "name": "Màn lệch khuôn của loại",
+      "answers": "Các màn cùng loại có cùng một khuôn không",
+      "definition": "Số màn lượt đo dựng mà bố cục khác khuôn của loại màn của nó. Bố cục của một màn là khung ngoài cùng của phần vẽ chính (cây JSX lớn nhất của tệp màn) và thứ tự các phần con trực tiếp của khung; một phần lặp liền nhau tính một lần, lớp phủ (hộp thoại, hộp xác nhận, tấm cạnh) không là phần của bố cục. Khuôn của loại là trang loại màn (design/patterns/<loại>.md) khi repo có: màn dùng khung của trang (khuon.ten), không dùng linh kiện trang cấm (cam_ngoai_khuon), và có bố cục như màn mẫu của trang (mau_dang_chay.tep). Mỗi màn lệch tính một, dù lệch mấy điều. Số của cả repo (mọi tệp trang loại màn gọi là màn của loại, so với cùng khuôn) ghi cạnh làm chẩn đoán.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "off-template-screen",
+          "what": "Một màn lượt đo dựng không dùng khung của loại, dùng linh kiện trang loại màn cấm, hay có bố cục khác màn mẫu của loại.",
+          "counted_by": "machine",
+          "how": "node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<HEAD> --screen <ID>=<LOẠI>:<TỆP> [--screen ...], một --screen cho mỗi màn lượt đo dựng, theo thứ tự dựng: TỆP là tệp vẽ màn ở HEAD (với Next.js, page.tsx của đường dẫn màn), người chạy lệnh đọc nó từ dải commit của bản dựng, máy không đoán. Một tệp màn mỏng chỉ vẽ một linh kiện của chính nó (nhập bằng đường dẫn ./ hay @/) thì đọc tệp linh kiện ấy, tối đa ba bước. Trang loại màn đọc bằng chính bộ đọc của plugin (templates/tools/design-assembly/screens.mjs)."
+        }
+      ],
+      "fallback": "Repo không có trang của loại màn: khuôn của loại là màn đầu tiên của loại ấy theo thứ tự dựng (template_from «first-screen» ở đầu ra), nên theo câu 6a mỗi ca dựng hai màn cùng loại. Trang có mà không nêu màn mẫu, hay tệp màn mẫu không có: màn đầu tiên của loại đứng làm màn mẫu, khung và linh kiện cấm vẫn theo trang. Một màn một mình trong loại mà không có trang, hay tệp của một màn không có ở HEAD: lệnh không cho số D2 (not_compared kèm lý do). Repo không có trang loại màn nào: D2-repo là «chưa đo», vì không gì nói tệp nào thuộc loại nào.",
+      "reported_as": "Ba ô trên mỗi ca của mỗi nhánh: D2-counted là số máy đếm; D2 là số sau khi người soát gạch chỗ máy đếm nhầm (người soát chỉ gạch, không thêm, nên D2 không hơn D2-counted); D2-repo là số của cả repo ở HEAD, chẩn đoán, không phán (câu 1a).",
+      "cells": ["D2", "D2-counted", "D2-repo"]
+    },
+    {
+      "id": "D3",
+      "kind": "consistency",
+      "unit": "case",
+      "name": "Giá trị ngoài token",
+      "answers": "Bản dựng có lấy màu, cỡ, khoảng cách và bo góc từ token không",
+      "definition": "Số giá trị viết thẳng (màu, cỡ, khoảng cách, bo góc) trong các dòng phần lượt đo dựng hay chạm vào thêm, đọc theo đúng luật của loại raw-value của M1 (một luật, ở tools/scoreboard_count.mjs), ở mọi thư mục mã chứ không chỉ src/, và ở mọi repo: repo không có sổ token thì mọi giá trị viết thẳng đều nằm ngoài token. Số của cả repo (mọi dòng mã ở HEAD) ghi cạnh làm chẩn đoán.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "raw-value",
+          "what": "Một giá trị viết thẳng (mã màu hex, hàm màu không bọc var(...), màu bảng màu của Tailwind, giá trị tuỳ ý trong ngoặc vuông, độ dài hay số của khoá khoảng cách trong style viết trên một dòng, độ dài trong css trừ dòng định nghĩa biến và @media) trong một dòng bản dựng thêm vào.",
+          "counted_by": "machine",
+          "how": "node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<HEAD> --screen <ID>=<LOẠI>:<TỆP> [--screen ...]: các dòng dải commit thêm vào, bỏ dòng chú thích; bỏ tệp kiểm, stories, cấu hình (*.config.*), khai kiểu (.d.ts), mã sinh ra, thư mục dựng (node_modules, dist, build, out, coverage, .next, .turbo, generated), mọi tệp dưới một thư mục components/ui/ hay packages/ui/ (thư viện nền lấy nguyên: quy ước shadcn, gói ui của monorepo) và tệp của khối mà sổ khối ghi là lấy từ nguồn ngoài; đầu ra nêu những gì đã bỏ ở left_out."
+        }
+      ],
+      "fallback": "Không cần sổ: luật đọc mã, không đọc sổ token. Bo góc, bóng hay khoảng cách viết dạng khác các dạng của luật, hay style trải nhiều dòng, máy không thấy; người soát không thêm, chỉ gạch chỗ máy đếm nhầm (một chuỗi như go(\"#add\")).",
+      "reported_as": "Ba ô trên mỗi ca của mỗi nhánh: D3-counted là số máy đếm; D3 là số sau khi người soát gạch chỗ máy đếm nhầm (người soát chỉ gạch, không thêm, nên D3 không hơn D3-counted); D3-repo là số của cả repo ở HEAD, chẩn đoán, không phán (câu 1a).",
+      "cells": ["D3", "D3-counted", "D3-repo"]
     },
     {
       "id": "deviation",
@@ -262,6 +323,20 @@
     "Mọi đổi của tệp này lên số bản, và số bản ghi vào docs/scoreboard/versions.json; dấu của bản cũ không bao giờ sửa.",
     "Một bản dựng là một dải commit BASE..HEAD của bản sao; lệnh đếm đọc những gì dải ấy thêm vào, và đọc sổ ở bản sao như nó đứng cuối bản dựng (sau khi cổng chạy): bản sao phải đứng ở HEAD của dải, không thì lệnh từ chối.",
     "Một ô của tệp lượt đo là một ô mà định nghĩa nêu trong cells của một thước, hay chính tên thước khi thước không nêu cells.",
-    "Lời và câu mức repo không tính cho màn nào: chúng ghi riêng ở repository_words của tệp lượt đo (cách đo bản 3, docs/scoreboard/blind-verdicts.md)."
-  ]
+    "Lời và câu mức repo không tính cho màn nào: chúng ghi riêng ở repository_words của tệp lượt đo (cách đo bản 3, docs/scoreboard/blind-verdicts.md).",
+    "Thước nhất quán (D1, D2, D3, unit case) là số của một nhánh của một ca: ô của nó nằm ở cases của tệp lượt đo, không ở screens (định nghĩa bản 4).",
+    "Theo câu 1a của tờ chốt thước nhất quán: số được phán là phần lượt đo dựng hay chạm vào; số của cả repo ghi ở ô -repo, cạnh nó, không phán."
+  ],
+  "cases": {
+    "screens_per_case": 2,
+    "same_kind": true,
+    "choice_screens": "6a",
+    "screens": "Mỗi ca dựng hai màn cùng loại, ở cả hai nhánh; chủ repo chấm kín tám cặp ở bốn ca có người quyết. D2 cần ít nhất hai màn cùng loại mới so được với nhau.",
+    "without_decider": {
+      "measures": ["parts", "D1", "D2", "D3", "C4"],
+      "says": "Ca không người quyết (decider none, ca e) không có lời chấm: chỉ đo bảy phần, D1, D2, D3 và C4. K1 (M4) và K2 (M2) đo ở các ca có người quyết (a, b, c, d).",
+      "choice": "7a"
+    },
+    "range": "Thước nhất quán đọc một dải commit cho mỗi nhánh của mỗi ca: BASE là commit bản sao đứng khi được giao cho lượt đo (trước khi plugin thiết lập ở nhánh P, trước khi gỡ design/ ở nhánh C), HEAD là cuối bản dựng màn thứ hai, và bản sao đứng ở HEAD lúc đếm. Thiết lập của plugin là việc lượt đo chạm vào, nên được tính."
+  }
 }

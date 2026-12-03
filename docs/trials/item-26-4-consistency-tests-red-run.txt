@@ -1,0 +1,99 @@
+# Item 26.4, consistency measures: the tests before the code (red run)
+# 2026-12-03, branch claude/stage-26-4-consistency
+# node --test tools/scoreboard_test.mjs tools/scoreboard_consistency_test.mjs tools/scoreboard_run_test.mjs
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-4-consistency/tools/scoreboard_consistency.mjs' imported from /Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-4-consistency/tools/scoreboard_consistency_test.mjs
+✖ tools/scoreboard_consistency_test.mjs (36.31575ms)
+SyntaxError: The requested module './scoreboard_run.mjs' does not provide an export named 'caseCellsFor'
+✖ tools/scoreboard_run_test.mjs (38.722416ms)
+✔ the definition and the thresholds as they stand are in order (3.684417ms)
+✖ the definition names four key measures, three consistency measures, three diagnostics and two guards (0.495958ms)
+✔ definition 3, choice 1a, kept in definition 4: M4 counts the owner's words for a screen, M3 splits right and wrong, M1 counts only what was not declared (2.470542ms)
+✖ definition 4, choices 1a, 6a and 7a: three consistency measures counted per case, the run's part judged, the whole repository beside (0.432167ms)
+✔ each measure has a closed list of what it counts, each line saying who counts it (0.338833ms)
+✔ changing a definition without raising its version is red (1.055166ms)
+✔ an older version's fingerprint is never rewritten to fit (0.58925ms)
+✔ changing the thresholds without raising their version is red (0.234375ms)
+✔ a settled threshold carries the owner's words, the day and the question they answered (1.046291ms)
+✔ a proposed threshold carries no settled words, and only known statuses and rules pass (0.571125ms)
+✖ a run refuses to judge with a proposed threshold, and says which one is not settled (0.273584ms)
+✖ thresholds 5 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet (0.1475ms)
+✖ thresholds 5: choices 2a to 5a of the consistency sheet, settled in the owner's words (0.371ms)
+✖ the thresholds a run was judged by stay whole as superseded, so the runs they judged still hold (0.175375ms)
+✔ a settled threshold of version 5 judges a run: sống when it holds, chết when it does not (0.393916ms)
+✔ words per screen: each P screen at most two words, and P's total not above C's (0.261541ms)
+✔ deviation after striking: P zero on every screen; C is written beside and not judged (0.16325ms)
+✔ wrong questions: judged on the M3-wrong cell, so right questions cost nothing (0.179458ms)
+✔ first-time takes of version 4: two thirds of the screens, and not fewer than C, a tie living (0.527125ms)
+✔ the thresholds of version 3 still judge a run of their own shape as they did (0.588958ms)
+✔ a rule of several parts lives only when every part does, and each part is checked (0.34825ms)
+✔ a threshold whose cell is not measured gets no verdict, and the reason is kept (0.091875ms)
+✔ a threshold that judged a run is not changed in place: the old one stays as superseded (0.69375ms)
+✔ a superseded line keeps its day and its reason (0.253125ms)
+✔ a fingerprint on the main branch is never rewritten, even to match an edited definition (0.56775ms)
+✔ versions run 1, 2, 3 with none left out (0.27275ms)
+✔ each run says which definition and threshold versions it was measured by (0.108ms)
+✔ a threshold marked settled without the owner's words still does not judge (0.102416ms)
+✔ a book of settled and proposed thresholds judges only the settled ones (0.086375ms)
+✖ every judged measure has a threshold (0.424583ms)
+✔ a rule's branches are P or C and its values are numbers (0.156041ms)
+✔ a cell that is blank, not a number or below zero is not measured (0.59ms)
+✔ each threshold lives on its edge and dies just past it, as the spec's lines on dying say (0.248458ms)
+✔ first-time takes need two thirds of the screens on their own, whatever the other branch does (0.099125ms)
+✖ D1, D2, D3: branch P zero in every case lives; one case above zero dies, and C is not judged (0.264542ms)
+✖ choice 7a: the screen thresholds judge only the cases with a decider, so case e leaves them measured (0.247041ms)
+✖ choice 5a: first-time takes added up over the cases with a decider, each case written beside (0.162708ms)
+✖ a rule per case judges a measure counted per case, and a rule per screen does not (0.230625ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 27
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.956958
+✖ failing tests:
+✖ tools/scoreboard_consistency_test.mjs (36.31575ms)
+✖ tools/scoreboard_run_test.mjs (38.722416ms)
+✖ the definition names four key measures, three consistency measures, three diagnostics and two guards (0.495958ms)
+  AssertionError [ERR_ASSERTION]: consistency:D1 is missing
+    actual: false,
+    expected: true,
+✖ definition 4, choices 1a, 6a and 7a: three consistency measures counted per case, the run's part judged, the whole repository beside (0.432167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 3,
+    expected: 4,
+✖ a run refuses to judge with a proposed threshold, and says which one is not settled (0.273584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 6,
+    expected: 9,
+✖ thresholds 5 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet (0.1475ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 4,
+    expected: 5,
+✖ thresholds 5: choices 2a to 5a of the consistency sheet, settled in the owner's words (0.371ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+    actual: {},
+    expected: { '2a': 'one-need-one-component', '3a': 'screens-on-their-template', '4a': 'values-from-tokens', '5a': 'accepted-first-time' },
+✖ the thresholds a run was judged by stay whole as superseded, so the runs they judged still hold (0.175375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+    actual: [ 'accepted-first-time', 'deviation', 'questions-fall', 'silent-decisions', 'token-cost' ],
+    expected: [ 'accepted-first-time', 'accepted-first-time', 'deviation', 'questions-fall', 'silent-decisions', 'token-cost' ],
+✖ every judged measure has a threshold (0.424583ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no threshold judges D1/. Input:
+    actual: '',
+    expected: /no threshold judges D1/,
+✖ D1, D2, D3: branch P zero in every case lives; one case above zero dies, and C is not judged (0.264542ms)
+  TypeError: Cannot read properties of undefined (reading 'verdict')
+✖ choice 7a: the screen thresholds judge only the cases with a decider, so case e leaves them measured (0.247041ms)
+  AssertionError [ERR_ASSERTION]: silent-decisions: chưa đo: e-1 P: ca e không người quyết (7a); e-2 P: ca e không người quyết (7a)
+    actual: 'not-measured',
+    expected: 'sống',
+✖ choice 5a: first-time takes added up over the cases with a decider, each case written beside (0.162708ms)
+  AssertionError [ERR_ASSERTION]: chưa đo: e-1 P: ca e không người quyết (7a); e-1 C: ca e không người quyết (7a); e-2 P: ca e không người quyết (7a); e-2 C: ca e không người quyết (7a)
+    actual: 'not-measured',
+    expected: 'sống',
+✖ a rule per case judges a measure counted per case, and a rule per screen does not (0.230625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /silent-decisions: each-case-at-most judges a measure counted per case, and M1 is counted per screen/. Input:
+    actual: 'silent-decisions: the rule type each-case-at-most is not known',
+    expected: /silent-decisions: each-case-at-most judges a measure counted per case, and M1 is counted per screen/,

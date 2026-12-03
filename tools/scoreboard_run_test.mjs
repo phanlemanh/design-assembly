@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { fingerprint } from "./scoreboard.mjs";
 import {
   CELLS,
+  caseCellsFor,
   cellsFor,
   frozenProblems,
   makeLabels,
@@ -610,9 +611,12 @@ const runV3 = () => {
   return v3;
 };
 
-test("the cells of a run are those its definition version names: definition 3's from definition.json", () => {
+test("the cells of a run are those its definition version names: definition 4's from definition.json", () => {
   const named = definition().measures.flatMap((measure) => measure.cells ?? [measure.id]);
-  assert.deepEqual([...cellsFor(3)].sort(), [...named].sort());
+  assert.deepEqual([...cellsFor(4), ...caseCellsFor(4)].sort(), [...named].sort());
+  // Definition 4 adds cells of a case only; a screen has the cells of definition 3.
+  assert.deepEqual(cellsFor(4), cellsFor(3));
+  assert.deepEqual(caseCellsFor(3), []);
   assert.deepEqual(cellsFor(2), CELLS);
   assert.deepEqual(cellsFor(1), CELLS);
   assert.throws(() => cellsFor(9), /definition version 9/);
@@ -691,4 +695,102 @@ test("definition 3: the parts of a cell add up as the definition says, and struc
   const older = run();
   older.screens[0].P.M1 = 9;
   assert.deepEqual(runFileProblems(older, tasks()), []);
+});
+
+// ---- definition 4 (item 26.4): the consistency measures, a number per case of each branch ----
+
+const caseCells = (value) =>
+  Object.fromEntries(
+    ["D1", "D2", "D3"].flatMap((id) => [
+      [id, value],
+      [`${id}-counted`, value],
+      [`${id}-repo`, value + 2],
+    ]),
+  );
+// Two cases, each with two screens of one kind (choice 6a); case e has no decider (choice 7a).
+const runV4 = () => ({
+  id: "2026-12-04-baseline",
+  day: "2026-12-04",
+  plugin_version: "0.118.0",
+  task_set_version: 1,
+  definition_version: 4,
+  thresholds_version: 5,
+  method_version: 3,
+  repository_words: [],
+  cases: [
+    { id: "a", decider: "owner", P: caseCells(0), C: caseCells(1) },
+    { id: "e", decider: "none", P: caseCells(0), C: caseCells(1) },
+  ],
+  screens: [
+    ["a-1", "a", "list"],
+    ["a-2", "a", "list"],
+    ["e-1", "e", "create"],
+    ["e-2", "e", "create"],
+  ].map(([id, inCase, kind], index) => ({
+    id,
+    order: index + 1,
+    case: inCase,
+    kind,
+    P: cellsThree(1),
+    C: cellsThree(2),
+  })),
+});
+const tasksV4 = () => ({ screens: runV4().screens.map((screen) => ({ id: screen.id })) });
+
+test("definition 4: a run fills the consistency cells of each case of each branch", () => {
+  assert.deepEqual(runFileProblems(runV4(), tasksV4()), []);
+  const bare = runV4();
+  delete bare.cases;
+  assert.match(
+    runFileProblems(bare, tasksV4()).join("\n"),
+    /definition 4 counts the consistency measures per case: list the cases/,
+  );
+  const empty = runV4();
+  delete empty.cases[0].P.D2;
+  assert.match(runFileProblems(empty, tasksV4()).join("\n"), /case a P D2 is empty/);
+  const odd = runV4();
+  odd.cases[1].decider = "nobody";
+  assert.match(runFileProblems(odd, tasksV4()).join("\n"), /case e: decider is owner or none/);
+  const twice = runV4();
+  twice.cases.push(structuredClone(twice.cases[0]));
+  assert.match(runFileProblems(twice, tasksV4()).join("\n"), /case a is named twice/);
+});
+
+test("definition 4, choice 6a: each case builds two screens of one kind, each screen naming its case", () => {
+  const lost = runV4();
+  lost.screens[0].case = "z";
+  assert.match(runFileProblems(lost, tasksV4()).join("\n"), /a-1 names no case of the run/);
+  const three = runV4();
+  three.screens[2].case = "a";
+  three.screens[2].kind = "list";
+  assert.match(
+    runFileProblems(three, tasksV4()).join("\n"),
+    /case a has 3 screens: choice 6a builds two screens of one kind in each case/,
+  );
+  const mixed = runV4();
+  mixed.screens[3].kind = "edit";
+  assert.match(
+    runFileProblems(mixed, tasksV4()).join("\n"),
+    /case e builds create and edit: choice 6a builds two screens of one kind/,
+  );
+});
+
+test("definition 4: the reviewer only strikes, so a consistency cell is never above its count", () => {
+  const struck = runV4();
+  struck.cases[0].P.D1 = 1;
+  assert.match(
+    runFileProblems(struck, tasksV4()).join("\n"),
+    /case a P: D1 1 after striking is more than D1-counted 0/,
+  );
+  const open = runV4();
+  open.cases[0].C.D3 = { not_measured: "bản sao nhánh C không còn" };
+  assert.deepEqual(runFileProblems(open, tasksV4()), []);
+});
+
+test("the trend of a definition 4 run adds the consistency measures; earlier lines stay", () => {
+  const before = trend([run()]);
+  const lines = trend([run(), runV4()]);
+  assert.deepEqual(lines.slice(0, 1), before);
+  assert.match(lines[1], /nhất quán P\/C D1 0\/2 D2 0\/2 D3 0\/2/);
+  assert.doesNotMatch(lines[0], /nhất quán/);
 });

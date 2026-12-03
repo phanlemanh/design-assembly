@@ -10,6 +10,10 @@
 //     M3, the design questions each build cost the owner, the builds given in the order they ran,
 //     by the version of the definition the run names: under definition 3 a question whose item
 //     starts with screens: is repository-level, as are questions waiting before every build.
+//   node tools/scoreboard_count.mjs consistency --repo DIR --range BASE..HEAD --screen ID=KIND:FILE [--screen ...]
+//     D1, D2 and D3 of definition 4, for what one branch of one case built (the range of the whole
+//     run in that copy) and the screens it built, each with the whole repository beside
+//     (tools/scoreboard_consistency.mjs).
 //
 // Each prints JSON. A kind with no ledger to compare with says `not_compared` and why: it is never
 // counted as 0. Ends with 0 when it counted, 2 on a wrong call or a range git cannot read.
@@ -57,8 +61,9 @@ const showAt = (repo, rev, file) => {
   return shown.status === 0 ? shown.stdout : null;
 };
 
-// The lines a range added, each with its file and line number, from a diff without context.
-const addedLines = (repo, base, head) => {
+// The lines a range added, each with its file and line number, from a diff without context: under
+// src/ for M1, or under the folders given (none: the whole repository).
+export const addedLines = (repo, base, head, folders = ["src/"]) => {
   const diff = run(
     repo,
     "diff",
@@ -67,8 +72,7 @@ const addedLines = (repo, base, head) => {
     "--no-renames",
     base,
     head,
-    "--",
-    "src/",
+    ...(folders.length > 0 ? ["--", ...folders] : []),
   );
   if (diff.status !== 0) {
     throw new Error(
@@ -91,7 +95,7 @@ const addedLines = (repo, base, head) => {
   return lines;
 };
 
-const isComment = (text) => /^\s*(\/\/|\/\*|\*|\{\/\*)/.test(text);
+export const isComment = (text) => /^\s*(\/\/|\/\*|\*|\{\/\*)/.test(text);
 // A line without its comments: a block comment inside it, or a trailing one (not a URL's //).
 const withoutComments = (text) =>
   text.replace(/\{?\/\*.*?\*\/\}?/g, "").replace(/(^|[^:"'])\/\/.*$/, "$1");
@@ -130,7 +134,8 @@ const CSS_LENGTH = { what: "length in css", re: /\b\d+(?:\.\d+)?(?:px|rem|em)\b/
 // Where tokens are defined, and media queries, are not decisions of a screen.
 const NOT_A_VALUE = /^\s*(--[\w-]+\s*:|@media|@container)/;
 
-const rawValuesOf = ({ file, line, text: written }) => {
+// M1's raw-value kind and the consistency measure D3 read a value the same way: one rule, here.
+export const rawValuesOf = ({ file, line, text: written }) => {
   const text = withoutComments(written);
   if (file.endsWith(".css") && NOT_A_VALUE.test(text)) return [];
   const patterns = file.endsWith(".css") ? [...RAW_PATTERNS, CSS_LENGTH] : RAW_PATTERNS;
@@ -370,7 +375,8 @@ export function countQuestions({ repo, builds, definition }) {
 
 const USAGE = `usage:
   node tools/scoreboard_count.mjs m1 --repo DIR --range BASE..HEAD [--ledgers DIR]
-  node tools/scoreboard_count.mjs m3 --repo DIR --definition 2|3 --build SCREEN=BASE..HEAD [--build ...]`;
+  node tools/scoreboard_count.mjs m3 --repo DIR --definition 2|3 --build SCREEN=BASE..HEAD [--build ...]
+  node tools/scoreboard_count.mjs consistency --repo DIR --range BASE..HEAD --screen ID=KIND:FILE [--screen ...]`;
 
 const parseRange = (text) => {
   const at = (text ?? "").indexOf("..");
@@ -379,23 +385,23 @@ const parseRange = (text) => {
 };
 
 const flagsOf = (args) => {
-  const flags = { build: [] };
+  const flags = { build: [], screen: [] };
   for (let i = 0; i < args.length; i += 2) {
     const name = args[i]?.replace(/^--/, "");
     if (
-      !["repo", "range", "ledgers", "build", "definition"].includes(name) ||
+      !["repo", "range", "ledgers", "build", "definition", "screen"].includes(name) ||
       args[i + 1] === undefined
     ) {
       throw new Error(`unknown or empty flag ${args[i]}`);
     }
-    if (name === "build") flags.build.push(args[i + 1]);
+    if (name === "build" || name === "screen") flags[name].push(args[i + 1]);
     else flags[name] = args[i + 1];
   }
   if (!flags.repo) throw new Error("--repo is needed");
   return flags;
 };
 
-const main = ([what, ...args]) => {
+const main = async ([what, ...args]) => {
   try {
     const flags = flagsOf(args);
     let result;
@@ -412,6 +418,14 @@ const main = ([what, ...args]) => {
         return { screen, ...parseRange(range) };
       });
       result = countQuestions({ repo: flags.repo, builds, definition: Number(flags.definition) });
+    } else if (what === "consistency") {
+      // Loaded here: it reads this file's rule for a raw value, so it cannot be loaded above it.
+      const { countConsistency, parseScreen } = await import("./scoreboard_consistency.mjs");
+      result = countConsistency({
+        repo: flags.repo,
+        ...parseRange(flags.range),
+        screens: flags.screen.map(parseScreen),
+      });
     } else throw new Error(USAGE);
     console.log(JSON.stringify(result, null, 2));
     return 0;
@@ -422,5 +436,8 @@ const main = ([what, ...args]) => {
 };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = main(process.argv.slice(2));
+  // Not awaited at the top: the consistency counter this loads imports this file back.
+  main(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
 }

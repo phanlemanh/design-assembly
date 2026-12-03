@@ -64,12 +64,22 @@ const CELLS_THREE = [
   "new-tokens",
   "time-to-merge",
 ];
-const CELLS_BY_DEFINITION = { 1: CELLS, 2: CELLS, 3: CELLS_THREE };
+// Definition 4 (item 26.4, choice 1a of the consistency sheet) keeps the screen cells of definition
+// 3 and adds the consistency measures, a number of each branch of each case: the count the machine
+// gave, the number after the reviewer struck its mistakes, and the whole repository beside.
+const CASE_CELLS_FOUR = ["D1", "D2", "D3"].flatMap((id) => [id, `${id}-counted`, `${id}-repo`]);
+const CELLS_BY_DEFINITION = { 1: CELLS, 2: CELLS, 3: CELLS_THREE, 4: CELLS_THREE };
+const CASE_CELLS_BY_DEFINITION = { 4: CASE_CELLS_FOUR };
 export const cellsFor = (definitionVersion) => {
   const cells = CELLS_BY_DEFINITION[definitionVersion];
   if (!cells) throw new Error(`the cells of definition version ${definitionVersion} are not known`);
   return cells;
 };
+export const caseCellsFor = (definitionVersion) =>
+  CASE_CELLS_BY_DEFINITION[definitionVersion] ?? [];
+// Choice 6a of the consistency sheet: each case builds two screens of one kind, on both branches.
+const SCREENS_PER_CASE = 2;
+const DECIDERS = ["owner", "none"];
 const SCREEN_KEYS = ["id", "order", "kind", "route", "prompt"];
 const VERSIONS = ["plugin_version", "task_set_version", "definition_version", "thresholds_version"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -301,7 +311,7 @@ const struckProblem = (label, cells) => {
   return `${label}: deviation ${struck} after striking is more than deviation-counted ${counted}`;
 };
 const splitProblems = (run) => {
-  if (run?.definition_version !== 3) return [];
+  if (!(run?.definition_version >= 3)) return [];
   return (run.screens ?? []).flatMap((screen) =>
     BRANCHES.flatMap((branch) => {
       const label = `${screen.id} ${branch}`;
@@ -312,6 +322,62 @@ const splitProblems = (run) => {
       ].filter(Boolean);
     }),
   );
+};
+
+// Definition 4: the cases of the run, each with its decider and the consistency cells of both
+// branches; every screen names its case, and each case builds two screens of one kind (6a).
+const casesProblems = (run) => {
+  const cells = caseCellsFor(run?.definition_version);
+  if (cells.length === 0) return [];
+  if (!Array.isArray(run.cases) || run.cases.length === 0) {
+    return [
+      `${run.id}: definition ${run.definition_version} counts the consistency measures per case: list the cases, each with its decider and cells`,
+    ];
+  }
+  const found = [];
+  const ids = [];
+  for (const one of run.cases) {
+    if (!filled(one?.id)) {
+      found.push(`${run.id}: a case has no id`);
+      continue;
+    }
+    if (ids.includes(one.id)) found.push(`${run.id}: case ${one.id} is named twice`);
+    ids.push(one.id);
+    if (!DECIDERS.includes(one.decider)) {
+      found.push(`${run.id}: case ${one.id}: decider is ${DECIDERS.join(" or ")}`);
+    }
+    for (const branch of BRANCHES) {
+      for (const cell of cells) {
+        const problem = cellProblem(`case ${one.id} ${branch} ${cell}`, one[branch]?.[cell]);
+        if (problem) found.push(problem);
+      }
+      for (const id of ["D1", "D2", "D3"]) {
+        const [struck, counted] = [one[branch]?.[id], one[branch]?.[`${id}-counted`]];
+        if (measuredNumber(struck) && measuredNumber(counted) && struck > counted) {
+          found.push(
+            `case ${one.id} ${branch}: ${id} ${struck} after striking is more than ${id}-counted ${counted}`,
+          );
+        }
+      }
+    }
+  }
+  for (const screen of run.screens ?? []) {
+    if (!ids.includes(screen.case)) found.push(`${screen.id} names no case of the run`);
+  }
+  for (const id of ids) {
+    const built = (run.screens ?? []).filter((screen) => screen.case === id);
+    const kinds = [...new Set(built.map((screen) => screen.kind))];
+    if (built.length !== SCREENS_PER_CASE) {
+      found.push(
+        `case ${id} has ${built.length} screens: choice 6a builds two screens of one kind in each case`,
+      );
+    } else if (kinds.length !== 1 || !filled(kinds[0])) {
+      found.push(
+        `case ${id} builds ${kinds.join(" and ") || "no kind"}: choice 6a builds two screens of one kind`,
+      );
+    }
+  }
+  return found;
 };
 
 // The cells a run fills: those of the definition it names; a definition this file does not know
@@ -331,8 +397,10 @@ export const runFileProblems = (run, tasks) => {
       `${run?.id}: method_version is 1, 2 or 3, not ${JSON.stringify(run.method_version)}`,
     );
   }
-  if (thirdMethod(run) && run.definition_version !== 3) {
-    found.push(`${run.id}: method 3 measures by definition 3, not ${run.definition_version}`);
+  if (thirdMethod(run) && !(run.definition_version >= 3)) {
+    found.push(
+      `${run.id}: method 3 measures by definition 3 or later, not ${run.definition_version}`,
+    );
   }
   const { cells, found: unknown } = cellsOfRun(run);
   found.push(...unknown);
@@ -366,6 +434,7 @@ export const runFileProblems = (run, tasks) => {
   found.push(...labelProblems(run ?? {}));
   found.push(...repositoryWordsProblems(run ?? {}));
   found.push(...splitProblems(run));
+  found.push(...casesProblems(run ?? {}));
   if (secondMethod(run) && run.finished === true && !Array.isArray(run.asked)) {
     found.push(
       `${run.id} keeps no questions the builders asked: copy them into asked before the copies go`,
@@ -492,6 +561,16 @@ export const trend = (runs) =>
           ? [
               `lời P/C ${sum(screens, "P", "M4")}/${sum(screens, "C", "M4")}`,
               `câu sai P cao nhất ${max(screens, "P", "M3-wrong")}`,
+            ]
+          : []),
+        // Definition 4 adds the consistency measures, added up over the cases.
+        ...(run.definition_version >= 4
+          ? [
+              `nhất quán P/C ${["D1", "D2", "D3"]
+                .map(
+                  (id) => `${id} ${sum(run.cases ?? [], "P", id)}/${sum(run.cases ?? [], "C", id)}`,
+                )
+                .join(" ")}`,
             ]
           : []),
       ].join(" | ");

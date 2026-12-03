@@ -48,34 +48,48 @@ const allSettled = () => {
   return { ...book, thresholds: book.thresholds.map(settle) };
 };
 
-// Three screens of one run judged by thresholds version 4, every cell measured: branch P lives on
-// every threshold.
+// Three screens of one run judged by thresholds version 5, every cell measured, in one case with a
+// decider: branch P lives on every threshold.
 const cells = () => ({
+  cases: [
+    {
+      id: "a",
+      decider: "owner",
+      P: { D1: 0, D2: 0, D3: 0 },
+      C: { D1: 2, D2: 1, D3: 4 },
+    },
+  ],
   screens: [
     {
       id: "list",
       order: 1,
+      case: "a",
       P: { M1: 2, deviation: 0, M2: 0, M3: 3, "M3-wrong": 0, M4: 2, "new-tokens": 100 },
       C: { deviation: 3, M2: 0, M4: 3, "new-tokens": 80 },
     },
     {
       id: "create",
       order: 2,
+      case: "a",
       P: { M1: 1, deviation: 0, M2: 0, M3: 1, "M3-wrong": 0, M4: 1, "new-tokens": 120 },
       C: { deviation: 5, M2: 1, M4: 2, "new-tokens": 90 },
     },
     {
       id: "edit",
       order: 3,
+      case: "a",
       P: { M1: 0, deviation: 0, M2: 1, M3: 0, "M3-wrong": 0, M4: 2, "new-tokens": 90 },
       C: { deviation: 4, M2: 1, M4: 3, "new-tokens": 70 },
     },
   ],
 });
-// The thresholds of version 3, as they judged the first two runs: kept whole as superseded lines.
+// The thresholds of version 3, as they judged the first two runs: kept whole as superseded lines
+// (those superseded on the stage 22 sheet).
 const thirdBook = () => ({
   version: 3,
-  thresholds: realThresholds().superseded.map((line) => structuredClone(line.old)),
+  thresholds: realThresholds()
+    .superseded.filter((line) => /stage-22-threshold-sheet/.test(line.why))
+    .map((line) => structuredClone(line.old)),
 });
 // Three screens of one run of the shape version 3 judged: branch P beats branch C on every threshold.
 const thirdCells = () => ({
@@ -113,9 +127,12 @@ test("the definition and the thresholds as they stand are in order", () => {
   assert.deepEqual(versionProblems("thresholds", realThresholds(), versions().thresholds), []);
 });
 
-test("the definition names four key measures, three diagnostics and two guards", () => {
+test("the definition names four key measures, three consistency measures, three diagnostics and two guards", () => {
   const kinds = definition().measures.map((m) => `${m.kind}:${m.id}`);
   for (const id of [
+    "consistency:D1",
+    "consistency:D2",
+    "consistency:D3",
     "key:M1",
     "key:M2",
     "key:M3",
@@ -133,11 +150,9 @@ test("the definition names four key measures, three diagnostics and two guards",
   assert.match(definitionProblems(broken).join("\n"), /M3/);
 });
 
-test("definition 3, choice 1a: M4 counts the owner's words for a screen, M3 splits right and wrong, M1 counts only what was not declared", () => {
+test("definition 3, choice 1a, kept in definition 4: M4 counts the owner's words for a screen, M3 splits right and wrong, M1 counts only what was not declared", () => {
   const book = definition();
-  assert.equal(book.version, 3);
-  assert.equal(book.changed_by.words, "Theo khuyến nghị");
-  assert.equal(book.changed_by.choice, "1a");
+  assert.ok(book.version >= 3);
   const measure = (id) => book.measures.find((m) => m.id === id);
   assert.deepEqual(
     measure("M4").counts.map((line) => line.id),
@@ -166,6 +181,45 @@ test("definition 3, choice 1a: M4 counts the owner's words for a screen, M3 spli
   stray.measures.find((m) => m.id === "M3").cells.push("M1-wrong");
   assert.match(definitionProblems(stray).join("\n"), /M3 reports the cell M1-wrong/);
 });
+const OWNER_LINE =
+  "C1: 1a · C2: 2a · C3: 3a · C4: 4a · C6: 6a · C7: 7a · Case b inputs: đang ở folder downloads";
+const CONSISTENCY_SHEET = "docs/trials/stage-26-4-consistency-sheet.md";
+
+test("definition 4, choices 1a, 6a and 7a: three consistency measures counted per case, the run's part judged, the whole repository beside", () => {
+  const book = definition();
+  assert.equal(book.version, 4);
+  assert.equal(book.changed_by.words, OWNER_LINE);
+  assert.equal(book.changed_by.on, "2026-12-03");
+  assert.equal(book.changed_by.sheet, CONSISTENCY_SHEET);
+  assert.equal(book.changed_by.choice, "1a");
+  for (const id of ["D1", "D2", "D3"]) {
+    const measure = book.measures.find((m) => m.id === id);
+    assert.equal(measure.kind, "consistency", id);
+    assert.equal(measure.unit, "case", id);
+    assert.deepEqual(measure.cells, [id, `${id}-counted`, `${id}-repo`]);
+    assert.equal(measure.good, "toward-zero");
+    // Counted by the machine; the reviewer only strikes what the machine miscounted.
+    assert.equal(measure.counts[0].counted_by, "machine", id);
+    assert.match(measure.counts[0].how, /scoreboard_count\.mjs consistency/, id);
+    assert.ok(measure.fallback, `${id} declares what it does when an input cannot be read`);
+  }
+  // Each measure the first definitions had is still there, unchanged in what it counts.
+  for (const id of ["M1", "M2", "M3", "M4", "deviation", "declared", "new-tokens"]) {
+    assert.ok(
+      book.measures.some((m) => m.id === id),
+      id,
+    );
+  }
+  assert.equal(book.cases.screens_per_case, 2);
+  assert.equal(book.cases.same_kind, true);
+  assert.equal(book.cases.choice_screens, "6a");
+  assert.deepEqual(book.cases.without_decider.measures, ["parts", "D1", "D2", "D3", "C4"]);
+  assert.equal(book.cases.without_decider.choice, "7a");
+  const noD2 = definition();
+  noD2.measures = noD2.measures.filter((m) => m.id !== "D2");
+  assert.match(definitionProblems(noD2).join("\n"), /consistency measure D2 is missing/);
+});
+
 test("each measure has a closed list of what it counts, each line saying who counts it", () => {
   const broken = definition();
   broken.measures[0].counts = [];
@@ -250,7 +304,7 @@ test("a proposed threshold carries no settled words, and only known statuses and
 
 test("a run refuses to judge with a proposed threshold, and says which one is not settled", () => {
   const verdicts = judge(thresholds(), cells());
-  assert.equal(verdicts.length, 6);
+  assert.equal(verdicts.length, 9);
   for (const v of verdicts) {
     assert.equal(v.verdict, "not-settled");
     assert.match(v.why, new RegExp(v.id));
@@ -258,45 +312,80 @@ test("a run refuses to judge with a proposed threshold, and says which one is no
   assert.ok(!verdicts.some((v) => v.verdict === "sống" || v.verdict === "chết"));
 });
 
-test("thresholds 4: one settled threshold for each of choices 2a to 7a, in the owner's words on the sheet", () => {
+test("thresholds 5 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet", () => {
   const book = realThresholds();
-  assert.equal(book.version, 4);
-  assert.equal(book.definition_version, 3);
-  const choices = Object.fromEntries(book.thresholds.map((t) => [t.settled.choice, t.id]));
-  assert.deepEqual(choices, {
-    "2a": "accepted-first-time",
+  assert.equal(book.version, 5);
+  assert.equal(book.definition_version, 4);
+  const kept = book.thresholds.filter(
+    (t) => t.settled.sheet === "docs/trials/stage-22-threshold-sheet.md",
+  );
+  assert.deepEqual(Object.fromEntries(kept.map((t) => [t.settled.choice, t.id])), {
     "3a": "words-per-screen",
     "4a": "deviation",
     "5a": "silent-decisions",
     "6a": "wrong-questions",
     "7a": "token-cost",
   });
-  for (const t of book.thresholds) {
+  for (const t of kept) {
     assert.equal(t.status, "settled", t.id);
     assert.equal(t.settled.words, "Theo khuyến nghị", t.id);
-    assert.equal(t.settled.on, "2026-12-03", t.id);
     assert.equal(t.settled.question, "Tám câu thước đo bản 3, ngưỡng bản 4: theo khuyến nghị?");
-    assert.equal(t.settled.sheet, "docs/trials/stage-22-threshold-sheet.md", t.id);
   }
 });
 
-test("the five thresholds of version 3 stay whole as superseded, so the runs they judged still hold", () => {
+test("thresholds 5: choices 2a to 5a of the consistency sheet, settled in the owner's words", () => {
+  const book = realThresholds();
+  const fresh = book.thresholds.filter((t) => t.settled.sheet === CONSISTENCY_SHEET);
+  assert.deepEqual(Object.fromEntries(fresh.map((t) => [t.settled.choice, t.id])), {
+    "2a": "one-need-one-component",
+    "3a": "screens-on-their-template",
+    "4a": "values-from-tokens",
+    "5a": "accepted-first-time",
+  });
+  for (const t of fresh) {
+    assert.equal(t.status, "settled", t.id);
+    assert.equal(t.settled.on, "2026-12-03", t.id);
+    assert.ok(t.settled.question.length > 0, t.id);
+  }
+  for (const [id, measure] of [
+    ["one-need-one-component", "D1"],
+    ["screens-on-their-template", "D2"],
+    ["values-from-tokens", "D3"],
+  ]) {
+    const t = fresh.find((line) => line.id === id);
+    assert.equal(t.settled.words, OWNER_LINE, id);
+    assert.deepEqual(t.rule, { type: "each-case-at-most", measure, branch: "P", value: 0 });
+  }
+  const k2 = fresh.find((t) => t.id === "accepted-first-time");
+  assert.equal(k2.settled.words, "5a, cộng các ca");
+  assert.equal(k2.rule.type, "cases-accepted-first-time-not-fewer");
+  assert.equal(k2.rule.at_least_share, 2 / 3);
+  // Choice 7a: the screen thresholds judge only the cases with a decider.
+  assert.equal(book.scope.screens, "cases-with-decider");
+  assert.equal(book.scope.settled.choice, "7a");
+  assert.equal(book.scope.settled.words, OWNER_LINE);
+});
+
+test("the thresholds a run was judged by stay whole as superseded, so the runs they judged still hold", () => {
   const book = realThresholds();
   assert.deepEqual(book.superseded.map((line) => line.id).sort(), [
+    "accepted-first-time",
     "accepted-first-time",
     "deviation",
     "questions-fall",
     "silent-decisions",
     "token-cost",
   ]);
-  for (const line of book.superseded) {
-    assert.equal(line.on, "2026-12-03", line.id);
-    assert.match(line.why, /stage-22-threshold-sheet/, line.id);
-  }
+  for (const line of book.superseded) assert.equal(line.on, "2026-12-03", line.id);
+  // The threshold of version 4 that choice 5a replaced keeps its old self too.
+  const v4 = book.superseded.find(
+    (line) => line.id === "accepted-first-time" && /stage-26-4-consistency-sheet/.test(line.why),
+  );
+  assert.equal(v4.old.rule.type, "accepted-first-time-not-fewer");
   assert.ok(realRuns().length >= 2);
   assert.deepEqual(judgedProblems(book, realRuns()), []);
 });
-test("a settled threshold of version 4 judges a run: sống when it holds, chết when it does not", () => {
+test("a settled threshold of version 5 judges a run: sống when it holds, chết when it does not", () => {
   const verdicts = judge(allSettled(), cells());
   for (const v of verdicts) assert.equal(v.verdict, "sống", `${v.id}: ${v.why}`);
   const worse = cells();
@@ -307,6 +396,9 @@ test("a settled threshold of version 4 judges a run: sống when it holds, chế
   worse.screens[2].P["M3-wrong"] = 1;
   worse.screens[0].P.deviation = 1;
   worse.screens[1].P.M4 = 3;
+  worse.cases[0].P.D1 = 1;
+  worse.cases[0].P.D2 = 1;
+  worse.cases[0].P.D3 = 1;
   const dead = judge(allSettled(), worse);
   for (const v of dead) assert.equal(v.verdict, "chết", `${v.id}: ${v.why}`);
 });
@@ -532,6 +624,8 @@ test("every judged measure has a threshold", () => {
   for (const [id, measure] of [
     ["wrong-questions", "M3"],
     ["words-per-screen", "M4"],
+    ["one-need-one-component", "D1"],
+    ["values-from-tokens", "D3"],
   ]) {
     const book = thresholds();
     book.thresholds = book.thresholds.filter((t) => t.id !== id);
@@ -588,6 +682,7 @@ test("each threshold lives on its edge and dies just past it, as the spec's line
   past.screens.forEach((s) => {
     s.P.M2 = 1;
   });
+  past.cases[0].P = { D1: 1, D2: 1, D3: 1 };
   const dies = judge(allSettled(), past);
   for (const v of dies) assert.equal(v.verdict, "chết", `${v.id}: ${v.why}`);
 });
@@ -598,4 +693,123 @@ test("first-time takes need two thirds of the screens on their own, whatever the
     s.C.M2 = 2;
   });
   assert.equal(verdictOf(judge(allSettled(), few), "accepted-first-time").verdict, "chết");
+});
+
+// ---- definition 4 and thresholds 5: the consistency measures, per case (item 26.4) ----
+
+// Five cases, a to e; e has no decider (choice 7a), so its screens have no owner's verdict.
+const caseRun = () => {
+  const ids = ["a", "b", "c", "d", "e"];
+  return {
+    cases: ids.map((id) => ({
+      id,
+      decider: id === "e" ? "none" : "owner",
+      P: { D1: 0, D2: 0, D3: 0 },
+      C: { D1: 1, D2: 1, D3: 3 },
+    })),
+    screens: ids.flatMap((id, n) =>
+      [1, 2].map((k) => ({
+        id: `${id}-${k}`,
+        order: n * 2 + k,
+        case: id,
+        P:
+          id === "e"
+            ? Object.fromEntries(
+                ["M1", "deviation", "M2", "M3-wrong", "M4", "new-tokens"].map((cell) => [
+                  cell,
+                  { not_measured: "ca e không người quyết (7a)" },
+                ]),
+              )
+            : { M1: 0, deviation: 0, M2: 0, "M3-wrong": 0, M4: 1, "new-tokens": 100 },
+        C:
+          id === "e"
+            ? Object.fromEntries(
+                ["deviation", "M2", "M4", "new-tokens"].map((cell) => [
+                  cell,
+                  { not_measured: "ca e không người quyết (7a)" },
+                ]),
+              )
+            : { deviation: 2, M2: 1, M4: 2, "new-tokens": 90 },
+      })),
+    ),
+  };
+};
+
+test("D1, D2, D3: branch P zero in every case lives; one case above zero dies, and C is not judged", () => {
+  const book = realThresholds();
+  const verdicts = judge(book, caseRun());
+  for (const id of ["one-need-one-component", "screens-on-their-template", "values-from-tokens"]) {
+    assert.equal(verdictOf(verdicts, id).verdict, "sống", `${id}: ${verdictOf(verdicts, id).why}`);
+  }
+  // Case e, with no decider, is judged on the consistency measures too (choice 7a).
+  const e = caseRun();
+  e.cases[4].P.D3 = 1;
+  const dead = verdictOf(judge(book, e), "values-from-tokens");
+  assert.equal(dead.verdict, "chết");
+  assert.match(dead.why, /ca e 1/);
+  const open = caseRun();
+  open.cases[1].P.D2 = { not_measured: "không đọc được tệp của màn" };
+  const unmeasured = verdictOf(judge(book, open), "screens-on-their-template");
+  assert.equal(unmeasured.verdict, "not-measured");
+  assert.match(unmeasured.why, /ca b P: không đọc được tệp của màn/);
+  assert.equal(
+    verdictOf(judge(book, { screens: caseRun().screens }), "one-need-one-component").verdict,
+    "not-measured",
+  );
+});
+
+test("choice 7a: the screen thresholds judge only the cases with a decider, so case e leaves them measured", () => {
+  const verdicts = judge(realThresholds(), caseRun());
+  for (const v of verdicts) assert.equal(v.verdict, "sống", `${v.id}: ${v.why}`);
+  // A book with no such scope reads every screen, and case e is then not measured.
+  const plain = realThresholds();
+  delete plain.scope;
+  assert.equal(verdictOf(judge(plain, caseRun()), "words-per-screen").verdict, "not-measured");
+});
+
+test("choice 5a: first-time takes added up over the cases with a decider, each case written beside", () => {
+  const run = caseRun();
+  // P is taken at once on 6 of the 8 screens of a to d: case b takes none, and still the sum lives.
+  run.screens
+    .filter((s) => s.case === "b")
+    .forEach((s) => {
+      s.P.M2 = 1;
+    });
+  const v = verdictOf(judge(realThresholds(), run), "accepted-first-time");
+  assert.equal(v.verdict, "sống", v.why);
+  assert.match(v.why, /P nhận ngay 6 trên 8 màn/);
+  assert.match(v.why, /ca b: P 0\/2, C 0\/2/);
+  run.screens
+    .filter((s) => s.case === "c")
+    .forEach((s) => {
+      s.P.M2 = 1;
+    });
+  assert.equal(verdictOf(judge(realThresholds(), run), "accepted-first-time").verdict, "chết");
+});
+
+test("a rule per case judges a measure counted per case, and a rule per screen does not", () => {
+  const book = thresholds();
+  book.thresholds.find((t) => t.id === "silent-decisions").rule.type = "each-case-at-most";
+  assert.match(
+    thresholdProblems(book, definition()).join("\n"),
+    /silent-decisions: each-case-at-most judges a measure counted per case, and M1 is counted per screen/,
+  );
+  const other = thresholds();
+  other.thresholds.find((t) => t.id === "values-from-tokens").rule.type = "each-screen-at-most";
+  assert.match(
+    thresholdProblems(other, definition()).join("\n"),
+    /values-from-tokens: each-screen-at-most judges a measure counted per screen, and D3 is counted per case/,
+  );
+  const unsettled = thresholds();
+  delete unsettled.scope.settled;
+  assert.match(
+    thresholdProblems(unsettled, definition()).join("\n"),
+    /scope is settled with no words/,
+  );
+  const odd = thresholds();
+  odd.scope.screens = "some-cases";
+  assert.match(
+    thresholdProblems(odd, definition()).join("\n"),
+    /scope: screens is cases-with-decider/,
+  );
 });

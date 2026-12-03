@@ -6,8 +6,8 @@ phép kiểm nào của nó vào cổng của một repo dùng plugin.
 
 | Tệp                 | Là gì                                                                                                                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `definition.json`   | Bản 3: bốn chỉ số then chốt (M2 và M4 là hai số chính), độ lệch, ba chỉ số chẩn đoán và hai thước canh; mỗi thứ một danh sách đóng của thứ được đếm, và các ô nó ghi                                              |
-| `thresholds.json`   | Bản 4: sáu ngưỡng, mỗi ngưỡng «proposed» (số của máy) hay «settled» (lời chủ repo nguyên văn, ngày, câu hỏi); năm ngưỡng bản 3 nguyên vẹn ở `superseded`                                                          |
+| `definition.json`   | Bản 4: bốn chỉ số then chốt (M2 và M4 là hai số chính), ba thước nhất quán đếm theo ca (D1, D2, D3), độ lệch, ba chỉ số chẩn đoán và hai thước canh; mỗi thứ một danh sách đóng của thứ được đếm, và các ô nó ghi |
+| `thresholds.json`   | Bản 5: chín ngưỡng, mỗi ngưỡng «proposed» (số của máy) hay «settled» (lời chủ repo nguyên văn, ngày, câu hỏi), và phạm vi của câu 7a; các ngưỡng đã thay nguyên vẹn ở `superseded`                                |
 | `tasks/v1.json`     | Bộ đề bản 1: ba màn (danh sách, tạo mới, sửa) trên đối tượng mẫu Item, cùng chữ cho hai nhánh, và cách chuẩn bị hai bản sao                                                                                       |
 | `cases/v1.json`     | Bộ ca của giai đoạn 26: năm repo (ba repo bỏ đi, CRM và Inventory chỉ đọc), mỗi ca một giá trị trên sáu trục, cùng các khoảng chưa phủ; `make cases-check` (`tools/cases.mjs`) giữ hình và đếm cặp giá trị đã phủ |
 | `blind-verdicts.md` | Cách dựng, đo, niêm phong nhãn, chấm kín và mở nhãn; hình của tệp lượt đo `runs/<id>.json`                                                                                                                        |
@@ -47,6 +47,29 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
   nghĩa bản 3 chỉ còn ô cấu trúc không dòng sổ mà không được khai hay hỏi, và người soát gạch mọi chỗ có trong danh sách
   đã khai.
 - **Độ lệch:** chạy `m1` trên bản dựng của nhánh C với `--ledgers` là bản sao của nhánh P.
+- **D1, D2, D3 (định nghĩa bản 4):** `consistency` đọc dải commit của cả lượt đo trong một bản sao (một nhánh của một ca) và
+  các màn lượt đo dựng; xem mục «Thước nhất quán» dưới đây.
 - **M3:** câu bản dựng thêm vào `design/waiting/` và dòng sổ quyết định bản dựng làm thành «chưa xác nhận», tính cho màn ấy;
   câu gọi tên một màn được đo tính cho màn đó; câu đã chờ từ trước, không gọi tên màn nào, là câu ở mức repo, không tính
   cho màn nào. Với `--definition 3`, câu mang item `screens:…` cũng là câu ở mức repo, kể cả khi một bản dựng hỏi nó.
+
+## Thước nhất quán (định nghĩa bản 4, mục 26.4)
+
+```bash
+node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<HEAD> --screen <id>=<loại>:<tệp> [--screen ...]
+```
+
+`tools/scoreboard_consistency.mjs` (bài kiểm `tools/scoreboard_consistency_test.mjs`) đếm ở mọi repo, có sổ của plugin hay
+không, và in mỗi thước hai số: `counted` là phần lượt đo dựng hay chạm vào (câu 1a, số được phán), `repo` là cả repo ở HEAD
+(chẩn đoán). Nó bỏ tệp kiểm, cấu hình, mã sinh ra, thư viện nền (`components/ui/`, `packages/ui/`) và tệp của khối lấy từ
+nguồn ngoài, và nêu những gì đã bỏ ở `left_out`. Cách đếm và đường lùi:
+[quyết định 0165](../../wiki/decisions/0165-how-the-consistency-measures-count.md).
+
+- **D1:** nhu cầu của một linh kiện theo sổ khối khi có, không thì theo danh sách đóng mười bốn nhu cầu (`needs_from`);
+  linh kiện không thuộc nhu cầu nào nêu ở `no_need`, linh kiện repo tự ghép ở `composed`, phần của linh kiện ghép ở `parts`.
+- **D2:** khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại (`template_from`); thiếu tệp màn, hay
+  một màn một mình không trang, thì không cho số (`not_compared`).
+- **D3:** cùng luật giá trị viết thẳng với M1, ở mọi thư mục mã, không cần sổ token.
+
+Ngưỡng bản 5: D1, D2, D3 của nhánh P bằng 0 ở mọi ca (câu 2a, 3a, 4a); K2 cộng mọi màn của các ca có người quyết (câu 5a);
+ngưỡng đọc theo màn chỉ phán màn của ca có người quyết (câu 7a, `scope`).

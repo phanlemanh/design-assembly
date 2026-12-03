@@ -68,6 +68,14 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
   trước mọi bản dựng, không gọi tên màn nào, là câu mức repo: `m3 --definition 3` để chúng riêng ở `repo_level`, và chúng
   ghi ở `repository_words`, không tính cho màn nào. Nhánh C không có hàng chờ: chỉ lời chấm và danh sách sửa.
 - **Bản 3, danh sách đã khai** (chẩn đoán, không phán): `declared`, `declared-agreed`, `declared-changed` của mỗi màn nhánh P.
+- **Bản 4, thước nhất quán** (mục 26.4, [tờ chốt](../trials/stage-26-4-consistency-sheet.md)): cho mỗi nhánh của mỗi ca,
+  `node tools/scoreboard_count.mjs consistency --repo <bản sao> --range <BASE>..<HEAD> --screen <id>=<loại>:<tệp> --screen …`,
+  bản sao đứng ở HEAD. BASE là commit bản sao đứng khi được giao cho lượt đo (trước khi plugin thiết lập ở nhánh P, trước khi
+  gỡ `design/` ở nhánh C), HEAD là cuối bản dựng màn thứ hai; mỗi `--screen` là một màn lượt đo dựng, theo thứ tự dựng, với
+  tệp vẽ nó ở HEAD (Next.js: `page.tsx` của đường dẫn). Số của lệnh vào `D1-counted`, `D2-counted`, `D3-counted`; người soát
+  chỉ gạch chỗ máy đếm nhầm và ghi số còn lại vào `D1`, `D2`, `D3`; số `repo` của lệnh vào `D1-repo`, `D2-repo`, `D3-repo`
+  (chẩn đoán). Lệnh không cho số (`not_compared`) thì ô là `not_measured` kèm lý do của lệnh. Ca e (không người quyết, câu
+  7a) đo thước nhất quán như mọi ca, và mọi ô theo màn của nó là `not_measured`.
 
 ## Niêm phong nhãn, trước lời chấm đầu tiên
 
@@ -129,6 +137,8 @@ của tệp lượt đo; lượt đo bản 2 xong mà thiếu `asked` là đỏ.
 | `screens[]`                                                                      | mỗi màn: `id`, `order`, và ô của nhánh `P` và `C` (M1, M1-machine, M1-reviewer, deviation, M2, M3, escapes, false-alarms, new-tokens, time-to-merge) |
 | `screens[]`, định nghĩa bản 3                                                    | thêm M3-right, M3-wrong, M4, deviation-counted, declared, declared-agreed, declared-changed: các ô mà `cells` của từng thước trong định nghĩa nêu    |
 | `repository_words[]`                                                             | bản 3: mỗi lời mức repo đưa trước màn đầu: `words`, `on`, `question`, và `item` khi có; không tính cho màn nào                                       |
+| `cases[]`, định nghĩa bản 4                                                      | mỗi ca: `id`, `decider` (`owner` hay `none`), và ô của nhánh `P` và `C`: D1, D1-counted, D1-repo, D2, D2-counted, D2-repo, D3, D3-counted, D3-repo   |
+| `screens[]`, định nghĩa bản 4                                                    | thêm `case` (ca của màn) và `kind` (loại màn); câu 6a: mỗi ca đúng hai màn cùng một loại                                                             |
 | `verdicts[]`                                                                     | mỗi lời chấm, theo thứ tự được nói: `screen`, `label`, `accepted` (nhận hay chưa), `words`, `on`, `question`                                         |
 | `judged[]`, `results[]`                                                          | dấu của từng ngưỡng đã phán, và chữ sống hay chết kèm số                                                                                             |
 | `asked[]`                                                                        | bản 2: mỗi tệp người dựng viết cho chủ repo: `copy`, `branch`, `file`, `text`                                                                        |
