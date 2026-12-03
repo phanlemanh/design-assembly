@@ -764,6 +764,13 @@
       "scripts": "2e87a22a49bcf4fb53bff7d9bcfead66f3331de7",
       "tool": "f2d8d897fabee6e9c628833a43d43ac2e09a4e91",
       "note": "The owner's verdict on a screen's list of what its builder chose alone becomes a row: a structure row for every entity, or a judgment of the decisions ledger, from the owner's words alone; the sheet and status count each kind of choice, and a kind whose last five verdicts agreed goes quiet. The browser test of the structure rules now presses each task's entry button and reads what opens, so a repository's own browser test can go red after upgrading on structure rows it already had, where a screen opens a dialog for a row that says panel or the reverse. The gate stays green: no gate row changes."
+    },
+    {
+      "version": "0.118.0",
+      "templates": "dc55778f51a79c16dd241e8d6ae83f6e282bc2d3",
+      "scripts": "05f0ae99b1c5f617047ca140d1bf4bca06fbd2e6",
+      "tool": "85257cbb56f3c21601576c4f9ccb8308b09fc799",
+      "note": "The audit says, with --parts, how far a repository reaches each of the seven parts of the design system release, one line a part: reached, on the plugin's fallback (not declared yet), or not reached, with the reason. It writes nothing itself and runs no make: the gate's checks are this plugin's, run in memory. Git is read with several commands (rev-parse, merge-base, ls-tree, show, diff, ls-files, check-ignore, log), no lock taken, the index read through a copy so a refresh never reaches it, and nothing fetched, not in a shallow clone nor for an object a partial clone left out. The checks of a lint decision run the repository's own eslint config in a child process, and that config is the repository's code, so the command cannot promise it only reads. For this the tool's state reader takes a switch that fetches nothing and reads the index through a copy, off by default, so the tool a repository receives behaves as before. Nothing a repository holds changes, and the gate stays green."
     }
   ]
 }

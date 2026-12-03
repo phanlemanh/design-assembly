@@ -78,8 +78,9 @@ function intakeAtBase(git, base, file) {
 // What the check reads from the repository at `root`: its own components, the names its stores
 // hold beside the intake ledger, and what the main branch had where this branch left it: the
 // component files and the intake ledger. `base` is null where nothing is compared, with `note`
-// saying why, or with `problem` where git is there and cannot say.
-export function readChoice(root, check = CHOOSE_FIRST_CHECK) {
+// saying why, or with `problem` where git is there and cannot say. With `fetch` false a shallow
+// checkout is not fetched into.
+export function readChoice(root, check = CHOOSE_FIRST_CHECK, { fetch = true } = {}) {
   const { read, components } = componentsOf(root);
   const own = components
     .filter((component) => component.source === "own")
@@ -95,7 +96,7 @@ export function readChoice(root, check = CHOOSE_FIRST_CHECK) {
       ].filter((name) => words(name) !== ""),
     ),
   ];
-  const found = branchBase(root, { main: check.main ?? null });
+  const found = branchBase(root, { main: check.main ?? null, fetch });
   const unread = { components: own, held, base: null };
   if (found === null) return { ...unread, note: NOT_IN_GIT };
   if (found.problem) return { ...unread, problem: found.problem };

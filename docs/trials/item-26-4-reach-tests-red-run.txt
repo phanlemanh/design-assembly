@@ -1,0 +1,351 @@
+# Red run of item 26.4, before the code: node --test plugins/design-assembly/tests/test-release-parts.mjs
+# 2026-12-03, plugin 0.117.0, with release-parts.mjs a stub that exports nothing and builds nothing
+# 10 of 11 red. «the parts are asked alone» was green for the wrong reason: --parts was not a flag yet, so audit refused it with exit 2.
+# After this run the floor fixture of the test gained DESIGN.md and the installed packages (a check reads what the stylesheet imports), and the
+# writes-nothing snapshot leaves the packages out; no expectation changed.
+
+✖ the seven parts, in order, each with its name (1.095541ms)
+✖ a repository built from the floor reaches or falls back on every part, none not reached (25.776625ms)
+✖ a fallback says whether the declared list holds it (22.350791ms)
+✖ without the rules page, the contract with the builder is not reached (21.859625ms)
+✖ a choice of plug the rules page does not read leaves the contract not reached (23.314459ms)
+✖ with no frame to draw from, the frame part is not reached (24.986417ms)
+✖ a stamp of an older plugin leaves the version part not reached (23.067708ms)
+✖ a repository with no design folder says what each part lacks (0.46925ms)
+✖ the command prints seven lines, ends with 0 and writes nothing (24.889792ms)
+✖ a path that is not a repository ends with 2 and prints no answer (50.87075ms)
+✔ the parts are asked alone: no document, no list of every decision beside them (97.749666ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 444.4545
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:62:1
+✖ the seven parts, in order, each with its name (1.095541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'P1',
+  -   'P2',
+  -   'P3',
+  -   'P4',
+  -   'P5',
+  -   'P6',
+  -   'P7'
+  - ]
+  
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:63:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [
+      'P1', 'P2',
+      'P3', 'P4',
+      'P5', 'P6',
+      'P7'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:70:1
+✖ a repository built from the floor reaches or falls back on every part, none not reached (25.776625ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:71:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:80:1
+✖ a fallback says whether the declared list holds it (22.350791ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:81:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:88:1
+✖ without the rules page, the contract with the builder is not reached (21.859625ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:91:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:100:1
+✖ a choice of plug the rules page does not read leaves the contract not reached (23.314459ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:108:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:113:1
+✖ with no frame to draw from, the frame part is not reached (24.986417ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:116:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:121:1
+✖ a stamp of an older plugin leaves the version part not reached (23.067708ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:125:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:130:1
+✖ a repository with no design folder says what each part lacks (0.46925ms)
+  Error: not built yet
+      at releaseParts (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/scripts/release-parts.mjs:4:9)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:131:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:147:1
+✖ the command prints seven lines, ends with 0 and writes nothing (24.889792ms)
+  Error: EISDIR: illegal operation on a directory, read
+      at Object.readSync (node:fs:896:18)
+      at tryReadSync (node:fs:477:20)
+      at readFileSync (node:fs:585:19)
+      at file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/helpers/core-family.mjs:99:34
+      at Array.flatMap (<anonymous>)
+      at snapshot (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/helpers/core-family.mjs:95:6)
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:149:20)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18) {
+    errno: -21,
+    code: 'EISDIR',
+    syscall: 'read'
+  }
+
+test at plugins/design-assembly/tests/test-release-parts.mjs:165:1
+✖ a path that is not a repository ends with 2 and prints no answer (50.87075ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not a folder/. Input:
+  
+  'design-assembly: --parts is not a flag of this command\n' +
+    'usage: node audit.mjs [--target DIR] [--json] [--all] [--out DIR [--format html|pdf]]\n'
+  
+      at TestContext.<anonymous> (file://~/dev/design-assembly/.claude/worktrees/stage-26-4-reach/plugins/design-assembly/tests/test-release-parts.mjs:171:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: --parts is not a flag of this command\nusage: node audit.mjs [--target DIR] [--json] [--all] [--out DIR [--format html|pdf]]\n',
+    expected: /not a folder/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+# Second red run, after the review of PR 275 (blocked), before the fixes: same command
+# 2026-12-03, plugin 0.118.0 as of a310916 plus the merge c89ca2f, with the tests the review asked for
+# 11 of 23 red. The templates already take { fetch } in readState, branchFacts, readChoice and readStructureBranch;
+# release-parts.mjs does not pass it yet, so the shallow clone is fetched into (FETCH_HEAD, refs/remotes/origin/main, .git/shallow gone).
+# Green for what the first version already did: a row with no check and no reason (P1), an outside block with no pin
+# and no conform record (P4), writes nothing in a full clone. The floor fixture writes its exports again after its
+# principles change, as make design-exports would; no expectation of the first run changed.
+
+✔ the seven parts, in order, each with its name (0.602375ms)
+✔ a repository built from the floor reaches or falls back on every part, none not reached (965.04125ms)
+✔ a fallback says whether the declared list holds it (938.32075ms)
+✔ without the rules page, the contract with the builder is not reached (932.318541ms)
+✔ a choice of plug the rules page does not read leaves the contract not reached (929.187333ms)
+✖ without a principle, the decisions part is not reached: the fallback's are not written (877.547583ms)
+✔ a row with no check and no reason leaves the decisions part not reached (929.558583ms)
+✖ a text colour below contrast leaves the foundations not reached (921.862417ms)
+✖ a typeface in use with no pin leaves the foundations not reached, named (905.46875ms)
+✔ with no frame to draw from, the frame part is not reached (929.909959ms)
+✖ a registry whose templates could give the frame leaves the frame part not reached (930.370958ms)
+✖ a frame of the repository's own leaves the frame part not reached, owned frame or not (909.673542ms)
+✔ an outside block with no pin and no conform record leaves the components not reached (940.915875ms)
+✖ a rules page with no paths still reaches the builder; one whose front matter breaks does not (947.245042ms)
+✖ the gate part is not reached without its step, with a failing check or one never seen failing (2881.934458ms)
+✖ a stamp of an older plugin leaves the version part not reached (922.986958ms)
+✖ without its copy of the tool, the version part says the folder is missing (934.044875ms)
+✖ a stamp never upgraded is reached; an upgrade leaves no release note, so it is not (1805.702083ms)
+✔ a repository with no design folder says what each part lacks (0.639875ms)
+✔ the command prints seven lines, ends with 0 and writes nothing, its git folder included (3809.638375ms)
+✖ in a shallow clone nothing is fetched: the git folder, its refs and files stay as they were (1607.010125ms)
+✔ a path that is not a repository ends with 2 and prints no answer (57.09875ms)
+✔ the parts are asked alone: no document, no list of every decision beside them (110.826584ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 12
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+✖ failing tests:
+✖ without a principle, the decisions part is not reached: the fallback's are not written (877.547583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'lùi' !== 'chưa tới'
+    actual: 'lùi',
+    expected: 'chưa tới',
+✖ a text colour below contrast leaves the foundations not reached (921.862417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'tới' !== 'chưa tới'
+    actual: 'tới',
+    expected: 'chưa tới',
+✖ a typeface in use with no pin leaves the foundations not reached, named (905.46875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'tới' !== 'chưa tới'
+    actual: 'tới',
+    expected: 'chưa tới',
+✖ a registry whose templates could give the frame leaves the frame part not reached (930.370958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'lùi' !== 'chưa tới'
+    actual: 'lùi',
+    expected: 'chưa tới',
+✖ a frame of the repository's own leaves the frame part not reached, owned frame or not (909.673542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'lùi' !== 'chưa tới'
+    actual: 'lùi',
+    expected: 'chưa tới',
+✖ a rules page with no paths still reaches the builder; one whose front matter breaks does not (947.245042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'chưa tới' !== 'tới'
+    actual: 'chưa tới',
+    expected: 'tới',
+✖ the gate part is not reached without its step, with a failing check or one never seen failing (2881.934458ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /design\/theme\.json is not JSON/. Input:
+  'design/theme.json is missing, so the gate holds nothing'
+    actual: 'design/theme.json is missing, so the gate holds nothing',
+    expected: /design\/theme\.json is not JSON/,
+✖ a stamp of an older plugin leaves the version part not reached (922.986958ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /installed, 0\.118\.0/. Input:
+    actual: "make check runs the design-* targets; 50 check(s) pass and each was seen failing on a changed copy (run in memory by this plugin's checks; make not run)",
+    expected: /installed, 0\.118\.0/,
+✖ without its copy of the tool, the version part says the folder is missing (934.044875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /tools\/design-assembly is missing/. Input:
+  'tools/design-assembly is not the copy design/tool-stamp.json names: it was changed by hand'
+    actual: 'tools/design-assembly is not the copy design/tool-stamp.json names: it was changed by hand',
+    expected: /tools\/design-assembly is missing/,
+✖ a stamp never upgraded is reached; an upgrade leaves no release note, so it is not (1805.702083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no upgrade yet/. Input:
+  'design/tool-stamp.json matches the plugin installed, 0.118.0; the waiting list in design/waiting reads; the code cannot tell whether an upgrade left its release note: no note stays in the repository today (gap S4)'
+    actual: 'design/tool-stamp.json matches the plugin installed, 0.118.0; the waiting list in design/waiting reads; the code cannot tell whether an upgrade left its release note: no note stays in the repository today (gap S4)',
+    expected: /no upgrade yet/,
+✖ in a shallow clone nothing is fetched: the git folder, its refs and files stay as they were (1607.010125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+    actual: { refs: 'refs/heads/feature 3ca793773f0def2941a1bf90d67c8e251c481da8\nrefs/remotes/origin/feature 3ca793773f0def2941a1bf90d67c8e251c481da8\nrefs/remotes/origin/main b22d60d5420676af50030837dd5866de3b3c55e4\n', files: [ '.claude/', '.claude/rules/', '.claude/rules/design-assembly.md 4c4b0c633a761fd110f17eca4daf68c4e6d6412c2f9c936dace061ef48032bca', '.git/', '.git/FETCH_HEAD 6c26feca6a903307cec663f3f9d098176e1fd707e2580197b44268a48b3a943c', '.git/HEAD 2a1fd93daec0b34f52ce2a12b2c5c3d4ae70fe54ddb000fbed9d4d22fa2cbb94', '.git/config 400bb27b6a3140a1bf7b25724d1e81121dfb3dd1d1bb3c817a2b81e89ecaa5c9', '.git/description 85ab6c163d43a17ea9cf7788308bca1466f1b0a8d1cc92e26e9bf63da4062aee', '.git/hooks/', '.git/hooks/applypatch-msg.sample 0223497a0b8b033aa58a3a521b8629869386cf7ab0e2f101963d328aa62193f7', '.git/hooks/commit-msg.sample 1f74d5e9292979b573ebd59741d46cb93ff391acdd083d340b94370753d92437', '.git/hooks/fsmonitor-watchman.sample e0549964e93897b519bd8e333c037e51fff0f88ba13e086a331592bf801fa1d0', '.git/hooks/post-update.sample 81765af2daef323061dcbc5e61fc16481cb74b3bac9ad8a174b186523586f6c5', '.git/hooks/pre-applypatch.sample e15c5b469ea3e0a695bea6f2c82bcf8e62821074939ddd85b77e0007ff165475', '.git/hooks/pre-commit.sample 57185b7b9f05239d7ab52db045f5b89eb31348d7b2177eab214f5eb872e1971b', '.git/hooks/pre-merge-commit.sample d3825a70337940ebbd0a5c072984e13245920cdf8898bd225c8d27a6dfc9cb53', '.git/hooks/pre-push.sample ecce9c7e04d3f5dd9d8ada81753dd1d549a9634b26770042b58dda00217d086a', '.git/hooks/pre-rebase.sample 4febce867790052338076f4e66cc47efb14879d18097d1d61c8261859eaaa7b3', '.git/hooks/pre-receive.sample a4c3d2b9c7bb3fd8d1441c31bd4ee71a595d66b44fcf49ddb310252320169989', '.git/hooks/prepare-commit-msg.sample e9ddcaa4189fddd25ed97fc8c789eca7b6ca16390b2392ae3276f0c8e1aa4619', '.git/hooks/push-to-checkout.sample a53d0741798b287c6dd7afa64aee473f305e65d3f49463bb9d7408ec3b12bf5f', '.git/hooks/sendemail-validate.sample 44ebfc923dc5466bc009602f0ecf067b9c65459abfe8868ddc49b78e6ced7a92', '.git/hooks/update.sample 8d5f2fa83e103cf08b57eaa67521df9194f45cbdbcb37da52ad586097a14d106', '.git/index 09ff8cd54bfb20d117f71f8b2c485d8f7fee77e16c0d7ff29f93f7cac4978d12', '.git/info/', '.git/info/exclude 6671fe83b7a07c8932ee89164d1f2793b2318058eb8b98dc5c06ee0a5a3b0ec1', '.git/logs/', '.git/logs/HEAD 0424ec36e2f4061c9ba7ae16d0e5670951473c9cd4c4c680fce0caea1679fb53', '.git/logs/refs/', '.git/logs/refs/heads/', '.git/logs/refs/heads/feature 0424ec36e2f4061c9ba7ae16d0e5670951473c9cd4c4c680fce0caea1679fb53', '.git/logs/refs/remotes/', '.git/logs/refs/remotes/origin/', '.git/logs/refs/remotes/origin/main 592c28104327867238f83f3376c1834da60c3771f5bf8a7a188d3a7fce3db299', '.git/objects/', '.git/objects/3f/', '.git/objects/3f/58721507195500447808792f367f3b54e7860b 950d1d2bee31dac9a6c6e243c77bbf45f88ef90619e5108dba15054ba8bdcaac', '.git/objects/9d/', '.git/objects/9d/b75c94c9aa1fe7e4c18f2814644edda29d53de 4a4e74b8a3ca356b742d75fb7bf27058b6ddd120bd1493f5b109d14db3dd240a', '.git/objects/b2/', '.git/objects/b2/2d60d5420676af50030837dd5866de3b3c55e4 318128b8628edf42d3c7462500e9276216cf209be0f8f48232fb95f9208fb843', '.git/objects/info/', '.git/objects/pack/', '.git/objects/pack/pack-2564d78216a0a204d834f8a9f3337a4ea097a424.idx 2d3543f5492cb96789c82b5bf65bfc2b9ce093cdda22860b5e9c9e536231526b', '.git/objects/pack/pack-2564d78216a0a204d834f8a9f3337a4ea097a424.pack 20b4e40ebcfa1a6e5d96db47d951050a8fa6ebcccb52f8b705326cbcd591df2e', '.git/objects/pack/pack-2564d78216a0a204d834f8a9f3337a4ea097a424.rev 54effc3ce64bef937dda8f48e6c632e985280e00f47b7d36ed75daad1561729f', '.git/packed-refs c42baba966b2732bdc9fb4b8836b61d1f61a37400e109dcedff9693a2238b607', '.git/refs/', '.git/refs/heads/', '.git/refs/heads/feature 72e74f05ab7d99339f1b23a49399efb27cdec6b912a7fc0a78ed87d5c87ac3e6', '.git/refs/remotes/', '.git/refs/remotes/origin/', '.git/refs/remotes/origin/main e482cbfb1445197409de137cf079fc1a395f66536f8abcde02fa35121be85c12', '.git/refs/tags/', 'DESIGN.md f5e85b25dee31566d862219d9da782835351da8ee271eac2f6b6f99c99f01841', 'Makefile 767e6fa05b990ea3efc885db73ed4618a2c93290163b634d3e237559de4ec2b3', 'components.json 156858e2da20785ac0f1853580c7e34d5b8496f519e8839d2176e85947d4f779', 'design/', 'design/behaviors.md 0aba241d2e1a778359f1751a4ea7679d198244167fdd54c696cc3d970528a2ff', 'design/blueprint.json d208a7593990b2ad44090995611cac95307d1342e7d12e5a33c6bb9051a6cd82', 'design/book-words.json fb484b6b142c922f70b2a86bc2735b4ff3d94c79a8802a6accacba498e0517e0', 'design/column-types.json cb4299b0541d09c2c05b7a0020536bbd4c9deb5f2765e6e6e218b82f2019d4c5', 'design/columns.json 5477120ec10f56227a5ca3cf4a0ed56b86e0724552ced278d5db40e7bcf650da', 'design/component-registry.json 4774a9bdb8515701f471e3ac1b7cec0a8d18b984377c88ea591391c4c08fef97', 'design/decisions/', 'design/decisions/context.md b627d04dbd51738c5b1c6e5f96d4e4adc26b5dd8fa67a7d9c1e54eea10f2214a', 'design/decisions/foundations.md 7480108e298e182f584b672a609687dde09f4eade14f82491020b3b04cad751d', 'design/decisions/patterns.md f473347d8da4d4b045dc270514f48f417a662cdcbd099ee79fc31faa68a74739', 'design/decisions.yaml df91ea199dfb4929f05734f25a7e12501fb7f5aa7c82241e8ee7a4caabd591ef', 'design/escapes.md a0d5a30b9f5604ee2eba95c03ae80f60672165b1683e4d0f650bdc678c9df2c7', 'design/export/', 'design/export/system/', 'design/export/system/README.md f39f1c80970fc50fc9d93176c2379c640e73d1ab1dab1c958c1fcee33223fe3c', 'design/export/system/assets.json fd5b8d0685ba71d1ec66bbf678d8794017f6ba84e2f16fa0f1d12d71a1b2fcd8', 'design/export/system/components.md 6a6714fb4f24e63f2bac90aacc7dd235d51ead72ae9a5e701186fce8c52e6435', 'design/export/system/tokens.json c7acf4d3aabd18aff1c76f5a3193b8c9559f186cb9b2258a66dbcee2e7fdf8cc', 'design/intake/', 'design/intake/_shared.yaml 01bbf0726e88b1e0d69b76892e2af16c93e35a4268d0e618b305e306f6c4e0bb', 'design/intake/list-load-retry-filter.yaml 8311d7a0a84320eb01ba983efeaeb8451143566d0b2c092acea8e8edb9c6ea3c', 'design/parts.json b7324a0823410725b01bdf8842dcc8328cabb3ed841d4671b713b2ea649c8b0c', 'design/patterns/', 'design/patterns/list.md 5ddf108dbd9afb281c2798fee608e41fceba6e4537c9d382cd77cb7ce85701d1', 'design/screen-sizes.json ca89deaebdff2df8855af2290be35551fb73d5874179c14f2298fbdf4cb97441', 'design/screens/', 'design/screens/_shared.yaml 13b148dccad06752aa3d701d8bba648ae9619011fca86acf0dcf8b83bfd5eadd', 'design/screens/overdue.yaml b0889a0c196aae1eff122bd2ac1d801d9b822dc262f958d2997ca2e5e05e92d5', 'design/screens/reference.yaml 84f53152d63b8abdc57569e58c9cc5e29c0121fcb6297486d9c51287932f86af', 'design/sources/', 'design/sources/geist.json 79117a3da81d316f16e8b84154810dc5468846eaaecd92b398788f9d2002d891', 'design/sources/lucide-react.json 874cc10255708a30d4ca2ecc6d442e1da69a260c8d6724c5782d4469cf58e2aa', 'design/states.json 6e9f77f378054af76008765f5432f76b3d2f2c73f7d9c9d728b6fd2d469cec7a', 'design/terms.json d875e416618d491df9ef3ebf84687fdbe827c0dcca4aa06493a78b584991740a', 'design/theme.json d7b521d60dede1c968db0c4085874164e8758b75474cf53b93cfcf79ddcd3c7d', 'design/tokens.json 4d1680ebebcc582956dc1eefa2d36612ab16d46917b8ed6d70a0ac4cbd77fd24', 'design/tool-stamp.json 1c7c3fcc3e025e468b719fde2c868221b55bbab3b4d91aecff61db0757de9f8f', 'design/waiting/', 'design/waiting/A1.json 0d4d52400559e7659e8d1aab82d0af8e34ff12bbdca4bd194d4c086c3b02541c', 'design/waiting/A10.json 6c0dece2d13c7d8e6e08e6677395314f583a09abd675df5ebe85a89c50e16111', 'design/waiting/A11.json f14ba91ee7e84a99f329a52291e7771cb2f6fc5d0435c7ae44ebc29f2f90efe6', 'design/waiting/A12.json bd8e57dea17b604f30e19458e8316b535835c50f3a90bece1e78e90b41027f5b', ... 197 more items ] },
+    expected: { refs: 'refs/heads/feature 3ca793773f0def2941a1bf90d67c8e251c481da8\nrefs/remotes/origin/feature 3ca793773f0def2941a1bf90d67c8e251c481da8\n', files: [ '.claude/', '.claude/rules/', '.claude/rules/design-assembly.md 4c4b0c633a761fd110f17eca4daf68c4e6d6412c2f9c936dace061ef48032bca', '.git/', '.git/HEAD 2a1fd93daec0b34f52ce2a12b2c5c3d4ae70fe54ddb000fbed9d4d22fa2cbb94', '.git/config 400bb27b6a3140a1bf7b25724d1e81121dfb3dd1d1bb3c817a2b81e89ecaa5c9', '.git/description 85ab6c163d43a17ea9cf7788308bca1466f1b0a8d1cc92e26e9bf63da4062aee', '.git/hooks/', '.git/hooks/applypatch-msg.sample 0223497a0b8b033aa58a3a521b8629869386cf7ab0e2f101963d328aa62193f7', '.git/hooks/commit-msg.sample 1f74d5e9292979b573ebd59741d46cb93ff391acdd083d340b94370753d92437', '.git/hooks/fsmonitor-watchman.sample e0549964e93897b519bd8e333c037e51fff0f88ba13e086a331592bf801fa1d0', '.git/hooks/post-update.sample 81765af2daef323061dcbc5e61fc16481cb74b3bac9ad8a174b186523586f6c5', '.git/hooks/pre-applypatch.sample e15c5b469ea3e0a695bea6f2c82bcf8e62821074939ddd85b77e0007ff165475', '.git/hooks/pre-commit.sample 57185b7b9f05239d7ab52db045f5b89eb31348d7b2177eab214f5eb872e1971b', '.git/hooks/pre-merge-commit.sample d3825a70337940ebbd0a5c072984e13245920cdf8898bd225c8d27a6dfc9cb53', '.git/hooks/pre-push.sample ecce9c7e04d3f5dd9d8ada81753dd1d549a9634b26770042b58dda00217d086a', '.git/hooks/pre-rebase.sample 4febce867790052338076f4e66cc47efb14879d18097d1d61c8261859eaaa7b3', '.git/hooks/pre-receive.sample a4c3d2b9c7bb3fd8d1441c31bd4ee71a595d66b44fcf49ddb310252320169989', '.git/hooks/prepare-commit-msg.sample e9ddcaa4189fddd25ed97fc8c789eca7b6ca16390b2392ae3276f0c8e1aa4619', '.git/hooks/push-to-checkout.sample a53d0741798b287c6dd7afa64aee473f305e65d3f49463bb9d7408ec3b12bf5f', '.git/hooks/sendemail-validate.sample 44ebfc923dc5466bc009602f0ecf067b9c65459abfe8868ddc49b78e6ced7a92', '.git/hooks/update.sample 8d5f2fa83e103cf08b57eaa67521df9194f45cbdbcb37da52ad586097a14d106', '.git/index 09ff8cd54bfb20d117f71f8b2c485d8f7fee77e16c0d7ff29f93f7cac4978d12', '.git/info/', '.git/info/exclude 6671fe83b7a07c8932ee89164d1f2793b2318058eb8b98dc5c06ee0a5a3b0ec1', '.git/logs/', '.git/logs/HEAD 0424ec36e2f4061c9ba7ae16d0e5670951473c9cd4c4c680fce0caea1679fb53', '.git/logs/refs/', '.git/logs/refs/heads/', '.git/logs/refs/heads/feature 0424ec36e2f4061c9ba7ae16d0e5670951473c9cd4c4c680fce0caea1679fb53', '.git/objects/', '.git/objects/info/', '.git/objects/pack/', '.git/objects/pack/pack-2564d78216a0a204d834f8a9f3337a4ea097a424.idx 2d3543f5492cb96789c82b5bf65bfc2b9ce093cdda22860b5e9c9e536231526b', '.git/objects/pack/pack-2564d78216a0a204d834f8a9f3337a4ea097a424.pack 20b4e40ebcfa1a6e5d96db47d951050a8fa6ebcccb52f8b705326cbcd591df2e', '.git/objects/pack/pack-2564d78216a0a204d834f8a9f3337a4ea097a424.rev 54effc3ce64bef937dda8f48e6c632e985280e00f47b7d36ed75daad1561729f', '.git/packed-refs c42baba966b2732bdc9fb4b8836b61d1f61a37400e109dcedff9693a2238b607', '.git/refs/', '.git/refs/heads/', '.git/refs/heads/feature 72e74f05ab7d99339f1b23a49399efb27cdec6b912a7fc0a78ed87d5c87ac3e6', '.git/refs/tags/', '.git/shallow 72e74f05ab7d99339f1b23a49399efb27cdec6b912a7fc0a78ed87d5c87ac3e6', 'DESIGN.md f5e85b25dee31566d862219d9da782835351da8ee271eac2f6b6f99c99f01841', 'Makefile 767e6fa05b990ea3efc885db73ed4618a2c93290163b634d3e237559de4ec2b3', 'components.json 156858e2da20785ac0f1853580c7e34d5b8496f519e8839d2176e85947d4f779', 'design/', 'design/behaviors.md 0aba241d2e1a778359f1751a4ea7679d198244167fdd54c696cc3d970528a2ff', 'design/blueprint.json d208a7593990b2ad44090995611cac95307d1342e7d12e5a33c6bb9051a6cd82', 'design/book-words.json fb484b6b142c922f70b2a86bc2735b4ff3d94c79a8802a6accacba498e0517e0', 'design/column-types.json cb4299b0541d09c2c05b7a0020536bbd4c9deb5f2765e6e6e218b82f2019d4c5', 'design/columns.json 5477120ec10f56227a5ca3cf4a0ed56b86e0724552ced278d5db40e7bcf650da', 'design/component-registry.json 4774a9bdb8515701f471e3ac1b7cec0a8d18b984377c88ea591391c4c08fef97', 'design/decisions/', 'design/decisions/context.md b627d04dbd51738c5b1c6e5f96d4e4adc26b5dd8fa67a7d9c1e54eea10f2214a', 'design/decisions/foundations.md 7480108e298e182f584b672a609687dde09f4eade14f82491020b3b04cad751d', 'design/decisions/patterns.md f473347d8da4d4b045dc270514f48f417a662cdcbd099ee79fc31faa68a74739', 'design/decisions.yaml df91ea199dfb4929f05734f25a7e12501fb7f5aa7c82241e8ee7a4caabd591ef', 'design/escapes.md a0d5a30b9f5604ee2eba95c03ae80f60672165b1683e4d0f650bdc678c9df2c7', 'design/export/', 'design/export/system/', 'design/export/system/README.md f39f1c80970fc50fc9d93176c2379c640e73d1ab1dab1c958c1fcee33223fe3c', 'design/export/system/assets.json fd5b8d0685ba71d1ec66bbf678d8794017f6ba84e2f16fa0f1d12d71a1b2fcd8', 'design/export/system/components.md 6a6714fb4f24e63f2bac90aacc7dd235d51ead72ae9a5e701186fce8c52e6435', 'design/export/system/tokens.json c7acf4d3aabd18aff1c76f5a3193b8c9559f186cb9b2258a66dbcee2e7fdf8cc', 'design/intake/', 'design/intake/_shared.yaml 01bbf0726e88b1e0d69b76892e2af16c93e35a4268d0e618b305e306f6c4e0bb', 'design/intake/list-load-retry-filter.yaml 8311d7a0a84320eb01ba983efeaeb8451143566d0b2c092acea8e8edb9c6ea3c', 'design/parts.json b7324a0823410725b01bdf8842dcc8328cabb3ed841d4671b713b2ea649c8b0c', 'design/patterns/', 'design/patterns/list.md 5ddf108dbd9afb281c2798fee608e41fceba6e4537c9d382cd77cb7ce85701d1', 'design/screen-sizes.json ca89deaebdff2df8855af2290be35551fb73d5874179c14f2298fbdf4cb97441', 'design/screens/', 'design/screens/_shared.yaml 13b148dccad06752aa3d701d8bba648ae9619011fca86acf0dcf8b83bfd5eadd', 'design/screens/overdue.yaml b0889a0c196aae1eff122bd2ac1d801d9b822dc262f958d2997ca2e5e05e92d5', 'design/screens/reference.yaml 84f53152d63b8abdc57569e58c9cc5e29c0121fcb6297486d9c51287932f86af', 'design/sources/', 'design/sources/geist.json 79117a3da81d316f16e8b84154810dc5468846eaaecd92b398788f9d2002d891', 'design/sources/lucide-react.json 874cc10255708a30d4ca2ecc6d442e1da69a260c8d6724c5782d4469cf58e2aa', 'design/states.json 6e9f77f378054af76008765f5432f76b3d2f2c73f7d9c9d728b6fd2d469cec7a', 'design/terms.json d875e416618d491df9ef3ebf84687fdbe827c0dcca4aa06493a78b584991740a', 'design/theme.json d7b521d60dede1c968db0c4085874164e8758b75474cf53b93cfcf79ddcd3c7d', 'design/tokens.json 4d1680ebebcc582956dc1eefa2d36612ab16d46917b8ed6d70a0ac4cbd77fd24', 'design/tool-stamp.json 1c7c3fcc3e025e468b719fde2c868221b55bbab3b4d91aecff61db0757de9f8f', 'design/waiting/', 'design/waiting/A1.json 0d4d52400559e7659e8d1aab82d0af8e34ff12bbdca4bd194d4c086c3b02541c', 'design/waiting/A10.json 6c0dece2d13c7d8e6e08e6677395314f583a09abd675df5ebe85a89c50e16111', 'design/waiting/A11.json f14ba91ee7e84a99f329a52291e7771cb2f6fc5d0435c7ae44ebc29f2f90efe6', 'design/waiting/A12.json bd8e57dea17b604f30e19458e8316b535835c50f3a90bece1e78e90b41027f5b', 'design/waiting/A13.json 95dbca178e0759e5570b48bbe3e684385af51179d4024e463beae8032d64ae0b', 'design/waiting/A2.json 65f811af949adb848542cc958952fe7b06317ea8bb4c531dc60db8cf0f12f819', 'design/waiting/A3.json 4d1aa36a4c3be3fdd407643a72ece63ccf47cce41470e80c612ea2279a1e1fc8', 'design/waiting/A4.json c8a8b91cec48a330e1ce9ce2f3319897ac1ca10acce67f7629bc5a0e6970662a', 'design/waiting/A5.json f0e666c231ea5963b037a1d00566205c7784013cd4a7423d499c413b0219447f', 'design/waiting/A6.json 09f9b4c98eb95301b61aef26cf697a7febbbab67132ae33f911d512764166c98', 'design/waiting/A7.json fa67434ac6f9269bfa109e101b89d5f0f29d7731596757284e6652e20bb822f7', 'design/waiting/A8.json 31be006d0852d7973f3888198d1e01bcc00a88646abeb6274fa0251e6ff0b1d8', 'design/waiting/A9.json 495fc9c26b395dc595043cab17d235d63c450e0f4d4aa77f0eeeef283bd342cb', 'design/waiting/B1.json 9ea94fd7996feba7423ae9e1dcd19945047ec8cd97f22f590ba07a5ba952686d', 'design/waiting/B2.json c4da7f8b6c670d8c32cf82b5b0e61bedb7fd9e30b59ca552b40303719b9e18ed', 'design/waiting/B3.json 14266c62a71b08283fbafddde563ceb185069f199c40f22c5aaa39c79a7dea66', ... 185 more items ] },
+
+# Note after this run: the contrast test changed a value of src/index.css that a later :root rule overrides, so no check
+# saw it. Corrected to add a last :root rule, it is green on the first version too: P2 already failed on contrast.
+# The first version therefore had 10 red of 23 on the reviewer's findings, the contrast test being a regression test.
+
+# Third red run, after the re-review of 45fabfa, before its fixes: same command
+# 2026-12-03, plugin 0.118.0 as of 45fabfa, with the four tests the re-review asked for. 4 of 26 red.
+# - writes nothing: the repository is on a branch past main with three tracked files touched; git diff against the base
+#   refreshed .git/index (its hash changed), which GIT_OPTIONAL_LOCKS does not stop.
+# - partial clone (--filter=blob:none): git show of the stamp's older version fetched the blob (a new promisor pack).
+# - P2, an icon set with no pin and a pin that no longer holds: the code of 45fabfa already had both branches, so they
+#   were made red by turning the two branches off for this run only (if (false && ...)); the file was put back as
+#   committed, which git diff showed empty, before the fixes began.
+
+✔ the seven parts, in order, each with its name (0.649916ms)
+✔ a repository built from the floor reaches or falls back on every part, none not reached (987.261375ms)
+✔ a fallback says whether the declared list holds it (913.683083ms)
+✔ without the rules page, the contract with the builder is not reached (915.354833ms)
+✔ a choice of plug the rules page does not read leaves the contract not reached (948.903ms)
+✔ without a principle, the decisions part is not reached: the fallback's are not written (900.32375ms)
+✔ a row with no check and no reason leaves the decisions part not reached (976.048375ms)
+✔ a text colour below contrast leaves the foundations not reached (973.307958ms)
+✔ a typeface in use with no pin leaves the foundations not reached, named (986.294292ms)
+✖ an icon set the library's settings name with no pin leaves the foundations not reached, named (997.607375ms)
+✖ a pin that no longer holds what the repository has leaves the foundations not reached (1009.722208ms)
+✔ with no frame to draw from, the frame part is not reached (970.468959ms)
+✔ a registry whose templates could give the frame leaves the frame part not reached (959.558541ms)
+✔ a frame of the repository's own leaves the frame part not reached, owned frame or not (953.438125ms)
+✔ an outside block with no pin and no conform record leaves the components not reached (870.66025ms)
+✔ a rules page with no paths still reaches the builder; one whose front matter breaks does not (1665.115625ms)
+✔ the gate part is not reached without its step, with a failing check or one never seen failing (2731.878458ms)
+✔ a stamp of an older plugin leaves the version part not reached (875.415125ms)
+✔ without its copy of the tool, the version part says the folder is missing (915.019208ms)
+✔ a stamp never upgraded is reached; an upgrade leaves no release note, so it is not (3786.205584ms)
+✔ a repository with no design folder says what each part lacks (0.901375ms)
+✖ the command prints seven lines, ends with 0 and writes nothing, its git folder included (3847.7185ms)
+✔ in a shallow clone nothing is fetched: the git folder, its refs and files stay as they were (970.421167ms)
+✖ in a partial clone no object is fetched: the git folder, its refs and files stay as they were (1680.6805ms)
+✔ a path that is not a repository ends with 2 and prints no answer (52.973667ms)
+✔ the parts are asked alone: no document, no list of every decision beside them (106.75725ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 22
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+✖ failing tests:
+✖ an icon set the library's settings name with no pin leaves the foundations not reached, named (997.607375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'tới' !== 'chưa tới'
+✖ a pin that no longer holds what the repository has leaves the foundations not reached (1009.722208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'tới' !== 'chưa tới'
+✖ the command prints seven lines, ends with 0 and writes nothing, its git folder included (3847.7185ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  +   '.git/index 5dd0ead01047833f3569122128ad1abf658cf0b4db897345289339c182b477aa',
+  -   '.git/index cf364f518aee7814925a03acd00df82f7ed9a202514de6be854331dba611aacb',
+✖ in a partial clone no object is fetched: the git folder, its refs and files stay as they were (1680.6805ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  +     '.git/objects/pack/pack-62ab7019b4736131c6f9d27a1411fe4b9ec9e159.idx 56421a8f7aae5b2632ae9e9b69260d0c5d3622c3a7c3e55167d27d8d08eecf73',
+  +     '.git/objects/pack/pack-62ab7019b4736131c6f9d27a1411fe4b9ec9e159.pack 6e5984f95a56843c6f1566d4e940a023d5171bea3753190cef459413204329d5',
+  +     '.git/objects/pack/pack-62ab7019b4736131c6f9d27a1411fe4b9ec9e159.promisor e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+  +     '.git/objects/pack/pack-62ab7019b4736131c6f9d27a1411fe4b9ec9e159.rev a0346d90e7331db8f0c1ae7a73149b78e9f5875cadaa427d2da86c0a83e78acf',
+
+# Note after this run: the test of a pin that no longer holds was red for a second reason too. The floor copy had no
+# lockfile, so the drift of a package pin could not be read and the branch had nothing to see. The test now copies
+# package-lock.json into its copy; run again alone with the drift branch turned off for that run, it is red as it should be:
+
+✖ a pin that no longer holds what the repository has leaves the foundations not reached (2091.104042ms)
+  'tới' !== 'chưa tới'
