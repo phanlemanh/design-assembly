@@ -1200,7 +1200,7 @@
     {
       "id": 22,
       "name": "Học gu, tuân thủ tuyệt đối",
-      "state": "current",
+      "state": "done",
       "parallel": [26],
       "items": [
         {
@@ -1236,12 +1236,16 @@
         "Duyệt đề bài ở mục 22.1",
         "Chốt từng ngưỡng bản 4 ở mục 22.4, trước khi có số nào",
         "Không đặt trần token. Chủ repo ngày 2026-12-03: «Tôi muốn bạn bám kế hoạch và nhanh chóng đi tới, tôi không quan trọng trần token nên việc này đối với tôi không ý nghĩa, Tôi duyệt theo khuyến nghị và Lưu nếp lại để chạy.» Trần token không còn là cổng dừng hay câu hỏi cho chủ repo; máy chỉ ghi số token vào ref như một dữ kiện. Thay dòng cũ: trần cả giai đoạn 3,5 triệu, báo khi tới 70%."
-      ]
+      ],
+      "closed": {
+        "on": "2026-12-03",
+        "evidence": "Chủ repo cho đóng ngày 2026-12-03: «Gộp khi CI xanh rồi đóng giai đoạn 22», gõ sau khi máy báo PR 273 đã đủ người soát và chờ CI, và sẽ xin lời đóng giai đoạn 22 kèm thẻ. Bốn mục, PR 263, 264, 272 và 273; plugin 0.117.0, thẻ v0.117.0 (f7515f1, commit gộp PR 272; sau đó không tệp nào của plugins/ đổi). Dòng một: đề bài wiki/specs/0024-decide-and-declare-and-learn-from-verdicts.md ghi chủ repo duyệt «Theo khuyến nghị» (1a đến 10a) ngày 2026-12-02; ba cơ chế có bài kiểm đỏ trước khi có mã: cơ chế 2 ở docs/trials/item-22-2-tests-red-run.txt và item-22-2-criterion-9-tests-red-run.txt (plugins/design-assembly/tests/test-choose-and-declare.mjs), cơ chế 1 và 3 ở docs/trials/item-22-3-tests-red-run.txt (16 đỏ, 5 hồi quy xanh, rồi 3 bài thêm sau người soát cũng đỏ trước; plugins/design-assembly/tests/test-verdict-rows.mjs, 24 bài xanh). Dòng hai: docs/scoreboard/definition.json bản 3 và docs/scoreboard/thresholds.json bản 4, sáu ngưỡng «settled» mang lời chủ repo «Theo khuyến nghị» ngày 2026-12-03 (docs/trials/stage-22-threshold-sheet.md, 1a đến 8a), năm ngưỡng bản 3 nguyên vẹn ở superseded; dấu hai bản mới ở docs/scoreboard/versions.json, dấu cũ không đổi; gộp ở eb0c752, trước khi lượt đo ba (mục 26.4) mở; make scoreboard-check xanh, 79 bài kiểm của tờ điểm xanh. Token mới: khoảng 3,4 triệu chưa kể phiên điều phối (22.1 khoảng 884 nghìn, 22.2 khoảng 1,4 triệu, 22.3 khoảng 410 nghìn cùng người soát 200 nghìn, 22.4 khoảng 320 nghìn cùng người soát 200 nghìn); từ ngày 2026-12-03 không còn trần token theo lời chủ repo. Mục 22.5 cũ là mục 26.4."
+      }
     },
     {
       "id": 26,
       "name": "Rà theo đường hướng",
-      "state": "next",
+      "state": "current",
       "serves": ["G1", "G2", "G3", "G4"],
       "parallel": [],
       "items": [
