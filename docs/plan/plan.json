@@ -1259,9 +1259,9 @@
         },
         {
           "id": "26.3",
-          "state": "todo",
+          "state": "doing",
           "what": "Rà năng lực: hai mươi năng lực, mỗi năng lực một dòng: phục vụ mục tiêu và nguyên tắc nào, chạy ở ca nào của bộ ca, đường lùi khi không có công cụ, kết luận giữ, sửa, đóng băng hay bỏ. Kèm rà lại giai đoạn 24 và 25 theo đường hướng",
-          "ref": "references/capabilities.json của plugin; năm mục gác lại của nhóm «Lần dùng đầu» là đầu vào. Tên công cụ thành lớp nguồn (đề bài 0008, luật năm). Chủ repo gạch một lần. Ước 250 nghìn."
+          "ref": "references/capabilities.json của plugin; năm mục gác lại của nhóm «Lần dùng đầu» là đầu vào. Tên công cụ thành lớp nguồn (đề bài 0008, luật năm). Chủ repo gạch một lần. Ước 250 nghìn. Chủ repo ngày 2026-12-03: «Tiếp tục», sau khi duyệt đường hướng bản 2. Bảng rà docs/trials/stage-26-capability-review.md, chờ chủ repo gạch: 6 giữ, 12 sửa, 2 đóng băng, 0 bỏ; giai đoạn 24 và 25 giữ ở «later», quyết lại sau 26.6. Cột «Phần» theo đề bài 0025, còn chờ duyệt."
         },
         {
           "id": "26.4",
