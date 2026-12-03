@@ -1,0 +1,495 @@
+# Red run of item 26.4, the baseline's run tooling, before the code: node --test tools/scoreboard_case_run_test.mjs tools/scoreboard_case_copies_test.mjs
+# 2026-12-03, plugin 0.118.0, with tools/scoreboard_case_run.mjs and tools/scoreboard_case_copies.mjs stubs that export the names and build nothing,
+# and without docs/scoreboard/tasks/v2.json. 21 of 21 red. Paths of this worktree are written <repo>, temporary folders <tmp>.
+
+✖ a floor case: one floor laid in both copies, neutral folders, one commit, no remote, the record in the case's notes (58.604208ms)
+✖ a real repository is cloned with its history, its remote removed, and the repository itself left as it was (146.28125ms)
+✖ a struck choice can strip the plugin from branch C of a real repository, in a commit after the base (123.115708ms)
+✖ the licence line goes only into each copy's ignored .env, never into git, the record or a message (50.599708ms)
+✖ a copy whose .env git would track, or a missing licence line, makes no copy and never says the value (55.318042ms)
+✖ a design file named by the case must be there; it is recorded, never copied into a copy (51.892833ms)
+✖ snapshot and remove work per case: the ledgers of copy P, then only that case's copies go (127.640291ms)
+✖ the case's spec is read from task set 2, with ~ read as the home folder (0.108625ms)
+✖ the seven parts a run keeps are those audit --parts prints, in order, with its three states (1.095041ms)
+✖ task set 2 gives each case of the case set two screens of one kind, in order (0.267125ms)
+✖ task set 2 is recorded: its fingerprint is in versions.json (0.107167ms)
+✖ task set 2 is read strictly: a case outside the case set, a third screen, two kinds, words for one branch (0.083167ms)
+✖ both branches of a case get the very same words for each screen, and a wrong case is refused (0.069625ms)
+✖ the labels and the questions are for the eight screens of the cases with a decider, never case e (0.056125ms)
+✖ the command line gives the words, the labels and the question per case and screen (61.846959ms)
+✖ a case run in order passes (0.398375ms)
+✖ each branch of each case keeps the seven parts before and after, as audit --parts says them (0.479792ms)
+✖ the setup of branch P is kept per case: questions, re-runs and commits (C4) (0.235958ms)
+✖ a case run names every case of the task set, each with the decider of the case set (0.181ms)
+✖ case e, with no decider, measures no screen cell and has no verdict and no label (choice 7a) (0.211458ms)
+✖ K2 adds up the screens taken at once over the cases with a decider, never case e (choice 5a) (0.183125ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 0
+ℹ fail 21
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 686.545292
+
+✖ failing tests:
+
+test at tools/scoreboard_case_copies_test.mjs:96:1
+✖ a floor case: one floor laid in both copies, neutral folders, one commit, no remote, the record in the case's notes (58.604208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not trusted/. Input:
+  
+  'Error: not built yet'
+  
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:99:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: not built yet
+        at none (file://<repo>/tools/scoreboard_case_copies.mjs:3:9)
+        at file://<repo>/tools/scoreboard_case_copies_test.mjs:101:7
+        at getActual (node:assert:580:5)
+        at strict.throws (node:assert:728:24)
+        at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:99:10)
+        at Test.runInAsyncScope (node:async_hooks:226:14)
+        at Test.run (node:internal/test_runner/test:1397:25)
+        at Test.start (node:internal/test_runner/test:1257:17)
+        at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17),
+    expected: /not trusted/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_case_copies_test.mjs:123:1
+✖ a real repository is cloned with its history, its remote removed, and the repository itself left as it was (146.28125ms)
+  Error: not built yet
+      at none (file://<repo>/tools/scoreboard_case_copies.mjs:3:9)
+      at prepare (file://<repo>/tools/scoreboard_case_copies_test.mjs:88:3)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:129:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tools/scoreboard_case_copies_test.mjs:142:1
+✖ a struck choice can strip the plugin from branch C of a real repository, in a commit after the base (123.115708ms)
+  Error: not built yet
+      at none (file://<repo>/tools/scoreboard_case_copies.mjs:3:9)
+      at prepare (file://<repo>/tools/scoreboard_case_copies_test.mjs:88:3)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:146:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at tools/scoreboard_case_copies_test.mjs:162:1
+✖ the licence line goes only into each copy's ignored .env, never into git, the record or a message (50.599708ms)
+  Error: not built yet
+      at none (file://<repo>/tools/scoreboard_case_copies.mjs:3:9)
+      at prepare (file://<repo>/tools/scoreboard_case_copies_test.mjs:88:3)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:166:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at tools/scoreboard_case_copies_test.mjs:177:1
+✖ a copy whose .env git would track, or a missing licence line, makes no copy and never says the value (55.318042ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\.env is not ignored by git/. Input:
+  
+  'not built yet'
+  
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:198:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'not built yet',
+    expected: /\.env is not ignored by git/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_case_copies_test.mjs:217:1
+✖ a design file named by the case must be there; it is recorded, never copied into a copy (51.892833ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /the design file \/nowhere\/system\.fig is not there/. Input:
+  
+  'Error: not built yet'
+  
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:220:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: not built yet
+        at none (file://<repo>/tools/scoreboard_case_copies.mjs:3:9)
+        at prepare (file://<repo>/tools/scoreboard_case_copies_test.mjs:88:3)
+        at file://<repo>/tools/scoreboard_case_copies_test.mjs:221:11
+        at getActual (node:assert:580:5)
+        at strict.throws (node:assert:728:24)
+        at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:220:10)
+        at Test.runInAsyncScope (node:async_hooks:226:14)
+        at Test.run (node:internal/test_runner/test:1397:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+        at Test.postRun (node:internal/test_runner/test:1537:19),
+    expected: /the design file \/nowhere\/system\.fig is not there/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_case_copies_test.mjs:232:1
+✖ snapshot and remove work per case: the ledgers of copy P, then only that case's copies go (127.640291ms)
+  Error: not built yet
+      at none (file://<repo>/tools/scoreboard_case_copies.mjs:3:9)
+      at prepare (file://<repo>/tools/scoreboard_case_copies_test.mjs:88:3)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:236:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at tools/scoreboard_case_copies_test.mjs:257:1
+✖ the case's spec is read from task set 2, with ~ read as the home folder (0.108625ms)
+  Error: not built yet
+      at none (file://<repo>/tools/scoreboard_case_copies.mjs:3:9)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_copies_test.mjs:268:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at tools/scoreboard_case_run_test.mjs:41:1
+✖ the seven parts a run keeps are those audit --parts prints, in order, with its three states (1.095041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'P1',
+  -   'P2',
+  -   'P3',
+  -   'P4',
+  -   'P5',
+  -   'P6',
+  -   'P7'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:42:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [
+      'P1', 'P2',
+      'P3', 'P4',
+      'P5', 'P6',
+      'P7'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:49:1
+✖ task set 2 gives each case of the case set two screens of one kind, in order (0.267125ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:50:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:71:1
+✖ task set 2 is recorded: its fingerprint is in versions.json (0.107167ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:72:78)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:75:1
+✖ task set 2 is read strictly: a case outside the case set, a third screen, two kinds, words for one branch (0.083167ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:76:20)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:105:1
+✖ both branches of a case get the very same words for each screen, and a wrong case is refused (0.069625ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:106:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:118:1
+✖ the labels and the questions are for the eight screens of the cases with a decider, never case e (0.056125ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:119:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:137:1
+✖ the command line gives the words, the labels and the question per case and screen (61.846959ms)
+  AssertionError [ERR_ASSERTION]: scoreboard_run: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:142:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:204:1
+✖ a case run in order passes (0.398375ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at runV4 (file://<repo>/tools/scoreboard_case_run_test.mjs:192:27)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:205:25)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:208:1
+✖ each branch of each case keeps the seven parts before and after, as audit --parts says them (0.479792ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at runV4 (file://<repo>/tools/scoreboard_case_run_test.mjs:192:27)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:209:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:230:1
+✖ the setup of branch P is kept per case: questions, re-runs and commits (C4) (0.235958ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at runV4 (file://<repo>/tools/scoreboard_case_run_test.mjs:192:27)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:231:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:242:1
+✖ a case run names every case of the task set, each with the decider of the case set (0.181ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at runV4 (file://<repo>/tools/scoreboard_case_run_test.mjs:192:27)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:243:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:254:1
+✖ case e, with no decider, measures no screen cell and has no verdict and no label (choice 7a) (0.211458ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at runV4 (file://<repo>/tools/scoreboard_case_run_test.mjs:192:27)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:255:19)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+test at tools/scoreboard_case_run_test.mjs:293:1
+✖ K2 adds up the screens taken at once over the cases with a decider, never case e (choice 5a) (0.183125ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/scoreboard/tasks/v2.json'
+      at readFileSync (node:fs:539:20)
+      at read (file://<repo>/tools/scoreboard_case_run_test.mjs:36:35)
+      at tasks (file://<repo>/tools/scoreboard_case_run_test.mjs:37:21)
+      at runV4 (file://<repo>/tools/scoreboard_case_run_test.mjs:192:27)
+      at TestContext.<anonymous> (file://<repo>/tools/scoreboard_case_run_test.mjs:294:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/scoreboard/tasks/v2.json'
+  }
+
+
+# Second red run, 2026-12-03: the should-fix items of the review of PR 277, written before the code.
+# `node --test tools/scoreboard_case_copies_test.mjs tools/scoreboard_case_run_test.mjs`, the new
+# exports stubbed so each test fails on its own. The sort of repo-setup versions already held: the
+# test covers a behaviour that had none.
+
+✖ a floor case: one floor laid in both copies, neutral folders, one commit, no remote, the record in the case's notes (331.589875ms)
+✔ a real repository is cloned with its history, its remote removed, and the repository itself left as it was (350.221792ms)
+✔ a struck choice can strip the plugin from branch C of a real repository, in a commit after the base (320.551834ms)
+✔ the licence line goes only into each copy's ignored .env, never into git, the record or a message (240.291917ms)
+✔ a copy whose .env git would track, or a missing licence line, makes no copy and never says the value (317.011042ms)
+✔ a design file named by the case must be there; it is recorded, never copied into a copy (243.247334ms)
+✔ snapshot and remove work per case: the ledgers of copy P, then only that case's copies go (551.625417ms)
+✔ the case's spec is read from task set 2, with ~ read as the home folder (0.201084ms)
+✖ --remove takes only the copies this run made: another clone of the same source and a link in a copy's place are refused (445.465167ms)
+✖ the command line of a case: --prepare, --snapshot and --remove reach their case, under the trusted root of the home given (131.839625ms)
+✔ the newest repo-setup is chosen by its numbers: 0.10.4 comes after 0.9.0 (0.90025ms)
+✖ a .env the copy already has keeps its lines, takes the licence line, and is made readable by its owner only (192.863791ms)
+✖ --remove keeps nothing that carries the licence value, and its message never says it (308.682083ms)
+✖ the builders' settings deny reading .env in every case and turn off the copy's plugins on both branches; the commands differ only by the plugin (276.474917ms)
+✖ a clone is pinned at the commit the case set read, checked out in both copies and recorded (278.698667ms)
+✔ the seven parts a run keeps are those audit --parts prints, in order, with its three states (0.685666ms)
+✔ task set 2 gives each case of the case set two screens of one kind, in order (0.641583ms)
+✔ task set 2 is recorded: its fingerprint is in versions.json (0.401625ms)
+✔ task set 2 is read strictly: a case outside the case set, a third screen, two kinds, words for one branch (0.953ms)
+✔ both branches of a case get the very same words for each screen, and a wrong case is refused (0.337584ms)
+✔ the labels and the questions are for the eight screens of the cases with a decider, never case e (0.373959ms)
+✖ the command line gives the words, the labels and the question per case and screen (194.1655ms)
+✔ a case run in order passes (1.478542ms)
+✔ each branch of each case keeps the seven parts before and after, as audit --parts says them (2.820083ms)
+✔ the setup of branch P is kept per case: questions, re-runs and commits (C4) (1.131375ms)
+✔ a case run names every case of the task set, each with the decider of the case set (1.094334ms)
+✔ case e, with no decider, measures no screen cell and has no verdict and no label (choice 7a) (7.406958ms)
+✔ K2 adds up the screens taken at once over the cases with a decider, never case e (choice 5a) (1.888875ms)
+✖ under method 3 the struck D1 to D3 of each case and their counts are sealed with the labels, like the deviation (0.703917ms)
+✖ a clone of task set 2 is pinned at a commit (0.173917ms)
+ℹ tests 30
+ℹ pass 20
+ℹ fail 10
+
+
+# Third red run, 2026-12-03: --remove hands the owner the delete command and deletes nothing under the
+# root by itself; tests delete only through deleteForTestOk. `node --test tools/scoreboard_case_copies_test.mjs
+# tools/scoreboard_run_test.mjs`, deletionBlock stubbed; the tests that delete in temporary folders already pass the option.
+
+✖ the command line of a case: --prepare, --snapshot and --remove reach their case, under the trusted root of the home given (417.870833ms)
+✖ --remove never deletes a copy by itself: it keeps the questions, hands the owner the delete command, and notes the copies wait for him (305.901709ms)
+ℹ tests 48
+ℹ pass 46
+ℹ fail 2

@@ -1,17 +1,24 @@
 // A run of the scoreboard (spec 0022, criteria 5, 6 and 8; docs/scoreboard/blind-verdicts.md): the
 // task set both branches build from, the labels of the blind verdicts, the run file and the trend.
 //
-//   node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N]
+//   node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] [--case ID]
 //     the words a build of SCREEN gets; the same on both branches, their fingerprint on stderr
-//   node tools/scoreboard_run.mjs --labels SCREEN,... [--run FILE]
+//   node tools/scoreboard_run.mjs --labels SCREEN,...|judged [--run FILE] [--version N]
 //     a new table of labels, and its fingerprint; with the run file of the method's second version,
-//     the fingerprint seals the M1 counts with the labels, and it is refused while one is not final
-//   node tools/scoreboard_run.mjs --question SCREEN    what the owner is asked on one screen
+//     the fingerprint seals the M1 counts with the labels, and it is refused while one is not final;
+//     on task set 2, only screens of a case with a decider (choice 7a), "judged" for all of them
+//   node tools/scoreboard_run.mjs --question SCREEN [--version N]   what the owner is asked on one screen
 //   node tools/scoreboard_run.mjs --prepare --tag TAG --notes DIR [--root DIR]
 //   node tools/scoreboard_run.mjs --snapshot --from DIR --into DIR
 //   node tools/scoreboard_run.mjs --remove --notes DIR --into FILE
 //     the copies of a run, made in trusted folders, the ledgers as a build starts, and the questions
-//     kept before the copies go (tools/scoreboard_copies.mjs)
+//     kept, with the command the owner runs to delete the copies (tools/scoreboard_copies.mjs)
+//   node tools/scoreboard_run.mjs --prepare --case ID --tag TAG --notes DIR [--root DIR] [--repo-setup DIR]
+//   node tools/scoreboard_run.mjs --snapshot --case ID --notes DIR --screen SCREEN
+//   node tools/scoreboard_run.mjs --builder --case ID --notes DIR --screen SCREEN
+//   node tools/scoreboard_run.mjs --remove --case ID --notes DIR --into FILE
+//     the same for one case of task set 2, and the command each branch's builder runs for a screen
+//     (tools/scoreboard_case_copies.mjs)
 //   node tools/scoreboard_run.mjs --trend              one line per run, in the order of their days
 //   node tools/scoreboard_run.mjs --check              the task sets and the runs are in order
 import { spawnSync } from "node:child_process";
@@ -22,7 +29,23 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { fingerprint, historyProblems, versionProblems } from "./scoreboard.mjs";
-import { prepareCopies, removeCopies, snapshotLedgers } from "./scoreboard_copies.mjs";
+import {
+  askable,
+  caseRunProblems,
+  cellProblem,
+  caseTaskSetProblems,
+  judgedOf,
+  labelScreens,
+  SCREEN_KEYS,
+  screensOfTasks,
+} from "./scoreboard_case_run.mjs";
+import {
+  deletionBlock,
+  prepareCopies,
+  removeCopies,
+  snapshotLedgers,
+} from "./scoreboard_copies.mjs";
+import { caseCommand } from "./scoreboard_case_copies.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BOARD = path.join(ROOT, "docs/scoreboard");
@@ -80,7 +103,6 @@ export const caseCellsFor = (definitionVersion) =>
 // Choice 6a of the consistency sheet: each case builds two screens of one kind, on both branches.
 const SCREENS_PER_CASE = 2;
 const DECIDERS = ["owner", "none"];
-const SCREEN_KEYS = ["id", "order", "kind", "route", "prompt"];
 const VERSIONS = ["plugin_version", "task_set_version", "definition_version", "thresholds_version"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const NOT_MEASURED = "chưa đo";
@@ -101,6 +123,11 @@ const thirdMethod = (run) => Number(run?.method_version ?? 1) >= METHOD_THREE;
 const SEALED_CELLS = ["M1-machine", "M1-reviewer"];
 const SEALED_CELLS_THREE = [...SEALED_CELLS, "deviation-counted", "deviation"];
 const sealedCellsOf = (run) => (thirdMethod(run) ? SEALED_CELLS_THREE : SEALED_CELLS);
+// Under the third method, a run of definition 4 seals the consistency measures of each case too: the
+// count the machine gave and the number the reviewer struck, like the deviation.
+const SEALED_CASE_CELLS = ["D1", "D2", "D3"].flatMap((id) => [`${id}-counted`, id]);
+const sealedCaseCellsOf = (run) =>
+  thirdMethod(run) && caseCellsFor(run?.definition_version).length > 0 ? SEALED_CASE_CELLS : [];
 
 // What the owner is asked on one screen: both builds may be taken, or neither.
 export const verdictQuestion = (screenId) =>
@@ -133,12 +160,14 @@ export const taskSetProblems = (tasks) => {
 };
 
 // The words a build of a screen gets. The branch does not change them; it is asked so a call that
-// names no branch, or a third one, is refused.
-export const promptFor = (tasks, screenId, branch) => {
+// names no branch, or a third one, is refused. A case named must be the screen's own.
+export const promptFor = (tasks, screenId, branch, caseId) => {
   if (!BRANCHES.includes(branch))
     throw new Error(`the branch is one of ${BRANCHES.join(", ")}, not ${branch}`);
-  const screen = (tasks?.screens ?? []).find((s) => s.id === screenId);
+  const screen = screensOfTasks(tasks).find((s) => s.id === screenId);
   if (!screen) throw new Error(`the task set has no screen ${screenId}`);
+  if (caseId !== undefined && screen.case !== caseId)
+    throw new Error(`${screenId} is not a screen of case ${caseId}`);
   return `${screen.prompt}\n\n${tasks.closing}`;
 };
 
@@ -157,14 +186,39 @@ const countsOf = (run) =>
       ),
     }))
     .sort((a, b) => String(a.id).localeCompare(String(b.id)));
-const unfinalCounts = (run) =>
-  countsOf(run).flatMap((screen) =>
+// The sealed cells of each case and branch, in one order; none for a run they do not apply to.
+const caseCountsOf = (run) =>
+  sealedCaseCellsOf(run).length === 0
+    ? []
+    : (run?.cases ?? [])
+        .map((one) => ({
+          id: one.id,
+          ...Object.fromEntries(
+            BRANCHES.map((branch) => [
+              branch,
+              Object.fromEntries(
+                sealedCaseCellsOf(run).map((cell) => [cell, one[branch]?.[cell] ?? null]),
+              ),
+            ]),
+          ),
+        }))
+        .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+const unfinalCounts = (run) => [
+  ...countsOf(run).flatMap((screen) =>
     BRANCHES.flatMap((branch) =>
       sealedCellsOf(run).map((cell) =>
         cellProblem(`${screen.id} ${branch} ${cell}`, screen[branch][cell]),
       ),
     ).filter(Boolean),
-  );
+  ),
+  ...caseCountsOf(run).flatMap((one) =>
+    BRANCHES.flatMap((branch) =>
+      sealedCaseCellsOf(run).map((cell) =>
+        cellProblem(`case ${one.id} ${branch} ${cell}`, one[branch][cell]),
+      ),
+    ).filter(Boolean),
+  ),
+];
 
 // The seal of the method's second version: the labels and the M1 counts in one fingerprint, so a
 // count changed after the labels were drawn no longer matches. Refused while a count is not final.
@@ -173,7 +227,9 @@ export const sealFingerprint = (labels, run) => {
   if (open.length > 0) {
     throw new Error(`the M1 counts are not final before the seal: ${open.join("; ")}`);
   }
-  return fingerprint({ labels, counts: countsOf(run) });
+  const cases = caseCountsOf(run);
+  // A run with no case cell to seal keeps the fingerprint it always had.
+  return fingerprint({ labels, counts: countsOf(run), ...(cases.length > 0 ? { cases } : {}) });
 };
 const sealOf = (run) => {
   if (!secondMethod(run)) return fingerprint(run.labels);
@@ -192,15 +248,6 @@ export const makeLabels = (screenIds) => ({
     screenIds.map((id) => [id, randomInt(2) === 0 ? { A: "P", B: "C" } : { A: "C", B: "P" }]),
   ),
 });
-
-const cellProblem = (label, value) => {
-  if (value === undefined || value === null)
-    return `${label} is empty: a number, or not_measured with its reason`;
-  if (typeof value === "object") {
-    return filled(value.not_measured) ? null : `${label} is not measured without a reason`;
-  }
-  return Number.isFinite(value) && value >= 0 ? null : `${label} is not a number`;
-};
 
 const verdictProblems = (run, screens) =>
   (run.verdicts ?? []).flatMap((verdict) => {
@@ -233,21 +280,26 @@ export const roundsOf = (verdicts) => {
   return verdicts.length >= 3 ? 4 : null;
 };
 
+// The labels cover the screens the owner judges: every screen, but those of a case with no decider.
 const labelProblems = (run) => {
   const found = [];
-  const ids = (run.screens ?? []).map((s) => s.id).sort();
+  const ids = judgedOf(run)
+    .map((s) => s.id)
+    .sort();
   if (run.finished === true && !run.labels)
     found.push(`${run.id} is finished with its labels still closed`);
   if (!run.labels) return found;
   const labelled = Object.keys(run.labels.screens ?? {}).sort();
   if (labelled.join() !== ids.join())
-    found.push(`${run.id}: the labels name ${labelled.join(", ")}, the run ${ids.join(", ")}`);
+    found.push(
+      `${run.id}: the labels name ${labelled.join(", ")}, the run judges ${ids.join(", ")}`,
+    );
   for (const [id, pair] of Object.entries(run.labels.screens ?? {})) {
     if ([pair?.A, pair?.B].sort().join() !== "C,P")
       found.push(`${run.id}: the labels of ${id} do not give one build of each branch`);
   }
   if (run.finished !== true) return found;
-  for (const screen of run.screens ?? []) {
+  for (const screen of judgedOf(run)) {
     for (const label of ["A", "B"]) {
       const given = (run.verdicts ?? []).filter((v) => v.screen === screen.id && v.label === label);
       const rounds = roundsOf(given);
@@ -390,7 +442,7 @@ const cellsOfRun = (run) => {
   }
 };
 
-export const runFileProblems = (run, tasks) => {
+export const runFileProblems = (run, tasks, caseSet = caseSetOf(tasks)) => {
   const found = [];
   if (run?.method_version !== undefined && !METHODS.includes(run.method_version)) {
     found.push(
@@ -412,7 +464,7 @@ export const runFileProblems = (run, tasks) => {
     if (!given) found.push(`${run?.id} does not say its ${key}`);
   }
   const screens = new Map((run?.screens ?? []).map((s) => [s.id, s]));
-  for (const task of tasks?.screens ?? []) {
+  for (const task of screensOfTasks(tasks)) {
     const screen = screens.get(task.id);
     if (!screen) {
       found.push(`${run?.id} has no line for the screen ${task.id}`);
@@ -435,6 +487,7 @@ export const runFileProblems = (run, tasks) => {
   found.push(...repositoryWordsProblems(run ?? {}));
   found.push(...splitProblems(run));
   found.push(...casesProblems(run ?? {}));
+  found.push(...caseRunProblems(run ?? {}, tasks, caseSet, cells));
   if (secondMethod(run) && run.finished === true && !Array.isArray(run.asked)) {
     found.push(
       `${run.id} keeps no questions the builders asked: copy them into asked before the copies go`,
@@ -591,6 +644,11 @@ export const readRuns = () => {
 };
 
 export const readTasks = (version) => readJson(path.join(BOARD, `tasks/v${version}.json`));
+// The case set a task set of cases is built on (docs/scoreboard/cases/); none for task set 1.
+const readCaseSet = (version) => readJson(path.join(BOARD, `cases/v${version}.json`));
+function caseSetOf(tasks) {
+  return Array.isArray(tasks?.cases) ? readCaseSet(tasks.case_set_version ?? 1) : null;
+}
 
 const onMain = (file) => {
   if (git(ROOT, "rev-parse", "--verify", "--quiet", "origin/main").status !== 0) return null;
@@ -603,7 +661,10 @@ const taskSetsProblems = (versions, mainVersions) => {
   const sets = readdirSync(path.join(BOARD, "tasks")).filter((name) => /^v\d+\.json$/.test(name));
   for (const name of sets) {
     const tasks = readJson(path.join(BOARD, "tasks", name));
-    found.push(...taskSetProblems(tasks).map((line) => `${name}: ${line}`));
+    const shape = Array.isArray(tasks.cases)
+      ? caseTaskSetProblems(tasks, caseSetOf(tasks))
+      : taskSetProblems(tasks);
+    found.push(...shape.map((line) => `${name}: ${line}`));
     if (name !== `v${tasks.version}.json`)
       found.push(`${name} says it is version ${tasks.version}`);
     // Each set is its own file: its fingerprint is the one recorded for its version.
@@ -652,19 +713,31 @@ const option = (args, name, fallback) => {
 const main = (args) => {
   const [flag, value] = args;
   try {
-    if (flag === "--prompt") {
+    const tasksAsked = () => readTasks(Number(option(args, "--version", "1")));
+    if (
+      args.includes("--case") &&
+      ["--prepare", "--snapshot", "--builder", "--remove"].includes(flag)
+    ) {
+      // One case of task set 2: its two copies, the ledgers of its copy P, the builders' commands for
+      // a screen, its copies gone.
+      console.log(caseCommand(flag, args, { lab: ROOT, tasks: readTasks(2), home: homedir() }));
+    } else if (flag === "--prompt") {
       // The words, and on the error stream their fingerprint, so both sessions show the same text.
-      const tasks = readTasks(Number(option(args, "--version", "1")));
-      const words = promptFor(tasks, value, option(args, "--branch", ""));
+      const caseId = option(args, "--case", undefined);
+      const words = promptFor(tasksAsked(), value, option(args, "--branch", ""), caseId);
       console.log(words);
       console.error(`fingerprint ${fingerprint(words)}`);
     } else if (flag === "--labels") {
-      const labels = makeLabels((value ?? "").split(",").filter(Boolean));
+      const tasks = tasksAsked();
+      const screens = labelScreens(tasks, caseSetOf(tasks), value);
+      const labels = makeLabels(screens);
       const file = option(args, "--run", null);
       const given = file ? JSON.parse(readFileSync(file, "utf8")) : null;
       const hash = secondMethod(given) ? sealFingerprint(labels, given) : fingerprint(labels);
       console.log(JSON.stringify({ labels, labels_hash: hash }, null, 2));
     } else if (flag === "--question") {
+      const tasks = tasksAsked();
+      if (Array.isArray(tasks.cases)) askable(tasks, caseSetOf(tasks), value);
       console.log(verdictQuestion(value));
     } else if (flag === "--prepare") {
       const copies = prepareCopies({
@@ -682,7 +755,10 @@ const main = (args) => {
         notes: option(args, "--notes", ""),
         into: option(args, "--into", ""),
       });
-      console.log(`${asked.length} file(s) the builders wrote, kept; the copies are removed`);
+      const block = deletionBlock(option(args, "--notes", ""));
+      console.log(
+        `${asked.length} file(s) the builders wrote, kept. The machine deletes nothing under the root: run this to delete the copies:\n${block}`,
+      );
     } else if (flag === "--trend") {
       const lines = trend(readRuns().map((r) => r.run));
       console.log(lines.length > 0 ? lines.join("\n") : "no run yet");
@@ -693,7 +769,7 @@ const main = (args) => {
       return found.length === 0 ? 0 : 1;
     } else {
       throw new Error(
-        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] | --labels SCREEN,... [--run FILE] | --question SCREEN | --prepare --tag TAG --notes DIR [--root DIR] | --snapshot --from DIR --into DIR | --remove --notes DIR --into FILE | --trend | --check",
+        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] [--case ID] | --labels SCREEN,...|judged [--run FILE] [--version N] | --question SCREEN [--version N] | --prepare [--case ID] --tag TAG --notes DIR [--root DIR] [--repo-setup DIR] | --snapshot (--from DIR --into DIR | --case ID --notes DIR --screen SCREEN) | --builder --case ID --notes DIR --screen SCREEN | --remove [--case ID] --notes DIR --into FILE | --trend | --check",
       );
     }
     return 0;

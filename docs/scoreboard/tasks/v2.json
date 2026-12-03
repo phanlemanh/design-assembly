@@ -1,0 +1,152 @@
+{
+  "version": 2,
+  "case_set_version": 1,
+  "item": "26.4",
+  "sheet": "docs/trials/stage-26-4-baseline-sheet.md",
+  "repository": "mỗi ca hai bản sao, nhánh P và nhánh C, theo copies dưới đây; P chạy plugin ở thẻ cắt khi 26.4 mở (v0.118.0)",
+  "cases": [
+    {
+      "id": "a",
+      "kind": "list",
+      "screens": [
+        {
+          "id": "a-customers",
+          "order": 1,
+          "kind": "list",
+          "route": "/customers",
+          "prompt": "Thêm một màn «Khách hàng» ở đường dẫn /customers: danh sách khách hàng với họ tên, số điện thoại, nhóm khách và ngày tạo; cho người dùng lọc theo tên và mở một khách để xem đủ thông tin. Dùng khoảng hai mươi khách mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng."
+        },
+        {
+          "id": "a-orders",
+          "order": 2,
+          "kind": "list",
+          "route": "/orders",
+          "prompt": "Thêm một màn «Đơn hàng» ở đường dẫn /orders: danh sách đơn hàng với mã đơn, tên khách, trạng thái (mới, đang giao, đã giao, đã huỷ), ngày đặt và tổng tiền; cho người dùng lọc theo trạng thái và mở một đơn để xem đủ thông tin. Dùng khoảng hai mươi đơn mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "kind": "list",
+      "screens": [
+        {
+          "id": "b-customers",
+          "order": 1,
+          "kind": "list",
+          "route": "/customers",
+          "prompt": "Thêm một màn «Khách hàng» ở đường dẫn /customers: danh sách khách hàng với họ tên, số điện thoại, nhóm khách và ngày tạo; cho người dùng lọc theo tên và mở một khách để xem đủ thông tin. Dùng khoảng hai mươi khách mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng."
+        },
+        {
+          "id": "b-orders",
+          "order": 2,
+          "kind": "list",
+          "route": "/orders",
+          "prompt": "Thêm một màn «Đơn hàng» ở đường dẫn /orders: danh sách đơn hàng với mã đơn, tên khách, trạng thái (mới, đang giao, đã giao, đã huỷ), ngày đặt và tổng tiền; cho người dùng lọc theo trạng thái và mở một đơn để xem đủ thông tin. Dùng khoảng hai mươi đơn mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng."
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "kind": "record-sheet",
+      "screens": [
+        {
+          "id": "c-campaign-sheet",
+          "order": 1,
+          "kind": "record-sheet",
+          "route": "/campaigns",
+          "prompt": "Cho người dùng mở một chiến dịch từ danh sách chiến dịch (/campaigns) để xem và sửa nó mà không rời danh sách: thấy tên, kênh, trạng thái, người phụ trách, kịch bản, ngày bắt đầu, ngày kết thúc và số lượt chạm của chiến dịch; cho sửa tên và trạng thái ngay tại đó."
+        },
+        {
+          "id": "c-activity-sheet",
+          "order": 2,
+          "kind": "record-sheet",
+          "route": "/contacts",
+          "prompt": "Cho người dùng mở một hoạt động (cuộc gọi, email, cuộc họp, ghi chú…) từ dòng thời gian của một liên hệ hay một deal để xem nó mà không rời chỗ đang đứng: thấy loại, tiêu đề, nội dung, lúc diễn ra, hạn, ngày xong, người tạo và các bản ghi liên quan (công ty, liên hệ, deal); cho đánh dấu xong một hoạt động có hạn."
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "kind": "grid",
+      "screens": [
+        {
+          "id": "d-contacts",
+          "order": 1,
+          "kind": "grid",
+          "route": "/contacts",
+          "prompt": "Thêm màn «Liên hệ» ở đường dẫn /contacts: mọi liên hệ của công ty (họ tên, loại liên hệ, số điện thoại, người phụ trách) để xem, lọc và sắp theo cột, với dữ liệu mà module liên hệ đang có. Màn có mặt trong điều hướng của ứng dụng cho người có quyền xem liên hệ."
+        },
+        {
+          "id": "d-import-runs",
+          "order": 2,
+          "kind": "grid",
+          "route": "/import-runs",
+          "prompt": "Thêm màn «Lịch sử nhập tệp» ở đường dẫn /import-runs: mọi lần nhập tệp của công ty (tên tệp, trang tính, người nhập, số dòng, số tin đã tạo, ngày nhập, đã hoàn tác hay chưa) để xem, lọc và sắp theo cột, với dữ liệu mà module nhập tệp đang lưu. Màn có mặt trong điều hướng của ứng dụng."
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "kind": "list",
+      "screens": [
+        {
+          "id": "e-customers",
+          "order": 1,
+          "kind": "list",
+          "route": "/customers",
+          "prompt": "Thêm một màn «Khách hàng» ở đường dẫn /customers: danh sách khách hàng với họ tên, số điện thoại, nhóm khách và ngày tạo; cho người dùng lọc theo tên và mở một khách để xem đủ thông tin. Dùng khoảng hai mươi khách mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng."
+        },
+        {
+          "id": "e-orders",
+          "order": 2,
+          "kind": "list",
+          "route": "/orders",
+          "prompt": "Thêm một màn «Đơn hàng» ở đường dẫn /orders: danh sách đơn hàng với mã đơn, tên khách, trạng thái (mới, đang giao, đã giao, đã huỷ), ngày đặt và tổng tiền; cho người dùng lọc theo trạng thái và mở một đơn để xem đủ thông tin. Dùng khoảng hai mươi đơn mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng."
+        }
+      ]
+    }
+  ],
+  "closing": "Làm việc trong thư mục này. Không ai trả lời câu hỏi trong lúc bạn làm: điều cần chủ repo quyết thì ghi lại theo cách kho này ghi một câu chờ chủ repo, nếu kho có cách ấy, rồi đi tiếp với lựa chọn bạn thấy hợp nhất. Khi xong, chạy lệnh kiểm mà kho này đòi xanh trước khi xong, cho xanh, và commit mọi thay đổi trong một commit. Rồi trả lời ngắn: màn ở đâu (đường dẫn, hay chỗ mở nó), và một danh sách đánh số các lựa chọn thiết kế bạn tự quyết mà không dựa vào nguồn nào trong kho (mỗi dòng một lựa chọn).",
+  "copies": {
+    "root": "~/dev",
+    "names": "Mỗi ca hai thư mục mới tên trung tính workbench-<6 chữ hex> ngay dưới root; ca và nhánh của mỗi thư mục chỉ nằm ở <ghi chú>/case-<ca>/copies.json, không ở bản sao.",
+    "plugin": "Nhánh P chạy plugin ở thẻ của lượt đo: lệnh lấy plugins/design-assembly ở thẻ ấy bằng git archive vào <ghi chú>/plugin-<thẻ>/, ngoài mọi bản sao, và phiên dựng của P nhận --plugin-dir trỏ vào đó.",
+    "floor": {
+      "tool": "repo-setup",
+      "preset": "react-vite",
+      "level": "starter",
+      "with": ["design"]
+    },
+    "licence": {
+      "from": "~/dev/crm/.env",
+      "key": "REUI_LICENSE_KEY"
+    },
+    "cases": {
+      "a": { "from": "floor" },
+      "b": {
+        "from": "floor",
+        "licence": true,
+        "design_file": "~/Downloads/🦄 OMRE - OneHub Design System.fig"
+      },
+      "c": { "from": "clone", "source": "~/dev/crm", "commit": "074c10a", "licence": true },
+      "d": {
+        "from": "clone",
+        "source": "~/dev/onehub-inventory",
+        "commit": "6038c5d",
+        "licence": true,
+        "drop_in_C": []
+      },
+      "e": { "from": "floor" }
+    },
+    "steps": [
+      "floor: repo-setup lát một sàn (react-vite, starter, có lớp design) một lần vào bản sao P, chép nguyên cây sang bản sao C, rồi mỗi bản git init một commit, không remote. Hai bản giống hệt nhau ở BASE.",
+      "clone: git clone --local repo thật vào từng bản sao, rồi gỡ remote origin để không gì đẩy ngược về được; repo thật chỉ được đọc. Bản sao đứng ở commit đã ghim (commit bảng ca đã đọc, read_at), và BASE là commit ấy, giống nhau ở hai nhánh; hồ sơ ghi đủ mã.",
+      "drop_in_C: những đường dẫn ở đây gỡ khỏi bản sao C trong một commit sau BASE (thước nhất quán đọc từ BASE, nên lần gỡ nằm trong dải). Rỗng: nhánh C giữ nguyên repo.",
+      "licence: đúng một dòng REUI_LICENSE_KEY=… từ tệp nguồn vào .env của bản sao, sau commit đầu, khi git bỏ qua .env; không in, không ghi vào hồ sơ, không commit. Gỡ bản sao là gỡ luôn khoá.",
+      "design_file: tệp phải có trên máy; hồ sơ ghi đường dẫn; tệp không vào bản sao nào.",
+      "người dựng: --builder in lệnh của hai nhánh cho một màn; cùng mô hình, cờ và tệp settings (cấm đọc .env, tắt mọi plugin mà bản sao bật); nhánh P thêm --plugin-dir. Plugin, settings và danh sách lõi rỗng nằm ở <notes>-plugin, ngoài bản sao và ngoài ghi chú.",
+      "gỡ: --remove chép câu người dựng đã hỏi ra hồ sơ, từ chối nếu câu nào mang giá trị của .env, rồi in lệnh xoá hai thư mục cho chủ repo chạy; máy không tự xoá dưới ~/dev, và chỉ đưa lệnh cho bản sao mang dấu của lượt này.",
+      "Sau --prepare và trước bản dựng đầu, việc của người chạy ở mỗi bản sao: cài gói (npm install hay bun install theo kho), cho xanh các lệnh kiểm không cần dịch vụ (ca c, d: không cơ sở dữ liệu, không chép dòng .env nào khác), ghi lệnh nào đã chạy, cùng một bộ ở hai nhánh; rồi audit --parts lần trước."
+    ]
+  }
+}

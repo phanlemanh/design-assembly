@@ -77,6 +77,13 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
   (chẩn đoán). Lệnh không cho số (`not_compared`) thì ô là `not_measured` kèm lý do của lệnh. Ca e (không người quyết, câu
   7a) đo thước nhất quán như mọi ca, và mọi ô theo màn của nó là `not_measured`.
 
+**Bộ đề bản 2 (lượt đo trên bộ ca):** mỗi ca chuẩn bị riêng bằng `--prepare --case <ca>`; trước bản dựng của màn ở nhánh P,
+`--snapshot --case <ca> --notes <ghi chú> --screen <màn>`; lệnh của người dựng hai nhánh do `--builder --case <ca>
+--notes <ghi chú> --screen <màn>` in ra; khi xong, `--remove --case <ca>`. Ở cách đo 3, D1 đến D3 sau khi gạch và số máy
+đếm của mỗi ca vào dấu niêm phong cùng nhãn, như độ lệch: `--labels --run` từ chối khi một ô ấy chưa xong. Màn của ca không người quyết
+(ca e) không có lời chấm, không nhãn, và mọi ô của nó là `not_measured` (câu 7a): `--labels` và `--question` từ chối nó, và
+`--labels judged --version 2` bốc nhãn cho tám màn của bốn ca kia. Cách chạy từng ca: [tờ chạy](../trials/stage-26-4-baseline-sheet.md).
+
 ## Niêm phong nhãn, trước lời chấm đầu tiên
 
 0. **Bản 2:** M1 của máy (`M1-machine`) và phần người soát gạch (`M1-reviewer`) của mọi màn ở cả hai nhánh đã ghi vào tệp
@@ -115,7 +122,8 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
 Sau lời chấm cuối và lượt sửa cuối, trước khi gỡ:
 `node tools/scoreboard_run.mjs --remove --notes <thư mục ghi chú> --into <thư mục ghi chú>/asked.json`. Lệnh chép mọi câu
 người dựng xếp ở `design/waiting/`, sổ `design/decisions.yaml` và các trang `wiki/decisions/*.md` họ viết hay sửa (đã commit
-hay chưa) vào tệp ấy, rồi gỡ đúng hai thư mục mà `copies.json` ghi, không thư mục nào khác. Nội dung tệp ấy vào trường `asked`
+hay chưa) vào tệp ấy, rồi in lệnh xoá đúng hai thư mục mà `copies.json` ghi, trong một khối bash, cho chủ repo chạy.
+Máy không tự xoá dưới `~/dev`; `copies.json` ghi rằng hai bản sao chờ chủ repo xoá. Nội dung tệp ấy vào trường `asked`
 của tệp lượt đo; lượt đo bản 2 xong mà thiếu `asked` là đỏ.
 
 ## Mở nhãn và phán
@@ -128,18 +136,20 @@ của tệp lượt đo; lượt đo bản 2 xong mà thiếu `asked` là đỏ.
 
 ## Tệp lượt đo
 
-| Trường                                                                           | Là gì                                                                                                                                                |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`, `day`                                                                      | tên và ngày của lượt đo                                                                                                                              |
-| `plugin_version`, `task_set_version`, `definition_version`, `thresholds_version` | các bản nó được đo theo                                                                                                                              |
-| `method_version`                                                                 | `3` cho cách đo bản 3, `2` cho cách đo bản 2; không có là bản 1                                                                                      |
-| `labels_hash`, `labels_sealed_in`, `labels`                                      | dấu của bảng nhãn (bản 2: cùng các số M1), commit niêm phong nó, và bảng nhãn khi đã mở                                                              |
-| `screens[]`                                                                      | mỗi màn: `id`, `order`, và ô của nhánh `P` và `C` (M1, M1-machine, M1-reviewer, deviation, M2, M3, escapes, false-alarms, new-tokens, time-to-merge) |
-| `screens[]`, định nghĩa bản 3                                                    | thêm M3-right, M3-wrong, M4, deviation-counted, declared, declared-agreed, declared-changed: các ô mà `cells` của từng thước trong định nghĩa nêu    |
-| `repository_words[]`                                                             | bản 3: mỗi lời mức repo đưa trước màn đầu: `words`, `on`, `question`, và `item` khi có; không tính cho màn nào                                       |
-| `cases[]`, định nghĩa bản 4                                                      | mỗi ca: `id`, `decider` (`owner` hay `none`), và ô của nhánh `P` và `C`: D1, D1-counted, D1-repo, D2, D2-counted, D2-repo, D3, D3-counted, D3-repo   |
-| `screens[]`, định nghĩa bản 4                                                    | thêm `case` (ca của màn) và `kind` (loại màn); câu 6a: mỗi ca đúng hai màn cùng một loại                                                             |
-| `verdicts[]`                                                                     | mỗi lời chấm, theo thứ tự được nói: `screen`, `label`, `accepted` (nhận hay chưa), `words`, `on`, `question`                                         |
-| `judged[]`, `results[]`                                                          | dấu của từng ngưỡng đã phán, và chữ sống hay chết kèm số                                                                                             |
-| `asked[]`                                                                        | bản 2: mỗi tệp người dựng viết cho chủ repo: `copy`, `branch`, `file`, `text`                                                                        |
-| `finished`                                                                       | `true` khi lượt đo xong                                                                                                                              |
+| Trường                                                                           | Là gì                                                                                                                                                                                                |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `day`                                                                      | tên và ngày của lượt đo                                                                                                                                                                              |
+| `plugin_version`, `task_set_version`, `definition_version`, `thresholds_version` | các bản nó được đo theo                                                                                                                                                                              |
+| `method_version`                                                                 | `3` cho cách đo bản 3, `2` cho cách đo bản 2; không có là bản 1                                                                                                                                      |
+| `labels_hash`, `labels_sealed_in`, `labels`                                      | dấu của bảng nhãn (bản 2: cùng các số M1), commit niêm phong nó, và bảng nhãn khi đã mở                                                                                                              |
+| `screens[]`                                                                      | mỗi màn: `id`, `order`, và ô của nhánh `P` và `C` (M1, M1-machine, M1-reviewer, deviation, M2, M3, escapes, false-alarms, new-tokens, time-to-merge)                                                 |
+| `screens[]`, định nghĩa bản 3                                                    | thêm M3-right, M3-wrong, M4, deviation-counted, declared, declared-agreed, declared-changed: các ô mà `cells` của từng thước trong định nghĩa nêu                                                    |
+| `repository_words[]`                                                             | bản 3: mỗi lời mức repo đưa trước màn đầu: `words`, `on`, `question`, và `item` khi có; không tính cho màn nào                                                                                       |
+| `cases[]`, định nghĩa bản 4                                                      | mỗi ca: `id`, `decider` (`owner` hay `none`), và ô của nhánh `P` và `C`: D1, D1-counted, D1-repo, D2, D2-counted, D2-repo, D3, D3-counted, D3-repo                                                   |
+| `screens[]`, định nghĩa bản 4                                                    | thêm `case` (ca của màn) và `kind` (loại màn); câu 6a: mỗi ca đúng hai màn cùng một loại                                                                                                             |
+| `cases[]`, bộ đề bản 2                                                           | thêm, ở mỗi nhánh: `parts.before` và `parts.after`, bảy dòng `{id, state, reason}` của `audit --parts` (P1 đến P7; tới, lùi hay chưa tới); ở nhánh P: `setup` (C4: `questions`, `reruns`, `commits`) |
+| `k2`, bộ đề bản 2                                                                | số màn được nhận ngay của mỗi nhánh, cộng trên các ca có người quyết (câu 5a), kèm từng ca; bắt buộc khi lượt đo xong                                                                                |
+| `verdicts[]`                                                                     | mỗi lời chấm, theo thứ tự được nói: `screen`, `label`, `accepted` (nhận hay chưa), `words`, `on`, `question`                                                                                         |
+| `judged[]`, `results[]`                                                          | dấu của từng ngưỡng đã phán, và chữ sống hay chết kèm số                                                                                                                                             |
+| `asked[]`                                                                        | bản 2: mỗi tệp người dựng viết cho chủ repo: `copy`, `branch`, `file`, `text`                                                                                                                        |
+| `finished`                                                                       | `true` khi lượt đo xong                                                                                                                                                                              |

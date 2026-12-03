@@ -9,6 +9,7 @@ phép kiểm nào của nó vào cổng của một repo dùng plugin.
 | `definition.json`   | Bản 4: bốn chỉ số then chốt (M2 và M4 là hai số chính), ba thước nhất quán đếm theo ca (D1, D2, D3), độ lệch, ba chỉ số chẩn đoán và hai thước canh; mỗi thứ một danh sách đóng của thứ được đếm, và các ô nó ghi |
 | `thresholds.json`   | Bản 5: chín ngưỡng, mỗi ngưỡng «proposed» (số của máy) hay «settled» (lời chủ repo nguyên văn, ngày, câu hỏi), và phạm vi của câu 7a; các ngưỡng đã thay nguyên vẹn ở `superseded`                                |
 | `tasks/v1.json`     | Bộ đề bản 1: ba màn (danh sách, tạo mới, sửa) trên đối tượng mẫu Item, cùng chữ cho hai nhánh, và cách chuẩn bị hai bản sao                                                                                       |
+| `tasks/v2.json`     | Bộ đề bản 2, cho lượt đo mốc 26.4: mỗi ca của bộ ca hai màn cùng loại (câu 6a), cùng chữ cho hai nhánh, và cách dựng hai bản sao của mỗi ca (`copies`)                                                            |
 | `cases/v1.json`     | Bộ ca của giai đoạn 26: năm repo (ba repo bỏ đi, CRM và Inventory chỉ đọc), mỗi ca một giá trị trên sáu trục, cùng các khoảng chưa phủ; `make cases-check` (`tools/cases.mjs`) giữ hình và đếm cặp giá trị đã phủ |
 | `blind-verdicts.md` | Cách dựng, đo, niêm phong nhãn, chấm kín và mở nhãn; hình của tệp lượt đo `runs/<id>.json`                                                                                                                        |
 | `versions.json`     | Dấu (sha256 của nội dung) của từng số bản của định nghĩa, ngưỡng và bộ đề                                                                                                                                         |
@@ -24,10 +25,25 @@ Luật, giữ bởi `make scoreboard-check` (`tools/scoreboard.mjs`, bài kiểm
 
 `tools/scoreboard_copies.mjs`, gọi qua `tools/scoreboard_run.mjs` (`--prepare`, `--snapshot`, `--remove`), dựng hai bản sao
 của một lượt đo trong hai thư mục tên trung tính ngay dưới `~/dev/`, chụp sổ lúc mỗi bản dựng bắt đầu, và chép các câu người
-dựng hỏi vào hồ sơ lượt đo trước khi gỡ bản sao. Lượt đo ghi `"method_version": 2` thì `make scoreboard-check` giữ thêm: chấm
+dựng hỏi vào hồ sơ lượt đo, rồi in lệnh xoá bản sao cho chủ repo chạy: máy không tự xoá dưới `~/dev`. Lượt đo ghi `"method_version": 2` thì `make scoreboard-check` giữ thêm: chấm
 từng màn có «cả hai» và «không cái nào», số M1 xong và được niêm cùng nhãn, và trường `asked`. Lượt đo ghi
 `"method_version": 3` đo theo định nghĩa bản 3 và giữ thêm: các ô của định nghĩa bản 3, độ lệch trước và sau khi gạch được
 niêm cùng nhãn, và lời mức repo ở `repository_words`. Cách làm từng bước: [blind-verdicts.md](blind-verdicts.md).
+
+Lượt đo trên bộ ca (bộ đề bản 2, `tools/scoreboard_case_copies.mjs` và `tools/scoreboard_case_run.mjs`, bài kiểm
+`tools/scoreboard_case_copies_test.mjs` và `tools/scoreboard_case_run_test.mjs`): `--prepare`, `--snapshot` và `--remove`
+nhận `--case <ca>`, và dựng, chụp hay gỡ đúng hai bản sao của ca ấy, hồ sơ ở `<ghi chú>/case-<ca>/copies.json`. Ca sàn lát
+một sàn bằng repo-setup rồi chép sang bản kia; ca repo thật `git clone --local` rồi gỡ remote, repo thật chỉ được đọc; dòng
+giấy phép vào `.env` của bản sao khi git bỏ qua tệp ấy, không in, không ghi vào hồ sơ. Clone đứng ở commit ghim trong bộ
+đề. Mỗi bản sao mang dấu của lượt trong `.git/config`; `--remove` chỉ đưa lệnh xoá cho bản sao mang đúng dấu ấy, không cho một liên
+kết, và không ghi câu hỏi nào mang giá trị của `.env`. `--builder --case <ca> --screen <màn>` in lệnh của người dựng hai
+nhánh: cùng mô hình, cờ và tệp settings cấm đọc `.env`, tắt plugin của bản sao; plugin của nhánh P, tệp settings và danh
+sách lõi rỗng nằm ở `<ghi chú>-plugin`. Ở cách đo 3, D1 đến D3 và số máy đếm của mỗi ca được niêm phong cùng nhãn.
+`--prompt`, `--labels` và `--question`
+nhận `--version 2` (và `--case`); không có `--version 2` thì `--labels` từ chối màn của ca; `--labels judged` bốc nhãn cho tám màn của bốn ca có người quyết. Tệp lượt đo của bộ đề bản 2
+giữ thêm, cho mỗi nhánh của mỗi ca, bảy dòng của `audit --parts` trước và sau (`parts`) và thiết lập của nhánh P (`setup`, C4
+của đường hướng); màn của ca không người quyết không có ô nào được đo, không lời chấm, không nhãn (câu 7a); `k2` cộng số màn
+được nhận ngay trên các ca có người quyết (câu 5a). Tờ chạy: [stage-26-4-baseline-sheet.md](../trials/stage-26-4-baseline-sheet.md).
 
 ## Lệnh đếm
 
