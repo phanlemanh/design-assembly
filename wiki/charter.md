@@ -10,11 +10,15 @@ sources:
   - docs/charter/design-assembly-draft.md
   - docs/charter/decision-sheet.md
   - "chủ repo, 2026-12-02: «Đúng ý tôi» (câu 1, 15, 16) và «Theo khuyến nghị» (mười ba câu còn lại)"
+  - "chủ repo, 2026-12-03: «Soạn bản 2», đáp câu «Soạn bản 2 của đường hướng có thêm N9 để anh duyệt?»"
+  - "chủ repo, 2026-12-03: «Duyệt bản 2», ngày 2026-12-03, đáp câu «Duyệt đường hướng bản 2 với N9 như đã soạn?»"
+  - wiki/decisions/0019-show-then-ask.md
+  - wiki/decisions/0065-new-shows-whole-directions-before-any-single-value.md
 ---
 
 # Đường hướng của design-assembly
 
-Bản 1, chủ repo duyệt ngày 2026-12-02. Trang này đứng dưới [đường hướng chung ba kho](../docs/charter/three-repos.md)
+Bản 2, chủ repo duyệt ngày 2026-12-03 (bản 1 ngày 2026-12-02). Trang này đứng dưới [đường hướng chung ba kho](../docs/charter/three-repos.md)
 và trên kế hoạch, mọi đề bài, mọi quyết định của kho này: chỗ nào trang dưới nói khác thì trang này thắng. Chỉ lời chủ
 repo đổi được nó, và mỗi lần đổi là một bản mới ở mục cuối. Từng câu lấy từ nguồn nào:
 [bản nháp có ghi nguồn](../docs/charter/design-assembly-draft.md).
@@ -39,6 +43,8 @@ từng màn. Nó sống: quy định cũng phải được cập nhật thì m�
 - Đột phá đi qua đề xuất, không đi qua lệch lặng lẽ. Bản tuân thủ luôn có, nên chủ repo không bao giờ bị ép nhận.
 - Đề xuất được nhận thì luật đổi cho mọi màn. Bị bác thì lời bác thành dòng sổ, để không ai đề xuất lại điều ấy.
 - Hỏi trước chỉ ở hai chỗ: điều khó hoàn tác, và hai nguồn đã quyết mâu thuẫn.
+- N1 nói khi nào chủ repo xuất hiện; N9 nói chủ repo được gặp ra sao khi xuất hiện. Điều máy tự chọn rồi khai cũng
+  là một đề xuất chủ repo gạch được.
 
 ## Goals
 
@@ -117,6 +123,14 @@ Claude Code nêu đề xuất đổi; chủ repo quyết; luật đổi một l�
 - Thử: tôi đang lệch khỏi một quyết định, hay đang đề xuất đổi nó? Dòng sổ này có nói nó phục vụ điều gì không?
 - Đã vi phạm: chưa có làn nào cho người dựng nêu một quyết định đã lỗi thời.
 
+**N9. Cố vấn dẫn, chủ repo chọn bằng mắt.** Khi chủ repo phải quyết, Claude Code dẫn như một cố vấn hàng đầu: đóng
+khung vấn đề, đưa hai hay ba phương án trọn vẹn, khuyến nghị đứng đầu kèm lý do và khi nào nó sai. Chủ repo chọn trên
+hình hay bản bấm được của chính repo, không trên mã màu, tên nấc hay đoạn chữ dài. Chọn là xác nhận. Thay chỗ trống về
+cách gặp chủ repo của bản 1; lấy lại hướng của quyết định 0019 và 0065 và chuẩn studio của đề bài 0004.
+
+- Thử: chủ repo có chọn được chỉ bằng cách nhìn không? Phương án có khuyến nghị, lý do và khi nào nó sai không?
+- Đã vi phạm: hỏi màu bằng mã hex trước quyết định 0019; câu hỏi của `init` và tờ quyết hôm nay chỉ có chữ.
+
 ## Metrics
 
 Định nghĩa và ngưỡng nằm ở `docs/scoreboard/`; chủ repo chốt từng ngưỡng. Trang này chỉ nói số nào dẫn đường.
@@ -149,3 +163,6 @@ Chúng giải thích vì sao K và C đổi; chúng không là lý do để làm
 - Bản 1, 2026-12-02. Chủ repo: «Đúng ý tôi» và «Theo khuyến nghị», trên [tờ quyết](../docs/charter/decision-sheet.md)
   mười sáu câu, mọi câu nhận phương án `a`. Bản quyết định
   [0162](decisions/0162-the-charter-and-what-holds-it.md).
+- Bản 2, 2026-12-03. Chủ repo: «Duyệt bản 2», ngày 2026-12-03, đáp câu «Duyệt đường hướng bản 2 với N9 như đã soạn?». Thêm N9 và một dòng ở mục Authority, theo lời chủ repo về các nguyên tắc
+  UX thống nhất lúc đầu; không bỏ gì của bản 1. Bản quyết định
+  [0164](decisions/0164-charter-v2-the-advisor-leads-the-owner-chooses-by-sight.md).
