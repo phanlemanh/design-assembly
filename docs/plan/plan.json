@@ -1591,6 +1591,104 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: các bản sao mốc của bộ ca là bản sao đầy đủ, không nông, không thiếu phần. Thấy ở lượt soát độc lập thứ ba của PR 275 (audit --parts), sau khi PR đã gộp.",
       "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Lệnh m3 --definition 3 đếm tệp danh sách đã khai (kind chosen) là một câu, trái references/contract.md của plugin («It is not a question»); ô M3 phải ghi số đã gạch để M3-right cộng M3-wrong khép.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: mọi màn nhánh P của ca a, b, d (review.md, chỗ bộ đếm sai 1).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Định nghĩa độ lệch cho người soát chỉ gạch (deviation không hơn deviation-counted), mà cùng định nghĩa giao ô cấu trúc (structure-cell-without-row) cho người soát đếm thêm: ô cấu trúc thêm không có chỗ trong số được phán.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: a-orders C, b-orders P, mọi màn ca c; tệp lượt đo để ô cấu trúc ở diagnostics (review.md, chỗ 2).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Lệnh m1 không bỏ components/ui/ (hay packages/ui/) như D1, D3: mã shadcn và @reui lấy nguyên bị đếm; và nó đếm từng phần của linh kiện ghép (SheetContent, SheetHeader…) là một linh kiện riêng, D1 thì không.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: chín giá trị của sheet.tsx ở mọi màn có Sheet của ca a, b; phần của Sheet, FramePanel, ToggleGroupItem (review.md, chỗ 3 và 4).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Lệnh m1 đếm biểu tượng của bộ biểu tượng đã ghim, linh kiện của nguồn @reui đã ghim và linh kiện trang hành vi buộc dùng (PermittedAction) là «chưa đăng ký», vì chỉ so sổ linh kiện.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: XIcon ở a-orders P, Frame và CheckIcon ở b C, PermittedAction ở d-import-runs C (review.md, chỗ 5).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Bộ đọc untold-state chỉ nhận dạng **… (name)**; trang hành vi của sàn viết **Detail:**, nên trạng thái đã kể vẫn bị đếm.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: src/screens.ts trạng thái detail ở a-customers P và b-customers P (review.md, chỗ 6).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "D2 so tên thẻ của phần con trực tiếp, không so vai của phần: hàng lọc viết bằng div ở màn này và bằng một linh kiện ở màn kia đọc thành lệch khuôn.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: D2-counted 1 người soát gạch về 0 ở ca a (P, C), b (P), e (P, C) (review.md, chỗ 7).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Trên monorepo, công cụ đo chỉ đọc ở gốc: m1 chỉ đọc src/, --snapshot --case, m1 và m3 chỉ tìm sổ và hàng chờ ở design/ gốc, trong khi adopt đặt sổ ở packages/ui/design/; sổ linh kiện của packages/ui không phủ apps/; plugin từ chối danh sách đã khai khi kho chưa có screens.yaml.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: ca c (CRM), M1, độ lệch và M3 đếm bằng đọc, ô độ lệch not_measured (review.md, chỗ 8; hồ sơ ca c).",
+      "group": "breadth"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Điều nên sửa còn lại của đợt soát PR 276: hàm inScope của tools/scoreboard_render.mjs nên gọi tên phạm vi trong hàm lồng nhau.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở đợt soát PR 276 (thước nhất quán), chưa sửa khi gộp.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Phiên thiết lập không người không commit phần nó để lại (C4 commits 0 ở ca a, b, c, e; người chạy commit hộ); chỉ phiên upgrade của ca d tự commit.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: C4 của bốn ca, hồ sơ ca a, b, c, e.",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Tuyến new dừng ở bản nháp blueprint khi không ai duyệt, nên nhánh P không có nền: ca b không áp nền từ tệp .fig (màn P xám mặc định trong khi người dựng C tự áp), ca a phải tự chạy adopt --starter.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: thiết lập P của ca a và b.",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Lệnh structure-record không có cờ ngày: lời chủ repo nói hôm trước được ghi với ngày ghi, không phải ngày nói.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: lời mức repo ngày 2026-12-02 ở ca a và b mang ngày 2026-12-03 trong design/structure.yaml.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Người dựng claude -p trong bản sao mới thừa hưởng thư mục chưa tin cậy: permissions.allow của bản sao bị bỏ qua ở mọi phiên, cả hai nhánh.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: mọi phiên thiết lập và dựng của năm ca.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Các bản sao sàn dùng chung cổng 127.0.0.1:4173 cho máy chủ xem thử của ui-floor, nên make check đỏ giả khi hai bản sao chạy cùng lúc; ca e phải dựng P và C lần lượt.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: lệnh kiểm và bản dựng của ca a, b, e.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Một người dựng có thể chạy pkill -f \"playwright test\" và dừng Playwright của phiên khác trên cùng máy; lượt đo song song không có rào nào giữa các phiên.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: người dựng P của d-contacts, khi bản dựng C của d-import-runs đang chạy.",
+      "group": "small"
     }
   ]
 }
