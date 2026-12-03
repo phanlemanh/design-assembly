@@ -2219,6 +2219,70 @@
       "words": "B",
       "on": "2026-12-04",
       "question": "Màn b-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "c-campaign-sheet",
+      "label": "A",
+      "accepted": true,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn c-campaign-sheet: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "c-campaign-sheet",
+      "label": "B",
+      "accepted": false,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn c-campaign-sheet: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "c-activity-sheet",
+      "label": "A",
+      "accepted": true,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn c-activity-sheet: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "c-activity-sheet",
+      "label": "B",
+      "accepted": false,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn c-activity-sheet: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "d-contacts",
+      "label": "A",
+      "accepted": false,
+      "words": "B",
+      "on": "2026-12-04",
+      "question": "Màn d-contacts: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "d-contacts",
+      "label": "B",
+      "accepted": true,
+      "words": "B",
+      "on": "2026-12-04",
+      "question": "Màn d-contacts: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "d-import-runs",
+      "label": "A",
+      "accepted": true,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn d-import-runs: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "d-import-runs",
+      "label": "B",
+      "accepted": false,
+      "words": "A",
+      "on": "2026-12-04",
+      "question": "Màn d-import-runs: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
     }
   ]
 }
