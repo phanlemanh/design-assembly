@@ -39,3 +39,41 @@ writes no row" half cannot run; criterion 16's second test is red because no cou
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
+
+
+After the independent review of commit c10ecc8 (2026-12-03): four tests added before the fix,
+run on that commit with only the tests changed. Red each for the finding it holds: «nhận xét: …»
+read as taken; one list with five choices of a kind made the kind quiet (quiet counted choices,
+not verdicts); a dialog kept hidden in the page and shown by the press was never read as opened;
+checks.md and the 0.117.0 release did not say the press runs the real button and can turn a
+repository's own browser test red.
+
+Command: node --test plugins/design-assembly/tests/test-verdict-rows.mjs
+
+✔ criterion 10: «nhận» writes verdict taken, every choice shown agreed, with the name, the day and the words
+✔ criterion 10: «chưa nhận» writes not-taken, the words as said, changed where the reading says, no-verdict elsewhere
+✔ criterion 10: «chưa nhận» with no words is refused, and nothing is written
+✔ criterion 10: a verdict already given, a choice the reading names that the list lacks, and a reading with «nhận» are refused
+✖ criterion 10: «nhận» begins a verdict only alone or before «:» or «,»: «nhận xét: …» is no verdict and writes nothing
+✔ criterion 11: decide --json and status --json count each kind; five agreed running make components quiet, a change keeps words not
+✔ criterion 11: a repository with no list has no count, as before
+✔ criterion 12: a choice of a quiet kind is still declared, marked quiet, kept off the sheet but counted, and «nhận» does not agree it
+✔ criterion 12: one change of a quiet kind ends its quiet at the next declaration
+✔ criterion 12: other is never quiet
+✖ criterion 12: quiet counts verdicts, not choices: one list with five choices of a kind, taken, is one verdict and not quiet
+✔ criterion 13: words about the structure become the row for every entity, copied from the old row, the words and the day as decided
+✔ criterion 13: other words become a judgment the decision sheet reads as answered, and the brief gives it with the words
+✔ criterion 13: a reading that names no row, or a row the ledgers cannot take, is refused and writes nothing
+✔ criterion 14: with no word of the owner no row is written, from a recommendation or a declared list alike
+✔ criterion 14: a row from a verdict is replaced by a later verdict, and not by the repository's question or the sheet
+✔ criterion 15: pressing a task's entry that opens a dialog where the row says panel is red, and a panel where it says dialog
+✖ criterion 15: a surface always in the page, hidden until the press shows it, is read as opened
+✔ criterion 15: a screen that opens what its row says is green
+✔ criterion 15: what a press opens is read for its way back too
+✖ criterion 15: checks.md, the limit and the browser test say the press is read
+✔ criterion 16, regression: upgrading a repository with no list and no row from a verdict turns no line of the gate red
+✔ criterion 16, regression: a list declared before verdicts reads as it did, with no verdict and no count of agreement
+✔ criterion 17, regression: structure-record --said writes the row for every entity as before, same flags and same JSON
+ℹ tests 24
+ℹ pass 20
+ℹ fail 4

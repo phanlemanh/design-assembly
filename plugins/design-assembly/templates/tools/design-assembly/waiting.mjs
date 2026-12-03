@@ -464,11 +464,20 @@ function verdictProblem(row) {
     : `choice ${wrong + 1}: a screen not taken marks each choice changed or no-verdict`;
 }
 
+// The one mark a verdict gives a kind of choice: changed where its words changed any choice of the
+// kind, agreed where it agreed one and changed none, and null where it judged none of the kind.
+function verdictMark(list, kind) {
+  const marks = (list.choices ?? []).filter((c) => c.kind === kind).map((c) => c.verdict);
+  if (marks.includes("changed")) return "changed";
+  return marks.includes("agreed") ? "agreed" : null;
+}
+
 // What the owner's verdicts say of each kind of choice, from the lists of the waiting list alone:
 // how many choices of the kind were declared, how many the owner agreed with and how many the
-// words changed, and whether the kind is quiet (its last QUIET_AFTER verdicts all agreed). The
-// verdicts are taken in the order of their days, then of the lists' ids. Only kinds declared are
-// named, in the order of CHOICE_KINDS.
+// words changed, and whether the kind is quiet: its last QUIET_AFTER verdicts all agreed, each
+// verdict counted once for the kind however many of its choices the list holds. The verdicts are
+// taken in the order of their days, then of the lists' ids. Only kinds declared are named, in the
+// order of CHOICE_KINDS.
 export function choiceKinds(lists) {
   const byDay = (a, b) =>
     String(a.on).localeCompare(String(b.on)) ||
@@ -482,7 +491,10 @@ export function choiceKinds(lists) {
       .flatMap((list) => list.choices ?? [])
       .filter((c) => c.kind === kind && ["agreed", "changed"].includes(c.verdict))
       .map((c) => c.verdict);
-    const last = marks.slice(-QUIET_AFTER);
+    const last = judged
+      .map((list) => verdictMark(list, kind))
+      .filter((mark) => mark !== null)
+      .slice(-QUIET_AFTER);
     counts[kind] = {
       declared: declared.length,
       agreed: marks.filter((mark) => mark === "agreed").length,

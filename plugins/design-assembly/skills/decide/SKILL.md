@@ -105,8 +105,9 @@ chosen-orders-2 chưa nhận: Tôi đã có hình dung detail sheet hiện bên 
 chosen-orders-2 reading {"changed": [2], "structure": {"task": "view", "surface": "panel"}}
 ```
 
-- `ID nhận [WORDS]` (or `taken`, `keep`): the screen is taken. Every choice shown is `agreed`; a
-  quiet one takes no verdict. Words after it are kept as said.
+- `ID nhận[: WORDS]` (or `taken`, `keep`): the screen is taken. Every choice shown is `agreed`; a
+  quiet one takes no verdict. Words after «:» or «,» are kept as said; «nhận» before any other word
+  («nhận xét: …») is no verdict, and the file is refused.
 - `ID chưa nhận: WORDS` (or `not-taken`, `refuse`): not taken. The words are the owner's, as said,
   and are needed: with none the file is refused.
 - `ID reading JSON`: with «chưa nhận» only, and needed with it. It is your reading of the owner's

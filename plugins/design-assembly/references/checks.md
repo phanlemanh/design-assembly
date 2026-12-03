@@ -808,7 +808,10 @@ panel, on the screen opened afresh for each press.
   screen, the button, its action, what opened and the row, where a dialog opens for a row that says
   `panel`, or a panel for a row that says `dialog`. A press that opens neither, or that cannot be
   made, is said beside the result and is not red: the task may open a page or happen in place. A
-  row whose entry is only `command` or `parent` is not pressed.
+  row whose entry is only `command` or `parent` is not pressed. The press runs the real button, so
+  a task that acts in place (a remove) acts on the data the test opened the screen with, and what
+  it does there is only said beside the result. A dialog or panel kept in the page hidden, and shown
+  by the press, counts as opened by it.
 
 - **The verb of a task** (`button-verbs-by-task`, after SAP Fiori and Carbon). The button that
   opens create, attach or edit and the button that commits it take the verb of their own task. The
@@ -868,7 +871,9 @@ row's decision, or does not call the plugin's rules. The gate never starts a bro
 with the repository's browser checks. Adopting writes no test and holds a row only where the test
 is there and names its decision, so a test copied before a decision was added holds only the ones it
 names; status names the template for a repository that adopted. Upgrading never writes the test, so
-no repository turns red by upgrading.
+no gate row turns red by upgrading; but the test calls the rules of the tool the repository copies,
+so since plugin 0.117.0 a repository's own browser test presses each task's entry button and can go
+red on structure rows it already had, where a screen opens the other surface.
 
 Not checked: verbs across screens; a dialog or panel that opens after a press of a button marked
 with no task's action, or of one inside a dialog or panel already open; the page of one record by

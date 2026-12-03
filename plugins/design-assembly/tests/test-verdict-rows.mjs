@@ -234,6 +234,21 @@ test("criterion 10: a verdict already given, a choice the reading names that the
   assert.match(again.stderr, new RegExp(`${id}.*${OWNER}.*${DAY}`));
 });
 
+test("criterion 10: «nhận» begins a verdict only alone or before «:» or «,»: «nhận xét: …» is no verdict and writes nothing", () => {
+  const dir = sample();
+  const { id } = declare(dir, PLANNED, choice("words"));
+  const before = written(dir);
+  for (const line of [`${id} nhận xét: Hàng này rộng quá`, `${id} taken aback by the badge`]) {
+    const ran = answer(dir, line);
+    assert.equal(ran.status, 2, `${line}\n${ran.stdout}`);
+    assert.deepEqual(written(dir), before, line);
+  }
+  assert.notEqual(answer(dir, `${id} nhận, ${WORDS}`).status, 2);
+  const taken = listOf(dir, id);
+  assert.equal(taken.verdict, "taken");
+  assert.equal(taken.said, WORDS);
+});
+
 // ---- criterion 11 --------------------------------------------------------------------------------
 
 test("criterion 11: decide --json and status --json count each kind; five agreed running make components quiet, a change keeps words not", () => {
@@ -316,6 +331,36 @@ test("criterion 12: other is never quiet", () => {
   assert.equal(JSON.parse(decide(dir, "--json").stdout).choice_kinds.other.quiet, false);
   const made = declare(dir, PLANNED, choice("other"));
   assert.equal(listOf(dir, made.id).choices[0].quiet, undefined);
+});
+
+test("criterion 12: quiet counts verdicts, not choices: one list with five choices of a kind, taken, is one verdict and not quiet", () => {
+  const dir = sample();
+  kept(dir, `chosen-${BUILT}-1`, BUILT, Array(5).fill(["components", "agreed"]), {
+    verdict: "taken",
+    on: "2026-11-21",
+  });
+  const kinds = JSON.parse(decide(dir, "--json").stdout).choice_kinds;
+  assert.deepEqual(kinds.components, { declared: 5, agreed: 5, changed: 0, quiet: false });
+  const made = declare(dir, PLANNED, choice("components"));
+  assert.equal(listOf(dir, made.id).choices[0].quiet, undefined);
+  // A list that changes one choice of a kind and leaves another with no verdict is one change.
+  const mixed = sample();
+  fiveTaken(mixed);
+  kept(
+    mixed,
+    `chosen-${PLANNED}-1`,
+    PLANNED,
+    [
+      ["components", "no-verdict"],
+      ["components", "changed"],
+    ],
+    {
+      verdict: "not-taken",
+      said: WORDS,
+      on: "2026-11-26",
+    },
+  );
+  assert.equal(JSON.parse(decide(mixed, "--json").stdout).choice_kinds.components.quiet, false);
 });
 
 // ---- criterion 13 --------------------------------------------------------------------------------
@@ -520,6 +565,11 @@ const PAGES = {
   "/refunds-dialog": opener("viewRefund", "dialog"),
   "/refunds-panel": opener("viewRefund", "panel"),
 };
+// A page that keeps its surface in the document, hidden, and shows it on the press.
+const revealer = (action, hiding) =>
+  `<!doctype html><html lang="en"><head><title>t</title></head><body><main><h1>List</h1><button data-model-action="${action}" onclick="const d = document.getElementById('details'); d.hidden = false; d.style.visibility = 'visible'">Open</button></main><div id="details" role="dialog" aria-label="Details" ${hiding}><p>Details</p><button>Close</button></div></body></html>`;
+PAGES["/returns-hidden-dialog"] = revealer("viewReturn", "hidden");
+PAGES["/returns-invisible-dialog"] = revealer("viewReturn", 'style="visibility: hidden"');
 let server;
 let base;
 let launched;
@@ -578,6 +628,14 @@ test("criterion 15: pressing a task's entry that opens a dialog where the row sa
   assert.match(wrongPanel.problems[0], /«Open».*viewRefund.*panel.*dialog.*Refund × view/);
 });
 
+test("criterion 15: a surface always in the page, hidden until the press shows it, is read as opened", async () => {
+  for (const route of ["/returns-hidden-dialog", "/returns-invisible-dialog"]) {
+    const said = await checked(route);
+    assert.equal(said.problems.length, 1, `${route}\n${said.problems.join("\n")}`);
+    assert.match(said.problems[0], /«Open».*viewReturn.*dialog.*panel.*Return × view/, route);
+  }
+});
+
 test("criterion 15: a screen that opens what its row says is green", async () => {
   assert.deepEqual((await checked("/returns-panel")).problems, []);
   assert.deepEqual((await checked("/refunds-dialog")).problems, []);
@@ -605,6 +663,12 @@ test("criterion 15: checks.md, the limit and the browser test say the press is r
   const checks = readFileSync(path.join(PLUGIN, "references/checks.md"), "utf8");
   assert.doesNotMatch(checks, /a dialog or panel that opens only after a press;/);
   assert.match(checks, /presses the button that opens/);
+  assert.match(checks, /runs the real button/);
+  const release = JSON.parse(
+    readFileSync(path.join(PLUGIN, "references/releases.json"), "utf8"),
+  ).releases.find((one) => one.version === "0.117.0");
+  assert.match(release.note, /presses/);
+  assert.match(release.note, /structure row/);
   const limit = JSON.parse(
     readFileSync(path.join(PLUGIN, "references/limits.json"), "utf8"),
   ).limits.find((one) => one.id === "structure-rules-record-pages-not-read");

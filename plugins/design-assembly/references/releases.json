@@ -760,9 +760,10 @@
     },
     {
       "version": "0.117.0",
-      "templates": "258e2115c1c3cac92b21413b3cc72f9e45c5e195",
-      "scripts": "24763c3f84be0d597bde3461ed4a63fdf33333c0",
-      "tool": "e6eb43811c0573c9e7ff969ad33c99ca88abf01a"
+      "templates": "07d498c7426173770354a5185cd1c7154ebc98cc",
+      "scripts": "2e87a22a49bcf4fb53bff7d9bcfead66f3331de7",
+      "tool": "f2d8d897fabee6e9c628833a43d43ac2e09a4e91",
+      "note": "The owner's verdict on a screen's list of what its builder chose alone becomes a row: a structure row for every entity, or a judgment of the decisions ledger, from the owner's words alone; the sheet and status count each kind of choice, and a kind whose last five verdicts agreed goes quiet. The browser test of the structure rules now presses each task's entry button and reads what opens, so a repository's own browser test can go red after upgrading on structure rows it already had, where a screen opens a dialog for a row that says panel or the reverse. The gate stays green: no gate row changes."
     }
   ]
 }

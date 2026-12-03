@@ -941,8 +941,8 @@ The list also keeps the owner's verdict on its screen, once the decision sheet r
 0024, answer 7a): `verdict` is `taken` or `not-taken`, with `by` and `on`, and `said`, the owner's
 words, which a screen not taken always has. Each choice then carries its own `verdict`: `agreed`
 where the screen was taken, `changed` where the machine's reading of the words touches it, and
-`no-verdict` elsewhere. A choice of a kind the owner agreed with five times running is written with
-`quiet: true` and is not shown on the sheet; it takes no verdict when the screen is taken. A list
+`no-verdict` elsewhere. A choice of a kind whose last five verdicts all agreed with it (a verdict
+counts once for a kind, however many of its choices the list holds) is written with `quiet: true` and is not shown on the sheet; it takes no verdict when the screen is taken. A list
 with no verdict reads as before.
 
 A question may name a hold, under the item `hold:<key>:<value>`: a value the repository keeps

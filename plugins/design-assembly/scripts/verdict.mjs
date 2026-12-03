@@ -28,9 +28,10 @@ import {
   WAITING_FOLDER,
 } from "../templates/tools/design-assembly/waiting.mjs";
 
-// The words a verdict starts with, in the two languages the sheet is answered in; what follows is
-// the owner's words. «Chưa nhận» is read before «nhận», which it ends with.
-const AFTER = "(?=$|[\\s:,.;!–-])[\\s:,.;!–-]*";
+// The words a verdict starts with, in the two languages the sheet is answered in, alone or before
+// «:» or «,»; what follows is the owner's words. «nhận xét: …» is no verdict. «Chưa nhận» is read
+// before «nhận», which it ends with.
+const AFTER = "\\s*(?:$|[:,]\\s*)";
 const NOT_TAKEN = new RegExp(`^(?:chưa\\s+nhận|chua\\s+nhan|not-taken|not\\s+taken)${AFTER}`, "iu");
 const TAKEN = new RegExp(`^(?:nhận|nhan|taken|take)${AFTER}`, "iu");
 // The cells of the row for every entity a reading may name, beside its task.

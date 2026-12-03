@@ -524,20 +524,26 @@ export function collectInPage({ mark, close, dialog, panel, wide }) {
   return { controls, surfaces, fields, submits, forms };
 }
 
-// Marks each dialog and panel open now, so that what a press opens is told apart. Runs inside
-// the browser.
+// Marks each dialog and panel that shows now, so that what a press opens is told apart. One kept
+// in the page hidden is not marked: the press that shows it opens it. Shows as openedInPage reads
+// it: a box with width and height, and not hidden. Runs inside the browser.
 export function markSurfaces({ dialog, panel, seen }) {
-  for (const el of globalThis.document.querySelectorAll(`${dialog}, ${panel}`)) {
-    el.setAttribute(seen, "");
+  const { document, getComputedStyle } = globalThis;
+  for (const el of document.querySelectorAll(`${dialog}, ${panel}`)) {
+    const box = el.getBoundingClientRect();
+    const shows = box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden";
+    if (shows) el.setAttribute(seen, "");
   }
 }
 
 // Whether a dialog or a panel opened since the mark: one that shows and was not marked. Runs inside
 // the browser.
 export function hasOpened({ dialog, panel, seen }) {
-  return [...globalThis.document.querySelectorAll(`${dialog}, ${panel}`)].some((el) => {
+  const { document, getComputedStyle } = globalThis;
+  return [...document.querySelectorAll(`${dialog}, ${panel}`)].some((el) => {
     const box = el.getBoundingClientRect();
-    return !el.hasAttribute(seen) && box.width > 0 && box.height > 0;
+    const shows = box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden";
+    return !el.hasAttribute(seen) && shows;
   });
 }
 
