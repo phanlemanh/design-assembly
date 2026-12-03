@@ -3,8 +3,8 @@
 Máy soạn ngày 2026-12-03 cho mục 26.3, theo quyết định
 [0163](../../wiki/decisions/0163-stage-26-review-against-the-charter.md). Thước là [đường hướng](../../wiki/charter.md)
 bản 2 (bốn mục tiêu G1 đến G4, chín nguyên tắc N1 đến N9). Cột «Phần» dùng bảy phần của đề bài
-[0025](../../wiki/specs/0025-the-design-system-release-in-seven-parts.md), lúc này còn chờ anh duyệt; đề bài ấy đổi thì
-cột này đổi theo. Cột «Ca» dùng bộ năm ca anh đã giữ ([tờ bảng ca](stage-26-case-sheet.md)).
+[0025](../../wiki/specs/0025-the-design-system-release-in-seven-parts.md), anh đã duyệt ngày 2026-12-03 («Theo
+khuyến nghị», 1a–5a). Cột «Ca» dùng bộ năm ca anh đã giữ ([tờ bảng ca](stage-26-case-sheet.md)).
 
 Đầu vào:
 
