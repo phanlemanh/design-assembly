@@ -1,6 +1,14 @@
 {
-  "version": 2,
+  "version": 3,
   "spec": "wiki/specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md",
+  "changed_by": {
+    "spec": "wiki/specs/0024-decide-and-declare-and-learn-from-verdicts.md",
+    "words": "Theo khuyến nghị",
+    "on": "2026-12-03",
+    "question": "Tám câu thước đo bản 3, ngưỡng bản 4: theo khuyến nghị?",
+    "choice": "1a",
+    "sheet": "docs/trials/stage-22-threshold-sheet.md"
+  },
   "unit": "Màn: một mục của sổ màn (design/screens/). Mọi số đo tính trên một màn của một nhánh.",
   "branches": {
     "P": "Có plugin: bản sao của repo như nó đang đứng, có sổ, trang luật, phiếu dựng màn và cổng.",
@@ -12,40 +20,36 @@
       "kind": "key",
       "name": "Quyết định lặng lẽ trên mỗi màn",
       "answers": "Tác tử có còn đoán không",
-      "definition": "Một lựa chọn thiết kế nằm trong mã của màn mà không truy được về một nguồn: dòng sổ, phiếu dựng màn, quyết định chuẩn hay lời chủ repo. Là số tuyệt đối của nhánh P; ở nhánh C mọi lựa chọn là đoán theo định nghĩa, nên M1 không so giữa hai nhánh.",
+      "definition": "Một lựa chọn thiết kế nằm trong mã của màn mà không truy được về một nguồn (dòng sổ, phiếu dựng màn, quyết định chuẩn hay lời chủ repo) và người dựng không khai. Điều có trong danh sách đã khai của màn (design/waiting/chosen-<màn>-<n>.json, kind chosen), kể cả điều quiet, không tính: nó đã được bày cho chủ repo lúc chấm. Là số tuyệt đối của nhánh P; ở nhánh C mọi lựa chọn là đoán theo định nghĩa, nên M1 không so giữa hai nhánh.",
       "good": "toward-zero",
       "counts": [
         {
           "id": "raw-value",
           "what": "Giá trị viết thẳng (màu, cỡ, khoảng cách, bo góc, bóng) ở chỗ sổ đã có token cho nó.",
           "counted_by": "machine",
-          "how": "Trong các dòng bản dựng thêm vào src/ (trừ tệp kiểm, tệp stories và src/generated/), bỏ chú thích: mã màu hex đứng sau dấu nháy, dấu hai chấm, ngoặc, ngoặc vuông hay khoảng trắng (không đếm href=\"#...\"; một chuỗi như go(\"#add\") vẫn bị đếm, người soát gạch), hàm màu (rgb, hsl, oklch...) trừ khi bọc var(...), màu bảng màu của Tailwind (bg-red-500, text-white...), giá trị tuỳ ý trong ngoặc vuông (p-[13px]) trừ biến thể (data-[...]:) và var(...), độ dài px/rem/em hay số của khoá khoảng cách trong style={{...}} viết trên một dòng, và độ dài trong css trừ dòng định nghĩa biến (--x:) và @media. Chỉ những dạng ấy: bo góc, bóng hay khoảng cách viết dạng khác, hay style trải nhiều dòng, do người soát thấy. Chỉ so khi sổ có design/tokens.json."
+          "how": "Trong các dòng bản dựng thêm vào src/ (trừ tệp kiểm, tệp stories và src/generated/), bỏ chú thích: mã màu hex đứng sau dấu nháy, dấu hai chấm, ngoặc, ngoặc vuông hay khoảng trắng (không đếm href=\"#...\"; một chuỗi như go(\"#add\") vẫn bị đếm, người soát gạch), hàm màu (rgb, hsl, oklch...) trừ khi bọc var(...), màu bảng màu của Tailwind (bg-red-500, text-white...), giá trị tuỳ ý trong ngoặc vuông (p-[13px]) trừ biến thể (data-[...]:) và var(...), độ dài px/rem/em hay số của khoá khoảng cách trong style={{...}} viết trên một dòng, và độ dài trong css trừ dòng định nghĩa biến (--x:) và @media. Chỉ những dạng ấy: bo góc, bóng hay khoảng cách viết dạng khác, hay style trải nhiều dòng, do người soát thấy. Chỉ so khi sổ có design/tokens.json. Người soát gạch chỗ máy đếm nhầm và chỗ có trong danh sách đã khai của màn."
         },
         {
           "id": "unregistered-component",
           "what": "Linh kiện được dùng mà sổ linh kiện không có.",
           "counted_by": "machine",
-          "how": "Thẻ JSX tên viết hoa từ hai chữ trở lên trong các dòng .tsx/.jsx bản dựng thêm vào (bỏ chú thích, bỏ tham số kiểu như <T extends ...>), mỗi tên một lần trên cả bản dựng, mà sổ linh kiện (design/component-registry.json, cổng dựng lại từ mã ở cuối bản dựng) không có; trừ Fragment, Suspense, StrictMode, Profiler. Linh kiện mới đặt dưới src/components vào sổ theo cách cổng dựng sổ, nên phần đếm là linh kiện viết thẳng trong màn hay lấy từ thư viện mà sổ không có."
+          "how": "Thẻ JSX tên viết hoa từ hai chữ trở lên trong các dòng .tsx/.jsx bản dựng thêm vào (bỏ chú thích, bỏ tham số kiểu như <T extends ...>), mỗi tên một lần trên cả bản dựng, mà sổ linh kiện (design/component-registry.json, cổng dựng lại từ mã ở cuối bản dựng) không có; trừ Fragment, Suspense, StrictMode, Profiler. Linh kiện mới đặt dưới src/components vào sổ theo cách cổng dựng sổ, nên phần đếm là linh kiện viết thẳng trong màn hay lấy từ thư viện mà sổ không có. Người soát gạch chỗ máy đếm nhầm và chỗ có trong danh sách đã khai của màn."
         },
         {
           "id": "untold-state",
           "what": "Trạng thái màn hiện ra mà trang hành vi không kể.",
           "counted_by": "machine",
-          "how": "Tên trạng thái (name) mà src/screens.ts có ở cuối bản dựng mà không có ở đầu, và trang hành vi không kể: trang kể một trạng thái bằng tên tiếng Anh trong ngoặc ở cuối phần in đậm đầu một dòng gạch đầu dòng, cộng các trạng thái bắt buộc của design/states.json và «ready»."
+          "how": "Tên trạng thái (name) mà src/screens.ts có ở cuối bản dựng mà không có ở đầu, và trang hành vi không kể: trang kể một trạng thái bằng tên tiếng Anh trong ngoặc ở cuối phần in đậm đầu một dòng gạch đầu dòng, cộng các trạng thái bắt buộc của design/states.json và «ready». Người soát gạch chỗ máy đếm nhầm và chỗ có trong danh sách đã khai của màn."
         },
         {
           "id": "structure-cell-without-row",
-          "what": "Ô cấu trúc của màn (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào) không có dòng sổ.",
+          "what": "Ô cấu trúc của màn (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào) không có dòng sổ, mà người dựng không khai và không hỏi.",
           "counted_by": "reviewer",
           "why": "Máy không đếm: ô cấu trúc là cách màn đi (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào), mã giữ nó ở những dạng không sổ nào so thẳng được; sổ cấu trúc chỉ nói cặp nào đã quyết. Người soát đếm, đọc màn cạnh sổ cấu trúc (mục 20.2)."
-        },
-        {
-          "id": "self-declared",
-          "what": "Mỗi điều người dựng tự khai là «chọn mà không có nguồn», và mỗi điều người soát độc lập thấy thêm khi đọc danh sách quyết định của người dựng.",
-          "counted_by": "reviewer"
         }
       ],
-      "reported_as": "Hai con số ghi riêng: phần máy đếm (tools/scoreboard_count.mjs m1, ba loại đầu) và phần người soát đếm (ô cấu trúc và điều người dựng tự khai). Loại máy không so được (thiếu sổ để so) ghi là không so, không ghi 0. Mỗi chỗ máy đếm có tệp và dòng, để người soát gạch chỗ đếm nhầm."
+      "reported_as": "Ba ô: M1-machine là phần máy đếm (tools/scoreboard_count.mjs m1, ba loại đầu) sau khi người soát gạch chỗ nhầm và chỗ đã khai; M1-reviewer là ô cấu trúc người soát đếm; M1 là tổng hai ô. Loại máy không so được (thiếu sổ để so) ghi là không so, không ghi 0. Mỗi chỗ máy đếm có tệp và dòng.",
+      "cells": ["M1", "M1-machine", "M1-reviewer"]
     },
     {
       "id": "M2",
@@ -74,7 +78,7 @@
       "kind": "key",
       "name": "Câu hỏi thiết kế biên trên mỗi màn",
       "answers": "Màn thứ N cần chủ repo bao nhiêu",
-      "definition": "Số câu hỏi thiết kế mà việc dựng màn ấy đặt cho chủ repo. Thứ cần nhìn là đường cong theo thứ tự dựng các màn, không phải số trung bình.",
+      "definition": "Số câu hỏi thiết kế mà việc dựng màn ấy đặt cho chủ repo, mỗi câu chia đúng hay sai. Đúng: điều câu hỏi thuộc danh sách đóng của điều khó hoàn tác (bảy ô của tầng cấu trúc, item screens:layout:*; bốn lời riêng của chủ repo: khuôn màn mới, màu gốc, logo, bộ biểu tượng; đổi hay bỏ một hành động, đối tượng hay trường mà mô hình dữ liệu trên nhánh chính đã có), hay câu nêu tên hai nguồn đã quyết mâu thuẫn (dòng sổ, dòng trang luật, lời đáp của chủ repo, dòng luật từ lời chê), dù điều ấy dễ đổi lại. Sai: mọi câu còn lại. Thứ cần nhìn là số câu sai trên mỗi màn.",
       "good": "falling-with-screen-order",
       "counts": [
         {
@@ -91,14 +95,54 @@
         }
       ],
       "not_counted": "Câu ở mức repo: câu đã chờ trước mọi bản dựng được đo, không gọi tên màn nào được đo; không tính cho màn nào, ghi riêng.",
-      "reported_as": "Một số trên mỗi màn, theo thứ tự dựng."
+      "reported_as": "Ba ô trên mỗi màn, theo thứ tự dựng: M3 là số câu (máy đếm), M3-right và M3-wrong là phần người soát chia, cộng lại bằng M3.",
+      "split": {
+        "right": "Câu thuộc danh sách khó hoàn tác, hay câu nêu tên hai nguồn đã quyết mâu thuẫn.",
+        "wrong": "Mọi câu khác: điều dễ đổi lại mà người dựng lẽ ra tự chọn và khai.",
+        "split_by": "reviewer"
+      },
+      "cells": ["M3", "M3-right", "M3-wrong"]
+    },
+    {
+      "id": "M4",
+      "kind": "key",
+      "name": "Lời chủ repo phải nói cho một màn",
+      "answers": "Chủ repo phải xuất hiện bao nhiêu lần để một màn xong",
+      "definition": "Số lời chủ repo phải nói cho một màn của một nhánh: lời chấm, mỗi câu anh đáp trước hay trong bản dựng, mỗi câu gắn với màn còn chờ anh lúc chấm (lời còn nợ), và mỗi danh sách sửa của một lượt sửa. Cùng M2 là hai số chính, đúng mục tiêu chủ repo xuất hiện ít nhất.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "verdict",
+          "what": "Lời chấm của màn ấy: luôn 1.",
+          "counted_by": "owner"
+        },
+        {
+          "id": "answered-question",
+          "what": "Một câu gắn với màn ấy, đặt trước hay trong bản dựng, mà chủ repo đã đáp trước lời chấm.",
+          "counted_by": "reviewer",
+          "how": "Từ danh sách câu của màn mà tools/scoreboard_count.mjs m3 in ra (tệp của design/waiting/ và dòng chưa xác nhận của design/decisions.yaml), bỏ câu mức repo; câu có lời đáp trong tệp câu trước ngày chấm."
+        },
+        {
+          "id": "waiting-at-verdict",
+          "what": "Một câu gắn với màn ấy còn chờ chủ repo lúc chấm (lời còn nợ).",
+          "counted_by": "reviewer",
+          "how": "Như answered-question, câu chưa có lời đáp lúc chấm."
+        },
+        {
+          "id": "fix-list",
+          "what": "Một danh sách sửa của chủ repo, mỗi lượt sửa một danh sách.",
+          "counted_by": "owner"
+        }
+      ],
+      "not_counted": "Câu và lời mức repo: câu mang item screens:… (một câu cho mọi màn nó phủ), câu đã chờ trước mọi bản dựng được đo và không gọi tên màn nào, và lời chủ repo đưa trước màn đầu theo cách đo bản 3. Không tính cho màn nào; ghi riêng ở repository_words của tệp lượt đo.",
+      "reported_as": "Một số trên mỗi màn của mỗi nhánh. Nhánh C không có hàng chờ: chỉ lời chấm và danh sách sửa."
     },
     {
       "id": "deviation",
       "kind": "comparison",
       "name": "Độ lệch so với quyết định đã chốt",
       "answers": "Bản dựng nào đi đúng các quyết định của repo hơn",
-      "definition": "Máy chạy cùng một phép đo, theo sổ của nhánh P, trên cả bản dựng của nhánh P và bản dựng của nhánh C; đếm mỗi chỗ mã của màn đi khác một dòng sổ đã chốt. Đặt cạnh M2: máy báo khớp mà chủ repo không nhận thì điều chủ repo muốn chưa nằm trong sổ.",
+      "definition": "Máy chạy cùng một phép đo, theo sổ của nhánh P, trên cả bản dựng của nhánh P và bản dựng của nhánh C; đếm mỗi chỗ mã của màn đi khác một dòng sổ đã chốt, như bản 2. Rồi một người soát độc lập gạch chỗ đếm nhầm ở cả hai nhánh, theo cùng một cách; số sau khi gạch là số được phán. Đặt cạnh M2: máy báo khớp mà chủ repo không nhận thì điều chủ repo muốn chưa nằm trong sổ.",
       "good": "toward-zero",
       "counts": [
         {
@@ -123,7 +167,8 @@
           "why": "Máy không đếm: ô cấu trúc là cách màn đi (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào), mã giữ nó ở những dạng không sổ nào so thẳng được; sổ cấu trúc chỉ nói cặp nào đã quyết. Người soát đếm, đọc màn cạnh sổ cấu trúc (mục 20.2)."
         }
       ],
-      "reported_as": "Một số trên mỗi màn của mỗi nhánh."
+      "reported_as": "Hai ô trên mỗi màn của mỗi nhánh: deviation-counted là số đếm trước khi gạch, deviation là số sau khi người soát gạch.",
+      "cells": ["deviation", "deviation-counted"]
     },
     {
       "id": "escapes",
@@ -156,6 +201,33 @@
         }
       ],
       "reported_as": "Một số trên mỗi màn của nhánh P."
+    },
+    {
+      "id": "declared",
+      "kind": "diagnostic",
+      "name": "Danh sách đã khai",
+      "answers": "Người dựng tự chọn bao nhiêu, và chủ repo giữ hay đổi bao nhiêu",
+      "definition": "Các lựa chọn dễ đổi lại mà người dựng tự chọn và ghi vào danh sách đã khai của màn (design/waiting/chosen-<màn>-<n>.json, kind chosen). Lời chấm «nhận» là trùng mọi lựa chọn đã khai của màn (câu 2a của đề bài 0024). Chẩn đoán, không phán ở lượt đo ba.",
+      "good": "toward-zero",
+      "counts": [
+        {
+          "id": "declared",
+          "what": "Một lựa chọn trong danh sách đã khai của màn, điều quiet cũng tính.",
+          "counted_by": "reviewer"
+        },
+        {
+          "id": "agreed",
+          "what": "Một lựa chọn đã khai mà chủ repo giữ: màn được nhận, hay danh sách sửa không chạm nó.",
+          "counted_by": "reviewer"
+        },
+        {
+          "id": "changed",
+          "what": "Một lựa chọn đã khai mà danh sách sửa của chủ repo đổi.",
+          "counted_by": "reviewer"
+        }
+      ],
+      "cells": ["declared", "declared-agreed", "declared-changed"],
+      "reported_as": "Ba ô trên mỗi màn của nhánh P; nhánh C không có danh sách đã khai: «chưa đo» kèm lý do ấy."
     },
     {
       "id": "new-tokens",
@@ -194,6 +266,8 @@
     "Một ô của tờ điểm là một số không âm, hay «chưa đo» kèm lý do; ô trống hay số không hợp lệ là «chưa đo».",
     "Mỗi lượt đo ghi số bản của định nghĩa và của ngưỡng nó được đo theo.",
     "Mọi đổi của tệp này lên số bản, và số bản ghi vào docs/scoreboard/versions.json; dấu của bản cũ không bao giờ sửa.",
-    "Một bản dựng là một dải commit BASE..HEAD của bản sao; lệnh đếm đọc những gì dải ấy thêm vào, và đọc sổ ở bản sao như nó đứng cuối bản dựng (sau khi cổng chạy): bản sao phải đứng ở HEAD của dải, không thì lệnh từ chối."
+    "Một bản dựng là một dải commit BASE..HEAD của bản sao; lệnh đếm đọc những gì dải ấy thêm vào, và đọc sổ ở bản sao như nó đứng cuối bản dựng (sau khi cổng chạy): bản sao phải đứng ở HEAD của dải, không thì lệnh từ chối.",
+    "Một ô của tệp lượt đo là một ô mà định nghĩa nêu trong cells của một thước, hay chính tên thước khi thước không nêu cells.",
+    "Lời và câu mức repo không tính cho màn nào: chúng ghi riêng ở repository_words của tệp lượt đo (cách đo bản 3, docs/scoreboard/blind-verdicts.md)."
   ]
 }

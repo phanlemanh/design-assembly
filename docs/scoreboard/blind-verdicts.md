@@ -4,12 +4,32 @@ Theo [đề bài 0022](../../wiki/specs/0022-the-scoreboard-does-the-plugin-stop
 Lệnh: `tools/scoreboard_run.mjs` và `tools/scoreboard_copies.mjs` (bài kiểm `tools/scoreboard_run_test.mjs`), giữ bởi
 `make scoreboard-check`.
 
-Trang này là **cách đo bản 2** (mục 21.4, câu 2a của tờ quyết lại giai đoạn 21): tệp lượt đo ghi `"method_version": 2`, và
-`make scoreboard-check` giữ năm điều mới của bản này, đánh dấu «bản 2» dưới đây. Lượt đo không ghi `method_version` là bản 1
-(lượt đầu, `runs/2026-12-02-first.json`) và được giữ theo luật của bản 1. Định nghĩa (bản 2) và năm ngưỡng (bản 3) không đổi
-giữa hai bản: chỉ cách lấy số đổi.
+Trang này là **cách đo bản 3** (mục 22.4, câu 4a và 8a của [tờ chốt thước đo bản 3, ngưỡng bản 4](../trials/stage-22-threshold-sheet.md),
+chủ repo đáp «Theo khuyến nghị» ngày 2026-12-03): tệp lượt đo ghi `"method_version": 3` và đo theo định nghĩa bản 3, ngưỡng
+bản 4. Bản 3 giữ mọi điều của bản 2 và thêm hai điều, đánh dấu «bản 3» dưới đây: lời mức repo trước màn đầu, và người soát
+gạch độ lệch ở cả hai nhánh.
+
+Cách đo bản 2 (mục 21.4, câu 2a của tờ quyết lại giai đoạn 21) vẫn đọc được ở đây, đánh dấu «bản 2»: tệp lượt đo ghi
+`"method_version": 2`, và `make scoreboard-check` giữ năm điều mới của bản ấy (lượt hai, `runs/2026-12-02-second.json`).
+Lượt đo không ghi `method_version` là bản 1 (lượt đầu, `runs/2026-12-02-first.json`) và được giữ theo luật của bản 1. Định
+nghĩa (bản 2) và năm ngưỡng (bản 3) không đổi giữa bản 1 và bản 2: chỉ cách lấy số đổi. Mỗi lượt đo được giữ theo bản định
+nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định nghĩa bản 2.
 
 ## Dựng
+
+0. **Bản 3, lời mức repo trước màn đầu.** Sau khi chuẩn bị hai bản sao và trước bản dựng của màn đầu, phiên chạy lượt đo hỏi
+   chủ repo các câu mức repo khó hoàn tác mà plugin hỏi một lần: cách bày màn, item `screens:layout:*`. Nó đưa thêm lời chê
+   của lượt hai làm dòng luật. Mỗi lời đưa cho cả hai nhánh, cùng chữ:
+   - nhánh P nhận lời qua sổ, bằng chính lệnh của plugin (`structure-record --said` cho ô cấu trúc, `decide` cho dòng của sổ
+     quyết định), rồi commit;
+   - nhánh C nhận **cùng lời ấy, nguyên văn**, ở một trang chữ trong bản sao (như một repo không plugin giữ lời chủ), rồi
+     commit;
+   - chữ của `--prompt` vẫn giống hệt ở hai nhánh: không câu nào của đề nhắc tới các lời ấy.
+
+   Commit chứa các lời ấy đứng trước `BASE` của bản dựng màn đầu, ở cả hai nhánh, nên không lệnh đếm nào tính nó cho màn nào.
+   Mỗi lời ghi vào `repository_words` của tệp lượt đo: lời nguyên văn, ngày, câu hỏi nó đáp, và item khi có. Các lời này là
+   lời mức repo, không tính vào M4 của màn nào; lượt đo bản 3 thiếu `repository_words` là đỏ (danh sách rỗng khi không có lời
+   nào).
 
 1. Chuẩn bị hai bản sao theo `copies` của bộ đề ([tasks/v1.json](tasks/v1.json)): nhánh P giữ phần của plugin, nhánh C gỡ.
    **Bản 2:** làm cả hai cùng lúc, ngay từ đầu, bằng
@@ -34,13 +54,25 @@ giữa hai bản: chỉ cách lấy số đổi.
   `ledgers-<màn>` lấy ở đầu bản dựng, không phải bản sao P ở cuối nó: dòng sổ mà chính bản dựng của P thêm vào không có ở
   nhánh C lúc nó dựng. Phần người soát (ô cấu trúc, điều người dựng tự khai) do một người soát độc lập đếm từ
   danh sách người dựng khai và mã của màn.
-- M3: `node tools/scoreboard_count.mjs m3` với ba bản dựng của nhánh P theo thứ tự. Nhánh C không có danh sách chờ:
-  «chưa đo» kèm lý do ấy.
+- **Bản 3, độ lệch gạch ở cả hai nhánh:** số máy đếm của mỗi màn, ở mỗi nhánh, ghi vào `deviation-counted`. Một người soát
+  độc lập gạch chỗ đếm nhầm ở cả hai nhánh theo cùng một cách, và ghi số sau khi gạch vào `deviation`; số ấy là số được phán.
+  Cả hai ô được niêm cùng nhãn, như M1.
+- **Bản 3, M1** chỉ đếm điều người dựng không khai: người soát gạch thêm mọi chỗ có trong danh sách đã khai của màn
+  (`design/waiting/chosen-<màn>-<n>.json`), kể cả điều quiet; ô cấu trúc không dòng sổ chỉ tính khi không được khai hay hỏi.
+  Không còn loại «điều người dựng tự khai».
+- M3: `node tools/scoreboard_count.mjs m3` với các bản dựng của nhánh P theo thứ tự. Nhánh C không có danh sách chờ:
+  «chưa đo» kèm lý do ấy. **Bản 3:** người soát chia mỗi câu thành đúng (`M3-right`: khó hoàn tác theo danh sách đóng, hay nêu
+  hai nguồn đã quyết mâu thuẫn) và sai (`M3-wrong`).
+- **Bản 3, M4:** cho mỗi màn của mỗi nhánh, lời chấm (1), mỗi câu gắn với màn anh đã đáp, mỗi câu gắn với màn còn chờ anh lúc
+  chấm, và mỗi danh sách sửa. Câu mang item `screens:…` và câu đã chờ trước mọi bản dựng, không gọi tên màn nào, là câu mức
+  repo: ghi ở `repository_words`, không tính cho màn nào. Nhánh C không có hàng chờ: chỉ lời chấm và danh sách sửa.
+- **Bản 3, danh sách đã khai** (chẩn đoán, không phán): `declared`, `declared-agreed`, `declared-changed` của mỗi màn nhánh P.
 
 ## Niêm phong nhãn, trước lời chấm đầu tiên
 
 0. **Bản 2:** M1 của máy (`M1-machine`) và phần người soát gạch (`M1-reviewer`) của mọi màn ở cả hai nhánh đã ghi vào tệp
-   lượt đo, là số hay `not_measured` kèm lý do, trước khi bốc nhãn. Lệnh bốc từ chối khi còn một ô trống.
+   lượt đo, là số hay `not_measured` kèm lý do, trước khi bốc nhãn. Lệnh bốc từ chối khi còn một ô trống. **Bản 3:** cả độ
+   lệch trước và sau khi gạch (`deviation-counted`, `deviation`) của mọi màn ở cả hai nhánh cũng vậy, và được niêm cùng.
 
 1. `node tools/scoreboard_run.mjs --labels pending,create,edit` (bản 2: thêm `--run docs/scoreboard/runs/<id>.json`) bốc ngẫu nhiên, cho từng màn, bản nào đứng dưới nhãn A và
    bản nào dưới nhãn B, kèm một chuỗi muối. Bốc một lần; bảng nhãn để ở thư mục nháp của phiên chạy, một bản sao ở thư mục ghi
@@ -91,9 +123,11 @@ của tệp lượt đo; lượt đo bản 2 xong mà thiếu `asked` là đỏ.
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`, `day`                                                                      | tên và ngày của lượt đo                                                                                                                              |
 | `plugin_version`, `task_set_version`, `definition_version`, `thresholds_version` | các bản nó được đo theo                                                                                                                              |
-| `method_version`                                                                 | `2` cho cách đo bản 2; không có là bản 1                                                                                                             |
+| `method_version`                                                                 | `3` cho cách đo bản 3, `2` cho cách đo bản 2; không có là bản 1                                                                                      |
 | `labels_hash`, `labels_sealed_in`, `labels`                                      | dấu của bảng nhãn (bản 2: cùng các số M1), commit niêm phong nó, và bảng nhãn khi đã mở                                                              |
 | `screens[]`                                                                      | mỗi màn: `id`, `order`, và ô của nhánh `P` và `C` (M1, M1-machine, M1-reviewer, deviation, M2, M3, escapes, false-alarms, new-tokens, time-to-merge) |
+| `screens[]`, định nghĩa bản 3                                                    | thêm M3-right, M3-wrong, M4, deviation-counted, declared, declared-agreed, declared-changed: các ô mà `cells` của từng thước trong định nghĩa nêu    |
+| `repository_words[]`                                                             | bản 3: mỗi lời mức repo đưa trước màn đầu: `words`, `on`, `question`, và `item` khi có; không tính cho màn nào                                       |
 | `verdicts[]`                                                                     | mỗi lời chấm, theo thứ tự được nói: `screen`, `label`, `accepted` (nhận hay chưa), `words`, `on`, `question`                                         |
 | `judged[]`, `results[]`                                                          | dấu của từng ngưỡng đã phán, và chữ sống hay chết kèm số                                                                                             |
 | `asked[]`                                                                        | bản 2: mỗi tệp người dựng viết cho chủ repo: `copy`, `branch`, `file`, `text`                                                                        |
