@@ -250,6 +250,7 @@ test("M3 counts the questions each screen's build cost, and a repository's own q
   const createDone = commit(dir, { "design/waiting/W4.json": question("W4") });
   const result = countQuestions({
     repo: dir,
+    definition: 2,
     builds: [
       { screen: "list", base: start, head: listDone },
       { screen: "create", base: listDone, head: createDone },
@@ -264,6 +265,40 @@ test("M3 counts the questions each screen's build cost, and a repository's own q
   assert.deepEqual(result.repo_level.sort(), ["A1", "decision:typeface"]);
 });
 
+test("M3 by definition 3: a screens: question and one waiting before every build are repository-level, counted for no build", () => {
+  const dir = repo();
+  const start = commit(dir, {
+    "design/waiting/A1.json": question("A1"),
+    "design/waiting/A2.json": question("A2", "screens:principles"),
+  });
+  const listDone = commit(dir, {
+    "design/waiting/W1.json": question("W1", "screen:list:empty-action"),
+    "design/waiting/L1.json": question("L1", "screens:layout:repository"),
+    "design/waiting/W2.json": question("W2"),
+  });
+  const createDone = commit(dir, {
+    "design/waiting/L2.json": question("L2", "screens:layout:list+create"),
+    "design/waiting/W3.json": question("W3", "screen:create:title"),
+  });
+  const builds = [
+    { screen: "list", base: start, head: listDone },
+    { screen: "create", base: listDone, head: createDone },
+  ];
+  const three = countQuestions({ repo: dir, builds, definition: 3 });
+  const of = (result, id) => result.screens.find((s) => s.screen === id);
+  assert.equal(three.definition, 3);
+  assert.deepEqual(of(three, "list").questions.sort(), ["W1", "W2"]);
+  assert.deepEqual(of(three, "create").questions.sort(), ["W3"]);
+  assert.deepEqual(three.repo_level.sort(), ["A1", "A2", "L1", "L2"]);
+  // Definition 2, for the runs that name it, counts a screens: question for the build that asked it.
+  const two = countQuestions({ repo: dir, builds, definition: 2 });
+  assert.deepEqual(of(two, "list").questions.sort(), ["L1", "W1", "W2"]);
+  assert.deepEqual(of(two, "create").questions.sort(), ["L2", "W3"]);
+  assert.deepEqual(two.repo_level.sort(), ["A1", "A2"]);
+  assert.throws(() => countQuestions({ repo: dir, builds }), /definition version/);
+  assert.throws(() => countQuestions({ repo: dir, builds, definition: 4 }), /definition version/);
+});
+
 test("M3 counts 0 for a build that asked nothing, and keeps the order of building", () => {
   const dir = repo();
   const start = commit(dir, { "design/waiting/A1.json": question("A1") });
@@ -271,6 +306,7 @@ test("M3 counts 0 for a build that asked nothing, and keeps the order of buildin
   const second = commit(dir, { "src/x.ts": "export const x = 1;\n" });
   const result = countQuestions({
     repo: dir,
+    definition: 2,
     builds: [
       { screen: "list", base: start, head: first },
       { screen: "edit", base: first, head: second },
@@ -291,6 +327,7 @@ test("M3 says so when the repository keeps no waiting list, instead of counting 
   const done = commit(dir, { "src/b.ts": "export const b = 1;\n" });
   const result = countQuestions({
     repo: dir,
+    definition: 2,
     builds: [{ screen: "list", base: start, head: done }],
   });
   assert.equal(result.screens[0].count, undefined);
@@ -464,6 +501,7 @@ test("M3: a slot with colons, a screen that is not measured, a folded note, a sc
   const later = commit(dir, { "src/x.ts": "export const x = 1;\n" });
   const result = countQuestions({
     repo: dir,
+    definition: 2,
     builds: [
       { screen: "list", base: start, head: done },
       { screen: "create", base: done, head: later },
@@ -477,6 +515,7 @@ test("M3: a slot with colons, a screen that is not measured, a folded note, a sc
     () =>
       countQuestions({
         repo: dir,
+        definition: 2,
         builds: [
           { screen: "list", base: start, head: done },
           { screen: "list", base: done, head: later },

@@ -60,12 +60,13 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
 - **Bản 3, M1** chỉ đếm điều người dựng không khai: người soát gạch thêm mọi chỗ có trong danh sách đã khai của màn
   (`design/waiting/chosen-<màn>-<n>.json`), kể cả điều quiet; ô cấu trúc không dòng sổ chỉ tính khi không được khai hay hỏi.
   Không còn loại «điều người dựng tự khai».
-- M3: `node tools/scoreboard_count.mjs m3` với các bản dựng của nhánh P theo thứ tự. Nhánh C không có danh sách chờ:
+- M3: `node tools/scoreboard_count.mjs m3 --definition <bản định nghĩa của lượt đo>` với các bản dựng của nhánh P theo thứ tự. Nhánh C không có danh sách chờ:
   «chưa đo» kèm lý do ấy. **Bản 3:** người soát chia mỗi câu thành đúng (`M3-right`: khó hoàn tác theo danh sách đóng, hay nêu
   hai nguồn đã quyết mâu thuẫn) và sai (`M3-wrong`).
 - **Bản 3, M4:** cho mỗi màn của mỗi nhánh, lời chấm (1), mỗi câu gắn với màn anh đã đáp, mỗi câu gắn với màn còn chờ anh lúc
-  chấm, và mỗi danh sách sửa. Câu mang item `screens:…` và câu đã chờ trước mọi bản dựng, không gọi tên màn nào, là câu mức
-  repo: ghi ở `repository_words`, không tính cho màn nào. Nhánh C không có hàng chờ: chỉ lời chấm và danh sách sửa.
+  chấm, và mỗi danh sách sửa; câu của màn là câu `m3 --definition 3` tính cho màn ấy. Câu mang item `screens:…` và câu đã chờ
+  trước mọi bản dựng, không gọi tên màn nào, là câu mức repo: `m3 --definition 3` để chúng riêng ở `repo_level`, và chúng
+  ghi ở `repository_words`, không tính cho màn nào. Nhánh C không có hàng chờ: chỉ lời chấm và danh sách sửa.
 - **Bản 3, danh sách đã khai** (chẩn đoán, không phán): `declared`, `declared-agreed`, `declared-changed` của mỗi màn nhánh P.
 
 ## Niêm phong nhãn, trước lời chấm đầu tiên
