@@ -328,6 +328,28 @@ test("M1 does not count variants, tokens, anchors, comments, type parameters or 
   assert.deepEqual(result.kinds["unregistered-component"].found, []);
 });
 
+test("M1 counts a component tag whose name ends the line, its props on the lines below", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, {
+    "src/archive.tsx": [
+      "export function ArchiveScreen() {",
+      "  return (",
+      "    <AddItemDialog",
+      '      title="Add"',
+      "    />",
+      "  );",
+      "}",
+      "",
+    ].join("\n"),
+  });
+  const found = countSilent({ repo: dir, base, head }).kinds["unregistered-component"].found;
+  assert.deepEqual(
+    found.map((f) => `${f.what} ${f.line}`),
+    ["AddItemDialog 3"],
+  );
+});
+
 test("M1 still sees a length or a spacing number written into a style", () => {
   const dir = repo();
   const base = commit(dir, { ...LEDGERS, ...APP });

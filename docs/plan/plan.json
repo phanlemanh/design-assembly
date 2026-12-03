@@ -1527,20 +1527,6 @@
     },
     {
       "on": "2026-12-02",
-      "what": "Lệnh gỡ bản sao của tờ điểm (tools/scoreboard_run.mjs --remove, mục 21.4) dừng ở lỗi trước khi gỡ gì: git ls-files --others liệt kê cả node_modules của bản sao và vượt bộ đệm mặc định của spawnSync. Thấy ở lượt đo hai; phiên chạy chép trường asked bằng tay theo đúng luật của lệnh, và hai bản sao phải gỡ ngoài lệnh.",
-      "stage": 22,
-      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 21 cần; đóng băng tính năng tới khi giai đoạn 21 đóng. Lượt đo ba cần lệnh này chạy đúng, nên việc sửa vào kế hoạch của giai đoạn 22 mới.",
-      "group": "small"
-    },
-    {
-      "on": "2026-12-02",
-      "what": "Lệnh đếm M1 của tờ điểm (tools/scoreboard_count.mjs) đếm sót thẻ linh kiện xuống dòng ngay sau tên (ví dụ <AddItemDialog rồi xuống dòng). Người soát của lượt đo hai thấy, không cộng thêm vào số đã niêm.",
-      "stage": 22,
-      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 21 cần; số của lượt đo hai đã niêm trước khi thấy. Sửa trước lượt đo ba, trong kế hoạch của giai đoạn 22 mới.",
-      "group": "small"
-    },
-    {
-      "on": "2026-12-02",
       "what": "Init không cho thấy đích đến và lộ trình: bản nháp của scripts/init.mjs in tuyến, các tệp sẽ ghi, phích và việc cần người, nhưng không nói repo đang ở bậc nào, phiên thiết lập đưa nó tới bậc nào, và anh phải xuất hiện ở mấy chỗ với bao nhiêu câu. Thang bậc đã có ở references/tiers.json và chỉ audit đọc; phần sửa tái dùng phép tính bậc của audit, không viết luật thứ hai.",
       "stage": 26,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»).",

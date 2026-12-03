@@ -149,8 +149,10 @@ const rawValuesOf = ({ file, line, text: written }) => {
   return kept.map((span) => ({ file, line, what: span.what, value: span.value }));
 };
 
-// A JSX tag of a component; a one-letter name or one followed by extends is a type parameter.
-const COMPONENT = /(?<![\w$.])<([A-Z][A-Za-z0-9]+)(?:\.[A-Za-z0-9.]+)?(?!\s+extends\b)(?=[\s/>])/g;
+// A JSX tag of a component; a one-letter name or one followed by extends is a type parameter. Lines
+// are read one at a time, so a name that ends its line (the props below) ends at the line's end.
+const COMPONENT =
+  /(?<![\w$.])<([A-Z][A-Za-z0-9]+)(?:\.[A-Za-z0-9.]+)?(?!\s+extends\b)(?=[\s/>]|$)/g;
 
 const toldStates = (behaviors, states) => {
   const told = new Set(ALWAYS_TOLD);

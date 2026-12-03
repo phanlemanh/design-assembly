@@ -505,6 +505,34 @@ test("method 2: --remove copies the builders' questions and decision pages into 
   assert.throws(() => removeCopies({ notes, into }), /no copies/);
 });
 
+// An untracked node_modules whose list of paths alone is larger than spawnSync's default buffer
+// (1 MiB): long names, few files, so the test stays quick.
+const LONG = "n".repeat(240);
+const plantModules = (dir) => {
+  const deep = path.join(dir, "node_modules", LONG, LONG);
+  mkdirSync(deep, { recursive: true });
+  for (let i = 0; i < 1600; i += 1) writeFileSync(path.join(deep, `${i}-${LONG}`), "");
+};
+
+test("method 2: --remove works on a copy with a large untracked node_modules, and still keeps an ignored question", () => {
+  const lab = sampleLab();
+  const notes = mkdtempSync(path.join(tmpdir(), "scoreboard-notes-"));
+  const root = mkdtempSync(path.join(tmpdir(), "scoreboard-root-"));
+  made.push(notes, root);
+  const copies = prepareCopies({ repo: lab, tag: "v9.9.9", root, notes, untrustedRootOk: true });
+  const p = copies.find((copy) => copy.branch === "P").dir;
+  writeFileSync(path.join(p, ".gitignore"), "node_modules/\n*.local.json\n");
+  plantModules(p);
+  mkdirSync(path.join(p, "design/waiting"), { recursive: true });
+  writeFileSync(path.join(p, "design/waiting/q2.local.json"), '{"question": "which list?"}\n');
+  const asked = removeCopies({ notes, into: path.join(notes, "asked.json") });
+  assert.deepEqual(
+    asked.map((item) => `${item.branch} ${item.file}`),
+    ["P design/waiting/q2.local.json"],
+  );
+  for (const copy of copies) assert.equal(existsSync(copy.dir), false);
+});
+
 test("method 2, kept safe: a link in the tagged tree is removed as a link, never followed, and a tampered record removes nothing", () => {
   const lab = sampleLab();
   const outside = mkdtempSync(path.join(tmpdir(), "scoreboard-outside-"));
