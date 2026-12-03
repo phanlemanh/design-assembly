@@ -1,0 +1,33 @@
+# Off-plan (onehub-inventory adoption): the red run of the browser test by role's two gaps, on plugin 0.114.0 before any code (rebased onto 0.115.0, released as 0.116.0)
+# git 25c8ccf; command: node --test plugins/design-assembly/tests/test-screen-actions-seen.mjs plugins/design-assembly/tests/test-screen-actions-seen-steps.mjs
+# Gap 1 (planned actions): three new tests red, the earlier ones green. Gap 2 (a step that opens a grid cell): the
+# whole file is red, since the adapter it reads (adapters/playwright-steps.mjs) does not exist yet.
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'plugins/design-assembly/templates/tools/design-assembly/adapters/playwright-steps.mjs' imported from plugins/design-assembly/tests/test-screen-actions-seen-steps.mjs
+✖ plugins/design-assembly/tests/test-screen-actions-seen-steps.mjs
+✔ the walking plan is the gate's table, for each built screen and each role
+✔ a model without actions, or a ledger that declares no buttons, gives no walk
+✔ one right changed in the model of a repository changes the plan with it
+✔ a role that sees each of its buttons, and nothing else, has no problem
+✔ an action the role may run and never sees is a sentence with the screen, role and action
+✔ a mark seen only in a state the role did not reach does not count
+✔ a role that holds every action of the screen reaches every state
+✔ a mark of an action outside the role's buttons names the state where it was seen
+✔ a mark of an action the screen's row does not list, or of no action, says so
+✔ a role with no way in is named, with the file it is missing from
+✔ the walk runs at the narrowest and the widest width a person listed
+✔ a mark outside the role's buttons met on the way to a state not reached is a problem too
+✔ a role that may not open the screen sees nothing of it, and the page is still a page
+✔ a control of the screen on its route, for a role that may not open it, is a sentence
+✔ the words of the first state, or a page without its main region, are sentences too
+✔ a role sent away from a screen it may not open is the product's choice: only the page is checked
+✖ a planned action of a screen's row is not one a role must see
+✖ a control marked with a planned action is a problem: the action is not built
+✖ on disk, an action whose row in actions.yaml says status: planned is left out of what is seen
+ℹ tests 20
+ℹ pass 16
+ℹ fail 4
+✖ plugins/design-assembly/tests/test-screen-actions-seen-steps.mjs
+✖ a planned action of a screen's row is not one a role must see
+✖ a control marked with a planned action is a problem: the action is not built
+✖ on disk, an action whose row in actions.yaml says status: planned is left out of what is seen

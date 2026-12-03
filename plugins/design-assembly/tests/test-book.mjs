@@ -19,6 +19,7 @@ import {
   renderBook,
   renderWords,
   staleParts,
+  stepWords,
   WORDS,
 } from "../scripts/book.mjs";
 import { audit } from "../scripts/audit.mjs";
@@ -342,6 +343,20 @@ test("the states of a screen hang under the state their own steps pass through",
     { "/|deep": { scenario: "x", steps: [ask, yes] } },
   );
   assert.equal(lone[0].edge.length, 2);
+});
+
+test("each kind of step is said in the book's words, a cell of a grid included", () => {
+  assert.equal(stepWords(WORDS, { press: "Add" }), "press «Add»");
+  assert.equal(stepWords(WORDS, { fill: "Search", text: "x" }), "type into «Search»");
+  assert.equal(
+    stepWords(WORDS, { cell: { row: "Lake house", column: "Status" } }),
+    "open the cell «Status» · «Lake house»",
+  );
+  // A repository's own words without the newer word fall back to the book's.
+  assert.equal(
+    stepWords({ ...WORDS, cell: undefined }, { cell: { row: "A", column: "B" } }),
+    "open the cell «B» · «A»",
+  );
 });
 
 test("a kind of screen is shown with its own words, and a client is spared the code", () => {

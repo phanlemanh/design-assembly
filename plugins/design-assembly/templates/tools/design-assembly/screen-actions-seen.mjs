@@ -7,6 +7,9 @@
 //
 // A control that runs an action carries the action's name on itself: data-model-action="<action name>".
 // A control is seen when it is on the page in a state the role reached, locked or not.
+// An action the model marks planned (status: planned in actions.yaml) may stand on a screen's row
+// ahead of its code; no role is asked to see it, and a control that carries its mark is a problem:
+// the action is not built.
 //
 // Usage: node tools/design-assembly/screen-actions-seen.mjs [--target DIR] [--json]
 // Read-only: it never writes.
@@ -33,8 +36,9 @@ export const SEEN_TEST = "tests/e2e/screen-actions-seen.spec.ts";
 const join = (names) => names.join(", ");
 
 // For each built screen and each role: whether the role opens it, the buttons it may have there
-// (both the gate's table), the screen's route and every action its row lists, and whether the
-// role holds all of them. Nothing of who may do what is worked out here.
+// (both the gate's table, less the actions the model marks planned), the screen's route, every
+// action its row lists, those of them that are planned, and whether the role holds every one that
+// is built. Nothing of who may do what is worked out here.
 export function walkPlan(ledger, read) {
   if (!read || !Array.isArray(read.actions) || read.actions.length === 0) return [];
   const offers = offersOf(ledger ?? {});
@@ -55,16 +59,20 @@ export function walkPlan(ledger, read) {
   const limited = Object.fromEntries(
     offers.screens.map((screen) => [screen.id, limitedOf(offeredBy(screen, read), states)]),
   );
-  return screenTable(offers, modelOf(read))
+  const model = modelOf(read);
+  const planned = new Set(model.actions.filter((action) => action.planned).map((a) => a.name));
+  const built = (names) => names.filter((name) => !planned.has(name));
+  return screenTable(offers, model)
     .filter((row) => row.status === "built" && row.screen !== FRAME)
     .map((row) => ({
       screen: row.screen,
       route: routes[row.screen] ?? null,
       role: row.role,
       opens: row.opens,
-      buttons: row.buttons,
+      buttons: built(row.buttons),
       actions: listed[row.screen],
-      holdsAll: row.opens && listed[row.screen].every((name) => row.buttons.includes(name)),
+      planned: listed[row.screen].filter((name) => planned.has(name)),
+      holdsAll: row.opens && built(listed[row.screen]).every((name) => row.buttons.includes(name)),
       runsIn: { ...(limited[row.screen] ?? {}), ...(limited[FRAME] ?? {}) },
     }));
 }
@@ -153,7 +161,8 @@ export function blockedProblems(row, seen, { width = null } = {}) {
 }
 
 // Every problem of one walk: a role that opens the screen sees each of its buttons at least once,
-// in a state it reached; never meets a control marked with an action outside its buttons; and,
+// in a state it reached; never meets a control marked with an action outside its buttons, a
+// planned one included; and,
 // when it holds every action of the screen, reaches every state. A role that lacks one may fail to
 // reach a state whose steps need it. `states` is what the walk saw: for each state of the screen,
 // its name, whether it was reached (and why not), and the marks found on the page there.
@@ -197,6 +206,9 @@ function outside(row, name, where = "") {
   if (!row.actions.includes(name)) {
     return `${on}, and the row of ${row.screen} lists no button for ${name}. List ${name} under the screen's actions in the ledger of screens, or take the mark off a control that runs none of them`;
   }
+  if ((row.planned ?? []).includes(name)) {
+    return `${on}, and the model marks ${name} planned: no control runs it yet. Take the mark off, or, once ${name} is built, take status: planned off its row in the model's actions`;
+  }
   return `${on}, and ${row.role} may not run ${name}: draw the control only for a role that may run it; a locked button still counts as seen`;
 }
 
@@ -213,7 +225,9 @@ function main(args) {
     return 0;
   }
   for (const row of plan) {
-    const says = row.opens ? `buttons ${join(row.buttons) || "none"}` : "does not open it";
+    const later =
+      row.opens && row.planned.length > 0 ? `; planned, not looked for: ${join(row.planned)}` : "";
+    const says = row.opens ? `buttons ${join(row.buttons) || "none"}${later}` : "does not open it";
     stdout.write(`  ${row.screen} (${row.route ?? "no route"}) · ${row.role}: ${says}\n`);
   }
   return 0;
