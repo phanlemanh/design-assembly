@@ -73,3 +73,6 @@ số và kết luận mới, ví dụ «Theo khuyến nghị, trừ 4 sửa» ha
 ## Lời chủ repo
 
 «Tiếp tục», ngày 2026-12-03, sau khi duyệt đường hướng bản 2: máy mở mục 26.3 trong khi đề bài 0025 còn chờ năm câu.
+
+«Tôi duyệt theo khuyến nghị», ngày 2026-12-03, đáp câu «Anh muốn gạch bảng 26.3 ngay bây giờ («Theo khuyến nghị» hay đổi
+dòng nào), hay đặt trần token trước?»: giữ cả hai mươi kết luận và hai dòng của giai đoạn 24 và 25. Mục 26.3 xong.
