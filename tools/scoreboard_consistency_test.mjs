@@ -13,7 +13,8 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { countConsistency, layoutOf, needOf } from "./scoreboard_consistency.mjs";
-import { forbiddenIn, templatesOf } from "./scoreboard_screens.mjs";
+import { forbiddenIn } from "./scoreboard_imports.mjs";
+import { templatesOf } from "./scoreboard_templates.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const made = [];

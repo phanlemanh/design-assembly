@@ -72,12 +72,13 @@ nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đú
 - **D1:** nhu cầu của một linh kiện theo sổ khối khi có, không thì theo danh sách đóng mười bốn nhu cầu (`needs_from`);
   linh kiện không thuộc nhu cầu nào nêu ở `no_need`, linh kiện repo tự ghép ở `composed`, linh kiện repo định nghĩa chỉ trên
   một phần tử của một nhu cầu (mang nhu cầu ấy) ở `wrappers`, phần của linh kiện ghép ở `parts`.
-- **D2** (`tools/scoreboard_screens.mjs`): khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại
+- **D2** (`tools/scoreboard_screens.mjs`, đọc qua `scoreboard_jsx.mjs`, `scoreboard_imports.mjs`, `scoreboard_render.mjs` và
+  `scoreboard_templates.mjs`): khuôn của loại theo trang loại màn khi có, không thì màn đầu tiên của loại
   (`template_from`; «page+first-screen» khi trang có mà màn mẫu của nó không có). Mỗi cây của phần vẽ chính (lần return
   cuối của linh kiện đứng cho tệp màn, cả hai nhánh của một phép chọn) phải chứa khung của trang hay một lớp trình bày của
   nó (`lop_trinh_bay`, trong `khuon` hay cấp đầu), ở đâu trong cây cũng được, xuống một tệp vào linh kiện của repo; chính
   khung nhập từ đúng tệp `khuon.nhap`, đường nhập đọc theo `tsconfig.json`; linh kiện cấm đọc theo phép kiểm của kit
-  nghiệm thu (`ban-do-khuon.cjs`, chép sang vì không nhập được): theo dòng nhập, kể cả họ `cam_ho` và namespace, ở tệp màn
+  nghiệm thu (`ban-do-khuon.cjs`, chép sang `scoreboard_imports.mjs` vì không nhập được): theo dòng nhập, kể cả họ `cam_ho` và namespace, ở tệp màn
   và tệp cách đọc khung đi tới, trừ tệp của khung và dòng `ngoai_le` có `khoi`; màn mà trang đưa ra khỏi loại không bị xét
   (`left_out`); trang nêu màn qua sổ (`dang_ky`) thì D2-repo «chưa đo»; thiếu tệp màn, một màn một mình không trang, một tệp
   nhập động, hay một khung nhập qua alias không đọc ra tệp, thì không cho số (`not_compared`).

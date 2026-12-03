@@ -89,7 +89,7 @@ luật trên, không viết luật thứ hai.
 4. **Trang loại màn đọc như kit đọc, một chỗ một luật.** Kit nghiệm thu (acceptance-gate, `scripts/ban-do-khuon.cjs`) đã
    có luật đọc trang loại màn (`docBanDo`) và phép kiểm linh kiện cấm (`phanTichNhap`, `lechTrongTep`). Lệnh không nhập được
    nó: kit là plugin CommonJS của một kho khác (delivery-loop), không nằm trong repo này, CI không cài, và không có gói nào
-   để khai phụ thuộc. Nên `tools/scoreboard_screens.mjs` chép đúng hành vi ấy và bài kiểm ghim cùng câu trả lời trên cùng
+   để khai phụ thuộc. Nên `tools/scoreboard_imports.mjs` (phép kiểm linh kiện cấm) và `tools/scoreboard_templates.mjs` (cách đọc trang) chép đúng hành vi ấy và bài kiểm ghim cùng câu trả lời trên cùng
    các mẫu; khi kit có trên máy chạy, một bài kiểm gọi `lechTrongTep` của kit và so. Hành vi chép: lớp trình bày là
    `khuon.lop_trinh_bay` gộp với `lop_trinh_bay` cấp đầu, bỏ trùng và bỏ tên khung; linh kiện cấm là tên nhập (theo tên gốc,
    kể cả nhập đổi tên `{ X as Y }`, nhập mặc định và nhập kiểu) nằm trong `cam_ngoai_khuon`, hay thuộc một họ `cam_ho` (tên
@@ -171,7 +171,7 @@ Năm điều dưới đây không có trong lời chủ repo trên tờ chốt. 
 - Phép kiểm linh kiện cấm theo dòng nhập, như kit: một linh kiện nhập mà không vẽ vẫn tính, và với `cam_ho: [Sheet]` mọi
   tên bắt đầu bằng `Sheet` rồi một chữ hoa đều cấm, kể cả một khung tên `SheetFrame`. Đó là luật của kit; trang sửa họ cấm
   thì cả kit và lệnh cùng đổi.
-- Khi kit đổi luật, bản chép ở `tools/scoreboard_screens.mjs` không tự đổi theo: bài kiểm so với `lechTrongTep` của kit
+- Khi kit đổi luật, bản chép ở `tools/scoreboard_imports.mjs` và `tools/scoreboard_templates.mjs` không tự đổi theo: bài kiểm so với `lechTrongTep` của kit
   (khi kit có trên máy chạy) đỏ, và bản chép sửa theo.
 - Khi khung nhận phần thân qua thuộc tính (`body={...}`, `actions={...}`), phép so bố cục không thấy gì: mọi ngăn của
   CRM đọc là `RecordSheetFrame > (no part)`, nên ở CRM D2 chỉ bắt màn không chứa khung, khung từ tệp khác, và linh kiện

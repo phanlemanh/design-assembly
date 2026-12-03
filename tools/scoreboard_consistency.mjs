@@ -21,13 +21,9 @@ import { fileURLToPath } from "node:url";
 import { isByHand } from "../plugins/design-assembly/templates/tools/design-assembly/intake-ledger.mjs";
 import { readIntake, readTheme } from "../plugins/design-assembly/scripts/store.mjs";
 import { addedLines, isComment, rawValuesOf } from "./scoreboard_count.mjs";
-import {
-  countRepositoryScreens,
-  countScreens,
-  jsxForest,
-  layoutIn,
-  templatesOf,
-} from "./scoreboard_screens.mjs";
+import { jsxForest } from "./scoreboard_jsx.mjs";
+import { countRepositoryScreens, countScreens, layoutIn } from "./scoreboard_screens.mjs";
+import { templatesOf } from "./scoreboard_templates.mjs";
 
 const BUFFER = 512 * 1024 * 1024;
 const git = (repo, ...args) =>
@@ -397,7 +393,7 @@ function countNeeds({ before, built, head, catalog, composed, wrappers, inside }
   };
 }
 
-// ---- D2: the layout of a screen, and the template of its kind (tools/scoreboard_screens.mjs) ----
+// ---- D2: the layout of a screen (tools/scoreboard_screens.mjs), and the template of its kind ----
 
 const isOverlay = (name) => OVERLAYS.has(needOf(name));
 const SCREENS = { isOverlay, library: LIBRARY };
