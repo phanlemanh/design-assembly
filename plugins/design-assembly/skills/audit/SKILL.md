@@ -146,13 +146,21 @@ line is `P<n> <state> — <reason>`, the state one of:
   frame, the starter kit). Not a fault. The reason says whether the fallback is declared; no
   repository can declare one yet, so it says it is not.
 - `chưa tới`: a file is missing, a check fails, or what is decided does not reach the builder. The
-  reason names the first thing found.
+  reason names the first thing found. Among them: no principle written at all (P1); a typeface or
+  icon set in use with no pin in `design/sources/` (P2); a frame the plugin cannot read yet, a
+  registry the library's settings name or a frame of the repository's own, even beside the owned
+  frame (P3, gap S1); a rules page whose front matter does not read (P5); a stamp that git shows
+  was upgraded, since an upgrade leaves no release note yet (P7, gap S4).
 
 It is asked alone: `--all`, `--out` and `--format` are refused beside it. `--json` gives the same
 seven parts as data. It ends with `0` for any folder it can read, whatever the parts say, and with
-`2` when the target is not a folder. It writes nothing and runs no `make` and no build: the gate's
-checks are this plugin's, run in memory as the rest of the audit runs them, and a file the
-repository keeps out of git that is not written yet is named, not counted as a failure.
+`2` when the target is not a folder. It writes nothing and runs no `make` and no build. The gate's
+checks are this plugin's, run in memory as the rest of the audit runs them, and P6 says so with the
+plugin's version when the stamp names another. Two things leave the process, both reading only:
+the checks of a lint decision run the repository's own lint config in a child process, and git is
+asked for the history of `design/tool-stamp.json` (`git log`, `git show`, no lock taken). Nothing
+is fetched, even in a shallow clone. A file the repository keeps out of git that is not written yet
+is named, not counted as a failure.
 
 Give the seven lines as printed. Do not turn a `lùi` into a fault, and do not call a part `tới`
 that the command did not.

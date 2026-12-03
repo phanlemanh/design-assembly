@@ -1,8 +1,8 @@
 // How far a repository reaches the seven parts of «Bản design system» (spec 0025, criteria 2 and
 // 3, open questions 3a and 5a): `audit --parts` prints one line a part, each reached (tới), on its
-// fallback (lùi) or not reached (chưa tới), with a reason. It reads and writes nothing. Every
-// repository here is a throwaway copy: the floor this repository is built on, the same with one
-// thing taken away, and a repository with no design folder at all.
+// fallback (lùi) or not reached (chưa tới), with a reason. It reads and writes nothing, its git
+// folder included, even in a shallow clone. Every repository here is a throwaway copy: the floor
+// this repository is built on, the same with one thing changed, and one with no design folder.
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -20,8 +20,19 @@ import path from "node:path";
 import { execPath } from "node:process";
 import { after, test } from "node:test";
 
-import { releaseParts, PARTS, STATES } from "../scripts/release-parts.mjs";
-import { cleanup, empty, json, put, ROOT, SCRIPTS, sha, text } from "./helpers/core-family.mjs";
+import { gatePart, readFacts, releaseParts, PARTS, STATES } from "../scripts/release-parts.mjs";
+import { VERSION } from "../scripts/stamp.mjs";
+import {
+  cleanup,
+  empty,
+  git,
+  json,
+  put,
+  ROOT,
+  SCRIPTS,
+  sha,
+  text,
+} from "./helpers/core-family.mjs";
 
 after(cleanup);
 
@@ -43,31 +54,70 @@ const FLOOR = [
   "eslint.config.js",
   "tsconfig.json",
   "DESIGN.md",
+  "components.json",
   RULES,
 ];
+// The fallback's three principles, as the machine would propose them: none fixed by the owner.
+const PROPOSED = ["dense-and-scannable", "context-stays-in-view", "clear-hierarchy"];
+const FIXED = "What the owner fixed before any value";
 
-// A copy of the floor this repository is built on, with its installed packages beside it: the
-// checks read what the stylesheet imports from them.
-function floor() {
+// The fallback's principles in the blueprint, and the section of the rules page that says them.
+function withPrinciples(dir) {
+  const blueprint = JSON.parse(text(dir, "design/blueprint.json"));
+  blueprint.layers.context.principles = PROPOSED.map((id) => ({ id, source: "proposed" }));
+  put(dir, "design/blueprint.json", json(blueprint));
+  const named = PROPOSED.map((id) => `\`principle-${id}\``).join(", ");
+  put(
+    dir,
+    RULES,
+    `${text(dir, RULES)}\n## ${FIXED}\n\n- In the blueprint but not fixed by the owner, so settling nothing: ${named}.\n`,
+  );
+}
+
+// The exports of the design ledgers written again in the copy, its packages beside it, as `make
+// design-exports` would after a ledger changed: otherwise the gate's export check would fail on the
+// change the fixture made.
+function exported(dir) {
+  const wrote = spawnSync(execPath, ["tools/design-assembly/exports.mjs", "--write"], {
+    cwd: dir,
+    encoding: "utf8",
+  });
+  assert.equal(wrote.status, 0, wrote.stderr);
+}
+
+// A copy of the floor this repository is built on, with the fallback's three principles, and its
+// installed packages beside it: the checks read what the stylesheet imports from them.
+function floor({ packages = true, principles = true } = {}) {
   const dir = path.join(empty(), "floor-app");
   for (const item of FLOOR.filter((each) => existsSync(path.join(ROOT, each)))) {
     cpSync(path.join(ROOT, item), path.join(dir, item), { recursive: true });
   }
-  if (existsSync(path.join(ROOT, PACKAGES))) {
+  if (principles) withPrinciples(dir);
+  if (packages && existsSync(path.join(ROOT, PACKAGES))) {
     symlinkSync(path.join(ROOT, PACKAGES), path.join(dir, PACKAGES));
   }
+  if (principles) exported(dir);
   return dir;
 }
 
-// Every file of a repository with the hash of its bytes, its packages and git folder left out.
-function files(dir, at = "") {
+// The repository made a git repository on a main branch, everything in one commit.
+function committed(dir, message = "floor") {
+  if (!existsSync(path.join(dir, ".git"))) git(dir, "init", "-q", "-b", "main");
+  git(dir, "add", "-A", "--", ".", `:!${PACKAGES}`);
+  assert.equal(git(dir, "commit", "-q", "-m", message).status, 0);
+  return dir;
+}
+
+// Every file of a repository with the hash of its bytes, its packages left out; its git folder
+// too, unless asked for.
+function files(dir, { withGit = false } = {}, at = "") {
   return readdirSync(path.join(dir, at))
-    .filter((name) => ![PACKAGES, ".git"].includes(name))
+    .filter((name) => name !== PACKAGES && (withGit || name !== ".git"))
     .sort()
     .flatMap((name) => {
       const relative = path.posix.join(at, name);
       if (lstatSync(path.join(dir, relative)).isDirectory())
-        return [`${relative}/`, ...files(dir, relative)];
+        return [`${relative}/`, ...files(dir, { withGit }, relative)];
       return [`${relative} ${sha(readFileSync(path.join(dir, relative)))}`];
     });
 }
@@ -135,12 +185,138 @@ test("a choice of plug the rules page does not read leaves the contract not reac
   assert.match(part(result, "P5").reason, /plug-review/);
 });
 
+test("without a principle, the decisions part is not reached: the fallback's are not written", () => {
+  const result = releaseParts(floor({ principles: false }));
+  assert.equal(part(result, "P1").state, STATES.missing);
+  assert.match(part(result, "P1").reason, /principle/);
+});
+
+test("a row with no check and no reason leaves the decisions part not reached", () => {
+  const dir = floor();
+  put(
+    dir,
+    "design/decisions.yaml",
+    `${text(dir, "design/decisions.yaml").trimEnd()}\n  - id: silent-row\n    layer: components\n    kind: closed\n    source: "a rule nothing holds"\n`,
+  );
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P1").state, STATES.missing);
+  assert.match(part(result, "P1").reason, /silent-row/);
+});
+
+test("a text colour below contrast leaves the foundations not reached", () => {
+  const dir = floor();
+  // A last rule of the light theme, so it wins over every earlier one.
+  put(
+    dir,
+    "src/index.css",
+    `${text(dir, "src/index.css")}\n:root {\n  --muted-foreground: oklch(0.95 0 0);\n}\n`,
+  );
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P2").state, STATES.missing);
+  assert.match(part(result, "P2").reason, /contrast/);
+});
+
+test("a typeface in use with no pin leaves the foundations not reached, named", () => {
+  const dir = floor();
+  rmSync(path.join(dir, "design/sources/geist.json"));
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P2").state, STATES.missing);
+  assert.match(part(result, "P2").reason, /Geist Variable/);
+  assert.match(part(result, "P2").reason, /pin/);
+});
+
 test("with no frame to draw from, the frame part is not reached", () => {
   const dir = floor();
   rmSync(path.join(dir, "src/components/app-frame.tsx"));
   const result = releaseParts(dir);
   assert.equal(part(result, "P3").state, STATES.missing);
   assert.match(part(result, "P3").reason, /frame/);
+});
+
+test("a registry whose templates could give the frame leaves the frame part not reached", () => {
+  const dir = floor();
+  const settings = JSON.parse(text(dir, "components.json"));
+  put(
+    dir,
+    "components.json",
+    json({
+      ...settings,
+      registries: { "@blocks": "https://blocks.example.invalid/r/{name}.json" },
+    }),
+  );
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P3").state, STATES.missing);
+  assert.match(part(result, "P3").reason, /@blocks/);
+  assert.match(part(result, "P3").reason, /S1/);
+});
+
+test("a frame of the repository's own leaves the frame part not reached, owned frame or not", () => {
+  const dir = floor();
+  put(dir, "src/App.tsx", "export function App() {\n  return <main />;\n}\n");
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P3").state, STATES.missing);
+  assert.match(part(result, "P3").reason, /own frame/);
+  assert.match(part(result, "P3").reason, /S1/);
+});
+
+test("an outside block with no pin and no conform record leaves the components not reached", () => {
+  const dir = floor();
+  put(
+    dir,
+    "design/intake/table-from-outside.yaml",
+    [
+      "name: OutsideTable",
+      "file: src/components/item-table.tsx",
+      "source: outside-table-block",
+      "need: table-from-outside",
+      "approved: 2026-11-20",
+      "",
+    ].join("\n"),
+  );
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P4").state, STATES.missing);
+  assert.match(part(result, "P4").reason, /table-from-outside/);
+});
+
+test("a rules page with no paths still reaches the builder; one whose front matter breaks does not", () => {
+  const dir = floor();
+  const page = text(dir, RULES);
+  put(dir, RULES, page.replace(/^---\n[\s\S]*?\n---\n/, ""));
+  assert.equal(part(releaseParts(dir), "P5").state, STATES.reached);
+  put(dir, RULES, page.replace(/^---\n([\s\S]*?)\n---\n/, '---\npaths: ["src/**\n---\n'));
+  const broken = part(releaseParts(dir), "P5");
+  assert.equal(broken.state, STATES.missing);
+  assert.match(broken.reason, /front matter/);
+});
+
+test("the gate part is not reached without its step, with a failing check or one never seen failing", () => {
+  const unwired = floor();
+  rmSync(path.join(unwired, "mk/design-assembly.mk"));
+  const away = part(releaseParts(unwired), "P6");
+  assert.equal(away.state, STATES.missing);
+  assert.match(away.reason, /mk\/design-assembly\.mk/);
+
+  const failing = floor();
+  rmSync(path.join(failing, "DESIGN.md"));
+  const red = part(releaseParts(failing), "P6");
+  assert.equal(red.state, STATES.missing);
+  assert.match(red.reason, /design-exports/);
+
+  const dir = floor();
+  const facts = readFacts(dir);
+  const never = gatePart({
+    ...facts,
+    checks: {
+      ...facts.checks,
+      results: [{ id: "never-red", problem: null, seenFailing: false, held: false }],
+    },
+  });
+  assert.equal(never.state, STATES.missing);
+  assert.match(never.reason, /never-red/);
+
+  const unread = floor();
+  put(unread, "design/theme.json", "{ not json");
+  assert.match(part(releaseParts(unread), "P6").reason, /design\/theme\.json is not JSON/);
 });
 
 test("a stamp of an older plugin leaves the version part not reached", () => {
@@ -150,6 +326,37 @@ test("a stamp of an older plugin leaves the version part not reached", () => {
   const result = releaseParts(dir);
   assert.equal(part(result, "P7").state, STATES.missing);
   assert.match(part(result, "P7").reason, /0\.0\.1/);
+  // The gate is judged with the checks of the plugin installed, and says so.
+  assert.match(
+    part(result, "P6").reason,
+    new RegExp(`installed, ${VERSION.replaceAll(".", "\\.")}`),
+  );
+});
+
+test("without its copy of the tool, the version part says the folder is missing", () => {
+  const dir = floor();
+  rmSync(path.join(dir, "tools/design-assembly"), { recursive: true });
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P7").state, STATES.missing);
+  assert.match(part(result, "P7").reason, /tools\/design-assembly is missing/);
+});
+
+test("a stamp never upgraded is reached; an upgrade leaves no release note, so it is not", () => {
+  const fresh = committed(floor());
+  const kept = part(releaseParts(fresh), "P7");
+  assert.equal(kept.state, STATES.reached);
+  assert.match(kept.reason, /no upgrade yet/);
+
+  const dir = floor();
+  const stamp = JSON.parse(text(dir, "design/tool-stamp.json"));
+  put(dir, "design/tool-stamp.json", json({ ...stamp, version: "0.100.0" }));
+  committed(dir, "older plugin");
+  put(dir, "design/tool-stamp.json", json({ ...stamp, version: VERSION }));
+  committed(dir, "upgrade");
+  const upgraded = part(releaseParts(dir), "P7");
+  assert.equal(upgraded.state, STATES.missing);
+  assert.match(upgraded.reason, /0\.100\.0/);
+  assert.match(upgraded.reason, /S4/);
 });
 
 test("a repository with no design folder says what each part lacks", () => {
@@ -169,9 +376,9 @@ test("a repository with no design folder says what each part lacks", () => {
   }
 });
 
-test("the command prints seven lines, ends with 0 and writes nothing", () => {
-  for (const dir of [floor(), bare()]) {
-    const before = files(dir);
+test("the command prints seven lines, ends with 0 and writes nothing, its git folder included", () => {
+  for (const dir of [committed(floor()), bare()]) {
+    const before = files(dir, { withGit: true });
     const said = run("--target", dir, "--parts");
     assert.equal(said.status, 0, said.stderr);
     const lines = said.stdout.trimEnd().split("\n");
@@ -183,8 +390,27 @@ test("the command prints seven lines, ends with 0 and writes nothing", () => {
     assert.equal(data.status, 0, data.stderr);
     const parsed = JSON.parse(data.stdout);
     assert.equal(parsed.parts.length, 7);
-    assert.deepEqual(files(dir), before);
+    assert.deepEqual(files(dir, { withGit: true }), before);
   }
+});
+
+test("in a shallow clone nothing is fetched: the git folder, its refs and files stay as they were", () => {
+  const origin = committed(floor({ packages: false }));
+  git(origin, "checkout", "-q", "-b", "feature");
+  put(origin, "src/extra.ts", "export {};\n");
+  committed(origin, "feature");
+  const clone = path.join(empty(), "shallow-app");
+  const cloned = spawnSync(
+    "git",
+    ["clone", "-q", "--depth", "1", "--branch", "feature", `file://${origin}`, clone],
+    { encoding: "utf8" },
+  );
+  assert.equal(cloned.status, 0, cloned.stderr);
+  const refs = () => git(clone, "for-each-ref", "--format=%(refname) %(objectname)").stdout;
+  const before = { refs: refs(), files: files(clone, { withGit: true }) };
+  const said = run("--target", clone, "--parts");
+  assert.equal(said.status, 0, said.stderr);
+  assert.deepEqual({ refs: refs(), files: files(clone, { withGit: true }) }, before);
 });
 
 test("a path that is not a repository ends with 2 and prints no answer", () => {

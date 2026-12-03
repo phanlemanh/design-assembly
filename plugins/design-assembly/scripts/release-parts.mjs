@@ -1,20 +1,28 @@
 // How far a repository reaches the seven parts of «Bản design system» (spec 0025): for each part,
 // reached (tới), on its fallback (lùi) or not reached (chưa tới), with the reason. Read-only: it
 // reads the repository's files and runs the plugin's own checks in memory, as the audit does; it
-// never runs make, a build or the repository's copy of the tool, and it writes nothing. The same
-// command gives the baseline of item 26.4 and the re-measure of item 26.6 (open question 3a).
+// never runs make, a build or the repository's copy of the tool, and it writes nothing. Two things
+// leave the process: the checks of a lint decision run the repository's own lint config in a
+// child process, which reads; and git is asked, read-only, for the history of the stamp. Nothing is
+// fetched, even in a shallow clone. The same command gives the baseline of item 26.4 and the
+// re-measure of item 26.6 (open question 3a).
 //
 // A part is reached when its things are there, their checks pass and what they say reaches the
 // builder: the rules page or the screen brief reads it (principle N2). Where the code cannot tell,
 // the reason says so rather than guess. A fallback is not a fault; today no repository can declare
 // one, so a fallback says it is not declared (criterion 4 is built in item 26.6).
+import { spawnSync } from "node:child_process";
+import { env } from "node:process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+
+import { adapterOf, buildOf } from "../templates/tools/design-assembly/adapters/index.mjs";
 
 import { LEDGERS, presentLedgers } from "../templates/tools/design-assembly/contract.mjs";
 import { readState, runChecks } from "../templates/tools/design-assembly/check.mjs";
 import { regenerated } from "../templates/tools/design-assembly/components.mjs";
 import { keptOutOfGit } from "../templates/tools/design-assembly/derived.mjs";
+import { readLoads } from "../templates/tools/design-assembly/fonts.mjs";
 import {
   gateHost,
   gateStepProblem,
@@ -28,6 +36,7 @@ import { isByHand, readIntakeLedger } from "../templates/tools/design-assembly/i
 import { readLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import { readKinds, readPages } from "../templates/tools/design-assembly/screens.mjs";
 import { ledgerText } from "../templates/tools/design-assembly/screen-fragments.mjs";
+import { readYaml } from "../templates/tools/design-assembly/yaml.mjs";
 import {
   EVERY_ENTITY,
   readScreenLedger,
@@ -129,11 +138,64 @@ const offShape = (found, kinds) =>
         .filter((entry) => kinds.includes(entry.kind))
         .flatMap((entry) => entry.problems.map((line) => `${entry.file}: ${line}`));
 
-// The plugin's checks of the repository's tool data, run in memory as the audit runs them.
+// The plugin's checks of the repository's tool data, run in memory as the audit runs them, with
+// the state they read. Nothing is fetched: in a shallow clone a check that wants the main branch
+// reads what the clone has.
 function checkResults(root, theme) {
-  if (!theme) return { ran: false, results: [], problem: null };
-  const read = attempt(() => runChecks(readState(root)));
-  return { ran: read.problem === null, results: read.value ?? [], problem: read.problem };
+  if (!theme) return { ran: false, results: [], problem: null, state: null };
+  const state = attempt(() => readState(root, { fetch: false }));
+  if (state.problem) return { ran: false, results: [], problem: state.problem, state: null };
+  const read = attempt(() => runChecks(state.value));
+  return {
+    ran: read.problem === null,
+    results: read.value ?? [],
+    problem: read.problem,
+    state: state.value,
+  };
+}
+
+// ---- the front matter of the rules page ---------------------------------------------------------
+
+const OPEN = /^---\r?\n/;
+const CLOSED = /^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/;
+const PAIRS = { "[": "]", "{": "}" };
+
+// Why a flow value does not close, or null: a bracket or a quote left open.
+function unclosed(value) {
+  const stack = [];
+  let quote = null;
+  for (const char of value) {
+    if (quote) {
+      if (char === quote) quote = null;
+    } else if (char === '"' || char === "'") quote = char;
+    else if (PAIRS[char]) stack.push(PAIRS[char]);
+    else if (Object.values(PAIRS).includes(char) && stack.pop() !== char) return `a stray ${char}`;
+  }
+  if (quote) return `a quote ${quote} left open`;
+  return stack.length > 0 ? `a ${stack.at(-1) === "]" ? "[" : "{"} left open` : null;
+}
+
+// Why the front matter of the rules page cannot be read, or null: a page with none is read whole;
+// one that opens with --- has to close it, each line a key, an item or a comment, each flow value
+// closed, and its paths a path or a list of them.
+function frontMatterProblem(text) {
+  if (!OPEN.test(text)) return null;
+  const found = CLOSED.exec(text);
+  if (!found) return "it opens a front matter with --- and never closes it";
+  for (const line of found[1].split(/\r?\n/)) {
+    const bare = line.trim();
+    if (bare === "" || bare.startsWith("#")) continue;
+    const item = /^(?:-\s+|[\w-]+:\s*)(.*)$/.exec(bare);
+    if (!item) return `the line «${bare}» of its front matter is neither a key nor an item`;
+    const open = /^["'[{]/.test(item[1]) ? unclosed(item[1]) : null;
+    if (open) return `the line «${bare}» of its front matter has ${open}`;
+  }
+  const paths = readYaml(found[1])?.paths;
+  const each = Array.isArray(paths) ? paths : paths === undefined ? [] : [paths];
+  if (each.some((one) => typeof one !== "string")) {
+    return "the paths of its front matter are neither a path nor a list of paths";
+  }
+  return null;
 }
 
 // What the rules page says, where the builder reads it before building.
@@ -142,7 +204,7 @@ function rulesOf(text, blueprint) {
   return {
     present: true,
     text,
-    scoped: /^---\r?\n[\s\S]*?\bpaths:/.test(text),
+    head: frontMatterProblem(text),
     brief: text.includes(BRIEF_CALL),
     principles: principlesOf(blueprint).length === 0 || text.includes(FIXED_SECTION),
   };
@@ -160,6 +222,7 @@ export function readFacts(root) {
     shapes: shapes(root),
     checks: checkResults(root, theme.value),
     rules: rulesOf(textAt(root, RULES_PAGE), blueprint.value),
+    stamp: attempt(() => readStamp(root)),
   };
 }
 
@@ -223,18 +286,80 @@ export function decisionsPart(facts) {
   const principles = principlesOf(blueprint.value);
   const theirs = principles.filter((principle) => principle.confirmed);
   const held = `${rows.value.length} row(s) of ${DECISIONS}, each with a check or a reason`;
+  // The fallback of the part is three principles chosen by product type: with none written there
+  // is no fallback to stand on.
+  if (principles.length === 0) {
+    return missing("P1", [
+      held,
+      `no principle in ${BLUEPRINT}: neither the owner's nor the fallback's three chosen by product type are written`,
+    ]);
+  }
   if (theirs.length >= FEWEST) {
     return verdict("P1", STATES.reached, [held, `${theirs.length} principles the owner fixed`]);
   }
   return fallback("P1", [
     held,
-    principles.length === 0
-      ? `no principle in ${BLUEPRINT}: the decisions rest on the plugin's standard decisions, and the fallback's three principles chosen by product type are not written yet`
-      : `${theirs.length} of the ${FEWEST} principles the owner fixed; the others are the machine's proposals`,
+    `${theirs.length} of the ${FEWEST} principles the owner fixed; the others are the machine's proposals`,
   ]);
 }
 
 // ---- P2 foundations -----------------------------------------------------------------------------
+
+const lower = (value) => String(value ?? "").toLowerCase();
+
+// The name a load of a typeface goes by: its family, its face, or the variable it sets.
+const loadName = (load) => load.family ?? load.face ?? load.variable ?? load.package ?? "?";
+
+// The row of the sources ledger that pins a typeface the repository loads: by its family, its
+// package or the variable it sets.
+const pinOf = (load, rows) =>
+  rows.find(
+    (row) =>
+      (row.family && lower(row.family) === lower(load.family ?? load.face)) ||
+      (row.pin?.package && row.pin.package === load.package) ||
+      (row.variable && row.variable === load.variable),
+  ) ?? null;
+
+// Why a font or an outside library the foundations use is not pinned, or null: a typeface loaded
+// with no row of the sources ledger, a row that is not whole or no longer holds what the
+// repository has, or an icon set the library's settings name with no row.
+function pinProblem(root, state) {
+  if (!state) return null;
+  const rows = state.fontSources ?? [];
+  const loads = (state.fonts ?? attempt(() => readLoads(root, state.css, state.stylesheet)).value)
+    ?.loads;
+  const loose = (loads ?? []).filter((load) => pinOf(load, rows) === null).map(loadName);
+  if (loose.length > 0) {
+    return `a typeface in use with no pin in ${SOURCES_FOLDER}: ${[...new Set(loose)].slice(0, 3).join(", ")}`;
+  }
+  const drifted = [...rows, ...(state.iconSets ?? [])].find(
+    (row) => (row.problems ?? []).length > 0 || (row.drift ?? []).length > 0,
+  );
+  if (drifted) {
+    return `the pin of ${drifted.file ?? drifted.id} does not hold: ${drifted.problems?.[0] ?? drifted.drift[0]}`;
+  }
+  const icons = iconPackageOf(root);
+  if (icons && !(state.iconSets ?? []).some((set) => set.pin?.package === icons.name)) {
+    return `the icon set ${icons.name}, which ${icons.by} names, has no pin in ${SOURCES_FOLDER}`;
+  }
+  return null;
+}
+
+// The settings of the component library, or null where it keeps none or they do not read.
+function librarySettings(root) {
+  const library = adapterOf("components");
+  if (!library?.settingsFile) return null;
+  const read = jsonAt(root, library.settingsFile);
+  return read.value ? { library, settings: read.value } : null;
+}
+
+// The package of the icon set the library's settings name, or null.
+function iconPackageOf(root) {
+  const found = librarySettings(root);
+  const word = found?.library.iconLibraryIn?.(found.settings) ?? null;
+  const name = word === null ? null : found.library.iconPackages?.[word];
+  return name ? { name, by: found.library.settingsFile } : null;
+}
 
 export function foundationsPart(facts) {
   const { root, theme, shapes: found, checks, rules } = facts;
@@ -249,12 +374,15 @@ export function foundationsPart(facts) {
   if (contrast.length > 0) {
     return missing("P2", [`${contrast[0].id} fails: ${contrast[0].problem}`]);
   }
+  const loose = pinProblem(root, checks.state);
+  if (loose) return missing("P2", [loose]);
   const reach = reachProblem(rules, "P2");
   if (reach) return missing("P2", [reach]);
   const pairs = checks.results.some((result) => result.id === "color-contrast");
   const said = [
     `${TOKENS} on the contract's shape`,
     pairs ? "every text pair on its ground passes contrast" : "no contrast pair is held yet",
+    "each typeface and icon set in use pinned",
   ];
   const floor = theme.value.adopted_from_floor ?? [];
   if (floor.length > 0) {
@@ -279,6 +407,27 @@ export function foundationsPart(facts) {
 function frameOf(root) {
   const owned = attempt(() => ownedFileOf(root, FRAME_TEMPLATE)).value;
   return owned && existsSync(path.join(root, owned)) ? owned : null;
+}
+
+// The sources of a frame the plugin cannot read yet (gap S1): the registries the library's
+// settings name, whose templates could give one, and a frame of the repository's own, which is
+// what the files that draw every screen are when none of them draws the owned frame. The owned
+// frame is the fallback: with such a source beside it, the repository did not fall back on it.
+function otherFrames(root) {
+  const found = [];
+  const library = librarySettings(root);
+  const registries = Object.keys(library?.settings?.registries ?? {});
+  if (registries.length > 0) {
+    found.push(`the registry ${registries.join(", ")} that ${library.library.settingsFile} names`);
+  }
+  const owned = path.basename(attempt(() => ownedFileOf(root, FRAME_TEMPLATE)).value ?? "");
+  const name = owned.replace(/\.[^.]+$/, "");
+  const files = attempt(() => buildOf(root).frameFiles?.(root) ?? []).value ?? [];
+  const draws = (file) => name !== "" && (textAt(root, file) ?? "").includes(name);
+  if (files.length > 0 && !files.some(draws)) {
+    found.push(`the repository's own frame in ${files.slice(0, 3).join(", ")}`);
+  }
+  return found;
 }
 
 function noFrame(root) {
@@ -306,6 +455,12 @@ const layoutOnce = (root) =>
 export function framePart(facts) {
   const { root, shapes: found, rules } = facts;
   const frame = frameOf(root);
+  const others = otherFrames(root);
+  if (others.length > 0) {
+    return missing("P3", [
+      `a frame the plugin cannot read yet: ${others.join("; ")}${frame ? `, beside the owned frame ${frame}` : ""} (gap S1)`,
+    ]);
+  }
   if (!frame) return noFrame(root);
   const kinds = readKinds(readPages(root));
   if (kinds.length === 0) return missing("P3", [`no page of a kind of screen under ${KINDS}`]);
@@ -408,10 +563,9 @@ export function contractPart(facts) {
   const { rules, rows } = facts;
   if (!rules.present)
     return missing("P5", [`${RULES_PAGE} is missing: the plugin writes it on every route`]);
-  if (!rules.scoped)
-    return missing("P5", [
-      `${RULES_PAGE} names no paths, so the builder is not given it before building`,
-    ]);
+  if (rules.head) {
+    return missing("P5", [`${RULES_PAGE} cannot be read before building: ${rules.head}`]);
+  }
   const plugs = (rows.value ?? [])
     .map((row) => String(row.id))
     .filter((id) => id.startsWith(PLUG_ROW) && !rules.text.includes(id));
@@ -446,13 +600,24 @@ function wiringProblem(root) {
   return scriptGateProblem(readPackage(root), name ?? CHECK_SCRIPTS[0]);
 }
 
+// Which checks judged the gate: the plugin's installed, said with the copy the stamp names when the
+// two are not the same plugin.
+function judgedWith(facts) {
+  const stamped = facts.stamp?.value?.version;
+  const with_ = `run in memory by the checks of the plugin installed, ${VERSION}`;
+  return stamped && stamped !== VERSION
+    ? `${with_}, not by the repository's copy, of ${stamped}; make not run`
+    : `${with_}; make not run`;
+}
+
 export function gatePart(facts) {
-  const { root, checks } = facts;
+  const { root, checks, theme } = facts;
   if (!existsSync(path.join(root, TOOL_COPY, "check.mjs"))) {
     return missing("P6", [`${TOOL_COPY} is missing, so no check of the design runs`]);
   }
   const wiring = attempt(() => wiringProblem(root));
   if (wiring.problem || wiring.value) return missing("P6", [wiring.problem ?? wiring.value]);
+  if (theme.problem) return missing("P6", [`${theme.problem}, so the gate cannot read its checks`]);
   if (!checks.ran) {
     return missing("P6", [
       checks.problem
@@ -471,16 +636,20 @@ export function gatePart(facts) {
   if (failed.length > 0) {
     return missing("P6", [
       `${failed.length} check(s) fail, first ${failed[0].id}: ${failed[0].problem}`,
+      judgedWith(facts),
     ]);
   }
   const unseen = counted.filter((result) => !result.seenFailing).map((result) => result.id);
   if (unseen.length > 0) {
-    return missing("P6", [`a check never seen failing: ${unseen.slice(0, 3).join(", ")}`]);
+    return missing("P6", [
+      `a check never seen failing: ${unseen.slice(0, 3).join(", ")}`,
+      judgedWith(facts),
+    ]);
   }
   const waiting = checks.results.length - counted.length;
   return verdict("P6", STATES.reached, [
     "make check runs the design-* targets",
-    `${counted.length} check(s) pass and each was seen failing on a changed copy (run in memory by this plugin's checks; make not run)`,
+    `${counted.length} check(s) pass and each was seen failing on a changed copy (${judgedWith(facts)})`,
     waiting > 0 &&
       `${waiting} not run: they read ${unwritten.join(", ")}, kept out of git and written by make before the gate`,
   ]);
@@ -488,11 +657,38 @@ export function gatePart(facts) {
 
 // ---- P7 version ---------------------------------------------------------------------------------
 
+// The versions the stamp has said, oldest first, as git keeps them; the stamp on disk last. Read
+// only: git log and git show, no lock taken, nothing fetched. Empty where git keeps no history of
+// the stamp, or is not there.
+function stampVersions(root, now) {
+  const ask = (...args) =>
+    spawnSync("git", ["--no-optional-locks", "-C", root, ...args], {
+      encoding: "utf8",
+      env: { ...env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0" },
+    });
+  const log = ask("log", "--format=%H", "--", STAMP);
+  if (log.status !== 0) return [];
+  const versions = log.stdout
+    .split("\n")
+    .filter(Boolean)
+    .reverse()
+    .map((commit) => ask("show", `${commit}:./${STAMP}`))
+    .filter((shown) => shown.status === 0)
+    .map((shown) => attempt(() => JSON.parse(shown.stdout)).value?.version)
+    .filter((version) => typeof version === "string");
+  return [...new Set([...versions, now])];
+}
+
 export function versionPart(facts) {
   const { root } = facts;
-  const stamp = attempt(() => readStamp(root));
+  const stamp = facts.stamp ?? attempt(() => readStamp(root));
   if (stamp.problem) return missing("P7", [stamp.problem]);
   if (stamp.value === null) return missing("P7", [`${STAMP} is missing`]);
+  if (!existsSync(path.join(root, TOOL_COPY))) {
+    return missing("P7", [
+      `${TOOL_COPY} is missing: the repository has no copy of the tool ${STAMP} names`,
+    ]);
+  }
   if (stamp.value.version !== VERSION) {
     return missing("P7", [
       `${STAMP} says ${stamp.value.version} and the plugin installed is ${VERSION}: run the upgrade`,
@@ -504,10 +700,23 @@ export function versionPart(facts) {
   const waiting = attempt(() => readWaiting(root));
   if (waiting.problem)
     return missing("P7", [`the waiting list cannot be read: ${waiting.problem}`]);
-  return verdict("P7", STATES.reached, [
+  const said = [
     `${STAMP} matches the plugin installed, ${VERSION}`,
     waiting.value === null ? "no waiting list yet" : `the waiting list in ${WAITING_FOLDER} reads`,
-    "the code cannot tell whether an upgrade left its release note: no note stays in the repository today (gap S4)",
+  ];
+  // An upgrade leaves no release note in the repository today (gap S4): once the stamp has said
+  // another version, the part is not reached.
+  const versions = stampVersions(root, stamp.value.version);
+  if (versions.length > 1) {
+    const before = versions.slice(0, -1);
+    return missing("P7", [
+      ...said,
+      `upgraded from ${before.slice(-3).join(", ")}, as git keeps ${STAMP}, and an upgrade leaves no release note in the repository (gap S4)`,
+    ]);
+  }
+  return verdict("P7", STATES.reached, [
+    ...said,
+    `no upgrade yet: git keeps no other version of ${STAMP}, so no release note is owed`,
   ]);
 }
 

@@ -767,10 +767,10 @@
     },
     {
       "version": "0.118.0",
-      "templates": "07d498c7426173770354a5185cd1c7154ebc98cc",
-      "scripts": "8f5e1302e6a73124535a11efd686566fafd82495",
-      "tool": "f2d8d897fabee6e9c628833a43d43ac2e09a4e91",
-      "note": "The audit says, with --parts, how far a repository reaches each of the seven parts of the design system release, one line a part: reached, on the plugin's fallback (not declared yet), or not reached, with the reason. It reads and writes nothing and runs no make: the gate's checks are this plugin's, run in memory. Nothing a repository holds changes, and the gate stays green."
+      "templates": "6f837ad964a385dc1ecbbb682ce671da4d1437d7",
+      "scripts": "9360525131b9750cb7c01d068ce00a1e8f7ce707",
+      "tool": "1dc94d124bf2072ef019cc58573580031eddabdc",
+      "note": "The audit says, with --parts, how far a repository reaches each of the seven parts of the design system release, one line a part: reached, on the plugin's fallback (not declared yet), or not reached, with the reason. It writes nothing and runs no make: the gate's checks are this plugin's, run in memory; the checks of a lint decision run the repository's own lint config in a child process, which reads; git is only read, for the history of the stamp; nothing is fetched, even in a shallow clone. For that the tool's state reader takes a switch that fetches nothing, off by default, so the tool a repository receives behaves as before. Nothing a repository holds changes, and the gate stays green."
     }
   ]
 }

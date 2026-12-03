@@ -226,9 +226,13 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
 // the root colour line there and now, and the judgments of the ledger it writes or changes.
 // Null outside git. With `problem` when git is there and cannot say. With `born` when the base has
 // no decision ledger, and nothing else. `main` names the main branch where it has another name.
-// `history` is how a shallow checkout's history is fetched, as for HISTORY.
-export function branchFacts(root, { pages, stylesheet, ledger, main: named = null, history }) {
-  const found = branchBase(root, { main: named, ...(history ? { history } : {}) });
+// `history` is how a shallow checkout's history is fetched, as for HISTORY; with `fetch` false
+// nothing is fetched, for a reader that must leave the repository's git folder as it found it.
+export function branchFacts(
+  root,
+  { pages, stylesheet, ledger, main: named = null, history, fetch = true },
+) {
+  const found = branchBase(root, { main: named, fetch, ...(history ? { history } : {}) });
   if (found === null || found.problem) return found;
   // No commit yet: the repository starts here, with the person who answers, and there is nothing
   // before it to compare with.
