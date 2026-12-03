@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-03 — Đề bài 0025 cho mục 26.2: hợp đồng «Bản design system» bảy phần, chủ repo duyệt («Theo khuyến nghị», 1a–5a); bảy chỗ hở hôm nay giao cho S1 đến S4 — [0025](specs/0025-the-design-system-release-in-seven-parts.md).
 - 2026-12-03 — Đường hướng bản 2, chủ repo duyệt («Duyệt bản 2»): nguyên tắc N9 «Cố vấn dẫn, chủ repo chọn bằng mắt» và một dòng ở Authority — [0164](decisions/0164-charter-v2-the-advisor-leads-the-owner-chooses-by-sight.md), [đường hướng](charter.md).
 - 2026-12-03 — Mở giai đoạn 26 song song với 22 theo lời chủ repo; mục 26.1 khai bộ năm ca, chủ repo giữ cả năm (ba repo bỏ đi, CRM và Inventory chỉ đọc) trên sáu trục, cùng `make cases-check` đếm phần đã phủ (62 trên 115 cặp) và nêu khoảng chưa phủ — [tờ bảng ca](../docs/trials/stage-26-case-sheet.md), [0163](decisions/0163-stage-26-review-against-the-charter.md).
 - 2026-12-02 — Ngoài kế hoạch, cho onehub-inventory: phép thử trình duyệt theo vai (screen-actions-seen) không đòi thấy hành động mà mô hình ghi `status: planned`, coi dấu của một hành động dự kiến trên trang là lỗi, và có bước `{ cell: { row, column } }` mở ô của lưới dữ liệu (plugin 0.116.0) — [lượt đỏ](../docs/trials/seen-planned-and-cell-steps-tests-red-run.txt).
