@@ -878,3 +878,58 @@ test("M1 keeps an icon of a set no ledger pins, an item of a source no ledger pi
   );
   assert.deepEqual(struckOf(result, "unregistered-component"), {});
 });
+
+// ---- item 26.7: what the reviewer of the 26.6 re-run still struck by hand ----
+
+test("M1 strikes the screen the list of screens loads, drawn under a new name (L4)", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    ...LEDGERS,
+    ...APP,
+    "src/App.tsx": [
+      'import { useState } from "react";',
+      'import { pick } from "@/screens";',
+      "export function App() {",
+      "  const [Screen, setScreen] = useState(null);",
+      "  void pick(location.pathname)?.screen.load().then((loaded) => setScreen(() => loaded));",
+      "  return Screen ? <Screen /> : null;",
+      "}",
+      "",
+    ].join("\n"),
+  });
+  // The build frames every screen: the screen it loads is drawn as Loaded, and Shown after a then.
+  const head = commit(dir, {
+    "src/App.tsx": [
+      'import { SCREENS, type Screen } from "@/screens";',
+      "function framed(screen: Screen) {",
+      "  return {",
+      "    load: async () => {",
+      "      const Loaded = await screen.load();",
+      "      return function Framed() {",
+      "        return <Loaded params={{}} />;",
+      "      };",
+      "    },",
+      "  };",
+      "}",
+      "export const later = (screen: Screen) =>",
+      "  screen.load().then((Shown) => () => <Shown />);",
+      "export const FRAMED = SCREENS.map(framed);",
+      "",
+    ].join("\n"),
+    // A name bound to what another call gives is still the build's choice.
+    "src/archive.tsx": [
+      'import { makeWidget } from "./make";',
+      "export async function archive() {",
+      "  const Made = await makeWidget();",
+      "  return <Made />;",
+      "}",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Made"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), { Loaded: "L4", Shown: "L4" });
+});

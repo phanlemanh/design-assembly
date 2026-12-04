@@ -10,7 +10,8 @@
 //       source, a component the behaviours page requires and the run did not define;
 //   L4  not the build's choice: a tag the file drew before the build (a moved line), a component the
 //       repository defined before the run, taken from the file that held it (not a package of the
-//       same name), and the run did not define anew;
+//       same name), and the run did not define anew; the screen the list of screens loads, drawn
+//       under a name the file gives it (item 26.7: Loaded for the old Screen);
 //   L5  a state the behaviours page tells in its own form (**Detail:**), not only as **… (detail)**.
 //
 // What a builder declared (L6) stays the reviewer's to strike. The structure cells (L7) the reviewer
@@ -107,6 +108,21 @@ const iconThroughName = (text, name, imports, icons) => {
   return values.length > 0 && sets.every(Boolean) ? sets[0] : null;
 };
 
+// A name the file binds to the screen the list of screens loads: the value of a screen's load(),
+// awaited (const Loaded = await screen.load()) or taken in a then ((Loaded) => …), in a file that
+// imports from the list of screens (src/screens.ts, by any path ending in screens). The screen
+// itself, drawn under a new name: what is registered, not a component the build chose.
+const SCREEN_LIST_MODULE = /(?:^|\/)screens$/;
+const loadedScreen = (text, name, imports) => {
+  if (![...imports.spec.values()].some((entry) => SCREEN_LIST_MODULE.test(entry.from)))
+    return false;
+  const named = escape(name);
+  return (
+    new RegExp(`\\b(?:const|let)\\s+${named}\\s*=\\s*await\\s+[\\w$.?]+\\.load\\(`).test(text) ||
+    new RegExp(`\\.load\\([^)]*\\)\\s*\\.then\\(\\s*\\(?\\s*${named}\\s*\\)?\\s*=>`).test(text)
+  );
+};
+
 // Why one use of a component is not the build's silent decision, or null. `use`: { name, file }.
 const whyStruck = (use, ctx) => {
   if (isLibraryCode(use.file)) {
@@ -147,6 +163,13 @@ const whyStruck = (use, ctx) => {
   const before = ctx.textBefore(use.file);
   if (before !== null && new RegExp(`<${escape(use.name)}(?![\\w$])`).test(before)) {
     return { rule: "L4", why: "the file drew it before the build" };
+  }
+  // Before a component the run defined: const Loaded = … reads as a definition, and is none.
+  if (!spec && loadedScreen(text, use.name, imports)) {
+    return {
+      rule: "L4",
+      why: "the screen the list of screens loads, under a name the file gives it",
+    };
   }
   // A component the run defined itself is its choice, whatever an older file or the page calls it.
   if (ctx.definedAnew.has(spec?.original ?? use.name)) return null;
