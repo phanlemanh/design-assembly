@@ -60,7 +60,10 @@ của việc «xem» (tấm hay hộp) không có phép kiểm nào; người d�
   kiện không có: nêu tệp, dòng, tên, màn dùng, và linh kiện sổ có cho cùng nhu cầu. «Màn» là tệp mỗi màn mà
   `src/screens.ts(x)` nạp và các `page.tsx` của app router, cùng mọi tệp của repo ngoài thư viện mà chúng nạp, sâu bao
   nhiêu cũng vậy (`importsOf`, `resolveImport` của `governance.mjs`): ngăn bên trong bảng, hay khung nhìn dưới
-  `page.tsx`, đều thấy. Trang luật thêm bước: linh kiện mới vào thư mục thư viện, `intake --need KEY --screen ID`, rồi `make design-components`.
+  `page.tsx`, đều thấy. Điều máy chọn, anh gạch được: khung nhìn mà một `page.tsx` của app router vẽ làm gốc, đặt trong
+  tệp chỉ trang ấy dùng, là chính màn ấy chứ không phải linh kiện, nên không bị đòi vào thư viện; mọi thứ nó nạp vẫn được
+  theo và giữ như trên, và khung nhìn hai trang cùng dùng thì vẫn là linh kiện. Màn khai trong `src/screens.ts` thì tệp
+  nó nạp đã là chính màn. Trang luật thêm bước: linh kiện mới vào thư mục thư viện, `intake --need KEY --screen ID`, rồi `make design-components`.
 - **Lời dựng của bề mặt.** Ô «cách bày» nói bề mặt bằng lời dựng (tấm: đứng cạnh danh sách, danh sách vẫn bấm được;
   hộp: phủ và chặn danh sách tới khi đóng) và nêu linh kiện repo giữ cho nó: linh kiện của trang khuôn `pattern`, trang
   của nhu cầu ngăn bản ghi, hay `WithRecord` khi tệp `record-panel.tsx` có.
