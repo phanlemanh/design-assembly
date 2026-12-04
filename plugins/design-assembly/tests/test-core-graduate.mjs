@@ -380,7 +380,7 @@ test("the question is a proposal in the core folder, printed first; granted, the
   assert.equal(now.matches[0].tier, 3);
   assert.deepEqual(now.family_needs, []);
   assert.equal(
-    run("intake.mjs", ["--target", dir, "--need", "filter-list", "bar"], list).status,
+    run("intake.mjs", ["--target", dir, "--need", "filter-list", "bar", "--ask"], list).status,
     1,
   );
   assert.ok(answerSheet(dir, "intake-filter-list keep", list).status <= 1);
@@ -866,7 +866,7 @@ test("in a package with no src/ folder and no Makefile, the asking member goes t
   joined(dir, place, list);
   assert.equal(found(dir, list, ["filter", "bar"]).matches[0].tier, 3);
   assert.equal(
-    run("intake.mjs", ["--target", dir, "--need", "filter-list", "bar"], list).status,
+    run("intake.mjs", ["--target", dir, "--need", "filter-list", "bar", "--ask"], list).status,
     1,
   );
   assert.ok(answerSheet(dir, "intake-filter-list keep", list).status <= 1);

@@ -5027,9 +5027,10 @@
       "plan": "fix",
       "opened": "2026-11-23",
       "where": ["d0090"],
-      "status": "open",
+      "status": "closed",
       "note": "Only the review command reads the chosen plug of its socket when it runs and falls back to its own run with a line; every other route says a fallback only through the line of the plugs step that new and adopt run once, because no other route calls a plug from outside yet.",
-      "slice": "plugs-board-and-sessions"
+      "closed": "2026-12-04",
+      "closed_by": "item 26.6, spec 0027 (plugin 0.120.0): every route a builder takes reads the chosen plugs of its sockets from the rules page and the brief, not only the review command, and a plug the owner left empty or the plugin's own is no line, so the plugin's own run is the fallback without a line to say. Held by tests/test-builder-reach.mjs"
     },
     {
       "id": "plugs-session-listed-by-the-skill",
@@ -5085,11 +5086,12 @@
       "plan": "fix",
       "opened": "2026-11-23",
       "where": ["d0097", "d0111"],
-      "status": "open",
+      "status": "closed",
       "kind": "no-check",
       "severity": "medium",
       "note": "The rules page and the brief do not read the plug the owner chose at the screen-build socket, so a builder uses an outside skill there only when a person tells it to, and nothing sees whether it did. In the trial with a person the builder not told in words never invoked the skill the owner chose, though the decision ledger named it.",
-      "slice": "plugs-board-and-sessions"
+      "closed": "2026-12-04",
+      "closed_by": "item 26.6, spec 0027 (plugin 0.120.0): the rules page and the rules slot of the brief say, in one line each, the plug from outside the owner chose at a socket a builder meets (screen build, content, design review, accessibility report), with the skill to call, when, and the row of the decision ledger it rests on (scripts/builder-plugs.mjs, read the way the gate reads the ledger); the gate fails a branch that adds or changes a screen when the declared list of that screen has no choice whose basis is the plug's row, used or why not (owner-calls.mjs). Held by tests/test-builder-reach.mjs and tests/test-choose-and-declare.mjs, seen red before the code (docs/trials/item-26-6-builder-contract-tests-red-run.txt). Whether a builder not told in words now calls the skill is measured by the re-run of item 26.6"
     },
     {
       "id": "screen-build-plug-measured-beside-the-rules-page",

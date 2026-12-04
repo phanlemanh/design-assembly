@@ -391,11 +391,10 @@
         "writes": ["intake", "components", "conform"],
         "outputs": ["a row of the intake ledger, and the component manifest"],
         "checks": ["/design-assembly:intake", "make design-components"],
-        "decides": "owner",
+        "decides": "machine",
         "ladder": true,
         "human": {
-          "shows": "the ladder of three rungs for a need",
-          "asks": "which block the repository takes in"
+          "shows": "the ladder of three rungs for a need, and the block the builder took from its top, declared in the screen's list (spec 0027); the owner is asked only when he asks for it himself"
         },
         "machine": {
           "rules": "a screen uses the component the manifest names, with a variant it declares",

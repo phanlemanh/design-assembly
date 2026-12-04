@@ -351,3 +351,56 @@ test("review: at a workspace root the plugin's tests and notify module go to the
   assert.equal(existsSync(path.join(dir, "src")), false);
   assert.ok(existsSync(path.join(dir, "apps/app/src/lib/notify.ts")));
 });
+
+// ---- spec 0027, what spec 0026 left: the block the machine picks, and the laid record sheet -----
+
+test("spec 0027: a block the machine picks gets its conform record, and its row names it", () => {
+  const dir = withBlocks();
+  const result = starterOn(dir);
+  assert.notEqual(result.status, 2, result.stderr);
+  const rows = readIntakeLedger(text(dir, "design/intake.yaml"))?.blocks ?? [];
+  const picked = rows.filter((row) => ["app-shell", "record-drawer"].includes(row.name));
+  assert.equal(picked.length, 2, JSON.stringify(rows));
+  for (const row of picked) {
+    const file = `design/conform/${row.need}.json`;
+    assert.equal(row.conform, file, row.name);
+    const record = JSON.parse(text(dir, file));
+    assert.equal(record.need, row.need);
+    assert.equal(record.source, "blocks");
+    assert.equal(record.item, row.name);
+    assert.deepEqual(record.taken, record.conformed);
+    assert.equal(record.taken[0].file, row.file);
+  }
+  const parts = spawnSync(
+    execPath,
+    [path.join(path.dirname(ADOPT), "audit.mjs"), "--parts", "--target", dir],
+    { encoding: "utf8" },
+  );
+  assert.doesNotMatch(parts.stdout, /no pin or no conform record/);
+});
+
+const EVERY_VIEW = (surface, pattern = null) =>
+  [
+    "version: 1",
+    "rows:",
+    '  - entity: "*"',
+    "    task: view",
+    `    surface: ${surface}`,
+    "    mode: read",
+    ...(pattern ? [`    pattern: ${pattern}`] : []),
+    '    decided: "«as the owner said», 2026-12-04"',
+    "",
+  ].join("\n");
+
+test("spec 0027: the record sheet the foundation lays follows the row the owner decided for viewing a record", () => {
+  const over = bornFloor({ "design/structure.yaml": EVERY_VIEW("dialog", "record-sheet") });
+  starterOn(over);
+  assert.match(pagesOf(over)["record-sheet"], /side sheet over the list/);
+  assert.match(
+    text(over, "src/components/record-panel.tsx"),
+    /RECORD_LAYOUT: RecordLayout = "over"/,
+  );
+  const beside = bornFloor({ "design/structure.yaml": EVERY_VIEW("panel") });
+  starterOn(beside);
+  assert.match(pagesOf(beside)["record-sheet"], /in a pane beside the list/);
+});

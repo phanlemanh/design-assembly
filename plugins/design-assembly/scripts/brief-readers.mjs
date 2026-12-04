@@ -44,7 +44,8 @@ import {
   STRUCTURE_SHARED,
 } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import { readWaiting } from "../templates/tools/design-assembly/waiting.mjs";
-import { ACTION_MARK, NO_NAME_EACH, TOAST_BUTTON, WAITING_WORDS } from "./apply.mjs";
+import { builderPlugsOf } from "./builder-plugs.mjs";
+import { ACTION_MARK, NO_NAME_EACH, ownedFileOf, TOAST_BUTTON, WAITING_WORDS } from "./apply.mjs";
 import { MARK } from "../templates/tools/design-assembly/screen-actions-seen.mjs";
 import { Refusal } from "./command.mjs";
 import { plural } from "./document.mjs";
@@ -674,7 +675,12 @@ const verdictRules = (target) =>
 // its paths leave the screen's file out.
 function rules({ facts, screen, target }) {
   const { file, present, covers, lines } = facts.rules;
-  const owners = verdictRules(target);
+  // The plugs from outside the owner chose at a builder's sockets, each a line with its row of the
+  // decision ledger (spec 0027): a builder that is not told does not call them.
+  const plugs = builderPlugsOf(target).map((plug) =>
+    answer(plug.says, { file: LEDGER, row: plug.id }),
+  );
+  const owners = [...plugs, ...verdictRules(target)];
   if (!present) return { answer: owners, why: [`the repository has no rules page (${file})`] };
   if (covers === false) {
     return {
@@ -1272,9 +1278,44 @@ function slotsWords(kinds, pattern) {
   return `, slot${named.length === 1 ? "" : "s"} ${each.join(", ")}`;
 }
 
-// What the row of one decided pair says, as one line that names the entity and the task.
-function pairLine(pair, kinds) {
+// What each surface of the structure ledger is, in the words a builder builds from (spec 0027): a
+// row that says panel is not a sheet over a dimmed list.
+const SURFACE_WORDS = {
+  panel: "it stands beside the list, the list can still be pressed, and nothing dims or blocks it",
+  dialog: "it covers the list and blocks it until it closes",
+  page: "it takes the list's place, with a way back to it",
+  inline: "it opens in place, inside the list",
+  steps: "it goes one step at a time",
+};
+// The pages of a template that answer opening one record, by the need their source names or by
+// their name (spec 0026).
+const RECORD_NEED = "open-one-record";
+const RECORD_PAGES = ["record-sheet", "ngan-ban-ghi"];
+
+// The component the repository keeps for a pair: the one of the template its row names, else, for
+// viewing a record, the record sheet the foundation laid or the plugin's own `WithRecord`. Null
+// where the repository keeps none.
+function keptFor(pair, kinds, target) {
+  const named = kinds.find((page) => page.name === pair.row.pattern);
+  const record =
+    pair.task === "view"
+      ? (kinds.find((page) => page.source?.need === RECORD_NEED) ??
+        kinds.find((page) => RECORD_PAGES.includes(page.name)))
+      : null;
+  const page = named ?? record;
+  if (page?.template?.name) {
+    return { name: page.template.name, file: page.reference || page.globs?.[0] || null };
+  }
+  if (pair.task !== "view" || !["panel", "dialog"].includes(pair.row.surface)) return null;
+  const file = ownedFileOf(target, "record-panel.tsx.template");
+  return file && existsSync(path.join(target, file)) ? { name: "WithRecord", file } : null;
+}
+
+// What the row of one decided pair says, as one line that names the entity and the task, how its
+// surface is built, and the component the repository keeps for it.
+function pairLine(pair, kinds, target) {
   const { surface, mode, pattern, screen, then, save, decided } = pair.row;
+  const kept = keptFor(pair, kinds, target);
   return [
     `${pair.entity} × ${pair.task}`,
     pair.actions.length > 0 ? ` (${pair.actions.join(", ")})` : "",
@@ -1284,6 +1325,10 @@ function pairLine(pair, kinds) {
     then ? `; then ${then}` : "",
     save ? `; saved ${save}` : "",
     decided ? `; decided ${decided}` : "",
+    SURFACE_WORDS[surface] ? `. Build it so: ${SURFACE_WORDS[surface]}` : "",
+    kept
+      ? `; the repository keeps \`${kept.name}\`${kept.file ? ` (${kept.file})` : ""} for it`
+      : "",
   ].join("");
 }
 
@@ -1329,7 +1374,7 @@ function layout({ target, screen, at, keys }) {
   const file = facts.ledger ?? "the structure ledger";
   const decided = facts.pairs.filter((pair) => pair.status === "decided");
   const said = decided.map((pair) =>
-    answer(pairLine(pair, kinds), { file, row: pair.entity, key: pair.task }),
+    answer(pairLine(pair, kinds, target), { file, row: pair.entity, key: pair.task }),
   );
   if (faults.length > 0) {
     return {

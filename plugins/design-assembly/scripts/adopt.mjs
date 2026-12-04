@@ -47,6 +47,7 @@ import {
   sourceFolder,
 } from "../templates/tools/design-assembly/source-folders.mjs";
 import { gateCandidate, gateFiles, gateSaid, trialPackage } from "./script-gate.mjs";
+import { builderPlugsOf } from "./builder-plugs.mjs";
 import { workspaceDeclaration, workspaceLines, workspaceOf } from "./workspace.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { TAKEN_DOWN_CHECK } from "../templates/tools/design-assembly/check.mjs";
@@ -118,6 +119,7 @@ import {
   RULES_PAGE,
   ledgerButtons,
   rulesPage,
+  rulesPaths,
   fontsPlan,
   targetPlan,
   tokensPlan,
@@ -135,7 +137,7 @@ import {
   startingSizes,
   templatesPlan,
 } from "./apply.mjs";
-import { declaredRegistries, foundationPlan } from "./foundation.mjs";
+import { decidedRecordLayout, declaredRegistries, foundationPlan } from "./foundation.mjs";
 import { FOUNDATION_KEY } from "../templates/tools/design-assembly/template-sources.mjs";
 import { SOURCE_KEY } from "../templates/tools/design-assembly/source-folders.mjs";
 import { licenceStep, ownFonts, today } from "./font-source.mjs";
@@ -189,7 +191,9 @@ function blueprintOf(root) {
     };
   }
 }
-const layerOf = (id) => STANDARD.find((decision) => decision.id === id).layer;
+// The layer of a standard decision; a row a plan proposes outside the standard list (such as
+// structure-coverage) carries its own.
+const layerOf = (id, own) => STANDARD.find((decision) => decision.id === id)?.layer ?? own;
 const declares = (css, name) => new RegExp(`(^|[\\s;{])${literally(name)}\\s*:`, "m").test(css);
 
 // The contrast ratio of each pair in each mode, as the stylesheet stands. A pair that cannot be
@@ -463,7 +467,10 @@ export function adoption(
   // template its screens use and a row of the intake ledger for each need, asking nobody. Every
   // adopt lays the pages of the sources the repository has; on a floor the plugin's own templates
   // stand where none is present. Planned first, so every reader of this run sees what it lays.
-  const layout = recordLayout(blueprintOf(root).blueprint ?? {}).layout;
+  // How a record opens follows the row the owner decided for viewing one (spec 0027), else the
+  // blueprint's answer.
+  const layout =
+    decidedRecordLayout(root) ?? recordLayout(blueprintOf(root).blueprint ?? {}).layout;
   const planned = foundationPlan(root, { layout, fallback: starter, named });
   const foundation =
     starter ||
@@ -487,8 +494,8 @@ export function adoption(
   // Open: no row yet, or a row of the repository's that has no check.
   const open = (id) => (!have.has(id) || unheld.has(id)) && !taken(id);
   // True when the proof is taken up now: a new row, or a pointer the person asked for.
-  const add = (id, row, how) => {
-    if (!have.has(id)) result.rows.push({ id, layer: layerOf(id), ...row, how });
+  const add = (id, { layer, ...row }, how) => {
+    if (!have.has(id)) result.rows.push({ id, layer: layerOf(id, layer), ...row, how });
     else if (hold.includes(id)) result.pointed.push({ id, ...row, how });
     else result.holdable.push({ id, ...row, how });
     return !have.has(id) || hold.includes(id);
@@ -641,7 +648,12 @@ export function adoption(
       }
     }
     for (const [id, item] of Object.entries(patterns.held).filter(([key]) => open(key))) {
-      const row = { kind: item.row.kind, source: item.row.source, note: item.row.note };
+      const row = {
+        ...(item.row.layer ? { layer: item.row.layer } : {}),
+        kind: item.row.kind,
+        source: item.row.source,
+        note: item.row.note,
+      };
       candidates[id] = { what: item.what, row, checks: item.checks };
     }
     for (const item of patterns.failing) if (open(item.id)) result.failing.push(item);
@@ -1116,6 +1128,11 @@ export function adoption(
         stylesheet: result.stylesheet,
         // What loads a typeface the stylesheet leaves to the build, as the adapter reads it.
         fonts: styles ? readLoads(root, styles.css, result.stylesheet).loads : [],
+        // The plugs from outside the owner chose at a builder's sockets (spec 0027).
+        plugs: builderPlugsOf(root),
+        // Read for the files of every member of a workspace, where the builder opens its session.
+        paths: rulesPaths({ workspace: theme?.workspace ?? null, folder: source }),
+        workspace: theme?.workspace ?? null,
       },
     );
   }

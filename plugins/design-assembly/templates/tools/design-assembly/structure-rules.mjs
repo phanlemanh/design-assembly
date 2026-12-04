@@ -135,18 +135,50 @@ const PRESS_MS = 2000;
 // opens is told apart.
 const SEEN_MARK = "data-structure-seen";
 
+// What opening a record from a list is pressed as, where the structure ledger puts viewing a record
+// on a dialog or a panel (spec 0027): not an action of the model, so it is no name an action takes.
+export const VIEW_OPEN = "view a record";
+// The mark the test puts on the first row of a list, to press it.
+const ROW_MARK = "data-structure-row";
+
+// The surface the structure ledger decides for viewing a record from a list: the row for every
+// entity, else the one surface every entity's own row of viewing agrees on. Null where it is a
+// page, or where nothing says.
+function viewOpenOf(root) {
+  let structure;
+  try {
+    structure = readStructure(root);
+  } catch {
+    return null;
+  }
+  const rows = (structure?.rows ?? []).filter((row) => String(row?.task) === "view");
+  const every = rows.find((row) => String(row?.entity) === "*");
+  const surfaces = [...new Set(rows.map((row) => String(row?.surface)))];
+  const surface = every ? String(every.surface) : surfaces.length === 1 ? surfaces[0] : null;
+  if (!OPENED.includes(surface)) return null;
+  return {
+    entity: every ? "*" : String(rows[0].entity),
+    task: "view",
+    surface,
+    file: structure.file ?? "the structure ledger",
+  };
+}
+
 // The tasks a press on a screen opens on a dialog or a panel, by action: each with its entity, its
 // task, the surface its row decides and the ledger's file. A row whose entry is only the command
 // menu or a parent's record is not pressed from the screen. Nothing where the ledger cannot be
 // read: its own checks say why.
 export function opensOf(root) {
+  const opens = {};
+  // Viewing a record is pressed on a row of the list, and is read whatever the data model says.
+  const view = viewOpenOf(root);
+  if (view) opens[VIEW_OPEN] = view;
   let facts;
   try {
     facts = structureFactsOf(root, {});
   } catch {
-    return {};
+    return opens;
   }
-  const opens = {};
   for (const pair of facts.pairs) {
     const row = pair.row;
     if (pair.status !== "decided" || !OPENED.includes(row?.surface)) continue;
@@ -581,12 +613,86 @@ export function openedInPage({ dialog, panel, seen, close, mark }) {
   ];
 }
 
+// The first row of the first list on the page, marked to be pressed: its first control that runs
+// no action, else the row itself. Its name, or null where the page shows no row. Runs inside the
+// browser.
+export function firstRowInPage({ mark, row: rowMark }) {
+  const { document, getComputedStyle } = globalThis;
+  const shows = (el) => {
+    const box = el.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden";
+  };
+  const rows = [
+    ...document.querySelectorAll(
+      "table tbody tr, [role='grid'] [role='row'], [role='table'] [role='row']",
+    ),
+  ]
+    .filter(shows)
+    .filter((el) => !el.querySelector("th, [role='columnheader']"));
+  const first = rows[0];
+  if (!first) return null;
+  const control =
+    [...first.querySelectorAll("button, a[href], [role='button']")]
+      .filter(shows)
+      .find((el) => !el.hasAttribute(mark)) ?? first;
+  control.setAttribute(rowMark, "");
+  const copy = control.cloneNode(true);
+  copy.querySelectorAll('[aria-hidden="true"], svg').forEach((part) => part.remove());
+  return { name: (control.getAttribute("aria-label") || copy.textContent || "").trim() };
+}
+
+// Presses the first row of the list, where the structure ledger puts viewing a record on a dialog
+// or a panel, and reads what opens against the row (spec 0027, criterion 7). A screen with no row
+// to press is said beside, and is not red.
+async function rowPressProblems(page, screen, view, mark) {
+  const marks = { dialog: DIALOG, panel: PANEL, seen: SEEN_MARK };
+  await page.goto(screen.route);
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(markSurfaces, marks);
+  const row = await page.evaluate(firstRowInPage, { mark, row: ROW_MARK });
+  const at = `${screen.id} (${screen.route})`;
+  if (!row) {
+    return {
+      problems: [],
+      notes: [`${at} has no row to press, so how a record opens from it was not read`],
+    };
+  }
+  const said = `${at}: pressing the first row «${row.name}»`;
+  try {
+    await page.locator(`[${ROW_MARK}]`).first().click({ timeout: PRESS_MS });
+  } catch {
+    return { problems: [], notes: [`${said} could not be pressed, so what it opens was not read`] };
+  }
+  await page.waitForFunction(hasOpened, marks, { timeout: PRESS_MS }).catch(() => null);
+  const opened = await page.evaluate(openedInPage, { ...marks, close: CLOSE_MARK, mark });
+  const control = { screen: screen.id, route: screen.route, name: row.name, action: VIEW_OPEN };
+  return {
+    problems: [
+      ...surfaceProblems(opened, view, control),
+      ...wayBackProblems(
+        opened.map((one) => ({
+          ...one,
+          screen: screen.id,
+          route: screen.route,
+          ways: one.ways.filter(isWayOut).length,
+        })),
+      ),
+    ],
+    notes:
+      opened.length === 0
+        ? [`${said} opened no dialog or panel, so the ${view.surface} the row decides was not seen`]
+        : [],
+  };
+}
+
 // Presses, on a screen opened afresh each time, the button of each action whose row puts its task
 // on a dialog or a panel, as the screen first showed it on its page, and reads what opens: the
 // surface against the row, and its way back. A press that cannot be made or opens nothing is said.
 async function pressedProblems(page, screen, plan, controls, mark) {
   const opens = plan.opens ?? {};
-  const pressable = controls.filter((one) => one.surface === "page" && opens[one.action]);
+  const pressable = controls.filter(
+    (one) => one.surface === "page" && one.action !== VIEW_OPEN && opens[one.action],
+  );
   const problems = [];
   const notes = [];
   const marks = { dialog: DIALOG, panel: PANEL, seen: SEEN_MARK };
@@ -620,6 +726,11 @@ async function pressedProblems(page, screen, plan, controls, mark) {
         })),
       ),
     );
+  }
+  if (opens[VIEW_OPEN]) {
+    const pressed = await rowPressProblems(page, screen, opens[VIEW_OPEN], mark);
+    problems.push(...pressed.problems);
+    notes.push(...pressed.notes);
   }
   return { problems, notes };
 }

@@ -60,7 +60,9 @@ const core = (args, list) => run("core.mjs", args, list);
 const check = (place) => core(["--check", "--core", place], listIn());
 const find = (dir, list, ...args) => run("find.mjs", ["--target", dir, ...args], list);
 const found = (dir, list, ...words) => JSON.parse(find(dir, list, ...words, "--json").stdout);
-const intake = (dir, list, ...args) => run("intake.mjs", ["--target", dir, ...args], list);
+// The owner's own call (spec 0027): without --ask the builder takes the top of the ladder itself.
+const asking = (args) => (args.includes("--need") ? [...args, "--ask"] : args);
+const intake = (dir, list, ...args) => run("intake.mjs", ["--target", dir, ...asking(args)], list);
 const intakeJson = (dir, list, ...args) => {
   const done = intake(dir, list, ...args, "--json");
   return { status: done.status, stderr: done.stderr, result: JSON.parse(done.stdout || "null") };
@@ -1437,7 +1439,10 @@ test("no move of this slice reaches the network, and the family's name lands onl
       env: { DESIGN_ASSEMBLY_NETWORK_LOG: log },
     });
   assert.equal(guarded("find.mjs", ["order", "rows"]).status, 0);
-  assert.equal(guarded("intake.mjs", ["--need", "many-orders", "order", "rows"]).status, 1);
+  assert.equal(
+    guarded("intake.mjs", ["--need", "many-orders", "order", "rows", "--ask"]).status,
+    1,
+  );
   assert.equal(answerSheet(dir, "intake-many-orders keep", list).status <= 1, true);
   assert.equal(guarded("core.mjs", ["--take", "many-rows", "--need", "many-orders"]).status, 0);
   assert.equal(guarded("conform.mjs", ["--need", "many-orders"]).status, 0);

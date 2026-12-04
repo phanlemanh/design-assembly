@@ -1,9 +1,12 @@
-// intake: take a block into the store for a need, by the ladder of three rungs, with every choice
-// made by the owner through the waiting list. Rung one: the intake ledger has a block for the need,
-// and that is the answer; nothing is written. Rung two: the starter kit of this plugin, else the
-// family's store (the blocks of the family core the repository pinned), else the outside sources
-// the repository pinned, give up to three candidates, and one question goes to the
-// waiting list. Rung three: made by hand, with why. Once the owner answered on the decision sheet,
+// intake: take a block into the store for a need, by the ladder of three rungs. Rung one: the
+// intake ledger has a block for the need, and that is the answer; nothing is written. Rung two: the
+// starter kit of this plugin, else the family's store (the blocks of the family core the repository
+// pinned), else the outside sources the repository pinned, give up to three candidates; a source
+// the owner named stands before every other. Rung three: made by hand, with why. Which block a
+// repository takes is easy to undo, so the builder takes the top of the ladder itself and declares
+// it (spec 0027): its row says the builder chose it, in the list of the screen it was for, and no
+// question is written. Only `--ask`, the owner's own call, puts the candidates to the owner on the
+// waiting list, as before. Once the owner answered on the decision sheet,
 // the next call carries the answer out: it copies a piece of the starter kit, gives the install
 // line of an outside source without running it, names the move that takes a block of the family
 // core down from the repository's copy of it, or takes the file made by hand, and writes one
@@ -12,8 +15,8 @@
 // then taken in (spec 0016, answer 7).
 // With --before it lists, once the owner keeps them, the components screens use that were made
 // before the ledger. No model is called and nothing is fetched or run.
-// Usage: node intake.mjs --need KEY [words of the need] [--kind component|block]
-//        [--by-hand --why SENTENCE] [--file PATH] [--dry-run] [--target DIR] [--json]
+// Usage: node intake.mjs --need KEY [words of the need] [--kind component|block] [--screen ID]
+//        [--by-hand --why SENTENCE] [--file PATH] [--ask] [--dry-run] [--target DIR] [--json]
 //        [--out DIR [--format html|pdf]]
 //        node intake.mjs --before [--dry-run] [--target DIR] [--json]
 // Exit: 0 the need has its row (or nothing came before that is not listed); 1 a question waits on
@@ -29,7 +32,13 @@ import { adapter as library } from "../templates/tools/design-assembly/adapters/
 import { NOTHING_ANSWERS } from "../templates/tools/design-assembly/choose-first.mjs";
 import { CONFORM_FOLDER, shapeProblems } from "../templates/tools/design-assembly/contract.mjs";
 import { SOURCES_FOLDER } from "../templates/tools/design-assembly/sources-ledger.mjs";
-import { picked, questionFile } from "../templates/tools/design-assembly/waiting.mjs";
+import { FOUNDATION_KEY } from "../templates/tools/design-assembly/template-sources.mjs";
+import {
+  chosenItem,
+  chosenScreenProblem,
+  picked,
+  questionFile,
+} from "../templates/tools/design-assembly/waiting.mjs";
 import { ownedFileOf, writeFiles, writtenFiles } from "./apply.mjs";
 import { finish, readCall, Refusal, start } from "./command.mjs";
 import {
@@ -62,6 +71,8 @@ const CANDIDATES = 3;
 export const QUESTIONS_SINCE = "0.12.0";
 const BEFORE_ID = "intake-before";
 const BEFORE_WHY = "made before the intake ledger was kept";
+// Who chose a block the builder took at the top of the ladder: no person, so no person's name.
+const BUILDER = "the builder";
 const STORES = {
   starter: "the starter kit of this plugin",
   "by-hand": "made by hand",
@@ -359,6 +370,7 @@ function candidateOf(root, piece, need, words) {
 // What the stores beyond the repository's own offer for a need, and what the repository's own
 // holds that has the words under another need: near, never taken for it.
 function candidatesFor(root, { need, words, kind, byHand, why, except = null }) {
+  const named = namedSource(root);
   const own = find(root, { words, kind });
   // The file being taken in is never near itself.
   const near = own.matches
@@ -370,7 +382,8 @@ function candidatesFor(root, { need, words, kind, byHand, why, except = null }) 
       file: piece.file,
       ...(piece.need ? { need: piece.need } : {}),
     }));
-  const farther = find(root, { words, kind, from: 2, limit: CANDIDATES });
+  // The source the owner named stands before every other source, the starter kit too.
+  const farther = find(root, { words, kind, from: 2, limit: CANDIDATES, named });
   const notes = [];
   const found = [];
   for (const piece of farther.matches) {
@@ -402,6 +415,19 @@ function candidatesFor(root, { need, words, kind, byHand, why, except = null }) 
     if (next) notes.push(next);
   }
   return { candidates, near, notes, ...(family ? { family_needs: family } : {}) };
+}
+
+// The pinned source the owner named, by its id: the registry the foundation records, without its
+// sign. Null where none is named.
+function namedSource(root) {
+  const file = path.join(root, "design/theme.json");
+  if (!existsSync(file)) return null;
+  try {
+    const named = JSON.parse(readFileSync(file, "utf8"))?.[FOUNDATION_KEY]?.named;
+    return typeof named === "string" ? named.replace(/^@/, "") : null;
+  } catch {
+    return null;
+  }
 }
 
 // Whether fresh candidates offer what a refused question did not: another first one, or others.
@@ -565,6 +591,8 @@ function needCall(root, state, options) {
   }
   const item = `need:${need}`;
   const question = rowOf(state, item);
+  // Nothing asked, and the owner did not call to be asked: the builder takes the top of the ladder.
+  if (!question && !options.ask) return declaredCall(root, state, options, base);
   // Asked afresh when nothing was asked, or when the owner refused and this call offers what the
   // refused question did not: other words, or by hand. The refused question stays, as it was.
   const fresh =
@@ -677,6 +705,73 @@ function needCall(root, state, options) {
       : {}),
     next: `${made.row.name} is recorded for ${need}, approved by ${question.by} on ${question.on}`,
     writes,
+    work: false,
+  };
+}
+
+// The block at the top of the ladder for a need, taken by the builder and declared (spec 0027): its
+// row says the builder chose it, and the list of the screen it was for, and no question is written.
+// A block that is not on disk yet (an outside item to install and conform, one made by hand) is
+// named with what to do, and this is called again with --file.
+function declaredCall(root, state, options, base) {
+  const { need, words, kind, byHand, why, named, screen } = options;
+  const fresh = candidatesFor(root, { need, words, kind, byHand, why });
+  const [chosen] = fresh.candidates;
+  const rung = rungOf(chosen);
+  const declared = {
+    by: screen ? `${BUILDER}, declared in ${chosenItem(screen)}` : BUILDER,
+    on: today(),
+  };
+  const looked = () =>
+    candidatesFor(root, {
+      need,
+      words,
+      kind,
+      byHand: true,
+      why: chosen.why,
+      except: fileOf(named),
+    }).candidates[0];
+  const made = rowFor(root, state, { need, question: declared, chosen, named, looked });
+  const said = {
+    ...base,
+    rung,
+    candidates: fresh.candidates,
+    near: fresh.near,
+    notes: fresh.notes,
+    ...(fresh.family_needs ? { family_needs: fresh.family_needs } : {}),
+    question: null,
+    chosen,
+    install: chosen.install ?? null,
+  };
+  const take = `the top of the ladder for ${need} is ${chosen.store === "by-hand" ? `made by hand (${chosen.why})` : `${chosen.name}, from ${storeWords(chosen.store)}`}`;
+  if (made.missing) {
+    return {
+      ...said,
+      row: null,
+      next:
+        rung === FAMILY_STORE
+          ? `${take}: take it down with ${chosen.take} (it copies the block's files from this repository's copy of the family core and starts its conform record; this command never runs it), then call this again with --file PATH, the block's file`
+          : rung === "external"
+            ? `${take}: take it in${chosen.install ? ` with ${chosen.install}` : ""} (it may need the network and new packages, and this command never runs it), conform it, then call this again with --file PATH, the block's file`
+            : `${take}: make the block, then call this again with --file PATH, its file`,
+      writes: {},
+      work: true,
+    };
+  }
+  const held = made.conform ? exemptionsHeld(state, need, made.conform) : null;
+  if (held) {
+    const { writes: asking, ...rest } = held;
+    return { ...said, ...rest, row: null, writes: asking, work: true };
+  }
+  writable(state);
+  return {
+    ...said,
+    row: made.row,
+    next: `${made.row.name} is recorded for ${need}: ${take}, chosen by the builder${screen ? ` and declared in ${chosenItem(screen)}` : ""}; the owner can strike it like any declared choice`,
+    writes: {
+      ...made.files,
+      ...ledgerWith(root, state.intake.file, "blocks", [made.row], state.spelled),
+    },
     work: false,
   };
 }
@@ -937,14 +1032,14 @@ export function documentOf(result, origin) {
 // ---- the call -------------------------------------------------------------------------------------
 
 const CALL =
-  "usage: node intake.mjs --need KEY [words of the need] [--kind component|block] [--by-hand --why SENTENCE] [--file PATH] [--dry-run] [--target DIR] [--json] [--out DIR [--format html|pdf]]\n       node intake.mjs --before [--dry-run] [--target DIR] [--json]\n";
+  "usage: node intake.mjs --need KEY [words of the need] [--kind component|block] [--screen ID] [--by-hand --why SENTENCE] [--file PATH] [--ask] [--dry-run] [--target DIR] [--json] [--out DIR [--format html|pdf]]\n       node intake.mjs --before [--dry-run] [--target DIR] [--json]\n";
 
 // The call as options, or a refusal that says what is wrong with it.
 function optionsOf(call) {
   const flags = call.flags;
   const wrong = (why) => new Refusal(`${why}\n${CALL.trimEnd()}`);
   if (flags["--before"]) {
-    const others = ["--need", "--kind", "--by-hand", "--why", "--file"].filter(
+    const others = ["--need", "--kind", "--by-hand", "--why", "--file", "--screen", "--ask"].filter(
       (flag) => flags[flag] !== undefined,
     );
     if (others.length > 0 || call.words.length > 0) {
@@ -980,6 +1075,11 @@ function optionsOf(call) {
   if (named !== undefined && !insideRoot(call.target, fileOf(named))) {
     throw wrong(`${named} is outside the repository`);
   }
+  const screen = flags["--screen"];
+  if (screen !== undefined) {
+    const problem = chosenScreenProblem(screen);
+    if (problem) throw wrong(`--screen: ${problem}`);
+  }
   const words = call.words.join(" ");
   return {
     need,
@@ -988,6 +1088,8 @@ function optionsOf(call) {
     byHand,
     why: why?.trim() ?? null,
     named: named ?? null,
+    screen: screen ?? null,
+    ask: flags["--ask"] === true,
   };
 }
 
@@ -1000,6 +1102,8 @@ async function main(args) {
       "--by-hand": "switch",
       "--why": "value",
       "--file": "value",
+      "--screen": "value",
+      "--ask": "switch",
       "--before": "switch",
       "--dry-run": "switch",
       ...DOCUMENT_FLAGS,

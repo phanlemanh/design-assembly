@@ -162,7 +162,8 @@ test("core --take and a block taken in are untouched when answers are accepted",
   const take = (...more) =>
     blocks.run("core.mjs", ["--target", dir, "--take", "many-rows", "--need", need, ...more], list);
   assert.equal(
-    blocks.run("intake.mjs", ["--target", dir, "--need", need, "order", "rows"], list).status,
+    blocks.run("intake.mjs", ["--target", dir, "--need", need, "order", "rows", "--ask"], list)
+      .status,
     1,
   );
   assert.ok(blocks.answerSheet(dir, `intake-${need} keep`, list).status <= 1);

@@ -310,7 +310,7 @@ function blockMember() {
   const list = blocks.listIn();
   assert.equal(blocks.join(dir, place, list).status, 0);
   const run = (script, args) => blocks.run(script, ["--target", dir, ...args], list);
-  assert.equal(run("intake.mjs", ["--need", OWN, "order", "rows"]).status, 1);
+  assert.equal(run("intake.mjs", ["--need", OWN, "order", "rows", "--ask"]).status, 1);
   assert.ok(blocks.answerSheet(dir, `intake-${OWN} keep`, list).status <= 1);
   const down = run("core.mjs", ["--take", "many-rows", "--need", OWN]);
   assert.equal(down.status, 0, down.stdout + down.stderr);

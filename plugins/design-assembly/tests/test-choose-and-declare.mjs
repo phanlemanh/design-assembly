@@ -621,3 +621,89 @@ test("criterion 9, after review: a tag that ends its line, a named export list, 
   const red = counted({ screens: quoted, behaviors: "- Empty: say so.\n" });
   assert.match(red, /design\/screens\.yaml:\d+: state 404 of screen returns is not told/);
 });
+
+// ---- spec 0027, criterion 3: the plug the owner chose is declared as used, or why not -----------
+
+const PLUG_ROW = {
+  id: "plug-screen-build",
+  layer: "governance",
+  kind: "judgment",
+  source: "plug:frontend-design",
+  note: "answered by The Owner on 2026-12-04",
+};
+const used = (basis, kind = "rules") => ({
+  kind,
+  what: "Built with the skill frontend-design",
+  where: "src/screens/Returns.tsx:1",
+  basis,
+});
+const plugSheet = (ledger, choices) =>
+  sheetProblem({
+    ledger,
+    branch: branch({ screens_touched: ["returns"], lists_before: [] }),
+    waiting: { rows: [], chosen: [{ ...list("returns"), choices }] },
+    blueprint: null,
+    sources: {},
+    tagged: [],
+  });
+
+test("spec 0027, criterion 3: a screen of this branch whose list does not rest on the chosen plug is red, naming the screen and the plug", () => {
+  const red = plugSheet([PLUG_ROW], []);
+  assert.match(red, /screen returns/);
+  assert.match(red, /frontend-design/);
+  assert.match(red, /decision:plug-screen-build/);
+  // A choice that rests on something else does not say the plug was used.
+  assert.match(plugSheet([PLUG_ROW], [used("the words ledger")]), /frontend-design/);
+  // Used, or why not: either rests on the plug's row, and the gate is green.
+  assert.equal(plugSheet([PLUG_ROW], [used("decision:plug-screen-build")]), null);
+  assert.equal(
+    plugSheet(
+      [PLUG_ROW],
+      [{ ...used("decision:plug-screen-build"), what: "Not used: the skill is not here" }],
+    ),
+    null,
+  );
+});
+
+test("spec 0027, criterion 3: the plugin's own plug, or an empty socket, owes no line", () => {
+  for (const source of ["plug:rules-page", "plug:none"]) {
+    assert.equal(plugSheet([{ ...PLUG_ROW, source }], []), null, source);
+  }
+});
+
+// ---- spec 0027, criterion 8: a component the branch writes outside the library ------------------
+
+const CUSTOMERS = {
+  "src/screens.ts":
+    'export const SCREENS = [\n  { path: "/customers", load: () => import("./customers/Customers") },\n];\n',
+  "src/customers/CustomerTable.tsx": "export function CustomerTable() {\n  return <table />;\n}\n",
+  "src/customers/Customers.tsx":
+    'import { CustomerTable } from "./CustomerTable";\nexport const Customers = () => <CustomerTable />;\n',
+};
+const writes = {
+  branch: { sources_changed: ["src/customers/CustomerTable.tsx", "src/customers/Customers.tsx"] },
+};
+
+test("spec 0027, criterion 8: a component this branch writes outside the library, that a screen uses and the ledger lacks, is red with its file and name", () => {
+  const red = counted({ ...writes, sources: CUSTOMERS });
+  assert.match(red, /src\/customers\/CustomerTable\.tsx:1: CustomerTable/);
+  assert.match(red, /outside the library/);
+  // The ledger has a component for the same need: it is named.
+  const near = counted({
+    ...writes,
+    sources: CUSTOMERS,
+    registry: JSON.stringify({ components: [{ name: "Button" }, { name: "TypedTable" }] }),
+  });
+  assert.match(near, /TypedTable/);
+  // In the library and in the ledger: green.
+  assert.equal(
+    counted({
+      ...writes,
+      sources: CUSTOMERS,
+      registry: JSON.stringify({ components: [{ name: "CustomerTable" }] }),
+    }),
+    null,
+  );
+  // A file this branch does not write is not this branch's.
+  assert.equal(counted({ sources: CUSTOMERS }), null);
+});

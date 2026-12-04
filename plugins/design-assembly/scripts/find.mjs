@@ -332,10 +332,13 @@ function familyStore(root) {
 
 // The pinned sources split by where each stands on the ladder: before the starter kit and the
 // family's store, or after them, each part in the sources' order (spec 0015).
-export function sourcesByPlace(sources) {
+// `named` is the id of the source the owner named (spec 0027): it stands before every other.
+export function sourcesByPlace(sources, named = null) {
+  const isNamed = (source) => named !== null && source.id === named;
+  const ahead = (source) => isNamed(source) || source.ladder_place === "before-starter";
   return {
-    before: sources.filter((source) => source.ladder_place === "before-starter"),
-    after: sources.filter((source) => source.ladder_place !== "before-starter"),
+    before: [...sources.filter(isNamed), ...sources.filter((s) => ahead(s) && !isNamed(s))],
+    after: sources.filter((source) => !ahead(source)),
   };
 }
 
@@ -398,7 +401,7 @@ const entryOf = ({ store, tier, read, items, found, why }) => ({
 // The answer for a machine: what matches, from the nearest store that has anything; what is near,
 // from every store read; and every store, with what was read and why it was not. `from` leaves out
 // the nearer tiers: taking a block in asks the stores beyond the repository's own.
-export function find(root, { words, kind = null, limit = LIMIT, from = 1 }) {
+export function find(root, { words, kind = null, limit = LIMIT, from = 1, named = null }) {
   const asked = String(words ?? "").trim();
   if (kind === "behaviour") {
     return {
@@ -421,7 +424,7 @@ export function find(root, { words, kind = null, limit = LIMIT, from = 1 }) {
   }
   const theme = readTheme(root);
   const pinned = readPinnedSources(root);
-  const { before, after } = sourcesByPlace(pinned);
+  const { before, after } = sourcesByPlace(pinned, named);
   // The stores in the order of the ladder: a source the repository declares before the starter
   // kit is read right after its own store; with nothing declared, the walk is as it always was.
   const tiers = [
@@ -514,7 +517,7 @@ export function find(root, { words, kind = null, limit = LIMIT, from = 1 }) {
 function nextOf(matches) {
   const [first] = matches;
   if (!first) {
-    return "nothing in the store answers this: take a block in for the need with intake --need KEY, which asks the owner and records it in the intake ledger with who approved it and when";
+    return "nothing in the store answers this: take a block in for the need with intake --need KEY, which takes the top of the ladder, records it in the intake ledger and says who chose it and when";
   }
   if (first.tier === 1) return `use ${first.name}, ${first.file ?? "already in the repository"}`;
   if (first.tier === 2) {

@@ -812,6 +812,12 @@ panel, on the screen opened afresh for each press.
   a task that acts in place (a remove) acts on the data the test opened the screen with, and what
   it does there is only said beside the result. A dialog or panel kept in the page hidden, and shown
   by the press, counts as opened by it.
+- **The surface of viewing a record** (spec 0027). Where the structure ledger's row for viewing a
+  record (`view`, for every entity, or one for each entity that agree) puts it on a `dialog` or a
+  `panel`, the test presses the first row of each list screen, as a person opens a record, and
+  reads what opens: a dialog for a row that says `panel`, or a panel for a row that says `dialog`,
+  fails, naming the screen and the row. A screen with no row to press is said beside the result
+  and is not red.
 
 - **The verb of a task** (`button-verbs-by-task`, after SAP Fiori and Carbon). The button that
   opens create, attach or edit and the button that commits it take the verb of their own task. The
@@ -1043,6 +1049,19 @@ or `origin/master`, the first git knows), with what is not committed yet.
   that was made: it holds that one was declared. It covers
   the choices a machine reads: values, components, kinds of screen, states, words and column
   types. Free layout inside one screen is outside it.
+- **`decision-sheet`: a plug the owner chose is used, or says why not** (spec 0027). Where the
+  decision ledger has a row `plug-<socket>` that chose a plug from outside (not the plugin's own,
+  not `none`) at a socket a builder meets on every screen (screen build, content), a screen the
+  branch adds or changes fails while no list of this branch for it has a choice whose basis names
+  `decision:plug-<socket>`: used, or why not. The failure names the screen, the plug and the
+  socket. The rules page and the rules slot of the brief say the same plugs, read the same way.
+- **`decision-sheet`: a component written outside the library** (spec 0027). A source file the
+  branch writes outside the component library that exports a component a screen file uses (a file
+  the screen registry `src/screens.ts` loads, or an app router's `page.tsx`) fails while the
+  component manifest does not have it; a component used only through another file is not seen. The failure names the file, the line, the component and
+  the screens that use it, and a component the manifest has for the same need where there is one;
+  it is green once the component is in the library, recorded in the intake ledger and in the
+  manifest (`make design-components`).
 - **`owner-calls`: the wall.** It fails on a page under `design/patterns` that the branch adds,
   on a root colour line (the last `--primary` of a top-level `:root` block of the stylesheet, as
   written) that differs from the base, on a logo row of `design/sources/` that the branch adds
