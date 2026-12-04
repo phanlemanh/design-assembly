@@ -28,9 +28,10 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { resolveSpec } from "./scoreboard_imports.mjs";
 import {
-  namedByBehaviours,
   pinnedSources,
+  requiredByBehaviours,
   strikeComponents,
   strikeStates,
   strikeValues,
@@ -249,38 +250,24 @@ const isMonorepoAt = (repo, rev) => {
   }
 };
 
-// The components the code of the repository defines at a revision (a function, a constant or a
-// class whose name starts with a capital).
-const definedAt = (repo, rev) => {
-  const found = run(
-    repo,
-    "grep",
-    "-h",
-    "-o",
-    "-E",
-    "(function|const|let|class)[[:space:]]+[A-Z][A-Za-z0-9_]*",
-    rev,
-    "--",
-    "*.tsx",
-    "*.jsx",
-    "*.ts",
-    "*.js",
-  );
-  return new Set(
-    found.stdout
-      .split("\n")
-      .map((line) => /\s([A-Z]\w*)$/.exec(line.trim())?.[1])
-      .filter(Boolean),
-  );
-};
-
 // The components a range defines anew: a build that writes its own Notice did not take the one an
 // older file defined under that name.
 const DEFINITION = /\b(?:function|const|let|class)\s+([A-Z][A-Za-z0-9_]*)/g;
 const definedIn = (lines) =>
   new Set(lines.flatMap((l) => [...l.text.matchAll(DEFINITION)].map((m) => m[1])));
+const defines = (text, name) =>
+  text !== null &&
+  new RegExp(`\\b(?:function|const|let|class)\\s+${name.replace(/[$]/g, "\\$&")}\\b`).test(text);
 
-const withoutAll = (set, gone) => new Set([...set].filter((name) => !gone.has(name)));
+// Whether a use takes a component from the file that defined it before the run: the file itself,
+// or the file its import resolves to (through an index that passes it on). A package is not that
+// file, even when an older file defined a component of the same name.
+const heldBeforeIn = (repo, before) => (use, spec) => {
+  if (!spec) return defines(showAt(repo, before, use.file), use.name);
+  if (spec.namespace) return false;
+  const file = resolveSpec(repo, use.file, spec.from, spec.original);
+  return file !== null && defines(showAt(repo, before, file), spec.original);
+};
 
 const notCompared = (file) => ({ not_compared: `no ${file} to compare with` });
 
@@ -340,12 +327,12 @@ export function countSilent({ repo, base, head, ledgers = null, since = null }) 
     kinds["unregistered-component"] = strikeComponents(uses, {
       textAt: (file) => once(`to:${file}`, () => showAt(repo, to, file)),
       textBefore: (file) => once(`from:${file}`, () => showAt(repo, from, file)),
-      definedBefore: withoutAll(
-        definedAt(repo, before),
-        definedIn(addedLines(repo, before, to, []).filter((l) => /\.(tsx?|jsx?)$/.test(l.file))),
+      definedAnew: definedIn(
+        addedLines(repo, before, to, []).filter((l) => /\.(tsx?|jsx?)$/.test(l.file)),
       ),
+      heldBefore: heldBeforeIn(repo, before),
       pinned: pinnedSources(sourcesOf(ledgers ?? repo)),
-      behaviours: namedByBehaviours(behaviors),
+      behaviours: requiredByBehaviours(behaviors),
     });
   }
 

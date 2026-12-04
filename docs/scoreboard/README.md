@@ -48,7 +48,7 @@ của đường hướng); màn của ca không người quyết không có ô n
 Vệ sinh lượt chạy (mục 26.6): mỗi bản sao lát sàn có cổng riêng cho phép kiểm trình duyệt (`playwright.config.ts` của sàn
 đổi 4173 thành một cổng từ 41730 trở lên, ghi ở `port` của `copies.json`, không cổng nào hai lần trong một hồ sơ), để bản
 sao của nhiều ca chạy cổng cùng lúc; tệp settings của người dựng cấm `pkill` và `killall`, vì người dựng của bản sao khác
-chạy cùng máy. Bản sao là thư mục Claude Code chưa tin, nên nó bỏ qua `permissions.allow` trong `.claude/settings.json` của
+chạy cùng máy; luật Bash chỉ khớp phần đầu của lệnh, nên chúng hẹp cửa chứ không đóng hẳn (`sh -c "pkill …"` lọt). Bản sao là thư mục Claude Code chưa tin, nên nó bỏ qua `permissions.allow` trong `.claude/settings.json` của
 bản sao: tin một thư mục là câu chủ repo trả lời hộp hỏi tin của Claude Code, giữ ở `~/.claude.json` của anh, và công cụ
 không trả lời thay. Người dựng không cần điều ấy: `--allowedTools` cho đủ công cụ, danh sách cấm đến từ `--settings`.
 `--snapshot` chụp thêm các nguồn ghim (`design/sources/*.json`) và sổ quyết định, để `m1` gạch được luật L3 trên bản chụp.
@@ -67,18 +67,21 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
 - **M1, máy đếm ba loại:** giá trị viết thẳng (khi có `design/tokens.json`), linh kiện sổ không có (khi có
   `design/component-registry.json`), trạng thái trang hành vi không kể (khi có `design/behaviors.md`). Thiếu sổ thì loại ấy
   ghi «không so», không ghi 0. Mỗi chỗ đếm có tệp và dòng.
-- **M1, máy tự gạch (mục 26.6):** mỗi loại in `counted` (số đếm đúng như `how` của định nghĩa đọc, tức độ lệch trước khi
-  gạch) và `count` (số còn lại sau khi máy gạch); mỗi chỗ bị gạch nằm trong `struck` kèm luật và lý do, theo các luật người
+- **M1, máy tự gạch (mục 26.6):** mỗi loại in `counted` (số đếm như `how` của định nghĩa đọc, tức độ lệch trước khi
+  gạch; ở repo nhiều gói thì với phạm vi máy chọn, xem dưới) và `count` (số còn lại sau khi máy gạch); mỗi chỗ bị gạch nằm trong `struck` kèm luật và lý do, theo các luật người
   soát đã dùng ở lượt đo nền (`review.md` của hồ sơ lượt đo 2026-12-03): L1 mã của thư viện nền (`components/ui/`,
   `packages/ui/`); L2 phần của một linh kiện ghép (`SheetContent` của `Sheet`), mỗi linh kiện tính một lần; L3 thứ truy được
-  về một dòng sổ (biểu tượng của bộ ghim, linh kiện của nguồn ghim như @reui, linh kiện trang hành vi gọi tên như
-  `PermittedAction`); L4 không phải lựa chọn của bản dựng (thẻ tệp đã vẽ trước bản dựng, linh kiện repo đã có trước lượt đo
-  mà lượt đo không viết lại); L5 trạng thái trang hành vi kể theo dạng riêng (`**Detail:**`). `--since` là commit bản sao
+  về một dòng sổ (biểu tượng của bộ ghim, linh kiện của nguồn ghim như @reui, linh kiện trang hành vi đòi dùng như
+  `PermittedAction`, khi bản dựng không tự viết tên ấy); L4 không phải lựa chọn của bản dựng (thẻ tệp đã vẽ trước bản dựng,
+  linh kiện repo đã có trước lượt đo, lấy từ chính tệp đã định nghĩa nó chứ không từ một gói cùng tên, mà lượt đo không
+  viết lại); L5 trạng thái trang hành vi kể theo dạng riêng (`**Detail:**`). `--since` là commit bản sao
   đứng lúc lượt đo lấy nó; thiếu thì gốc của dải thay. Điều người dựng đã khai (L6) và ô cấu trúc (L7) vẫn là của người soát;
   `machine` là số sau khi gạch, `machine_counted` là số trước.
 - **Repo nhiều gói (monorepo):** khi gốc có `workspaces` hay `pnpm-workspace.yaml` ở HEAD của dải, `m1` đọc mã ở `apps/*/` và
   `packages/*/` (không đọc kiểm thử, cấu hình, mã sinh, thư mục build), và sổ ở `design/` của gốc, nếu không có thì ở
-  `packages/*/design/`; `m3` và `--snapshot --case` đọc danh sách chờ và sổ quyết định ở cả hai chỗ ấy.
+  `packages/*/design/`; `m3` và `--snapshot --case` đọc danh sách chờ và sổ quyết định ở cả hai chỗ ấy. `how` của định nghĩa
+  bản 4 nói giá trị viết thẳng đếm ở `src/`: phạm vi `apps/`, `packages/` là lựa chọn của máy, đã khai, chủ repo gạch được
+  (N1), không phải một lần đổi định nghĩa.
 - **M1, người soát đếm hai loại:** ô cấu trúc không có dòng sổ, và điều người dựng tự khai là chọn không nguồn. Ở định
   nghĩa bản 3 chỉ còn ô cấu trúc không dòng sổ mà không được khai hay hỏi, và người soát gạch mọi chỗ có trong danh sách
   đã khai.

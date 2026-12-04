@@ -2,20 +2,45 @@
 
 ## Nói gọn
 
-Bộ đếm đã sửa tự gạch những gì người soát độc lập gạch tay ở lượt đo nền theo luật L1–L5 và L9. Đếm lại mười bản sao
-của lượt đo nền, số máy để lại sau khi gạch **bằng đúng** số người soát để lại trên mọi màn, mọi nhánh, ở cả độ lệch,
-M3 và D1–D3. Ca c (repo nhiều gói), trước kia máy mù và người soát phải đếm bằng đọc, nay máy đếm được và ra đúng số
-người soát đọc. Phần còn là của người soát vẫn là của người soát: điều người dựng đã khai (L6) và ô cấu trúc (L7,
-mục parked 21, chưa đụng tới vì đổi điều định nghĩa đếm, là việc chủ repo quyết).
+Ở lượt đo nền, người soát độc lập gạch tay phần lớn số máy in: mã của thư viện nền lấy nguyên, phần của một linh kiện ghép,
+thứ truy được về một dòng sổ, thứ không phải lựa chọn của bản dựng, trạng thái trang hành vi đã kể theo dạng riêng, và tệp
+danh sách đã khai bị đếm như câu hỏi. Bộ đếm đã sửa tự gạch những thứ ấy, mỗi chỗ kèm luật và lý do. Đếm lại mười bản sao
+của lượt đo nền, số máy để lại sau khi gạch **bằng đúng** số người soát để lại trên mọi màn, mọi nhánh, ở cả độ lệch, M3
+và D1–D3. Ca c (repo nhiều gói), trước kia máy mù và người soát phải đếm bằng đọc, nay máy đếm được và ra đúng số người soát
+đọc. Hai việc vẫn là của người soát: gạch điều người dựng đã khai, và đếm thêm ô cấu trúc (mục gác lại 21, chưa đụng tới vì
+nó đổi điều định nghĩa đếm, là việc chủ repo quyết).
+
+Ở repo nhiều gói, máy đọc mã ở `apps/` và `packages/`, trong khi `how` của định nghĩa bản 4 nói `src/`. Đó là một lựa chọn
+của máy, đã khai, chủ repo gạch được (N1); không phải một lần đổi định nghĩa. Ở repo một gói, số trước khi gạch đúng như
+`how` đọc.
+
+## Các luật gạch, và máy làm gì với mỗi luật
+
+| Luật của người soát                 | Máy mới làm gì                                                                                                                                                               | Còn lệch                                              |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| L1 mã thư viện nền                  | gạch mọi chỗ dưới `components/ui/`, `packages/ui/`                                                                                                                           | không                                                 |
+| L2 phần của linh kiện ghép          | gạch phần nhập từ cùng mô-đun thư viện với gốc, giữ gốc một lần                                                                                                              | không                                                 |
+| L3 truy được về dòng sổ             | gạch biểu tượng của bộ ghim (cả qua tên biến như `Icon`), linh kiện của nguồn ghim (@reui `Frame`), tên trang hành vi đòi dùng (`PermittedAction`) mà bản dựng không tự viết | không                                                 |
+| L4 không phải lựa chọn của bản dựng | gạch thẻ tệp đã vẽ trước (`<Screen>`), linh kiện repo có trước lượt đo, lấy từ chính tệp đã định nghĩa nó (không từ một gói cùng tên), lượt đo không viết lại (ca c)         | không, sau khi sửa `Notice` và chỗ gạch theo tên trần |
+| L5 trạng thái kể theo dạng riêng    | gạch trạng thái trang hành vi kể `**Detail:**`                                                                                                                               | không                                                 |
+| L6 đã khai                          | không làm: của người soát                                                                                                                                                    | (theo thiết kế)                                       |
+| L7 ô cấu trúc                       | không làm: mục parked 21, chủ repo quyết                                                                                                                                     | (theo thiết kế)                                       |
+| L8 D2 cùng phần khác tên            | so vai trò thay tên thẻ                                                                                                                                                      | không, sau khi sửa hàng bọc linh kiện lọc             |
+| L9 tệp `chosen` không là câu        | không đếm, ghi ở `struck` với luật L9                                                                                                                                        | không                                                 |
+| L10 chỗ máy mù (ca c)               | đọc `apps/`, `packages/`, sổ ở `packages/ui/design/` (phạm vi là lựa chọn của máy, đã khai)                                                                                  | không: số máy bằng số đọc                             |
+
+Trang dưới đây gọi luật bằng mã của bảng này.
 
 **Không phán nào của chín ngưỡng đổi.** Tệp lượt đo đã niêm (`docs/scoreboard/runs/2026-12-03-baseline.json`) và lời chấm
 không sửa; trang này chỉ so.
 
 Hai lỗi của chính bộ đếm mới lộ ra khi đếm lại, đều đã sửa trước khi ra số dưới đây (bài kiểm đỏ ở
-[item-26-6-counters-tests-red-run.txt](item-26-6-counters-tests-red-run.txt), lần đỏ thứ hai và thứ ba):
+[item-26-6-counters-tests-red-run.txt](item-26-6-counters-tests-red-run.txt), lần đỏ thứ hai và thứ ba). Đợt soát độc lập
+của nhánh tìm thêm chỗ gạch theo tên trần (một `Dialog` bản dựng tự viết bị gạch vì trang hành vi nhắc tên ấy, một
+`Notice` lấy từ một gói bị gạch vì màn mẫu có hàm cùng tên); sửa ở lần đỏ thứ tư, đếm lại: không số nào đổi.
 
-- `Notice` ở nhánh C của ca a và ca b bị gạch L4 vì `src/example/ReferenceScreen.tsx` có sẵn một hàm `Notice` riêng của
-  màn mẫu; bản dựng viết `Notice` mới của nó. Nay linh kiện lượt đo định nghĩa lại không bị gạch L4.
+- `Notice` ở nhánh C của ca a và ca b bị gạch là «không phải lựa chọn của bản dựng» (L4) vì `src/example/ReferenceScreen.tsx` có sẵn một hàm `Notice` riêng của
+  màn mẫu; bản dựng viết `Notice` mới của nó. Nay linh kiện lượt đo tự định nghĩa không bị gạch như thế.
 - D2 ở nhánh C của ca b đọc hàng `div` bọc `StatusFilter` là `div`, khác hàng `div` bọc `Label`+`Input` của màn đầu. Nay
   một hàng bọc linh kiện lọc cũng là hàng lọc.
 
@@ -27,7 +52,8 @@ soát gạch. «không so»: nhánh không có sổ để so, như cũ. «mù»:
 
 ### M1 (quyết định im lặng), máy đếm
 
-M1 đã niêm là số sau cả L6 của người soát; máy mới để lại đúng những chỗ người soát gạch bằng L6, nên cột cuối không đổi.
+M1 đã niêm là số sau khi người soát gạch cả điều đã khai (L6); máy mới để lại đúng những chỗ người soát gạch vì đã khai, nên
+cột cuối không đổi.
 
 | Màn              | Nhánh | Máy cũ in | Máy mới (trước → sau khi gạch) | Máy mới gạch                                     | Người soát gạch thêm (L6)                    | M1-machine đã niêm |
 | ---------------- | ----- | --------- | ------------------------------ | ------------------------------------------------ | -------------------------------------------- | ------------------ |
@@ -50,7 +76,7 @@ M1 đã niêm là số sau cả L6 của người soát; máy mới để lại 
 
 ### Độ lệch (máy đếm trên bản dựng với sổ của P)
 
-«Trước khi gạch» giữ đúng nghĩa `deviation-counted` của định nghĩa; số sau khi máy gạch so với `deviation` đã niêm (người
+«Trước khi gạch» là `deviation-counted` như `how` của định nghĩa đọc (ở ca c, với phạm vi `apps/`, `packages/` máy chọn); số sau khi máy gạch so với `deviation` đã niêm (người
 soát gạch, chưa cộng ô cấu trúc L7).
 
 | Màn              | Nhánh | Máy cũ (= deviation-counted đã niêm) | Máy mới (trước → sau khi gạch) | deviation đã niêm    | Khớp           |
@@ -102,21 +128,6 @@ soát gạch, chưa cộng ô cấu trúc L7).
 
 D2 máy cũ đếm 1 ở ca a, b, e vì so tên thẻ (`div` bọc ô lọc với `StatusFilter`); người soát gạch bằng L8. Máy mới so vai
 trò của phần, nên tự ra 0. Đọc theo vai trò là một lựa chọn của máy, như N1 của quyết định 0165: chủ repo có thể gạch.
-
-## So với người soát, theo luật
-
-| Luật của người soát                 | Máy mới làm gì                                                                                                                                | Còn lệch                                  |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| L1 mã thư viện nền                  | gạch mọi chỗ dưới `components/ui/`, `packages/ui/`                                                                                            | không                                     |
-| L2 phần của linh kiện ghép          | gạch phần nhập từ cùng mô-đun thư viện với gốc, giữ gốc một lần                                                                               | không                                     |
-| L3 truy được về dòng sổ             | gạch biểu tượng của bộ ghim (cả qua tên biến như `Icon`), linh kiện của nguồn ghim (@reui `Frame`), tên trang hành vi gọi (`PermittedAction`) | không                                     |
-| L4 không phải lựa chọn của bản dựng | gạch thẻ tệp đã vẽ trước (`<Screen>`), linh kiện repo có trước lượt đo và lượt đo không viết lại (ca c)                                       | không, sau khi sửa `Notice`               |
-| L5 trạng thái kể theo dạng riêng    | gạch trạng thái trang hành vi kể `**Detail:**`                                                                                                | không                                     |
-| L6 đã khai                          | không làm: của người soát                                                                                                                     | (theo thiết kế)                           |
-| L7 ô cấu trúc                       | không làm: mục parked 21, chủ repo quyết                                                                                                      | (theo thiết kế)                           |
-| L8 D2 cùng phần khác tên            | so vai trò thay tên thẻ                                                                                                                       | không, sau khi sửa hàng bọc linh kiện lọc |
-| L9 tệp `chosen` không là câu        | không đếm, ghi ở `struck` với luật L9                                                                                                         | không                                     |
-| L10 chỗ máy mù (ca c)               | đọc `apps/`, `packages/`, sổ ở `packages/ui/design/`                                                                                          | không: số máy bằng số đọc                 |
 
 ## Chín ngưỡng: phán có đổi không
 

@@ -656,8 +656,11 @@ test("M1 strikes what is not the build's choice: a tag the file drew before the 
       "}",
       "",
     ].join("\n"),
-    "src/archive.tsx":
+    "src/archive.tsx": [
+      'import { Panel } from "./kit/Panel";',
+      'import { Earlier } from "./earlier";',
       "export const Archive = () => (\n  <>\n    <Panel />\n    <Earlier />\n    <Fresh />\n  </>\n);\n",
+    ].join("\n"),
   });
   // The repository as the run took it: what an earlier build of the run made is still this run's.
   const result = countSilent({ repo: dir, base, head, since });
@@ -778,4 +781,93 @@ test("M3 does not count the declared list (kind chosen) as a question: it is str
     { id: "chosen-list-1", rule: "L9", why: "a declared list (kind chosen) is not a question" },
   ]);
   assert.ok(!result.repo_level.includes("chosen-list-1"));
+});
+
+// ---- must stay: what the strikes may not take (independent review of item 26.6) ----
+
+test("M1 keeps a build's own component the behaviours page names, and one a package gives under an old sample's name (not L3, not L4)", () => {
+  const dir = repo();
+  const since = commit(dir, {
+    ...LEDGERS,
+    ...APP,
+    "design/behaviors.md":
+      "# Behaviours\n\n- **Loading (loading):** show the shape.\n- **Confirm delete:** ask before acting, with `Dialog`.\n",
+    "src/example/Reference.tsx":
+      "function Notice() {\n  return <p />;\n}\nexport const Reference = () => <Notice />;\n",
+  });
+  const head = commit(dir, {
+    "src/confirm.tsx": [
+      'import { Notice } from "some-ui-kit";',
+      "function Dialog() {",
+      '  return <div role="dialog" />;',
+      "}",
+      "export const Confirm = () => (",
+      "  <>",
+      "    <Dialog />",
+      "    <Notice />",
+      "  </>",
+      ");",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base: since, head, since });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Dialog", "Notice"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {});
+});
+
+test("M1 keeps a build's own parts from a module that is not the base library (not L2)", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, {
+    "src/orders/ui/sheet.tsx":
+      "export const Sheet = () => <aside />;\nexport const SheetBody = () => <div />;\n",
+    "src/orders/Orders.tsx": [
+      'import { Sheet, SheetBody } from "@/orders/ui/sheet";',
+      "export const Orders = () => (",
+      "  <Sheet>",
+      "    <SheetBody />",
+      "  </Sheet>",
+      ");",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Sheet", "SheetBody"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {});
+});
+
+test("M1 keeps an icon of a set no ledger pins, an item of a source no ledger pins, and a name the behaviours page only mentions (not L3)", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    ...LEDGERS,
+    ...APP,
+    "design/behaviors.md":
+      "# Behaviours\n\n- **Loading (loading):** show the shape.\n- **Detail:** unlike the old `Panel`, it opens at the right.\n",
+  });
+  const head = commit(dir, {
+    "src/orders.tsx": [
+      'import { XIcon } from "lucide-react";',
+      'import { Frame } from "@/components/reui/frame";',
+      'import { Panel } from "@/kit/panel";',
+      "export const Orders = () => (",
+      "  <Frame>",
+      "    <XIcon />",
+      "    <Panel />",
+      "  </Frame>",
+      ");",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Frame", "XIcon", "Panel"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {});
 });

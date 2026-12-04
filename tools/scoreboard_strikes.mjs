@@ -7,9 +7,10 @@
 //   L2  a part of a compound component (SheetContent of Sheet): imported from the module that gives
 //       the root, whose name it starts with;
 //   L3  what traces to a ledger row: an icon of the pinned icon set, a component of a pinned registry
-//       source, a component the behaviours page names;
+//       source, a component the behaviours page requires and the run did not define;
 //   L4  not the build's choice: a tag the file drew before the build (a moved line), a component the
-//       repository defined before the run and the run did not define anew;
+//       repository defined before the run, taken from the file that held it (not a package of the
+//       same name), and the run did not define anew;
 //   L5  a state the behaviours page tells in its own form (**Detail:**), not only as **… (detail)**.
 //
 // What a builder declared (L6) and the structure cells (L7) stay the reviewer's. Called by
@@ -17,6 +18,8 @@
 import { importsOf } from "./scoreboard_imports.mjs";
 
 const LIBRARY = /(?:^|\/)components\/ui\/|^packages\/ui\//;
+const LIBRARY_MODULE =
+  /(?:^|\/)components\/ui(?:\/|$)|^@[^/]+\/ui(?:\/|$)|(?:^|\/)packages\/ui(?:\/|$)/;
 export const isLibraryCode = (file) => LIBRARY.test(file);
 
 const pascal = (text) =>
@@ -58,9 +61,19 @@ export const pinnedSources = (sources) => {
   return { icons, registries };
 };
 
-// The names a behaviours page writes as code: `PermittedAction`.
-export const namedByBehaviours = (text) =>
-  new Set([...(text ?? "").matchAll(/`([A-Z][A-Za-z0-9]*)`/g)].map((m) => m[1]));
+// The names a behaviours page requires: written as code after a word that asks for it (with, through,
+// use, via; dùng, qua, bằng), or in a row of a table. A name it only mentions («unlike the old
+// `Panel`») is not a requirement.
+const ASKS = /(?:^|[\s(])(?:with|through|use|uses|using|via|dùng|qua|bằng)(?=[\s:,]|$)/i;
+export const requiredByBehaviours = (text) => {
+  const names = new Set();
+  for (const line of (text ?? "").split("\n")) {
+    for (const m of line.matchAll(/`([A-Z][A-Za-z0-9]*)`/g)) {
+      if (line.trimStart().startsWith("|") || ASKS.test(line.slice(0, m.index))) names.add(m[1]);
+    }
+  }
+  return names;
+};
 
 // The states a behaviours page tells in its own form: a bold English name ending in a colon at the
 // head of a bullet (- **Detail:** …), read as the screen list writes a state (detail, no-results).
@@ -103,9 +116,10 @@ const whyStruck = (use, ctx) => {
   const spec = imports.spec.get(use.name);
   if (spec && !spec.namespace) {
     const segments = spec.from.split("/");
-    // Only a module of a library gives parts: a ui folder or package, or a pinned registry source.
+    // Only a module of a library gives parts: the base library (components/ui, packages/ui, a
+    // package @scope/ui), or a pinned registry source.
     const library =
-      segments.some((segment) => segment === "ui" || /^@[^/]*\/?ui$/.test(segment)) ||
+      LIBRARY_MODULE.test(spec.from) ||
       ctx.pinned.registries.some((one) => segments.some((segment) => one.names.has(segment)));
     const fromSame = [...imports.spec.entries()]
       .filter(([local, other]) => local !== use.name && other.from === spec.from)
@@ -129,15 +143,17 @@ const whyStruck = (use, ctx) => {
     if (icon)
       return { rule: "L3", why: `an icon of the pinned icon set ${icon.id}, through a name` };
   }
-  if (ctx.behaviours.has(use.name)) {
-    return { rule: "L3", why: "the behaviours page names it" };
-  }
   const before = ctx.textBefore(use.file);
   if (before !== null && new RegExp(`<${escape(use.name)}(?![\\w$])`).test(before)) {
     return { rule: "L4", why: "the file drew it before the build" };
   }
-  if (ctx.definedBefore.has(use.name)) {
-    return { rule: "L4", why: "the repository defined it before the run" };
+  // A component the run defined itself is its choice, whatever an older file or the page calls it.
+  if (ctx.definedAnew.has(spec?.original ?? use.name)) return null;
+  if (ctx.behaviours.has(use.name)) {
+    return { rule: "L3", why: "the behaviours page requires it" };
+  }
+  if (ctx.heldBefore(use, spec)) {
+    return { rule: "L4", why: "taken from the file that defined it before the run" };
   }
   return null;
 };

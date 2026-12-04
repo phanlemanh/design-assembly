@@ -155,6 +155,17 @@ const portsTaken = (notes) => {
       .filter(Number.isInteger),
   );
 };
+// Whether nothing on the machine serves on a port now: a run of another notes folder may hold it.
+// Asked of a child process, since the copies are laid synchronously.
+const portFree = (port) =>
+  spawnSync(
+    process.execPath,
+    [
+      "-e",
+      `const s=require("node:net").createServer();s.once("error",()=>process.exit(1));s.listen(${port},"127.0.0.1",()=>s.close(()=>process.exit(0)));`,
+    ],
+    { stdio: "ignore" },
+  ).status === 0;
 // The floor's fixed port, made the copy's own before its first commit; null when the floor has no
 // browser check on that port.
 const ownPort = (dir, port) => {
@@ -176,7 +187,7 @@ const layFloors = (dirs, floor, notes) => {
   const taken = portsTaken(notes);
   let next = FIRST_PORT;
   const ports = dirs.map((dir) => {
-    while (taken.has(next)) next += 1;
+    while (taken.has(next) || !portFree(next)) next += 1;
     taken.add(next);
     return ownPort(dir, next);
   });

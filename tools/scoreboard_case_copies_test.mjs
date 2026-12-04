@@ -18,6 +18,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -647,6 +648,24 @@ test("each floor copy serves its browser check on a port of its own, recorded, s
     record.made.map((copy) => typeof copy.port),
     ["number", "number"],
   );
+});
+
+test("a floor copy never takes a port that something on the machine already serves on", async () => {
+  // Another run, from another notes folder, serves on the first port the tool hands out.
+  const held = createServer();
+  await new Promise((done) => held.listen(41730, "127.0.0.1", done));
+  try {
+    const copies = prepare({
+      caseId: "a",
+      spec: { from: "floor" },
+      root: temp("root"),
+      notes: temp("notes"),
+      floor: floorWithPort,
+    });
+    for (const copy of copies) assert.notEqual(copy.port, 41730);
+  } finally {
+    await new Promise((done) => held.close(done));
+  }
 });
 
 test("the builders' settings deny stopping processes by name, so one builder never stops another's Playwright", () => {

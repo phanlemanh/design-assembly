@@ -27,19 +27,24 @@ câu hỏi (L9), D2 so tên thẻ thay phần (L8). Ở ca c (repo nhiều gói)
 
 ## Decision
 
-- **Giữ nghĩa của định nghĩa bằng hai số.** `m1` in `counted` (số đếm đúng như `how` đọc, tức `deviation-counted`) và
+- **Giữ nghĩa của định nghĩa bằng hai số.** `m1` in `counted` (số đếm như `how` đọc, tức `deviation-counted`) và
   `count` (sau khi máy gạch); mỗi chỗ gạch nằm ở `struck` với luật và lý do. Các luật nằm ở một chỗ:
   `tools/scoreboard_strikes.mjs`. L6 (đã khai) và L7 (ô cấu trúc) vẫn là của người soát; L7 là mục parked 21, chủ repo quyết.
-- **L4 có giới hạn:** linh kiện repo có trước lượt đo chỉ bị gạch khi lượt đo không định nghĩa lại tên ấy (đếm lại tìm ra:
-  `Notice` của màn mẫu và `Notice` bản dựng tự viết là hai linh kiện). `--since` nói commit lượt đo lấy bản sao.
+- **Không gạch theo tên trần:** linh kiện lượt đo tự định nghĩa không bị gạch vì trang hành vi nhắc tên ấy hay vì một tệp cũ
+  có tên ấy (đếm lại và đợt soát độc lập tìm ra: `Notice` của màn mẫu và `Notice` bản dựng tự viết là hai linh kiện; một
+  `Dialog` tự viết không phải `Dialog` trang hành vi đòi). L4 «repo có trước» còn đòi chỗ dùng lấy từ chính tệp đã định
+  nghĩa nó, không từ một gói; trang hành vi chỉ «đòi» khi tên đứng sau một chữ đòi (with, through, use, dùng, qua…) hay
+  trong một hàng bảng. `--since` nói commit lượt đo lấy bản sao.
 - **M3:** tệp loại `chosen` không đếm, ghi ở `struck` với L9.
 - **D2 so vai trò của phần** (`roleOf` ở `tools/scoreboard_render.mjs`): tiêu đề; hàng lọc (ô nhập, hay linh kiện tên
   Filter/Search, kể cả khi nằm trong một hàng bọc); chi tiết; bảng; còn lại giữ tên. Tên thẻ vẫn in ở `layout`. Đây là lựa
   chọn của máy như N1 của 0165.
 - **Repo nhiều gói:** gốc có `workspaces` hay `pnpm-workspace.yaml` thì đọc mã ở `apps/*/`, `packages/*/`, sổ ở `design/`
-  của gốc hay `packages/*/design/`; `m3` và `--snapshot --case` đọc cả hai chỗ.
-- **Vệ sinh lượt chạy:** mỗi bản sao sàn một cổng riêng (từ 41730, ghi ở `copies.json`); người dựng bị cấm `pkill`,
-  `killall`. Công cụ không tin thư mục bản sao thay chủ repo: đó là câu anh trả lời hộp hỏi tin của Claude Code; người dựng
+  của gốc hay `packages/*/design/`; `m3` và `--snapshot --case` đọc cả hai chỗ. `how` của định nghĩa bản 4 nói `src/` cho
+  giá trị viết thẳng: phạm vi này là lựa chọn của máy, đã khai, chủ repo gạch được (N1), không phải đổi định nghĩa. Phần lỗi
+  của plugin (từ chối danh sách đã khai khi chưa có `screens.yaml`) vẫn ở mục gác lại.
+- **Vệ sinh lượt chạy:** mỗi bản sao sàn một cổng riêng (từ 41730, bỏ qua cổng đang có máy chủ khác nghe, ghi ở `copies.json`); người dựng bị cấm `pkill`,
+  `killall` (luật Bash chỉ khớp đầu lệnh: hẹp cửa, không đóng hẳn). Công cụ không tin thư mục bản sao thay chủ repo: đó là câu anh trả lời hộp hỏi tin của Claude Code; người dựng
   không cần, vì `--allowedTools` và `--settings` đủ.
 - **Xu hướng** (`--trend`) xếp theo ca rồi thứ tự dựng.
 

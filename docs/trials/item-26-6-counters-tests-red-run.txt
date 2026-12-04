@@ -476,3 +476,35 @@ make: *** [scoreboard-check] Error 1
 ✖ D2: a row that wraps a filter component is a filter row, as one that holds the fields themselves (255.092208ms)
     actual: 1,
     expected: 0,
+
+
+# Fourth red run (independent review of the branch: strikes on a bare name, must-stay cases):
+# node --test tools/scoreboard_count_test.mjs
+✖ M1 keeps a build's own component the behaviours page names, and one a package gives under an old sample's name (not L3, not L4) (468.3835ms)
+✖ M1 keeps a build's own parts from a module that is not the base library (not L2) (512.851125ms)
+✖ M1 keeps an icon of a set no ledger pins, an item of a source no ledger pins, and a name the behaviours page only mentions (not L3) (532.209875ms)
+ℹ tests 29
+ℹ pass 26
+ℹ fail 3
+✖ failing tests:
+✖ M1 keeps a build's own component the behaviours page names, and one a package gives under an old sample's name (not L3, not L4) (468.3835ms)
+    actual: [],
+    expected: [ 'Dialog', 'Notice' ],
+✖ M1 keeps a build's own parts from a module that is not the base library (not L2) (512.851125ms)
+    actual: [ 'Sheet' ],
+    expected: [ 'Sheet', 'SheetBody' ],
+✖ M1 keeps an icon of a set no ledger pins, an item of a source no ledger pins, and a name the behaviours page only mentions (not L3) (532.209875ms)
+    actual: [ 'Frame', 'XIcon' ],
+    expected: [ 'Frame', 'XIcon', 'Panel' ],
+
+
+# Fifth red run (review nit: a port another run already serves on):
+# node --test tools/scoreboard_case_copies_test.mjs
+✖ a floor copy never takes a port that something on the machine already serves on (504.040125ms)
+ℹ tests 20
+ℹ pass 19
+ℹ fail 1
+✖ failing tests:
+✖ a floor copy never takes a port that something on the machine already serves on (504.040125ms)
+    actual: 41730,
+    expected: 41730,

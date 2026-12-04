@@ -1619,6 +1619,13 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: lời mức repo ngày 2026-12-02 ở ca a và b mang ngày 2026-12-03 trong design/structure.yaml.",
       "group": "small"
+    },
+    {
+      "on": "2026-12-03",
+      "what": "Plugin từ chối danh sách đã khai (chosen-*.json) khi kho chưa có screens.yaml, nên ở repo nhiều gói người dựng chỉ khai được trong lời đáp cuối. Là lỗi của plugin, phần còn lại của mục gác lại về monorepo mà mục 26.6 sửa ở công cụ đo.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: công cụ đo đọc được lời đáp cuối, và người soát gạch điều đã khai từ đó. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: ca c (CRM), lời đáp cuối của người dựng P (build-c-campaign-sheet-P.json).",
+      "group": "breadth"
     }
   ]
 }
