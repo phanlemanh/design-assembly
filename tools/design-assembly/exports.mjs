@@ -35,7 +35,10 @@ const SOURCES = {
   sources: "design/sources",
   theme: "design/theme.json",
 };
+// What the files themselves say: the same in every repository, so that a file reads the same
+// wherever it is written. A gate's line names the repository's own command (`writer`).
 const AGAIN = "write it again with make design-exports";
+const againWith = (writer) => (writer ? `write it again with ${writer}` : AGAIN);
 const STAMP = /written from the design ledgers at ([0-9a-f]{12})/i;
 const OWNER = "design-assembly";
 // The steps of the type scale from which a size is a heading's.
@@ -562,21 +565,23 @@ const bare = (text) => String(text).replace(/\s+/g, "");
 // Why one export file is not what the ledgers give, or null: written from another state of the
 // ledgers (its stamp says which), or changed by hand. A document is compared without its
 // whitespace, so a formatter may lay it out again; a data file is compared by its data.
-export function exportProblem(inputs, name, file, text) {
-  if (text === null || text === undefined) return `${file} is missing: ${AGAIN}`;
+// `writer` is how the repository writes the exports again, as its gate runs it.
+export function exportProblem(inputs, name, file, text, writer = null) {
+  const again = againWith(writer);
+  if (text === null || text === undefined) return `${file} is missing: ${again}`;
   const expected = exportFiles(inputs, name)[file];
   if (expected === undefined) return `${file} is no export of the design ledgers`;
   const now = stampOf(inputs);
   const was = stampIn(text);
   if (was !== now) {
-    return `${file} was written from the design ledgers at ${was ?? "no stamp"}; they are now at ${now}: ${AGAIN}`;
+    return `${file} was written from the design ledgers at ${was ?? "no stamp"}; they are now at ${now}: ${again}`;
   }
   const same = file.endsWith(".json")
     ? JSON.stringify(parse(text)) === JSON.stringify(parse(expected))
     : bare(text) === bare(expected);
   return same
     ? null
-    : `${file} differs from what the design ledgers give: it was changed by hand; ${AGAIN}`;
+    : `${file} differs from what the design ledgers give: it was changed by hand; ${again}`;
 }
 
 // The exports the tool data does not hold, one line each: every export is held by a check of its

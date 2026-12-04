@@ -802,10 +802,10 @@
     },
     {
       "version": "0.123.0",
-      "templates": "e0f2d9549519b3749b38fb07f167feeceef93efd",
-      "scripts": "f1e31823dce34c09ef35cc92a269c356ad94b09c",
-      "tool": "976418edfea13036c88cdf14865d7e20e97df3da",
-      "note": "The builder's contract on any repository (item 26.7). decide --chosen declares a list on a repository that keeps no ledger of screens yet, by the screen id the builder gives, and says so; an easy question that --ask sends back now names a call that works there. The gate and the rules page name the commands the repository has: a make target where its Makefile runs the gate step, else the tool's own line (node tools/design-assembly/components.mjs --write, and the same for tokens and columns) and the gate's package script; the rules page says to run the gate before every commit and to commit the component ledger with the component. Every command reads the tool stamp first: a plugin older than the version the repository adopted names both versions and stops, writing nothing; help is still help."
+      "templates": "8615cd2f8c7172520c126e95037767132132513a",
+      "scripts": "5e2808ed92f2d2fd39f1ef940d3563f0d0408cb9",
+      "tool": "7cac951adc59a34a2c3f68da21b86500ee00f823",
+      "note": "The builder's contract on any repository (item 26.7). decide --chosen declares a list on a repository that keeps no ledger of screens yet, by the screen id the builder gives, and says so; an easy question that --ask sends back now names a call that works there. The gate's lines and the rules page name the commands the repository has: a make target where its Makefile runs the gate step, else the tool's own line (node tools/design-assembly/components.mjs --write, and the same for tokens, columns and exports) and the gate's package script; the rules page says to run the gate before every commit and to commit the component ledger with the component. What the exports themselves say and the source lines of ledger rows still name the make target. Every command reads the tool stamp first, the nearest one at or above its target up to the top of the checkout (the specimen sheet and the saved design file reader too): a plugin older than the version the repository adopted names both versions and stops, writing nothing; help is still help. A copy older than 0.123.0 does not know the guard."
     }
   ]
 }

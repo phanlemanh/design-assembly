@@ -23,6 +23,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { STAMP, VERSION } from "../scripts/stamp.mjs";
+import { exportProblem } from "../templates/tools/design-assembly/exports.mjs";
 import { WRITERS } from "../templates/tools/design-assembly/host-make.mjs";
 import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
@@ -32,6 +33,8 @@ const PLUGIN = path.resolve(HERE, "..");
 const ROOT = path.resolve(PLUGIN, "../..");
 const ADOPT = path.join(PLUGIN, "scripts/adopt.mjs");
 const DECIDE = path.join(PLUGIN, "scripts/decide.mjs");
+const SPECIMEN = path.join(PLUGIN, "scripts/specimen.mjs");
+const SAVED = path.join(PLUGIN, "scripts/saved-design-file.mjs");
 const RULES = ".claude/rules/design-assembly.md";
 const DAY = "2026-12-04";
 
@@ -214,8 +217,24 @@ test("26.7, 2: a component a builder adds is named by the gate with the command 
   assert.match(said, /node tools\/design-assembly\/components\.mjs --write/);
   const write = node(dir, "tools/design-assembly/components.mjs", "--write");
   assert.equal(write.status, 0, write.stderr);
-  const green = node(dir, "tools/design-assembly/check.mjs");
-  assert.doesNotMatch(`${green.stdout}${green.stderr}`, /component-manifest:/);
+  const after = node(dir, "tools/design-assembly/check.mjs");
+  const left = `${after.stdout}${after.stderr}`;
+  assert.doesNotMatch(left, /component-manifest:/);
+  // What is left is exactly the component's row of the intake ledger, and the gate names its
+  // command; nothing else is red.
+  const problems = left.split("\n").filter((line) => /^ {2}\S+: /.test(line));
+  assert.deepEqual(
+    problems.map((line) => line.trim().split(":")[0]),
+    ["ledger-shapes"],
+    left,
+  );
+  assert.match(problems[0], /ActivitySheet.*no row of the intake ledger.*intake --need KEY/);
+});
+
+test("26.7, 2: an export of the ledgers names the command this repository runs to write it again", () => {
+  const line = "node tools/design-assembly/exports.mjs --write";
+  assert.match(exportProblem({}, "suite", "DESIGN.md", null, line), new RegExp(line));
+  assert.match(exportProblem({}, "suite", "DESIGN.md", null), /make design-exports/);
 });
 
 test("26.7, 2: the rules page of a repository with no Makefile names its own gate and writers, and says to run the gate before a commit", () => {
@@ -251,6 +270,27 @@ test("26.7, 3: a plugin older than the repository's stamp says so and stops, wri
   assert.ok(!waitingFiles(dir).some((name) => name.startsWith("chosen-campaign")));
   // Help is still help.
   assert.equal(node(dir, DECIDE, "--target", dir, "--help").status, 0);
+  // The specimen sheet stops there too, drawing nothing; so does the reader of a saved design file.
+  const drawn = node(dir, SPECIMEN, "--target", dir, "--plan");
+  assert.equal(drawn.status, 2, drawn.stdout);
+  assert.match(drawn.stderr, /999\.0\.0/);
+  assert.equal(drawn.stdout, "");
+  put(dir, "design/saved.fig", "not a design file");
+  const saved = node(dir, SAVED, path.join(dir, "design/saved.fig"));
+  assert.equal(saved.status, 2);
+  assert.match(saved.stderr, /999\.0\.0/);
+  assert.equal(saved.stdout, "");
+});
+
+test("26.7, 3: a call aimed at one package of a workspace finds the stamp at the repository's root", () => {
+  const dir = workspace();
+  const stamp = JSON.parse(readFileSync(path.join(dir, STAMP), "utf8"));
+  put(dir, STAMP, `${JSON.stringify({ ...stamp, version: "999.0.0" }, null, 2)}\n`);
+  const member = path.join(dir, "apps/web");
+  const ran = node(member, DECIDE, "--target", member);
+  assert.equal(ran.status, 2, ran.stdout);
+  assert.match(ran.stderr, /999\.0\.0/);
+  assert.match(ran.stderr, /design\/tool-stamp\.json/);
 });
 
 test("26.7, 3: the rules page sends the builder to the plugin the repository adopted, by its stamp", () => {
@@ -258,6 +298,8 @@ test("26.7, 3: the rules page sends the builder to the plugin the repository ado
   const page = readFileSync(path.join(dir, RULES), "utf8");
   assert.match(page, /design\/tool-stamp\.json/);
   assert.match(page, /never a copy .* elsewhere on (the|this) machine/);
+  // Only a copy that knows the guard stops: one from 0.123.0 on. The page does not promise more.
+  assert.match(page, /from\s+(design-assembly\s+)?0\.123\.0\s+on/);
 });
 
 test("26.7, 2: each line the rules page names for a repository with no Makefile is the line its make target runs", () => {

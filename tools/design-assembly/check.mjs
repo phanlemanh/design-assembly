@@ -674,6 +674,7 @@ const KINDS = {
         check.name,
         check.file,
         state.files?.[check.file],
+        writerCommand(state.makefile, "design-exports"),
       );
       // The first export also says which exports the tool data has stopped holding.
       const listed = (state.theme?.checks?.[id] ?? []).filter((item) => item.kind === "export");

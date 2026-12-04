@@ -10,7 +10,7 @@ sources:
   - plugins/design-assembly/tests/test-builder-on-any-repo.mjs
 ---
 
-# 0173 Giao kèo của người dựng đứng được trên mọi repo, và chỉ với plugin repo đã nhận
+# 0174 Giao kèo của người dựng đứng được trên mọi repo, và chỉ với plugin repo đã nhận
 
 ## Status
 
@@ -42,7 +42,9 @@ chỗ giao kèo của người dựng gãy:
   ngoài thư viện nói lệnh ấy; trang luật của tuyến adopt nói cổng của repo (`bun run design:check`), các lệnh ghi lại,
   bảo chạy cổng trước mỗi commit, và bảo commit tệp sổ linh kiện cùng linh kiện.
 - **Chỉ plugin repo đã nhận.** Mọi lệnh của plugin đọc dấu `design/tool-stamp.json` trong khế ước chung
-  (`scripts/command.mjs`): plugin cũ hơn phiên bản dấu ghi thì nói hai phiên bản, nói chạy qua kỹ năng của plugin phiên
+  (`scripts/command.mjs`; cả `specimen.mjs` và `saved-design-file.mjs`, hai lệnh không đi qua khế ước ấy). Dấu là
+  dấu gần nhất ở thư mục đích hay phía trên, tới gốc của bản checkout, nên lệnh nhắm vào một gói của workspace vẫn
+  thấy dấu ở gốc. Plugin cũ hơn phiên bản dấu ghi thì nói hai phiên bản, nói chạy qua kỹ năng của plugin phiên
   đã nạp, rồi dừng với mã 2, không đọc không ghi gì; `--help` vẫn chạy. Plugin mới hơn dấu vẫn chạy như trước: từng phần
   repo chưa biết đã có lời từ chối riêng (`toolPredates`) và bảo nâng cấp. Trang luật nói cùng điều ấy bằng lời.
 
@@ -50,6 +52,8 @@ chỗ giao kèo của người dựng gãy:
 
 - Bản sao plugin cũ hơn 0.123.0 không biết lời chặn này; nó vẫn chạy nếu người dựng gọi nó. Lời của trang luật là chỗ
   duy nhất giữ đường ấy cho tới khi bản sao cũ rời máy (giới hạn `older-plugin-copies-do-not-stop`).
+- Lời của chính các tệp xuất (DESIGN.md, gói hệ thống) và nguồn của các dòng sổ quyết định vẫn nói `make design-*`:
+  chúng phải giống nhau ở mọi repo; chỉ dòng cổng nói lệnh của repo.
 - Ở repo không có sổ màn, id màn trong danh sách khai không được đối chiếu với gì; gõ sai là hai danh sách
   (giới hạn `chosen-screen-unchecked-without-ledger`).
 - Repo không có Makefile vẫn không tự chạy `design:check` trong lệnh kiểm của nó (giới hạn

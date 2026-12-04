@@ -9015,7 +9015,7 @@
       "severity": "medium",
       "plan": "keep",
       "opened": "2026-12-04",
-      "where": ["d0173", "scripts/command.mjs"],
+      "where": ["d0174", "scripts/command.mjs"],
       "status": "open",
       "note": "A command of the plugin stops on a repository whose tool stamp names a later version, but only from version 0.123.0 on: a copy older than that, such as one left in the machine's plugin cache, does not know the guard and still runs when a builder calls it by its path. Only the words of the rules page keep a builder on the plugin its session loaded until such a copy leaves the machine."
     },
@@ -9026,7 +9026,7 @@
       "severity": "low",
       "plan": "keep",
       "opened": "2026-12-04",
-      "where": ["d0173", "scripts/decide.mjs"],
+      "where": ["d0174", "scripts/decide.mjs"],
       "status": "open",
       "note": "Where the repository keeps no ledger of screens, decide --chosen takes the screen id the builder gives and checks it against nothing: two spellings of one screen make two lists, and nothing joins them to a screen until the ledger is there."
     }

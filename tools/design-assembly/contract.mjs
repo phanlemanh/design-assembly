@@ -146,7 +146,8 @@ export const LEDGERS = {
     file: "design/tokens.json",
     question: "which values exist",
     born: BORN.floor,
-    writer: "make design-tokens, from the stylesheet",
+    writer:
+      "make design-tokens, or node tools/design-assembly/tokens.mjs --write with no Makefile, from the stylesheet",
     // The Design Tokens Community Group format carries no version of its own.
     version: null,
     format: "tokens",
@@ -155,7 +156,8 @@ export const LEDGERS = {
     file: "design/component-registry.json",
     question: "which components exist, where, and of what",
     born: BORN.floor,
-    writer: "make design-components, from the source",
+    writer:
+      "make design-components, or node tools/design-assembly/components.mjs --write with no Makefile, from the source",
     version: 2,
     // The acceptance kit reads the version as a string and refuses any key beside these two.
     root: {
@@ -196,7 +198,8 @@ export const LEDGERS = {
     file: "design/columns.json",
     question: "how each column type is aligned and how wide it starts, and each field's type",
     born: BORN.firstEntry,
-    writer: "make design-columns, from the data model",
+    writer:
+      "make design-columns, or node tools/design-assembly/columns.mjs --write with no Makefile, from the data model",
     version: 1,
     root: {
       version: required(number),

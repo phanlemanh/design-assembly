@@ -11,7 +11,7 @@
 //        names this reader and the plugin's version, for a person who keeps the export; ends with
 //        0, or 2 when refused
 import { Buffer } from "node:buffer";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import process, { argv, stderr, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
@@ -520,11 +520,42 @@ const PLUGIN_FILE = path.join(
 export const readByLine = () =>
   `the saved design file reader of design-assembly ${JSON.parse(readFileSync(PLUGIN_FILE, "utf8")).version}`;
 
+// Why this reader does not read a file of a repository that adopted a later plugin, or null: the
+// guard of the common contract (olderThanStamp of stamp.mjs), written again here because the
+// reader imports only Node's own modules. The stamp is the nearest at or above the file's folder,
+// up to the top of its checkout.
+function olderThanStamp(dir) {
+  const STAMP = "design/tool-stamp.json";
+  let at = path.resolve(dir);
+  while (!existsSync(path.join(at, STAMP))) {
+    const up = path.dirname(at);
+    if (existsSync(path.join(at, ".git")) || up === at) return null;
+    at = up;
+  }
+  let stamped;
+  try {
+    stamped = String(JSON.parse(readFileSync(path.join(at, STAMP), "utf8")).version);
+  } catch {
+    return null;
+  }
+  const mine = JSON.parse(readFileSync(PLUGIN_FILE, "utf8")).version;
+  const [a, b] = [mine, stamped].map((one) => one.split(".").map(Number));
+  const first = a.findIndex((part, index) => part !== b[index]);
+  if (first === -1 || !((b[first] ?? 0) > (a[first] ?? 0))) return null;
+  return `this is design-assembly ${mine}, older than the ${stamped} this repository adopted (${STAMP}): it is not the plugin the repository runs. Run the one this session loaded, never a copy found elsewhere on the machine. Nothing was read`;
+}
+
 function main(args) {
   if (args.length !== 1 || args[0].startsWith("-")) {
     stderr.write(
       "usage: saved-design-file.mjs FILE: reads the variables of a saved design file, prints them as JSON\n",
     );
+    return 2;
+  }
+  // A plugin older than the one the repository holding the file adopted reads nothing.
+  const older = olderThanStamp(path.dirname(path.resolve(args[0])));
+  if (older) {
+    stderr.write(`saved-design-file: ${clean(older, Infinity)}\n`);
     return 2;
   }
   try {

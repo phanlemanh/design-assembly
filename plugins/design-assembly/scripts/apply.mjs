@@ -2077,7 +2077,8 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     "The `/design-assembly:<name>` commands this page names are those of the plugin this",
     `repository adopted, the version \`${STAMP}\` names: run them through the skills of the`,
     "plugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy",
-    "older than that version says so and stops.",
+    "from 0.123.0 on that is older than that version says so and stops; an older copy does not",
+    "know to, and runs.",
     ...(facts.workspace
       ? [
           "",
