@@ -11,9 +11,12 @@
 // Usage: node tools/design-assembly/structure-record.mjs --entity NAME --task TASK
 //          --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE]
 //          [--screen ID] [--keys key=spelling,...] --said "<the owner's words as said>"
-//          [--json] [--target DIR]
+//          [--on YYYY-MM-DD] [--json] [--target DIR]
 //        node tools/design-assembly/structure-record.mjs --waiting ID [--keys ...] [--json]
 //          [--target DIR]
+// `--on` is the day the owner said the words, today without it (spec 0029): a day after today, or
+// one that is no day, is refused. Each call that writes adds an entry on top of the release notes,
+// design/release-notes.md, and keeps every byte of the entries below.
 // Ends with 0 once the row is written, and with 2 on a refusal, a wrong call, a ledger of a newer
 // shape, or a repository it cannot read.
 import {
@@ -28,6 +31,7 @@ import path from "node:path";
 import process, { argv, cwd, stderr, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { notesWith, RELEASE_NOTES } from "./release-notes.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
   ENTRIES,
@@ -46,12 +50,12 @@ import {
   THEN,
 } from "./screen-ledger.mjs";
 import { Refusal, STRUCTURE_KEYS, structureFactsOf } from "./structure-facts.mjs";
-import { readWaiting, REPOSITORY_LAYOUT } from "./waiting.mjs";
+import { isDay, readWaiting, REPOSITORY_LAYOUT } from "./waiting.mjs";
 
 // The shape of what --json gives, as the seam in references/contract.md states it.
 export const STRUCTURE_RECORD_VERSION = 2;
 const USAGE =
-  'Usage: structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...] --said "<words>" [--json] [--target DIR]\n   or: structure-record.mjs --waiting ID [--keys key=spelling,...] [--json] [--target DIR]\n--said takes the next argument as the words said, even when it starts with --\n';
+  'Usage: structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...] --said "<words>" [--on YYYY-MM-DD] [--json] [--target DIR]\n   or: structure-record.mjs --waiting ID [--keys key=spelling,...] [--json] [--target DIR]\n--said takes the next argument as the words said, even when it starts with --\n';
 const VALUES = [
   "entity",
   "task",
@@ -63,6 +67,7 @@ const VALUES = [
   "entry",
   "screen",
   "said",
+  "on",
   "waiting",
 ];
 const LISTED = { surface: SURFACES, mode: MODES, then: THEN, save: SAVE };
@@ -154,14 +159,57 @@ export function answerProblem(call, screenIds) {
 // Writes the answer into the repository at `root`, or refuses. Gives the file, the row and how
 // many rows it replaced.
 export function recordAnswer(root, call) {
-  const made = answerText(root, call);
+  const today = new Date().toISOString().slice(0, 10);
+  const on = call.on ?? today;
+  if (!isDay(on)) {
+    throw new Refusal(
+      `--on takes a day written YYYY-MM-DD, and ${on} is not one; nothing was written`,
+    );
+  }
+  if (on > today) {
+    throw new Refusal(
+      `--on ${on} is after today, ${today}: words are not said ahead; nothing was written`,
+    );
+  }
+  const made = answerText(root, call, on);
   writeText(root, made.file, made.text);
+  const rule = `structure:${made.row.entity}/${made.row.task}`;
+  writeText(
+    root,
+    RELEASE_NOTES,
+    notesWith(root, {
+      on,
+      title: `rule written: \`${rule}\``,
+      what: `\`${rule}\` ${made.replaced > 0 ? "replaced" : "written"}: surface ${made.row.surface}, mode ${made.row.mode}`,
+      why: `«${call.said}»`,
+      screens: screensOf(root, made.row, call.keys),
+      marker: { kind: "rule" },
+    }),
+  );
   return {
     version: STRUCTURE_RECORD_VERSION,
     file: made.file,
     row: made.row,
     replaced: made.replaced,
   };
+}
+
+// The screens a row of the structure ledger reaches, as the facts of the structure trace them.
+function screensOf(root, row, keys = {}) {
+  try {
+    return [
+      ...new Set(
+        structureFactsOf(root, {}, keys)
+          .pairs.filter(
+            (pair) =>
+              (row.entity === EVERY_ENTITY || pair.entity === row.entity) && pair.task === row.task,
+          )
+          .flatMap((pair) => pair.screens ?? []),
+      ),
+    ];
+  } catch {
+    return row.screen ? [String(row.screen)] : [];
+  }
 }
 
 // The answer as the ledger would hold it, or a refusal, and nothing written: the file, its text
@@ -310,6 +358,17 @@ export function recordWaiting(root, call) {
     decided: `waiting:${id}`,
   }));
   const { file, replaced } = writeRows(root, EVERY_ENTITY, rows);
+  writeText(
+    root,
+    RELEASE_NOTES,
+    notesWith(root, {
+      on: new Date().toISOString().slice(0, 10),
+      title: `rows proposed for every entity, waiting on ${id}`,
+      what: rows.map((row) => `\`structure:*/${row.task}\` ${row.surface}, ${row.mode}`).join("; "),
+      why: `the question ${id} proposes them; the owner's words replace them`,
+      marker: { kind: "rule" },
+    }),
+  );
   return { version: STRUCTURE_RECORD_VERSION, file, rows, replaced };
 }
 

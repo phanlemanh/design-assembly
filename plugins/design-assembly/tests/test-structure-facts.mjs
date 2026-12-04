@@ -476,3 +476,37 @@ test("in a ledger kept as a folder, an entity whose file would be the shared one
     "version: 1\n",
   );
 });
+
+// ---- spec 0029, criterion 13: words said another day keep their day ------------------------------
+
+test("criterion 13: --on keeps the day the owner spoke; a day after today or no day is refused; without it, today", () => {
+  const call = (root, ...extra) =>
+    run(RECORD, root, [
+      "--entity",
+      "Listing",
+      "--task",
+      "create",
+      "--surface",
+      "panel",
+      "--mode",
+      "draft",
+      "--said",
+      "trong ngăn",
+      ...extra,
+    ]);
+  const root = sample();
+  const said = call(root, "--on", "2026-11-28");
+  assert.equal(said.status, 0, said.stderr);
+  assert.equal(pair(facts(root), "Listing", "create").row.decided, "«trong ngăn», 2026-11-28");
+  for (const day of ["2026-12-31", "28/11/2026", "2026-02-30"]) {
+    const other = sample();
+    const before = readFileSync(path.join(other, "design/structure.yaml"), "utf8");
+    const refused = call(other, "--on", day);
+    assert.equal(refused.status, 2, day);
+    assert.match(refused.stderr, /--on/, day);
+    assert.equal(readFileSync(path.join(other, "design/structure.yaml"), "utf8"), before, day);
+  }
+  const plain = sample();
+  assert.equal(call(plain).status, 0);
+  assert.equal(pair(facts(plain), "Listing", "create").row.decided, `«trong ngăn», ${DAY}`);
+});

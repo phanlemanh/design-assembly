@@ -38,6 +38,7 @@ import {
   readPinnedSources,
 } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import { adopted, blueprint, floor, guided, listIn, OWNER } from "./helpers/core-family.mjs";
+import { beforeReleaseNotes } from "./helpers/before-release-notes.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -600,6 +601,7 @@ for (const version of ["0.69.0", "0.70.0"]) {
     const archive = execFileSync("git", ["-C", ROOT, "archive", OLD_RELEASE.tool]);
     execFileSync("tar", ["-x", "-C", tool], { input: archive });
     put(dir, "design/tool-stamp.json", pretty({ version, tree: OLD_RELEASE.tool }));
+    beforeReleaseNotes(dir);
     put(dir, "index.html", '<link rel="icon" href="/favicon.svg" />\n');
     put(dir, FAVICON, MARK_SVG);
     put(dir, MARK, MARK_SVG);

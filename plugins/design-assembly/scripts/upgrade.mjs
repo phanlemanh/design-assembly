@@ -51,6 +51,13 @@ import { adapter as browser } from "../templates/tools/design-assembly/adapters/
 import { INTAKE_LEDGER } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { readSources } from "../templates/tools/design-assembly/governance.mjs";
 import { LEDGER, parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
+import {
+  addEntry,
+  labelsOf,
+  RELEASE_NOTES,
+  RELEASE_NOTES_CHECK,
+} from "../templates/tools/design-assembly/release-notes.mjs";
+import { stampVersions, uncoveredSteps } from "./release-parts.mjs";
 import { ICONS_ROW, iconsDecision } from "./icon-use.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { regenerated as tokensNow } from "../templates/tools/design-assembly/tokens.mjs";
@@ -92,7 +99,10 @@ const ADDED_CHECKS = {
     "when a file of the mark a logo row of the sources ledger pins has another hash, is gone, or leads out of the repository",
   [LOGO_USE_CHECK.kind]:
     "when a page icon the build declares, or an image the app frame imports, is no file of a logo row",
+  [RELEASE_NOTES_CHECK.kind]: `when a branch changes a rule and adds no entry on top of ${RELEASE_NOTES}, or changes an entry already there`,
 };
+// How many of the book's words a repository's own words file still lacks are named in the entry.
+const WORDS_SHOWN = 8;
 // The gate step the plugin installs beside the tool: upgrade writes it too, whole, when it differs.
 const GATE_SOURCE = path.join(PLUGIN, "templates", GATE_STEP);
 
@@ -438,6 +448,8 @@ export async function upgradePlan(root, accept = {}) {
         // What the rows of the sources ledger call for: the pins of the mark and the mark's use,
         // the pin of each icon set (spec 0017). Asked of the one place that says so.
         ...sourceRowChecks(root),
+        // A branch that changes a rule adds an entry to the release notes (spec 0029).
+        RELEASE_NOTES_CHECK,
       ].filter((added) => !shapes.some((check) => check?.kind === added.kind))
     : [];
   const checksAdded = missing.map((added) => ({ row: "ledger-shapes", kind: added.kind }));
@@ -494,6 +506,22 @@ export async function upgradePlan(root, accept = {}) {
       });
     }
   }
+  // A real upgrade, one that brings the tool or its stamp, adds an entry on top of the release
+  // notes (spec 0029): said in the plan, and written with the rest. A gate step alone written
+  // again changes no rule, and adds none. A preview writes nothing.
+  const notes =
+    (tool.length > 0 || !stamped) && blocked.length === 0
+      ? await notesEntry(root, {
+          from,
+          to,
+          tool,
+          checksAdded,
+          rowsAdded,
+          accepted,
+          lost: accept.lost ? lost : [],
+        })
+      : null;
+  if (notes) written[RELEASE_NOTES] = notes.text;
   const files =
     blocked.length > 0
       ? []
@@ -519,9 +547,64 @@ export async function upgradePlan(root, accept = {}) {
     rows_kept: rowsKept,
     floating_parts: floating.said,
     not_seen: unseen,
+    release_note: notes?.entry ?? null,
     files,
     written,
   };
+}
+
+// The book's words a repository that writes its book in its own words still lacks: none where it
+// keeps no words file, or the file cannot be read.
+async function missingBookWords(root) {
+  const text = read(root, "design/book-words.json");
+  if (text === null) return [];
+  let own;
+  try {
+    own = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  if (own === null || typeof own !== "object" || Array.isArray(own)) return [];
+  const { WORDS } = await import("./book.mjs");
+  return Object.keys(WORDS).filter((key) => !(key in own));
+}
+
+// The entry of the release notes an upgrade adds: from, to, the tool files, the checks and rows
+// added, the entries lost a person accepted, and what is left after it that this command knows (the
+// book's words still missing). It marks each step of the stamp git keeps that no entry marks yet,
+// so the version part of the seven reads every upgrade the repository went through.
+async function notesEntry(root, { from, to, tool, checksAdded, rowsAdded, accepted, lost }) {
+  const old = read(root, RELEASE_NOTES);
+  const history = from.version ? stampVersions(root, from.version).versions : [];
+  const versions = history.at(-1) === to.version ? history : [...history, to.version];
+  const steps = uncoveredSteps(versions, old).filter(([one, other]) => one !== other);
+  const words = await missingBookWords(root);
+  const on = new Date().toISOString().slice(0, 10);
+  const entry = {
+    on,
+    title: `upgraded to design-assembly ${to.version}`,
+    what: `the tool copy from ${from.version ?? "an unknown version"} to ${to.version}`,
+    why: "the installed plugin is newer than the repository's copy of its tool",
+    screens: [],
+    lines: [
+      `tool files: ${tool.length}`,
+      `checks added: ${checksAdded.map((item) => `${item.row} gains ${item.kind}`).join(", ") || "none"}`,
+      `rows added: ${rowsAdded.map((item) => item.id).join(", ") || "none"}`,
+      ...(lost.length > 0
+        ? [
+            `entries lost, which the person accepted (${accepted.join(", ")}): ${lost.map((ledger) => `${ledger.file} ${ledger.removed.length}`).join(", ")}`,
+          ]
+        : []),
+      ...(words.length > 0
+        ? [
+            `left to do: design/book-words.json lacks ${words.length} word(s) of the book: ${words.slice(0, WORDS_SHOWN).join(", ")}${words.length > WORDS_SHOWN ? ", …" : ""}`,
+          ]
+        : []),
+    ],
+    plugin: to.version,
+    markers: steps.map(([one, other]) => ({ kind: "upgrade", from: one, to: other })),
+  };
+  return { entry, text: addEntry(old, entry, labelsOf(root)) };
 }
 
 // Writes what the plan says, and nothing else.

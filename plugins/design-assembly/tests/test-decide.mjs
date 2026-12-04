@@ -503,7 +503,13 @@ test("--dry-run writes nothing, and names exactly the files the real run then wr
   );
   const named = (out) =>
     [...out.matchAll(/^ {2}(create|update) +(\S+?):/gm)].map((found) => found[2]);
-  assert.deepEqual(named(preview.stdout), [LEDGER, BLUEPRINT, WAITING_LIST]);
+  // Answers that change a rule add an entry on top of the release notes (spec 0029).
+  assert.deepEqual(named(preview.stdout), [
+    LEDGER,
+    BLUEPRINT,
+    WAITING_LIST,
+    "design/release-notes.md",
+  ]);
   // What changes in each file is said, row by row.
   assert.match(preview.stdout, /design\/decisions\.yaml: .*product-type/);
   assert.match(preview.stdout, /design\/waiting-list\.json: .*Q2/);

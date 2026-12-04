@@ -248,20 +248,41 @@ More flags of `--ask`:
 Asking is not answering: never ask and answer the same question, and never write `answer`, `by`
 or `on` into a question's file by hand.
 
+### Proposing a change of a rule
+
+A decided rule you find outdated is never bent quietly (spec 0029). Build the screen by the rule as
+it stands first, gate green; then propose the change:
+
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen <screen id> [--shot <compliant> --shot <trial>]`
+
+- `RULE` is `decision:ID` (a row of the ledger), `structure:ENTITY/TASK` (a row of the structure
+  ledger, `*` for every entity; `--to` as `surface=panel,mode=read`) or `choice:KEY` (a choice of
+  the blueprint; `--to` the value). A page of a kind of screen or a template has no lane yet.
+- `--shot` twice, the screen by the rule and then the trial, only where the trial touches that
+  screen's own files; without them the file says why there is no trial.
+- It writes one file, `design/waiting/propose-<rule>-<n>.json` (kind `proposal`). It is no question
+  and stops nothing; the sheet shows it apart, as a card, and does not count it.
+- It refuses, writing nothing: a rule that is not there, no `--why`, a screen outside the ledger of
+  screens, a rule with a proposal that waits, and a change the owner refused, naming the row.
+- The owner answers at the next verdict: `ID nhận [words]` changes the rule for every screen it
+  reaches, through the rule's own writer; `ID bác: words` writes a judgment with the words, which
+  the brief of each screen the rule reaches carries. Both add an entry to `design/release-notes.md`.
+
 ## 7. With `--json`
 
-| Key            | Holds                                                                                                                                                             |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `questions`    | `id`, `source`, `group`, `question`, `recommendation`, `basis`, `hard_to_undo`, `where`, `if_refused`                                                             |
-| `answered`     | `id`, `source`, `answer` (`keep`, `refuse`, `value`), `said`, `by`, `on`                                                                                          |
-| `elsewhere`    | Calls with no row: `id`, `source`, `question`, `recommendation`, `basis`, `answer_with`                                                                           |
-| `permissions`  | `id`, `source`, `group`, `what`                                                                                                                                   |
-| `dry_run`      | Whether the call was a preview that wrote nothing                                                                                                                 |
-| `files`        | The files written, or that would be: `path`, `change` (`create`, `update`, `remove`). Empty without answers, a question or a split                                |
-| `recorded`     | Only with `--answers`: `by`, `on`, and `changes`, what changed in each file, by its path; `verdicts` where lists were judged                                      |
-| `asked`        | Only with `--ask`: `id`, `file`, `item`, and `may_go_on`, false for the owner's calls                                                                             |
-| `chosen_lists` | Only where there are lists: `id`, `screen`, `choices`, `chosen_on`, `shown` (the choices shown, numbered), `quiet`, `verdict`, and `by`, `on`, `said` once judged |
-| `choice_kinds` | Only where there are lists: each kind declared, with `declared`, `agreed`, `changed`, and `quiet`                                                                 |
+| Key            | Holds                                                                                                                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `questions`    | `id`, `source`, `group`, `question`, `recommendation`, `basis`, `hard_to_undo`, `where`, `if_refused`                                                                                                          |
+| `answered`     | `id`, `source`, `answer` (`keep`, `refuse`, `value`), `said`, `by`, `on`                                                                                                                                       |
+| `elsewhere`    | Calls with no row: `id`, `source`, `question`, `recommendation`, `basis`, `answer_with`                                                                                                                        |
+| `permissions`  | `id`, `source`, `group`, `what`                                                                                                                                                                                |
+| `dry_run`      | Whether the call was a preview that wrote nothing                                                                                                                                                              |
+| `files`        | The files written, or that would be: `path`, `change` (`create`, `update`, `remove`). Empty without answers, a question or a split                                                                             |
+| `recorded`     | Only with `--answers`: `by`, `on`, and `changes`, what changed in each file, by its path; `verdicts` where lists were judged                                                                                   |
+| `asked`        | Only with `--ask`: `id`, `file`, `item`, and `may_go_on`, false for the owner's calls                                                                                                                          |
+| `chosen_lists` | Only where there are lists: `id`, `screen`, `choices`, `chosen_on`, `shown` (the choices shown, numbered), `quiet`, `verdict`, and `by`, `on`, `said` once judged                                              |
+| `choice_kinds` | Only where there are lists: each kind declared, with `declared`, `agreed`, `changed`, and `quiet`                                                                                                              |
+| `proposals`    | Only where there are proposals: `id`, `rule`, `as_decided`, `serves`, `serves_by`, `to`, `why`, `screen`, `scope`, `shots` or `no_trial`, `proposed_on`, `answer`, and `by`, `on`, `said`, `row` once answered |
 
 `source` is `ledger` or `waiting-list`. `hard_to_undo` is `true`, `false`, or `null` when the row
 does not say. `basis` is `null` when the waiting list gives none. With `--answers` the four lists

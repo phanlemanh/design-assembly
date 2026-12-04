@@ -52,6 +52,7 @@ import { workspaceDeclaration, workspaceLines, workspaceOf } from "./workspace.m
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { TAKEN_DOWN_CHECK } from "../templates/tools/design-assembly/check.mjs";
 import { CHOOSE_FIRST_CHECK } from "../templates/tools/design-assembly/choose-first.mjs";
+import { RELEASE_NOTES_CHECK } from "../templates/tools/design-assembly/release-notes.mjs";
 import { FLOATING_CHECK } from "../templates/tools/design-assembly/floating-parts.mjs";
 import {
   ICON_SET_CHECK,
@@ -149,6 +150,7 @@ import { ownIconSet } from "./icon-source.mjs";
 import { ICONS_ROW, iconsCheck, iconsDecision, proposedIconSet } from "./icon-use.mjs";
 import { readSources } from "../templates/tools/design-assembly/governance.mjs";
 import { findProofs } from "./proofs.mjs";
+import { toolPredates } from "./tool-knows.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const reference = (name) =>
@@ -844,6 +846,16 @@ export function adoption(
             TAKEN_DOWN_CHECK,
             // A component file a branch adds, or a row made by hand it writes, holds the choice.
             CHOOSE_FIRST_CHECK,
+            // A branch that changes a rule adds an entry to the release notes (spec 0029); not
+            // laid where the repository's copy of the tool predates the check and would read it
+            // as unknown: upgrade lays it with the newer tool.
+            ...(toolPredates(root, {
+              file: "check.mjs",
+              word: "releaseNotesProblem",
+              part: "the check of the release notes",
+            })
+              ? []
+              : [RELEASE_NOTES_CHECK]),
             // The floating parts of each item of an outside source are opened by a browser test.
             ...floatingParts(root).checks,
             // A repository of a family: the locked answers of the core it pinned.

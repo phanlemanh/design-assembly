@@ -38,6 +38,11 @@ import {
 } from "../templates/tools/design-assembly/host-make.mjs";
 import { isByHand, readIntakeLedger } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { readLedger } from "../templates/tools/design-assembly/ledger.mjs";
+import {
+  parseNotes,
+  RELEASE_NOTES,
+  systemRelease,
+} from "../templates/tools/design-assembly/release-notes.mjs";
 import { PART_UNIT, readKinds, readPages } from "../templates/tools/design-assembly/screens.mjs";
 import {
   FOUNDATION_KEY,
@@ -285,7 +290,8 @@ const failing = (checks, ids) =>
 // ---- P1 decisions and principles ----------------------------------------------------------------
 
 // A row that holds nothing and says nothing of why: no check, not a person's call, no note.
-const silentRow = (row) => !row.check && row.kind !== "judgment" && !row.note;
+// A row says why it is there by its check, its note, being a judgment, or what it serves (spec 0029).
+const silentRow = (row) => !row.check && row.kind !== "judgment" && !row.note && !row.serves;
 
 export function decisionsPart(facts) {
   const { rows, shapes: found, blueprint, rules } = facts;
@@ -745,7 +751,7 @@ export function gatePart(facts) {
 // how many commits wrote a stamp this clone cannot read, a partial clone having left it out. Read
 // only: git log and git show, no lock taken, and nothing fetched, not even an object a partial
 // clone left out. No version where git keeps no history of the stamp, or is not there.
-function stampVersions(root, now) {
+export function stampVersions(root, now) {
   const ask = (...args) =>
     spawnSync("git", ["--no-optional-locks", "-C", root, ...args], {
       encoding: "utf8",
@@ -767,6 +773,22 @@ function stampVersions(root, now) {
     versions: [...new Set([...versions, now])],
     unread: shown.filter((one) => one.status !== 0).length,
   };
+}
+
+// The steps of the stamp, oldest first, that no entry of the release notes marks `upgrade FROM ->
+// TO`. A step to or before the version the setup marks is the setup's own, and owes none.
+export function uncoveredSteps(versions, notesText) {
+  const markers = parseNotes(notesText).entries.flatMap((entry) => entry.markers);
+  const upgrades = new Set(
+    markers.filter((one) => one.kind === "upgrade").map((one) => `${one.from} -> ${one.to}`),
+  );
+  const setup = markers.findLast((one) => one.kind === "setup")?.to ?? null;
+  const start = setup === null ? 0 : Math.max(0, versions.lastIndexOf(setup));
+  return versions
+    .slice(start)
+    .slice(1)
+    .map((to, index) => [versions[start + index], to])
+    .filter(([from, to]) => !upgrades.has(`${from} -> ${to}`));
 }
 
 export function versionPart(facts) {
@@ -794,25 +816,41 @@ export function versionPart(facts) {
     `${STAMP} matches the plugin installed, ${VERSION}`,
     waiting.value === null ? "no waiting list yet" : `the waiting list in ${WAITING_FOLDER} reads`,
   ];
-  // An upgrade leaves no release note in the repository today (gap S4): once the stamp has said
-  // another version, the part is not reached.
+  // Each upgrade leaves an entry in the release notes (spec 0029): once the stamp has said another
+  // version, each step it went through has an entry marked `upgrade FROM -> TO`.
   const { versions, unread } = stampVersions(root, stamp.value.version);
+  const notesText =
+    attempt(() => readFileSync(path.join(root, RELEASE_NOTES), "utf8")).value ?? null;
+  const release = systemRelease(notesText);
   if (versions.length === 1 && unread > 0) {
     return missing("P7", [
       ...said,
       `${unread} commit(s) wrote ${STAMP} in a version this clone does not hold, and nothing is fetched to read it: whether it was upgraded cannot be told, so the part is not claimed reached`,
     ]);
   }
+  const notes =
+    notesText === null
+      ? `${RELEASE_NOTES} is not there`
+      : `${RELEASE_NOTES} holds the design system's release ${release} (${release} entries)`;
   if (versions.length > 1) {
-    const before = versions.slice(0, -1);
-    return missing("P7", [
+    const unnoted = uncoveredSteps(versions, notesText);
+    if (unnoted.length > 0) {
+      return missing("P7", [
+        ...said,
+        `upgraded ${unnoted.map(([from, to]) => `${from} to ${to}`).join(", ")}, as git keeps ${STAMP}, with no entry of ${RELEASE_NOTES} for ${unnoted.length === 1 ? "that step" : "those steps"}`,
+        notes,
+      ]);
+    }
+    return verdict("P7", STATES.reached, [
       ...said,
-      `upgraded from ${before.slice(-3).join(", ")}, as git keeps ${STAMP}, and an upgrade leaves no release note in the repository (gap S4)`,
+      `each upgrade git keeps of ${STAMP}, ${versions.length - 1} step(s), has its entry`,
+      notes,
     ]);
   }
   return verdict("P7", STATES.reached, [
     ...said,
-    `no upgrade yet: git keeps no other version of ${STAMP}, so no release note is owed`,
+    `no upgrade yet: git keeps no other version of ${STAMP}, so no entry of the release notes is owed`,
+    notesText === null ? null : notes,
   ]);
 }
 

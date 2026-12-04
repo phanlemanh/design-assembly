@@ -8974,6 +8974,39 @@
       "where": ["spec 0028", "scripts/setup-foundation.mjs"],
       "status": "open",
       "note": "Only the route new with nobody there chooses three principles by the product type and declares them, as spec 0025's fallback says; the setup by adopt or upgrade lays no principles, so part one of the seven stays where it was on those routes."
+    },
+    {
+      "id": "proposal-lane-three-kinds-of-rule",
+      "area": "decide",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-04",
+      "where": ["spec 0029", "scripts/propose.mjs"],
+      "status": "open",
+      "note": "The lane of proposals names three kinds of rule, a row of the decisions ledger, a row of the structure ledger and a choice of the blueprint. A page of a kind of screen and a template have no lane yet: a builder that finds one outdated has no command to propose its change, by d0171."
+    },
+    {
+      "id": "upgrade-writes-no-serves",
+      "area": "upgrade",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-04",
+      "where": ["spec 0029", "scripts/upgrade.mjs"],
+      "status": "open",
+      "note": "Upgrade writes no ledger row, so a row the plugin holds in a repository set up before spec 0029 gains what it serves only when the guide runs again; until then a proposal that names it reads its purpose from the plugin's standard decisions, and says so."
+    },
+    {
+      "id": "structure-record-notes-name-no-one",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-04",
+      "where": ["spec 0029", "templates/tools/design-assembly/structure-record.mjs"],
+      "status": "open",
+      "note": "The entry of the release notes that structure-record writes has the owner's words and the day but not who said them: the command takes no name, and a delivery loop that calls it says who in its own record."
     }
   ]
 }

@@ -127,6 +127,7 @@ import {
   wordsProblem,
 } from "../templates/tools/design-assembly/patterns.mjs";
 import { mergeLedger, parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
+import { RELEASE_NOTES_CHECK } from "../templates/tools/design-assembly/release-notes.mjs";
 import { FAMILY_CORE_CHECK, readPinnedCore } from "../templates/tools/design-assembly/contract.mjs";
 import { familyQuestion } from "./core-list.mjs";
 import {
@@ -255,11 +256,17 @@ export function floatingParts(target) {
   return { checks: [FLOATING_CHECK], files: there ? {} : { [FLOATING_TEST]: floatingTest() } };
 }
 export const BLUEPRINT = "design/blueprint.json";
+const STANDARD_DECISIONS = JSON.parse(
+  readFileSync(path.join(PLUGIN, "references/standard-decisions.json"), "utf8"),
+).decisions;
 // The layer of each standard decision, as references/standard-decisions.json says.
 const STANDARD_LAYERS = Object.fromEntries(
-  JSON.parse(
-    readFileSync(path.join(PLUGIN, "references/standard-decisions.json"), "utf8"),
-  ).decisions.map((decision) => [decision.id, decision.layer]),
+  STANDARD_DECISIONS.map((decision) => [decision.id, decision.layer]),
+);
+// What each standard decision keeps for the people who use the product (spec 0029): written on
+// each row the guide holds.
+export const STANDARD_SERVES = Object.fromEntries(
+  STANDARD_DECISIONS.map((decision) => [decision.id, decision.serves]),
 );
 const LAYER_STATUSES = ["pending", "decided", "planned"];
 const SOURCES = ["user", "proposed", "repo"];
@@ -2233,6 +2240,8 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
   section("Questions only the owner answers", [
     held("decision-sheet") &&
       `The one rule of asking. A choice that \`design/decisions.yaml\`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with \`/design-assembly:decide --chosen --screen ID --choice '{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}'\`, one \`--choice\` for each; with none, the list says you chose nothing alone. It writes one new file, \`${WAITING_FOLDER}/chosen-<screen>-<n>.json\`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, \`/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM\`, the item one of \`screens:layout:…\`, \`pattern:NAME\`, \`source-color:VALUE\`, \`logo:ID\`, \`icon-set:ID\`, or \`screens:model-changes:NAMES\` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with \`--conflict SOURCE\` twice (\`decision:ID\`, \`answer:ID\` or \`FILE:LINE\`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.`,
+    held("decision-sheet") &&
+      `A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with \`/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID\`, RULE one of \`decision:ID\`, \`structure:ENTITY/TASK\` or \`choice:KEY\`, and \`--shot\` twice (the compliant screen, then a trial) where a trial touches only that screen's files. It writes one file, \`${WAITING_FOLDER}/propose-<rule>-<n>.json\`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner's words become a row of the ledger, and the same change is not proposed again.`,
     held("owner-calls") &&
       `A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, \`${KINDS_FOLDER}/<kind>.md\`, or change the \`--primary\` line of \`:root\`, ask with \`--item pattern:NAME\` or \`--item source-color:VALUE\`, and stop there: the gate fails on the branch until the owner keeps that very item.`,
     held(STRUCTURE_FIRST) &&
@@ -2867,6 +2876,8 @@ export function plan(target, blueprint) {
             ? { intake: ledgerFiles.intake }
             : {}),
         },
+        // A branch that changes a rule adds an entry to the release notes (spec 0029).
+        RELEASE_NOTES_CHECK,
         // The floating parts of each item of an outside source are opened by a browser test.
         ...floating.checks,
         // A repository of a family: the locked answers of the core it pinned.
@@ -2945,7 +2956,11 @@ export function plan(target, blueprint) {
     .filter((row) => String(row.source ?? "") === BLUEPRINT)
     .map((row) => String(row.id))
     .filter((id) => !rows.some((row) => row.id === id));
-  files[FILES.ledger] = mergeLedger(ledgerBefore, rows, gone);
+  // Each row the guide holds says what it keeps for the people who use the product.
+  const served = rows.map((row) =>
+    STANDARD_SERVES[row.id] ? { ...row, serves: STANDARD_SERVES[row.id] } : row,
+  );
+  files[FILES.ledger] = mergeLedger(ledgerBefore, served, gone);
   // A repository of a family: each row of an answer of the core it pinned says where it stands.
   const member = readMember(target, files);
   if (member && !member.pinned.unreadable) {

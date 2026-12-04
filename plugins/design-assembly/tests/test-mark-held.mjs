@@ -38,6 +38,7 @@ import {
   WAITING_FOLDER,
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { adopted, listIn } from "./helpers/core-family.mjs";
+import { beforeReleaseNotes } from "./helpers/before-release-notes.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -474,6 +475,7 @@ function withOlderTool(dir, OLDER) {
   const archive = execFileSync("git", ["-C", ROOT, "archive", OLDER.tool]);
   execFileSync("tar", ["-x", "-C", tool], { input: archive });
   put(dir, "design/tool-stamp.json", pretty({ version: OLDER.version, tree: OLDER.tool }));
+  beforeReleaseNotes(dir);
   return dir;
 }
 

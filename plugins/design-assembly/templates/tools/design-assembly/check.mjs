@@ -67,6 +67,7 @@ import {
   unrecordedLine,
 } from "./choose-first.mjs";
 import { readIntakeLedger } from "./intake-ledger.mjs";
+import { notesFacts, RELEASE_NOTES_CHECK, releaseNotesProblem } from "./release-notes.mjs";
 import { FOUNDATION_KEY } from "./template-sources.mjs";
 import { SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
@@ -887,6 +888,24 @@ const KINDS = {
           components: [...(choice.components ?? []), added],
           base: choice.base ?? { files: [], intake: null },
           problem: null,
+        },
+      };
+    },
+  },
+  // The release notes stay in the repository (spec 0029): a branch that changes a rule and adds no
+  // entry on top of design/release-notes.md is red, and so is one that changes an entry there. A
+  // base with no release notes holds nothing yet.
+  [RELEASE_NOTES_CHECK.kind]: {
+    run: (state) => releaseNotesProblem(state.releaseNotes),
+    notes: (state) => (state.releaseNotes?.note ? [state.releaseNotes.note] : []),
+    // A branch that changes a rule of a base with release notes, and adds no entry.
+    change(state) {
+      const notes = "# Release notes\n\n## 2000-01-01: an entry of the main branch\n";
+      return {
+        ...state,
+        releaseNotes: {
+          base: { notes, rules: [["decision:changed-copy", "before"]] },
+          now: { notes, rules: [["decision:changed-copy", "after"]] },
         },
       };
     },
@@ -2025,6 +2044,11 @@ export function readState(root, { fetch = true } = {}) {
     branch,
     // What the check that holds the choice compares: read only where a check asks.
     choice: choosing ? readChoice(root, choosing, { fetch }) : null,
+    // The release notes and the rules where this branch left the main one: read only where the
+    // check of the release notes is laid.
+    releaseNotes: checks.some((check) => check.kind === RELEASE_NOTES_CHECK.kind)
+      ? notesFacts(root, { main: checks.find((check) => check.main)?.main ?? null, fetch })
+      : null,
     // The ledger of screens and the model where this branch left the main one: read only where
     // the check that holds structure first is laid.
     structureBranch: structuring

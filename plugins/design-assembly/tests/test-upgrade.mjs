@@ -30,6 +30,11 @@ import { status } from "../scripts/status.mjs";
 import { RELEASES, STAMP, TOOL_COPY, treeHash, VERSION } from "../scripts/stamp.mjs";
 import { entriesOf, ledgerChanges } from "../scripts/upgrade.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import {
+  addEntry,
+  parseNotes,
+  RELEASE_NOTES,
+} from "../templates/tools/design-assembly/release-notes.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -321,7 +326,7 @@ test("a ledger row a person wrote, the stylesheet and the repository's own tools
   for (const file of JSON.parse(result.stdout).files) {
     assert.ok(
       file.path.startsWith(`${TOOL_COPY}/`) ||
-        [STAMP, TOKENS, REGISTRY, "design/columns.json"].includes(file.path),
+        [STAMP, TOKENS, REGISTRY, "design/columns.json", RELEASE_NOTES].includes(file.path),
       file.path,
     );
   }
@@ -694,4 +699,66 @@ test("the reference repository: upgrade previews read-only, and its tree is unch
   assert.ok(Array.isArray(data.tool_files) && Array.isArray(data.ledgers));
   assert.equal(git("status", "--porcelain").stdout, porcelain);
   assert.equal(git("rev-parse", "HEAD").stdout, head);
+});
+
+// ---- spec 0029, criteria 9 and 12: the release notes stay in the repository ----------------------
+
+test("criterion 9: a real upgrade adds one entry on top of the release notes: from, to, the tool files, the checks and rows added, the book's missing words; the preview writes nothing", () => {
+  const dir = older();
+  const first = addEntry(null, {
+    on: "2026-11-01",
+    title: "the design system set up",
+    plugin: "0.0.1",
+    marker: { kind: "setup", to: "0.0.1" },
+  });
+  put(dir, RELEASE_NOTES, first);
+  // A repository that writes its book in its own words, with one word of the book still missing.
+  put(dir, "design/book-words.json", `${JSON.stringify({ title: "Hệ thiết kế" })}\n`);
+  const preview = upgrade(dir, "--dry-run", "--json");
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.equal(text(dir, RELEASE_NOTES), first);
+  const real = upgrade(dir, "--json");
+  assert.equal(real.status, 0, real.stderr);
+  const notes = text(dir, RELEASE_NOTES);
+  const entries = parseNotes(notes).entries;
+  assert.equal(entries.length, 2);
+  const [top] = entries;
+  assert.match(top.text, /0\.0\.1/);
+  assert.match(top.text, new RegExp(VERSION.replaceAll(".", "\\.")));
+  assert.match(top.text, /tool files: \d+/);
+  assert.match(top.text, /lede/);
+  assert.deepEqual(top.markers, [{ kind: "upgrade", from: "0.0.1", to: VERSION }]);
+  // The older entry, every byte of it.
+  assert.ok(notes.endsWith(parseNotes(first).entries[0].text));
+  assert.ok(JSON.parse(real.stdout).files.some((file) => file.path === RELEASE_NOTES));
+});
+
+test("criterion 12: upgrading keeps every byte of an answered question, a row from a verdict and a structure row in the owner's words", () => {
+  const dir = older();
+  const answered = `${JSON.stringify(
+    {
+      id: "layout-once",
+      question: "Where does the detail of a record open?",
+      recommendation: "beside the list",
+      basis: "the owner said so",
+      hard_to_undo: true,
+      answer: "value",
+      said: "bên phải",
+      by: "Owner",
+      on: "2026-12-02",
+    },
+    null,
+    2,
+  )}\n`;
+  put(dir, "design/waiting/layout-once.json", answered);
+  const ledger = `${text(dir, "design/decisions.yaml").trimEnd()}\n  - id: detail-on-the-right\n    layer: patterns\n    kind: judgment\n    source: "design/waiting/chosen-orders-1.json"\n    note: "answered by Owner on 2026-12-02: «bên phải»"\n`;
+  put(dir, "design/decisions.yaml", ledger);
+  const structure =
+    'version: 2\nrows:\n  - entity: "*"\n    task: view\n    surface: panel\n    mode: read\n    decided: "«bên phải», 2026-12-02"\n';
+  put(dir, "design/structure.yaml", structure);
+  const real = upgrade(dir, "--accept-red-gate", "--json");
+  assert.equal(real.status, 0, real.stderr);
+  assert.equal(text(dir, "design/waiting/layout-once.json"), answered);
+  assert.equal(text(dir, "design/decisions.yaml"), ledger);
+  assert.equal(text(dir, "design/structure.yaml"), structure);
 });

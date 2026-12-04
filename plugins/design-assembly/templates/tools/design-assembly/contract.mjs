@@ -107,7 +107,7 @@ export const LEDGERS = {
     question: "what the repository decided, and what holds each decision",
     born: BORN.floor,
     writer: "people, and the guide for the rows it holds",
-    version: 1,
+    version: 2,
     format: "yaml-ledger",
     root: {
       version: required({ type: "number|string" }),
@@ -121,6 +121,8 @@ export const LEDGERS = {
             source: required(text),
             check: { ...text, pattern: `^(test|e2e|tool|${adapterOf("lint").prefix}):` },
             note: text,
+            // Shape 2 (spec 0029): what the rule keeps for the people who use the product.
+            serves: text,
           },
         }),
       ),

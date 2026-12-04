@@ -617,6 +617,9 @@
       },
       {
         "kind": "icon-set-pin"
+      },
+      {
+        "kind": "release-notes"
       }
     ],
     "target-size": [

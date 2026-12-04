@@ -28,6 +28,11 @@ import { fileURLToPath } from "node:url";
 import { LEDGERS, newerLedgers } from "../templates/tools/design-assembly/contract.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { LEDGER, mergeLedger, readLedger } from "../templates/tools/design-assembly/ledger.mjs";
+import {
+  addEntry,
+  labelsOf,
+  RELEASE_NOTES,
+} from "../templates/tools/design-assembly/release-notes.mjs";
 import { DEFAULT_STYLESHEET, findStylesheet } from "../templates/tools/design-assembly/styles.mjs";
 import { ledgerText } from "../templates/tools/design-assembly/screen-fragments.mjs";
 import {
@@ -69,8 +74,9 @@ import { fileChange, finish as finishText, readCall, Refusal, refuse, start } fr
 import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
 import { PERSON_CALLS } from "./audit.mjs";
 import { principleOfRow } from "./principles.mjs";
+import { proposalAnswers, proposalLines, proposalsPart, proposeOf } from "./propose.mjs";
 import { status } from "./status.mjs";
-import { TOOL_COPY } from "./stamp.mjs";
+import { TOOL_COPY, VERSION } from "./stamp.mjs";
 import { toolPredates } from "./tool-knows.mjs";
 import { listLines, listsPart, markQuiet, READING, verdictsOf } from "./verdict.mjs";
 
@@ -239,6 +245,7 @@ function sheetOf({ rows, waiting, list }) {
     permissions,
     replaced,
     ...listsPart(list?.chosen ?? []),
+    ...proposalsPart(list?.proposals ?? []),
   };
 }
 
@@ -459,6 +466,81 @@ function confirmInBlueprint(blueprint, row, { by, on } = {}) {
 // the sheet as it is once they are written. Throws, and nothing is written, when one answer cannot
 // be taken.
 function record(root, state, answers, { by, on, only }) {
+  // The answers to proposals are taken last, on the files the others leave (spec 0029).
+  const proposals = new Set((state.list?.proposals ?? []).map((row) => row.id));
+  const onProposals = answers.filter((item) => item.answer !== READING && proposals.has(item.id));
+  const outsider = only === null ? undefined : onProposals.find((item) => !only.includes(item.id));
+  if (outsider) throw new Error(`${outsider.id} is not one of the proposals --only names`);
+  const recorded = recordQuestionsAndLists(
+    root,
+    state,
+    answers.filter((item) => !onProposals.includes(item)),
+    { by, on, only },
+  );
+  const taken =
+    onProposals.length === 0
+      ? { files: {}, changes: {}, answered: [], entries: [] }
+      : proposalAnswers(root, state, onProposals, { by, on, texts: recorded.files });
+  const changes = { ...recorded.changes };
+  for (const [file, said] of Object.entries(taken.changes)) {
+    changes[file] = [...(changes[file] ?? []), ...said];
+  }
+  const files = { ...recorded.files, ...taken.files };
+  const proposalsAfter = (state.list?.proposals ?? []).map(
+    (row) => taken.answered.find((after) => after.id === row.id) ?? row,
+  );
+  // An entry of the release notes for each answer to a proposal, and one for the other answers
+  // where they change a rule.
+  const entries = [...taken.entries];
+  const ruled = Object.keys(recorded.files).filter(isRuleFile);
+  if (ruled.length > 0) entries.unshift(answersEntry(recorded, { by, on, files: ruled }));
+  if (entries.length > 0) {
+    const labels = labelsOf(root);
+    let notes = read(root, RELEASE_NOTES);
+    for (const entry of entries) notes = addEntry(notes, entry, labels);
+    files[RELEASE_NOTES] = notes;
+    changes[RELEASE_NOTES] = entries.map((entry) => `an entry on top: ${entry.title}`);
+  }
+  return {
+    ...recorded,
+    files,
+    changes,
+    after: { ...recorded.after, ...proposalsPart(proposalsAfter) },
+    proposals: taken.answered.map((row) => ({
+      id: row.id,
+      rule: row.rule,
+      answer: row.answer,
+      said: row.said ?? null,
+      row: row.row ?? null,
+    })),
+  };
+}
+
+// The files that hold a rule, as the release notes count one changed.
+const isRuleFile = (file) =>
+  file === LEDGER || file === BLUEPRINT || /^design\/structure(\.yaml$|\/)/.test(file);
+
+// The entry of the release notes for the answers of one call that change a rule: a row of the
+// ledger answered, a judgment or a row of the structure ledger from a verdict.
+function answersEntry({ moved, verdicts = [] }, { by, on, files }) {
+  const answered = moved.map((item) => `${item.id} ${SAID[item.answer]}`);
+  const judged = verdicts
+    .filter((item) => item.verdict === "not-taken")
+    .map((item) => `${item.id} not taken${item.said ? `: «${item.said}»` : ""}`);
+  return {
+    on,
+    title: judged.length > 0 ? "rules from the owner's verdicts" : "answers on the decision sheet",
+    what: [...answered, ...judged].join("; ") || files.join(", "),
+    why: "the owner's answers on the decision sheet",
+    by,
+    lines: [`files: ${files.join(", ")}`],
+    plugin: VERSION,
+    marker: { kind: judged.length > 0 ? "verdict" : "answers" },
+  };
+}
+
+// The answers to questions and the verdicts on lists, put where each lives.
+function recordQuestionsAndLists(root, state, answers, { by, on, only }) {
   // The verdicts on lists of what was chosen alone, and the readings beside them, are taken apart
   // from the answers to questions, after them, on the files those leave.
   const lists = new Set((state.list?.chosen ?? []).map((row) => row.id));
@@ -485,6 +567,13 @@ function record(root, state, answers, { by, on, only }) {
     texts: { [LEDGER]: asked.files[LEDGER] ?? read(root, LEDGER) },
     lineWidth: lineWidth(root),
     render: renderJson,
+    // A tool copy older than the lane of proposals does not know the key `repeats` of a list.
+    marksRepeats: !toolPredates(root, {
+      file: "waiting.mjs",
+      word: "PROPOSAL_KEYS",
+      part: "a complaint repeated",
+      what: "list",
+    }),
   });
   const changes = { ...asked.changes };
   for (const [file, said] of Object.entries(judged.changes)) {
@@ -710,8 +799,11 @@ export function report(result) {
     );
   }
   lines.push(...listLines(result));
+  const fromProposals = new Set((result.proposals ?? []).map((item) => item.row).filter(Boolean));
+  const proposalPart = proposalLines(result);
+  if (proposalPart.length > 0) lines.push("", ...proposalPart);
   const open = answered
-    .filter((item) => item.answer !== "keep" && !item.chosen)
+    .filter((item) => item.answer !== "keep" && !item.chosen && !fromProposals.has(item.id))
     .map((item) => item.id);
   if (open.length > 0) {
     lines.push(
@@ -742,9 +834,13 @@ export function report(result) {
 }
 
 // What a run with answers says before the sheet: each answer, then each file and what changes in it.
-function recordReport({ moved, verdicts = [], changes }, written, { by, on, dryRun }) {
+function recordReport(
+  { moved, verdicts = [], proposals = [], changes },
+  written,
+  { by, on, dryRun },
+) {
   const lines = [
-    ...(moved.length > 0 || verdicts.length === 0
+    ...(moved.length > 0 || (verdicts.length === 0 && proposals.length === 0)
       ? [
           `${dryRun ? "answers that would be recorded" : "answers recorded"}: ${moved.length}, by ${by} on ${on}`,
         ]
@@ -757,6 +853,15 @@ function recordReport({ moved, verdicts = [], changes }, written, { by, on, dryR
           `${dryRun ? "verdicts that would be recorded" : "verdicts recorded"}: ${verdicts.length}, by ${by} on ${on}`,
           ...verdicts.map(
             (item) => `  ${item.id}: ${item.verdict}${item.said ? `: «${item.said}»` : ""}`,
+          ),
+        ]
+      : []),
+    ...(proposals.length > 0
+      ? [
+          `${dryRun ? "answers to proposals that would be recorded" : "answers to proposals recorded"}: ${proposals.length}, by ${by} on ${on}`,
+          ...proposals.map(
+            (item) =>
+              `  ${item.id}: ${item.rule} ${item.answer}${item.said ? `: «${item.said}»` : ""}${item.row ? `, row ${item.row}` : ""}`,
           ),
         ]
       : []),
@@ -790,6 +895,8 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
                        [--item KIND:WHICH [--candidate NAME ...]] [--conflict SOURCE ...] [--id ID]
                        [--on DATE]]
                       [--chosen --screen ID [--choice JSON ...] [--on DATE]]
+                      [--propose --rule RULE --to CHANGE --why SENTENCE --screen ID
+                       [--shot FILE --shot FILE] [--on DATE]]
                       [--split] [--dry-run] [--json]
 
   --only     Narrow the sheet, the data and the exit code to these questions.
@@ -819,6 +926,20 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
   --choice   With --chosen, one choice, as JSON: {"kind": KIND, "what": what was chosen, "where":
              FILE:LINE, "basis": what it rests on}; KIND one of ${CHOICE_KINDS.join(", ")}.
              Once per choice; with none, the list is empty and says nothing was chosen alone.
+  --propose  Propose a change of a decided rule, once the screen is built by the rule as it
+             stands: one new file, ${WAITING_FOLDER}/propose-<rule>-<n>.json. It is no question
+             and stops nothing; the owner answers it at the next verdict: «nhận» changes the rule
+             for every screen it reaches, «bác» and the owner's words become a judgment of the
+             ledger, and the same change is not proposed again.
+  --rule     With --propose, the rule: decision:ID (a row of the ledger), structure:ENTITY/TASK (a
+             row of the structure ledger, * for every entity) or choice:KEY (a choice of the
+             blueprint).
+  --to       With --propose, what the rule becomes: for structure:, cell=value pairs, a comma
+             between them (surface=panel,mode=read); for choice:, the value; for decision:, a
+             sentence.
+  --why      With --propose, why the rule no longer serves what it serves.
+  --shot     With --propose, twice: the screen by the rule, then the trial, side by side. Without
+             them, the file says why there is no trial.
   --item     What the question is about, when it is one item: decision:ID (a row of the ledger),
              pattern:NAME (a new page of a kind of screen), source-color:VALUE (the root colour),
              screen:ID:SLOT (one slot of the brief of one screen, which the ledger of
@@ -862,6 +983,11 @@ const FLAGS = {
   "--replaces": "value",
   "--conflict": "list",
   "--chosen": "switch",
+  "--propose": "switch",
+  "--rule": "value",
+  "--to": "value",
+  "--why": "value",
+  "--shot": "list",
   "--screen": "value",
   "--choice": "list",
   "--split": "switch",
@@ -880,6 +1006,7 @@ const ASKING = [
   "--conflict",
 ];
 const CHOOSING = ["--screen", "--choice"];
+const PROPOSING = ["--rule", "--to", "--why", "--shot"];
 
 // A short name made of the words of an item: lowercase letters, digits and dashes.
 const slug = (words) =>
@@ -1478,17 +1605,24 @@ function main(args) {
   const asking = call.flags["--ask"] !== undefined;
   const splitting = call.flags["--split"] === true;
   const choosing = call.flags["--chosen"] === true;
-  if ([answering, asking, splitting, choosing].filter(Boolean).length > 1) {
+  const proposing = call.flags["--propose"] === true;
+  if ([answering, asking, splitting, choosing, proposing].filter(Boolean).length > 1) {
     return refuse(
-      "answering, asking, declaring and splitting are four calls: give one of --answers, --ask, --chosen, --split",
+      "answering, asking, declaring, proposing and splitting are five calls: give one of --answers, --ask, --chosen, --propose, --split",
       USAGE,
     );
   }
-  if (!choosing && CHOOSING.some((flag) => call.flags[flag] !== undefined)) {
+  if (!proposing && PROPOSING.some((flag) => call.flags[flag] !== undefined)) {
     return refuse(
-      `${CHOOSING.filter((flag) => call.flags[flag] !== undefined).join(", ")} go with --chosen`,
+      `${PROPOSING.filter((flag) => call.flags[flag] !== undefined).join(", ")} go with --propose`,
       USAGE,
     );
+  }
+  const strays = CHOOSING.filter(
+    (flag) => call.flags[flag] !== undefined && !(proposing && flag === "--screen"),
+  );
+  if (!choosing && strays.length > 0) {
+    return refuse(`${strays.join(", ")} go with --chosen`, USAGE);
   }
   if (!asking && ASKING.some((flag) => call.flags[flag] !== undefined)) {
     return refuse(
@@ -1496,13 +1630,14 @@ function main(args) {
       USAGE,
     );
   }
-  if ((asking || choosing) && call.flags["--by"] !== undefined) {
+  if ((asking || choosing || proposing) && call.flags["--by"] !== undefined) {
     return refuse("--by says who answered; it goes with --answers", USAGE);
   }
   if (
     !answering &&
     !asking &&
     !choosing &&
+    !proposing &&
     (call.flags["--by"] !== undefined || call.flags["--on"] !== undefined)
   ) {
     return refuse("--by and --on say who answered and when; they go with --answers", USAGE);
@@ -1561,6 +1696,26 @@ function main(args) {
       work: leavesWork(after),
     });
   }
+  if (proposing) {
+    const newer = newerLedgers(root);
+    if (newer.length > 0) throw new Refusal(`${newer.join("; ")}. Nothing was written`);
+    const made = proposeOf(root, state, call);
+    const written = writeFiles(root, { [made.file]: made.content }, dryRun);
+    const after = narrow(
+      {
+        ...now,
+        ...proposalsPart([...(state.list?.proposals ?? []), made.row]),
+      },
+      only,
+    );
+    return finish({
+      json: call.json,
+      result: { dry_run: dryRun, ...after, proposed: made.row, files: writtenFiles(written) },
+      text: `${dryRun ? "a proposal that would be written" : "proposal written"}: ${made.file}, ${made.row.rule} to «${made.row.to}»; the screen goes by the rule as it stands, and the owner answers at the next verdict\n${dryRun ? `${PREVIEW}\n` : ""}\n${report(after)}`,
+      // A proposal stops nothing: the call that makes it is done.
+      work: false,
+    });
+  }
   if (!answering) {
     return finish({
       json: call.json,
@@ -1585,6 +1740,7 @@ function main(args) {
         on: recorded.on,
         changes: recorded.changes,
         ...(recorded.verdicts.length > 0 ? { verdicts: recorded.verdicts } : {}),
+        ...(recorded.proposals.length > 0 ? { proposals: recorded.proposals } : {}),
       },
     },
     text: `${recordReport(recorded, written, { by: recorded.by, on: recorded.on, dryRun })}${report(after)}`,

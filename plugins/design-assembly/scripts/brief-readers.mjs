@@ -670,6 +670,28 @@ const verdictRules = (target) =>
       ),
     );
 
+// The rows of the decisions ledger written from the owner's answers to proposals that reach the
+// screen (spec 0029): a change refused stays weighed, and is not proposed again; a change of a
+// decision taken is built by.
+function proposalRules(target, screen) {
+  let proposals;
+  try {
+    proposals = readWaiting(target)?.proposals ?? [];
+  } catch {
+    return [];
+  }
+  return proposals
+    .filter((one) => one.row && (one.scope ?? []).includes(screen))
+    .map((one) =>
+      answer(
+        one.answer === "refused"
+          ? `${one.rule} stays as decided: the owner refused «${one.to}» on ${one.on}${one.said ? `: «${one.said}»` : ""} (${one.id}). It was weighed: do not propose it again; build by the rule`
+          : `${one.rule} was changed to «${one.to}» on ${one.on}${one.said ? `: «${one.said}»` : ""} (${one.id}): build by the change`,
+        { file: LEDGER, row: one.row },
+      ),
+    );
+}
+
 // Slot 7: the lines of the rules page that apply to the screen, one rule a line, as the review
 // reads them, and the judgments the owner's verdicts wrote. Open where there is no rules page, or
 // its paths leave the screen's file out.
@@ -680,7 +702,7 @@ function rules({ facts, screen, target }) {
   const plugs = builderPlugsOf(target).map((plug) =>
     answer(plug.says, { file: LEDGER, row: plug.id }),
   );
-  const owners = [...plugs, ...verdictRules(target)];
+  const owners = [...plugs, ...verdictRules(target), ...proposalRules(target, screen.id)];
   if (!present) return { answer: owners, why: [`the repository has no rules page (${file})`] };
   if (covers === false) {
     return {

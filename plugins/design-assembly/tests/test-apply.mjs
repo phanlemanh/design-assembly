@@ -108,7 +108,7 @@ test("the ledger is the standard one: every row this plugin holds points at its 
   for (const row of rows) {
     assert.deepEqual(
       Object.keys(row).filter(
-        (key) => !["id", "layer", "kind", "source", "check", "note"].includes(key),
+        (key) => !["id", "layer", "kind", "source", "check", "note", "serves"].includes(key),
       ),
       [],
     );
@@ -523,4 +523,34 @@ test("one answer a person confirms stops being a proposal; the rest of the layer
     refused.stderr,
     /foundations: confirmed names colour, which is not a choice of this layer/,
   );
+});
+
+// ---- spec 0029: the lane of proposals, what a rule serves, the check of the release notes --------
+
+test("criterion 6: the rules page teaches the lane of proposals: build the compliant screen first, then --propose, never drift quietly", () => {
+  const dir = repository();
+  assert.equal(apply(dir).status, 0);
+  const page = text(dir, ".claude/rules/design-assembly.md");
+  assert.match(page, /decide --propose --rule/);
+  assert.match(page, /compliant/);
+  assert.match(page, /never .*quietly|quietly/);
+});
+
+test("criterion 8: the guide writes what each row it holds serves, from the standard decisions, and lays the check of the release notes", () => {
+  const dir = repository();
+  assert.equal(apply(dir).status, 0);
+  const standard = JSON.parse(
+    readFileSync(path.join(PLUGIN, "references/standard-decisions.json"), "utf8"),
+  ).decisions;
+  const rows = parseLedger(text(dir, "design/decisions.yaml"));
+  const held = rows.filter((row) => row.check === TOOL);
+  assert.ok(held.length > 0);
+  for (const row of held) {
+    const known = standard.find((one) => one.id === row.id);
+    if (known) assert.equal(row.serves, known.serves, row.id);
+  }
+  assert.match(text(dir, "design/decisions.yaml"), /^version: 2$/m);
+  const theme = JSON.parse(text(dir, "design/theme.json"));
+  assert.ok(theme.checks["ledger-shapes"].some((check) => check.kind === "release-notes"));
+  assert.equal(check(dir).status, 0);
 });

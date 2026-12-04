@@ -45,6 +45,7 @@ import {
   snapshot,
   text,
 } from "./helpers/core-family.mjs";
+import { beforeReleaseNotes } from "./helpers/before-release-notes.mjs";
 
 after(cleanup);
 
@@ -775,6 +776,7 @@ function withOlderTool(dir) {
   rmSync(path.join(dir, "tools/design-assembly"), { recursive: true });
   olderTool(path.join(dir, "tools/design-assembly"));
   put(dir, "design/tool-stamp.json", json({ version: OLDER.version, tree: OLDER.tool }));
+  beforeReleaseNotes(dir);
   return dir;
 }
 

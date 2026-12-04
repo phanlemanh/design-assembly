@@ -93,7 +93,7 @@ const git = (dir, ...args) =>
 const kindsOf = (dir) =>
   (JSON.parse(text(dir, "design/theme.json")).checks["ledger-shapes"] ?? [])
     .map((item) => item.kind)
-    .filter((kind) => !["taken-down", "choose-first"].includes(kind));
+    .filter((kind) => !["taken-down", "choose-first", "release-notes"].includes(kind));
 // The data of a ledger with its screens by id, so two ledgers compare whatever their order.
 const dataOf = (ledgerAsText) => {
   const { screens, ...rest } = readScreenLedger(ledgerAsText);

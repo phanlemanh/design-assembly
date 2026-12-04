@@ -15,10 +15,12 @@ import { screensOf } from "../templates/tools/design-assembly/affected.mjs";
 import { readSources, SOURCE_FOLDER } from "../templates/tools/design-assembly/governance.mjs";
 import { renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { BYPASS, VENDOR } from "../templates/tools/design-assembly/owner-calls.mjs";
+import { notesWith, RELEASE_NOTES } from "../templates/tools/design-assembly/release-notes.mjs";
 import { questionFile } from "../templates/tools/design-assembly/waiting.mjs";
 import { ROW_CHOICES } from "./apply.mjs";
 import { answerOf, questionFiles, rowOf, rowsOf, today } from "./asking.mjs";
 import { Refusal } from "./command.mjs";
+import { VERSION } from "./stamp.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LAYERS = JSON.parse(readFileSync(path.join(PLUGIN, "references/layers.json"), "utf8")).layers;
@@ -47,6 +49,28 @@ export function settledChoice(root, id) {
   if (entry?.status !== "decided" || !(keys[0] in (entry.choice ?? {}))) return null;
   const choice = layer.choices.find((item) => item.key === keys[0]);
   return { id, key: keys[0], layer: layer.id, now: entry.choice[keys[0]], choice, blueprint };
+}
+
+// The blueprint with a settled choice given a new value on the owner's answer, by and on.
+export function blueprintWithChoice(settled, value, { by, on }) {
+  const entry = settled.blueprint.layers[settled.layer];
+  // A layer the guide proposed keeps a choice only once it is listed as confirmed.
+  const confirmed =
+    entry.source === "user"
+      ? entry.confirmed
+      : [...new Set([...(entry.confirmed ?? []), settled.key])];
+  return {
+    ...settled.blueprint,
+    layers: {
+      ...settled.blueprint.layers,
+      [settled.layer]: {
+        ...entry,
+        choice: { ...entry.choice, [settled.key]: value },
+        answered: { ...entry.answered, [settled.key]: { by, on } },
+        ...(confirmed === undefined ? {} : { confirmed }),
+      },
+    },
+  };
 }
 
 // What a decision reaches: the checks of the tool data held under its name, and every screen of
@@ -147,31 +171,27 @@ export function decisionCall(root, state, { named, to, why }) {
       };
     }
     if (String(settled.now) !== String(kept.value) && (!asked || to === String(kept.value))) {
-      const entry = settled.blueprint.layers[settled.layer];
-      // A layer the guide proposed keeps a choice only once it is listed as confirmed.
-      const confirmed =
-        entry.source === "user"
-          ? entry.confirmed
-          : [...new Set([...(entry.confirmed ?? []), settled.key])];
-      const blueprint = {
-        ...settled.blueprint,
-        layers: {
-          ...settled.blueprint.layers,
-          [settled.layer]: {
-            ...entry,
-            choice: { ...entry.choice, [settled.key]: kept.value },
-            answered: { ...entry.answered, [settled.key]: { by: question.by, on: question.on } },
-            ...(confirmed === undefined ? {} : { confirmed }),
-          },
-        },
-      };
+      const blueprint = blueprintWithChoice(settled, kept.value, question);
       return {
         ...base,
         decision: { ...base.decision, to: kept.value },
         waiting: question.id,
         question: "answered",
         next: `${named} is now ${kept.value}, ${answerOf(question)}: run the guide (apply.mjs) to write what follows from it`,
-        writes: { [BLUEPRINT]: renderJson(blueprint, 100) },
+        writes: {
+          [BLUEPRINT]: renderJson(blueprint, 100),
+          // A change the owner kept adds an entry on top of the release notes (spec 0029).
+          [RELEASE_NOTES]: notesWith(root, {
+            on: question.on,
+            title: `rule changed: \`choice:${named}\``,
+            what: `\`choice:${named}\` from ${settled.now} to ${kept.value}`,
+            why: kept.why ?? question.basis ?? "the owner kept the change",
+            by: question.by,
+            screens: impact.screens,
+            plugin: VERSION,
+            marker: { kind: "change" },
+          }),
+        },
         work: false,
       };
     }

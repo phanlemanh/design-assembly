@@ -39,8 +39,13 @@ export const LAYER_ALIASES = {
   conformance: null,
 };
 export const KINDS = ["standard", "formula", "closed", "judgment"];
-export const KEYS = ["id", "layer", "kind", "source", "check", "note"];
-const QUOTED = ["source", "check", "note"];
+// `serves` (shape 2, spec 0029): one sentence of what the rule keeps for the people who use the
+// product. The plugin writes it on the rows it holds; a row a person wrote need not have it.
+export const KEYS = ["id", "layer", "kind", "source", "check", "note", "serves"];
+const QUOTED = ["source", "check", "note", "serves"];
+// The shape a row with `serves` needs: a ledger is born at shape 1, which a copy of the tool older
+// than spec 0029 still reads, and is raised to 2 the first time a row with `serves` is written.
+export const LEDGER_VERSION = 2;
 const HEADER = [
   "# Determinism ledger: one row per design decision.",
   "#   kind   standard | formula | closed | judgment",
@@ -100,7 +105,9 @@ export function mergeLedger(text, rows, drop = []) {
   });
   const added = rows.filter((row) => !ids.includes(row.id)).map(renderBlock);
   const all = [...kept, ...added].filter((block) => !drop.includes(parseBlock(block).id));
-  return `${[head, ...all.map((block) => block.join("\n"))].join("\n")}\n`;
+  const serves = rows.some((row) => row.serves !== undefined && row.serves !== "");
+  const top = serves ? head.replace(/^version:\s*1\s*$/m, `version: ${LEDGER_VERSION}`) : head;
+  return `${[top, ...all.map((block) => block.join("\n"))].join("\n")}\n`;
 }
 
 // Gives a row that has no check its pointer: one `check:` line added to that row. Every other

@@ -67,7 +67,7 @@ const shapeChecks = (dir) => JSON.parse(text(dir, "design/theme.json")).checks["
 const kindsOf = (dir) =>
   shapeChecks(dir)
     .map((item) => item.kind)
-    .filter((kind) => !["taken-down", "choose-first"].includes(kind));
+    .filter((kind) => !["taken-down", "choose-first", "release-notes"].includes(kind));
 
 // A repository the guide built, in git, with its ledger of screens split and committed.
 function split() {

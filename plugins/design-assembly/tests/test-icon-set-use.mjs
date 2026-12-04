@@ -34,6 +34,7 @@ import {
   snapshot,
   text,
 } from "./helpers/core-family.mjs";
+import { beforeReleaseNotes } from "./helpers/before-release-notes.mjs";
 
 after(cleanup);
 
@@ -360,6 +361,7 @@ function withOldTool(dir) {
   const archive = execFileSync("git", ["-C", ROOT, "archive", OLD.tool]);
   execFileSync("tar", ["-x", "-C", tool], { input: archive });
   put(dir, "design/tool-stamp.json", json({ version: OLD.version, tree: OLD.tool }));
+  beforeReleaseNotes(dir);
   return dir;
 }
 
