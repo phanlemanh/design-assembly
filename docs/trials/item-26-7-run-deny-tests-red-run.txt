@@ -1,0 +1,50 @@
+✔ a floor case: one floor laid in both copies, neutral folders, one commit, no remote, the record in the case's notes (399.817667ms)
+✔ a real repository is cloned with its history, its remote removed, and the repository itself left as it was (333.356208ms)
+✔ a struck choice can strip the plugin from branch C of a real repository, in a commit after the base (300.979708ms)
+✔ the licence line goes only into each copy's ignored .env, never into git, the record or a message (281.799709ms)
+✔ a copy whose .env git would track, or a missing licence line, makes no copy and never says the value (351.458833ms)
+✔ a design file named by the case must be there; it is recorded, never copied into a copy (288.300625ms)
+✔ snapshot and remove work per case: the ledgers of copy P, then only that case's copies go (574.99975ms)
+✔ the case's spec is read from task set 2, with ~ read as the home folder (0.149375ms)
+✔ --remove takes only the copies this run made: another clone of the same source and a link in a copy's place are refused (568.07725ms)
+✔ the command line of a case: --prepare, --snapshot and --remove reach their case, under the trusted root of the home given (347.589625ms)
+✔ the newest repo-setup is chosen by its numbers: 0.10.4 comes after 0.9.0 (0.577458ms)
+✔ a .env the copy already has keeps its lines, takes the licence line, and is made readable by its owner only (248.056916ms)
+✔ --remove keeps nothing that carries the licence value, and its message never says it (441.695459ms)
+✔ the builders' settings deny reading .env in every case and turn off the copy's plugins on both branches; the commands differ only by the plugin (480.786125ms)
+✔ a clone is pinned at the commit the case set read, checked out in both copies and recorded (434.9065ms)
+✔ --remove never deletes a copy by itself: it keeps the questions, hands the owner the delete command, and notes the copies wait for him (324.826708ms)
+✔ --snapshot --case finds the ledgers of a monorepo's copy P where it keeps them, and --remove keeps what its builders asked there (348.314375ms)
+✔ each floor copy serves its browser check on a port of its own, recorded, so copies run side by side (475.279542ms)
+✔ a floor copy never takes a port that something on the machine already serves on (260.176667ms)
+✔ the builders' settings deny stopping processes by name, so one builder never stops another's Playwright (223.618916ms)
+✖ the builders' settings deny Docker, the repositories' database commands and the machine's stale plugin cache (item 26.7) (228.441334ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 20
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7181.732
+
+✖ failing tests:
+
+test at tools/scoreboard_case_copies_test.mjs:680:1
+✖ the builders' settings deny Docker, the repositories' database commands and the machine's stale plugin cache (item 26.7) (228.441334ms)
+  AssertionError [ERR_ASSERTION]: Bash(docker *)
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-rerun-sheet/tools/scoreboard_case_copies_test.mjs:691:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
