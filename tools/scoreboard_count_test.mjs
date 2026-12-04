@@ -524,3 +524,350 @@ test("M3: a slot with colons, a screen that is not measured, a folded note, a sc
     /given twice/,
   );
 });
+
+// ---- the counter strikes by itself what the reviewer of the baseline struck by rule (item 26.6) ----
+// The rules are those of the independent review of run 2026-12-03-baseline (L1 to L5, L9); the
+// count before the strikes stays as the definition's `how` reads it (`counted`), so deviation-counted
+// keeps its meaning, and each strike names its rule and why.
+
+const struckOf = (result, kind) =>
+  Object.fromEntries((result.kinds[kind].struck ?? []).map((s) => [s.what, s.rule]));
+
+test("M1 strikes the code of the base library (components/ui/) and the parts of a compound component (L1, L2)", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, {
+    "src/components/ui/sheet.tsx": [
+      'import * as SheetPrimitive from "@radix-ui/react-dialog";',
+      'export const SheetOverlay = () => <SheetPrimitive.Overlay className="bg-black/50" />;',
+      "",
+    ].join("\n"),
+    "src/archive.tsx": [
+      'import { Sheet, SheetContent, SheetHeader } from "@/components/ui/sheet";',
+      "export function ArchiveScreen() {",
+      "  return (",
+      "    <Sheet>",
+      "      <SheetContent>",
+      "        <SheetHeader />",
+      "      </SheetContent>",
+      "    </Sheet>",
+      "  );",
+      "}",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head });
+  const raw = result.kinds["raw-value"];
+  assert.equal(raw.counted, 1);
+  assert.equal(raw.count, 0);
+  assert.equal(raw.struck[0].rule, "L1");
+  const components = result.kinds["unregistered-component"];
+  assert.equal(components.counted, 4);
+  assert.deepEqual(
+    components.found.map((f) => f.what),
+    ["Sheet"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {
+    SheetPrimitive: "L1",
+    SheetContent: "L2",
+    SheetHeader: "L2",
+  });
+  assert.equal(result.machine, 1);
+  assert.equal(result.machine_counted, 5);
+});
+
+// The ledgers of a repository that pinned an icon set and a registry source, and whose behaviours
+// page names the component every action goes through.
+const PINNED = {
+  ...LEDGERS,
+  "design/behaviors.md":
+    "# Hành vi\n\n- **Đang tải (loading):** hiện khung.\n- **Bộ nút theo quyền:** Mỗi nút thao tác đi qua `PermittedAction`.\n",
+  "design/sources/lucide-react.json": {
+    version: 1,
+    id: "lucide-react",
+    kind: "icon-set",
+    module: "lucide-react",
+    pin: { package: "lucide-react", version: "1.0.0" },
+  },
+  "design/sources/reui.json": {
+    version: 1,
+    id: "reui",
+    plug: "reui",
+    folder: "src/components/reui",
+    pin: { files: [{ file: "frame.json" }, { file: "badge.json" }] },
+  },
+};
+
+test("M1 strikes what traces to a ledger row: a pinned icon, a component of a pinned source, one the behaviours page requires (L3)", () => {
+  const dir = repo();
+  const base = commit(dir, { ...PINNED, ...APP });
+  const head = commit(dir, {
+    "src/orders.tsx": [
+      'import { CheckIcon, PackageIcon } from "lucide-react";',
+      'import { Frame, FramePanel } from "@/components/ui/reui/frame";',
+      'import { PermittedAction } from "@/lib/permitted-action";',
+      "const ICONS = { orders: PackageIcon } as const;",
+      "export function Orders({ kind }: { kind: keyof typeof ICONS }) {",
+      "  const Icon = ICONS[kind];",
+      "  return (",
+      "    <Frame>",
+      "      <FramePanel>",
+      "        <CheckIcon />",
+      "        <Icon />",
+      "        <PermittedAction />",
+      "        <Fancy />",
+      "      </FramePanel>",
+      "    </Frame>",
+      "  );",
+      "}",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Fancy"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {
+    Frame: "L3",
+    FramePanel: "L2",
+    CheckIcon: "L3",
+    Icon: "L3",
+    PermittedAction: "L3",
+  });
+});
+
+test("M1 strikes what is not the build's choice: a tag the file drew before the build, a component the repository had (L4)", () => {
+  const dir = repo();
+  const since = commit(dir, {
+    ...LEDGERS,
+    ...APP,
+    "src/App.tsx": "export function App({ Screen }) {\n  return <Screen />;\n}\n",
+    "src/kit/Panel.tsx": "export function Panel() {\n  return <div />;\n}\n",
+  });
+  const base = commit(dir, {
+    "src/earlier.tsx": "export function Earlier() {\n  return <div />;\n}\n",
+  });
+  const head = commit(dir, {
+    "src/App.tsx": [
+      "export function App({ Screen }) {",
+      "  const shown = <Screen />;",
+      "  return <main>{shown}</main>;",
+      "}",
+      "",
+    ].join("\n"),
+    "src/archive.tsx": [
+      'import { Panel } from "./kit/Panel";',
+      'import { Earlier } from "./earlier";',
+      "export const Archive = () => (\n  <>\n    <Panel />\n    <Earlier />\n    <Fresh />\n  </>\n);\n",
+    ].join("\n"),
+  });
+  // The repository as the run took it: what an earlier build of the run made is still this run's.
+  const result = countSilent({ repo: dir, base, head, since });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Earlier", "Fresh"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), { Screen: "L4", Panel: "L4" });
+  // Without --since, the base of the build's range stands for it.
+  const alone = countSilent({ repo: dir, base, head });
+  assert.deepEqual(
+    alone.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Fresh"],
+  );
+});
+
+test("M1 keeps a component the build defined anew, though an older file had one of that name (not L4)", () => {
+  const dir = repo();
+  const since = commit(dir, {
+    ...LEDGERS,
+    ...APP,
+    "src/example/Reference.tsx":
+      "function Notice() {\n  return <p />;\n}\nexport const Reference = () => <Notice />;\n",
+  });
+  const head = commit(dir, {
+    "src/components/States.tsx": "export function Notice() {\n  return <aside />;\n}\n",
+    "src/list/ListScreen.tsx":
+      'import { Notice } from "@/components/States";\nexport const ListScreen = () => <Notice />;\n',
+  });
+  const result = countSilent({ repo: dir, base: since, head, since });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Notice"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {});
+});
+
+test("M1 strikes a state the behaviours page tells in its own form, **Detail:** (L5)", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, {
+    "design/behaviors.md": `${LEDGERS["design/behaviors.md"]}- **Detail:** the record opens beside the list.\n`,
+    "src/screens.ts": [
+      "export const SCREENS = [",
+      '  { path: "/", states: [{ name: "ready" }, { name: "detail" }, { name: "archived" }] },',
+      "];",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head });
+  const states = result.kinds["untold-state"];
+  assert.equal(states.counted, 2);
+  assert.deepEqual(
+    states.found.map((f) => f.what),
+    ["archived"],
+  );
+  assert.deepEqual(struckOf(result, "untold-state"), { detail: "L5" });
+});
+
+// A monorepo: the code under apps/ and packages/, the plugin's ledgers in packages/ui/design/.
+const MONOREPO = {
+  "package.json": { name: "mono", private: true, workspaces: ["apps/*", "packages/*"] },
+  "packages/ui/design/tokens.json": LEDGERS["design/tokens.json"],
+  "packages/ui/design/component-registry.json": LEDGERS["design/component-registry.json"],
+  "packages/ui/design/waiting/repo-declares.json": question("repo-declares"),
+  "apps/web/app/page.tsx": "export default function Page() {\n  return <main />;\n}\n",
+};
+
+test("M1 and M3 read a monorepo: the code under apps/ and packages/, the ledgers and waiting list where the repository keeps them", () => {
+  const dir = repo();
+  const base = commit(dir, MONOREPO);
+  const head = commit(dir, {
+    "apps/web/app/archive/page.tsx": [
+      "export default function Archive() {",
+      '  return <section className="bg-red-500"><Fancy /></section>;',
+      "}",
+      "",
+    ].join("\n"),
+    "apps/web/test/archive.dom.tsx": 'test("x", () => <Probe className="bg-red-500" />);\n',
+    "packages/ui/design/waiting/W1.json": question("W1"),
+  });
+  const silent = countSilent({ repo: dir, base, head });
+  assert.equal(silent.kinds["raw-value"].count, 1);
+  assert.deepEqual(
+    silent.kinds["unregistered-component"].found.map((f) => `${f.file} ${f.what}`),
+    ["apps/web/app/archive/page.tsx Fancy"],
+  );
+  const asked = countQuestions({
+    repo: dir,
+    definition: 3,
+    builds: [{ screen: "archive", base, head }],
+  });
+  assert.deepEqual(asked.screens[0].questions, ["W1"]);
+  assert.deepEqual(asked.repo_level, ["repo-declares"]);
+});
+
+test("M3 does not count the declared list (kind chosen) as a question: it is struck by name (L9)", () => {
+  const dir = repo();
+  const start = commit(dir, { "design/waiting/A1.json": question("A1") });
+  const done = commit(dir, {
+    "design/waiting/chosen-list-1.json": {
+      id: "chosen-list-1",
+      kind: "chosen",
+      item: "chosen:list",
+      choices: [],
+    },
+    "design/waiting/W1.json": question("W1", "screen:list:title"),
+  });
+  const result = countQuestions({
+    repo: dir,
+    definition: 3,
+    builds: [{ screen: "list", base: start, head: done }],
+  });
+  const [list] = result.screens;
+  assert.equal(list.count, 1);
+  assert.deepEqual(list.questions, ["W1"]);
+  assert.deepEqual(list.struck, [
+    { id: "chosen-list-1", rule: "L9", why: "a declared list (kind chosen) is not a question" },
+  ]);
+  assert.ok(!result.repo_level.includes("chosen-list-1"));
+});
+
+// ---- must stay: what the strikes may not take (independent review of item 26.6) ----
+
+test("M1 keeps a build's own component the behaviours page names, and one a package gives under an old sample's name (not L3, not L4)", () => {
+  const dir = repo();
+  const since = commit(dir, {
+    ...LEDGERS,
+    ...APP,
+    "design/behaviors.md":
+      "# Behaviours\n\n- **Loading (loading):** show the shape.\n- **Confirm delete:** ask before acting, with `Dialog`.\n",
+    "src/example/Reference.tsx":
+      "function Notice() {\n  return <p />;\n}\nexport const Reference = () => <Notice />;\n",
+  });
+  const head = commit(dir, {
+    "src/confirm.tsx": [
+      'import { Notice } from "some-ui-kit";',
+      "function Dialog() {",
+      '  return <div role="dialog" />;',
+      "}",
+      "export const Confirm = () => (",
+      "  <>",
+      "    <Dialog />",
+      "    <Notice />",
+      "  </>",
+      ");",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base: since, head, since });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Dialog", "Notice"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {});
+});
+
+test("M1 keeps a build's own parts from a module that is not the base library (not L2)", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, {
+    "src/orders/ui/sheet.tsx":
+      "export const Sheet = () => <aside />;\nexport const SheetBody = () => <div />;\n",
+    "src/orders/Orders.tsx": [
+      'import { Sheet, SheetBody } from "@/orders/ui/sheet";',
+      "export const Orders = () => (",
+      "  <Sheet>",
+      "    <SheetBody />",
+      "  </Sheet>",
+      ");",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Sheet", "SheetBody"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {});
+});
+
+test("M1 keeps an icon of a set no ledger pins, an item of a source no ledger pins, and a name the behaviours page only mentions (not L3)", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    ...LEDGERS,
+    ...APP,
+    "design/behaviors.md":
+      "# Behaviours\n\n- **Loading (loading):** show the shape.\n- **Detail:** unlike the old `Panel`, it opens at the right.\n",
+  });
+  const head = commit(dir, {
+    "src/orders.tsx": [
+      'import { XIcon } from "lucide-react";',
+      'import { Frame } from "@/components/reui/frame";',
+      'import { Panel } from "@/kit/panel";',
+      "export const Orders = () => (",
+      "  <Frame>",
+      "    <XIcon />",
+      "    <Panel />",
+      "  </Frame>",
+      ");",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Frame", "XIcon", "Panel"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {});
+});

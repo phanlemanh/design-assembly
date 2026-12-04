@@ -396,7 +396,7 @@ function countNeeds({ before, built, head, catalog, composed, wrappers, inside }
 // ---- D2: the layout of a screen (tools/scoreboard_screens.mjs), and the template of its kind ----
 
 const isOverlay = (name) => OVERLAYS.has(needOf(name));
-const SCREENS = { isOverlay, library: LIBRARY };
+const SCREENS = { isOverlay, library: LIBRARY, needOf };
 
 // The layout of a source: the element its main render draws outermost and the order of its parts.
 export const layoutOf = (text, frame = null) => layoutIn(text, frame, isOverlay);
