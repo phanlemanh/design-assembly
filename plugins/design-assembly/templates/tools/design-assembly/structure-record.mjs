@@ -32,6 +32,8 @@ import process, { argv, cwd, stderr, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { localDay } from "./governance.mjs";
+import { lineWidth, renderJson } from "./json.mjs";
+import { layoutOfRows, withRecordLayout } from "./patterns.mjs";
 import { notesWith, RELEASE_NOTES } from "./release-notes.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
@@ -174,6 +176,8 @@ export function recordAnswer(root, call) {
   }
   const made = answerText(root, call, on);
   writeText(root, made.file, made.text);
+  const follows = recordLayoutFollows(root, made.row);
+  for (const [file, text] of Object.entries(follows)) writeText(root, file, text);
   const rule = `structure:${made.row.entity}/${made.row.task}`;
   writeText(
     root,
@@ -192,7 +196,73 @@ export function recordAnswer(root, call) {
     file: made.file,
     row: made.row,
     replaced: made.replaced,
+    ...(Object.keys(follows).length > 0 ? { follows: Object.keys(follows) } : {}),
   };
+}
+
+const BLUEPRINT = "design/blueprint.json";
+const THEME = "design/theme.json";
+const readJsonAt = (root, file) => {
+  try {
+    return JSON.parse(readFileSync(path.join(root, file), "utf8"));
+  } catch {
+    return null;
+  }
+};
+
+// Why the patterns layer opens a record as it does once the owner's words decide it: the words
+// and the day of the structure row, and, where the layer answers more, that those answers stay the
+// plugin's recommendation.
+function ownersWhy(row, patterns) {
+  const words = String(row.decided ?? "").startsWith("«")
+    ? row.decided
+    : "the row of the structure ledger";
+  const others = Object.keys(patterns.choice ?? {}).filter((key) => key !== "record_panel");
+  return `How a record opens is the owner's words for viewing one (${STRUCTURE_LEDGER}, * × view): ${words}.${others.length > 0 ? ` The layer's other answers (${others.join(", ")}) are the plugin's recommendation.` : ""}`;
+}
+
+// What follows the owner's words for viewing a record (row * × view): the blueprint's answer of
+// how a record opens, and the RECORD_LAYOUT line of each record panel the gate reads, so that the
+// three say the same and the owner's words win (the 26.6 re-run). Files whose text changes, by
+// their path; none for another row, or where nothing differs.
+export function recordLayoutFollows(root, row) {
+  const layout = layoutOfRows([row]);
+  if (!layout) return {};
+  const files = {};
+  const blueprint = readJsonAt(root, BLUEPRINT);
+  const patterns = blueprint?.layers?.patterns;
+  if (patterns && patterns.choice?.record_panel !== layout) {
+    const confirmed = [...new Set([...(patterns.confirmed ?? []), "record_panel"])];
+    const changed = {
+      ...blueprint,
+      layers: {
+        ...blueprint.layers,
+        patterns: {
+          ...patterns,
+          status: "decided",
+          // The answer is now the owner's: the layer says who said it and when, and no longer
+          // that the machine chose it at setup with nobody there.
+          source: "user",
+          choice: { ...patterns.choice, record_panel: layout },
+          why: ownersWhy(row, patterns),
+          confirmed,
+        },
+      },
+    };
+    files[BLUEPRINT] = renderJson(changed, lineWidth(root));
+  }
+  const checks = Object.values(readJsonAt(root, THEME)?.checks ?? {}).flat();
+  for (const check of checks.filter((item) => item?.kind === "record-layout" && item.file)) {
+    let source;
+    try {
+      source = readFileSync(path.join(root, check.file), "utf8");
+    } catch {
+      continue;
+    }
+    const written = withRecordLayout(source, layout);
+    if (written !== null && written !== source) files[check.file] = written;
+  }
+  return files;
 }
 
 // The screens a row of the structure ledger reaches, as the facts of the structure trace them.
@@ -396,7 +466,7 @@ function main(args) {
   stdout.write(
     call.json
       ? `${JSON.stringify(result, null, 2)}\n`
-      : `structure: ${result.replaced > 0 ? "replaced" : "wrote"} ${result.row.entity} × ${result.row.task} (${result.row.surface}, ${result.row.mode}) in ${result.file}\n`,
+      : `structure: ${result.replaced > 0 ? "replaced" : "wrote"} ${result.row.entity} × ${result.row.task} (${result.row.surface}, ${result.row.mode}) in ${result.file}\n${result.follows ? `how a record opens follows the owner's words: wrote ${result.follows.join(", ")}; run the guide again to write the rules page and the record sheet's page\n` : ""}`,
   );
   return 0;
 }

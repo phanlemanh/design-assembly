@@ -96,7 +96,7 @@ const LAYER_CHOICES = JSON.parse(
   readFileSync(path.join(PLUGIN, "references/layers.json"), "utf8"),
 ).layers.flatMap((layer) => layer.choices ?? []);
 export const choiceOf = (key) => LAYER_CHOICES.find((choice) => choice.key === key) ?? null;
-function valuesOf(key, said) {
+export function valuesOf(key, said) {
   const choice = choiceOf(key);
   if (!choice?.options) return null;
   const names = choice.many

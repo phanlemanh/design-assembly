@@ -50,7 +50,7 @@ import {
   sourceFolder,
   sourceSaid,
 } from "../templates/tools/design-assembly/source-folders.mjs";
-import { workspaceOf, workspaceLines } from "./workspace.mjs";
+import { workspaceDeclaration, workspaceOf, workspaceLines } from "./workspace.mjs";
 import { brandGaps, gapLines } from "./brand-assets.mjs";
 import {
   readModel,
@@ -382,10 +382,12 @@ export function audit(root) {
   const own = walk(root, answer.folder, (file) => file.endsWith(".css"));
   // A package whose source folder holds no stylesheet may name one elsewhere, as adopting finds
   // it: in a sibling package of a workspace, say. That stylesheet and what it imports are read.
-  const named =
-    own.length === 0 && existsSync(path.join(root, state.stylesheet))
-      ? loadStyles(root, state.stylesheet).files
-      : [];
+  // At the root of a workspace, the stylesheet its library package keeps is the one it declares.
+  const declared = workspace ? workspaceDeclaration(workspace)?.stylesheet : null;
+  const entry = [state.stylesheet, declared].find(
+    (file) => file && existsSync(path.join(root, file)),
+  );
+  const named = own.length === 0 && entry ? loadStyles(root, entry).files : [];
   const sheets = own.length > 0 ? own : named;
   const library = libraryTest(root);
   const written = walk(root, answer.folder, (file) => /\.[jt]sx$/.test(file));
@@ -401,9 +403,7 @@ export function audit(root) {
     rows,
   };
   const bypass = bypasses(root, sources);
-  const styles = existsSync(path.join(root, state.stylesheet))
-    ? loadStyles(root, state.stylesheet)
-    : null;
+  const styles = entry ? loadStyles(root, entry) : null;
   const primary = styles ? resolve(styles, ":root", "--primary") : null;
   facts.styles = styles;
   facts.primary = primary && {

@@ -9009,6 +9009,19 @@
       "note": "The entry of the release notes that structure-record writes has the owner's words and the day but not who said them: the command takes no name, and a delivery loop that calls it says who in its own record."
     },
     {
+      "id": "frame-toastless-stays-toastless",
+      "area": "guide",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-04",
+      "where": ["d0175", "scripts/apply.mjs"],
+      "status": "closed",
+      "note": "Where the repository has no toast package, the setup lays the application's frame without the toaster (by d0175). Once the package is added, the guide installs the toast and the module that tells results, but never writes over the frame, which is the repository's: the toaster stays unmounted until someone adds it.",
+      "closed": "2026-12-04",
+      "closed_by": "item 26.7, after review: the gate row notification-channel already reads it. Where a module tells results through the toast library and a screen calls it, and no source of the repository draws the toaster, the row is red and says to draw it once, in the application's frame; so a screen that tells a result through a toaster nobody mounted cannot pass. Held by tests/test-setup-faults.mjs, seen red before the row was closed"
+    },
+    {
       "id": "older-plugin-copies-do-not-stop",
       "area": "capabilities",
       "kind": "partial-check",

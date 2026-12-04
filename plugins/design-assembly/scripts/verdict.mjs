@@ -19,7 +19,10 @@ import {
   REPOSITORY_TASKS,
 } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import { Refusal as StructureRefusal } from "../templates/tools/design-assembly/structure-facts.mjs";
-import { answerText } from "../templates/tools/design-assembly/structure-record.mjs";
+import {
+  answerText,
+  recordLayoutFollows,
+} from "../templates/tools/design-assembly/structure-record.mjs";
 import {
   chosenItem,
   choiceKinds,
@@ -336,6 +339,8 @@ export function verdictsOf(
         structureWritten = true;
         const made = structureRow(root, list, read.structure, at);
         files[made.file] = made.text;
+        // How a record opens follows the owner's words (row * × view).
+        Object.assign(files, recordLayoutFollows(root, made.row));
         // The row for every entity of this task an earlier verdict not taken wrote: these words
         // replace it, and the list says so (a complaint repeated, spec 0029).
         const before = repositoryRow(readStructure(root)?.rows ?? [], read.structure.task);

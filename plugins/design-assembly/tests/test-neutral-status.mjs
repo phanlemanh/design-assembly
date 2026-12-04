@@ -662,7 +662,7 @@ test("upgrade on a repository the guide wrote before changes no value, leaves th
     "color-roles-status",
   ]);
   const neutral = asked.find((item) => item.id === "color-roles-neutral");
-  assert.equal(neutral.answer, "/design-assembly:new");
+  assert.equal(neutral.answer, "/design-assembly:decide");
   assert.match(
     neutral.recommendation,
     /^Let the neutral family's formula write them, in pure grey/,

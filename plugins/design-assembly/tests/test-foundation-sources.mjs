@@ -340,9 +340,15 @@ test("review: at a workspace root a refused adopt leaves no tool data behind", (
 });
 
 test("review: at a workspace root the plugin's tests and notify module go to the application", () => {
-  // An application with no frame of its own, so that the plugin's frame and its toast are laid.
+  // An application with no frame of its own, so that the plugin's frame and its toast are laid; the
+  // toast needs its package in the application (item 26.7: no toast file without its package).
   const plain = "export function Part() {\n  return <div />;\n}\n";
   const dir = workspace({
+    "apps/app/package.json": json({
+      name: "app",
+      private: true,
+      dependencies: { next: "15.0.0", sonner: "2.0.0" },
+    }),
     "apps/app/components/app-header.tsx": plain,
     "apps/app/components/app-icon-rail.tsx": plain,
   });

@@ -216,10 +216,10 @@ test("an answer the guide proposed waits on the owner until a person confirms it
   // The decision sheet records a person's answer to a row nobody confirmed.
   assert.equal(color.answer, "/design-assembly:decide");
   assert.equal(color.source, "ledger");
-  // The questions of the table of colour roles are answered in the guide.
+  // The questions of the table of colour roles are answered on the same sheet, in words (26.7).
   assert.deepEqual(
     result.next.map((step) => step.command),
-    ["/design-assembly:decide", "/design-assembly:new"],
+    ["/design-assembly:decide"],
   );
   // The other direction: the row as a person leaves it, with no note that it is a proposal.
   edit(dir, LEDGER, (ledger) =>
@@ -431,7 +431,7 @@ test("a person gets one screen: the tier, a line per rhythm, what waits with its
     assert.ok(printed.includes(`answer with: ${item.answer}`), item.id);
   }
   assert.ok(printed.includes(`tool: ${result.tool.says}`));
-  assert.match(printed, /^next: \/design-assembly:decide, 3 answers wait on the owner/m);
+  assert.match(printed, /^next: \/design-assembly:decide, 7 answers wait on the owner/m);
   assert.ok(printed.split("\n").length <= 40, "more than one screen");
 
   const quiet = report(status(applied("user")));
@@ -590,9 +590,9 @@ test("rows of the ledger nobody confirmed and rows of the waiting list are count
   assert.deepEqual(ids(result), [...CALLS, "Q1", "Q2"]);
   assert.deepEqual(
     result.next.map((step) => step.command),
-    ["/design-assembly:decide", "/design-assembly:new"],
+    ["/design-assembly:decide"],
   );
-  assert.match(result.next[0].why, /^5 answers wait on the owner/);
+  assert.match(result.next[0].why, /^9 answers wait on the owner/);
   assert.match(
     report(result),
     /^waiting on the owner: 9 \(7 in the ledgers, 2 in the waiting list\)$/m,

@@ -464,6 +464,9 @@ export function themeInputs(blueprint) {
       // The mark, where the blueprint names one: it writes no value of the theme, and the gate
       // compares it with the blueprint as it compares every answer.
       ...(choice.mark !== undefined ? { mark: choice.mark } : {}),
+      // The height of a row of the library's table, where the list draws its rows with it: the
+      // stylesheet gives it, since the repository's own table component is not the plugin's.
+      ...(choice.list_row !== undefined ? { listRow: choice.list_row } : {}),
       // A blueprint the machine wrote at setup, which nobody reviewed (spec 0028, choice 2a): the
       // block says so until a person approves it and the guide applies again.
       ...(blueprint.status === UNREVIEWED_STATUS ? { unreviewed: true } : {}),
@@ -940,14 +943,81 @@ const FOUNDATION_PIECES = {
 };
 export function foundationPieceFiles(target, need, layout) {
   const placed = FOUNDATION_PIECES[need]?.(componentsFolder(target)) ?? {};
+  const toast = need !== "application-frame" || toastInstalled(target);
   return Object.fromEntries(
-    Object.entries(placed).map(([name, file]) => {
-      const text = readFileSync(path.join(PLUGIN, "templates/owned", name), "utf8");
-      const place = inApplication(target, file);
-      return [place, name === RECORD_TEMPLATE && layout ? withRecordLayout(text, layout) : text];
-    }),
+    Object.entries(placed)
+      .filter(([name]) => toast || !(name in TOASTLESS) || TOASTLESS[name] !== null)
+      .map(([name, file]) => {
+        const text = readFileSync(path.join(PLUGIN, "templates/owned", name), "utf8");
+        const place = inApplication(target, file);
+        if (!toast && TOASTLESS[name]) return [place, TOASTLESS[name](text)];
+        return [place, name === RECORD_TEMPLATE && layout ? withRecordLayout(text, layout) : text];
+      }),
   );
 }
+
+// Whether the toast library is a dependency of the repository, or of the application a workspace
+// lays the frame in: the toast and the module that tells results through it import it.
+export function toastInstalled(target) {
+  const uses = (folder) =>
+    JSON.parse(readIfThere(path.join(target, folder, "package.json")) ?? "{}").dependencies ?? {};
+  const app = priorTheme(target)?.workspace?.apps?.[0];
+  return [".", ...(app ? [app] : [])].some((folder) => library.toast.package in uses(folder));
+}
+const readIfThere = (file) => (existsSync(file) ? readFileSync(file, "utf8") : null);
+
+// The frame and its test as they are laid where the repository has no toast library (the 26.6
+// re-run: a frame that imports a package the repository lacks turns its own check red): the frame
+// draws no toaster and clears none, and the toast, its module and their tests are not laid. Once
+// the package is added, the guide installs the toast; the frame stays the repository's.
+// Each cut names a text of the template: one the template no longer holds fails the run here, so a
+// frame that still imports the toast is never laid in silence.
+const cuts = (name, pairs) => (text) =>
+  pairs.reduce((done, [from, to]) => {
+    if (!done.includes(from)) {
+      throw new Error(
+        `the frame without a toast cannot be laid: ${name} no longer holds ${JSON.stringify(from.trim().slice(0, 60))}`,
+      );
+    }
+    return done.replace(from, to);
+  }, text);
+export const TOASTLESS = {
+  [library.toast.template]: null,
+  "notify.ts.template": null,
+  "notify.test.tsx.template": null,
+  "app-frame.tsx.template": cuts("app-frame.tsx.template", [
+    [
+      " A toast belongs\n// to the screen it was raised on, so moving clears it. The toaster is drawn here, once.",
+      "",
+    ],
+    [
+      '\n\nimport { Toaster } from "@/components/ui/sonner";\nimport { notifyClear } from "@/lib/notify";',
+      "",
+    ],
+    ["    notifyClear();\n", ""],
+    ["      <Toaster />\n", ""],
+  ]),
+  "app-frame.test.tsx.template": cuts("app-frame.test.tsx.template", [
+    [
+      "// moving without loading the page again, and a screen's toasts left behind\n// (design/behaviors.md, moving between screens).",
+      "// and moving without loading the page again (design/behaviors.md, moving between screens).",
+    ],
+    ["import { fireEvent, render, screen, waitFor }", "import { fireEvent, render, screen }"],
+    ['import { notifyDone } from "../src/lib/notify.ts";\n', ""],
+    [
+      "moves to another screen without loading the page again, and leaves its toasts behind",
+      "moves to another screen without loading the page again",
+    ],
+    [
+      '  notifyDone("Done here");\n  expect(await screen.findByText("Done here")).toBeInTheDocument();\n',
+      "",
+    ],
+    [
+      '  await waitFor(() => expect(screen.queryByText("Done here")).not.toBeInTheDocument());\n',
+      "",
+    ],
+  ]),
+};
 
 // The intake ledger the gate reads: the one the check of the ledgers' shapes names, or the usual.
 function intakeFileOf(target) {
@@ -2155,11 +2225,11 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     held("record-panel") &&
       "A record that opens over the list starts below the application frame's header, the page's banner, and never covers it. While it is open the header can still be pressed, which closes it; the keyboard and a screen reader reach the header once it is closed.",
     held("record-panel") &&
-      "The record's name in its row is the button that opens it. The record's title is its name; it shows the record's fields under the same headers as the table's columns.",
+      "The record's name in its row is the button that opens it, and it reads in the text's own colour (`text-foreground`), as plain as the cells beside it: never the brand colour of a link (the owner's words, 2026-12-04). The record's title is its name; it shows the record's fields under the same headers as the table's columns.",
     held("record-panel") &&
       "A screen that opens a record lists a state for it in `src/screens.ts`, reached by pressing that button, so the browser test measures it at every width.",
     held("record-panel") &&
-      "To change how a record opens, change the answer in `design/blueprint.json` and run the guide again. Never edit the `RECORD_LAYOUT` line by hand: the gate fails when it differs from the answer.",
+      "How a record opens is the owner's word in the structure ledger, the row of viewing a record for every entity (`*` × `view`): write it with `tools/design-assembly/structure-record.mjs`, which writes the answer of `design/blueprint.json` and the `RECORD_LAYOUT` line with it. Never edit that line or the answer by hand: the gate fails when the line, the answer and the structure ledger do not say the same.",
   ]);
   section("Words", [
     held("labels") &&
@@ -2822,16 +2892,22 @@ export function plan(target, blueprint) {
         : opening.source === "repo"
           ? "read from the repository; a person has not confirmed it. The check: "
           : "proposed by the guide; a person has not confirmed it. The check: ";
+    // The name that opens a record reads in the text's own colour on any table the list names (the
+    // owner's words, 2026-12-04): held where it holds now; elsewhere the note says what is not.
+    const nameSkip = [...libraryParts(target), "src/generated/"];
+    const nameCheck = { kind: "cells", folder: "src", skip: nameSkip, rule: "name" };
+    const nameBreaks = cellProblems(readFolder(target, "src"), "name", nameSkip);
     rows.push({
       id: "record-panel",
       layer: "patterns",
       kind: "closed",
       source: `${BLUEPRINT}, list-detail layout: ${opening.layout}`,
       check: TOOL,
-      note: `${unconfirmed}that the record panel opens a record as the blueprint decides; the browser test of every page measures the arrangement at every width, and a screen that opens a record with a panel of its own is not caught`,
+      note: `${unconfirmed}that the record panel opens a record as the blueprint decides, and that the name of a row that opens it reads in the text's own colour${nameBreaks ? ` (not held yet: ${nameBreaks})` : ""}; the browser test of every page measures the arrangement at every width, and a screen that opens a record with a panel of its own is not caught`,
     });
     checks["record-panel"] = [
       { kind: "record-layout", file: templates.recordPanel, blueprint: BLUEPRINT },
+      ...(nameBreaks ? [] : [nameCheck]),
     ];
   }
   Object.assign(files, governance.files);

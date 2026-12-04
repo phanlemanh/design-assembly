@@ -47,6 +47,7 @@ import {
   screenPaths,
   statesProblem,
   withRecordLayout,
+  layoutOfRows,
   wordsProblem,
 } from "./patterns.mjs";
 import {
@@ -232,6 +233,7 @@ const KINDS = {
         textFont: foundations.text_font,
         headingFont: foundations.heading_font,
         mark: foundations.mark,
+        listRow: foundations.list_row,
         // A blueprint the machine wrote at setup, nobody reviewed yet (spec 0028).
         unreviewed: decided.status === "unreviewed" ? true : undefined,
       };
@@ -276,6 +278,7 @@ const KINDS = {
         "textFont",
         "headingFont",
         "mark",
+        "listRow",
         "colorRoles",
         "neutralFamily",
         "statusTones",
@@ -328,6 +331,11 @@ const KINDS = {
       }
       const answer = decided?.layers?.patterns?.choice?.record_panel;
       if (!answer) return `${check.blueprint} does not decide how a record opens`;
+      // The owner's words in the structure ledger win: the blueprint follows them.
+      const said = layoutOfRows(state.structure?.rows);
+      if (said && said !== answer) {
+        return `${state.structure?.file ?? "design/structure.yaml"} says a record is viewed so that it opens ${said} (the owner's words, row * × view), and ${check.blueprint} decides ${answer}: write the owner's words again with structure-record, which writes the blueprint and ${check.file}`;
+      }
       if (answer === written) return null;
       return `${check.blueprint} decides that a record opens ${answer}, and ${check.file} opens it ${written}: run the guide again, or put the answer back`;
     },
@@ -989,7 +997,8 @@ const KINDS = {
       return { ...state, displays: { ...state.displays, "ChangedCopy.field": first } };
     },
   },
-  // No screen sets on a table what the column type decides.
+  // No screen sets on a table what the column type decides; the name of a row reads in the text's
+  // own colour.
   cells: {
     run(state, check) {
       return cellProblems(state.folders?.[check.folder] ?? {}, check.rule, liveSkip(state, check));
@@ -997,7 +1006,7 @@ const KINDS = {
     change(state, check) {
       const added = path.posix.join(check.folder, "changed-copy.tsx");
       const source =
-        'export const ChangedCopy = () => (\n  <tr className="h-9">\n    <td className="w-40 text-right" />\n  </tr>\n);\n';
+        'export const ChangedCopy = () => (\n  <tr className="h-9">\n    <td className="w-40 text-right text-primary" />\n  </tr>\n);\n';
       const files = { ...state.folders?.[check.folder], [added]: source };
       return { ...state, folders: { ...state.folders, [check.folder]: files } };
     },

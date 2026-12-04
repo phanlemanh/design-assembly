@@ -8,7 +8,7 @@
 // Exit: 0 nothing waits; 1 something waits on a person, the tool differs, or a decision is failing
 // or gone around, or the document was written in fewer formats than asked; 2 a wrong call, or a
 // repository that cannot be read.
-import { workspaceLines, workspaceOf } from "./workspace.mjs";
+import { workspaceDeclaration, workspaceLines, workspaceOf } from "./workspace.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { stdout } from "node:process";
@@ -254,7 +254,7 @@ function roleRecommendation(question, below, guided) {
     if (!guided) {
       return `${what}: the formula writes them only where the guide writes this repository's values, so here wait for that, or keep them from the floor${below > 0 ? `, where ${below} of their pairs below the threshold become checks and turn the gate red` : ""}. ${question.why}`;
     }
-    return `${what}: answer it in the guide, on the sheet that draws each value on this repository's screen. ${question.why}`;
+    return `${what}: answer it here, in words («giữ» keeps it, or name the values), and the guide applies it. ${question.why}`;
   }
   if (question.recommended === "follows") {
     return `Let them follow the primary colour: the guide then writes them from the source colour in both modes. ${question.why}`;
@@ -290,7 +290,9 @@ export function colorRoleAsks(root, rows, audited) {
   } catch {
     styles = null;
   }
-  const answer = guided ? "/design-assembly:new" : DECIDE;
+  // Answered on the one sheet, in the owner's words (spec 0028): the sheet writes the words into
+  // the blueprint and the guide applies them, so no second command is named.
+  const answer = DECIDE;
   return unansweredQuestions(words).flatMap((question) => {
     const asked = listed.findLast((row) => row.item === `decision:${question.id}`);
     if (asked && !asked.answer) return [];
@@ -696,6 +698,14 @@ function unheldSources(root) {
 // What the repository lacks before this plugin can build on it, or null: a stylesheet, found where
 // adopting finds one (the tool data's, the components settings', or the usual path), and a Makefile
 // that lets the gate step join make check.
+// The stylesheet of the root of a workspace: the one its library package keeps, which the root
+// declares as the repository's one design folder (spec 0026, answer 1a). Null elsewhere.
+function workspaceStylesheet(root) {
+  const space = workspaceOf(root);
+  const declared = space ? workspaceDeclaration(space) : null;
+  return declared && existsSync(path.join(root, declared.stylesheet)) ? declared.stylesheet : null;
+}
+
 function missingFloor(root) {
   let theme;
   try {
@@ -704,7 +714,10 @@ function missingFloor(root) {
     theme = null;
   }
   const named = typeof theme?.stylesheet === "string" ? theme.stylesheet : null;
-  const stylesheet = named && existsSync(path.join(root, named)) ? named : findStylesheet(root);
+  const stylesheet =
+    named && existsSync(path.join(root, named))
+      ? named
+      : (findStylesheet(root) ?? workspaceStylesheet(root));
   if (stylesheet === null) {
     return `${named ?? DEFAULT_STYLESHEET} is missing, and no stylesheet is named elsewhere: this repository has no design floor to build on`;
   }

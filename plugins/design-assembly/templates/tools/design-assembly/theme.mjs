@@ -290,6 +290,9 @@ export function buildTheme(inputs, css, context = {}) {
   if (typeScale !== undefined && !["standard", "modular"].includes(typeScale)) {
     throw new Error("type scale must be standard or modular");
   }
+  if (inputs.listRow !== undefined && !LENGTH.test(String(inputs.listRow))) {
+    throw new Error("the height of a row of the list must be written in rem or px");
+  }
   return {
     palette: tonalPalette(source),
     modes: modes.map((mode) => ({ ...mode, followers: followersOf(inputs.follows, mode) })),
@@ -298,8 +301,15 @@ export function buildTheme(inputs, css, context = {}) {
     type: typeScale === "modular" ? modularScale(typeRatio) : null,
     fonts: fontValues(inputs, css, context),
     unreviewed: inputs.unreviewed === true,
+    listRow: inputs.listRow ?? null,
   };
 }
+
+// A length the stylesheet takes as it is.
+const LENGTH = /^\d+(\.\d+)?(rem|px)$/;
+// The rows of the library's table, by the parts its components mark: only the body's rows, and in
+// the base layer, so a component of the repository's own that sets a row's height still wins.
+const LIBRARY_ROWS = '[data-slot="table-body"] [data-slot="table-row"]';
 
 // The status roles the floor's own stylesheet already gives the framework's classes.
 const FLOOR_TONE_ROLES = ["--destructive"];
@@ -359,6 +369,17 @@ export function renderBlock(theme) {
       `${values.fonts.block} {`,
       `  ${values.fonts.text}: ${theme.fonts.text};`,
       `  ${values.fonts.heading}: ${theme.fonts.heading};`,
+      "}",
+    );
+  }
+  // The height of a row of the library's table, where the list draws with it.
+  if (theme.listRow) {
+    lines.push(
+      "",
+      "@layer base {",
+      `  ${LIBRARY_ROWS} {`,
+      `    height: ${theme.listRow};`,
+      "  }",
       "}",
     );
   }
