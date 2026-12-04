@@ -1621,20 +1621,6 @@
     },
     {
       "on": "2026-12-04",
-      "what": "Loại unregistered-component gạch theo L4 nhờ dòng đã có tên Screen; bản dựng đổi tên biến vẽ màn (Loaded ở a-customers P) thì bộ đếm sót, người soát gạch tay.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: a-customers P (review.md, chỗ bộ đếm sai hay hở, mục 1).",
-      "group": "small"
-    },
-    {
-      "on": "2026-12-04",
-      "what": "D2 so khung của màn mới với phần tử ngoài cùng của màn mẫu khi màn mẫu không vẽ khung: hai màn mới đọc ra TypedTable > TableHeader, TableBody, màn mẫu ra main > h1, div, trong khi bảng của màn mẫu cùng mức là cùng phần. Hướng sửa: so ở cùng mức, hay báo màn mẫu lệch trang thay vì báo màn mới.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: nhánh P của ca a, b, e (review.md, mục 2).",
-      "group": "small"
-    },
-    {
-      "on": "2026-12-04",
       "what": "D1 đếm khối TypedTable mà thiết lập đặt làm khung trang list là linh kiện thứ hai của nhu cầu bảng, trong khi màn mẫu /example của chính thiết lập vẫn dùng Table mà trang list cấm ngoài khung: số đúng theo định nghĩa, nhưng gốc ở thiết lập của plugin, không ở người dựng.",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: nhánh P của ca a, b, e (review.md, mục 3).",
@@ -1645,13 +1631,6 @@
       "what": "m3 đếm một dòng design/decisions.yaml «a person has not confirmed» viết cho cách máy đọc lời chủ repo (decision:record-panel) như một câu, trong khi plugin xếp cách đọc ấy vào loại khai (reading) và người dựng đã khai.",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: a-customers P, b-customers P (review.md, mục 4).",
-      "group": "small"
-    },
-    {
-      "on": "2026-12-04",
-      "what": "--snapshot không chụp design/structure.yaml (chỉ behaviors, registry, decisions, sources, states, tokens), nên phép đo độ lệch theo bản chụp không có dòng cấu trúc; người soát ghép bằng git show ở gốc dải.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca a, b (notes.md của ca b; review.md, mục 5).",
       "group": "small"
     },
     {

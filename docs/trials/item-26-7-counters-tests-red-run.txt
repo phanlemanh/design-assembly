@@ -1,0 +1,104 @@
+# item 26.7, counters: the red run before the fix (660a739 + the new tests)
+$ node --test --test-name-pattern='new name' tools/scoreboard_count_test.mjs
+✖ M1 strikes the screen the list of screens loads, drawn under a new name (L4) (288.659375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 353.206834
+
+✖ failing tests:
+
+test at tools/scoreboard_count_test.mjs:884:1
+✖ M1 strikes the screen the list of screens loads, drawn under a new name (L4) (288.659375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'Loaded',
+  +   'Shown',
+      'Made'
+    ]
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_count_test.mjs:930:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Loaded', 'Shown', 'Made' ],
+    expected: [ 'Made' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+$ node --test --test-name-pattern='where the frame stands' tools/scoreboard_screens_test.mjs
+✖ D2: a sample screen that draws no frame is read where the frame stands, the component the page forbids outside it (331.727375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 392.812417
+
+✖ failing tests:
+
+test at tools/scoreboard_screens_test.mjs:723:1
+✖ D2: a sample screen that draws no frame is read where the frame stands, the component the page forbids outside it (331.727375ms)
+  AssertionError [ERR_ASSERTION]: [{"id":"customers","kind":"list","file":"app/customers/page.tsx","read":["app/customers/page.tsx"],"layout":"TypedTable > TableHeader, TableBody","template_from":"page","reference":"app/example/page.tsx","off":true,"why":"app/customers/page.tsx lays out TypedTable > TableHeader, TableBody (by role: TypedTable > TableHeader, TableBody) where app/example/page.tsx lays out main > h1, div (by role: main > heading, div)"},{"id":"orders","kind":"list","file":"app/orders/page.tsx","read":["app/orders/page.tsx"],"layout":"TypedTable > TableBody, TableFooter","template_from":"page","reference":"app/example/page.tsx","off":true,"why":"app/orders/page.tsx lays out TypedTable > TableBody, TableFooter (by role: TypedTable > TableBody, TableFooter) where app/example/page.tsx lays out main > h1, div (by role: main > heading, div)"}]
+  + actual - expected
+  
+    [
+  -   false,
+      true,
+  +   true
+    ]
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_screens_test.mjs:744:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ true, true ],
+    expected: [ false, true ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+# After the independent review: the red runs before each fix (failing lines as printed)
+
+$ node --test --test-name-pattern='thay_cho' tools/scoreboard_screens_test.mjs
+✖ D2: where the frame stands in a sample is the component the frame is given for (thay_cho), not the first forbidden one
+  AssertionError [ERR_ASSERTION]: [{"id":"customers",...,"off":true,"why":"app/customers/page.tsx lays out TypedTable > TableHeader, TableBody (by role: TypedTable > TableHeader, TableBody) where app/example/page.tsx lays out Dialog (where the frame TypedTable stands) > p (by role: TypedTable > p)"}]
+ℹ pass 0
+ℹ fail 1
+
+$ node --test --test-name-pattern='unrelated load' tools/scoreboard_count_test.mjs
+✖ M1 keeps a name bound to an unrelated load() in a file that imports from the list of screens (not L4)
+    actual: [ 'Extra' ],
+    expected: [ 'Chart', 'Extra' ]
+ℹ pass 0
+ℹ fail 1
+
+$ node --test --test-name-pattern='definition 6|thresholds 7' tools/scoreboard_test.mjs
+✖ thresholds 7 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 6 (0.987125ms)
+✖ definition 6 declares a fifth machine reading of D2, the sample read where the frame stands, the owner can strike; thresholds 7 only point at it (0.298375ms)
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+✖ thresholds 7 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 6 (0.987125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 6,
+    expected: 7,
+✖ definition 6 declares a fifth machine reading of D2, the sample read where the frame stands, the owner can strike; thresholds 7 only point at it (0.298375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 5,
+    expected: 6,
