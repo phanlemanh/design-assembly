@@ -1380,6 +1380,7 @@ const KINDS = {
         {
           intake: state.files?.[LEDGERS.intake.file] ?? null,
           running: state.theme?.[FOUNDATION_KEY]?.running,
+          named: state.theme?.[FOUNDATION_KEY]?.named,
         },
       );
     },

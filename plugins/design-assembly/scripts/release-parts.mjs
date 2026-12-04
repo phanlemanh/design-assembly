@@ -43,6 +43,7 @@ import {
   FOUNDATION_KEY,
   FOUNDATION_NEEDS,
   foundationLaid,
+  namedProblems,
   NEED_WORDS,
 } from "../templates/tools/design-assembly/template-sources.mjs";
 import { ledgerText } from "../templates/tools/design-assembly/screen-fragments.mjs";
@@ -438,6 +439,8 @@ function sourcesOf(root, kinds, others) {
   const frame = sourced.find((kind) => kind.source.need === FOUNDATION_NEEDS.frame) ?? null;
   const named = new Set(sourced.map((kind) => kind.source.registry).filter(Boolean));
   const ownNamed = frame?.source.kind === "running";
+  // The registries a running frame stands beside, said in the reason.
+  const covered = ownNamed ? others.registries.filter((registry) => !named.has(registry)) : [];
   const unnamed = [
     ...others.registries
       .filter((registry) => !named.has(registry) && !ownNamed)
@@ -446,7 +449,7 @@ function sourcesOf(root, kinds, others) {
       ? [`the repository's own frame in ${others.own.join(", ")}`]
       : []),
   ];
-  return { sourced, frame, unnamed };
+  return { sourced, frame, unnamed, covered, settings: others.settings };
 }
 
 // How a page's source is said in a reason.
@@ -496,6 +499,9 @@ export function framePart(facts) {
       `a source of the frame or the templates that no page under ${KINDS} names: ${pages.unnamed.join("; ")}${owned ? `, beside the owned frame ${owned}` : ""}; the foundation writes that page`,
     ]);
   }
+  // A page that says the owner named its source names the one the tool data keeps.
+  const misnamed = namedProblems(kinds, theme.value?.[FOUNDATION_KEY]?.named);
+  if (misnamed.length > 0) return missing("P3", [misnamed[0]]);
   // Once the foundation is laid, every page names its source; the frame's page says which.
   const laid = foundationLaid(kinds, theme.value?.[FOUNDATION_KEY]);
   const running = new Set(theme.value?.[FOUNDATION_KEY]?.running ?? []);
@@ -535,7 +541,11 @@ export function framePart(facts) {
     const runningPages = [...running].map(
       (file) => `${file}, kept as the repository's running page`,
     );
-    return verdict("P3", STATES.reached, [...sources, ...runningPages, ...said]);
+    const beside = pages.covered.map(
+      (registry) =>
+        `the registry ${registry} that ${pages.settings} names, beside the repository's running frame`,
+    );
+    return verdict("P3", STATES.reached, [...sources, ...beside, ...runningPages, ...said]);
   }
   // The plugin's owned frame and templates: the fallback, declared on their pages where the
   // foundation wrote them.

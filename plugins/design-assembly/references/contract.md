@@ -710,16 +710,21 @@ before the foundation is read as it was.
 
 ### The foundation
 
-`adopt --starter` lays the foundation before the first screen (spec 0026): the frame, a page for
-the frame and for each template the screens use (at least the list and the record sheet), and a
-row of the intake ledger for each need of theirs, asking nobody. Each need takes the first source
-present: the blocks the intake ledger holds from the registry the owner named
-(`foundation.named` in `design/theme.json`), the repository's own frame and the pages it already
-has, the blocks it holds from a registry the library's settings declare, and last the plugin's owned
-templates, each fallback said in the run and declared on its page. At the root of a workspace of
-packages, adopting writes the one `design/` folder there and `design/theme.json` names the members
-(answer 1a): `workspace`, with `library`, the package that keeps the component library, and `apps`,
-those that keep screens; the component ledger covers every member.
+`adopt` lays the foundation before the first screen (spec 0026): the frame, a page for the frame
+and for each template the screens use (at least the list and the record sheet), and a row of the
+intake ledger for each need of theirs, asking nobody. Each need takes the first source present: the
+registry the owner named with `adopt --named`, one the library's settings declare, kept as
+`foundation.named` in `design/theme.json` (its block in the intake ledger, else its nearest block
+installed); the repository's own frame and the pages it already has; a registry the library's
+settings declare, the same way, the machine picking the nearest installed block of its pinned
+catalog and declaring it; and last, with `--starter` only, the plugin's owned templates, each
+fallback said in the run and declared on its page. A page of the repository's own answers its need
+whatever its name (`record-sheet` or `ngan-ban-ghi` for the record sheet, `app-frame` for the
+frame) and is kept byte for byte. A page whose source is `named` names the registry
+`foundation.named` keeps. At the root of a workspace of packages, adopting writes the one `design/`
+folder there and `design/theme.json` names the members (answer 1a): `workspace`, with `library`,
+the package that keeps the component library, and `apps`, those that keep screens; the component
+ledger covers every member, and the plugin's tests and modules go to the first application.
 
 ## From birth
 

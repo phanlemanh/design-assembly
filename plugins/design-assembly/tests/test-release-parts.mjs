@@ -317,6 +317,16 @@ function catalogued(dir, { name, need, from, file }) {
   );
 }
 
+// The source the owner named, in the tool data.
+const namedIn = (dir, registry) => {
+  const theme = JSON.parse(text(dir, "design/theme.json"));
+  put(
+    dir,
+    "design/theme.json",
+    json({ ...theme, foundation: { ...theme.foundation, named: registry } }),
+  );
+};
+
 const withRegistry = (dir) => {
   const settings = JSON.parse(text(dir, "components.json"));
   put(
@@ -367,6 +377,7 @@ test("a frame of the repository's own with no page naming it leaves the frame pa
 test("a registry the owner named, with the frame page and a template page naming its blocks, reaches the frame part", () => {
   const dir = floor();
   withRegistry(dir);
+  namedIn(dir, "@blocks");
   const named = { kind: "named", registry: "@blocks", pin: "@blocks@1.0.0" };
   put(
     dir,
@@ -439,6 +450,55 @@ test("a frame of the repository's own, written on the frame page as running, rea
   assert.match(part(result, "P3").reason, /running/);
   assert.match(part(result, "P3").reason, /src\/App\.tsx/);
   assert.doesNotMatch(part(result, "P3").reason, /S1/);
+});
+
+// Spec 0026 after review (case d): a running frame beside a registry the settings declare names
+// the registry in the reason, since the running frame stands for it.
+test("a running frame beside a declared registry reaches the frame part, and the reason names the registry", () => {
+  const dir = floor();
+  withRegistry(dir);
+  put(dir, "src/App.tsx", OWN_FRAME);
+  put(
+    dir,
+    "design/patterns/app-frame.md",
+    templatePage("app-frame", {
+      component: "App",
+      file: "src/App.tsx",
+      task: "Move between the screens of the application",
+      source: { kind: "running", need: "application-frame", file: "src/App.tsx" },
+    }),
+  );
+  listWithSource(dir, { kind: "running", need: "table-by-column-type" });
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P3").state, STATES.reached, part(result, "P3").reason);
+  assert.match(part(result, "P3").reason, /@blocks/);
+});
+
+// Spec 0026 after review: a page that says the owner named its source, when the owner named
+// another, does not reach the frame part.
+test("a page naming a source the owner did not name leaves the frame part not reached", () => {
+  const dir = floor();
+  withRegistry(dir);
+  namedIn(dir, "@elsewhere");
+  put(
+    dir,
+    "design/patterns/app-frame.md",
+    templatePage("app-frame", {
+      component: "AppShell",
+      file: "src/components/app-shell.tsx",
+      task: "Move between the screens of the application",
+      source: {
+        kind: "named",
+        registry: "@blocks",
+        need: "application-frame",
+        block: "AppShell",
+        file: "src/components/app-shell.tsx",
+      },
+    }),
+  );
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P3").state, STATES.missing);
+  assert.match(part(result, "P3").reason, /@elsewhere/);
 });
 
 test("an outside block with no pin and no conform record leaves the components not reached", () => {

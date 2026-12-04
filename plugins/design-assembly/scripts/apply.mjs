@@ -884,12 +884,21 @@ function pagesWith(target, pending = {}) {
   return { ...readPages(target), ...Object.fromEntries(arriving) };
 }
 
+// Where a piece goes at the root of a workspace (spec 0026, answer 1a): what is not the library's
+// goes to the first application the root declares, its tests and modules with it.
+function inApplication(target, file) {
+  const space = priorTheme(target)?.workspace;
+  if (!file || !space?.library || file.startsWith(`${space.library}/`)) return file;
+  const app = Array.isArray(space.apps) ? space.apps[0] : null;
+  return app ? path.posix.join(app, file) : file;
+}
+
 // Where a template of the starter kit goes in a repository: the place the guide writes it, from
 // the folder of its components. Null for a template the guide does not place.
 export function ownedFileOf(target, template) {
   const folder = componentsFolder(target);
   const placed = { ...OWNED, ...ROW_PARTS, ...RECORD_PARTS }[template];
-  return placed ? placed(folder) : (TOAST_PARTS(folder)[template] ?? null);
+  return inApplication(target, placed ? placed(folder) : (TOAST_PARTS(folder)[template] ?? null));
 }
 
 // The files of the starter kit that answer one need of the foundation (spec 0026), as the guide
@@ -911,17 +920,31 @@ export function foundationPieceFiles(target, need, layout) {
   return Object.fromEntries(
     Object.entries(placed).map(([name, file]) => {
       const text = readFileSync(path.join(PLUGIN, "templates/owned", name), "utf8");
-      return [file, name === RECORD_TEMPLATE && layout ? withRecordLayout(text, layout) : text];
+      const place = inApplication(target, file);
+      return [place, name === RECORD_TEMPLATE && layout ? withRecordLayout(text, layout) : text];
     }),
   );
 }
 
-// The rows of the intake ledger for the pieces of the starter kit, in the ledger the gate reads.
-export function starterIntakePlan(target, files, layout) {
+// The intake ledger the gate reads: the one the check of the ledgers' shapes names, or the usual.
+function intakeFileOf(target) {
   const named = priorTheme(target)?.checks?.["ledger-shapes"];
-  const file =
+  return (
     (Array.isArray(named) ? named.map((check) => check?.ledgers?.intake).find(Boolean) : null) ??
-    LEDGERS.intake.file;
+    LEDGERS.intake.file
+  );
+}
+
+// Rows of the intake ledger written as they are, in the ledger the gate reads: the blocks the
+// foundation picked from a registry (spec 0026).
+export function intakeRowsPlan(target, rows) {
+  return starterIntakeFiles(target, intakeFileOf(target), rows);
+}
+
+// The rows of the intake ledger for the pieces of the starter kit, in the ledger the gate reads,
+// with the `extra` rows given beside them.
+export function starterIntakePlan(target, files, layout, extra = []) {
+  const file = intakeFileOf(target);
   const asLaid = (template) => {
     const text = readFileSync(path.join(PLUGIN, "templates/owned", template), "utf8");
     return template === RECORD_TEMPLATE && layout ? withRecordLayout(text, layout) : text;
@@ -938,7 +961,7 @@ export function starterIntakePlan(target, files, layout) {
     asLaid,
     onMain,
   });
-  return starterIntakeFiles(target, file, rows);
+  return starterIntakeFiles(target, file, [...rows, ...extra]);
 }
 
 // The data table layer: the repository's column types, the file code reads, the rows and checks
@@ -1445,7 +1468,10 @@ const ROUTES = "tests/e2e/routes.ts";
 // checked at the widths a person listed. `starter` writes the list of widths when the repository
 // has none; `code` installs the browser test that reads it. What a kind's page says is a person's:
 // no page is ever written here.
-export function templatesPlan(target, { starter, code = false, pending = {}, layout = null }) {
+export function templatesPlan(
+  target,
+  { starter, code = false, pending = {}, layout = null, foundation = null },
+) {
   const read = (file) =>
     file in pending
       ? pending[file]
@@ -1498,7 +1524,8 @@ export function templatesPlan(target, { starter, code = false, pending = {}, lay
           LEDGERS.intake.file in pending
             ? pending[LEDGERS.intake.file]
             : screensText(target, LEDGERS.intake.file, "intake"),
-        running: priorTheme(target)?.[FOUNDATION_KEY]?.running,
+        running: foundation?.running ?? priorTheme(target)?.[FOUNDATION_KEY]?.running,
+        named: foundation?.named ?? priorTheme(target)?.[FOUNDATION_KEY]?.named,
       },
     );
     propose("page-layouts", problem, {

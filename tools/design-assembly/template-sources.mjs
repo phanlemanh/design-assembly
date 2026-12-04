@@ -66,14 +66,26 @@ export function catalogueOf(intakeText) {
 export const foundationLaid = (kinds, foundation = {}) =>
   kinds.some((kind) => kind.source !== null) || Array.isArray(foundation?.running);
 
+// A page that says its source is the one the owner named, when the owner named another or none:
+// one line each. `named` is the source the tool data keeps as the owner's (`foundation.named`).
+export function namedProblems(kinds, named) {
+  return kinds
+    .filter((kind) => kind.source?.kind === "named" && kind.source.registry !== (named ?? null))
+    .map((kind) =>
+      named
+        ? `${kind.file} says the owner named ${kind.source.registry ?? "(no registry)"}, and the owner named ${named}`
+        : `${kind.file} says the owner named ${kind.source.registry ?? "(no registry)"}, and there is no source named in the tool data: name it with adopt --named`,
+    );
+}
+
 // What is wrong with the sources of the pages, one line each. Nothing before the foundation is
-// laid. `foundation` is { intake, running }: the text of the intake ledger, and the pages kept as
-// the repository's own running source.
+// laid. `foundation` is { intake, running, named }: the text of the intake ledger, the pages kept
+// as the repository's own running source, and the source the owner named.
 export function sourceProblems(kinds, foundation = {}) {
   if (!foundationLaid(kinds, foundation)) return [];
   const running = new Set(Array.isArray(foundation?.running) ? foundation.running : []);
   const catalogue = catalogueOf(foundation?.intake ?? null);
-  const found = [];
+  const found = [...namedProblems(kinds, foundation?.named)];
   for (const kind of kinds) {
     if (kind.source === null) {
       if (!running.has(kind.file)) {

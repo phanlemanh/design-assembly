@@ -1,19 +1,27 @@
 // The foundation of a repository, decided once (spec 0026): before the first screen is built, the
 // repository has its application frame, one page for each template its screens use (at least the
-// list and the record sheet), and a row of the catalogue for each need of theirs. This is the plug
-// of the screen kinds socket; `adopt --starter` lays it, asking nobody.
+// list and the record sheet), and a row of the intake ledger for each need of theirs. This is the
+// plug of the screen kinds socket; `adopt` lays it from the sources the repository already has, and
+// `adopt --starter` adds the plugin's owned templates where none is present, asking nobody.
 //
 // Each need takes its template from the first source present, in a fixed order (the layer of
 // «nguồn khuôn»): the source the owner named, through the blocks intake and conform already took
-// in from it; the repository's running code, its own frame and the pages of templates it already
-// has, kept byte for byte; a registry the repository declares and the owner did not name, through
-// the blocks taken in from it; and the plugin's owned templates, the fallback. Each page names its
+// in from it, or its nearest block installed; the repository's running code, its own frame and the
+// pages of templates it already has, kept byte for byte; a registry the repository declares and the
+// owner did not name, whose nearest installed block the machine picks and declares; and the
+// plugin's owned templates, the fallback. Each page names its
 // source in `khuon.source`; every fallback is a line said, which the owner can strike, never a
 // question. Nothing here calls a model or the network.
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-import { adapterOf, buildOf } from "../templates/tools/design-assembly/adapters/index.mjs";
+import {
+  ADAPTERS,
+  adapterOf,
+  buildOf,
+} from "../templates/tools/design-assembly/adapters/index.mjs";
 import { readIntakeLedger } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { LEDGER, parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import { joinFound, readFragments } from "../templates/tools/design-assembly/screen-fragments.mjs";
@@ -31,8 +39,12 @@ import {
 } from "../templates/tools/design-assembly/template-sources.mjs";
 import { readFolder } from "../templates/tools/design-assembly/components.mjs";
 import { sourceFolder } from "../templates/tools/design-assembly/source-folders.mjs";
+import { readPinnedSources } from "../templates/tools/design-assembly/sources-ledger.mjs";
+import { today } from "./asking.mjs";
 import { foundationPieceFiles, ownedFileOf } from "./apply.mjs";
 import { starterPin } from "./starter-intake.mjs";
+
+const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const INTAKE = "design/intake.yaml";
 const THEME = "design/theme.json";
@@ -43,6 +55,25 @@ const MAIN_TEMPLATE = {
   [FOUNDATION_NEEDS.record]: "record-panel.tsx.template",
   [FOUNDATION_NEEDS.table]: "typed-table.tsx.template",
 };
+// The pages of the repository's own that answer a need whatever source they name: by their name.
+// A page found so is the need's source; with no source of its own, it is the running one.
+const NEED_PAGES = {
+  [FOUNDATION_NEEDS.frame]: ["app-frame"],
+  [FOUNDATION_NEEDS.record]: ["record-sheet", "ngan-ban-ghi"],
+};
+// The words of a block of a registry's catalog that bring it near a need: the machine picks the
+// block with the most of them, among those the repository has installed.
+const NEED_PICK = {
+  [FOUNDATION_NEEDS.frame]: ["shell", "frame", "sidebar", "navigation", "nav", "layout", "header"],
+  [FOUNDATION_NEEDS.record]: ["sheet", "drawer", "detail", "record", "panel"],
+  [FOUNDATION_NEEDS.table]: ["table", "grid"],
+};
+// What the record sheet looks like, by the layout the code lays (references/layers.json).
+const RECORD_LOOKS =
+  JSON.parse(readFileSync(path.join(PLUGIN, "references/layers.json"), "utf8"))
+    .layers?.find((layer) => layer.id === "patterns")
+    ?.choices?.find((choice) => choice.key === "record_panel")?.options ?? {};
+const DEFAULT_LAYOUT = "beside";
 // The owned frame's file name, which a frame of the repository's own does not draw.
 const OWNED_FRAME = "app-frame";
 // A frame draws the region a person moves between screens from.
@@ -58,26 +89,106 @@ const readJson = (root, file) => {
   }
 };
 
-// The frame of the repository's own: the files that draw every screen and a navigation region,
-// where none of them draws the plugin's owned frame. Empty where the repository has none.
-export function ownFrameOf(root) {
-  let files;
+// The members of a workspace the root declares, or null where it declares none.
+function workspaceOf(root) {
+  const declared = readJson(root, THEME)?.workspace;
+  return declared && typeof declared.library === "string" ? declared : null;
+}
+
+// The files that draw every screen of a package, as each build reads them: the build the package
+// shows, and every other build's way too, so that an app router's layout is read whatever the
+// package's settings say.
+function frameCandidates(dir) {
+  const of = (adapter) => {
+    try {
+      return adapter?.frameFiles?.(dir) ?? [];
+    } catch {
+      return [];
+    }
+  };
+  let build = null;
   try {
-    files = buildOf(root).frameFiles?.(root) ?? [];
+    build = buildOf(dir);
   } catch {
-    files = [];
+    build = null;
   }
+  const others = ADAPTERS.filter((adapter) => adapter.kind === "build" && adapter !== build);
+  return [...new Set([...of(build), ...others.flatMap(of)])];
+}
+
+// The frame of the repository's own: the files that draw every screen and a navigation region,
+// where none of them draws the plugin's owned frame. Empty where the repository has none. At the
+// root of a workspace, the frames of its applications, each file by its path from the root.
+export function ownFrameOf(root) {
+  const apps = workspaceOf(root)?.apps;
+  const folders = Array.isArray(apps) && apps.length > 0 ? apps : ["."];
+  const files = folders.flatMap((folder) =>
+    frameCandidates(path.join(root, folder)).map((file) =>
+      folder === "." ? file : path.posix.join(folder, file),
+    ),
+  );
   const drawing = files.filter((file) => /\.[jt]sx$/.test(file));
   if (drawing.some((file) => (read(root, file) ?? "").includes(OWNED_FRAME))) return [];
   return drawing.filter((file) => FRAME_REGION.test(read(root, file) ?? ""));
 }
 
-// The registries the library's settings declare, by name.
-function declaredRegistries(root) {
+// The registries the library's settings declare, by name: at the root of a workspace, those of
+// the root and of each member it declares.
+export function declaredRegistries(root) {
   const library = adapterOf("components");
-  const settings = library?.settingsFile ? readJson(root, library.settingsFile) : null;
-  return Object.keys(settings?.registries ?? {});
+  if (!library?.settingsFile) return [];
+  const space = workspaceOf(root);
+  const folders = [".", ...(space ? [space.library, ...(space.apps ?? [])] : [])];
+  const names = folders.flatMap((folder) =>
+    Object.keys(readJson(root, path.posix.join(folder, library.settingsFile))?.registries ?? {}),
+  );
+  return [...new Set(names)];
 }
+
+// The pinned source a registry's blocks are read from: its catalog, kept in design/sources, whose
+// plug or id is the registry's name without its sign. Null where none is pinned.
+function pinnedFor(root, registry) {
+  const bare = registry.replace(/^@/, "");
+  return (
+    readPinnedSources(root).find(
+      (source) => [source.plug, source.id].includes(bare) && Array.isArray(source.items),
+    ) ?? null
+  );
+}
+
+// The files of the package by their name, for finding a block of a registry the repository has
+// installed: the first file named for it under the package's source folder.
+function installedIn(root) {
+  const { folder } = sourceFolder(root);
+  const files = Object.keys(readFolder(root, folder));
+  return (name) =>
+    files.find((file) => path.posix.basename(file).replace(/\.[jt]sx$/, "") === name) ?? null;
+}
+
+// The block of a registry's catalog nearest a need, by the words of its name, title and
+// description; installed ones first. Null where no block has any of the need's words.
+function nearestBlock(source, need, installed) {
+  const words = NEED_PICK[need] ?? [];
+  const score = (item) => {
+    const said = `${item.name} ${item.title ?? ""} ${item.description ?? ""}`.toLowerCase();
+    const own = new Set(said.split(/[^a-z0-9]+/));
+    return words.filter((word) => own.has(word)).length;
+  };
+  const ranked = source.items
+    .map((item) => ({ item, score: score(item), file: installed(item.name) }))
+    .filter((entry) => entry.score > 0)
+    .sort(
+      (a, b) =>
+        Number(b.file !== null) - Number(a.file !== null) ||
+        b.score - a.score ||
+        (a.item.name < b.item.name ? -1 : 1),
+    );
+  return ranked[0] ?? null;
+}
+
+// The name a file exports its component under, or null.
+const exportedName = (text) =>
+  /export\s+(?:default\s+)?function\s+([A-Z]\w*)/.exec(text ?? "")?.[1] ?? null;
 
 // The intake ledger as one text, in whichever shape the repository keeps it.
 function intakeText(root, pending) {
@@ -135,6 +246,10 @@ export function templatePage(page) {
   ].join("\n");
 }
 
+// What a record sheet looks like, in the words of the layout the code lays.
+const recordLook = (layout) =>
+  RECORD_LOOKS[layout ?? DEFAULT_LAYOUT] ?? RECORD_LOOKS[DEFAULT_LAYOUT] ?? "";
+
 // What each page of the plugin's owned templates says, for the files laid where they are.
 const OWNED_PAGES = {
   [FOUNDATION_NEEDS.frame]: ({ file }) => ({
@@ -155,11 +270,10 @@ const OWNED_PAGES = {
       "a screen never links to another screen, and never draws a navigation of its own.",
     ],
   }),
-  [FOUNDATION_NEEDS.record]: ({ file }) => ({
+  [FOUNDATION_NEEDS.record]: ({ file, layout }) => ({
     name: "record-sheet",
     unit: PART_UNIT,
-    object:
-      "One record opened from a list, in a sheet that slides in from the right over the list.",
+    object: "One record opened from a list, without losing the list.",
     component: "WithRecord",
     required: ["record", "title"],
     forbidden: ["Sheet", "Dialog"],
@@ -169,8 +283,8 @@ const OWNED_PAGES = {
     body: [
       "## How it looks",
       "",
-      "The sheet slides in from the right over the list, and the list behind it is dimmed. The list",
-      "stays where it was: closing the sheet returns to it, at the same row.",
+      recordLook(layout),
+      "Closing the record returns to the list, at the same row.",
       "",
       "## How a screen uses it",
       "",
@@ -200,26 +314,55 @@ const OWNED_PAGES = {
 };
 
 // The source a need takes, by the first rung present: { kind, ... } with the block and file it
-// names, or null for the plugin's fallback.
-function sourceFor(need, { named, registries, ledger, ownFrame }) {
+// names, and the row of the intake ledger to write where the machine picked the block itself; or
+// null for the plugin's fallback. What a rung offers and cannot give is said.
+function sourceFor(need, { root, named, registries, ledger, ownFrame, installed, said }) {
+  const fromRegistry = (registry, kind) => {
+    const block = blockFrom(ledger, need, registry);
+    if (block) {
+      return { kind, registry, block: block.name, file: block.file, pin: block.pin };
+    }
+    const source = pinnedFor(root, registry);
+    const near = source ? nearestBlock(source, need, installed) : null;
+    if (!near) return null;
+    if (near.file === null) {
+      said.push(
+        `${NEED_WORDS[need]}: ${near.item.name} from ${registry} answers ${need} and is not installed: install it${source.install ? ` (${source.install})` : ""}, then adopt again`,
+      );
+      return null;
+    }
+    const version = typeof source.pin?.version === "string" ? source.pin.version : null;
+    const pin = version ? `${registry}@${version}` : registry;
+    const text = read(root, near.file) ?? "";
+    return {
+      kind,
+      registry,
+      block: near.item.name,
+      file: near.file,
+      pin,
+      component: exportedName(text),
+      row: {
+        name: near.item.name,
+        file: near.file,
+        source: `${registry}/${near.item.name}`,
+        from: source.id,
+        pin,
+        need,
+        approved: today(),
+        taken: createHash("sha256").update(text).digest("hex"),
+      },
+    };
+  };
   if (named) {
-    const block = blockFrom(ledger, need, named);
-    if (block)
-      return {
-        kind: "named",
-        registry: named,
-        block: block.name,
-        file: block.file,
-        pin: block.pin,
-      };
+    const found = fromRegistry(named, "named");
+    if (found) return found;
   }
   if (need === FOUNDATION_NEEDS.frame && ownFrame.length > 0) {
     return { kind: "running", file: ownFrame[0] };
   }
   for (const registry of registries) {
-    const block = blockFrom(ledger, need, registry);
-    if (block)
-      return { kind: "registry", registry, block: block.name, file: block.file, pin: block.pin };
+    const found = fromRegistry(registry, "registry");
+    if (found) return found;
   }
   return null;
 }
@@ -238,12 +381,19 @@ function unkindedScreens(root, kinds) {
 }
 
 // What laying the foundation writes in the repository at `root`, and what it says: `{ files,
-// running, said, sources }`. `pending` holds files this run is about to write; `layout` is how a
-// record opens, for the record sheet the plugin lays. Pages already there are never written over.
-export function foundationPlan(root, { pending = {}, layout = null } = {}) {
+// running, said, sources, rows, named }`. `pending` holds files this run is about to write;
+// `layout` is how a record opens, for the record sheet the plugin lays; `fallback` lays the
+// plugin's own templates where no other source is present (`adopt --starter`), and without it only
+// the pages of the sources the repository has are written; `named` is the source the owner names
+// in this run. Pages already there are never written over: a page of the repository's own answers
+// its need whatever its name.
+export function foundationPlan(
+  root,
+  { pending = {}, layout = null, fallback = true, named: naming = null } = {},
+) {
   const pieceFiles = (need, how) => foundationPieceFiles(root, need, how);
   const theme = readJson(root, THEME) ?? {};
-  const named = theme?.[FOUNDATION_KEY]?.named ?? null;
+  const named = naming ?? theme?.[FOUNDATION_KEY]?.named ?? null;
   const registries = declaredRegistries(root).filter((registry) => registry !== named);
   const ledger = readIntakeLedger(intakeText(root, pending));
   const pages = readPages(root);
@@ -251,40 +401,61 @@ export function foundationPlan(root, { pending = {}, layout = null } = {}) {
   // A page already there with no source is the repository's own: kept byte for byte, and read as
   // its running source.
   const running = kinds.filter((kind) => kind.source === null).map((kind) => kind.file);
-  const taken = new Set(kinds.map((kind) => kind.name));
   const hasScreenKind = kinds.some((kind) => kind.unit !== PART_UNIT);
-  const context = { named, registries, ledger, ownFrame: ownFrameOf(root) };
   const files = {};
   const said = [];
   const sources = {};
+  const rows = [];
+  const context = {
+    root,
+    named,
+    registries,
+    ledger,
+    ownFrame: ownFrameOf(root),
+    installed: installedIn(root),
+    said,
+  };
   // A file is laid where it is missing. A test that proves a decision the ledger has no row for is
   // left to the guide, which lays it with its row: alone, the gate would read it as a proof of
   // nothing.
-  const rows = new Set(parseLedger(read(root, LEDGER) ?? "").map((row) => String(row.id)));
+  const decided = new Set(parseLedger(read(root, LEDGER) ?? "").map((row) => String(row.id)));
   const layPieces = (pieces) => {
     for (const [file, text] of Object.entries(pieces)) {
       if (read(root, file) !== null || file in pending) continue;
       const proves = [...text.matchAll(/\bdecision:([\w-]+)/g)].map((found) => found[1]);
-      if (proves.some((id) => !rows.has(id))) {
+      if (proves.some((id) => !decided.has(id))) {
         said.push(`${file}: left to the guide, which lays it with the row it proves`);
         continue;
       }
       files[file] = text;
     }
   };
+  // The page of the repository's own that answers a need: one whose source names the need, or one
+  // of the need's names.
+  const pageFor = (need) =>
+    kinds.find((kind) => kind.source?.need === need) ??
+    kinds.find((kind) => (NEED_PAGES[need] ?? []).includes(kind.name)) ??
+    null;
   const lay = (need, source, extra = {}) => {
+    const own = pageFor(need);
+    if (own) {
+      sources[need] = own.source ?? { kind: "running", need, file: own.file };
+      return;
+    }
     const plugin = source === null;
+    if (plugin && !fallback) return;
     const pieces = plugin ? pieceFiles(need, layout) : {};
     layPieces(pieces);
     const main = plugin ? ownedFileOf(root, MAIN_TEMPLATE[need]) : source.file;
-    const owned = OWNED_PAGES[need]({ file: main, ...extra });
-    if (taken.has(owned.name)) return;
+    const owned = OWNED_PAGES[need]({ file: main, layout, ...extra });
     const block = plugin ? owned.component : source.block;
     const page = {
       ...owned,
       component: plugin
         ? owned.component
-        : (source.block ?? path.posix.basename(main ?? "", path.posix.extname(main ?? ""))),
+        : (source.component ??
+          source.block ??
+          path.posix.basename(main ?? "", path.posix.extname(main ?? ""))),
       import: main ? importOf(root, main) : "",
       ...(plugin
         ? {}
@@ -308,28 +479,22 @@ export function foundationPlan(root, { pending = {}, layout = null } = {}) {
       : [
           source.kind === "running"
             ? `The repository's own ${NEED_WORDS[need]}, already running in ${main}: read as the foundation's source, as it is.`
-            : `Taken from ${source.registry} (${source.kind === "named" ? "named by the owner" : "declared by the repository, chosen by the machine"}), through intake: the block ${source.block}.`,
+            : `Taken from ${source.registry} (${source.kind === "named" ? "named by the owner" : "declared by the repository, chosen by the machine"}): the block ${source.block}.`,
         ];
     files[`${KINDS_FOLDER}/${owned.name}.md`] = templatePage({
       ...page,
       body: [...intro, "", ...page.body],
     });
     sources[need] = page.source;
+    if (source?.row && !(ledger?.blocks ?? []).some((row) => row?.need === need)) {
+      rows.push(source.row);
+    }
     said.push(
       plugin
         ? `${NEED_WORDS[need]}: the plugin's own template ${owned.component}, the fallback, declared on ${KINDS_FOLDER}/${owned.name}.md`
-        : `${NEED_WORDS[need]}: ${source.kind === "running" ? `the repository's running ${main}` : `${source.block} from ${source.registry}`}, on ${KINDS_FOLDER}/${owned.name}.md`,
+        : `${NEED_WORDS[need]}: ${source.kind === "running" ? `the repository's running ${main}` : `${source.block} from ${source.registry}${source.row ? ", picked by the machine from its catalog" : ""}`}, on ${KINDS_FOLDER}/${owned.name}.md`,
     );
   };
-  if (named) {
-    for (const need of [FOUNDATION_NEEDS.frame, FOUNDATION_NEEDS.record, FOUNDATION_NEEDS.table]) {
-      if (!blockFrom(ledger, need, named)) {
-        said.push(
-          `${NEED_WORDS[need]}: the owner named ${named}, and the intake ledger has no block of it for ${need} yet: take one in with intake --need ${need}, then lay the foundation again`,
-        );
-      }
-    }
-  }
   lay(FOUNDATION_NEEDS.frame, sourceFor(FOUNDATION_NEEDS.frame, context));
   lay(FOUNDATION_NEEDS.record, sourceFor(FOUNDATION_NEEDS.record, context));
   // The list: the repository's own kinds of screen stand where it has them.
@@ -338,7 +503,7 @@ export function foundationPlan(root, { pending = {}, layout = null } = {}) {
     const source = sourceFor(FOUNDATION_NEEDS.table, context);
     lay(FOUNDATION_NEEDS.table, source, { screens });
     // What every list shares comes with the plugin's list.
-    if (source === null) layPieces(pieceFiles(FOUNDATION_NEEDS.list, layout));
+    if (source === null && fallback) layPieces(pieceFiles(FOUNDATION_NEEDS.list, layout));
   } else {
     said.push(
       `screen kinds: the repository's own pages stand (${kinds
@@ -347,7 +512,16 @@ export function foundationPlan(root, { pending = {}, layout = null } = {}) {
         .join(", ")})`,
     );
   }
+  if (named) {
+    for (const need of [FOUNDATION_NEEDS.frame, FOUNDATION_NEEDS.record]) {
+      if (sources[need]?.kind !== "named" && !pageFor(need)) {
+        said.push(
+          `${NEED_WORDS[need]}: the owner named ${named}, and it gives no installed block for ${need} yet: take one in with intake --need ${need}, then adopt again`,
+        );
+      }
+    }
+  }
   for (const file of running)
     said.push(`${file}: kept byte for byte, read as the repository's running page`);
-  return { files, running, said, sources };
+  return { files, running, said, sources, rows, named };
 }

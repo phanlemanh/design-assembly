@@ -7,7 +7,15 @@
 //                       [--json]
 // Exit: 0 done; 1 something still needs a person's answer; 2 a wrong call, or a repository that
 // cannot be read.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { stdout } from "node:process";
 import { fileURLToPath } from "node:url";
@@ -122,11 +130,12 @@ import {
   OWNER_CALLS,
   ownValuesProblem,
   recordLayout,
+  intakeRowsPlan,
   starterIntakePlan,
   startingSizes,
   templatesPlan,
 } from "./apply.mjs";
-import { foundationPlan } from "./foundation.mjs";
+import { declaredRegistries, foundationPlan } from "./foundation.mjs";
 import { FOUNDATION_KEY } from "../templates/tools/design-assembly/template-sources.mjs";
 import { SOURCE_KEY } from "../templates/tools/design-assembly/source-folders.mjs";
 import { licenceStep, ownFonts, today } from "./font-source.mjs";
@@ -362,19 +371,39 @@ function arrivingPages(pending, folder) {
 function foundationOf(theme, foundation) {
   const before = theme?.[FOUNDATION_KEY];
   if (!foundation) return before ? { [FOUNDATION_KEY]: before } : {};
-  return { [FOUNDATION_KEY]: { ...before, running: foundation.running } };
+  return {
+    [FOUNDATION_KEY]: {
+      ...before,
+      ...(foundation.named ? { named: foundation.named } : {}),
+      running: foundation.running,
+    },
+  };
 }
 
 // What adopting would add to the repository at `root`, and what it leaves for a person.
 export function adoption(
   root,
-  { conformanceLevel = null, productType = null, record = [], hold = [], starter = false } = {},
+  {
+    conformanceLevel = null,
+    productType = null,
+    record = [],
+    hold = [],
+    starter = false,
+    named = null,
+  } = {},
 ) {
   if (productType !== null && !PRODUCT_TYPES.includes(productType)) {
     throw new Error(`product type must be one of ${PRODUCT_TYPES.join(", ")}`);
   }
   if (conformanceLevel !== null && !(conformanceLevel in THRESHOLDS)) {
     throw new Error(`conformance level must be one of ${Object.keys(THRESHOLDS).join(", ")}`);
+  }
+  // The source the owner names is a registry the library's settings declare.
+  const registries = named ? declaredRegistries(root) : [];
+  if (named && !registries.includes(named)) {
+    throw new Error(
+      `--named takes a registry the library's settings declare (${registries.join(", ") || "none is declared"}); ${named} is not one`,
+    );
   }
   const strangers = record.filter((id) => !RECORDABLE.includes(id));
   if (strangers.length > 0) {
@@ -431,13 +460,21 @@ export function adoption(
   // in the form the guide starts from, each to be confirmed or changed by a person.
   const starting = {};
   // The foundation, decided once for the repository (spec 0026): the frame, a page for each
-  // template its screens use and a row of the catalogue for each need, laid with the floor and
-  // asking nobody. Planned first, so every reader of this run sees what it lays.
+  // template its screens use and a row of the intake ledger for each need, asking nobody. Every
+  // adopt lays the pages of the sources the repository has; on a floor the plugin's own templates
+  // stand where none is present. Planned first, so every reader of this run sees what it lays.
   const layout = recordLayout(blueprintOf(root).blueprint ?? {}).layout;
-  const foundation = starter ? foundationPlan(root, { layout }) : null;
+  const planned = foundationPlan(root, { layout, fallback: starter, named });
+  const foundation =
+    starter || Object.keys(planned.files).length > 0 || (named && planned.named) ? planned : null;
   if (foundation) {
     Object.assign(starting, foundation.files);
-    Object.assign(starting, starterIntakePlan(root, foundation.files, layout));
+    Object.assign(
+      starting,
+      starter
+        ? starterIntakePlan(root, foundation.files, layout, foundation.rows)
+        : intakeRowsPlan(root, foundation.rows),
+    );
     result.foundation = foundation.said;
   }
   const taken = (id) =>
@@ -588,7 +625,11 @@ export function adoption(
     // The pages of the foundation are held as every page is: every screen of one kind, each kind
     // with its page, each page with its source.
     if (foundation) {
-      const templates = templatesPlan(root, { starter, pending: starting });
+      const templates = templatesPlan(root, {
+        starter,
+        pending: starting,
+        foundation: { running: foundation.running, named: foundation.named },
+      });
       for (const [id, item] of Object.entries(templates.held).filter(([key]) => open(key))) {
         const row = { kind: item.row.kind, source: item.row.source, note: item.row.note };
         candidates[id] = { what: item.what, row, checks: item.checks };
@@ -1365,7 +1406,7 @@ export function report(result) {
 
 const USAGE = `usage: node adopt.mjs [--target DIR] [--dry-run] [--conformance-level AA|AAA]
                       [--product-type ${PRODUCT_TYPES.join("|")}] [--record ID[,ID]]
-                      [--hold ID[,ID]] [--starter] [--json]
+                      [--hold ID[,ID]] [--starter] [--named REGISTRY] [--json]
 
   --target             The repository to adopt. The folder this is run from when not given.
   --dry-run            Show what would be added. Nothing is written.
@@ -1382,7 +1423,11 @@ const USAGE = `usage: node adopt.mjs [--target DIR] [--dry-run] [--conformance-l
                        every value found is the floor's, and the guide may replace it. Where
                        the primary color role has a hue of its own, or values of the
                        repository's own were adopted before, the ledgers are laid all the same
-                       and every value stays the repository's.
+                       and every value stays the repository's. Lays the plugin's own frame and
+                       templates where the repository has no other source of them.
+  --named              The registry the owner names as the source of the frame and the
+                       templates, one the library's settings declare: kept in design/theme.json,
+                       and its installed blocks answer the frame and the record sheet.
   --json               One JSON document: the rows added and how each is held, what the lint
                        re-run shows, what needs a person, and the files written or that would be.
 
@@ -1400,6 +1445,7 @@ const FLAGS = {
   "--record": "value",
   "--hold": "value",
   "--starter": "switch",
+  "--named": "value",
 };
 
 // The members of a workspace as the root declares them, in words.
@@ -1409,8 +1455,12 @@ const declaredLines = (declared) => [
 ];
 
 // The root of a workspace declares its members in the tool data, beside what that already says.
+// What was there before is given back, for undoing it when adopting refuses.
 function declareWorkspace(root, declared) {
-  const theme = JSON.parse(read(root, FILES.theme) ?? "{}");
+  const before = read(root, FILES.theme);
+  const folder = path.join(root, path.dirname(FILES.theme));
+  const madeFolder = !existsSync(folder);
+  const theme = JSON.parse(before ?? "{}");
   const data = {
     version: 1,
     ...theme,
@@ -1418,8 +1468,18 @@ function declareWorkspace(root, declared) {
     [SOURCE_KEY]: theme[SOURCE_KEY] ?? ".",
     workspace: { library: declared.library, apps: declared.apps },
   };
-  mkdirSync(path.join(root, path.dirname(FILES.theme)), { recursive: true });
+  mkdirSync(folder, { recursive: true });
   writeFileSync(path.join(root, FILES.theme), renderJson(data, lineWidth(root)));
+  return { before, madeFolder };
+}
+
+// Undo the declaration when adopting refuses: the tool data as it was, and no folder it made.
+function undeclareWorkspace(root, { before, madeFolder }) {
+  const file = path.join(root, FILES.theme);
+  if (before !== null) return void writeFileSync(file, before);
+  rmSync(file, { force: true });
+  const folder = path.dirname(file);
+  if (madeFolder && existsSync(folder) && readdirSync(folder).length === 0) rmdirSync(folder);
 }
 
 function main(args) {
@@ -1446,8 +1506,7 @@ function main(args) {
         `${said.join("\n")}\nthe root declares its members first, and is then read as any repository\npreview only: nothing was written\n`,
       );
     }
-    declareWorkspace(root, declared);
-    members = { declared, said };
+    members = { declared, said, undo: declareWorkspace(root, declared) };
   }
   let result;
   try {
@@ -1457,8 +1516,10 @@ function main(args) {
       record: list("--record"),
       hold: list("--hold"),
       starter: call.flags["--starter"] === true,
+      named: call.flags["--named"] ?? null,
     });
   } catch (error) {
+    if (members) undeclareWorkspace(root, members.undo);
     throw new Refusal(error.message);
   }
   const lines = [...(members ? [...members.said, ""] : []), ...report(result), "", "files:"];

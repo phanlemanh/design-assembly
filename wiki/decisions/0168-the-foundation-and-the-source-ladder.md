@@ -15,7 +15,7 @@ sources:
   - plugins/design-assembly/references/contract.md
 ---
 
-# 0167 Khung nền quyết một lần, và bậc thang nguồn khuôn
+# 0168 Khung nền quyết một lần, và bậc thang nguồn khuôn
 
 ## Status
 
@@ -35,22 +35,35 @@ người viết, nên mỗi repo mới phải đoán khung và khuôn từng mà
   kit nghiệm thu giữ nguyên; `source` là khoá riêng của plugin, đặt ở `template-sources.mjs`, một chỗ duy nhất.
 - **Bốn loại nguồn, một thứ tự cố định**, cái có trước thắng: chủ repo gọi tên (`named`), màn đang chạy (`running`),
   registry repo khai mà chủ repo chưa gọi tên (`registry`), khuôn của plugin (`plugin`, đường lùi).
+- **Chủ repo gọi tên nguồn** bằng `adopt --named <registry>`: chỉ nhận registry mà thiết lập thư viện khai, ghi vào
+  `foundation.named` trong `design/theme.json`. Trang ghi `kind: named` phải nêu đúng registry ấy; cổng và phần khung đỏ
+  khi khác.
+- **Máy chọn khối gần nhất** của một registry (nấc 1 khi chủ repo gọi tên nó, nấc 3 khi không): đọc danh mục của nguồn đã
+  ghim cho registry ấy (`design/sources/`, `plug` hay `id` là tên registry bỏ dấu @), chấm theo từ của nhu cầu, chỉ lấy
+  khối đã cài trong repo, rồi khai: trang nêu khối, sổ nhận thêm một dòng. Khối gần nhất chưa cài thì nói lệnh cài, không
+  khai. Không gọi mạng, không gọi mô hình.
 - **Bốn nhu cầu** của khung và khuôn: `application-frame`, `open-one-record`, `table-by-column-type`,
   `list-load-retry-filter`. Danh mục là sổ nhận (`design/intake.yaml`), dòng theo nhu cầu.
-- **Thiết lập đặt khung nền** (`adopt --starter`, qua `scripts/foundation.mjs`), không hỏi ai: trang khung, trang ngăn
-  bản ghi (tả kiểu phủ từ phải, danh sách mờ phía sau; bề mặt để 0027 đặt), trang danh sách, và dòng danh mục cho mỗi
-  nhu cầu. Trang đã có giữ nguyên từng byte và được đọc là nguồn đang chạy (`foundation.running` trong
-  `design/theme.json`). Tệp kiểm chứng minh một quyết định chưa có dòng ở sổ thì để người dẫn đặt cùng dòng ấy.
+- **`adopt` đặt khung nền** (qua `scripts/foundation.mjs`), không hỏi ai. Mọi lần `adopt` viết trang cho nguồn repo đã
+  có (đang chạy, gọi tên, registry); `adopt --starter` thêm khuôn của plugin cho nhu cầu không nguồn nào trả lời: trang
+  khung, trang ngăn bản ghi, trang danh sách, và dòng danh mục cho mỗi nhu cầu. Trang ngăn bản ghi tả đúng cách bày mà mã
+  đặt (mặc định «beside»; «Phủ từ phải» là việc của 0027). Trang đã có giữ nguyên từng byte và được đọc là nguồn đang
+  chạy (`foundation.running` trong `design/theme.json`); trang trả lời một nhu cầu theo nhu cầu, không theo tên: ở CRM,
+  `ngan-ban-ghi` là ngăn bản ghi, nên không có ngăn thứ hai. Tệp kiểm chứng minh một quyết định chưa có dòng ở sổ thì để
+  người dẫn đặt cùng dòng ấy.
 - **Một khi khung nền đã đặt**, bước `screen-kinds` của cổng (dòng `page-layouts`) đòi mỗi trang nêu nguồn, và mỗi khối
   được nêu có dòng ở danh mục. Repo chưa đặt khung nền được giữ như trước.
 - **Phần khung của `audit --parts`** đọc nguồn: khung nêu `named`, `running` hay `registry` là **tới**; khung của plugin là
   **lùi**, đã khai; registry hay khung riêng không trang nào nêu là **chưa tới**, kèm lời nói trang nào thiếu. Chữ «S1»
-  bỏ hẳn. Khung riêng là tệp vẽ mọi màn có `nav`, `header` hay `aside` riêng và không vẽ khung của plugin; tuyến nhận và
-  lệnh đo đọc khung riêng bằng cùng một hàm (`ownFrameOf`), nên hai bên không lệch nhau.
+  bỏ hẳn. Khung riêng là tệp vẽ mọi màn có `nav`, `header` hay `aside` riêng và không vẽ khung của plugin, đọc theo mọi
+  cách build biết (layout của app router cũng vậy), và ở gốc workspace theo từng app đã khai; tuyến nhận và lệnh đo đọc
+  khung riêng bằng cùng một hàm (`ownFrameOf`), nên hai bên không lệch nhau. Khung đang chạy cạnh registry thì lý do nêu
+  registry ấy.
 - **Một `design/` ở gốc workspace** (1a): `adopt` ở gốc khai trong `design/theme.json` `workspace: {library, apps}`,
   stylesheet của gói thư viện và `source_folder: "."`, rồi đọc gốc như mọi repo. Gói thư viện là gói có stylesheet của
-  chính nó; thư mục linh kiện là của gói ấy; sổ linh kiện phủ mọi thành viên. `--dry-run` nói sẽ khai gì và không viết.
-  Workspace không gói nào có stylesheet riêng thì vẫn từ chối như trước.
+  chính nó; thư mục linh kiện là của gói ấy; tệp kiểm và module báo của plugin vào app đầu tiên; sổ linh kiện phủ mọi
+  thành viên. `--dry-run` nói sẽ khai gì và không viết; `adopt` từ chối thì phần khai được gỡ. Workspace không gói nào có
+  stylesheet riêng thì vẫn từ chối như trước.
 - Ổ `screen-kinds` có phích `foundation` trong `capabilities.json`; giới hạn `capability-screen-kinds-has-no-plug` đóng.
 
 ## Consequences
@@ -60,9 +73,9 @@ người viết, nên mỗi repo mới phải đoán khung và khuôn từng mà
   - 0027 đặt bề mặt của ngăn bản ghi (cách bày «over»), cho tuyến nhận tự chọn khối thay vì hỏi, và hợp đồng của người
     dựng.
   - 0028 cho đường `new` không dừng ở bản nháp.
-  - Nguồn `named` đọc `foundation.named` trong `design/theme.json`, nhưng chưa có cờ nào để chủ repo ghi nó; khối từ nguồn
-    `named` hay `registry` vẫn phải qua câu hỏi của intake.
-- Ở gốc workspace, phần của plugin đặt các tệp kiểm và `src/lib/notify.ts` ở gốc, còn linh kiện vào gói thư viện; khung
-  riêng của app Next.js (`app/layout.tsx`) chưa được bộ đọc tệp khung nhận ra. Lượt đo lại của 26.6 trên ca c sẽ cho thấy
-  hai chỗ này.
+  - Khối máy chọn từ registry chưa có hồ sơ chỉnh (`conform`), nên phần linh kiện (P4) có thể báo chưa tới cho khối ấy;
+    trang đang chạy không tự sinh dòng danh mục (tiêu chí 6 ở ca c, d).
+- Sau lượt soát độc lập của nhánh, sáu chỗ sửa ở trên (khung theo app và app router, trang theo nhu cầu, `adopt` thường
+  đặt nền, `--named` và nấc 3, chữ của ngăn bản ghi, gỡ phần khai workspace) có bài kiểm đỏ trước, ở
+  `tests/test-foundation-sources.mjs`.
 - Tiêu chí 1 đến 4 và 6 của đề bài đo bằng lượt đo lại của 26.6 trên năm ca, không chạy trong PR này.

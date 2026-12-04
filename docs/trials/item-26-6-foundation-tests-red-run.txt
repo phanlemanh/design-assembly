@@ -315,3 +315,22 @@ test at tests/test-brief.mjs:769:1
     operator: 'strictEqual',
     diff: 'simple'
   }
+
+# Second red run, after the independent review of the branch (fix first), before the fixes, at git 680a50e
+# Files: test-foundation-sources (new), test-release-parts. Every review test is red but «a plain adopt on a floor with no source of its own lays no page», a guard that holds today. Paths: <worktree>, <tmp>.
+✖ review 1: at the root of a workspace the frame of each application is read, prefixed with its folder
+✖ review 1: an app router's layout that draws a navigation is a frame, whatever the build reads
+✖ review 2 and 3: a plain adopt at a workspace root writes the frame's page from the application's own frame, and keeps the repository's record sheet for its need
+✖ review 2: with --starter, a page of the repository's own answers its need and no plugin record sheet is laid
+✖ review 4: --named records the owner's source, and the frame and the record sheet come from its installed blocks
+✖ review 4: --named takes only a registry the library's settings declare
+✖ review 4: with no source named, the machine picks the nearest installed block of a declared registry and says so
+✖ review 4: a page whose source is named must name the source the owner named
+✖ review: the record sheet's page says the layout the code lays, beside the list by default
+✖ review: at a workspace root a refused adopt leaves no tool data behind
+✖ review: at a workspace root the plugin's tests and notify module go to the application
+✖ a running frame beside a declared registry reaches the frame part, and the reason names the registry
+✖ a page naming a source the owner did not name leaves the frame part not reached
+ℹ tests 42
+ℹ pass 29
+ℹ fail 13
