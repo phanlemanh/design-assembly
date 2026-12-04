@@ -91,9 +91,17 @@ const CELLS_THREE = [
 // 3 and adds the consistency measures, a number of each branch of each case: the count the machine
 // gave, the number after the reviewer struck its mistakes, and the whole repository beside.
 const CASE_CELLS_FOUR = ["D1", "D2", "D3"].flatMap((id) => [id, `${id}-counted`, `${id}-repo`]);
-// Definition 5 (answer 21a of the re-run sheet) changes who counts a kind of M1, not the cells.
-const CELLS_BY_DEFINITION = { 1: CELLS, 2: CELLS, 3: CELLS_THREE, 4: CELLS_THREE, 5: CELLS_THREE };
-const CASE_CELLS_BY_DEFINITION = { 4: CASE_CELLS_FOUR, 5: CASE_CELLS_FOUR };
+// Definition 5 (answer 21a of the re-run sheet) changes who counts a kind of M1, not the cells;
+// definition 6 (item 26.7, decision 0173) declares how D2 reads a template screen, not the cells.
+const CELLS_BY_DEFINITION = {
+  1: CELLS,
+  2: CELLS,
+  3: CELLS_THREE,
+  4: CELLS_THREE,
+  5: CELLS_THREE,
+  6: CELLS_THREE,
+};
+const CASE_CELLS_BY_DEFINITION = { 4: CASE_CELLS_FOUR, 5: CASE_CELLS_FOUR, 6: CASE_CELLS_FOUR };
 export const cellsFor = (definitionVersion) => {
   const cells = CELLS_BY_DEFINITION[definitionVersion];
   if (!cells) throw new Error(`the cells of definition version ${definitionVersion} are not known`);

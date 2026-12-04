@@ -1674,6 +1674,55 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: c-activity-sheet P (notes.md của ca c, review.md).",
       "group": "small"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "M3 gạch cả tệp loại chosen theo L9: người dựng đặt một câu thật gửi chủ repo vào danh sách đã khai thì máy không thấy câu ấy, và chủ repo chỉ gặp nó khi đọc danh sách lúc chấm.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: c-activity-sheet P (review.md, chỗ bộ đếm sai hay hở, mục 1).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Loại unregistered-component bỏ sót phần vẽ cũ được tách thành hàm tên mới (ScreenList ở src/App.tsx của b-customers P), như Loaded ở lượt 26.6 trước khi máy học; người soát gạch tay theo L4.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: b-customers P (review.md, mục 2).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Loại giá trị viết thẳng của M1 và độ lệch đếm cả chỗ sổ token không có token cho thứ ấy (ring-[3px] khi sổ chỉ có màu và bo góc), trong khi what của loại nói chỉ đếm chỗ sổ đã có token; người soát gạch theo L11.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: c-activity-sheet P (review.md, mục 3).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Plugin: mặc định «hàng rõ hơn» viết height: 2.75rem thẳng vào src/index.css, không qua token, ở ca a và e, và không viết gì ở ca b; trang design/patterns/record-sheet.md vẫn nói beside khi blueprint là over; structure-record để bước guide cho người gọi.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: ca a, b, e (review.md, mục 4; notes.md của ca a, b).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Tệp settings của người dựng chỉ cấm thư mục cache của bản plugin 0.82.0; bản ấy ở thư mục marketplaces của bộ cài plugin vẫn với tới, và Bash find liệt kê được: người dựng P ca d đã chạy decide.mjs --ask của nó.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: d-contacts P (review.md, mục 5; notes.md của ca d).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Thiết lập ghi lời đáp đứng tên chủ repo khi chủ repo chưa đáp: bốn giá trị nền đọc từ tệp .fig thành «chủ repo chọn» ở dòng source-color, dựa vào chữ đề.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: ca b (review.md, mục 6).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "audit --parts ghi P6 «tới» khi các phép kiểm design-* qua mà make check của nhánh đỏ ở ui-floor: phần «cổng» chỉ đọc phép kiểm thiết kế, không đọc cổng của repo.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: ca e (review.md, mục 7).",
+      "group": "small"
     }
   ]
 }

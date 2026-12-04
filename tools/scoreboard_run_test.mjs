@@ -611,9 +611,13 @@ const runV3 = () => {
   return v3;
 };
 
-test("the cells of a run are those its definition version names: definition 5's from definition.json", () => {
+test("the cells of a run are those its definition version names: definition 6's from definition.json", () => {
   const named = definition().measures.flatMap((measure) => measure.cells ?? [measure.id]);
-  assert.deepEqual([...cellsFor(5), ...caseCellsFor(5)].sort(), [...named].sort());
+  assert.deepEqual([...cellsFor(6), ...caseCellsFor(6)].sort(), [...named].sort());
+  // Definition 6 declares how D2 reads a template screen that draws no frame, not the cells: those
+  // of definition 5 (item 26.7, decision 0173).
+  assert.deepEqual(cellsFor(6), cellsFor(5));
+  assert.deepEqual(caseCellsFor(6), caseCellsFor(5));
   // Definition 5 changes who counts a kind of M1, not the cells: those of definition 4.
   assert.deepEqual(cellsFor(5), cellsFor(4));
   assert.deepEqual(caseCellsFor(5), caseCellsFor(4));

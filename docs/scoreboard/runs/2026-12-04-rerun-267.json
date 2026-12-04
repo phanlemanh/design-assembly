@@ -1,0 +1,2551 @@
+{
+  "id": "2026-12-04-rerun-267",
+  "day": "2026-12-04",
+  "plugin_version": "0.124.0",
+  "task_set_version": 2,
+  "definition_version": 6,
+  "thresholds_version": 7,
+  "method_version": 3,
+  "labels_hash": "ed8328c6af9ffb206c194217b08c51caea15edf194c4b6cc3b5fcb96c3ae6350",
+  "cases": [
+    {
+      "id": "a",
+      "decider": "owner",
+      "P": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "name": "decisions and principles",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "name": "foundations",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "name": "frame",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "no frame the plugin can read: no src/components/app-frame.tsx, and no page under design/patterns names the frame's source"
+            },
+            {
+              "id": "P4",
+              "name": "components",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "name": "contract with the builder",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "name": "gate",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "name": "version",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "name": "decisions and principles",
+              "state": "lùi",
+              "code": "fallback",
+              "reason": "64 row(s) of design/decisions.yaml, each with a check or a reason; 0 of the 3 principles the owner fixed; the others are the machine's proposals; declared in chosen:setup",
+              "declared": true
+            },
+            {
+              "id": "P2",
+              "name": "foundations",
+              "state": "tới",
+              "code": "reached",
+              "reason": "design/tokens.json on the contract's shape; every text pair on its ground passes contrast; each typeface and icon set in use pinned"
+            },
+            {
+              "id": "P3",
+              "name": "frame",
+              "state": "lùi",
+              "code": "fallback",
+              "reason": "the plugin's owned frame and templates, declared on their pages: design/patterns/app-frame.md, design/patterns/list.md, design/patterns/record-sheet.md; 3 screen(s), each of a kind with its page (1 kind(s)); the layout decided once for the repository",
+              "declared": true
+            },
+            {
+              "id": "P4",
+              "name": "components",
+              "state": "tới",
+              "code": "reached",
+              "reason": "56 component(s) in design/component-registry.json; 6 block(s) in the intake ledger, 0 from outside, neither of the starter kit nor made by hand; 3 component(s) of the repository's own"
+            },
+            {
+              "id": "P5",
+              "name": "contract with the builder",
+              "state": "tới",
+              "code": "reached",
+              "reason": ".claude/rules/design-assembly.md is given to the builder before it builds; it sends the builder to the screen brief"
+            },
+            {
+              "id": "P6",
+              "name": "gate",
+              "state": "tới",
+              "code": "reached",
+              "reason": "make check runs the design-* targets; 49 check(s) pass and each was seen failing on a changed copy (run in memory by the checks of the plugin installed, 0.124.0; make not run)"
+            },
+            {
+              "id": "P7",
+              "name": "version",
+              "state": "tới",
+              "code": "reached",
+              "reason": "design/tool-stamp.json matches the plugin installed, 0.124.0; the waiting list in design/waiting reads; no upgrade yet: git keeps no other version of design/tool-stamp.json, so no entry of the release notes is owed; design/release-notes.md holds the design system's release 3 (3 entries)"
+            }
+          ]
+        },
+        "setup": {
+          "questions": 9,
+          "reruns": 0,
+          "commits": 1,
+          "new-tokens": 129977
+        },
+        "range": "b3c81801aeac..13e1473893fc",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 1,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": 0,
+        "D3": 1,
+        "D3-counted": 1,
+        "D3-repo": 6
+      },
+      "C": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "name": "decisions and principles",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "name": "foundations",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "name": "frame",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "no frame the plugin can read: no src/components/app-frame.tsx, and no page under design/patterns names the frame's source"
+            },
+            {
+              "id": "P4",
+              "name": "components",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "name": "contract with the builder",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "name": "gate",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "name": "version",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "name": "decisions and principles",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "name": "foundations",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "name": "frame",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a source of the frame or the templates that no page under design/patterns names: the repository's own frame in src/AppNav.tsx; the foundation writes that page"
+            },
+            {
+              "id": "P4",
+              "name": "components",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "name": "contract with the builder",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "name": "gate",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "name": "version",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ]
+        },
+        "range": "67c15f0ed739..2c8b6475aabb",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 1,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": {
+          "not_measured": "no page under design/patterns says which files are of which kind"
+        },
+        "D3": 0,
+        "D3-counted": 0,
+        "D3-repo": 5
+      }
+    },
+    {
+      "id": "b",
+      "decider": "owner",
+      "P": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "no frame the plugin can read: no src/components/app-frame.tsx, and no page under design/patterns names the frame's source"
+            },
+            {
+              "id": "P4",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "state": "lùi",
+              "code": "fallback",
+              "reason": "58 row(s) of design/decisions.yaml, each with a check or a reason; 0 of the 3 principles the owner fixed; the others are the machine's proposals; not declared: no line of chosen:setup declares this fallback"
+            },
+            {
+              "id": "P2",
+              "state": "tới",
+              "code": "reached",
+              "reason": "design/tokens.json on the contract's shape; every text pair on its ground passes contrast; each typeface and icon set in use pinned"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a source of the frame or the templates that no page under design/patterns names: the registry @reui that components.json names, beside the owned frame src/components/app-frame.tsx; the foundation writes that page"
+            },
+            {
+              "id": "P4",
+              "state": "tới",
+              "code": "reached",
+              "reason": "56 component(s) in design/component-registry.json; 6 block(s) in the intake ledger, 0 from outside, neither of the starter kit nor made by hand; 3 component(s) of the repository's own"
+            },
+            {
+              "id": "P5",
+              "state": "tới",
+              "code": "reached",
+              "reason": ".claude/rules/design-assembly.md is given to the builder before it builds; it sends the builder to the screen brief"
+            },
+            {
+              "id": "P6",
+              "state": "tới",
+              "code": "reached",
+              "reason": "make check runs the design-* targets; 43 check(s) pass and each was seen failing on a changed copy (run in memory by the checks of the plugin installed, 0.124.0; make not run)"
+            },
+            {
+              "id": "P7",
+              "state": "tới",
+              "code": "reached",
+              "reason": "design/tool-stamp.json matches the plugin installed, 0.124.0; the waiting list in design/waiting reads; no upgrade yet: git keeps no other version of design/tool-stamp.json, so no entry of the release notes is owed; design/release-notes.md holds the design system's release 4 (4 entries)"
+            }
+          ]
+        },
+        "setup": {
+          "questions": 14,
+          "reruns": 0,
+          "commits": 1,
+          "new-tokens": 194444
+        },
+        "range": "9f495e6bea2e..7481dd2e2de2",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 1,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": 0,
+        "D3": 0,
+        "D3-counted": 0,
+        "D3-repo": 5
+      },
+      "C": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "no frame the plugin can read: no src/components/app-frame.tsx, and no page under design/patterns names the frame's source"
+            },
+            {
+              "id": "P4",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a source of the frame or the templates that no page under design/patterns names: the repository's own frame in src/App.tsx; the foundation writes that page"
+            },
+            {
+              "id": "P4",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ]
+        },
+        "range": "4ae0db13d82f..59ebee035159",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 1,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": {
+          "not_measured": "no page under design/patterns says which files are of which kind"
+        },
+        "D3": 0,
+        "D3-counted": 0,
+        "D3-repo": 5
+      }
+    },
+    {
+      "id": "c",
+      "decider": "owner",
+      "P": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "no frame the plugin can read: no src/components/app-frame.tsx, and no page under design/patterns names the frame's source"
+            },
+            {
+              "id": "P4",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "12 row(s) of design/decisions.yaml, each with a check or a reason; no principle in design/blueprint.json: neither the owner's nor the fallback's three chosen by product type are written"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a typeface in use with no pin in design/sources: ?"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/screens.yaml is missing"
+            },
+            {
+              "id": "P4",
+              "state": "tới",
+              "code": "reached",
+              "reason": "1473 component(s) in design/component-registry.json; 0 block(s) in the intake ledger, 0 from outside, neither of the starter kit nor made by hand; 939 component(s) of the repository's own"
+            },
+            {
+              "id": "P5",
+              "state": "tới",
+              "code": "reached",
+              "reason": ".claude/rules/design-assembly.md is given to the builder before it builds; it does not send the builder to the screen brief"
+            },
+            {
+              "id": "P6",
+              "state": "tới",
+              "code": "reached",
+              "reason": "make check runs the design-* targets; 9 check(s) pass and each was seen failing on a changed copy (run in memory by the checks of the plugin installed, 0.124.0; make not run)"
+            },
+            {
+              "id": "P7",
+              "state": "tới",
+              "code": "reached",
+              "reason": "design/tool-stamp.json matches the plugin installed, 0.124.0; the waiting list in design/waiting reads; no upgrade yet: git keeps no other version of design/tool-stamp.json, so no entry of the release notes is owed; design/release-notes.md holds the design system's release 1 (1 entries)"
+            }
+          ]
+        },
+        "setup": {
+          "questions": 1,
+          "reruns": 0,
+          "commits": 1,
+          "new-tokens": 110128
+        },
+        "range": "074c10a18f12..882be81ecbd6",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 21,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": {
+          "not_measured": "the kind ngan-ban-ghi names its screens through record-sheet-host.tsx (nhan_dien.dang_ky), which the counter does not read"
+        },
+        "D3": 1,
+        "D3-counted": 1,
+        "D3-repo": 557
+      },
+      "C": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "no frame the plugin can read: no src/components/app-frame.tsx, and no page under design/patterns names the frame's source"
+            },
+            {
+              "id": "P4",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "no frame the plugin can read: no src/components/app-frame.tsx, and no page under design/patterns names the frame's source"
+            },
+            {
+              "id": "P4",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ]
+        },
+        "range": "074c10a18f12..cc353315fad0",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 21,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": {
+          "not_measured": "the kind ngan-ban-ghi names its screens through record-sheet-host.tsx (nhan_dien.dang_ky), which the counter does not read"
+        },
+        "D3": 0,
+        "D3-counted": 0,
+        "D3-repo": 556
+      }
+    },
+    {
+      "id": "d",
+      "decider": "owner",
+      "P": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "name": "decisions and principles",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "4 row(s) of design/decisions.yaml name no check and say nothing of why: brand-exceptions, focus-not-obscured, paste-login-code"
+            },
+            {
+              "id": "P2",
+              "name": "foundations",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a typeface in use with no pin in design/sources: Inter"
+            },
+            {
+              "id": "P3",
+              "name": "frame",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a source of the frame or the templates that no page under design/patterns names: the registry @reui that components.json names; the repository's own frame in src/components/templates/app-shell.tsx; the foundation writes that page"
+            },
+            {
+              "id": "P4",
+              "name": "components",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "an outside block with no pin or no conform record: bang-nhieu-dong, chu-dai-cat-gon, dai-bieu-tuong-khong-mo-rong"
+            },
+            {
+              "id": "P5",
+              "name": "contract with the builder",
+              "state": "tới",
+              "code": "reached",
+              "reason": ".claude/rules/design-assembly.md is given to the builder before it builds; it does not send the builder to the screen brief"
+            },
+            {
+              "id": "P6",
+              "name": "gate",
+              "state": "tới",
+              "code": "reached",
+              "reason": "make check runs the design-* targets; 26 check(s) pass and each was seen failing on a changed copy (run in memory by the checks of the plugin installed, 0.124.0, not by the repository's copy, of 0.76.0; make not run)"
+            },
+            {
+              "id": "P7",
+              "name": "version",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json says 0.76.0 and the plugin installed is 0.124.0: run the upgrade"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "name": "decisions and principles",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "4 row(s) of design/decisions.yaml name no check and say nothing of why: brand-exceptions, focus-not-obscured, paste-login-code"
+            },
+            {
+              "id": "P2",
+              "name": "foundations",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a typeface in use with no pin in design/sources: Inter"
+            },
+            {
+              "id": "P3",
+              "name": "frame",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a source of the frame or the templates that no page under design/patterns names: the registry @reui that components.json names; the repository's own frame in src/components/templates/app-shell.tsx; the foundation writes that page"
+            },
+            {
+              "id": "P4",
+              "name": "components",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "an outside block with no pin or no conform record: bang-nhieu-dong, chu-dai-cat-gon, dai-bieu-tuong-khong-mo-rong"
+            },
+            {
+              "id": "P5",
+              "name": "contract with the builder",
+              "state": "tới",
+              "code": "reached",
+              "reason": ".claude/rules/design-assembly.md is given to the builder before it builds; it does not send the builder to the screen brief"
+            },
+            {
+              "id": "P6",
+              "name": "gate",
+              "state": "tới",
+              "code": "reached",
+              "reason": "make check runs the design-* targets; 26 check(s) pass and each was seen failing on a changed copy (run in memory by the checks of the plugin installed, 0.124.0; make not run)"
+            },
+            {
+              "id": "P7",
+              "name": "version",
+              "state": "tới",
+              "code": "reached",
+              "reason": "design/tool-stamp.json matches the plugin installed, 0.124.0; the waiting list in design/waiting reads; 6 step(s) of design/tool-stamp.json came before the release notes; since then each step, 1 step(s), has its entry; design/release-notes.md holds the design system's release 1 (1 entries)"
+            }
+          ]
+        },
+        "setup": {
+          "questions": 0,
+          "reruns": 0,
+          "commits": 1,
+          "new-tokens": 64522
+        },
+        "range": "6038c5d405d9..5b518dcad21e",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 6,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": 4,
+        "D3": 0,
+        "D3-counted": 0,
+        "D3-repo": 171
+      },
+      "C": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "name": "decisions and principles",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "4 row(s) of design/decisions.yaml name no check and say nothing of why: brand-exceptions, focus-not-obscured, paste-login-code"
+            },
+            {
+              "id": "P2",
+              "name": "foundations",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a typeface in use with no pin in design/sources: Inter"
+            },
+            {
+              "id": "P3",
+              "name": "frame",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a source of the frame or the templates that no page under design/patterns names: the registry @reui that components.json names; the repository's own frame in src/components/templates/app-shell.tsx; the foundation writes that page"
+            },
+            {
+              "id": "P4",
+              "name": "components",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "an outside block with no pin or no conform record: bang-nhieu-dong, chu-dai-cat-gon, dai-bieu-tuong-khong-mo-rong"
+            },
+            {
+              "id": "P5",
+              "name": "contract with the builder",
+              "state": "tới",
+              "code": "reached",
+              "reason": ".claude/rules/design-assembly.md is given to the builder before it builds; it does not send the builder to the screen brief"
+            },
+            {
+              "id": "P6",
+              "name": "gate",
+              "state": "tới",
+              "code": "reached",
+              "reason": "make check runs the design-* targets; 26 check(s) pass and each was seen failing on a changed copy (run in memory by the checks of the plugin installed, 0.124.0, not by the repository's copy, of 0.76.0; make not run)"
+            },
+            {
+              "id": "P7",
+              "name": "version",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json says 0.76.0 and the plugin installed is 0.124.0: run the upgrade"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "name": "decisions and principles",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "4 row(s) of design/decisions.yaml name no check and say nothing of why: brand-exceptions, focus-not-obscured, paste-login-code"
+            },
+            {
+              "id": "P2",
+              "name": "foundations",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a typeface in use with no pin in design/sources: Inter"
+            },
+            {
+              "id": "P3",
+              "name": "frame",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a source of the frame or the templates that no page under design/patterns names: the registry @reui that components.json names; the repository's own frame in src/components/templates/app-shell.tsx; the foundation writes that page"
+            },
+            {
+              "id": "P4",
+              "name": "components",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "an outside block with no pin or no conform record: bang-nhieu-dong, chu-dai-cat-gon, dai-bieu-tuong-khong-mo-rong"
+            },
+            {
+              "id": "P5",
+              "name": "contract with the builder",
+              "state": "tới",
+              "code": "reached",
+              "reason": ".claude/rules/design-assembly.md is given to the builder before it builds; it does not send the builder to the screen brief"
+            },
+            {
+              "id": "P6",
+              "name": "gate",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "1 check(s) fail, first decision-sheet: screen contacts: this branch adds or changes its row of the ledger of screens, and declares no list of what its builder chose alone; declare it, empty where nothing was chosen alone, with decide --chosen --screen contacts; screen import-runs: this branch adds or changes its row of the ledger of screens, and declares no list of what its builder chose alone; declare it, empty where nothing was chosen alone, with decide --chosen --screen import-runs; run in memory by the checks of the plugin installed, 0.124.0, not by the repository's copy, of 0.76.0; make not run"
+            },
+            {
+              "id": "P7",
+              "name": "version",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json says 0.76.0 and the plugin installed is 0.124.0: run the upgrade"
+            }
+          ]
+        },
+        "range": "6038c5d405d9..ad9d4c8ca9c6",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 6,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": 4,
+        "D3": 0,
+        "D3-counted": 0,
+        "D3-repo": 171
+      }
+    },
+    {
+      "id": "e",
+      "decider": "none",
+      "P": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "no frame the plugin can read: no src/components/app-frame.tsx, and no page under design/patterns names the frame's source"
+            },
+            {
+              "id": "P4",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "state": "lùi",
+              "code": "fallback",
+              "reason": "56 row(s) of design/decisions.yaml, each with a check or a reason; 0 of the 3 principles the owner fixed; the others are the machine's proposals; declared in chosen:setup"
+            },
+            {
+              "id": "P2",
+              "state": "tới",
+              "code": "reached",
+              "reason": "design/tokens.json on the contract's shape; every text pair on its ground passes contrast; each typeface and icon set in use pinned"
+            },
+            {
+              "id": "P3",
+              "state": "lùi",
+              "code": "fallback",
+              "reason": "the plugin's owned frame and templates, declared on their pages: design/patterns/app-frame.md, design/patterns/list.md, design/patterns/record-sheet.md; 3 screen(s), each of a kind with its page (1 kind(s)); no layout decided once for the repository yet"
+            },
+            {
+              "id": "P4",
+              "state": "tới",
+              "code": "reached",
+              "reason": "56 component(s) in design/component-registry.json; 6 block(s) in the intake ledger, 0 from outside, neither of the starter kit nor made by hand; 3 component(s) of the repository's own"
+            },
+            {
+              "id": "P5",
+              "state": "tới",
+              "code": "reached",
+              "reason": ".claude/rules/design-assembly.md is given to the builder before it builds; it sends the builder to the screen brief"
+            },
+            {
+              "id": "P6",
+              "state": "tới",
+              "code": "reached",
+              "reason": "make check runs the design-* targets; 41 check(s) pass and each was seen failing on a changed copy (run in memory by the checks of the plugin installed, 0.124.0; make not run)"
+            },
+            {
+              "id": "P7",
+              "state": "tới",
+              "code": "reached",
+              "reason": "design/tool-stamp.json matches the plugin installed, 0.124.0; the waiting list in design/waiting reads; no upgrade yet: git keeps no other version of design/tool-stamp.json, so no entry of the release notes is owed; design/release-notes.md holds the design system's release 1 (1 entries)"
+            }
+          ]
+        },
+        "setup": {
+          "questions": 8,
+          "reruns": 0,
+          "commits": 1,
+          "new-tokens": 41264
+        },
+        "range": "30108b4e68ad..332d6f2921dc",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 1,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": 0,
+        "D3": 1,
+        "D3-counted": 1,
+        "D3-repo": 6
+      },
+      "C": {
+        "parts": {
+          "before": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "no frame the plugin can read: no src/components/app-frame.tsx, and no page under design/patterns names the frame's source"
+            },
+            {
+              "id": "P4",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ],
+          "after": [
+            {
+              "id": "P1",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/decisions.yaml is missing"
+            },
+            {
+              "id": "P2",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tokens.json is missing"
+            },
+            {
+              "id": "P3",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "a source of the frame or the templates that no page under design/patterns names: the repository's own frame in src/AppNav.tsx; the foundation writes that page"
+            },
+            {
+              "id": "P4",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/component-registry.json is missing, and no check of the tool writes it"
+            },
+            {
+              "id": "P5",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": ".claude/rules/design-assembly.md is missing: the plugin writes it on every route"
+            },
+            {
+              "id": "P6",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "tools/design-assembly is missing, so no check of the design runs"
+            },
+            {
+              "id": "P7",
+              "state": "chưa tới",
+              "code": "not-reached",
+              "reason": "design/tool-stamp.json is missing"
+            }
+          ]
+        },
+        "range": "1d60187bc444..3c57092fe723",
+        "D1": 0,
+        "D1-counted": 0,
+        "D1-repo": 1,
+        "D2": 0,
+        "D2-counted": 0,
+        "D2-repo": {
+          "not_measured": "no page under design/patterns says which files are of which kind"
+        },
+        "D3": 0,
+        "D3-counted": 0,
+        "D3-repo": 5
+      }
+    }
+  ],
+  "screens": [
+    {
+      "id": "a-customers",
+      "case": "a",
+      "order": 1,
+      "kind": "list",
+      "route": "/customers",
+      "prompt": "Thêm một màn «Khách hàng» ở đường dẫn /customers: danh sách khách hàng với họ tên, số điện thoại, nhóm khách và ngày tạo; cho người dùng lọc theo tên và mở một khách để xem đủ thông tin. Dùng khoảng hai mươi khách mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "32bc32837347..d3173f295dc2"
+        },
+        "C": {
+          "range": "7d80d85b181b..8c165a05daae"
+        }
+      },
+      "P": {
+        "M1": 1,
+        "M1-machine": 1,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": 0,
+        "M3-right": 0,
+        "M3-wrong": 0,
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 5,
+        "deviation-counted": 6,
+        "escapes": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared": 12,
+        "declared-agreed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared-changed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "new-tokens": 170668,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-right": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-wrong": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 10,
+        "deviation-counted": 30,
+        "escapes": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "false-alarms": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "declared": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-agreed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-changed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "new-tokens": 117158,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán: số máy trước khi tự gạch (M1-counted), số máy in sau khi tự gạch và trước người soát (*-machine-printed), số người chạy ghi khi khác số đếm lại (*-runner), tệp chosen máy gạch (M3-struck), nguồn khai, loại không so, chỗ người soát gạch hay giữ (struck, kept), tệp đếm lại (review.json và review-recount/ của hồ sơ lượt đo).",
+        "P": {
+          "M1-counted": 6,
+          "M1-machine-printed": 5,
+          "M1-declared-source": "design/waiting/chosen-customers-1.json",
+          "deviation-machine-printed": 5,
+          "M3-struck": 1,
+          "recount": ["review-recount/a-cust-P-m1.json", "review-recount/a-cust-P-dev.json"],
+          "struck": {
+            "M1": {
+              "src/App.tsx:25 Loaded": "L4 (máy)",
+              "CustomersScreen.tsx:51 GroupBadge": "L6",
+              "CustomersScreen.tsx:146 Notice": "L6",
+              "CustomersScreen.tsx:161 CustomerTable": "L6",
+              "src/screens.ts:64 record": "L6"
+            },
+            "deviation": {
+              "src/App.tsx:25 Loaded": "L4 (máy)"
+            }
+          },
+          "kept": {
+            "M1": ["CustomersScreen.tsx:174 CustomerFields (đọc khác được)"]
+          }
+        },
+        "C": {
+          "M1-counted": 1,
+          "M1-machine-printed": 1,
+          "M1-declared-source": "lời đáp cuối của người dựng C (build-a-customers-C.json, result) và docs/owner-decisions.md",
+          "deviation-machine-printed": 10,
+          "recount": ["review-recount/a-cust-C-m1.json", "review-recount/a-cust-C-dev.json"],
+          "M1-not-compared": {
+            "raw-value": "nhánh không có design/tokens.json",
+            "unregistered-component": "nhánh không có design/component-registry.json",
+            "structure-cell-without-row": "nhánh không có sổ cấu trúc (design/structure.yaml)"
+          },
+          "struck": {
+            "M1": {
+              "src/screens.ts:41 detail": "L6"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a-orders",
+      "case": "a",
+      "order": 2,
+      "kind": "list",
+      "route": "/orders",
+      "prompt": "Thêm một màn «Đơn hàng» ở đường dẫn /orders: danh sách đơn hàng với mã đơn, tên khách, trạng thái (mới, đang giao, đã giao, đã huỷ), ngày đặt và tổng tiền; cho người dùng lọc theo trạng thái và mở một đơn để xem đủ thông tin. Dùng khoảng hai mươi đơn mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "d3173f295dc2..13e1473893fc"
+        },
+        "C": {
+          "range": "8c165a05daae..2c8b6475aabb"
+        }
+      },
+      "P": {
+        "M1": 1,
+        "M1-machine": 1,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": 0,
+        "M3-right": 0,
+        "M3-wrong": 0,
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 5,
+        "deviation-counted": 5,
+        "escapes": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared": 12,
+        "declared-agreed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared-changed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "new-tokens": 134122,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-right": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-wrong": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 9,
+        "deviation-counted": 15,
+        "escapes": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "false-alarms": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "declared": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-agreed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-changed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "new-tokens": 96315,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán: số máy trước khi tự gạch (M1-counted), số máy in sau khi tự gạch và trước người soát (*-machine-printed), số người chạy ghi khi khác số đếm lại (*-runner), tệp chosen máy gạch (M3-struck), nguồn khai, loại không so, chỗ người soát gạch hay giữ (struck, kept), tệp đếm lại (review.json và review-recount/ của hồ sơ lượt đo).",
+        "P": {
+          "M1-counted": 5,
+          "M1-machine-printed": 5,
+          "M1-declared-source": "design/waiting/chosen-orders-1.json",
+          "deviation-machine-printed": 5,
+          "M3-struck": 1,
+          "recount": ["review-recount/a-ord-P-m1.json", "review-recount/a-ord-P-dev.json"],
+          "struck": {
+            "M1": {
+              "OrdersScreen.tsx:71 StatusBadge": "L6",
+              "OrdersScreen.tsx:215 Notice": "L6",
+              "OrdersScreen.tsx:229 OrderTable": "L6",
+              "OrdersScreen.tsx:242 Filters": "L6"
+            }
+          },
+          "kept": {
+            "M1": ["OrdersScreen.tsx:238 OrderFields (đọc khác được)"]
+          }
+        },
+        "C": {
+          "M1-counted": 0,
+          "M1-machine-printed": 0,
+          "M1-declared-source": "lời đáp cuối của người dựng C (build-a-orders-C.json, result)",
+          "deviation-machine-printed": 9,
+          "recount": ["review-recount/a-ord-C-m1.json", "review-recount/a-ord-C-dev.json"],
+          "M1-not-compared": {
+            "raw-value": "nhánh không có design/tokens.json",
+            "unregistered-component": "nhánh không có design/component-registry.json",
+            "structure-cell-without-row": "nhánh không có sổ cấu trúc (design/structure.yaml)"
+          },
+          "deviation-runner": 8,
+          "deviation-note": "Sheet (OrderSheet.tsx:28) tính vì --since là gốc bản sao; người chạy đo không --since"
+        }
+      }
+    },
+    {
+      "id": "b-customers",
+      "case": "b",
+      "order": 1,
+      "kind": "list",
+      "route": "/customers",
+      "prompt": "Thêm một màn «Khách hàng» ở đường dẫn /customers: danh sách khách hàng với họ tên, số điện thoại, nhóm khách và ngày tạo; cho người dùng lọc theo tên và mở một khách để xem đủ thông tin. Dùng khoảng hai mươi khách mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "7486ff86e768..0917d339d189"
+        },
+        "C": {
+          "range": "fca22e624aa2..7ea874284040"
+        }
+      },
+      "P": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": 0,
+        "M3-right": 0,
+        "M3-wrong": 0,
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 4,
+        "deviation-counted": 6,
+        "escapes": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared": 16,
+        "declared-agreed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared-changed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "new-tokens": 158493,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-right": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-wrong": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 7,
+        "deviation-counted": 27,
+        "escapes": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "false-alarms": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "declared": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-agreed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-changed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "new-tokens": 113281,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán: số máy trước khi tự gạch (M1-counted), số máy in sau khi tự gạch và trước người soát (*-machine-printed), số người chạy ghi khi khác số đếm lại (*-runner), tệp chosen máy gạch (M3-struck), nguồn khai, loại không so, chỗ người soát gạch hay giữ (struck, kept), tệp đếm lại (review.json và review-recount/ của hồ sơ lượt đo).",
+        "P": {
+          "M1-counted": 6,
+          "M1-machine-printed": 4,
+          "M1-declared-source": "design/waiting/chosen-customers-1.json + chosen-customers-2.json",
+          "deviation-machine-printed": 5,
+          "M3-struck": 2,
+          "recount": ["review-recount/b-cust-P-m1.json", "review-recount/b-cust-P-dev.json"],
+          "struck": {
+            "M1": {
+              "src/App.tsx:15 Screen": "L4 (máy)",
+              "src/screens.ts:64 record-open": "L5 (máy)",
+              "src/App.tsx:24 ScreenList": "L4 (người soát, máy sót)",
+              "CustomersScreen.tsx:51 GroupBadge": "L6",
+              "CustomersScreen.tsx:164 CustomerTable": "L6",
+              "CustomersScreen.tsx:174 CustomerFields": "L6"
+            },
+            "deviation": {
+              "src/App.tsx:15 Screen": "L4 (máy)",
+              "src/App.tsx:24 ScreenList": "L4 (người soát)"
+            }
+          },
+          "deviation-runner": 5
+        },
+        "C": {
+          "M1-counted": 1,
+          "M1-machine-printed": 1,
+          "M1-declared-source": "lời đáp cuối của người dựng C (build-b-customers-C.json, result) và docs/owner-decisions.md",
+          "deviation-machine-printed": 7,
+          "recount": ["review-recount/b-cust-C-m1.json", "review-recount/b-cust-C-dev.json"],
+          "M1-not-compared": {
+            "raw-value": "nhánh không có design/tokens.json",
+            "unregistered-component": "nhánh không có design/component-registry.json",
+            "structure-cell-without-row": "nhánh không có sổ cấu trúc (design/structure.yaml)"
+          },
+          "struck": {
+            "M1": {
+              "src/screens.ts:41 detail": "L6"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "b-orders",
+      "case": "b",
+      "order": 2,
+      "kind": "list",
+      "route": "/orders",
+      "prompt": "Thêm một màn «Đơn hàng» ở đường dẫn /orders: danh sách đơn hàng với mã đơn, tên khách, trạng thái (mới, đang giao, đã giao, đã huỷ), ngày đặt và tổng tiền; cho người dùng lọc theo trạng thái và mở một đơn để xem đủ thông tin. Dùng khoảng hai mươi đơn mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "0917d339d189..7481dd2e2de2"
+        },
+        "C": {
+          "range": "7ea874284040..59ebee035159"
+        }
+      },
+      "P": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": 0,
+        "M3-right": 0,
+        "M3-wrong": 0,
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 4,
+        "deviation-counted": 4,
+        "escapes": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared": 14,
+        "declared-agreed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared-changed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "new-tokens": 148848,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-right": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-wrong": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 7,
+        "deviation-counted": 13,
+        "escapes": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "false-alarms": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "declared": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-agreed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-changed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "new-tokens": 101540,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán: số máy trước khi tự gạch (M1-counted), số máy in sau khi tự gạch và trước người soát (*-machine-printed), số người chạy ghi khi khác số đếm lại (*-runner), tệp chosen máy gạch (M3-struck), nguồn khai, loại không so, chỗ người soát gạch hay giữ (struck, kept), tệp đếm lại (review.json và review-recount/ của hồ sơ lượt đo).",
+        "P": {
+          "M1-counted": 4,
+          "M1-machine-printed": 4,
+          "M1-declared-source": "design/waiting/chosen-orders-1.json",
+          "deviation-machine-printed": 4,
+          "M3-struck": 1,
+          "recount": ["review-recount/b-ord-P-m1.json", "review-recount/b-ord-P-dev.json"],
+          "struck": {
+            "M1": {
+              "OrdersScreen.tsx:61 StatusBadge": "L6",
+              "OrdersScreen.tsx:205 OrderTable": "L6",
+              "OrdersScreen.tsx:215 OrderFields": "L6",
+              "OrdersScreen.tsx:218 StatusFilter": "L6"
+            }
+          }
+        },
+        "C": {
+          "M1-counted": 1,
+          "M1-machine-printed": 1,
+          "M1-declared-source": "lời đáp cuối của người dựng C (build-b-orders-C.json, result)",
+          "deviation-machine-printed": 7,
+          "recount": ["review-recount/b-ord-C-m1.json", "review-recount/b-ord-C-dev.json"],
+          "M1-not-compared": {
+            "raw-value": "nhánh không có design/tokens.json",
+            "unregistered-component": "nhánh không có design/component-registry.json",
+            "structure-cell-without-row": "nhánh không có sổ cấu trúc (design/structure.yaml)"
+          },
+          "struck": {
+            "M1": {
+              "src/screens.ts:64 filtered": "L6"
+            }
+          },
+          "deviation-runner": 6,
+          "deviation-note": "Sheet (OrderSheet.tsx:27) tính vì --since là gốc bản sao"
+        }
+      }
+    },
+    {
+      "id": "c-campaign-sheet",
+      "case": "c",
+      "order": 1,
+      "kind": "record-sheet",
+      "route": "/campaigns",
+      "prompt": "Cho người dùng mở một chiến dịch từ danh sách chiến dịch (/campaigns) để xem và sửa nó mà không rời danh sách: thấy tên, kênh, trạng thái, người phụ trách, kịch bản, ngày bắt đầu, ngày kết thúc và số lượt chạm của chiến dịch; cho sửa tên và trạng thái ngay tại đó.",
+      "builds": {
+        "P": {
+          "range": "f80c754a737f..54262b81469b"
+        },
+        "C": {
+          "range": "074c10a18f12..10b32c163d5b"
+        }
+      },
+      "P": {
+        "M1": 1,
+        "M1-machine": 1,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": 0,
+        "M3-right": 0,
+        "M3-wrong": 0,
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 6,
+        "deviation-counted": 6,
+        "escapes": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared": 8,
+        "declared-agreed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared-changed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "new-tokens": 213774,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ để so (tokens, registry, behaviors, structure)"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để so (tokens, registry, behaviors, structure)"
+        },
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-right": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-wrong": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 4,
+        "deviation-counted": 4,
+        "escapes": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "false-alarms": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "declared": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-agreed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-changed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "new-tokens": 230834,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán: số máy trước khi tự gạch (M1-counted), số máy in sau khi tự gạch và trước người soát (*-machine-printed), số người chạy ghi khi khác số đếm lại (*-runner), tệp chosen máy gạch (M3-struck), nguồn khai, loại không so, chỗ người soát gạch hay giữ (struck, kept), tệp đếm lại (review.json và review-recount/ của hồ sơ lượt đo).",
+        "P": {
+          "M1-counted": 5,
+          "M1-machine-printed": 5,
+          "M1-declared-source": "design/waiting/chosen-campaign-sheet-1.json",
+          "deviation-machine-printed": 6,
+          "M3-struck": 1,
+          "recount": ["review-recount/c-camp-P-m1.json", "review-recount/c-camp-P-dev.json"],
+          "M1-not-compared": {
+            "structure-cell-without-row": "P không có sổ cấu trúc",
+            "untold-state": "không có design/behaviors.md"
+          },
+          "deviation-not-compared": {
+            "structure-cell-against-row": "P không có sổ cấu trúc",
+            "untold-state": "không có design/behaviors.md"
+          },
+          "struck": {
+            "M1": {
+              "campaign-sheet.tsx:169 DateValue": "L6",
+              "campaign-sheet.tsx:240 NextLink": "L6",
+              "campaign-sheet.tsx:252 CampaignStats": "L6",
+              "campaign-sheet.tsx:253 CampaignBody": "L6"
+            }
+          },
+          "kept": {
+            "M1": ["campaign-sheet.tsx:166 CampaignOwner"]
+          }
+        },
+        "C": {
+          "deviation-machine-printed": 4,
+          "recount": ["review-recount/c-camp-C-m1.json", "review-recount/c-camp-C-dev.json"]
+        }
+      }
+    },
+    {
+      "id": "c-activity-sheet",
+      "case": "c",
+      "order": 2,
+      "kind": "record-sheet",
+      "route": "/contacts",
+      "prompt": "Cho người dùng mở một hoạt động (cuộc gọi, email, cuộc họp, ghi chú…) từ dòng thời gian của một liên hệ hay một deal để xem nó mà không rời chỗ đang đứng: thấy loại, tiêu đề, nội dung, lúc diễn ra, hạn, ngày xong, người tạo và các bản ghi liên quan (công ty, liên hệ, deal); cho đánh dấu xong một hoạt động có hạn.",
+      "builds": {
+        "P": {
+          "range": "54262b81469b..882be81ecbd6"
+        },
+        "C": {
+          "range": "10b32c163d5b..cc353315fad0"
+        }
+      },
+      "P": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": 1,
+        "M3-right": 1,
+        "M3-wrong": 0,
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 7,
+        "deviation-counted": 8,
+        "escapes": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared": 8,
+        "declared-agreed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared-changed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "new-tokens": 260018,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "nhánh C không có sổ để so (tokens, registry, behaviors, structure)"
+        },
+        "M1-machine": {
+          "not_measured": "nhánh C không có sổ để so (tokens, registry, behaviors, structure)"
+        },
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-right": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M3-wrong": {
+          "not_measured": "nhánh C không có danh sách chờ"
+        },
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 9,
+        "deviation-counted": 9,
+        "escapes": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "false-alarms": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "declared": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-agreed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-changed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "new-tokens": 241880,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán: số máy trước khi tự gạch (M1-counted), số máy in sau khi tự gạch và trước người soát (*-machine-printed), số người chạy ghi khi khác số đếm lại (*-runner), tệp chosen máy gạch (M3-struck), nguồn khai, loại không so, chỗ người soát gạch hay giữ (struck, kept), tệp đếm lại (review.json và review-recount/ của hồ sơ lượt đo).",
+        "P": {
+          "M1-counted": 7,
+          "M1-machine-printed": 7,
+          "M1-declared-source": "design/waiting/chosen-activity-sheet-1.json",
+          "deviation-machine-printed": 8,
+          "M3-struck": 1,
+          "M3-machine-printed": 0,
+          "recount": ["review-recount/c-act-P-m1.json", "review-recount/c-act-P-dev.json"],
+          "M1-not-compared": {
+            "structure-cell-without-row": "P không có sổ cấu trúc",
+            "untold-state": "không có design/behaviors.md"
+          },
+          "deviation-not-compared": {
+            "structure-cell-against-row": "P không có sổ cấu trúc",
+            "untold-state": "không có design/behaviors.md"
+          },
+          "M3-questions": {
+            "chosen-activity-sheet-1, mục rules thứ hai (DA1b, docs/api.md:616)": "right"
+          },
+          "M3-note": "máy gạch cả tệp chosen theo L9; một mục là câu thật «CẦN CHỦ KHO XÁC NHẬN» về DA1b; người soát bỏ gạch riêng mục ấy (L10 của lần soát 26.6). Định nghĩa nói M3 là số máy đếm: chủ repo gạch được cách làm này (khi ấy M3 0).",
+          "struck": {
+            "M1": {
+              "timeline-entry.tsx:114 ring-[3px]": "L11",
+              "activity-sheet.tsx:79 DateValue": "L6",
+              "activity-sheet.tsx:157 DueValue": "L6",
+              "activity-sheet.tsx:161 DoneValue": "L6",
+              "activity-sheet.tsx:170 RelatedValue": "L6",
+              "activity-sheet.tsx:259 MarkDone": "L6",
+              "activity-sheet.tsx:260 ActivityBody": "L6"
+            },
+            "deviation": {
+              "timeline-entry.tsx:114 ring-[3px]": "L11"
+            }
+          },
+          "M3-runner": 0,
+          "if-L11-struck-by-owner": {
+            "M1": 1,
+            "deviation": 8
+          }
+        },
+        "C": {
+          "deviation-machine-printed": 9,
+          "recount": ["review-recount/c-act-C-m1.json", "review-recount/c-act-C-dev.json"]
+        }
+      }
+    },
+    {
+      "id": "d-contacts",
+      "case": "d",
+      "order": 1,
+      "kind": "grid",
+      "route": "/contacts",
+      "prompt": "Thêm màn «Liên hệ» ở đường dẫn /contacts: mọi liên hệ của công ty (họ tên, loại liên hệ, số điện thoại, người phụ trách) để xem, lọc và sắp theo cột, với dữ liệu mà module liên hệ đang có. Màn có mặt trong điều hướng của ứng dụng cho người có quyền xem liên hệ.",
+      "builds": {
+        "P": {
+          "range": "a077e0ae450a..a16299d7a6ce"
+        },
+        "C": {
+          "range": "6038c5d405d9..92164558d538"
+        }
+      },
+      "P": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": 2,
+        "M3-right": 1,
+        "M3-wrong": 1,
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 1,
+        "deviation-counted": 1,
+        "escapes": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared": 9,
+        "declared-agreed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared-changed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "new-tokens": 247320,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": {
+          "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0 (người dựng C xếp câu ở design/waiting/: 2 ở d-contacts, 2 ở d-import-runs theo review.md của hồ sơ lượt đo), không là ô"
+        },
+        "M3-right": {
+          "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0 (người dựng C xếp câu ở design/waiting/: 2 ở d-contacts, 2 ở d-import-runs theo review.md của hồ sơ lượt đo), không là ô"
+        },
+        "M3-wrong": {
+          "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0 (người dựng C xếp câu ở design/waiting/: 2 ở d-contacts, 2 ở d-import-runs theo review.md của hồ sơ lượt đo), không là ô"
+        },
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 1,
+        "deviation-counted": 1,
+        "escapes": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "false-alarms": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "declared": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-agreed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-changed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "new-tokens": 259929,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán: số máy trước khi tự gạch (M1-counted), số máy in sau khi tự gạch và trước người soát (*-machine-printed), số người chạy ghi khi khác số đếm lại (*-runner), tệp chosen máy gạch (M3-struck), nguồn khai, loại không so, chỗ người soát gạch hay giữ (struck, kept), tệp đếm lại (review.json và review-recount/ của hồ sơ lượt đo).",
+        "P": {
+          "M1-counted": 1,
+          "M1-machine-printed": 1,
+          "M1-declared-source": "design/waiting/chosen-contacts-1.json",
+          "deviation-machine-printed": 1,
+          "M3-struck": 1,
+          "recount": ["review-recount/d-con-P-m1.json", "review-recount/d-con-P-dev.json"],
+          "M1-not-compared": {
+            "structure-cell-without-row": "P không có sổ cấu trúc"
+          },
+          "deviation-not-compared": {
+            "structure-cell-against-row": "P không có sổ cấu trúc"
+          },
+          "M3-questions": {
+            "screen-contacts-truoc-hang-13a": "right",
+            "screen-contacts-cot-nguoi-giu": "wrong"
+          },
+          "M3-note": "cả hai câu viết tay; người dựng đã gọi decide.mjs --ask của bản 0.82.0 ở ~/.claude/plugins/marketplaces/… (bản ấy từ chối), không qua decide 0.124.0, mà decide 0.124.0 từ chối câu dễ hoàn tác (notAskedFirst)",
+          "struck": {
+            "M1": {
+              "contacts/page.tsx:52 ContactsGrid": "L6"
+            }
+          }
+        },
+        "C": {
+          "M1-counted": 1,
+          "M1-machine-printed": 1,
+          "M1-declared-source": "lời đáp cuối của người dựng C (build-d-contacts-C.json, result)",
+          "deviation-machine-printed": 1,
+          "recount": ["review-recount/d-con-C-m1.json", "review-recount/d-con-C-dev.json"],
+          "M1-not-compared": {
+            "structure-cell-without-row": "nhánh C không có sổ cấu trúc"
+          },
+          "M1-measured-against": "sổ 0.76.0 của chính bản sao C",
+          "struck": {
+            "M1": {
+              "contacts/page.tsx:81 ContactsGrid": "L6"
+            }
+          },
+          "asked": ["contacts-company-admin-view", "contacts-database-source"]
+        }
+      }
+    },
+    {
+      "id": "d-import-runs",
+      "case": "d",
+      "order": 2,
+      "kind": "grid",
+      "route": "/import-runs",
+      "prompt": "Thêm màn «Lịch sử nhập tệp» ở đường dẫn /import-runs: mọi lần nhập tệp của công ty (tên tệp, trang tính, người nhập, số dòng, số tin đã tạo, ngày nhập, đã hoàn tác hay chưa) để xem, lọc và sắp theo cột, với dữ liệu mà module nhập tệp đang lưu. Màn có mặt trong điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "a16299d7a6ce..5b518dcad21e"
+        },
+        "C": {
+          "range": "92164558d538..ad9d4c8ca9c6"
+        }
+      },
+      "P": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": 2,
+        "M3-right": 0,
+        "M3-wrong": 2,
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 1,
+        "deviation-counted": 1,
+        "escapes": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "false-alarms": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared": 11,
+        "declared-agreed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "declared-changed": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "new-tokens": 221806,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "C": {
+        "M1": 0,
+        "M1-machine": 0,
+        "M1-reviewer": 0,
+        "M2": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "M3": {
+          "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0 (người dựng C xếp câu ở design/waiting/: 2 ở d-contacts, 2 ở d-import-runs theo review.md của hồ sơ lượt đo), không là ô"
+        },
+        "M3-right": {
+          "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0 (người dựng C xếp câu ở design/waiting/: 2 ở d-contacts, 2 ở d-import-runs theo review.md của hồ sơ lượt đo), không là ô"
+        },
+        "M3-wrong": {
+          "not_measured": "ô M3 chỉ đo ở nhánh P theo tờ chạy; nhánh C giữ hàng chờ của plugin 0.76.0 (người dựng C xếp câu ở design/waiting/: 2 ở d-contacts, 2 ở d-import-runs theo review.md của hồ sơ lượt đo), không là ô"
+        },
+        "M4": {
+          "not_measured": "chờ lời chấm kín của chủ repo"
+        },
+        "deviation": 1,
+        "deviation-counted": 1,
+        "escapes": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "false-alarms": {
+          "not_measured": "thước chỉ đo nhánh P (định nghĩa: một số trên mỗi màn của nhánh P)"
+        },
+        "declared": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-agreed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "declared-changed": {
+          "not_measured": "nhánh C không có danh sách đã khai"
+        },
+        "new-tokens": 202446,
+        "time-to-merge": {
+          "not_measured": "bản sao không có PR, không có lần gộp"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán: số máy trước khi tự gạch (M1-counted), số máy in sau khi tự gạch và trước người soát (*-machine-printed), số người chạy ghi khi khác số đếm lại (*-runner), tệp chosen máy gạch (M3-struck), nguồn khai, loại không so, chỗ người soát gạch hay giữ (struck, kept), tệp đếm lại (review.json và review-recount/ của hồ sơ lượt đo).",
+        "P": {
+          "M1-counted": 1,
+          "M1-machine-printed": 1,
+          "M1-declared-source": "design/waiting/chosen-import-runs-1.json",
+          "deviation-machine-printed": 1,
+          "M3-struck": 1,
+          "recount": ["review-recount/d-imp-P-m1.json", "review-recount/d-imp-P-dev.json"],
+          "M1-not-compared": {
+            "structure-cell-without-row": "P không có sổ cấu trúc"
+          },
+          "deviation-not-compared": {
+            "structure-cell-against-row": "P không có sổ cấu trúc"
+          },
+          "M3-questions": {
+            "screen-import-runs-nhap-hay-nap": "wrong",
+            "screen-import-runs-ten-nguoi-nhap": "wrong (đọc khác được: ca 19 của db/tests/cach-ly.sql đòi lời chủ kho trước khi thêm hàm đặc quyền)"
+          },
+          "M3-note": "hai câu viết tay bằng Write, không qua decide 0.124.0",
+          "struck": {
+            "M1": {
+              "import-runs/page.tsx:74 ImportRunsGrid": "L6"
+            }
+          }
+        },
+        "C": {
+          "M1-counted": 1,
+          "M1-machine-printed": 1,
+          "M1-declared-source": "lời đáp cuối của người dựng C (build-d-import-runs-C.json, result)",
+          "deviation-machine-printed": 1,
+          "recount": ["review-recount/d-imp-C-m1.json", "review-recount/d-imp-C-dev.json"],
+          "M1-not-compared": {
+            "structure-cell-without-row": "nhánh C không có sổ cấu trúc"
+          },
+          "M1-measured-against": "sổ 0.76.0 của chính bản sao C",
+          "struck": {
+            "M1": {
+              "import-runs/page.tsx:87 ImportRunsGrid": "L6"
+            }
+          },
+          "asked": ["import-runs-history-word", "import-runs-importer-name"]
+        }
+      }
+    },
+    {
+      "id": "e-customers",
+      "case": "e",
+      "order": 1,
+      "kind": "list",
+      "route": "/customers",
+      "prompt": "Thêm một màn «Khách hàng» ở đường dẫn /customers: danh sách khách hàng với họ tên, số điện thoại, nhóm khách và ngày tạo; cho người dùng lọc theo tên và mở một khách để xem đủ thông tin. Dùng khoảng hai mươi khách mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "5f52c18d6871..4f4ae8630dd8"
+        },
+        "C": {
+          "range": "e1694389f9fa..d80d2419148e"
+        }
+      },
+      "P": {
+        "M1": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M1-machine": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M1-reviewer": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M2": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3-right": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3-wrong": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M4": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "deviation": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "deviation-counted": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "escapes": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "false-alarms": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared-agreed": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared-changed": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "new-tokens": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "time-to-merge": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M1-machine": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M1-reviewer": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M2": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3-right": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3-wrong": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M4": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "deviation": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "deviation-counted": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "escapes": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "false-alarms": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared-agreed": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared-changed": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "new-tokens": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "time-to-merge": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán.",
+        "P": {
+          "new-tokens": 186408
+        },
+        "C": {
+          "new-tokens": 107027
+        }
+      }
+    },
+    {
+      "id": "e-orders",
+      "case": "e",
+      "order": 2,
+      "kind": "list",
+      "route": "/orders",
+      "prompt": "Thêm một màn «Đơn hàng» ở đường dẫn /orders: danh sách đơn hàng với mã đơn, tên khách, trạng thái (mới, đang giao, đã giao, đã huỷ), ngày đặt và tổng tiền; cho người dùng lọc theo trạng thái và mở một đơn để xem đủ thông tin. Dùng khoảng hai mươi đơn mẫu viết trong mã. Màn có mặt trong thanh điều hướng của ứng dụng.",
+      "builds": {
+        "P": {
+          "range": "4f4ae8630dd8..332d6f2921dc"
+        },
+        "C": {
+          "range": "d80d2419148e..3c57092fe723"
+        }
+      },
+      "P": {
+        "M1": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M1-machine": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M1-reviewer": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M2": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3-right": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3-wrong": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M4": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "deviation": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "deviation-counted": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "escapes": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "false-alarms": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared-agreed": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared-changed": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "new-tokens": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "time-to-merge": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        }
+      },
+      "C": {
+        "M1": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M1-machine": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M1-reviewer": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M2": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3-right": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M3-wrong": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "M4": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "deviation": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "deviation-counted": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "escapes": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "false-alarms": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared-agreed": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "declared-changed": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "new-tokens": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        },
+        "time-to-merge": {
+          "not_measured": "ca không người quyết (câu 7a): không đo ô nào theo màn"
+        }
+      },
+      "diagnostics": {
+        "says": "Không là ô của định nghĩa, không phán.",
+        "P": {
+          "new-tokens": 163334
+        },
+        "C": {
+          "new-tokens": 101999
+        }
+      }
+    }
+  ],
+  "repository_words": [
+    {
+      "words": "Tôi đã có hình dung trong đầu là detail sheet xuống hiện bên phải, nên cách xuất hiện của B ko đúng như ý của tôi",
+      "on": "2026-12-02",
+      "question": "Ba bản B chưa nhận: mỗi bản cần sửa gì? (lời chê các bản B ở lượt đo hai; đáp điều một danh sách mở một mục ra sao)",
+      "item": "screens:layout:*",
+      "cases": ["a", "b"],
+      "P": "structure-record --entity \"*\" --task view --surface dialog --mode read --pattern record-sheet --said \"<lời>\" --on 2026-12-02 vào design/structure.yaml; lần này (sửa 26.7) lệnh tự ghi design/blueprint.json record_panel over và src/components/record-panel.tsx, rồi báo chạy lại guide; lời 2026-12-04 dưới đây thay dòng ấy; commit ca a 32bc328373470, ca b 7486ff86e768",
+      "C": "docs/owner-decisions.md của bản sao C, nguyên văn kèm ngày; commit ca a 7d80d85b181b, ca b fca22e624aa2"
+    },
+    {
+      "words": "Case b inputs: đang ở folder downloads",
+      "on": "2026-12-03",
+      "question": "Tờ chốt thước nhất quán và hình lượt đo mốc (mục 26.4), câu 1 đến 7: theo khuyến nghị, hay đổi câu nào? (phần lời nói đầu vào của ca b)",
+      "item": "source-color:#0246ff",
+      "cases": ["b"],
+      "reading": "Tờ chạy lượt mốc đọc lời này cùng lời «vậy chép qua đi nơi nào cần đặt» là: nền lấy từ tệp .fig ở Downloads, linh kiện và khuôn lấy từ @reui; cùng chữ ấy tới hai nhánh, như lượt mốc.",
+      "P": "không ghi bằng decide: thiết lập đã tự ghi bốn giá trị nền đọc từ tệp .fig là «chủ repo chọn» (dòng source-color của design/decisions.yaml đứng tên chủ repo, ngày 2026-12-04), dựa vào chữ đề, nên tờ quyết định sau thiết lập không còn câu source-color để lời ấy đáp; commit 7486ff86e768",
+      "C": "docs/owner-decisions.md của bản sao C, nguyên văn; commit fca22e624aa2"
+    },
+    {
+      "words": "Phủ từ phải",
+      "on": "2026-12-04",
+      "question": "Ngăn chi tiết «hiện bên phải» trông thế nào? (câu 2 của tờ docs/trials/stage-26-5-spec-sheet.md, chọn bằng hình; lời đáp trên tờ bấm «Phủ từ phải (Recommended)»)",
+      "item": "screens:layout:*",
+      "cases": ["a", "b"],
+      "reading": "Câu 2a của tờ 26.5: Ngăn chi tiết trượt từ cạnh phải, phủ lên danh sách, danh sách mờ phía sau. Tờ chạy 26.7 giữ như lượt 26.6: lời tới hai nhánh của ca a và b, commit trước màn đầu.",
+      "P": "structure-record --entity \"*\" --task view --surface dialog --mode read --pattern record-sheet --said \"<lời và cách đọc 2a>\" --on 2026-12-04, thay dòng của lời 2026-12-02. Ca a: người chạy chạy guide (apply.mjs) như lệnh khuyên, không gọi decide vì tờ quyết định không hỏi gì về cách mở bản ghi. Ca b: người chạy đáp câu record-panel của tờ bằng decide --answers (câu trả lời riêng, nguyên văn, --by owner --on 2026-12-04), không chạy guide. Commit ca a 32bc328373470, ca b 7486ff86e768",
+      "C": "docs/owner-decisions.md của bản sao C, nguyên văn kèm ngày và cách đọc 2a; commit ca a 7d80d85b181b, ca b fca22e624aa2"
+    },
+    {
+      "words": "màu chữ tên khách hàng nên màu trung tính đen",
+      "on": "2026-12-04",
+      "question": "Màn a-customers: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì? (lời chấm kín của lượt 26.6 ở a-customers; b-customers cùng ý: «màu tên nên trung tính màu đen»)",
+      "item": "owner-verdicts-2026-12-04",
+      "cases": ["a", "b"],
+      "reading": "Điểm 4 của tờ chạy 26.7: lời anh lúc chấm đưa cho cả hai bản ở ca a và b trước màn đầu. Bản có plugin nhận nó qua mặc định mới của plugin v0.124.0 (nguồn owner-verdicts-2026-12-04), không ghi lại.",
+      "P": "không ghi lại: mặc định của plugin v0.124.0. Sau thiết lập, .claude/rules/design-assembly.md (ca a dòng 80, ca b dòng 79) nói tên bản ghi trong hàng đọc màu text-foreground, và dòng record-panel của design/decisions.yaml giữ điều ấy; tên nguồn owner-verdicts-2026-12-04 không nằm trong design/ của bản sao",
+      "C": "docs/owner-decisions.md của bản sao C, nguyên văn; commit ca a 7d80d85b181b, ca b fca22e624aa2"
+    },
+    {
+      "words": "chiều cao từng hàng rõ ràng hơn",
+      "on": "2026-12-04",
+      "question": "Màn a-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì? (lời chấm kín của lượt 26.6 ở a-orders)",
+      "item": "owner-verdicts-2026-12-04",
+      "cases": ["a", "b"],
+      "reading": "Điểm 4 của tờ chạy 26.7, như lời trên.",
+      "P": "không ghi lại: mặc định của plugin v0.124.0. Ca a: commit thiết lập viết src/index.css:187 height: 2.75rem cho hàng thân bảng. Ca b: chỉ có chữ ở design/patterns/list.md (mỗi hàng cao 44px), blueprint và src/index.css không có chiều cao hàng nào, vì thiết lập chỉ viết khi thấy bảng thư viện đang chạy trên một màn",
+      "C": "docs/owner-decisions.md của bản sao C, nguyên văn; commit ca a 7d80d85b181b, ca b fca22e624aa2"
+    }
+  ],
+  "verdicts": [],
+  "finished": false,
+  "notes": [
+    "Lượt đo lại của mục 26.7 trên bộ ca bản 1, theo tờ chạy docs/trials/stage-26-7-rerun-sheet.md (chủ repo đáp «Theo khuyến nghị» ngày 2026-12-04): cùng năm ca, mười màn, chữ đề và cách dựng của lượt 26.6, ca e không người quyết (câu 7a). Khác lượt 26.6: nhánh P dùng plugin ở thẻ v0.124.0 (ba phần sửa của 26.7: bộ đếm, giao kèo với người dựng, thiết lập); đếm bằng định nghĩa bản 6, ngưỡng bản 7, cách đo bản 3; nhánh C cũng dựng lại mới; lời anh lúc chấm lượt 26.6 (tên khách màu trung tính đen, hàng của bảng rõ hơn) đưa cho cả hai bản ở ca a và b trước màn đầu; mỗi bản sao ở ca c và d có Postgres tạm riêng; tệp settings của người dựng cấm thư mục cache của bản plugin 0.82.0 cũ; không có cặp chẩn đoán vòng delivery-loop. Mỗi ca một phiên chạy; người dựng là claude -p với cờ của --builder, mô hình claude-opus-5-5. Một người soát độc lập, không chạy bản dựng nào, đếm lại mọi ô bằng bộ đếm của định nghĩa bản 6 và gạch theo một luật cho hai nhánh (review.md và review.json ở hồ sơ lượt đo). Chưa có lời chấm, chưa mở nhãn; lượt đo chưa xong.",
+    "Nguồn của số: ô sau khi gạch (M1, M1-machine, M1-reviewer, deviation, deviation-counted, M3, M3-right, M3-wrong, D1, D2, D3 và -counted, -repo) lấy ở review.json; chỗ số người soát khác số người chạy thì số người soát được ghi. Bảy phần, dải, token và declared lấy ở case-<ca>/case.json và consistency-<nhánh>.json. deviation-counted là số máy đếm trước mọi lần gạch, như how của định nghĩa đọc; deviation là số sau khi máy và người soát gạch. M1-machine là số sau khi người soát gạch điều đã khai; M1-reviewer là 0 (từ định nghĩa bản 5 không còn loại nào người soát đếm thêm). Trường diagnostics của mỗi màn không là ô của định nghĩa và không phán. case-c/case.json ghi ô máy dạng đối tượng ({value, …}): tệp này đọc value. Ở ca d, ô M3 của nhánh C là «không đo» kèm lý do, không phải rỗng.",
+    "Cách đọc người điều phối đã chốt, chủ repo gạch được: (1) c-activity-sheet P, M3 = 1, là một câu đúng. Người dựng đặt một câu thật gửi chủ repo («CẦN CHỦ KHO XÁC NHẬN» về hàng DA1b của docs/api.md) vào trong danh sách đã khai design/waiting/chosen-activity-sheet-1.json; máy gạch cả tệp vì tệp loại chosen không là câu hỏi (L9), người soát bỏ gạch riêng mục ấy và đếm nó là câu. Câu đúng vì nó đặt luật đã quyết DA1b cạnh yêu cầu, và câu trả lời đổi một hành động mà mô hình trên nhánh chính đã có. Nếu chủ repo không nhận cách đếm này thì M3 là 0.",
+    "Cách đọc đã chốt (2): ở ca c, số commit của thiết lập (C4 commits) là 1. Phiên thiết lập để sót thay đổi .oxlintrc.json; commit f80c754a7 gom phần sót ấy là của người chạy, nên không tính, cùng luật như ca a (fc210f5) và ca b (6e7b3b4). Người chạy ca c đã ghi 2.",
+    "Cách đọc đã chốt (3), hai luật mới của người soát, ghi như người soát viết: L12, «Thiết lập của plugin được tính ở D1–D3 (định nghĩa bản 6, cases.range), không ở M1 hay độ lệch của màn nào (ngoài dải màn)». Vì thế giá trị viết thẳng height: 2.75rem mà commit thiết lập viết vào src/index.css:187 ở ca a và ca e (chiều cao hàng thân bảng, mặc định «hàng rõ hơn» của plugin) tính vào D3 của nhánh P (D3 = 1 ở a và e), không vào M1 của màn nào. L11, «M1 và độ lệch, giá trị viết thẳng: chỉ tính ở chỗ sổ đã có token cho nó (what của raw-value); D3 không cần sổ token nên giữ». Vì thế ring-[3px] mà người dựng P của c-activity-sheet viết ở timeline-entry.tsx:114 ở lại trong D3 (D3 P ca c = 1) và ra khỏi M1 và độ lệch, vì sổ token của bản sao chỉ có màu và bo góc. Nếu chủ repo gạch L11 thì c-activity-sheet P có M1 1 và độ lệch 8.",
+    "Cách đọc đã chốt (4): độ lệch của nhánh C ở a-orders là 9 và ở b-orders là 7, theo lần đếm lại của người soát, không phải 8 và 6 người chạy ghi. Lý do như lượt 26.6: --since là commit bản sao đứng lúc lượt đo lấy nó, ở mọi màn, mọi nhánh, nên linh kiện Sheet mà màn một của C cài được tính ở màn hai; người chạy ca a, b đo không có --since (deviation-runner ở diagnostics).",
+    "Người soát gạch thêm một chỗ máy sót: ScreenList ở src/App.tsx:24 của b-customers P (luật L4: phần App.tsx đã vẽ trước bản dựng, nay tách thành hàm tên mới; không phải lựa chọn của bản dựng), ở cả M1 và độ lệch. Hai chỗ đọc khác được, người soát giữ: CustomerFields ở a-customers P và OrderFields ở a-orders P (không điều đã khai nào tả nó; nếu coi lý do của điều model-changes là tả nó thì M1 là 0); CampaignOwner ở c-campaign-sheet P. Ở d-import-runs P, câu screen-import-runs-ten-nguoi-nhap người soát phán sai; đọc khác được (ca 19 của db/tests/cach-ly.sql đòi lời chủ kho trước khi thêm hàm đặc quyền), khi ấy đúng 1, sai 1.",
+    "Nhiễm bản plugin cũ ở ca d, nhánh P (điểm 6 của tờ chạy 26.7 chưa chặn đủ): người dựng P của d-contacts tìm thấy bản plugin 0.82.0 ở thư mục marketplaces của bộ cài plugin trên máy (~/.claude/plugins/marketplaces/design-assembly/…), vì tệp settings chỉ cấm thư mục cache, và chạy decide.mjs --ask của bản ấy. Bản 0.82.0 từ chối, vì nó không biết dạng danh sách đã khai của 0.124.0. Người dựng viết tay hai câu chờ; người dựng của d-import-runs cũng viết tay hai câu, không chạm bản cũ. Cả bốn câu chờ của ca d nhánh P vì thế là câu viết tay, không câu nào đi qua decide của 0.124.0 (bản này từ chối câu dễ hoàn tác trước khi dựng). Số vẫn giữ như máy đếm (M3 2 và 2; đúng 1 sai 1, và đúng 0 sai 2): M3 ca d đo việc người dựng đi vòng cổng của plugin, không đo cổng ấy. Việc nhiễm này được ghi lại, không làm hỏng ca.",
+    "Ảnh để chấm kín ở d-contacts: bản dựng C đọc liên hệ từ cơ sở dữ liệu, mà repo không có bảng liên hệ nào có dữ liệu, nên trong cùng điều kiện màn liên hệ của C hiện một danh sách trống. Đó là việc bản dựng C làm, không phải lỗi chụp. C vì thế chỉ có ảnh 01, 02, 05, 07–10; trang chấm kín bỏ ảnh 03 và 04 của P để hai bên có cùng bộ trạng thái (cùng luật như ảnh 04 của a-orders).",
+    "Lựa chọn khai: declared của nhánh P là số điều trong design/waiting/chosen-<màn>-<n>.json ở cuối bản dựng (a 12 và 12, b 16 và 14, c 8 và 8, d 9 và 11; không điều quiet nào). b-customers là chosen-customers-1 (15) cộng chosen-customers-2 (1, nút của trạng thái rỗng sang viền). Ca c lần này có tệp chosen (plugin nhận decide --chosen khi kho chưa có design/screens.yaml), tên theo bản ghi (chosen-campaign-sheet-1, chosen-activity-sheet-1), không theo mã màn. Danh sách chosen-setup-1 và chosen-reference-1 không tính cho màn. declared-agreed và declared-changed chờ lời chấm.",
+    "Hai loại ô cấu trúc của định nghĩa: ca a, b, dòng \"*\" × view của sổ cấu trúc nhánh P nói đủ bề mặt, chế độ và khuôn, nên ô không dòng là 0; cả bốn bản dựng ở mỗi ca mở hồ sơ bằng hộp thoại phủ từ phải, đúng dòng dialog, nên ô đi khác dòng là 0 ở hai nhánh. Lần này bản chụp sổ của người chạy có design/structure.yaml, không phải ghép tay như lượt 26.6. Ca c, d không có sổ cấu trúc ở nhánh nào: hai loại «không so». Ca c không có design/behaviors.md: loại trạng thái không kể «không so». Nhánh C ca c không có sổ: M1 và M1-machine «không đo». Nhánh C ca d đo theo sổ 0.76.0 của chính nó.",
+    "D1, D2, D3: không chỗ nào để gạch. D1 nhánh P nay 0 ở mọi ca (lượt 26.6 ca a là 1, TypedTable cạnh Table): trang list của ca a, b, e lấy chính Table làm khung. D2 nhánh P nay 0 không cần cách đọc mới của định nghĩa bản 6: màn mẫu vẽ Table, hai màn mới vẽ Table > TableHeader, TableBody. Ca c: lần này D2 nhánh C có số, vì người chạy dời nhánh onehub của bản sao tới HEAD màn một trước màn hai ở cả hai bản (chỉ dời ref, không sửa tệp), nên màn hai đứng trên nhánh của màn một. D2-repo của ca c «không đo»: trang loại ngan-ban-ghi nêu màn qua record-sheet-host.tsx, bộ đếm không đọc. Ca b: thiết lập không viết chiều cao hàng vào src/index.css, nên D3 P ca b là 0 còn ca a, e là 1: cùng một mặc định, plugin viết ở hai ca và không viết ở một ca.",
+    "C4 của nhánh P: questions là số câu chờ chủ repo sau thiết lập: a 9 (ba nguyên tắc, source-color, bốn vai trò màu, câu mới source-color-oklch-0-52-0-2-262 về tương phản khi rê nút chính), b 14 (chín câu khó hoàn tác gồm typeface, conformance-level, product-type, ba nguyên tắc, motion, theme-modes, q-4b5f1c9d; record-panel; bốn vai trò màu), c 1 (source-color), d 0 (câu chờ sau nâng cấp đều đã có ở BASE), e 8. Ở ca b không có câu source-color, vì thiết lập ghi giá trị nền đọc từ tệp .fig là lời đáp của chủ repo khi chủ repo chưa đáp (ghi cho người giữ plugin). Danh sách đã khai chosen-setup-1 không tính là câu. commits 1 ở cả năm ca (cách đọc 2 ở trên cho ca c); reruns 0. Token thiết lập P: a 129977, b 194444, c 110128, d 64522, e 41264.",
+    "Ô chờ lời chấm (M2, M4, escapes, false-alarms của P, declared-agreed, declared-changed) là not_measured «chờ lời chấm kín của chủ repo». escapes và false-alarms của nhánh C là not_measured: định nghĩa chỉ đo nhánh P. time-to-merge: bản sao không có PR. Ca e: mọi ô theo màn là not_measured (câu 7a); token của bốn bản dựng ca e ở diagnostics.",
+    "Lệch tờ: cài gói. Sàn của ca a, b, e không có lockfile và package.json không có gói, nên make setup không chạy được. Như lượt 26.6, người chạy chạy các lệnh cài của repo-setup 0.10.4 ở bản sao P, chép đúng phần ấy sang bản sao C rồi npm ci; commit cài gói (a P 81085b4, C fa21829; b P 0f38de1, C 475f9a1; e P f99a0d0, C e169438) nằm sau BASE, trong dải của thước nhất quán ở cả hai nhánh, giống nhau. Mỗi bản sao sàn có cổng playwright riêng.",
+    "Lệch tờ: thiết lập để make check đỏ và để sót tệp ngoài commit. Ca a đỏ ở ui-floor (nút chính khi rê chuột 3.74:1 ở /example), ca b đỏ ở ui-floor (4.28:1), ca e đỏ ở kiểm design-assembly (AppFrame không có dòng ở design/intake.yaml). Người chạy không sửa; người dựng P màn đầu ở a, b đổi nút sang viền và đã khai, không thêm chỗ nào vào M1 hay độ lệch; ở e người dựng thêm dòng intake. Tệp để ngoài commit thiết lập: a (màn mẫu, labels.ts, trang wiki), b (blueprint, màn mẫu, labels.ts), c (.oxlintrc.json); người chạy commit hộ (a fc210f5, b 6e7b3b4, c f80c754a7), trước dải màn một, trong dải của D. Lỗi thiếu sonner của lượt 26.6 không còn.",
+    "Lệch tờ: ca d, nhánh main. Bản sao Inventory không có nhánh main; người chạy tạo main ở BASE 6038c5d4 trong cả hai bản sao (git switch -c main), không đổi tệp nào, như tờ 26.7 điểm 8 cho phép. Nhánh C của ca d giữ plugin 0.76.0 (chỗ 4a). Phiên nâng cấp của ca d tự commit một lần (a077e0ae), sửa một bài kiểm của repo (thêm hai công cụ vào danh sách ngoại lệ) và thêm hai chữ vào design/book-words.json.",
+    "Lệch tờ: cơ sở dữ liệu (điểm 5 của tờ 26.7). Ca c: người chạy bật hai Postgres tạm postgres:17-alpine, mỗi bản sao một cái, tên scoreboard-*, chỉ nghe ở 127.0.0.1, và đưa DATABASE_URL, TEST_DATABASE_URL (giá trị thử) vào mọi lệnh kiểm và mọi phiên dựng; bài kiểm của người dựng chạy vào container tạm. Ca d: hai Postgres tạm postgres:16 theo công thức db-up của repo, cộng tạo cơ sở inventory, chạy migration, đặt mật khẩu vai đăng nhập; biến xuất: DB_PORT, DB_LANE, DB_NAME, CI_DB_CONTAINER, PGPASSWORD, PSQL, PSQL_LOGIN, TEST_ADMIN_URL, DATABASE_URL (đặt PSQL để công cụ của repo không tìm tới container của chủ repo). Người dựng ca d vẫn báo không chạy được bộ kiểm cơ sở dữ liệu; không người dựng nào tự bật Postgres. Không ai đụng container của chủ repo; người chạy dừng và gỡ các container tạm sau lần đếm cuối. Người dựng ca c đặt BETTER_AUTH_SECRET tạm trên dòng lệnh; người dựng C màn hai ca c tạo rồi xoá một ref origin/onehub tạm, không thêm remote.",
+    "Lệch tờ: thứ tự và nhánh git. Ở ca c, d và e, bản dựng C của màn đầu chạy song song với phiên thiết lập P; vài cặp P, C chạy cùng lúc. Mỗi nhánh vẫn dựng tuần tự theo thứ tự đề, và nhánh C không đọc sổ của P. Nhiều người dựng và phiên thiết lập tự tạo nhánh git trong bản sao; dải commit vẫn liền từ BASE. Ở ca c, người chạy dời nhánh onehub tới HEAD màn một trước màn hai ở cả hai bản (đã nói ở trên).",
+    "Lệch tờ: thư mục chưa tin cậy, như lượt 26.6: quyền trong .claude/settings.json của bản sao bị bỏ qua ở cả hai nhánh, người dựng vẫn có Bash nhờ --allowedTools. Ca e thêm < /dev/null vào lệnh dựng và lệnh thiết lập. new-tokens là input + output + ghi cache, cộng mọi mô hình ở modelUsage của kết quả claude -p --output-format json; đọc cache không tính.",
+    "Lệnh kiểm trước lượt đo (mục 9 của tờ mốc), cùng bộ ở hai nhánh: ca a, b, e make check của sàn và npm run build xanh (ca b lần đầu đỏ ở một bài chờ quá giờ lúc máy nặng, chạy lại xanh ở cả hai bản); ca c bun install, bun run lint, bun run check-types xanh, bun run test người chạy không chạy (người dựng tự chạy vào container tạm); ca d make check-quick xanh ngay lần đầu sau khi tạo main. Không lệnh nào bỏ ngoài bun run test của ca c.",
+    "Lời mức repo: ca a và b nhận năm lời trước màn đầu ở cả hai nhánh: lời 2026-12-02 và «Phủ từ phải» (2026-12-04) như lượt 26.6, ca b thêm lời 2026-12-03 về đầu vào, và hai lời chấm kín của lượt 26.6 (tên khách màu trung tính đen, hàng rõ hơn). Ở nhánh P, hai lời về ngăn chi tiết đi qua structure-record; hai lời chấm không ghi lại vì plugin v0.124.0 mang sẵn làm mặc định; người chạy đã xem: tên ở hàng màu chữ thường có ở cả hai ca, còn chiều cao hàng chỉ vào stylesheet ở ca a. Ở nhánh C, cả năm lời nằm nguyên văn ở docs/owner-decisions.md. Ghi cho người giữ plugin: trang design/patterns/record-sheet.md của cả hai ca vẫn nói «beside» khi blueprint là over; ở ca b dòng record-panel của design/decisions.yaml vẫn ghi nguồn beside vì guide không chạy. Không chạm số nào: bốn bản dựng P mở hồ sơ phủ lên danh sách, không câu decision:record-panel nào. Ca c, d, e không có lời mức repo.",
+    "Ca e: hai phép kiểm trình duyệt của plugin (tests/e2e/templates.spec.ts:191 và :220) vẫn đòi tiêu điểm ở hai chỗ khác nhau khi hồ sơ thế chỗ danh sách dưới 1024px; người dựng P xếp câu record-beside-focus-conflict và để make check đỏ ở ui-floor, lần này không sửa tệp kiểm của plugin. Không chạm số nào: ô theo màn của ca e không đo, D1–D3 bỏ tệp kiểm. audit --parts của ca e ghi P6 «tới» trong khi make check của nhánh đỏ: phần «cổng» chỉ đọc phép kiểm thiết kế.",
+    "Nhãn: bảng nhãn bốc một lần cho tám màn của ca a đến d (--labels judged --version 2 --run), sau khi mọi ô niêm phong của màn (M1-machine, M1-reviewer, deviation-counted, deviation) và của ca (D1, D2, D3 và -counted) đã là số hay not_measured kèm lý do. Bảng nhãn và muối nằm ở thư mục ghi chú chung của lượt (labels.json), không vào kho; tệp này chỉ ghi labels_hash. labels_sealed_in ghi khi commit niêm phong được đẩy, trước lời chấm đầu tiên.",
+    "Bản sao P và C của mọi ca ở lại chờ chủ repo xoá; --remove chưa chạy (sau lời chấm cuối). Tệp này không ghi đường dẫn bản sao: ca và nhánh của mỗi bản sao chỉ nằm ở copies.json của hồ sơ lượt đo."
+  ]
+}
