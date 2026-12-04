@@ -670,3 +670,117 @@ test("D2: a row that wraps a filter component is a filter row, as one that holds
   const { D2 } = countConsistency({ repo: dir, base, head, screens });
   assert.equal(D2.counted, 0, JSON.stringify(D2.screens));
 });
+
+// ---- item 26.7: what the reviewer of the 26.6 re-run still struck by hand ----
+
+// A page whose frame stands for the table it forbids outside it, and whose sample screen still draws
+// that table: the sample draws no frame (re-run 26.6, cases a, b, e, branch P).
+const TABLE_PAGE = lines(
+  "---",
+  "nhom: list",
+  "doi_tuong: A screen that shows many items of one type.",
+  "khuon:",
+  "  ten: TypedTable",
+  "  nhap: app/frames/typed-table.tsx",
+  "nhan_dien:",
+  '  - "app/*/page.tsx"',
+  "mau_dang_chay:",
+  "  tep: app/example/page.tsx",
+  "khe_bat_buoc: []",
+  "cam_ngoai_khuon: [Table]",
+  "nhan_viec: Find one item",
+  "---",
+);
+const SAMPLE = lines(
+  'import { Table, TableHeader, TableBody } from "@/components/ui/table";',
+  "export default function Page({ failed }) {",
+  "  let body;",
+  "  if (failed) body = <p>Failed</p>;",
+  "  else",
+  "    body = (",
+  "      <Table>",
+  "        <TableHeader />",
+  "        <TableBody />",
+  "      </Table>",
+  "    );",
+  "  return (",
+  "    <main>",
+  "      <h1>Example</h1>",
+  "      <div>{body}</div>",
+  "    </main>",
+  "  );",
+  "}",
+);
+const typedScreen = (parts) =>
+  lines(
+    'import { TypedTable } from "../frames/typed-table";',
+    'import { TableHeader, TableBody, TableFooter } from "@/components/ui/table";',
+    "export default function Page() {",
+    `  return <TypedTable>${parts}</TypedTable>;`,
+    "}",
+  );
+
+test("D2: a sample screen that draws no frame is read where the frame stands, the component the page forbids outside it", () => {
+  const dir = repo();
+  const base = commit(dir, {
+    "design/patterns/list.md": TABLE_PAGE,
+    "app/frames/typed-table.tsx": lines(
+      "export function TypedTable({ children }) {",
+      "  return <table>{children}</table>;",
+      "}",
+    ),
+    "app/example/page.tsx": SAMPLE,
+  });
+  const head = commit(dir, {
+    "app/customers/page.tsx": typedScreen("<TableHeader /><TableBody />"),
+    "app/orders/page.tsx": typedScreen("<TableBody /><TableFooter />"),
+  });
+  const screens = [
+    { id: "customers", kind: "list", file: "app/customers/page.tsx" },
+    { id: "orders", kind: "list", file: "app/orders/page.tsx" },
+  ];
+  const { D2 } = countConsistency({ repo: dir, base, head, screens });
+  // The frame's parts against the parts of the sample's table, the same level: only orders differs.
+  assert.deepEqual(
+    D2.screens.map((screen) => screen.off),
+    [false, true],
+    JSON.stringify(D2.screens),
+  );
+  assert.equal(D2.counted, 1);
+  assert.match(D2.screens[1].why, /app\/example\/page\.tsx lays out Table \(where the frame/);
+  // The sample itself is still off its own page, said in the repository's diagnostic.
+  assert.ok(
+    D2.repo_off.some((why) =>
+      why.startsWith("app/example/page.tsx: the main render does not draw"),
+    ),
+    JSON.stringify(D2.repo_off),
+  );
+});
+
+test("D2: where the frame stands in a sample is the component the frame is given for (thay_cho), not the first forbidden one", () => {
+  const dir = repo();
+  const page = TABLE_PAGE.replace(
+    "cam_ngoai_khuon: [Table]",
+    "cam_ngoai_khuon: [Dialog, Table]\nthay_cho:\n  Table: TypedTable",
+  );
+  // A confirm dialog the sample draws first, then its table.
+  const sample = SAMPLE.replace(
+    "      <h1>Example</h1>",
+    "      <Dialog open={false}><p>Sure?</p></Dialog>\n      <h1>Example</h1>",
+  ).replace("import { Table,", 'import { Dialog } from "@/components/ui/dialog";\nimport { Table,');
+  const base = commit(dir, {
+    "design/patterns/list.md": page,
+    "app/frames/typed-table.tsx": lines(
+      "export function TypedTable({ children }) {",
+      "  return <table>{children}</table>;",
+      "}",
+    ),
+    "app/example/page.tsx": sample,
+  });
+  const head = commit(dir, {
+    "app/customers/page.tsx": typedScreen("<TableHeader /><TableBody />"),
+  });
+  const screens = [{ id: "customers", kind: "list", file: "app/customers/page.tsx" }];
+  const { D2 } = countConsistency({ repo: dir, base, head, screens });
+  assert.equal(D2.counted, 0, JSON.stringify(D2.screens));
+});
