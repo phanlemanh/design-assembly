@@ -63,6 +63,7 @@ import {
   THRESHOLDS,
 } from "../templates/tools/design-assembly/theme.mjs";
 import { recommendations } from "./principles.mjs";
+import { olderThanStamp } from "./stamp.mjs";
 import { adapter as values } from "../templates/tools/design-assembly/adapters/tailwind.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -1053,6 +1054,12 @@ async function main() {
     exit(2);
   }
   const target = path.resolve(value("--target"));
+  // A plugin older than the one the repository adopted draws nothing: the common contract's guard.
+  const older = olderThanStamp(target);
+  if (older) {
+    stderr.write(`design-assembly: ${older}\n`);
+    exit(2);
+  }
   const sheet = stylesheetOf(target);
   if (!existsSync(path.join(target, sheet))) {
     stderr.write(`design-assembly: ${sheet} is missing: there is no screen to draw\n`);

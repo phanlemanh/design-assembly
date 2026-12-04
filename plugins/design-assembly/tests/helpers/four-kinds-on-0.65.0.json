@@ -133,7 +133,7 @@
   "adopted_files": [
     ".claude/",
     ".claude/rules/",
-    ".claude/rules/design-assembly.md d267bb8686841237c5d1f57bb293616c564c05aa8fd3bece9880988f1c49661d",
+    ".claude/rules/design-assembly.md f2dff60ad8aeb15e3ba218036e86f4f76e35f8043d5c1bdeca205ee0f3132646",
     "Makefile 767e6fa05b990ea3efc885db73ed4618a2c93290163b634d3e237559de4ec2b3",
     "design/",
     "design/decisions.yaml c0f1a9da507d9f9b17459cee13b6878c70ccb6d18c401ae2bb2f148b865025e1",

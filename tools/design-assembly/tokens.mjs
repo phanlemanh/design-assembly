@@ -83,8 +83,8 @@ export const renderTokens = (tokens) => `${JSON.stringify(tokens, null, 2)}\n`;
 // Why the file is not what the stylesheet gives, or null. Compared as data: a formatter may lay
 // the file out differently. The reason names the first tokens that differ, so a person can see
 // which side moved.
-export function tokensProblem(text, styles, file, stylesheet) {
-  const again = "run make design-tokens to write the file again from the stylesheet";
+export function tokensProblem(text, styles, file, stylesheet, writer = "make design-tokens") {
+  const again = `run ${writer} to write the file again from the stylesheet`;
   if (text === null || text === undefined) return `${file} is missing: ${again}`;
   let data;
   try {

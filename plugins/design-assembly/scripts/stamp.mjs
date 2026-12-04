@@ -92,6 +92,45 @@ export function readStamp(root) {
   return { version: data.version, tree: data.tree };
 }
 
+// Whether `to` is a later version than `from`, part by part.
+export function isForward(from, to) {
+  const [a, b] = [from, to].map((one) => String(one).split(".").map(Number));
+  const at = a.findIndex((part, index) => part !== b[index]);
+  return at !== -1 && (b[at] ?? 0) > (a[at] ?? 0);
+}
+
+// The folder whose stamp holds for `dir`: the nearest one at or above it that keeps a stamp, up to
+// the top of its git checkout, so that a call aimed at one package of a workspace finds the stamp at
+// the workspace's root. Null where none does.
+export function stampHome(dir) {
+  let at = path.resolve(dir);
+  for (;;) {
+    if (existsSync(path.join(at, STAMP))) return at;
+    if (existsSync(path.join(at, ".git"))) return null;
+    const up = path.dirname(at);
+    if (up === at) return null;
+    at = up;
+  }
+}
+
+// Why this plugin does not work on the repository at `root`, or null: the repository adopted a
+// later version than this one, as its stamp says. An older copy of the plugin, say one found in
+// the machine's plugin cache while the session loaded another, reads and writes ledgers it does
+// not know, so it says so and stops. A stamp that cannot be read is left to the command.
+export function olderThanStamp(root) {
+  const home = stampHome(root);
+  if (home === null) return null;
+  let stamp;
+  try {
+    stamp = readStamp(home);
+  } catch {
+    return null;
+  }
+  if (stamp === null || !isForward(VERSION, stamp.version)) return null;
+  const file = path.relative(path.resolve(root), path.join(home, STAMP)).split(path.sep).join("/");
+  return `this is design-assembly ${VERSION}, older than the ${stamp.version} this repository adopted (${file}): it is not the plugin the repository runs. Run the commands of design-assembly ${stamp.version}, through the skills /design-assembly:<name> of the plugin this session loaded, never a copy of the plugin found elsewhere on the machine. Nothing was read or written`;
+}
+
 // The released version whose tool has this tree, or null: a copy with no stamp can still be named
 // by its content when it is exactly the tool of a release.
 export const releaseOf = (tree) =>

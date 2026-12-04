@@ -46,7 +46,7 @@ import {
   DEFAULT_FOLDER,
   sourceFolder,
 } from "../templates/tools/design-assembly/source-folders.mjs";
-import { gateCandidate, gateFiles, gateSaid, trialPackage } from "./script-gate.mjs";
+import { gateCandidate, gateFiles, gateSaid, pageCommands, trialPackage } from "./script-gate.mjs";
 import { builderPlugsOf } from "./builder-plugs.mjs";
 import { workspaceDeclaration, workspaceLines, workspaceOf } from "./workspace.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
@@ -1178,6 +1178,8 @@ export function adoption(
         // Read for the files of every member of a workspace, where the builder opens its session.
         paths: rulesPaths({ workspace: theme?.workspace ?? null, folder: source }),
         workspace: theme?.workspace ?? null,
+        // How this repository runs its gate and writes its derived files: no make without a Makefile.
+        commands: pageCommands(root, host),
       },
     );
   }
