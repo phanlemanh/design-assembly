@@ -99,7 +99,7 @@ mốc, anh không đưa danh sách sửa cho bản chưa nhận, nên tệp lư�
 **Cách máy đọc lời chấm (khai, anh gạch được).** «Nhận A nhưng …» và «nhận B, bổ sung … của A» là nhận ngay ở lời đầu,
 kèm một điều sửa: một lượt sửa là khi người dựng sửa rồi trình lại, ở đây không có lần trình lại nào. Điều sửa ấy được
 đếm là lỗi lọt (cổng xanh mà anh vẫn muốn sửa) và, ở a-orders và b-customers, là một lựa chọn đã khai bị đổi. Đọc khác:
-nhận kèm sửa là một lượt, thì ba màn ấy không còn là nhận ngay (xem K2 dưới).
+nhận kèm sửa là một lượt, thì ba màn ấy không còn là nhận ngay (xem K2 dưới). Anh giữ cách đọc của máy: «Nhận ngay (Khuyến nghị)», ngày 2026-12-04.
 
 **Bảy phần của bản hệ thiết kế** sau lượt đo, nhánh P («tới bằng mặc định» là tới nhờ phần máy tự chọn thay anh; nhánh
 C không tới phần nào ở mọi ca, trừ phần giao kèo với người dựng ở ca d):

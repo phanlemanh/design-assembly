@@ -1281,9 +1281,15 @@
         },
         {
           "id": "26.6",
-          "state": "todo",
+          "state": "done",
           "what": "Dựng theo bốn đề bài, rồi đo lại trên cùng bộ ca, cùng thước, cạnh mốc của 26.4",
-          "ref": "Bài kiểm đỏ trước khi có mã. Việc ở Inventory và CRM thật (lên đời, nhận sổ) là việc của phiên ở từng repo, theo lời chủ repo ở đó; mục 23.1 cũ thuộc về đó. Ước theo đề bài."
+          "ref": "Bài kiểm đỏ trước khi có mã. Việc ở Inventory và CRM thật (lên đời, nhận sổ) là việc của phiên ở từng repo, theo lời chủ repo ở đó; mục 23.1 cũ thuộc về đó. Ước theo đề bài. Xong ngày 2026-12-04: bốn đề bài 0026 đến 0029 vào main (PR 280 đến 284, thẻ v0.122.0); tờ chạy lượt đo lại docs/trials/stage-26-6-rerun-sheet.md (PR 285), chủ repo đáp «Theo khuyến nghị»; lượt đo docs/scoreboard/runs/2026-12-04-rerun.json, nhãn niêm ở 00692a0, tám lời chấm kín ngày 2026-12-04; kết quả ở mục «Kết quả» của tờ chạy: sống 5, chết 4 (lượt mốc 4 và 5), K2 P 6 trên 8, C 4; D1 chết ở ca a, b, e. Chủ repo đáp «Nhận ngay (Khuyến nghị)» cho câu nhận kèm một điều sửa có tính là nhận ngay lần đầu không."
+        },
+        {
+          "id": "26.7",
+          "state": "todo",
+          "what": "Sửa các lỗi plugin lộ ra ở lượt đo lại 26.6, rồi đo lại trên cùng năm ca, cùng thước, chủ repo chấm kín lại: thiết lập để repo có hai linh kiện bảng (D1); thiết lập để make check đỏ (thiếu gói sonner, test chưa định dạng); components.json nằm ngoài commit thiết lập; câu hỏi của thiết lập ghi vào tệp đặc tả thay vì hàng chờ; bốn câu vai màu vẫn bảo chủ repo chạy lệnh khác; init không nhận repo nhiều gói; decide --chosen và decide --ask từ chối khi chưa có sổ màn; sổ linh kiện không nhận linh kiện người dựng thêm nên cổng kiểm đỏ; khuôn của thiết lập chọn ngăn bên cạnh trái lời chủ repo và không ai bắt mâu thuẫn; người dựng gọi nhầm plugin cài sẵn trên máy; lời chủ repo trên bản nhận (chữ tên trung tính đen ở ca a và b, chiều cao hàng rõ như bản không plugin ở a-orders)",
+          "ref": "Chủ repo ngày 2026-12-04 đáp «Thêm 26.7 sửa rồi đo lại (Khuyến nghị)» cho câu giai đoạn 26 chưa đóng được vì thước mỗi nhu cầu một linh kiện chết, làm gì tiếp. Đầu vào: các mục gác lại ngày 2026-12-04 và mục «Kết quả» của docs/trials/stage-26-6-rerun-sheet.md. Bài kiểm đỏ trước khi có mã; mỗi lỗi một PR hay gộp theo cơ chế; một người soát độc lập mỗi PR. Lượt đo lại theo tờ chạy mới, cùng thước bản 5 và ngưỡng bản 6. Ước 1,5 triệu."
         }
       ],
       "done_when": [
