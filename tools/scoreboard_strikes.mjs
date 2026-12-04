@@ -13,8 +13,9 @@
 //       same name), and the run did not define anew;
 //   L5  a state the behaviours page tells in its own form (**Detail:**), not only as **… (detail)**.
 //
-// What a builder declared (L6) and the structure cells (L7) stay the reviewer's. Called by
-// tools/scoreboard_count.mjs, which gives the reading of git and of the ledgers.
+// What a builder declared (L6) stays the reviewer's to strike. The structure cells (L7) the reviewer
+// counted are, since definition 5, a kind the machine counts (tools/scoreboard_structure.mjs).
+// Called by tools/scoreboard_count.mjs, which gives the reading of git and of the ledgers.
 import { importsOf } from "./scoreboard_imports.mjs";
 
 const LIBRARY = /(?:^|\/)components\/ui\/|^packages\/ui\//;

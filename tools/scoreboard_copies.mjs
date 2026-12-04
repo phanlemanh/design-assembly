@@ -74,6 +74,7 @@ const SNAPSHOT = [
   LEDGER.behaviors,
   LEDGER.states,
   LEDGER.decisions,
+  LEDGER.structure,
 ];
 // What a builder writes for the owner to answer, and the places git is asked about: only these, so a
 // large untracked folder elsewhere (the copy's node_modules) never reaches the output. A monorepo
@@ -234,6 +235,12 @@ export function prepareCopies({ repo, tag, root, notes, untrustedRootOk = false 
 export function snapshotLedgers(from, into) {
   if (existsSync(into)) throw new Error(`${into} already holds a snapshot`);
   const found = SNAPSHOT.map((rel) => [rel, ledgerPath(from, rel)]).filter(([, full]) => full);
+  // The structure ledger, one file or a folder: the deviation reads its rows (definition 5).
+  const folder = ledgerPath(from, LEDGER.structureFolder);
+  if (folder && statSync(folder).isDirectory()) {
+    for (const name of readdirSync(folder).filter((one) => one.endsWith(".yaml")))
+      found.push([`${LEDGER.structureFolder}${name}`, path.join(folder, name)]);
+  }
   const sources = ledgerPath(from, LEDGER.sources);
   if (sources && statSync(sources).isDirectory()) {
     for (const name of readdirSync(sources).filter((one) => one.endsWith(".json")))

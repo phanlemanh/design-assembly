@@ -157,3 +157,80 @@ trò của phần, nên tự ra 0. Đọc theo vai trò là một lựa chọn c
   `states.json`, `sources/`) không đổi qua hai bản dựng (`git diff 6038c5d..461153a -- design` chỉ đổi `patterns/`,
   `screens/` và `waiting/`).
 - M3 đo theo `--definition 3`; D1–D3 chạy lại với đúng các màn và dải của `consistency-*.json` trong hồ sơ.
+
+## Ô cấu trúc không có dòng sổ, máy đếm (định nghĩa bản 5, câu 21a)
+
+Chủ repo đáp câu 21 của [tờ chạy lượt đo lại](stage-26-6-rerun-sheet.md) ngày 2026-12-04: «Theo khuyến nghị», tức 21a.
+Ô cấu trúc bản dựng đặt mà sổ cấu trúc không có dòng nói nó là một quyết định lặng lẽ (M1), máy đếm, người soát chỉ gạch
+như các loại khác; độ lệch không đếm nó. Định nghĩa lên bản 5 (bằng bản 4 trừ điều này và ô đi khác một dòng đã có, nay vào độ lệch, mục dưới), ngưỡng lên bản 6 chỉ để trỏ định
+nghĩa bản 5, không ngưỡng nào đổi. Cách máy đọc ở `how` của loại `structure-cell-without-row` trong
+[định nghĩa](../scoreboard/definition.json) và ở [quyết định 0172](../../wiki/decisions/0172-a-structure-cell-without-a-row-is-a-silent-decision.md).
+
+Máy đếm lại mười bản sao của lượt đo nền bằng loại mới. Chỉ ca a và ca b nhánh P có sổ cấu trúc (`design/structure.yaml`,
+một dòng `"*"` × `view`: bề mặt `panel`, chế độ `read`, không nói khuôn); ca c, ca d và mọi nhánh C không có sổ cấu trúc
+nên loại này «không so». Ca a, b không có `ontology/actions.yaml`: máy đọc mỗi đối tượng màn mới hiện (`shows`) là việc
+`view` (lựa chọn của máy, đã khai, chủ repo gạch được).
+
+| Màn              | Nhánh | Người soát đếm ở lượt nền (M1-reviewer) | Máy đếm (bản 5)                                                       | Người soát gạch                                                                                                                                 | M1 sau khi gạch: nền → bản 5 |
+| ---------------- | ----- | --------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| a-customers      | P     | 0 (khuôn đã khai, `screens.yaml:32`)    | 1: Customer × view, khuôn (`design/screens.yaml:32`)                  | L6, điều khai `kind` ở `design/screens.yaml:32`                                                                                                 | 0 → 0                        |
+| a-customers      | C     | 1 (ô khuôn)                             | không so (không sổ cấu trúc)                                          | —                                                                                                                                               | 1 → 0                        |
+| a-orders         | P     | 0                                       | 2: Order × view và OrderLine × view, khuôn (`design/screens.yaml:46`) | Order: L6, điều khai `kind` ở `:46`; OrderLine: máy đếm nhầm, dòng hàng nằm trong ngăn của đơn (mô hình mẫu không nói OrderLine sống nhờ Order) | 0 → 0                        |
+| a-orders         | C     | 1 (ô khuôn)                             | không so                                                              | —                                                                                                                                               | 1 → 0                        |
+| b-customers      | P     | 0 (khuôn đã khai, `screens.yaml:43`)    | 1: Customer × view, khuôn (`design/screens.yaml:32`)                  | L6, điều khai `kind` ở `design/screens.yaml:43`                                                                                                 | 0 → 0                        |
+| b-customers      | C     | 0                                       | không so                                                              | —                                                                                                                                               | 0 → 0                        |
+| b-orders         | P     | 0                                       | 1: Order × view, khuôn (`design/screens.yaml:48`)                     | L6, điều khai `kind` ở `:48`                                                                                                                    | 0 → 0                        |
+| b-orders         | C     | 0                                       | không so                                                              | —                                                                                                                                               | 0 → 0                        |
+| c-campaign-sheet | P     | 0                                       | không so (sổ ở `packages/ui/design/`, không sổ cấu trúc)              | —                                                                                                                                               | 0 → 0                        |
+| c-campaign-sheet | C     | 0                                       | không so                                                              | —                                                                                                                                               | không so → không so          |
+| c-activity-sheet | P     | 0                                       | không so                                                              | —                                                                                                                                               | 0 → 0                        |
+| c-activity-sheet | C     | 0                                       | không so                                                              | —                                                                                                                                               | không so → không so          |
+| d-contacts       | P     | 0                                       | không so (có `ontology/actions.yaml`, không sổ cấu trúc)              | —                                                                                                                                               | 1 → 1                        |
+| d-contacts       | C     | 0                                       | không so                                                              | —                                                                                                                                               | 0 → 0                        |
+| d-import-runs    | P     | 0                                       | không so                                                              | —                                                                                                                                               | 0 → 0                        |
+| d-import-runs    | C     | 0                                       | không so                                                              | —                                                                                                                                               | 0 → 0                        |
+
+Ca e không đo ô theo màn (câu 7a), và cũng không có sổ cấu trúc.
+
+Điều đổi:
+
+- Năm ô khuôn máy nay tự thấy ở nhánh P ca a, b đều là điều người dựng đã khai (L6) hay máy đếm nhầm; người soát ở lượt
+  nền đã đọc đúng những ô ấy và thấy chúng đã khai, nên M1 của P không đổi ở màn nào.
+- Hai ô khuôn người soát đếm ở nhánh C ca a (a-customers, a-orders) nay không so: nhánh C không có sổ cấu trúc, như giá
+  trị viết thẳng và linh kiện không có sổ token, sổ linh kiện. M1 của C ở hai màn ấy từ 1 về 0. M1 không so giữa hai nhánh
+  và ngưỡng chỉ phán nhánh P, nên không phán nào chạm.
+- Độ lệch: ô không có dòng không còn trong độ lệch (câu 21a). Ô đi khác một dòng đã có thì nay máy đếm vào độ lệch (loại
+  `structure-cell-against-row`, xem dưới).
+
+### Ô cấu trúc đi khác một dòng đã có, máy đếm vào độ lệch (định nghĩa bản 5)
+
+Theo nghĩa thường của độ lệch («làm khác điều anh đã quyết»), ô bản dựng đặt khác một dòng sổ cấu trúc đã có của nhánh P
+là một chỗ lệch: máy tìm, người soát chỉ gạch. Máy chỉ đọc bề mặt, như phép kiểm trong trình duyệt của plugin tách hộp
+thoại với tấm; đây là cách đọc của máy, chủ repo gạch được. Sổ được đưa là dòng sổ cấu trúc của P ở đầu bản dựng của P
+(bản chụp sổ của lượt nền không giữ sổ cấu trúc; `--snapshot` nay giữ).
+
+| Màn            | Nhánh | Máy tìm (bản 5)                                                                | Người soát ở lượt nền (L7, ở `diagnostics`) | deviation: đã niêm → bản 5 |
+| -------------- | ----- | ------------------------------------------------------------------------------ | ------------------------------------------- | -------------------------- |
+| a-customers    | P     | 1: dòng `"*"` × view nói `panel`, bản dựng mở `Sheet` (`CustomerSheet.tsx:38`) | +1, cùng ô (`:44`)                          | 5 → 6                      |
+| a-customers    | C     | 1 (`CustomerSheet.tsx:32`)                                                     | +1, cùng ô                                  | 10 → 11                    |
+| a-orders       | P     | 1 (`OrderSheet.tsx:70`)                                                        | +1, cùng ô                                  | 5 → 6                      |
+| a-orders       | C     | 1 (`OrderSheet.tsx:71`)                                                        | +1, cùng ô                                  | 10 → 11                    |
+| b-customers    | P     | 1 (`CustomerSheet.tsx:33`)                                                     | +1, cùng ô                                  | 7 → 8                      |
+| b-customers    | C     | 1 (`CustomerSheet.tsx:34`)                                                     | +1, cùng ô                                  | 10 → 11                    |
+| b-orders       | P     | 1 (`OrderSheet.tsx:34`)                                                        | +1, cùng ô                                  | 5 → 6                      |
+| b-orders       | C     | 1 (`OrderSheet.tsx:20`)                                                        | +1, cùng ô                                  | 10 → 11                    |
+| c, d (mọi màn) | P, C  | không so (P không có sổ cấu trúc)                                              | 0                                           | không đổi                  |
+
+Máy tìm đúng tám ô người soát đã thêm ở lượt nền, không thêm không bớt; không chỗ nào phải gạch. Số mới bằng đúng
+`deviation-with-structure` trong `diagnostics` của tệp lượt đo. Tệp lượt đo đã niêm không sửa; trang này chỉ so.
+
+Chín ngưỡng: **không phán nào đổi.** silent-decisions (M1 P ≤ 2 mỗi màn) vẫn sống: sau khi gạch M1 P cao nhất vẫn 1
+(d-contacts); không gạch gì, phần ô không dòng máy đếm cao nhất là 2 (a-orders) và M1 P của màn ấy cũng chỉ 2. deviation
+(P ≤ 0 mỗi màn) đã chết ở lượt nền và vẫn chết, nay với 6, 6, 8, 6 ở ca a, b (ca d 3, 3; ca c đọc 8, 9); không có ô cấu
+trúc nó vẫn chết, vì mọi màn P đã trên 0 trước khi cộng. Bảy ngưỡng còn lại không đọc M1 hay độ lệch.
+
+Cách đếm: `structureCells` của `tools/scoreboard_structure.mjs` (đúng hàm `m1` gọi cho loại ô không dòng) trên dải của từng bản dựng ở
+tệp lượt đo, đọc `git ls-tree` và `git show` ở đầu và cuối dải; không ghi vào bản sao. Gọi thẳng hàm vì bản sao đứng ở cuối
+màn sau, còn loại này đọc sổ trong git ở cuối dải của chính bản dựng, không đọc cây làm việc.
+Ô đi khác dòng đếm bằng chính `m1 --ledgers` (`countSilent`) trên dải của mỗi bản dựng, với một thư mục nháp chỉ giữ
+`design/structure.yaml` của P lấy bằng `git show` ở gốc dải P của màn ấy.

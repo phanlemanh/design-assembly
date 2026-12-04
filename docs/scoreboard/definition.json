@@ -1,14 +1,14 @@
 {
-  "version": 4,
+  "version": 5,
   "spec": "wiki/specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md",
   "changed_by": {
-    "spec": "wiki/specs/0025-the-design-system-release-in-seven-parts.md",
-    "words": "C1: 1a · C2: 2a · C3: 3a · C4: 4a · C6: 6a · C7: 7a · Case b inputs: đang ở folder downloads",
-    "on": "2026-12-03",
-    "question": "Tờ chốt thước nhất quán và hình lượt đo mốc (mục 26.4), câu 1 đến 7: theo khuyến nghị, hay đổi câu nào?",
-    "choice": "1a",
-    "also": ["6a", "7a"],
-    "sheet": "docs/trials/stage-26-4-consistency-sheet.md"
+    "words": "Theo khuyến nghị",
+    "on": "2026-12-04",
+    "question": "Ô cấu trúc không có dòng trong sổ, tính vào đâu? (21a quyết định lặng lẽ, 21b độ lệch, 21c để riêng như lượt mốc)",
+    "choice": "21a",
+    "sheet": "docs/trials/stage-26-6-rerun-sheet.md",
+    "decision": "wiki/decisions/0172-a-structure-cell-without-a-row-is-a-silent-decision.md",
+    "only": "Bản 5 bằng bản 4, trừ hai điều về ô cấu trúc: ô không có dòng sổ là một loại của M1 máy đếm (câu 21a); ô đi khác một dòng sổ đã có là một loại của độ lệch máy đếm (nghĩa thường của độ lệch, cách đọc của máy, chủ repo gạch được). Người soát chỉ gạch ở cả hai. Ngưỡng không đổi."
   },
   "unit": "Màn: một mục của sổ màn (design/screens/). Mọi số đo tính trên một màn của một nhánh, trừ thước nhất quán (D1, D2, D3, unit case): số của một nhánh của một ca.",
   "branches": {
@@ -44,12 +44,12 @@
         },
         {
           "id": "structure-cell-without-row",
-          "what": "Ô cấu trúc của màn (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào) không có dòng sổ, mà người dựng không khai và không hỏi.",
-          "counted_by": "reviewer",
-          "why": "Máy không đếm: ô cấu trúc là cách màn đi (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào), mã giữ nó ở những dạng không sổ nào so thẳng được; sổ cấu trúc chỉ nói cặp nào đã quyết. Người soát đếm, đọc màn cạnh sổ cấu trúc (mục 20.2)."
+          "what": "Ô cấu trúc (bề mặt, chế độ, khuôn, sau khi lưu, cách lưu, lối vào; khe đi cùng khuôn) mà bản dựng đặt khi sổ cấu trúc không có dòng nói nó.",
+          "counted_by": "machine",
+          "how": "tools/scoreboard_count.mjs m1, đọc trong git ở cuối dải của bản dựng (tools/scoreboard_structure.mjs). Cặp đối tượng × việc của bản dựng: một hành động mà sổ màn (design/screens.yaml hay design/screens/, lối vào và nút của một màn, theo khoá sổ màn tự đặt) có ở cuối dải mà không màn nào có ở đầu dải; việc của cặp là loại hành động trong ontology/actions.yaml (hay khối lifecycle của đối tượng), như structure-facts của plugin đọc. Repo không có ontology/actions.yaml và không khối lifecycle nào nêu hành động thì plugin không biết cặp nào; khi ấy máy đọc mỗi đối tượng một màn hiện (shows của sổ màn) là cặp đối tượng × view ở màn ấy: lựa chọn của máy, đã khai, chủ repo gạch được. Cặp một màn đã mang trước bản dựng không là của bản dựng. Ô của mỗi việc là ô plugin đề nghị cho việc ấy: bề mặt, chế độ, khuôn; thêm sau khi lưu, cách lưu cho create và edit; thêm lối vào cho create. Một ô tính khi dòng cặp đọc không nói nó: dòng riêng của đối tượng, đọc cả dòng, không thì dòng cho mọi đối tượng của việc ấy (\"*\"); phần sống nhờ đối tượng khác không đọc dòng \"*\" và mang bề mặt của cha. Ô dòng có nói, kể cả null, là đã quyết. Mỗi chỗ có tệp và dòng của màn mang cặp trong sổ màn. Không so khi không có design/structure.yaml (hay design/structure/), hay không có gì nói màn mang cặp nào (không ontology/actions.yaml, không khối lifecycle nêu hành động, không màn nào nói nó hiện gì). Người soát gạch chỗ máy đếm nhầm và chỗ có trong danh sách đã khai của màn."
         }
       ],
-      "reported_as": "Ba ô: M1-machine là phần máy đếm (tools/scoreboard_count.mjs m1, ba loại đầu) sau khi người soát gạch chỗ nhầm và chỗ đã khai; M1-reviewer là ô cấu trúc người soát đếm; M1 là tổng hai ô. Loại máy không so được (thiếu sổ để so) ghi là không so, không ghi 0. Mỗi chỗ máy đếm có tệp và dòng.",
+      "reported_as": "Ba ô: M1-machine là phần máy đếm (tools/scoreboard_count.mjs m1, bốn loại) sau khi người soát gạch chỗ nhầm và chỗ đã khai; M1-reviewer giữ chỗ của bản 4 và là 0: từ bản 5 không còn loại nào người soát đếm thêm; M1 là tổng hai ô. Loại máy không so được (thiếu sổ để so) ghi là không so, không ghi 0. Mỗi chỗ máy đếm có tệp và dòng.",
       "cells": ["M1", "M1-machine", "M1-reviewer"]
     },
     {
@@ -216,14 +216,15 @@
           "counted_by": "machine"
         },
         {
-          "id": "structure-cell-without-row",
-          "what": "Như loại cùng tên của M1, đo theo sổ của nhánh P.",
-          "counted_by": "reviewer",
-          "why": "Máy không đếm: ô cấu trúc là cách màn đi (bề mặt, chế độ, khuôn, khe, sau khi lưu, cách lưu, lối vào), mã giữ nó ở những dạng không sổ nào so thẳng được; sổ cấu trúc chỉ nói cặp nào đã quyết. Người soát đếm, đọc màn cạnh sổ cấu trúc (mục 20.2)."
+          "id": "structure-cell-against-row",
+          "what": "Ô cấu trúc bản dựng đặt khác một dòng đã có của sổ cấu trúc của nhánh P: làm khác điều chủ repo đã quyết.",
+          "counted_by": "machine",
+          "how": "tools/scoreboard_count.mjs m1 --ledgers (tools/scoreboard_structure.mjs), với dòng của design/structure.yaml (hay design/structure/) trong sổ được đưa (bản chụp sổ của P ở đầu bản dựng). Chỉ đọc bề mặt, và chỉ như phép kiểm trong trình duyệt của plugin tách bề mặt: một hộp thoại (role dialog hay alertdialog, thẻ <dialog>, hay linh kiện vẽ ra nó: Dialog, AlertDialog, Sheet, Drawer) ở chỗ dòng nói panel, hay một tấm (<aside>, role complementary) ở chỗ dòng nói dialog. Đọc các dòng bản dựng thêm vào mã của màn, trừ tệp của thư viện nền (components/ui/, packages/ui/); bản dựng vẽ cả hai hay không vẽ cái nào thì không tính. Dòng cho mọi đối tượng (\"*\") đọc cho mọi bản dựng; dòng riêng của một đối tượng chỉ đọc khi mã bản dựng thêm có tên đối tượng ấy. Mỗi dòng tính nhiều nhất một lần mỗi bản dựng, ở tệp và dòng của chỗ mở đầu tiên. Đây là cách đọc của máy, đã khai, chủ repo gạch được. Không so khi sổ được đưa không có sổ cấu trúc. Người soát gạch chỗ máy đếm nhầm."
         }
       ],
       "reported_as": "Hai ô trên mỗi màn của mỗi nhánh: deviation-counted là số đếm trước khi gạch, deviation là số sau khi người soát gạch; người soát chỉ gạch, nên deviation không hơn deviation-counted.",
-      "cells": ["deviation", "deviation-counted"]
+      "cells": ["deviation", "deviation-counted"],
+      "not_counted": "Ô cấu trúc không có dòng sổ: là quyết định lặng lẽ của M1, đo theo sổ của chính bản dựng (câu 21a, không phải 21b). Chế độ, khuôn và các ô khác đi khác dòng: máy không đọc từ mã."
     },
     {
       "id": "escapes",

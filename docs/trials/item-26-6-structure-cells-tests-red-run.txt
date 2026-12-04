@@ -1,0 +1,510 @@
+# item 26.6, structure cells as silent decisions (answer 21a): red run before any code, 9489c48 + tests only
+# node --test tools/scoreboard_structure_test.mjs tools/scoreboard_count_test.mjs tools/scoreboard_test.mjs tools/scoreboard_run_test.mjs
+
+✔ M1 counts each planted silent decision by its kind, and only what the build added (274.270542ms)
+✔ M1 counts 0 of each kind on a build with nothing silent (220.120625ms)
+✖ a kind with no ledger to compare with is not compared, never counted as 0 (202.283458ms)
+✖ what the machine leaves to the reviewer is named: only what the builder declared, since definition 5 (215.707959ms)
+✖ the control branch is measured against the ledgers of branch P (272.158959ms)
+✔ a range that git cannot read is refused, not counted as 0 (101.835166ms)
+✔ M3 counts the questions each screen's build cost, and a repository's own questions count for none (451.523458ms)
+✔ M3 by definition 3: a screens: question and one waiting before every build are repository-level, counted for no build (762.141292ms)
+✔ M3 counts 0 for a build that asked nothing, and keeps the order of building (367.787084ms)
+✔ M3 says so when the repository keeps no waiting list, instead of counting 0 (168.760083ms)
+✔ M1 does not count variants, tokens, anchors, comments, type parameters or token definitions (260.732417ms)
+✔ M1 counts a component tag whose name ends the line, its props on the lines below (250.454291ms)
+✔ M1 still sees a length or a spacing number written into a style (206.039208ms)
+✔ M1 sees a hex colour after a space, as in a css shorthand (212.583583ms)
+✔ each count names its file and line (266.629916ms)
+✔ a state that was there before the build is not counted when its line is rewritten (210.534833ms)
+✔ a copy not checked out at the end of the build is refused: its ledgers would not be the build's (184.461208ms)
+✔ the command prints JSON and ends with 0, or says why and ends with 2 (746.574542ms)
+✔ M3: a slot with colons, a screen that is not measured, a folded note, a screen given twice (426.313208ms)
+✔ M1 strikes the code of the base library (components/ui/) and the parts of a compound component (L1, L2) (298.384291ms)
+✔ M1 strikes what traces to a ledger row: a pinned icon, a component of a pinned source, one the behaviours page requires (L3) (287.930709ms)
+✔ M1 strikes what is not the build's choice: a tag the file drew before the build, a component the repository had (L4) (561.384583ms)
+✔ M1 keeps a component the build defined anew, though an older file had one of that name (not L4) (369.721542ms)
+✔ M1 strikes a state the behaviours page tells in its own form, **Detail:** (L5) (430.052417ms)
+✔ M1 and M3 read a monorepo: the code under apps/ and packages/, the ledgers and waiting list where the repository keeps them (347.077208ms)
+✔ M3 does not count the declared list (kind chosen) as a question: it is struck by name (L9) (213.602333ms)
+✔ M1 keeps a build's own component the behaviours page names, and one a package gives under an old sample's name (not L3, not L4) (259.21975ms)
+✔ M1 keeps a build's own parts from a module that is not the base library (not L2) (263.8335ms)
+✔ M1 keeps an icon of a set no ledger pins, an item of a source no ledger pins, and a name the behaviours page only mentions (not L3) (259.469334ms)
+✔ task set version 1 has at least three screens, each with its own words, and is in order (1.113791ms)
+✔ both branches get the very same words for each screen (0.5775ms)
+✔ a screen of the task set cannot carry words for one branch only (0.108375ms)
+✔ the labels give each screen one build of each branch, under A and B, with a salt (0.249291ms)
+✔ a run in order passes, and every cell is a number or says why it was not measured (1.292583ms)
+✔ a run names the versions it was measured by (0.159333ms)
+✔ a verdict carries the owner's words, the day and the question, and a label of the sealed table (0.448208ms)
+✔ labels that do not match the sealed fingerprint are red (0.200709ms)
+✔ the fingerprint of the labels is in a commit before the first verdict (338.189916ms)
+✔ a seal that names another fingerprint, was never pushed, or is dated after the first verdict is red (493.610709ms)
+✔ a finished run opens its labels, settles each build and ties M2 to the verdicts (1.402042ms)
+✔ the labels give every screen of the run one build of each branch (0.256167ms)
+✔ the trend prints one line per run, in the order of their days, and a second run adds a line (6.05775ms)
+✔ a finished run on the main branch is never rewritten (0.351334ms)
+✔ method 2: each screen is asked on its own, offering both and neither, never A or B only (0.678417ms)
+✔ method 2: the seal covers the M1 counts, final before the labels are sealed (420.283ms)
+✔ method 2: a finished run keeps the questions the builders asked (0.559208ms)
+✔ method 2: --prepare makes both copies at once in neutral folders of a trusted root, and refuses an untrusted one (346.088125ms)
+✔ method 2: a snapshot keeps the ledgers as they stood when a build started (91.567292ms)
+✔ method 2: --remove copies the builders' questions and decision pages into the record, then removes only the copies it made (428.153541ms)
+✔ method 2: --remove works on a copy with a large untracked node_modules, and still keeps an ignored question (661.44725ms)
+✔ method 2, kept safe: a link in the tagged tree is removed as a link, never followed, and a tampered record removes nothing (361.887958ms)
+✔ method 2, read strictly: an unknown method_version and one question for several screens are red (0.357667ms)
+✖ the cells of a run are those its definition version names: definition 5's from definition.json (0.318291ms)
+✔ method 3: a run of definition 3 fills its cells, and keeps the repository-level words apart (0.970334ms)
+✔ method 3: the seal covers the deviation the reviewer struck, in both branches (0.27975ms)
+✔ the trend of a definition 3 run adds the owner's words and the wrong questions; earlier lines stay (0.188583ms)
+✔ definition 3: the parts of a cell add up as the definition says, and struck deviation never exceeds the count (0.745084ms)
+✔ definition 4: a run fills the consistency cells of each case of each branch (0.657875ms)
+✔ definition 4, choice 6a: each case builds two screens of one kind, each screen naming its case (0.198584ms)
+✔ definition 4: the reviewer only strikes, so a consistency cell is never above its count (0.143208ms)
+✔ the trend of a definition 4 run adds the consistency measures; earlier lines stay (0.249583ms)
+✔ the trend of a case run reads the screens of the cases with a decider, never case e (7a) (0.131708ms)
+✔ the trend of a case run reads the screens by case, in the order of the cases, then by the order of building (item 26.6) (0.109417ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'tools/scoreboard_structure.mjs' imported from tools/scoreboard_structure_test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+    at #resolve (node:internal/modules/esm/loader:690:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:277:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:389:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file://tools/scoreboard_structure.mjs'
+}
+
+Node.js v26.7.0
+✖ tools/scoreboard_structure_test.mjs (44.233167ms)
+✔ the definition and the thresholds as they stand are in order (3.556958ms)
+✔ the definition names four key measures, three consistency measures, three diagnostics and two guards (0.637459ms)
+✔ definition 3, choice 1a, kept in definition 4: M4 counts the owner's words for a screen, M3 splits right and wrong, M1 counts only what was not declared (0.567042ms)
+✔ definition 4, choices 1a, 6a and 7a, kept in definition 5: three consistency measures counted per case, the run's part judged, the whole repository beside (0.323875ms)
+✖ definition 5, answer 21a: a structure cell with no row is a silent decision the machine counts, and no deviation (0.537917ms)
+✔ each measure has a closed list of what it counts, each line saying who counts it (0.412667ms)
+✔ changing a definition without raising its version is red (0.831833ms)
+✔ an older version's fingerprint is never rewritten to fit (0.904458ms)
+✔ changing the thresholds without raising their version is red (0.247833ms)
+✔ a settled threshold carries the owner's words, the day and the question they answered (0.955083ms)
+✔ a proposed threshold carries no settled words, and only known statuses and rules pass (0.626208ms)
+✔ a run refuses to judge with a proposed threshold, and says which one is not settled (0.180791ms)
+✖ thresholds 6 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 5 (0.15ms)
+✔ thresholds 5: choices 2a to 5a of the consistency sheet, settled in the owner's words (0.1495ms)
+✔ the thresholds a run was judged by stay whole as superseded, so the runs they judged still hold (2.87075ms)
+✔ a settled threshold of version 5 judges a run: sống when it holds, chết when it does not (0.591958ms)
+✔ words per screen: each P screen at most two words, and P's total not above C's (0.334792ms)
+✔ deviation after striking: P zero on every screen; C is written beside and not judged (0.19025ms)
+✔ wrong questions: judged on the M3-wrong cell, so right questions cost nothing (0.212625ms)
+✔ first-time takes of version 4: two thirds of the screens, and not fewer than C, a tie living (0.623125ms)
+✔ the thresholds of version 3 still judge a run of their own shape as they did (0.691583ms)
+✔ a rule of several parts lives only when every part does, and each part is checked (0.537041ms)
+✔ a threshold whose cell is not measured gets no verdict, and the reason is kept (0.105125ms)
+✔ a threshold that judged a run is not changed in place: the old one stays as superseded (0.85825ms)
+✔ a superseded line keeps its day and its reason (0.313333ms)
+✔ a fingerprint on the main branch is never rewritten, even to match an edited definition (0.560291ms)
+✔ versions run 1, 2, 3 with none left out (0.485125ms)
+✔ each run says which definition and threshold versions it was measured by (0.117ms)
+✔ a threshold marked settled without the owner's words still does not judge (0.103166ms)
+✔ a book of settled and proposed thresholds judges only the settled ones (0.087208ms)
+✔ every judged measure has a threshold (0.532667ms)
+✔ a rule's branches are P or C and its values are numbers (0.329583ms)
+✔ a cell that is blank, not a number or below zero is not measured (0.53375ms)
+✔ each threshold lives on its edge and dies just past it, as the spec's lines on dying say (0.2435ms)
+✔ first-time takes need two thirds of the screens on their own, whatever the other branch does (0.116833ms)
+ℹ tests 99
+ℹ suites 0
+ℹ pass 92
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9289.243583
+
+✖ failing tests:
+
+test at tools/scoreboard_count_test.mjs:158:1
+✖ a kind with no ledger to compare with is not compared, never counted as 0 (202.283458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'raw-value',
+  -   'structure-cell-without-row',
+      'unregistered-component'
+    ]
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_count_test.mjs:170:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'raw-value', 'unregistered-component' ],
+    expected: [ 'raw-value', 'structure-cell-without-row', 'unregistered-component' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_count_test.mjs:177:1
+✖ what the machine leaves to the reviewer is named: only what the builder declared, since definition 5 (215.707959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'structure-cell-without-row',
+      'self-declared'
+    ]
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_count_test.mjs:182:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'structure-cell-without-row', 'self-declared' ],
+    expected: [ 'self-declared' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_count_test.mjs:185:1
+✖ the control branch is measured against the ledgers of branch P (272.158959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'raw-value',
+  -   'structure-cell-without-row',
+      'unregistered-component',
+      'untold-state'
+    ]
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_count_test.mjs:192:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'raw-value', 'unregistered-component', 'untold-state' ],
+    expected: [ 'raw-value', 'structure-cell-without-row', 'unregistered-component', 'untold-state' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_run_test.mjs:614:1
+✖ the cells of a run are those its definition version names: definition 5's from definition.json (0.318291ms)
+  Error: the cells of definition version 5 are not known
+      at cellsFor (file://tools/scoreboard_run.mjs:98:21)
+      at TestContext.<anonymous> (file://tools/scoreboard_run_test.mjs:616:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at tools/scoreboard_structure_test.mjs:1:1
+✖ tools/scoreboard_structure_test.mjs (44.233167ms)
+  'test failed'
+
+test at tools/scoreboard_test.mjs:213:1
+✖ definition 5, answer 21a: a structure cell with no row is a silent decision the machine counts, and no deviation (0.537917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  4 !== 5
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_test.mjs:215:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_test.mjs:327:1
+✖ thresholds 6 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 5 (0.15ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  5 !== 6
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_test.mjs:329:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 5,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+# second red run: the machine reads a screen's shows where the repository has no table of actions (the baseline copies of cases a and b have none); node --test tools/scoreboard_structure_test.mjs
+
+✔ a pair with no row: each cell of its task is a silent decision, at the line of the screen that carries it (685.110458ms)
+✔ the row for every entity answers its task's cells; a cell it says, even as null, is not counted (659.742042ms)
+✔ an entity's own row wins the whole row, never cell by cell (557.024416ms)
+✔ a pair a screen carried before the build is not the build's (590.861125ms)
+✔ a part that lives by another reads no row for every entity, and its surface is its parent's (596.130083ms)
+✔ the ledgers are read as the build committed them, whatever the copy stands at now (696.634625ms)
+✔ a structure ledger kept as a folder, and a ledger of screens that spells its keys, are read (605.091875ms)
+✔ with no structure ledger, or no screen that says what it carries, it is not compared (901.100416ms)
+✖ with no table of actions, each entity a new screen shows is viewed there (a choice of the machine) (449.304208ms)
+✔ M1 adds the structure cells to what the machine counts; the deviation does not count them (982.20775ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6872.2105
+
+✖ failing tests:
+
+test at tools/scoreboard_structure_test.mjs:267:1
+✖ with no table of actions, each entity a new screen shows is viewed there (a choice of the machine) (449.304208ms)
+  TypeError: Cannot read properties of undefined (reading 'map')
+      at cellsOf (file://tools/scoreboard_structure_test.mjs:108:42)
+      at TestContext.<anonymous> (file://tools/scoreboard_structure_test.mjs:291:20)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+# third red run: a structure cell built against an existing row is a deviation (coordinator, same day); node --test tools/scoreboard_against_test.mjs tools/scoreboard_structure_test.mjs tools/scoreboard_count_test.mjs tools/scoreboard_test.mjs
+
+file://tools/scoreboard_against_test.mjs:15
+import { AGAINST_KIND } from "./scoreboard_structure.mjs";
+         ^^^^^^^^^^^^
+SyntaxError: The requested module './scoreboard_structure.mjs' does not provide an export named 'AGAINST_KIND'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:463:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:561:5)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v26.7.0
+✖ tools/scoreboard_against_test.mjs (177.843792ms)
+✔ M1 counts each planted silent decision by its kind, and only what the build added (977.626042ms)
+✔ M1 counts 0 of each kind on a build with nothing silent (654.549291ms)
+✖ a kind with no ledger to compare with is not compared, never counted as 0 (793.655083ms)
+✔ what the machine leaves to the reviewer is named: only what the builder declared, since definition 5 (831.364833ms)
+✖ the control branch is measured against the ledgers of branch P (901.428542ms)
+✔ a range that git cannot read is refused, not counted as 0 (333.431416ms)
+✔ M3 counts the questions each screen's build cost, and a repository's own questions count for none (1159.902042ms)
+✔ M3 by definition 3: a screens: question and one waiting before every build are repository-level, counted for no build (2544.840875ms)
+✔ M3 counts 0 for a build that asked nothing, and keeps the order of building (1081.09025ms)
+✔ M3 says so when the repository keeps no waiting list, instead of counting 0 (375.706334ms)
+✔ M1 does not count variants, tokens, anchors, comments, type parameters or token definitions (550.597709ms)
+✔ M1 counts a component tag whose name ends the line, its props on the lines below (653.086167ms)
+✔ M1 still sees a length or a spacing number written into a style (539.798791ms)
+✔ M1 sees a hex colour after a space, as in a css shorthand (720.753834ms)
+✔ each count names its file and line (685.025875ms)
+✔ a state that was there before the build is not counted when its line is rewritten (618.193167ms)
+✔ a copy not checked out at the end of the build is refused: its ledgers would not be the build's (585.466625ms)
+✔ the command prints JSON and ends with 0, or says why and ends with 2 (2144.061542ms)
+✔ M3: a slot with colons, a screen that is not measured, a folded note, a screen given twice (1257.054292ms)
+✔ M1 strikes the code of the base library (components/ui/) and the parts of a compound component (L1, L2) (906.85925ms)
+✔ M1 strikes what traces to a ledger row: a pinned icon, a component of a pinned source, one the behaviours page requires (L3) (907.106875ms)
+✔ M1 strikes what is not the build's choice: a tag the file drew before the build, a component the repository had (L4) (1812.338833ms)
+✔ M1 keeps a component the build defined anew, though an older file had one of that name (not L4) (639.98075ms)
+✔ M1 strikes a state the behaviours page tells in its own form, **Detail:** (L5) (383.091ms)
+✔ M1 and M3 read a monorepo: the code under apps/ and packages/, the ledgers and waiting list where the repository keeps them (488.969958ms)
+✔ M3 does not count the declared list (kind chosen) as a question: it is struck by name (L9) (308.581042ms)
+✔ M1 keeps a build's own component the behaviours page names, and one a package gives under an old sample's name (not L3, not L4) (340.295959ms)
+✔ M1 keeps a build's own parts from a module that is not the base library (not L2) (396.358375ms)
+✔ M1 keeps an icon of a set no ledger pins, an item of a source no ledger pins, and a name the behaviours page only mentions (not L3) (315.885208ms)
+✔ a pair with no row: each cell of its task is a silent decision, at the line of the screen that carries it (940.445958ms)
+✔ the row for every entity answers its task's cells; a cell it says, even as null, is not counted (753.914958ms)
+✔ an entity's own row wins the whole row, never cell by cell (1015.807ms)
+✔ a pair a screen carried before the build is not the build's (956.870958ms)
+✔ a part that lives by another reads no row for every entity, and its surface is its parent's (907.118083ms)
+✔ the ledgers are read as the build committed them, whatever the copy stands at now (840.760209ms)
+✔ a structure ledger kept as a folder, and a ledger of screens that spells its keys, are read (972.828833ms)
+✔ with no structure ledger, or no screen that says what it carries, it is not compared (1426.955333ms)
+✔ with no table of actions, each entity a new screen shows is viewed there (a choice of the machine) (672.187334ms)
+✖ M1 adds the structure cells to what the machine counts; the deviation does not count them (1031.209542ms)
+✔ the definition and the thresholds as they stand are in order (7.164375ms)
+✔ the definition names four key measures, three consistency measures, three diagnostics and two guards (2.269041ms)
+✔ definition 3, choice 1a, kept in definition 4: M4 counts the owner's words for a screen, M3 splits right and wrong, M1 counts only what was not declared (0.712125ms)
+✔ definition 4, choices 1a, 6a and 7a, kept in definition 5: three consistency measures counted per case, the run's part judged, the whole repository beside (0.369542ms)
+✖ definition 5, answer 21a: a structure cell with no row is a silent decision the machine counts, and no deviation (0.661125ms)
+✔ each measure has a closed list of what it counts, each line saying who counts it (0.467125ms)
+✔ changing a definition without raising its version is red (1.573792ms)
+✔ an older version's fingerprint is never rewritten to fit (2.086916ms)
+✔ changing the thresholds without raising their version is red (0.309209ms)
+✔ a settled threshold carries the owner's words, the day and the question they answered (1.904833ms)
+✔ a proposed threshold carries no settled words, and only known statuses and rules pass (1.517167ms)
+✔ a run refuses to judge with a proposed threshold, and says which one is not settled (0.249375ms)
+✔ thresholds 6 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 5 (1.420459ms)
+✔ thresholds 5: choices 2a to 5a of the consistency sheet, settled in the owner's words (0.191667ms)
+✔ the thresholds a run was judged by stay whole as superseded, so the runs they judged still hold (3.863458ms)
+✔ a settled threshold of version 5 judges a run: sống when it holds, chết when it does not (0.696292ms)
+✔ words per screen: each P screen at most two words, and P's total not above C's (0.366542ms)
+✔ deviation after striking: P zero on every screen; C is written beside and not judged (0.201375ms)
+✔ wrong questions: judged on the M3-wrong cell, so right questions cost nothing (0.246541ms)
+✔ first-time takes of version 4: two thirds of the screens, and not fewer than C, a tie living (7.81025ms)
+✔ the thresholds of version 3 still judge a run of their own shape as they did (1.460417ms)
+✔ a rule of several parts lives only when every part does, and each part is checked (1.1385ms)
+✔ a threshold whose cell is not measured gets no verdict, and the reason is kept (0.668709ms)
+✔ a threshold that judged a run is not changed in place: the old one stays as superseded (1.261875ms)
+✔ a superseded line keeps its day and its reason (0.426417ms)
+✔ a fingerprint on the main branch is never rewritten, even to match an edited definition (0.695916ms)
+✔ versions run 1, 2, 3 with none left out (0.832459ms)
+✔ each run says which definition and threshold versions it was measured by (0.207042ms)
+✔ a threshold marked settled without the owner's words still does not judge (0.157167ms)
+✔ a book of settled and proposed thresholds judges only the settled ones (0.122041ms)
+✔ every judged measure has a threshold (1.37275ms)
+✔ a rule's branches are P or C and its values are numbers (0.637958ms)
+✔ a cell that is blank, not a number or below zero is not measured (0.70375ms)
+✔ each threshold lives on its edge and dies just past it, as the spec's lines on dying say (0.289166ms)
+✔ first-time takes need two thirds of the screens on their own, whatever the other branch does (0.12475ms)
+ℹ tests 75
+ℹ suites 0
+ℹ pass 70
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24244.644417
+
+✖ failing tests:
+
+test at tools/scoreboard_against_test.mjs:1:1
+✖ tools/scoreboard_against_test.mjs (177.843792ms)
+  'test failed'
+
+test at tools/scoreboard_count_test.mjs:158:1
+✖ a kind with no ledger to compare with is not compared, never counted as 0 (793.655083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'raw-value',
+  -   'structure-cell-against-row',
+      'structure-cell-without-row',
+      'unregistered-component'
+    ]
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_count_test.mjs:170:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'raw-value', 'structure-cell-without-row', 'unregistered-component' ],
+    expected: [ 'raw-value', 'structure-cell-against-row', 'structure-cell-without-row', 'unregistered-component' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_count_test.mjs:186:1
+✖ the control branch is measured against the ledgers of branch P (901.428542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'raw-value',
+  -   'structure-cell-against-row',
+      'structure-cell-without-row',
+      'unregistered-component',
+      'untold-state'
+    ]
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_count_test.mjs:193:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'raw-value', 'structure-cell-without-row', 'unregistered-component', 'untold-state' ],
+    expected: [ 'raw-value', 'structure-cell-against-row', 'structure-cell-without-row', 'unregistered-component', 'untold-state' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_structure_test.mjs:300:1
+✖ M1 adds the structure cells to what the machine counts; the deviation does not count them (1031.209542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'raw-value',
+  -   'structure-cell-against-row',
+      'unregistered-component',
+      'untold-state'
+    ]
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_structure_test.mjs:307:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'raw-value', 'unregistered-component', 'untold-state' ],
+    expected: [ 'raw-value', 'structure-cell-against-row', 'unregistered-component', 'untold-state' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_test.mjs:213:1
+✖ definition 5, answer 21a: a structure cell with no row is a silent decision the machine counts, and no deviation (0.661125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'machine'
+  
+      at TestContext.<anonymous> (file://tools/scoreboard_test.mjs:233:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'machine',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

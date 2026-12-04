@@ -1594,13 +1594,6 @@
     },
     {
       "on": "2026-12-03",
-      "what": "Định nghĩa độ lệch cho người soát chỉ gạch (deviation không hơn deviation-counted), mà cùng định nghĩa giao ô cấu trúc (structure-cell-without-row) cho người soát đếm thêm: ô cấu trúc thêm không có chỗ trong số được phán.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: a-orders C, b-orders P, mọi màn ca c; tệp lượt đo để ô cấu trúc ở diagnostics (review.md, chỗ 2).",
-      "group": "small"
-    },
-    {
-      "on": "2026-12-03",
       "what": "Phiên thiết lập không người không commit phần nó để lại (C4 commits 0 ở ca a, b, c, e; người chạy commit hộ); chỉ phiên upgrade của ca d tự commit.",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: C4 của bốn ca, hồ sơ ca a, b, c, e.",
@@ -1612,13 +1605,6 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: thiết lập P của ca a và b.",
       "group": "first-run"
-    },
-    {
-      "on": "2026-12-03",
-      "what": "Lệnh structure-record không có cờ ngày: lời chủ repo nói hôm trước được ghi với ngày ghi, không phải ngày nói.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: lời mức repo ngày 2026-12-02 ở ca a và b mang ngày 2026-12-03 trong design/structure.yaml.",
-      "group": "small"
     },
     {
       "on": "2026-12-03",

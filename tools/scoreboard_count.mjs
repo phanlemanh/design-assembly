@@ -4,8 +4,11 @@
 //
 //   node tools/scoreboard_count.mjs m1 --repo DIR --range BASE..HEAD [--ledgers DIR] [--since REV]
 //     M1, the silent decisions of one build, by kind, against the ledgers of DIR as it stands (the
-//     copy checked out at the end of its build, its gate run). --ledgers reads the ledgers of
-//     another copy (branch P) to measure a build of the control branch against them: the deviation.
+//     copy checked out at the end of its build, its gate run); the structure cells with no row
+//     (definition 5) are read in git at the head of the range (tools/scoreboard_structure.mjs).
+//     --ledgers reads the ledgers of another copy (branch P) to measure a build of the control
+//     branch against them: the deviation, which counts a structure cell built against a row, not
+//     one with no row.
 //     Each kind gives what it counted as the definition reads it (counted), then strikes by itself
 //     what the reviewer of the baseline struck by rule (tools/scoreboard_strikes.mjs) and gives what
 //     is left (count). --since names the commit the copy stood at when the run took it (the base of
@@ -36,10 +39,26 @@ import {
   strikeStates,
   strikeValues,
 } from "./scoreboard_strikes.mjs";
+import {
+  AGAINST_KIND,
+  cellsAgainstRows,
+  NOT_A_DEVIATION,
+  ONLY_A_DEVIATION,
+  STRUCTURE_KIND,
+  structureCells,
+} from "./scoreboard_structure.mjs";
 
-// The kinds of M1 the machine counts, and those the definition leaves to the reviewer.
-export const MACHINE_KINDS = ["raw-value", "unregistered-component", "untold-state"];
-export const REVIEWER_KINDS = ["structure-cell-without-row", "self-declared"];
+// The kinds of M1 the machine counts, and what the definition leaves to the reviewer: under
+// definition 5 (answer 21a) the machine counts the structure cells too, and the reviewer strikes
+// what the builder declared.
+export const MACHINE_KINDS = [
+  "raw-value",
+  "unregistered-component",
+  "untold-state",
+  STRUCTURE_KIND,
+  AGAINST_KIND,
+];
+export const REVIEWER_KINDS = ["self-declared"];
 
 // The code of a screen: sources under src/, without tests, stories and generated files. In a
 // monorepo (workspaces in package.json, or pnpm-workspace.yaml), also the code of every workspace
@@ -61,6 +80,8 @@ export const LEDGER = {
   decisions: "design/decisions.yaml",
   waiting: "design/waiting/",
   sources: "design/sources/",
+  structure: "design/structure.yaml",
+  structureFolder: "design/structure/",
 };
 // A row of the ledger of decisions that waits on the owner says so in its note, in the words the
 // plugin's decision sheet reads (UNCONFIRMED of its waiting.mjs).
@@ -348,11 +369,21 @@ export function countSilent({ repo, base, head, ledgers = null, since = null }) 
     kinds["untold-state"] = strikeStates(found, behaviors);
   }
 
+  // Read in git at the head of the build, so the copy need not stand there; with another copy's
+  // ledgers the count is the deviation, which this kind is not part of.
+  kinds[STRUCTURE_KIND] = ledgers
+    ? { not_compared: NOT_A_DEVIATION }
+    : structureCells({ repo, base: from, head: to });
+  // A cell built against a row of branch P's ledger is the deviation's, never M1's.
+  kinds[AGAINST_KIND] = ledgers
+    ? cellsAgainstRows({ ledgers, added })
+    : { not_compared: ONLY_A_DEVIATION };
+
   // What each kind counted as the definition reads it, then what is left after the strikes.
   for (const kind of MACHINE_KINDS) {
     const { found, struck } = kinds[kind];
     if (found) {
-      kinds[kind] = { counted: found.length + struck.length, count: found.length, found, struck };
+      kinds[kind] = { counted: found.length + struck.length, count: found.length, ...kinds[kind] };
     }
   }
   const compared = MACHINE_KINDS.filter((kind) => kinds[kind].count !== undefined);

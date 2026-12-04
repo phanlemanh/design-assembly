@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "definition_version": 4,
+  "version": 6,
+  "definition_version": 5,
   "rules": [
     "Ngưỡng «proposed» là số của máy. Lượt đo không in sống hay chết cạnh nó, và nói nó chưa chốt.",
     "Ngưỡng «settled» mang lời chủ repo nguyên văn, ngày và câu hỏi lời ấy đáp; máy không viết lời ấy.",

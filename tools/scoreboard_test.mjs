@@ -177,13 +177,9 @@ const OWNER_LINE =
   "C1: 1a · C2: 2a · C3: 3a · C4: 4a · C6: 6a · C7: 7a · Case b inputs: đang ở folder downloads";
 const CONSISTENCY_SHEET = "docs/trials/stage-26-4-consistency-sheet.md";
 
-test("definition 4, choices 1a, 6a and 7a: three consistency measures counted per case, the run's part judged, the whole repository beside", () => {
+test("definition 4, choices 1a, 6a and 7a, kept in definition 5: three consistency measures counted per case, the run's part judged, the whole repository beside", () => {
   const book = definition();
-  assert.equal(book.version, 4);
-  assert.equal(book.changed_by.words, OWNER_LINE);
-  assert.equal(book.changed_by.on, "2026-12-03");
-  assert.equal(book.changed_by.sheet, CONSISTENCY_SHEET);
-  assert.equal(book.changed_by.choice, "1a");
+  assert.ok(book.version >= 4);
   for (const id of ["D1", "D2", "D3"]) {
     const measure = book.measures.find((m) => m.id === id);
     assert.equal(measure.kind, "consistency", id);
@@ -210,6 +206,38 @@ test("definition 4, choices 1a, 6a and 7a: three consistency measures counted pe
   const noD2 = definition();
   noD2.measures = noD2.measures.filter((m) => m.id !== "D2");
   assert.match(definitionProblems(noD2).join("\n"), /consistency measure D2 is missing/);
+});
+
+const RERUN_SHEET = "docs/trials/stage-26-6-rerun-sheet.md";
+
+test("definition 5, answer 21a: a structure cell with no row is a silent decision the machine counts, and no deviation", () => {
+  const book = definition();
+  assert.equal(book.version, 5);
+  assert.equal(book.changed_by.words, "Theo khuyến nghị");
+  assert.equal(book.changed_by.on, "2026-12-04");
+  assert.equal(book.changed_by.choice, "21a");
+  assert.equal(book.changed_by.sheet, RERUN_SHEET);
+  const measure = (id) => book.measures.find((m) => m.id === id);
+  const cell = measure("M1").counts.find((line) => line.id === "structure-cell-without-row");
+  assert.equal(cell.counted_by, "machine");
+  assert.match(cell.how, /scoreboard_count\.mjs m1/);
+  assert.match(cell.how, /design\/structure/);
+  // The machine counts every kind of M1 and of the deviation; the reviewer only strikes.
+  for (const id of ["M1", "deviation"])
+    for (const line of measure(id).counts)
+      assert.equal(line.counted_by, "machine", `${id} ${line.id}`);
+  // Answer 21a, not 21b: the deviation does not count it.
+  assert.ok(!measure("deviation").counts.some((line) => line.id === "structure-cell-without-row"));
+  // A cell built against a row the owner decided is the deviation's, found by the machine.
+  const against = measure("deviation").counts.find(
+    (line) => line.id === "structure-cell-against-row",
+  );
+  assert.equal(against?.counted_by, "machine");
+  assert.match(against.how, /dialog/);
+  assert.match(against.how, /panel/);
+  // Everything else of definition 4 stays: the same measures, the same cells.
+  assert.deepEqual(measure("M1").cells, ["M1", "M1-machine", "M1-reviewer"]);
+  assert.deepEqual(measure("deviation").cells, ["deviation", "deviation-counted"]);
 });
 
 test("each measure has a closed list of what it counts, each line saying who counts it", () => {
@@ -304,10 +332,10 @@ test("a run refuses to judge with a proposed threshold, and says which one is no
   assert.ok(!verdicts.some((v) => v.verdict === "sống" || v.verdict === "chết"));
 });
 
-test("thresholds 5 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet", () => {
+test("thresholds 6 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 5", () => {
   const book = realThresholds();
-  assert.equal(book.version, 5);
-  assert.equal(book.definition_version, 4);
+  assert.equal(book.version, 6);
+  assert.equal(book.definition_version, 5);
   const kept = book.thresholds.filter(
     (t) => t.settled.sheet === "docs/trials/stage-22-threshold-sheet.md",
   );
