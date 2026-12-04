@@ -1059,7 +1059,10 @@ or `origin/master`, the first git knows), with what is not committed yet.
   branch writes outside the component library that exports a component a screen uses fails while
   the component manifest does not have it. A screen is read as a file the screen registry
   `src/screens.ts` loads, or an app router's `page.tsx`, with every file of the repository's own
-  outside the library that it imports, however deep: a sheet inside a table is seen. The failure names the file, the line, the component and
+  outside the library that it imports, however deep: a sheet inside a table is seen. The view an
+  app router's `page.tsx` renders as its root, in a file only that page imports, is the screen
+  itself and is not held (decision 0169, a machine choice the owner can strike); what it imports
+  is, and a view two pages render is a component like any other. The failure names the file, the line, the component and
   the screens that use it, and a component the manifest has for the same need where there is one;
   it is green once the component is in the library, recorded in the intake ledger and in the
   manifest (`make design-components`).

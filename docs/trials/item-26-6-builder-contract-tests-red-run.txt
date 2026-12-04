@@ -116,3 +116,14 @@ test at tests/test-plugs.mjs:1268:1
 AssertionError [ERR_ASSERTION]: {"name":"OrderRows","file":"src/components/order-rows.tsx","source":"by-hand","need":"order-rows",...,"approved_by":"the builder, declared in chosen:orders",...}
   + undefined
   - 'core'
+
+# ---- Re-review of 0027, on 4e7aaa8, before the fix -------------------------------------------------
+# A screen is not a component: the view an app router's page renders as its root, in a file only that
+# page uses, is the screen itself. Red: the gate flagged CustomersView. The two tests that hold what
+# stays red (ClientRow, which the view imports; a view two pages render) were green before and after.
+
+## node --test --test-name-pattern="criterion 8" tests/test-choose-and-declare.mjs
+✖ failing tests:
+test at tests/test-choose-and-declare.mjs:731:1
+✖ spec 0027, criterion 8: a component under an app router's page, one folder down, is red (0.52225ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /CustomersView\.tsx:\d+: CustomersView/. Input:

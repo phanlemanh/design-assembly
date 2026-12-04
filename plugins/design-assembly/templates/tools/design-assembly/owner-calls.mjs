@@ -914,6 +914,42 @@ function drawingFilesOf(sources, isLibrary) {
   return [...seen];
 }
 
+// The view a screen file renders as its root, in a file only that screen file imports: the screen
+// itself, not a component of the library (decision 0169, a machine choice the owner can strike).
+// Each is `FILE NAME`. What the view imports is still followed and held. An entry of the screen
+// registry is already the screen's own module, so only an app router's page, a thin route that
+// renders the screen's view, is read here.
+function screenViewsOf(sources, isLibrary) {
+  const importers = new Map();
+  const resolved = new Map();
+  for (const [file, text] of Object.entries(sources)) {
+    if (typeof text !== "string") continue;
+    const targets = importsOf(text)
+      .map((name) => resolveImport(file, name, sources, { wide: true }))
+      .filter((target) => target && !isLibrary(target));
+    resolved.set(file, targets);
+    for (const target of targets) {
+      importers.set(target, new Set([...(importers.get(target) ?? []), file]));
+    }
+  }
+  const views = new Set();
+  for (const screen of Object.keys(sources).filter((file) => ROUTER_PAGE.test(file))) {
+    if (typeof sources[screen] !== "string") continue;
+    const own = (resolved.get(screen) ?? []).filter(
+      (target) => importers.get(target)?.size === 1 && typeof sources[target] === "string",
+    );
+    const exports = (target) =>
+      [...sources[target].matchAll(EXPORTED_COMPONENT)].map((match) => match[1]);
+    const root = [...sources[screen].matchAll(JSX_TAG)]
+      .map((tag) => tag[1])
+      .find((name) => own.some((target) => exports(target).includes(name)));
+    if (!root) continue;
+    const home = own.find((target) => exports(target).includes(root));
+    views.add(`${home} ${root}`);
+  }
+  return views;
+}
+
 // The last word of a component's name, which says the need it answers: Table in CustomerTable.
 const needWord = (name) => /[A-Z][a-z0-9]*$/.exec(name)?.[0] ?? name;
 const usesTag = (text, name) =>
@@ -932,12 +968,13 @@ function writtenOutside(changed, sources, registry, isLibrary) {
     return [];
   }
   const screens = drawingFilesOf(sources, isLibrary);
+  const views = screenViewsOf(sources, isLibrary);
   const found = [];
   for (const file of changed) {
     sources[file].split("\n").forEach((line, index) => {
       for (const exported of line.matchAll(EXPORTED_COMPONENT)) {
         const name = exported[1];
-        if (known.includes(name)) continue;
+        if (known.includes(name) || views.has(`${file} ${name}`)) continue;
         const users = screens.filter(
           (screen) =>
             screen !== file &&

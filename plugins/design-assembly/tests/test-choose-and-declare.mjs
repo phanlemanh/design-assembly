@@ -741,5 +741,24 @@ test("spec 0027, criterion 8: a component under an app router's page, one folder
     sources,
   });
   assert.match(red, /app\/customers\/view\/ClientRow\.tsx:1: ClientRow/);
-  assert.match(red, /CustomersView/);
+  // The view the page renders as its root, in a file only that page uses, is the screen itself
+  // (decision 0169): it is not a component to put in the library. What it imports still is.
+  assert.doesNotMatch(red, /CustomersView\.tsx:\d+: CustomersView/);
+  assert.match(red, /used by .*app\/customers\/view\/CustomersView\.tsx/);
+});
+
+test("spec 0027, criterion 8: a view two pages render is a component, and red", () => {
+  const view =
+    'import { ClientRow } from "./ClientRow";\nexport function CustomersView() {\n  return <ClientRow />;\n}\n';
+  const page = (from) =>
+    `import { CustomersView } from "${from}";\nexport default function Page() {\n  return <CustomersView />;\n}\n`;
+  const sources = {
+    "app/customers/page.tsx": page("./view/CustomersView"),
+    "app/archive/page.tsx": page("../customers/view/CustomersView"),
+    "app/customers/view/CustomersView.tsx": view,
+    "app/customers/view/ClientRow.tsx": "export function ClientRow() {\n  return <tr />;\n}\n",
+  };
+  const red = counted({ branch: { sources_changed: Object.keys(sources) }, sources });
+  assert.match(red, /app\/customers\/view\/CustomersView\.tsx:2: CustomersView/);
+  assert.match(red, /app\/customers\/view\/ClientRow\.tsx:1: ClientRow/);
 });
