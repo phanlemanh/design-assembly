@@ -599,8 +599,14 @@ export const trend = (runs) =>
         String(a.day).localeCompare(String(b.day)) || String(a.id).localeCompare(String(b.id)),
     )
     .map((run) => {
-      // A case with no decider measures no screen cell (choice 7a): the line reads the others.
-      const screens = [...judgedOf(run)].sort((a, b) => a.order - b.order);
+      // A case with no decider measures no screen cell (choice 7a): the line reads the others, by
+      // case in the order the run lists its cases, then in the order of building (each case of task
+      // set 2 numbers its own screens 1, 2).
+      const caseAt = (screen) => {
+        const at = (run.cases ?? []).findIndex((one) => one.id === screen.case);
+        return at === -1 ? Number.MAX_SAFE_INTEGER : at;
+      };
+      const screens = [...judgedOf(run)].sort((a, b) => caseAt(a) - caseAt(b) || a.order - b.order);
       return [
         `${run.day} ${run.id}`,
         `plugin ${run.plugin_version}`,

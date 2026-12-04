@@ -136,8 +136,10 @@ export const heldRoots = (source, name, scope = null) => {
     `\\bfunction\\s+${n}\\s*\\([^()]*\\)\\s*\\{\\s*return\\s*\\(?\\s*$`,
   ].map((pattern) => new RegExp(pattern));
   const within = (root, item) => root.at >= item.at && root.at < item.end;
-  const inScope = (root) =>
-    !scope || within(root, scope) || !source.components.some((item) => within(root, item));
+  // A tree drawn by the component in scope, or by no component of the file (code at its top).
+  const drawnBy = (component) => (root) =>
+    !component || within(root, component) || !source.components.some((item) => within(root, item));
+  const inScope = drawnBy(scope);
   return source.roots.filter((root) => {
     if (!inScope(root)) return false;
     const before = source.code.slice(Math.max(0, root.at - NAMING_WINDOW), root.at);
@@ -160,6 +162,46 @@ export const partsOf = (node, isOverlay) =>
     .map((child) => child.name || "Fragment")
     .filter((name) => !isOverlay(name))
     .filter((name, index, all) => index === 0 || all[index - 1] !== name);
+
+// The role of a part of a layout (item 26.6): what the part is for, so that a filter row drawn by
+// elements on one screen and by a component on the other is one part, and two details boxes are one.
+// A heading element is a heading; a component named for a filter or a search is a filter, one named
+// for details is details, else it has the need its name tells (OrderTable: table) or its own name; an
+// element has its own need, or that of what it holds: a table, or fields or a filter component with
+// no table (a filter row). A part none of this reads keeps its name, so an unknown part still differs.
+const FIELD_NEEDS = new Set(["text-field", "select", "checkbox", "radio", "switch", "date"]);
+const NAMED_ROLES = [
+  ["filter", /Filter|Search/],
+  ["details", /Details?(?=[A-Z]|$)/],
+];
+const namedRole = (name) =>
+  NAMED_ROLES.find(([, word]) => /^[A-Z]/.test(name) && word.test(name))?.[0];
+// What the parts inside hold: each one's need, and the role its name tells (a StatusFilter inside).
+const neededInside = (node, needOf) =>
+  node.children.flatMap((child) => [
+    needOf(child.name),
+    namedRole(child.name ?? ""),
+    ...neededInside(child, needOf),
+  ]);
+export const roleOf = (node, needOf) => {
+  const name = node.name || "Fragment";
+  if (/^h[1-6]$/.test(name)) return "heading";
+  if (/^[A-Z]/.test(name)) {
+    return namedRole(name) ?? needOf(name) ?? name;
+  }
+  const own = needOf(name);
+  if (own) return own;
+  const inside = new Set(neededInside(node, needOf).filter(Boolean));
+  if (inside.has("table")) return "table";
+  if (inside.has("filter") || [...inside].some((need) => FIELD_NEEDS.has(need))) return "filter";
+  return name;
+};
+// The roles of a node's own parts, in the order and with the same leaving out as partsOf.
+export const rolesOf = (node, isOverlay, needOf) =>
+  node.children
+    .filter((child) => !isOverlay(child.name || "Fragment"))
+    .map((child) => roleOf(child, needOf))
+    .filter((role, index, all) => index === 0 || all[index - 1] !== role);
 
 // A source read once: its text, its code without comments, its JSX, its definitions and imports.
 export const sourceFrom = (file, text) => {

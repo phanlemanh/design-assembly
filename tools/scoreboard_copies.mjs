@@ -25,7 +25,7 @@ import {
 import { homedir } from "node:os";
 import path from "node:path";
 
-import { LEDGER } from "./scoreboard_count.mjs";
+import { LEDGER, ledgerPath } from "./scoreboard_count.mjs";
 
 // What the lab keeps about measuring, gone from both copies (copies.both of tasks/v1.json).
 const LAB = [
@@ -64,13 +64,32 @@ const PLUGIN = [
 ];
 const KEEP_IN_C = ["design/columns.json"];
 export const RECORD = "copies.json";
-// The ledgers a build is measured against, kept by a snapshot: those `m1` reads (countSilent); the
-// ledger of decisions and the waiting list are read by `m3` only, on the copy itself.
-const SNAPSHOT = [LEDGER.tokens, LEDGER.registry, LEDGER.behaviors, LEDGER.states];
+// The ledgers a build is measured against, kept by a snapshot: those `m1` reads (countSilent), the
+// pinned sources its strikes read (design/sources/), and the ledger of decisions whose rows pin them;
+// the waiting list is read by `m3` only, on the copy itself. Each is found where the copy keeps it
+// (design/ at its root, or a package's design/ in a monorepo) and kept under design/ of the snapshot.
+const SNAPSHOT = [
+  LEDGER.tokens,
+  LEDGER.registry,
+  LEDGER.behaviors,
+  LEDGER.states,
+  LEDGER.decisions,
+];
 // What a builder writes for the owner to answer, and the places git is asked about: only these, so a
-// large untracked folder elsewhere (the copy's node_modules) never reaches the output.
-const ASKED = [/^design\/waiting\//, /^design\/decisions\.yaml$/, /^wiki\/decisions\/[^/]+\.md$/];
-const ASKED_PLACES = ["design/waiting", "design/decisions.yaml", "wiki/decisions"];
+// large untracked folder elsewhere (the copy's node_modules) never reaches the output. A monorepo
+// keeps its waiting list and ledger of decisions in a package's design/.
+const ASKED = [
+  /^(?:packages\/[^/]+\/)?design\/waiting\//,
+  /^(?:packages\/[^/]+\/)?design\/decisions\.yaml$/,
+  /^wiki\/decisions\/[^/]+\.md$/,
+];
+const ASKED_PLACES = [
+  "design/waiting",
+  "design/decisions.yaml",
+  "wiki/decisions",
+  ":(glob)packages/*/design/waiting/**",
+  ":(glob)packages/*/design/decisions.yaml",
+];
 
 export const run = (command, args, options = {}) => {
   const done = spawnSync(command, args, { encoding: "utf8", ...options });
@@ -214,14 +233,19 @@ export function prepareCopies({ repo, tag, root, notes, untrustedRootOk = false 
 // The ledgers of a copy as they stand now, the moment a build starts, into a new folder.
 export function snapshotLedgers(from, into) {
   if (existsSync(into)) throw new Error(`${into} already holds a snapshot`);
-  const kept = SNAPSHOT.filter((rel) => existsSync(path.join(from, rel)));
-  if (kept.length === 0)
-    throw new Error(`${from} has no ledger to keep: is it the copy of branch P?`);
-  for (const rel of kept) {
-    mkdirSync(path.dirname(path.join(into, rel)), { recursive: true });
-    cpSync(path.join(from, rel), path.join(into, rel));
+  const found = SNAPSHOT.map((rel) => [rel, ledgerPath(from, rel)]).filter(([, full]) => full);
+  const sources = ledgerPath(from, LEDGER.sources);
+  if (sources && statSync(sources).isDirectory()) {
+    for (const name of readdirSync(sources).filter((one) => one.endsWith(".json")))
+      found.push([`${LEDGER.sources}${name}`, path.join(sources, name)]);
   }
-  return kept;
+  if (found.length === 0)
+    throw new Error(`${from} has no ledger to keep: is it the copy of branch P?`);
+  for (const [rel, full] of found) {
+    mkdirSync(path.dirname(path.join(into, rel)), { recursive: true });
+    cpSync(full, path.join(into, rel));
+  }
+  return found.map(([rel]) => rel).sort();
 }
 
 // What the builders of a copy wrote for the owner, since the copy was made, committed or not.

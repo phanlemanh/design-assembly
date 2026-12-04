@@ -590,3 +590,83 @@ test("D2-repo: the frame's own file is not judged as a screen of its kind", () =
   const { D2 } = countConsistency({ repo: dir, base, head, screens });
   assert.equal(D2.repo, 0, JSON.stringify(D2.repo_off));
 });
+
+// ---- item 26.6: D2 compares the role of a part, not its tag name ----
+
+// A list screen as the floor's builders wrote them: a heading, a row of fields to filter by, the body.
+const listScreen = (filterRow, details = "") =>
+  lines(
+    'import { Input } from "@/components/ui/input";',
+    'import { Label } from "@/components/ui/label";',
+    "export default function Page() {",
+    "  return (",
+    '    <main className="flex flex-col gap-4">',
+    "      <h1>Title</h1>",
+    filterRow,
+    "      {body}",
+    details,
+    "    </main>",
+    "  );",
+    "}",
+  );
+const FIELDS_ROW = lines(
+  "      <div>",
+  '        <Label htmlFor="q">Filter</Label>',
+  '        <Input id="q" type="search" />',
+  "      </div>",
+);
+
+test("D2: a filter row drawn by elements on one screen and by a filter component on the other is the same part, and so are two details", () => {
+  const dir = repo();
+  const base = commit(dir, { "README.md": "x\n" });
+  const head = commit(dir, {
+    "app/customers/page.tsx": listScreen(FIELDS_ROW, "      <CustomerDetails />"),
+    "app/orders/page.tsx": listScreen("      <StatusFilterBar />", "      <OrderDetails />"),
+  });
+  const screens = [
+    { id: "customers", kind: "list", file: "app/customers/page.tsx" },
+    { id: "orders", kind: "list", file: "app/orders/page.tsx" },
+  ];
+  const { D2 } = countConsistency({ repo: dir, base, head, screens });
+  assert.equal(D2.counted, 0, JSON.stringify(D2.screens));
+  // The tag names stay in the layout shown; the role is what is compared.
+  assert.equal(D2.screens[1].layout, "main > h1, StatusFilterBar, OrderDetails");
+});
+
+test("D2: a screen that leaves out the filter row of its template, or draws an unknown part in its place, is still off", () => {
+  const dir = repo();
+  const base = commit(dir, { "README.md": "x\n" });
+  const head = commit(dir, {
+    "app/customers/page.tsx": listScreen(FIELDS_ROW),
+    "app/orders/page.tsx": listScreen(""),
+    "app/vendors/page.tsx": listScreen("      <Carousel />"),
+  });
+  const screens = [
+    { id: "customers", kind: "list", file: "app/customers/page.tsx" },
+    { id: "orders", kind: "list", file: "app/orders/page.tsx" },
+    { id: "vendors", kind: "list", file: "app/vendors/page.tsx" },
+  ];
+  const { D2 } = countConsistency({ repo: dir, base, head, screens });
+  assert.equal(D2.counted, 2);
+  assert.deepEqual(
+    D2.screens.map((screen) => screen.off),
+    [false, true, true],
+  );
+});
+
+test("D2: a row that wraps a filter component is a filter row, as one that holds the fields themselves", () => {
+  const dir = repo();
+  const base = commit(dir, { "README.md": "x\n" });
+  const head = commit(dir, {
+    "app/customers/page.tsx": listScreen(FIELDS_ROW),
+    "app/orders/page.tsx": listScreen(
+      lines("      <div>", "        <StatusFilter />", "        <p>12 orders</p>", "      </div>"),
+    ),
+  });
+  const screens = [
+    { id: "customers", kind: "list", file: "app/customers/page.tsx" },
+    { id: "orders", kind: "list", file: "app/orders/page.tsx" },
+  ];
+  const { D2 } = countConsistency({ repo: dir, base, head, screens });
+  assert.equal(D2.counted, 0, JSON.stringify(D2.screens));
+});

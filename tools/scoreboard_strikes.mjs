@@ -1,0 +1,191 @@
+// The strikes the counter of M1 makes by itself (item 26.6): what the independent reviewer of the
+// baseline run (2026-12-03-baseline) struck by rule, each strike with its rule and why, so the count
+// before the strikes keeps the meaning the definition's `how` gives it (deviation-counted, m1's
+// `counted`) and the reviewer starts from what is left. The rules, as the review names them:
+//
+//   L1  code of the base library (a components/ui/ folder, packages/ui/), taken as its library ships it;
+//   L2  a part of a compound component (SheetContent of Sheet): imported from the module that gives
+//       the root, whose name it starts with;
+//   L3  what traces to a ledger row: an icon of the pinned icon set, a component of a pinned registry
+//       source, a component the behaviours page names;
+//   L4  not the build's choice: a tag the file drew before the build (a moved line), a component the
+//       repository defined before the run and the run did not define anew;
+//   L5  a state the behaviours page tells in its own form (**Detail:**), not only as **… (detail)**.
+//
+// What a builder declared (L6) and the structure cells (L7) stay the reviewer's. Called by
+// tools/scoreboard_count.mjs, which gives the reading of git and of the ledgers.
+import { importsOf } from "./scoreboard_imports.mjs";
+
+const LIBRARY = /(?:^|\/)components\/ui\/|^packages\/ui\//;
+export const isLibraryCode = (file) => LIBRARY.test(file);
+
+const pascal = (text) =>
+  text
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join("");
+const lastSegment = (spec) => spec.split("/").filter(Boolean).at(-1) ?? "";
+// A name that starts with another and goes on with a new word: SheetContent of Sheet.
+const startsWithName = (name, root) =>
+  root.length > 0 &&
+  name.length > root.length &&
+  name.startsWith(root) &&
+  /[A-Z]/.test(name[root.length]);
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// The pinned sources of the ledgers (design/sources/*.json): the modules of an icon set, and the
+// items of a registry source with the name it goes by in an import path.
+export const pinnedSources = (sources) => {
+  const icons = [];
+  const registries = [];
+  for (const source of sources) {
+    if (source?.kind === "icon-set") {
+      const module = source.module ?? source.pin?.package;
+      if (module) icons.push({ id: source.id ?? module, module });
+    }
+    const files = source?.pin?.files;
+    if (Array.isArray(files) && (source.plug || source.id)) {
+      registries.push({
+        id: source.id ?? source.plug,
+        names: new Set([source.plug, source.id].filter(Boolean)),
+        items: new Set(
+          files.map((item) => String(item?.file ?? "").replace(/\.json$/, "")).filter(Boolean),
+        ),
+      });
+    }
+  }
+  return { icons, registries };
+};
+
+// The names a behaviours page writes as code: `PermittedAction`.
+export const namedByBehaviours = (text) =>
+  new Set([...(text ?? "").matchAll(/`([A-Z][A-Za-z0-9]*)`/g)].map((m) => m[1]));
+
+// The states a behaviours page tells in its own form: a bold English name ending in a colon at the
+// head of a bullet (- **Detail:** …), read as the screen list writes a state (detail, no-results).
+export const toldInOwnForm = (text) =>
+  new Set(
+    [...(text ?? "").matchAll(/^\s*-\s+\*\*([A-Za-z][A-Za-z -]*?)\s*:\*\*/gm)].map((m) =>
+      m[1].trim().toLowerCase().replace(/\s+/g, "-"),
+    ),
+  );
+
+const isIconModule = (spec, icons) =>
+  icons.find((icon) => spec === icon.module || spec.startsWith(`${icon.module}/`));
+
+// An icon drawn through a name the file gives it: const Icon = ICONS[key], where ICONS holds only
+// icons of the pinned set.
+const iconThroughName = (text, name, imports, icons) => {
+  const held = new RegExp(
+    `\\b(?:const|let)\\s+${escape(name)}\\s*=\\s*([A-Za-z_$][\\w$]*)\\s*[[.]`,
+  ).exec(text);
+  if (!held) return null;
+  const table = new RegExp(
+    `\\b(?:const|let)\\s+${escape(held[1])}\\s*(?::[^=]+)?=\\s*\\{([^}]*)\\}`,
+  ).exec(text);
+  if (!table) return null;
+  const values = [...table[1].matchAll(/:\s*([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
+  const sets = values.map((value) => {
+    const spec = imports.spec.get(value);
+    return spec ? isIconModule(spec.from, icons) : null;
+  });
+  return values.length > 0 && sets.every(Boolean) ? sets[0] : null;
+};
+
+// Why one use of a component is not the build's silent decision, or null. `use`: { name, file }.
+const whyStruck = (use, ctx) => {
+  if (isLibraryCode(use.file)) {
+    return { rule: "L1", why: "code of the base library, as its library ships it" };
+  }
+  const text = ctx.textAt(use.file) ?? "";
+  const imports = importsOf(text);
+  const spec = imports.spec.get(use.name);
+  if (spec && !spec.namespace) {
+    const segments = spec.from.split("/");
+    // Only a module of a library gives parts: a ui folder or package, or a pinned registry source.
+    const library =
+      segments.some((segment) => segment === "ui" || /^@[^/]*\/?ui$/.test(segment)) ||
+      ctx.pinned.registries.some((one) => segments.some((segment) => one.names.has(segment)));
+    const fromSame = [...imports.spec.entries()]
+      .filter(([local, other]) => local !== use.name && other.from === spec.from)
+      .map(([, other]) => other.original);
+    const root = library
+      ? [pascal(lastSegment(spec.from)), ...fromSame].find((candidate) =>
+          startsWithName(spec.original, candidate),
+        )
+      : null;
+    if (root) return { rule: "L2", why: `a part of ${root}, from ${spec.from}` };
+    const icon = isIconModule(spec.from, ctx.pinned.icons);
+    if (icon) return { rule: "L3", why: `an icon of the pinned icon set ${icon.id}` };
+    const source = ctx.pinned.registries.find(
+      (one) =>
+        segments.slice(0, -1).some((segment) => one.names.has(segment)) &&
+        one.items.has(lastSegment(spec.from)),
+    );
+    if (source) return { rule: "L3", why: `a component of the pinned source ${source.id}` };
+  } else if (!spec) {
+    const icon = iconThroughName(text, use.name, imports, ctx.pinned.icons);
+    if (icon)
+      return { rule: "L3", why: `an icon of the pinned icon set ${icon.id}, through a name` };
+  }
+  if (ctx.behaviours.has(use.name)) {
+    return { rule: "L3", why: "the behaviours page names it" };
+  }
+  const before = ctx.textBefore(use.file);
+  if (before !== null && new RegExp(`<${escape(use.name)}(?![\\w$])`).test(before)) {
+    return { rule: "L4", why: "the file drew it before the build" };
+  }
+  if (ctx.definedBefore.has(use.name)) {
+    return { rule: "L4", why: "the repository defined it before the run" };
+  }
+  return null;
+};
+
+// The components a build drew that the registry does not hold, each name once: counted at its first
+// use the strikes leave, or struck by the rule of its first use when every use is struck.
+export const strikeComponents = (uses, ctx) => {
+  const byName = new Map();
+  for (const use of uses) {
+    if (!byName.has(use.name)) byName.set(use.name, []);
+    byName.get(use.name).push(use);
+  }
+  const found = [];
+  const struck = [];
+  for (const [name, all] of byName) {
+    const judged = all.map((use) => ({ use, strike: whyStruck(use, ctx) }));
+    const kept = judged.find((item) => item.strike === null);
+    const where = (use) => ({ file: use.file, line: use.line, what: name });
+    if (kept) found.push(where(kept.use));
+    else struck.push({ ...where(judged[0].use), ...judged[0].strike });
+  }
+  return { found, struck };
+};
+
+// The raw values a build wrote: those in the base library's code are struck (L1).
+export const strikeValues = (values) => ({
+  found: values.filter((value) => !isLibraryCode(value.file)),
+  struck: values
+    .filter((value) => isLibraryCode(value.file))
+    .map((value) => ({
+      ...value,
+      rule: "L1",
+      why: "code of the base library, as its library ships it",
+    })),
+});
+
+// The states a build added that the page does not tell as the reader of the definition reads it:
+// those it tells in its own form are struck (L5).
+export const strikeStates = (states, behaviours) => {
+  const told = toldInOwnForm(behaviours);
+  return {
+    found: states.filter((state) => !told.has(state.what)),
+    struck: states
+      .filter((state) => told.has(state.what))
+      .map((state) => ({
+        ...state,
+        rule: "L5",
+        why: "the behaviours page tells it in its own form (**Name:**)",
+      })),
+  };
+};

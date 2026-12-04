@@ -809,3 +809,27 @@ test("the trend of a case run reads the screens of the cases with a decider, nev
   assert.match(line, /M3 P 2→2 \|/);
   assert.doesNotMatch(line, /chưa đo/);
 });
+
+test("the trend of a case run reads the screens by case, in the order of the cases, then by the order of building (item 26.6)", () => {
+  const given = runV4();
+  given.cases = [
+    { id: "a", decider: "owner", P: caseCells(0), C: caseCells(1) },
+    { id: "b", decider: "owner", P: caseCells(0), C: caseCells(1) },
+  ];
+  // Each case orders its screens 1, 2; the file lists them mixed.
+  given.screens = [
+    ["b-1", "b", 1, 3],
+    ["a-2", "a", 2, 2],
+    ["a-1", "a", 1, 1],
+    ["b-2", "b", 2, 4],
+  ].map(([id, inCase, order, asked]) => ({
+    id,
+    order,
+    case: inCase,
+    kind: "list",
+    P: { ...cellsThree(1), M3: asked },
+    C: cellsThree(2),
+  }));
+  const [line] = trend([given]);
+  assert.match(line, /M3 P 1→2→3→4 \|/);
+});

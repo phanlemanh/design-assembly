@@ -2,14 +2,20 @@
 // Both read one build of a screen as a range of commits of a repository: what the build added is
 // what it decided. They count; they judge nothing.
 //
-//   node tools/scoreboard_count.mjs m1 --repo DIR --range BASE..HEAD [--ledgers DIR]
+//   node tools/scoreboard_count.mjs m1 --repo DIR --range BASE..HEAD [--ledgers DIR] [--since REV]
 //     M1, the silent decisions of one build, by kind, against the ledgers of DIR as it stands (the
 //     copy checked out at the end of its build, its gate run). --ledgers reads the ledgers of
 //     another copy (branch P) to measure a build of the control branch against them: the deviation.
+//     Each kind gives what it counted as the definition reads it (counted), then strikes by itself
+//     what the reviewer of the baseline struck by rule (tools/scoreboard_strikes.mjs) and gives what
+//     is left (count). --since names the commit the copy stood at when the run took it (the base of
+//     the build's range when not given): a component the repository defined there is not the
+//     build's choice.
 //   node tools/scoreboard_count.mjs m3 --repo DIR --definition 2|3 --build SCREEN=BASE..HEAD [--build ...]
 //     M3, the design questions each build cost the owner, the builds given in the order they ran,
 //     by the version of the definition the run names: under definition 3 a question whose item
-//     starts with screens: is repository-level, as are questions waiting before every build.
+//     starts with screens: is repository-level, as are questions waiting before every build. A
+//     declared list (kind chosen) is not a question: it is struck by name.
 //   node tools/scoreboard_count.mjs consistency --repo DIR --range BASE..HEAD --screen ID=KIND:FILE [--screen ...]
 //     D1, D2 and D3 of definition 4, for what one branch of one case built (the range of the whole
 //     run in that copy) and the screens it built, each with the whole repository beside
@@ -18,16 +24,33 @@
 // Each prints JSON. A kind with no ledger to compare with says `not_compared` and why: it is never
 // counted as 0. Ends with 0 when it counted, 2 on a wrong call or a range git cannot read.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import {
+  namedByBehaviours,
+  pinnedSources,
+  strikeComponents,
+  strikeStates,
+  strikeValues,
+} from "./scoreboard_strikes.mjs";
 
 // The kinds of M1 the machine counts, and those the definition leaves to the reviewer.
 export const MACHINE_KINDS = ["raw-value", "unregistered-component", "untold-state"];
 export const REVIEWER_KINDS = ["structure-cell-without-row", "self-declared"];
 
-// The code of a screen: sources under src/, without tests, stories and generated files.
+// The code of a screen: sources under src/, without tests, stories and generated files. In a
+// monorepo (workspaces in package.json, or pnpm-workspace.yaml), also the code of every workspace
+// under apps/ and packages/, without tests (a test folder, .test, .spec, .dom), stories, type
+// declarations, configuration, built or generated files, and the plugin's design/ and tools/ there.
 const SOURCE = /^src\/(?!generated\/).+(?<!\.test|\.spec|\.stories)\.(tsx?|jsx?|css)$/;
+const WORKSPACE = /^(?:apps|packages)\/[^/]+\/(?!design\/|tools\/).+\.(tsx?|jsx?|css)$/;
+const NOT_WORKSPACE_CODE =
+  /(?:^|\/)(?:node_modules|dist|build|out|coverage|\.next|\.turbo|generated|tests?|__tests__)\/|\.(?:test|spec|stories|dom)\.[jt]sx?$|\.d\.ts$|\.config\.[^/]+$/;
+export const isScreenCode = (file, monorepo) =>
+  SOURCE.test(file) || (monorepo && WORKSPACE.test(file) && !NOT_WORKSPACE_CODE.test(file));
+const PACKAGES = "packages";
 const SCREEN_LIST = "src/screens.ts";
 export const LEDGER = {
   tokens: "design/tokens.json",
@@ -36,6 +59,7 @@ export const LEDGER = {
   states: "design/states.json",
   decisions: "design/decisions.yaml",
   waiting: "design/waiting/",
+  sources: "design/sources/",
 };
 // A row of the ledger of decisions that waits on the owner says so in its note, in the words the
 // plugin's decision sheet reads (UNCONFIRMED of its waiting.mjs).
@@ -181,10 +205,82 @@ const parseJson = (text, name) => {
 // some of them are derived and kept out of git (the component registry is written again by the
 // design gate). Those of the repository itself, or of another copy (branch P) when `ledgers` names
 // one.
-const ledgerReader = (dir) => (file) => {
-  const full = path.join(dir, file);
-  return existsSync(full) ? readFileSync(full, "utf8") : null;
+// The repository keeps them in design/ at its root, or (a monorepo, before spec 0026) in the
+// design/ of one of its packages: each ledger is looked for at the root first.
+export const ledgerPath = (dir, file) => {
+  const direct = path.join(dir, file);
+  if (existsSync(direct)) return direct;
+  const packages = path.join(dir, PACKAGES);
+  if (!existsSync(packages) || !statSync(packages).isDirectory()) return null;
+  for (const name of readdirSync(packages).sort()) {
+    const inside = path.join(packages, name, file);
+    if (existsSync(inside)) return inside;
+  }
+  return null;
 };
+const ledgerReader = (dir) => (file) => {
+  const full = ledgerPath(dir, file);
+  return full && statSync(full).isFile() ? readFileSync(full, "utf8") : null;
+};
+// The pinned sources of the ledgers (design/sources/*.json), read whole; one that cannot be read is
+// left out (the ledger's own check says so, not this count).
+const sourcesOf = (dir) => {
+  const folder = ledgerPath(dir, LEDGER.sources);
+  if (!folder || !statSync(folder).isDirectory()) return [];
+  return readdirSync(folder)
+    .filter((name) => name.endsWith(".json"))
+    .sort()
+    .flatMap((name) => {
+      try {
+        return [JSON.parse(readFileSync(path.join(folder, name), "utf8"))];
+      } catch {
+        return [];
+      }
+    });
+};
+
+// A monorepo at a revision: its package.json names workspaces, or it has pnpm-workspace.yaml.
+const isMonorepoAt = (repo, rev) => {
+  if (showAt(repo, rev, "pnpm-workspace.yaml") !== null) return true;
+  try {
+    return Boolean(JSON.parse(showAt(repo, rev, "package.json") ?? "{}").workspaces);
+  } catch {
+    return false;
+  }
+};
+
+// The components the code of the repository defines at a revision (a function, a constant or a
+// class whose name starts with a capital).
+const definedAt = (repo, rev) => {
+  const found = run(
+    repo,
+    "grep",
+    "-h",
+    "-o",
+    "-E",
+    "(function|const|let|class)[[:space:]]+[A-Z][A-Za-z0-9_]*",
+    rev,
+    "--",
+    "*.tsx",
+    "*.jsx",
+    "*.ts",
+    "*.js",
+  );
+  return new Set(
+    found.stdout
+      .split("\n")
+      .map((line) => /\s([A-Z]\w*)$/.exec(line.trim())?.[1])
+      .filter(Boolean),
+  );
+};
+
+// The components a range defines anew: a build that writes its own Notice did not take the one an
+// older file defined under that name.
+const DEFINITION = /\b(?:function|const|let|class)\s+([A-Z][A-Za-z0-9_]*)/g;
+const definedIn = (lines) =>
+  new Set(lines.flatMap((l) => [...l.text.matchAll(DEFINITION)].map((m) => m[1])));
+
+const withoutAll = (set, gone) => new Set([...set].filter((name) => !gone.has(name)));
 
 const notCompared = (file) => ({ not_compared: `no ${file} to compare with` });
 
@@ -205,58 +301,82 @@ const registryNames = (text) => {
   return new Set(components.map((c) => c?.name));
 };
 
-export function countSilent({ repo, base, head, ledgers = null }) {
+export function countSilent({ repo, base, head, ledgers = null, since = null }) {
   const from = revision(repo, base);
   const to = revision(repo, head);
+  const before = since ? revision(repo, since) : from;
   // The repository's own ledgers are read as they stand: the copy must stand at the build's end.
   if (!ledgers && revision(repo, "HEAD") !== to) {
     throw new Error(`${repo} is not checked out at ${head}: its ledgers would not be the build's`);
   }
   const read = ledgerReader(ledgers ?? repo);
-  const added = addedLines(repo, from, to).filter((l) => SOURCE.test(l.file) && !isComment(l.text));
+  const monorepo = isMonorepoAt(repo, to);
+  const added = addedLines(repo, from, to, monorepo ? [] : ["src/"]).filter(
+    (l) => isScreenCode(l.file, monorepo) && !isComment(l.text),
+  );
   const kinds = {};
+  const behaviors = read(LEDGER.behaviors);
 
   const tokens = read(LEDGER.tokens);
   kinds["raw-value"] =
-    tokens === null ? notCompared(LEDGER.tokens) : { found: added.flatMap(rawValuesOf) };
+    tokens === null ? notCompared(LEDGER.tokens) : strikeValues(added.flatMap(rawValuesOf));
 
   const registry = read(LEDGER.registry);
   if (registry === null) kinds["unregistered-component"] = notCompared(LEDGER.registry);
   else {
     const known = registryNames(registry);
-    const seen = new Map();
+    const uses = [];
     for (const l of added.filter((a) => /\.(tsx|jsx)$/.test(a.file))) {
       for (const m of l.text.matchAll(COMPONENT)) {
-        const name = m[1];
-        if (known.has(name) || BUILT_IN.has(name) || seen.has(name)) continue;
-        seen.set(name, { file: l.file, line: l.line, what: name });
+        if (!known.has(m[1]) && !BUILT_IN.has(m[1]))
+          uses.push({ name: m[1], file: l.file, line: l.line });
       }
     }
-    kinds["unregistered-component"] = { found: [...seen.values()] };
+    const texts = new Map();
+    const once = (key, load) => {
+      if (!texts.has(key)) texts.set(key, load());
+      return texts.get(key);
+    };
+    kinds["unregistered-component"] = strikeComponents(uses, {
+      textAt: (file) => once(`to:${file}`, () => showAt(repo, to, file)),
+      textBefore: (file) => once(`from:${file}`, () => showAt(repo, from, file)),
+      definedBefore: withoutAll(
+        definedAt(repo, before),
+        definedIn(addedLines(repo, before, to, []).filter((l) => /\.(tsx?|jsx?)$/.test(l.file))),
+      ),
+      pinned: pinnedSources(sourcesOf(ledgers ?? repo)),
+      behaviours: namedByBehaviours(behaviors),
+    });
   }
 
-  const behaviors = read(LEDGER.behaviors);
   if (behaviors === null) kinds["untold-state"] = notCompared(LEDGER.behaviors);
   else {
     const statesText = read(LEDGER.states);
     const told = toldStates(behaviors, statesText ? parseJson(statesText, LEDGER.states) : null);
     // The states the build added: those the list of screens names at its end and not at its start.
-    const before = stateNames(showAt(repo, from, SCREEN_LIST));
+    const start = stateNames(showAt(repo, from, SCREEN_LIST));
     const found = [...stateNames(showAt(repo, to, SCREEN_LIST))]
-      .filter(([name]) => !before.has(name) && !told.has(name))
+      .filter(([name]) => !start.has(name) && !told.has(name))
       .map(([name, line]) => ({ file: SCREEN_LIST, line, what: name }));
-    kinds["untold-state"] = { found };
+    kinds["untold-state"] = strikeStates(found, behaviors);
   }
 
+  // What each kind counted as the definition reads it, then what is left after the strikes.
   for (const kind of MACHINE_KINDS) {
-    if (kinds[kind].found) kinds[kind] = { count: kinds[kind].found.length, ...kinds[kind] };
+    const { found, struck } = kinds[kind];
+    if (found) {
+      kinds[kind] = { counted: found.length + struck.length, count: found.length, found, struck };
+    }
   }
   const compared = MACHINE_KINDS.filter((kind) => kinds[kind].count !== undefined);
+  const total = (cell) => compared.reduce((sum, kind) => sum + kinds[kind][cell], 0);
   return {
     range: `${from}..${to}`,
     ledgers: ledgers ?? repo,
+    ...(since ? { since: before } : {}),
     kinds,
-    machine: compared.reduce((total, kind) => total + kinds[kind].count, 0),
+    machine: total("count"),
+    machine_counted: total("counted"),
     not_compared: MACHINE_KINDS.filter((kind) => kinds[kind].count === undefined),
     reviewer: REVIEWER_KINDS,
   };
@@ -286,21 +406,30 @@ const notesOf = (ledger) => {
 
 // The questions waiting on the owner at one revision: the files of the waiting list by their id,
 // and the rows of the ledger of decisions whose note says nobody confirmed them.
+// The places the repository keeps its design folder: design/ at its root, or that of a package.
+const IN_DESIGN = (rest) => new RegExp(`^(?:${PACKAGES}/[^/]+/)?design/${rest}`);
+const WAITING_FILE = IN_DESIGN("waiting/[^/]+\\.json$");
+const DECISIONS_FILE = IN_DESIGN("decisions\\.yaml$");
+const ANY_DESIGN = IN_DESIGN("");
+// A declared list (kind chosen) is not a question (the plugin's references/contract.md).
+const DECLARED = "chosen";
 const questionsAt = (repo, rev) => {
   const questions = new Map();
-  const listed = run(repo, "ls-tree", "--name-only", `${rev}`, LEDGER.waiting);
-  const files =
-    listed.status === 0 ? listed.stdout.split("\n").filter((f) => f.endsWith(".json")) : [];
-  for (const file of files) {
+  const declared = new Set();
+  const listed = run(repo, "ls-tree", "-r", "--name-only", `${rev}`, "--", "design", PACKAGES);
+  const files = listed.status === 0 ? listed.stdout.split("\n").filter(Boolean) : [];
+  for (const file of files.filter((f) => WAITING_FILE.test(f))) {
     const q = parseJson(showAt(repo, rev, file), file);
-    questions.set(String(q.id ?? path.basename(file, ".json")), { item: q.item ?? null });
+    const id = String(q.id ?? path.basename(file, ".json"));
+    if (q.kind === DECLARED) declared.add(id);
+    else questions.set(id, { item: q.item ?? null });
   }
-  const ledger = showAt(repo, rev, LEDGER.decisions);
-  for (const [row, note] of notesOf(ledger ?? "")) {
-    if (UNCONFIRMED.test(note)) questions.set(`decision:${row}`, { item: null });
+  for (const file of files.filter((f) => DECISIONS_FILE.test(f))) {
+    for (const [row, note] of notesOf(showAt(repo, rev, file) ?? "")) {
+      if (UNCONFIRMED.test(note)) questions.set(`decision:${row}`, { item: null });
+    }
   }
-  const design = run(repo, "ls-tree", "--name-only", `${rev}`, "design/");
-  return { questions, kept: design.status === 0 && design.stdout.trim() !== "" };
+  return { questions, declared, kept: files.some((f) => ANY_DESIGN.test(f)) };
 };
 
 // The screen of an item screen:ID:SLOT; the slot may hold colons of its own.
@@ -367,14 +496,17 @@ export function countQuestions({ repo, builds, definition }) {
         };
       }
       const questions = screens.get(build.screen);
-      return { screen: build.screen, count: questions.length, questions };
+      const struck = [...build.to.declared]
+        .filter((id) => !build.from.declared.has(id))
+        .map((id) => ({ id, rule: "L9", why: "a declared list (kind chosen) is not a question" }));
+      return { screen: build.screen, count: questions.length, questions, struck };
     }),
     repo_level: repoLevel,
   };
 }
 
 const USAGE = `usage:
-  node tools/scoreboard_count.mjs m1 --repo DIR --range BASE..HEAD [--ledgers DIR]
+  node tools/scoreboard_count.mjs m1 --repo DIR --range BASE..HEAD [--ledgers DIR] [--since REV]
   node tools/scoreboard_count.mjs m3 --repo DIR --definition 2|3 --build SCREEN=BASE..HEAD [--build ...]
   node tools/scoreboard_count.mjs consistency --repo DIR --range BASE..HEAD --screen ID=KIND:FILE [--screen ...]`;
 
@@ -389,7 +521,7 @@ const flagsOf = (args) => {
   for (let i = 0; i < args.length; i += 2) {
     const name = args[i]?.replace(/^--/, "");
     if (
-      !["repo", "range", "ledgers", "build", "definition", "screen"].includes(name) ||
+      !["repo", "range", "ledgers", "since", "build", "definition", "screen"].includes(name) ||
       args[i + 1] === undefined
     ) {
       throw new Error(`unknown or empty flag ${args[i]}`);
@@ -410,6 +542,7 @@ const main = async ([what, ...args]) => {
         repo: flags.repo,
         ...parseRange(flags.range),
         ledgers: flags.ledgers ?? null,
+        since: flags.since ?? null,
       });
     else if (what === "m3") {
       if (flags.build.length === 0) throw new Error("give at least one --build SCREEN=BASE..HEAD");
