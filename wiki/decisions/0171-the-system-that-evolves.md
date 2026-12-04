@@ -64,8 +64,8 @@ ghi lời anh nói hôm trước với ngày hôm nay.
 - **Ghi chú phát hành.** `release-notes.mjs` trong bản công cụ: định dạng, nhãn (đổi được qua `releaseNotes` của
   `design/book-words.json`), `addEntry` thêm mục lên đầu và giữ từng byte mục cũ, số bản suy ra từ số mục. Mỗi mục mang
   một dòng đánh dấu `<!-- design-assembly: KIND [FROM -> TO | TO] -->` để P7 đếm lần lên đời mà không phụ thuộc ngôn
-  ngữ. Người ghi: `init --finish` (dấu `setup`), `upgrade` khi đem công cụ hay dấu bản vào (dấu `upgrade` cho mỗi bước
-  dấu bản git còn giữ mà chưa có mục), `decide` (mỗi lời đáp đề xuất một mục; lời đáp khác đổi luật thì một mục chung),
+  ngữ. Người ghi: `init --finish` (dấu `setup`), `upgrade` khi đem một bản khác vào (dấu `upgrade` cho mỗi bước tiến
+  của dấu bản git còn giữ mà chưa có mục; cùng bản thì không thêm mục), `decide` (mỗi lời đáp đề xuất một mục; lời đáp khác đổi luật thì một mục chung),
   `change` (đổi đã giữ, kể cả khối bỏ, gộp, nới), `structure-record` (lời anh, và dòng `--waiting`).
 - **Dòng cổng đặt dưới `ledger-shapes`, không là dòng chuẩn thứ 94.** Kiểu kiểm `release-notes` nằm dưới dòng đã có
   `ledger-shapes`, như `choose-first`: không thêm dòng chuẩn, không đổi số 93, `apply`, `adopt` và `upgrade` cùng đặt
@@ -81,6 +81,15 @@ ghi lời anh nói hôm trước với ngày hôm nay.
 
 ## Consequences
 
+- Sửa sau duyệt (cùng PR): chỉ «nhận» (nhan, taken) đứng một mình hay trước «:» «,» mới nhận một đề xuất; mọi lời
+  đáp khác («giữ nguyên», «giữ luật như cũ», «nhận xét: …», keep) là bác, giữ nguyên câu anh nói. Ô `serves` và số
+  hình sổ không tính là đổi luật, nên lượt `apply` đầu sau khi lên đời không làm dòng cổng `release-notes` đỏ. Ngày
+  «hôm nay» là ngày nơi lệnh chạy (`localDay` trong `governance.mjs`), dùng chung cho `structure-record`, `upgrade` và
+  `propose`.
+- Máy chọn, khai để anh gạch nếu không muốn: repo đã lên đời nhiều lần trước khi có trang ghi chú thì mục đầu mang
+  một dấu khoảng `before-notes A -> B` cho các bước ấy và một dòng thấy được «N bước lên đời trước khi có ghi chú
+  phát hành», không mang dấu cho từng bước; không bao giờ có dấu cho bước lùi. P7 nói thật: N bước trước khi có ghi
+  chú, từ đó mỗi bước có mục, và **tới** trên các bước từ đó.
 - Lệch khỏi đề bài, khai: `upgrade` không viết `serves` vào dòng sổ đã có (giữ luật «không bao giờ ghi một dòng sổ»,
   tiêu chí 8 chỉ nêu `apply`); giới hạn mở `upgrade-writes-no-serves`. Bài kiểm cũ khẳng định cách cũ đổi cùng PR: danh
   sách tệp của `change` và của `decide --dry-run` có thêm `design/release-notes.md`; dòng cách dùng của `structure-record`

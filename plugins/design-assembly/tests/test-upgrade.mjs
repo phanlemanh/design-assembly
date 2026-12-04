@@ -26,6 +26,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { partsOf, PARTS } from "../scripts/document.mjs";
+import { releaseParts, STATES } from "../scripts/release-parts.mjs";
 import { status } from "../scripts/status.mjs";
 import { RELEASES, STAMP, TOOL_COPY, treeHash, VERSION } from "../scripts/stamp.mjs";
 import { entriesOf, ledgerChanges } from "../scripts/upgrade.mjs";
@@ -761,4 +762,85 @@ test("criterion 12: upgrading keeps every byte of an answered question, a row fr
   assert.equal(text(dir, "design/waiting/layout-once.json"), answered);
   assert.equal(text(dir, "design/decisions.yaml"), ledger);
   assert.equal(text(dir, "design/structure.yaml"), structure);
+});
+
+// ---- spec 0029 review: the steps before the release notes, and a rerun at the same version -------
+
+const gitIn = (dir, ...args) =>
+  spawnSync(
+    "git",
+    ["-C", dir, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", ...args],
+    { encoding: "utf8" },
+  );
+// The stamp as git keeps it: one commit for each version, a step back among them.
+function withStampHistory(dir, versions) {
+  gitIn(dir, "init", "--quiet", "--initial-branch", "main");
+  const stamp = JSON.parse(text(dir, STAMP));
+  for (const version of versions) {
+    put(dir, STAMP, `${JSON.stringify({ ...stamp, version })}\n`);
+    gitIn(dir, "add", "--all");
+    gitIn(dir, "commit", "--quiet", "--message", `stamp ${version}`);
+  }
+  return dir;
+}
+const isBack = ({ from, to }) => {
+  const [a, b] = [from, to].map((one) => one.split(".").map(Number));
+  const at = a.findIndex((part, index) => part !== b[index]);
+  return at !== -1 && a[at] > b[at];
+};
+
+test("review: the first entry of a repository upgraded before the release notes marks the steps before them as one range, says how many, and marks no step back", () => {
+  const dir = withStampHistory(older(), ["0.0.1", "0.0.3", "0.0.2", "0.0.4"]);
+  const real = upgrade(dir, "--json");
+  assert.equal(real.status, 0, real.stderr);
+  const [top, ...rest] = parseNotes(text(dir, RELEASE_NOTES)).entries;
+  assert.equal(rest.length, 0);
+  assert.deepEqual(top.markers, [
+    { kind: "before-notes", from: "0.0.1", to: "0.0.4" },
+    { kind: "upgrade", from: "0.0.4", to: VERSION },
+  ]);
+  assert.ok(!top.markers.some(isBack), JSON.stringify(top.markers));
+  assert.match(top.text, /^- 2 upgrade step\(s\) came before the release notes$/m);
+  // Committed, the version part reaches, and says the steps before the notes as they are.
+  gitIn(dir, "add", "--all");
+  gitIn(dir, "commit", "--quiet", "--message", "upgrade");
+  const version = releaseParts(dir).parts.find((each) => each.id === "P7");
+  assert.equal(version.state, STATES.reached, version.reason);
+  assert.match(
+    version.reason,
+    /2 step\(s\) of design\/tool-stamp\.json came before the release notes; since then each step, 1 step\(s\), has its entry/,
+  );
+});
+
+test("review: a rerun at the same version, with the tool's content changed, adds no entry", () => {
+  const dir = older();
+  put(
+    dir,
+    STAMP,
+    `${JSON.stringify({ version: VERSION, tree: treeHash(path.join(dir, TOOL_COPY)) })}\n`,
+  );
+  const first = addEntry(null, {
+    on: "2026-11-01",
+    title: "the design system set up",
+    plugin: VERSION,
+    marker: { kind: "setup", to: VERSION },
+  });
+  put(dir, RELEASE_NOTES, first);
+  const real = upgrade(dir, "--json");
+  assert.equal(real.status, 0, real.stderr);
+  assert.equal(text(dir, RELEASE_NOTES), first);
+});
+
+test("review: the entry of an upgrade at 01:00 in Asia/Ho_Chi_Minh carries the day there", () => {
+  const dir = older();
+  const real = spawnSync(
+    execPath,
+    ["--import", path.join(PLUGIN, "tests/helpers/fixed-day.mjs"), UPGRADE, "--target", dir],
+    {
+      encoding: "utf8",
+      env: { ...env, TZ: "Asia/Ho_Chi_Minh", DESIGN_ASSEMBLY_TEST_INSTANT: "2026-11-29T18:00:00Z" },
+    },
+  );
+  assert.equal(real.status, 0, real.stdout + real.stderr);
+  assert.equal(parseNotes(text(dir, RELEASE_NOTES)).entries[0].heading.slice(0, 10), "2026-11-30");
 });

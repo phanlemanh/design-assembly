@@ -775,21 +775,41 @@ export function stampVersions(root, now) {
   };
 }
 
-// The steps of the stamp, oldest first, that no entry of the release notes marks `upgrade FROM ->
-// TO`. A step to or before the version the setup marks is the setup's own, and owes none.
-export function uncoveredSteps(versions, notesText) {
+// Whether a step of the stamp goes forward: a step back (a merge that brought an older stamp
+// in) is no upgrade, and owes no entry.
+export function isForward(from, to) {
+  const [a, b] = [from, to].map((one) => String(one).split(".").map(Number));
+  const at = a.findIndex((part, index) => part !== b[index]);
+  return at !== -1 && (b[at] ?? 0) > (a[at] ?? 0);
+}
+
+// The steps of the stamp git keeps, oldest first, read against the release notes: `before`, how
+// many forward steps came before the notes began (to the version the setup marks, or the end of
+// the range `before-notes FROM -> TO` the first entry marks; they owe no entry), `since`, the
+// forward steps after it, and `owed`, those of them no entry marks `upgrade FROM -> TO`.
+export function notedSteps(versions, notesText) {
   const markers = parseNotes(notesText).entries.flatMap((entry) => entry.markers);
   const upgrades = new Set(
     markers.filter((one) => one.kind === "upgrade").map((one) => `${one.from} -> ${one.to}`),
   );
-  const setup = markers.findLast((one) => one.kind === "setup")?.to ?? null;
-  const start = setup === null ? 0 : Math.max(0, versions.lastIndexOf(setup));
-  return versions
-    .slice(start)
-    .slice(1)
-    .map((to, index) => [versions[start + index], to])
-    .filter(([from, to]) => !upgrades.has(`${from} -> ${to}`));
+  const began = markers.findLast((one) => one.kind === "setup" || one.kind === "before-notes");
+  const start = began?.to ? Math.max(0, versions.lastIndexOf(began.to)) : 0;
+  const forward = (list, offset) =>
+    list
+      .slice(1)
+      .map((to, index) => [versions[offset + index], to])
+      .filter(([from, to]) => isForward(from, to));
+  const before = forward(versions.slice(0, start + 1), 0);
+  const since = forward(versions.slice(start), start);
+  return {
+    before: before.length,
+    since: since.length,
+    owed: since.filter(([from, to]) => !upgrades.has(`${from} -> ${to}`)),
+  };
 }
+
+// The forward steps of the stamp after the notes began that no entry marks yet.
+export const uncoveredSteps = (versions, notesText) => notedSteps(versions, notesText).owed;
 
 export function versionPart(facts) {
   const { root } = facts;
@@ -833,7 +853,8 @@ export function versionPart(facts) {
       ? `${RELEASE_NOTES} is not there`
       : `${RELEASE_NOTES} holds the design system's release ${release} (${release} entries)`;
   if (versions.length > 1) {
-    const unnoted = uncoveredSteps(versions, notesText);
+    const steps = notedSteps(versions, notesText);
+    const unnoted = steps.owed;
     if (unnoted.length > 0) {
       return missing("P7", [
         ...said,
@@ -843,7 +864,9 @@ export function versionPart(facts) {
     }
     return verdict("P7", STATES.reached, [
       ...said,
-      `each upgrade git keeps of ${STAMP}, ${versions.length - 1} step(s), has its entry`,
+      steps.before > 0
+        ? `${steps.before} step(s) of ${STAMP} came before the release notes; since then each step, ${steps.since} step(s), has its entry`
+        : `each upgrade git keeps of ${STAMP}, ${steps.since} step(s), has its entry`,
       notes,
     ]);
   }

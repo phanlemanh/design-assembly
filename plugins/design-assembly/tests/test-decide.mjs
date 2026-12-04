@@ -272,7 +272,7 @@ test("--only narrows the sheet, the data and the exit code to the questions name
   assert.match(stranger.stderr, /^design-assembly: .*Q9/);
 });
 
-test("an answers file is one line per answer: the id, then giữ, bác with a sentence, or a value", () => {
+test("an answers file is one line per answer: the id, then giữ, bác with a sentence, or a value; the whole answer is kept as text", () => {
   const read = parseAnswers(
     [
       "# what the owner said on the call",
@@ -289,15 +289,30 @@ test("an answers file is one line per answer: the id, then giữ, bác with a se
     ].join("\n"),
   );
   assert.deepEqual(read, [
-    { id: "A1", answer: "keep", said: null },
-    { id: "A2", answer: "keep", said: null },
-    { id: "A3", answer: "keep", said: null },
-    { id: "A4", answer: "keep", said: null },
-    { id: "B1", answer: "refuse", said: "Đổi màn mẫu thứ hai thành «mục sắp hết hạn»" },
-    { id: "B2", answer: "refuse", said: null },
-    { id: "B3", answer: "refuse", said: "say it in English" },
-    { id: "C1", answer: "value", said: "Màn thật" },
-    { id: "C2", answer: "keep", said: "nhưng làm sau lát đầu" },
+    { id: "A1", answer: "keep", said: null, text: "giữ" },
+    { id: "A2", answer: "keep", said: null, text: "Giữ" },
+    { id: "A3", answer: "keep", said: null, text: "keep" },
+    { id: "A4", answer: "keep", said: null, text: "giữ" },
+    {
+      id: "B1",
+      answer: "refuse",
+      said: "Đổi màn mẫu thứ hai thành «mục sắp hết hạn»",
+      text: "bác Đổi màn mẫu thứ hai thành «mục sắp hết hạn»",
+    },
+    { id: "B2", answer: "refuse", said: null, text: "bác" },
+    {
+      id: "B3",
+      answer: "refuse",
+      said: "say it in English",
+      text: "refuse say it in English",
+    },
+    { id: "C1", answer: "value", said: "Màn thật", text: "Màn thật" },
+    {
+      id: "C2",
+      answer: "keep",
+      said: "nhưng làm sau lát đầu",
+      text: "giữ nhưng làm sau lát đầu",
+    },
   ]);
   // A line with an id and nothing after it is not an answer, and an id is answered once.
   assert.throws(() => parseAnswers("A1\n"), /line 1.*no answer/);

@@ -31,6 +31,7 @@ import path from "node:path";
 import process, { argv, cwd, stderr, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { localDay } from "./governance.mjs";
 import { notesWith, RELEASE_NOTES } from "./release-notes.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
@@ -159,7 +160,7 @@ export function answerProblem(call, screenIds) {
 // Writes the answer into the repository at `root`, or refuses. Gives the file, the row and how
 // many rows it replaced.
 export function recordAnswer(root, call) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const on = call.on ?? today;
   if (!isDay(on)) {
     throw new Refusal(
@@ -215,7 +216,7 @@ function screensOf(root, row, keys = {}) {
 // The answer as the ledger would hold it, or a refusal, and nothing written: the file, its text
 // with the row, the row and how many rows it replaces. `on` is the day the words were said, today
 // unless a caller that writes the words of another day says so (the decision sheet, spec 0024).
-export function answerText(root, call, on = new Date().toISOString().slice(0, 10)) {
+export function answerText(root, call, on = localDay()) {
   const screens = ledgerText(root);
   const screenIds =
     screens === null
@@ -362,7 +363,7 @@ export function recordWaiting(root, call) {
     root,
     RELEASE_NOTES,
     notesWith(root, {
-      on: new Date().toISOString().slice(0, 10),
+      on: localDay(),
       title: `rows proposed for every entity, waiting on ${id}`,
       what: rows.map((row) => `\`structure:*/${row.task}\` ${row.surface}, ${row.mode}`).join("; "),
       why: `the question ${id} proposes them; the owner's words replace them`,

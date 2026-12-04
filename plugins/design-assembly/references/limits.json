@@ -8995,7 +8995,7 @@
       "opened": "2026-12-04",
       "where": ["spec 0029", "scripts/upgrade.mjs"],
       "status": "open",
-      "note": "Upgrade writes no ledger row, so a row the plugin holds in a repository set up before spec 0029 gains what it serves only when the guide runs again; until then a proposal that names it reads its purpose from the plugin's standard decisions, and says so."
+      "note": "Upgrade writes no ledger row, so a row the plugin holds in a repository set up before spec 0029 gains what it serves only when the guide runs again; until then a proposal that names it reads its purpose from the plugin's standard decisions, and says so. That later run writes `serves` and raises the ledger to shape 2 and nothing else; the check of the release notes does not count it as a change of a rule, so the branch owes no entry, by d0171."
     },
     {
       "id": "structure-record-notes-name-no-one",

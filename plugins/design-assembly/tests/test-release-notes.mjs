@@ -21,9 +21,19 @@ import {
   systemRelease,
 } from "../templates/tools/design-assembly/release-notes.mjs";
 import { briefRepository, commitAll, git } from "./helpers/brief-repo.mjs";
+import {
+  cleanup,
+  gate,
+  git as coreGit,
+  guided,
+  LEDGER,
+  listIn,
+  run,
+} from "./helpers/core-family.mjs";
 
 const removals = [];
 after(() => removals.forEach((remove) => remove()));
+after(cleanup);
 const sample = () => {
   const made = briefRepository();
   removals.push(made.remove);
@@ -147,4 +157,31 @@ test("the check is a kind of the tool, seen failing on a changed copy", () => {
   const state = { releaseNotes: notesFacts(withNotes(), { fetch: false }) };
   assert.equal(kind.run(state, RELEASE_NOTES_CHECK), null);
   assert.ok(kind.run(kind.change(state, RELEASE_NOTES_CHECK), RELEASE_NOTES_CHECK));
+});
+
+// A repository set up before spec 0029: its ledger holds no `serves` and is of shape 1. The first
+// run of the guide after the upgrade writes what each rule it holds serves, and raises the shape;
+// no rule says anything else, so the branch owes no entry and the gate stays green.
+test("review: a branch that only adds what each rule serves, and raises the ledger's shape, changes no rule", () => {
+  const dir = guided();
+  const before = text(dir, LEDGER)
+    .replace(/^version: 2$/m, "version: 1")
+    .replace(/^ {4}serves: .*\n/gm, "");
+  put(dir, LEDGER, before);
+  put(
+    dir,
+    RELEASE_NOTES,
+    addEntry(null, entry("the design system set up", { marker: { kind: "setup", to: "0.121.0" } })),
+  );
+  coreGit(dir, "init", "--quiet", "--initial-branch", "main");
+  coreGit(dir, "add", "--all");
+  coreGit(dir, "commit", "--quiet", "--message", "set up before spec 0029");
+  coreGit(dir, "checkout", "--quiet", "-b", "work");
+  const applied = run("apply.mjs", ["--target", dir], listIn());
+  assert.equal(applied.status, 0, applied.stdout + applied.stderr);
+  assert.match(text(dir, LEDGER), /^ {4}serves: /m);
+  assert.match(text(dir, LEDGER), /^version: 2$/m);
+  assert.equal(problemOf(dir), null);
+  const green = gate(dir);
+  assert.doesNotMatch(green.stdout + green.stderr, /release-notes:/);
 });

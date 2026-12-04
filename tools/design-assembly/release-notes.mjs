@@ -39,6 +39,8 @@ export const LABELS = {
   screens: "screens to bring over",
   none: "none",
   plugin: "plugin",
+  // The line of the first entry of a repository upgraded before the notes began; {n} is a count.
+  beforeNotes: "{n} upgrade step(s) came before the release notes",
 };
 
 const DECISIONS = "design/decisions.yaml";
@@ -146,8 +148,10 @@ export function notesWith(root, entry) {
 // gives a file's text or null, `at.list(folder)` the names of its files.
 export function rulesOf(at) {
   const rules = new Map();
+  // What a row serves is said about the rule, not part of it, and the ledger's shape number is no
+  // row: a branch that only writes `serves` and raises the shape changes no rule.
   for (const row of parseLedger(at.text(DECISIONS) ?? "")) {
-    if (row.id) rules.set(`decision:${row.id}`, JSON.stringify(row));
+    if (row.id) rules.set(`decision:${row.id}`, JSON.stringify({ ...row, serves: undefined }));
   }
   for (const row of structureRows(at)) {
     rules.set(`structure:${row.entity}/${row.task}`, JSON.stringify(row));

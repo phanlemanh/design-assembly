@@ -264,9 +264,11 @@ it stands first, gate green; then propose the change:
   and stops nothing; the sheet shows it apart, as a card, and does not count it.
 - It refuses, writing nothing: a rule that is not there, no `--why`, a screen outside the ledger of
   screens, a rule with a proposal that waits, and a change the owner refused, naming the row.
-- The owner answers at the next verdict: `ID nhận [words]` changes the rule for every screen it
-  reaches, through the rule's own writer; `ID bác: words` writes a judgment with the words, which
-  the brief of each screen the rule reaches carries. Both add an entry to `design/release-notes.md`.
+- The owner answers at the next verdict: `ID nhận[: words]` (or `taken`) changes the rule for every
+  screen it reaches, through the rule's own writer; `ID bác: words` writes a judgment with the
+  words, which the brief of each screen the rule reaches carries. Only «nhận» alone or before «:»
+  or «,» takes it: any other answer («giữ nguyên», «nhận xét: …») refuses it, with the whole answer
+  as the words. Both add an entry to `design/release-notes.md`.
 
 ## 7. With `--json`
 

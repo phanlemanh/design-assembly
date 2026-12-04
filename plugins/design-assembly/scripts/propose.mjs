@@ -16,6 +16,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { localDay } from "../templates/tools/design-assembly/governance.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import {
   LAYERS as ROW_LAYERS,
@@ -62,12 +63,14 @@ const CELLS = ["surface", "mode", "pattern", "then", "save", "entry", "screen"];
 // What a note of the decisions ledger cannot keep: its readers undo no escape.
 const UNKEPT = /["\\]/;
 // The words of the owner's answer to a proposal, in the two languages the sheet is answered in.
+// Only «nhận» (nhan, taken) takes one, alone or before «:» or «,»: «giữ nguyên» and «nhận xét» are
+// not it, and an answer that does not take a proposal refuses it.
 const AFTER = "(?:$|\\s*[:,]\\s*|\\s+)";
 const REFUSED = new RegExp(
-  `^(?:bác|bac|chưa\\s+nhận|chua\\s+nhan|refuse|refused|not\\s+taken)${AFTER}`,
+  `^(?:bác|bac|chưa\\s+nhận|chua\\s+nhan|refuse|refused|not\\s+taken|not-taken)${AFTER}`,
   "iu",
 );
-const TAKEN = new RegExp(`^(?:nhận|nhan|giữ|giu|taken|take|keep)${AFTER}`, "iu");
+const TAKEN = /^(?:nhận|nhan|taken)(?:$|\s*[:,]\s*)/iu;
 
 const readText = (root, file) => {
   const full = path.join(root, file);
@@ -367,27 +370,19 @@ export function proposeOf(root, state, call) {
   };
 }
 
-const today = () => {
-  const now = new Date();
-  const two = (value) => String(value).padStart(2, "0");
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-};
+// Today where the command runs: the one day every writer of the repository says.
+const today = () => localDay();
 
-// The owner's answer to a proposal, from a line of the answers file: taken or refused, and the
-// words after it. Null where the line says neither.
-export function proposalAnswerOf({ answer, said }) {
-  const words = (text) => (text && text.trim() !== "" ? text.trim() : null);
-  if (answer === "keep") return { answer: "taken", said: words(said) };
-  if (answer === "refuse") return { answer: "refused", said: words(said) };
-  if (answer !== "value") return null;
-  for (const [pattern, kind] of [
-    [REFUSED, "refused"],
-    [TAKEN, "taken"],
-  ]) {
-    const found = pattern.exec(said);
-    if (found) return { answer: kind, said: words(said.slice(found[0].length)) };
-  }
-  return null;
+// The owner's answer to a proposal, from a line of the answers file (`text`, the whole answer
+// after the id): taken only by «nhận» alone or before «:» or «,», with the words after it; any
+// other answer refuses it, with the words after «bác» or «chưa nhận», or the whole answer.
+export function proposalAnswerOf({ answer, said, text }) {
+  const words = (value) => (value && value.trim() !== "" ? value.trim() : null);
+  const whole = (text ?? (answer === "value" ? said : null) ?? "").normalize("NFC").trim();
+  const taken = TAKEN.exec(whole);
+  if (taken) return { answer: "taken", said: words(whole.slice(taken[0].length)) };
+  const refused = REFUSED.exec(whole);
+  return { answer: "refused", said: words(refused ? whole.slice(refused[0].length) : whole) };
 }
 
 // The id of the judgment an answer writes: the proposal's id without its prefix, and the answer.
@@ -585,7 +580,7 @@ export function proposalLines(result) {
   if (open.length > 0) {
     lines.push(
       "  to answer, one line per proposal in the --answers file:",
-      "    ID nhận [WORDS]     taken: the rule changes for every screen it reaches (or: taken)",
+      "    ID nhận[: WORDS]    taken: the rule changes for every screen it reaches (or: taken); any other answer refuses it",
       "    ID bác: WORDS       refused: your words become a row, and this change is not proposed again (or: refused)",
     );
   }

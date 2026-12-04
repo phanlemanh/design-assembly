@@ -1,0 +1,23 @@
+# Spec 0029 review fixes: the red run, before the code (2026-12-04)
+
+## 1. A proposal is taken only by «nhận»
+
+✖ review: «giữ luật như cũ» does not take a proposal; it is refused with those words (346.873958ms)
+✖ review: «giữ nguyên, không đổi» does not take a proposal; it is refused with those words (322.930334ms)
+✖ review: «keep» does not take a proposal; it is refused with those words (315.195834ms)
+✖ review: «nhận xét: chưa ổn» does not take a proposal; it is refused with those words (294.410375ms)
+
+## 2. Adding serves and raising the shape changes no rule
+
+  + 'release-notes: this branch changes 18 rule(s) (decision:checks-in-gate, decision:color-contrast, decision:column-align, decision:column-width, decision:conformance-level, …) and adds no entry on top of design/release-notes.md: say wh
+✖ review: a branch that only adds what each rule serves, and raises the ledger's shape, changes no rule (753.391875ms)
+
+## 3. The steps before the release notes, one range; and a rerun at the same version adds no entry
+
+✖ review: a rerun at the same version, with the tool's content changed, adds no entry (284.762375ms)
+✖ review: the first entry of a repository upgraded before the release notes marks the steps before them as one range, says how many, and marks no step back (1767.771709ms)
+
+## 4. Today is the local day
+
+✖ review: at 01:00 in Asia/Ho_Chi_Minh, --on today is today, and without it the row carries today (46.457791ms)
+✖ review: the entry of an upgrade at 01:00 in Asia/Ho_Chi_Minh carries the day there (393.536542ms)

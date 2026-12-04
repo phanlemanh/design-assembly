@@ -334,8 +334,9 @@ export function parseAnswers(text) {
     }
     const [, word, more] = /^(\S+)(?:\s+(.*))?$/.exec(rest);
     const answer = WORDS[word.toLowerCase()];
-    if (answer) answers.push({ id, answer, said: more ?? null });
-    else answers.push({ id, answer: "value", said: rest });
+    // `text` keeps the whole answer: a proposal reads it word for word (propose.mjs).
+    if (answer) answers.push({ id, answer, said: more ?? null, text: rest });
+    else answers.push({ id, answer: "value", said: rest, text: rest });
   }
   return answers;
 }

@@ -300,6 +300,25 @@ test("criterion 3: taken, a choice proposal writes the blueprint as change --to 
   assert.equal(text(dir, NOTES).match(/^## /gm)?.length, 2);
 });
 
+// Only «nhận» (or nhan, taken), alone or before «:» or «,», takes a proposal. The natural ways to
+// refuse («giữ nguyên», «giữ luật như cũ») and a word that only starts like it («nhận xét») refuse
+// it, with the whole answer kept as the owner's words.
+for (const said of ["giữ nguyên, không đổi", "giữ luật như cũ", "nhận xét: chưa ổn", "keep"]) {
+  test(`review: «${said}» does not take a proposal; it is refused with those words`, () => {
+    const dir = sample();
+    assert.equal(propose(dir, ...STRUCTURE).status, 0);
+    const ran = answer(dir, `propose-structure-order-view-1 ${said}`);
+    assert.notEqual(ran.status, 2, ran.stderr);
+    assert.match(text(dir, "design/structure.yaml"), /surface: page/);
+    assert.equal(proposalOf(dir, "propose-structure-order-view-1").answer, "refused");
+    const row = parseLedger(text(dir, "design/decisions.yaml")).find(
+      (one) => one.id === "structure-order-view-1-refused",
+    );
+    assert.ok(row);
+    assert.ok(row.note.startsWith(`refused by ${OWNER} on ${DAY}: «${said}»`), row.note);
+  });
+}
+
 // ---- criterion 4 --------------------------------------------------------------------------------
 
 test("criterion 4: refused, a judgment with the owner's words, the day and the proposal's id, which the brief of a screen the rule reaches carries", () => {
