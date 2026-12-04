@@ -102,7 +102,9 @@ const store = (files = {}) =>
     "tools/kit/snapshot/filter-bar.json": json(ITEM),
     ...files,
   });
-const ask = (dir) => node(INTAKE, ["--target", dir, "--need", "narrow-list", "filter", "bar"]);
+// The owner's own call, which asks (spec 0027).
+const ask = (dir) =>
+  node(INTAKE, ["--target", dir, "--need", "narrow-list", "filter", "bar", "--ask"]);
 const candidate = (dir) =>
   JSON.parse(read(dir, "design/waiting/intake-narrow-list.json")).candidates.find(
     (item) => item.name === "filter-bar",

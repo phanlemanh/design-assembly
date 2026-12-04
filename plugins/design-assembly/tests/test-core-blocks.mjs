@@ -60,7 +60,9 @@ const core = (args, list) => run("core.mjs", args, list);
 const check = (place) => core(["--check", "--core", place], listIn());
 const find = (dir, list, ...args) => run("find.mjs", ["--target", dir, ...args], list);
 const found = (dir, list, ...words) => JSON.parse(find(dir, list, ...words, "--json").stdout);
-const intake = (dir, list, ...args) => run("intake.mjs", ["--target", dir, ...args], list);
+// The owner's own call (spec 0027): without --ask the builder takes the top of the ladder itself.
+const asking = (args) => (args.includes("--need") ? [...args, "--ask"] : args);
+const intake = (dir, list, ...args) => run("intake.mjs", ["--target", dir, ...asking(args)], list);
 const intakeJson = (dir, list, ...args) => {
   const done = intake(dir, list, ...args, "--json");
   return { status: done.status, stderr: done.stderr, result: JSON.parse(done.stdout || "null") };
@@ -1344,8 +1346,8 @@ test("criterion 1: on a repository of no family, find, intake and inventory ask 
       const calls = [
         ["find.mjs", ["--target", dir, "many", "rows"]],
         ["find.mjs", ["--target", dir, "many", "rows", "--json"]],
-        ["intake.mjs", ["--target", dir, "--need", "many-rows", "--dry-run"]],
-        ["intake.mjs", ["--target", dir, "--need", "many-rows", "--dry-run", "--json"]],
+        ["intake.mjs", ["--target", dir, "--need", "many-rows", "--ask", "--dry-run"]],
+        ["intake.mjs", ["--target", dir, "--need", "many-rows", "--ask", "--dry-run", "--json"]],
         ["inventory.mjs", ["--target", dir]],
         ["inventory.mjs", ["--target", dir, "--json"]],
       ];
@@ -1381,7 +1383,7 @@ test("criterion 1: on a repository of no family, find, intake and inventory ask 
         kind,
       );
       // Taking for real writes the question and nothing of a family.
-      const real = run("intake.mjs", ["--target", dir, "--need", "many-rows"], list);
+      const real = run("intake.mjs", ["--target", dir, "--need", "many-rows", "--ask"], list);
       assert.equal(real.status, 1, `${kind}: ${real.stderr}`);
       assert.ok(!existsSync(path.join(dir, PINNED_CORE.file)), kind);
       assert.ok(!existsSync(path.join(dir, "design/core")), kind);
@@ -1410,7 +1412,7 @@ test("criterion 20: from a separate working folder of git, the walk, the intake,
   };
   assert.equal(same("find.mjs", ["order", "rows"]).status, 0);
   assert.equal(
-    same("intake.mjs", ["--need", "many-orders", "order", "rows", "--dry-run"]).status,
+    same("intake.mjs", ["--need", "many-orders", "order", "rows", "--ask", "--dry-run"]).status,
     1,
   );
   assert.equal(same("inventory.mjs", []).status, 0);
@@ -1437,7 +1439,10 @@ test("no move of this slice reaches the network, and the family's name lands onl
       env: { DESIGN_ASSEMBLY_NETWORK_LOG: log },
     });
   assert.equal(guarded("find.mjs", ["order", "rows"]).status, 0);
-  assert.equal(guarded("intake.mjs", ["--need", "many-orders", "order", "rows"]).status, 1);
+  assert.equal(
+    guarded("intake.mjs", ["--need", "many-orders", "order", "rows", "--ask"]).status,
+    1,
+  );
   assert.equal(answerSheet(dir, "intake-many-orders keep", list).status <= 1, true);
   assert.equal(guarded("core.mjs", ["--take", "many-rows", "--need", "many-orders"]).status, 0);
   assert.equal(guarded("conform.mjs", ["--need", "many-orders"]).status, 0);
@@ -1464,4 +1469,27 @@ test("no move of this slice reaches the network, and the family's name lands onl
     const words = readFileSync(path.join(PLUGIN, file), "utf8").toLowerCase();
     assert.ok(!words.includes(FAMILY.toLowerCase()) && !words.includes("lantern"), file);
   }
+});
+
+// Review of 0027: the builder's own path takes a block of the family core too: it names the move
+// that takes it down and asks nothing, then the call with --file writes the row, chosen by the
+// builder and declared in the screen's list.
+test("spec 0027: without --ask a block of the core is named with its move, then taken in with --file, chosen by the builder", () => {
+  const { dir, list } = member();
+  const declared = (...args) =>
+    run("intake.mjs", ["--target", dir, "--need", OWN, "--screen", "orders", ...args], list);
+  const first = declared("order", "rows", "--json");
+  assert.equal(first.status, 1, first.stderr);
+  const said = JSON.parse(first.stdout);
+  assert.equal(said.rung, "family");
+  assert.equal(said.waiting, null);
+  assert.match(said.next, /core --take many-rows --need order-rows/);
+  assert.equal(existsSync(path.join(dir, "design/waiting", `intake-${OWN}.json`)), false);
+  const down = take(dir, list, "many-rows", "--need", OWN);
+  assert.equal(down.status, 0, down.stdout + down.stderr);
+  const done = declared("--file", MAIN);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  const row = blocksOf(dir).find((block) => block.need === OWN);
+  assert.equal(row.from, "core", JSON.stringify(row));
+  assert.match(row.approved_by, /the builder, declared in chosen:orders/);
 });

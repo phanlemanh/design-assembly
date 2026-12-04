@@ -45,7 +45,9 @@ after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true }))
 
 const read = (dir, file) => readFileSync(path.join(dir, file), "utf8");
 const node = (script, args) => spawnSync(execPath, [script, ...args], { encoding: "utf8" });
-const intake = (dir, ...args) => node(INTAKE, ["--target", dir, ...args]);
+// The owner's own call, which asks: these tests are about what the owner is asked (spec 0027).
+const intake = (dir, ...args) =>
+  node(INTAKE, ["--target", dir, ...args, ...(args.includes("--need") ? ["--ask"] : [])]);
 function answer(dir, line) {
   const file = path.join(empty(), "answers.txt");
   writeFileSync(file, `${line}\n`);

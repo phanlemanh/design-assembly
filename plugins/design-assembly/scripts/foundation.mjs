@@ -22,9 +22,11 @@ import {
   adapterOf,
   buildOf,
 } from "../templates/tools/design-assembly/adapters/index.mjs";
+import { CONFORM_FOLDER } from "../templates/tools/design-assembly/contract.mjs";
 import { readIntakeLedger } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { LEDGER, parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import { joinFound, readFragments } from "../templates/tools/design-assembly/screen-fragments.mjs";
+import { EVERY_ENTITY, readStructure } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import {
   KINDS_FOLDER,
   PART_UNIT,
@@ -74,6 +76,24 @@ const RECORD_LOOKS =
     .layers?.find((layer) => layer.id === "patterns")
     ?.choices?.find((choice) => choice.key === "record_panel")?.options ?? {};
 const DEFAULT_LAYOUT = "beside";
+// How a record opens, by the surface the structure ledger decides for viewing one (spec 0027): a
+// dialog is the sheet over the list, a panel the pane beside it, a page takes the list's place.
+const LAYOUT_OF_SURFACE = { dialog: "over", panel: "beside", page: "in-place" };
+
+// How a record opens, as the owner decided it in the structure ledger's row of viewing a record
+// for every entity; null where no such row says.
+export function decidedRecordLayout(root) {
+  let structure;
+  try {
+    structure = readStructure(root);
+  } catch {
+    return null;
+  }
+  const row = (structure?.rows ?? []).find(
+    (item) => String(item?.entity) === EVERY_ENTITY && String(item?.task) === "view",
+  );
+  return LAYOUT_OF_SURFACE[String(row?.surface)] ?? null;
+}
 // The owned frame's file name, which a frame of the repository's own does not draw.
 const OWNED_FRAME = "app-frame";
 // A frame draws the region a person moves between screens from.
@@ -334,6 +354,10 @@ function sourceFor(need, { root, named, registries, ledger, ownFrame, installed,
     const version = typeof source.pin?.version === "string" ? source.pin.version : null;
     const pin = version ? `${registry}@${version}` : registry;
     const text = read(root, near.file) ?? "";
+    const hash = createHash("sha256").update(text).digest("hex");
+    // The block is taken as it is installed: its conform record holds the file as taken and as
+    // conformed alike, with no patch and nothing let off (spec 0027, what spec 0026 left).
+    const conform = `${CONFORM_FOLDER}/${need}.json`;
     return {
       kind,
       registry,
@@ -349,7 +373,21 @@ function sourceFor(need, { root, named, registries, ledger, ownFrame, installed,
         pin,
         need,
         approved: today(),
-        taken: createHash("sha256").update(text).digest("hex"),
+        taken: hash,
+        conform,
+      },
+      record: {
+        file: conform,
+        data: {
+          version: 1,
+          need,
+          source: source.id,
+          item: near.item.name,
+          taken: [{ file: near.file, sha256: hash }],
+          conformed: [{ file: near.file, sha256: hash }],
+          patches: [],
+          exemptions: [],
+        },
       },
     };
   };
@@ -508,6 +546,10 @@ export function foundationPlan(
     sources[need] = page.source;
     if (source?.row && !(ledger?.blocks ?? []).some((row) => row?.need === need)) {
       rows.push(source.row);
+      // A record the repository has already is its own, and kept.
+      if (source.record && read(root, source.record.file) === null) {
+        files[source.record.file] = `${JSON.stringify(source.record.data, null, 2)}\n`;
+      }
     }
     if (source?.kind === "running") runningRow(need, main, exportedName(read(root, main)));
     said.push(

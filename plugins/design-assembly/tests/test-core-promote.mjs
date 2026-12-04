@@ -145,7 +145,7 @@ test("only a block with a row may be promoted: a need or a file with none is ref
     assert.equal(refused.status, 2, named);
     assert.match(
       refused.stderr,
-      /a block gets its row when intake takes it in: find, then the owner's yes on the decision sheet, then intake --need NEED --file PATH/,
+      /a block gets its row when intake takes it in: find, then intake --need NEED --screen ID, which takes the top of the ladder, then intake --need NEED --file PATH/,
     );
     assert.match(refused.stderr, /Nothing was written/);
   }
@@ -371,7 +371,7 @@ test("after a promotion the core holds; a member that pins it finds the block at
   assert.equal(family.items, 1);
   // Asked, kept by the owner, taken down, taken in.
   assert.equal(
-    run("intake.mjs", ["--target", other, "--need", "filter-list", "bar"], list).status,
+    run("intake.mjs", ["--target", other, "--need", "filter-list", "bar", "--ask"], list).status,
     1,
   );
   assert.ok(answerSheet(other, "intake-filter-list keep", list).status <= 1);
@@ -476,7 +476,8 @@ test("in a package with no src/ folder, a block is promoted from where its row n
   );
   assert.equal(join(other, place, list).status, 0);
   assert.equal(
-    run("intake.mjs", ["--target", other, "--need", "filter-list", "filter", "bar"], list).status,
+    run("intake.mjs", ["--target", other, "--need", "filter-list", "filter", "bar", "--ask"], list)
+      .status,
     1,
   );
   assert.ok(answerSheet(other, "intake-filter-list keep", list).status <= 1);

@@ -153,8 +153,9 @@ and `intake` read the family's needs from there, as of the pin.
 
 ### A block of the core
 
-`find` offers the blocks of the copy at tier 3, and `/design-assembly:intake` asks the owner which
-block answers a need. Once they kept a block of the core, take it down:
+`find` offers the blocks of the copy at tier 3, and `/design-assembly:intake` takes the top of the
+ladder for a need and declares it (the owner is asked only with `--ask`). Once a block of the core
+is taken, take it down:
 `core.mjs --target <repo> --take <block> [--need <key>] [--to DIR] [--dry-run]`, where `<block>` is
 the block's need in the core and `<key>` the repository's own need when it is another. It copies
 the files out of the copy, fetches nothing, starts the conform record, and says the intake call that

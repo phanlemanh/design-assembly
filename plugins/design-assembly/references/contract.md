@@ -248,6 +248,9 @@ dashes) and `approved` (the day it was approved, `YYYY-MM-DD`), and may have `pi
 the source it came from), `description` (the need in one plain sentence), `record` (the record of
 the round that took it in) and `approved_by`. A repository may keep keys of its own on a block or
 beside the blocks. A need has one answer, so the gate fails when two blocks name one need.
+`approved_by` names the person who answered when the owner was asked; a block the builder took at
+the top of the ladder (spec 0027) says `the builder`, and `, declared in chosen:<screen>` when it was
+taken for a screen, never a person's name, and `approved` is the day it was taken.
 
 A repository that already spells these keys its own way says so beside the blocks under `keys`,
 such as `{ blocks: <its list>, need: <its key>, approved: <its key> }`: every reader then takes the

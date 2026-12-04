@@ -46,7 +46,7 @@ const NOTHING = ". Nothing was written";
 export const DEFAULT_ADAPTERS = ["components", "source"];
 // How a block gets a row of the intake ledger, said when a file has none.
 export const HOW_A_ROW =
-  "a block gets its row when intake takes it in: find, then the owner's yes on the decision sheet, then intake --need NEED --file PATH; a file with no row is the repository's code, not a block of its store";
+  "a block gets its row when intake takes it in: find, then intake --need NEED --screen ID, which takes the top of the ladder, then intake --need NEED --file PATH; a file with no row is the repository's code, not a block of its store";
 // What the store's entry of a block promoted on the owner's word says until a second repository
 // uses it.
 export const NO_SECOND_USE = "no second use yet";

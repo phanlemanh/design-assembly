@@ -1,0 +1,129 @@
+# Spec 0027 (item 26.6): the tests the spec names, run red on plugin 0.119.0 before any code
+# 4b89127, v26.7.0. The spec says 0.118.0: main had moved to 0.119.0 (spec 0026, PR 281) before
+# this branch was cut, so the red run is on 0.119.0, the base this branch builds on.
+# test-builder-reach.mjs is red at its import: scripts/builder-plugs.mjs, the reader of the plug rows
+# for the rules page and the brief, does not exist yet (no script reads a plug- row for a builder).
+# Lines are the failing tests and the first line of each failure; passing older tests are left out.
+
+## node --test tests/test-builder-reach.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-builder-contract/plugins/design-assembly/scripts/builder-plugs.mjs' imported from /Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-builder-contract/plugins/design-assembly/tests/test-builder-reach.mjs
+✖ tests/test-builder-reach.mjs (47.37ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ tests/test-builder-reach.mjs (47.37ms)
+
+## node --test tests/test-choose-and-declare.mjs
+✔ criterion 7 in a repository: red until the list is declared, even an empty one (2042.110875ms)
+✔ criterion 7, regression: adopting again and upgrading turn no line of the gate red (1149.862625ms)
+✔ criterion 8, regression: an owner's call stops the builder, and the wall is red until that item is kept (384.304167ms)
+✔ criterion 8, regression: an easy question that waits already is read and answered as before (376.580292ms)
+✔ criterion 9, after review: a tag that ends its line, a named export list, and a quoted screen id are all read (0.310416ms)
+✖ spec 0027, criterion 3: a screen of this branch whose list does not rest on the chosen plug is red, naming the screen and the plug (0.373792ms)
+✖ spec 0027, criterion 8: a component this branch writes outside the library, that a screen uses and the ledger lacks, is red with its file and name (0.093542ms)
+ℹ tests 26
+ℹ pass 24
+ℹ fail 2
+✖ failing tests:
+✖ spec 0027, criterion 3: a screen of this branch whose list does not rest on the chosen plug is red, naming the screen and the plug (0.373792ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type object (null)
+✖ spec 0027, criterion 8: a component this branch writes outside the library, that a screen uses and the ledger lacks, is red with its file and name (0.093542ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type object (null)
+
+## node --test tests/test-structure-rules.mjs
+  VIEW_OPEN,
+SyntaxError: The requested module '../templates/tools/design-assembly/structure-rules.mjs' does not provide an export named 'VIEW_OPEN'
+✖ tests/test-structure-rules.mjs (38.5065ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ tests/test-structure-rules.mjs (38.5065ms)
+
+## node --test tests/test-brief-layout.mjs
+✖ spec 0027, criterion 6: a panel stands beside the list, which can still be pressed, and the slot names WithRecord where the repository has it (139.668333ms)
+✖ spec 0027, criterion 6: a dialog covers the list and blocks it, and the template the row names says where it comes from (130.522708ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+✖ spec 0027, criterion 6: a panel stands beside the list, which can still be pressed, and the slot names WithRecord where the repository has it (139.668333ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /stands beside the list/. Input:
+✖ spec 0027, criterion 6: a dialog covers the list and blocks it, and the template the row names says where it comes from (130.522708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /covers the list and blocks it until it closes/. Input:
+
+## node --test tests/test-intake.mjs
+✔ made by hand, the row says the words searched and the nearest thing the stores hold (spec 0015, criterion 11) (888.036917ms)
+✖ spec 0027, criterion 5: a need with a candidate takes the top of the ladder, writes its row, asks nothing and ends with 0 (61.794667ms)
+✖ spec 0027, criterion 5: the source the owner named stands before every other, the starter kit too (75.283333ms)
+✖ spec 0027, criterion 5: with no candidate, the block is made by hand with its reason, and still nothing is asked (74.485083ms)
+ℹ tests 4
+ℹ pass 1
+ℹ fail 3
+✖ failing tests:
+✖ spec 0027, criterion 5: a need with a candidate takes the top of the ladder, writes its row, asks nothing and ends with 0 (61.794667ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --screen is not a flag of this command
+✖ spec 0027, criterion 5: the source the owner named stands before every other, the starter kit too (75.283333ms)
+  TypeError: Cannot read properties of null (reading 'name')
+✖ spec 0027, criterion 5: with no candidate, the block is made by hand with its reason, and still nothing is asked (74.485083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+## node --test tests/test-foundation-sources.mjs
+✖ spec 0027: a block the machine picks gets its conform record, and its row names it (205.478458ms)
+✖ spec 0027: the record sheet the foundation lays follows the row the owner decided for viewing a record (162.317125ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+✖ spec 0027: a block the machine picks gets its conform record, and its row names it (205.478458ms)
+  AssertionError [ERR_ASSERTION]: app-shell
+✖ spec 0027: the record sheet the foundation lays follows the row the owner decided for viewing a record (162.317125ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+
+
+# ---- Review of 0027, on 7bc8406 (main merged in), before the fixes --------------------------------
+# Five tests the review asked for, red before their code: a component nested one level under a screen
+# and under an app router's page (the gate read only the top-level screen files); the builder's path
+# without --screen (it wrote a row no screen's list declares); plugs writing a row and not the rules
+# page; and a block of the family core on the builder's path. That last one failed first on the
+# test's own pattern for the move (fixed in the test); run again before the code, its real red was
+# the row written with --file: source by-hand and no `from: core`, since the walk no longer offers a
+# block whose files were taken down.
+
+## node --test --test-name-pattern=... tests/test-choose-and-declare.mjs tests/test-core-blocks.mjs tests/test-intake.mjs tests/test-plugs.mjs
+✖ failing tests:
+test at tests/test-choose-and-declare.mjs:713:1
+✖ spec 0027, criterion 8: a component nested one level under a screen is red, as the one the screen uses (2.502166ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /src\/customers\/CustomerSheet\.tsx:1: CustomerSheet/. Input:
+test at tests/test-choose-and-declare.mjs:728:1
+✖ spec 0027, criterion 8: a component under an app router's page, one folder down, is red (0.277ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /app\/customers\/view\/ClientRow\.tsx:1: ClientRow/. Input:
+test at tests/test-core-blocks.mjs:1477:1
+✖ spec 0027: without --ask a block of the core is named with its move, then taken in with --file, chosen by the builder (208.354458ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /core\.mjs --target .* --take many-rows/. Input:
+test at tests/test-intake.mjs:905:1
+✖ spec 0027: the builder's path without --screen is refused and writes nothing (88.876125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  0 !== 2
+test at tests/test-plugs.mjs:1268:1
+✖ spec 0027: writing a plug row rewrites the plug section of the rules page, and writes no page where there is none (11.840917ms)
+  AssertionError [ERR_ASSERTION]: ---
+  - A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.
+  - Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.
+  0 !== 1
+## the family-core test again, its pattern fixed, before the code
+AssertionError [ERR_ASSERTION]: {"name":"OrderRows","file":"src/components/order-rows.tsx","source":"by-hand","need":"order-rows",...,"approved_by":"the builder, declared in chosen:orders",...}
+  + undefined
+  - 'core'
+
+# ---- Re-review of 0027, on 4e7aaa8, before the fix -------------------------------------------------
+# A screen is not a component: the view an app router's page renders as its root, in a file only that
+# page uses, is the screen itself. Red: the gate flagged CustomersView. The two tests that hold what
+# stays red (ClientRow, which the view imports; a view two pages render) were green before and after.
+
+## node --test --test-name-pattern="criterion 8" tests/test-choose-and-declare.mjs
+✖ failing tests:
+test at tests/test-choose-and-declare.mjs:731:1
+✖ spec 0027, criterion 8: a component under an app router's page, one folder down, is red (0.52225ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /CustomersView\.tsx:\d+: CustomersView/. Input:

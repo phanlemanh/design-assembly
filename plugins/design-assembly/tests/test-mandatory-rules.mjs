@@ -37,7 +37,9 @@ after(cleanUp);
 
 const read = (dir, file) => readFileSync(path.join(dir, file), "utf8");
 const node = (script, args) => spawnSync(execPath, [script, ...args], { encoding: "utf8" });
-const intake = (dir, ...args) => node(INTAKE, ["--target", dir, ...args]);
+// The owner's own call, which asks: these tests are about what the owner is asked (spec 0027).
+const intake = (dir, ...args) =>
+  node(INTAKE, ["--target", dir, ...args, ...(args.includes("--need") ? ["--ask"] : [])]);
 const conform = (dir, ...args) =>
   node(CONFORM, ["--target", dir, "--need", "narrow-list", ...args]);
 function answer(dir, line) {

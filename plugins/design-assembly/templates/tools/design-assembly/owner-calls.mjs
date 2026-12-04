@@ -30,7 +30,7 @@ import path from "node:path";
 import { env } from "node:process";
 
 import { inLibrary, VENDOR } from "./components.mjs";
-import { pastDay } from "./governance.mjs";
+import { importsOf, pastDay, resolveImport } from "./governance.mjs";
 import { parseLedger } from "./ledger.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
@@ -39,7 +39,7 @@ import {
   readScreenLedger,
   SCREEN_LEDGER,
 } from "./screen-ledger.mjs";
-import { NOT_A_KIND } from "./screens.mjs";
+import { NOT_A_KIND, screenFiles } from "./screens.mjs";
 import { ICON_SET_KIND, LOGO_KIND, SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
   choiceSaid,
@@ -651,6 +651,74 @@ function unanswered(row, { waiting, blueprint }) {
   return `${id}: a judgment this branch writes, which no person answered and no question asks; say in its note that a person has not confirmed it, and the decision sheet asks the owner`;
 }
 
+// The sockets a builder meets (spec 0027), each with the moment it is met, whether every screen
+// a branch builds meets it, and the plugs of this plugin there. A repository's gate reads the
+// decision ledger with no plugin beside it, so they stand here, and a test of the plugin holds them
+// equal to its capability table. Any other plug a row of the ledger names is one from outside.
+export const BUILDER_SOCKETS = {
+  "screen-build": {
+    name: "screen build",
+    when: "when you build or change a screen",
+    each_screen: true,
+    own: ["rules-page", "columns", "screen-fragments", "browser-test-by-role"],
+  },
+  content: {
+    name: "content",
+    when: "when you write or change the words a person reads",
+    each_screen: true,
+    own: [],
+  },
+  "design-review": {
+    name: "design review",
+    when: "when you review the design of a screen",
+    each_screen: false,
+    own: ["review", "gate"],
+  },
+  "accessibility-report": {
+    name: "accessibility report",
+    when: "when you report how accessible the product is",
+    each_screen: false,
+    own: [],
+  },
+};
+// What a row names for a socket the owner left empty.
+const NO_PLUG = "none";
+const PLUG_SOURCE = /^plug:([a-z0-9][a-z0-9-]*)$/;
+
+// The plugs from outside the owner chose at the sockets a builder meets, in the order of the
+// sockets: each with its socket, the plug and the row of the decision ledger that records it.
+export function outsidePlugs(rows) {
+  const found = [];
+  for (const [socket, about] of Object.entries(BUILDER_SOCKETS)) {
+    const id = `plug-${socket}`;
+    const row = (rows ?? []).find((item) => String(item?.id) === id);
+    const plug = PLUG_SOURCE.exec(String(row?.source ?? ""))?.[1];
+    if (!plug || plug === NO_PLUG || about.own.includes(plug)) continue;
+    found.push({ socket, plug, id });
+  }
+  return found;
+}
+
+// The choice of a list that says the screen used a plug, or why not: one that rests on its row.
+const restsOn = (list, id) =>
+  (list.choices ?? []).some((choice) => String(choice?.basis ?? "").includes(`decision:${id}`));
+
+// Each screen of this branch whose list does not say it used a plug from outside the owner chose
+// at a socket every screen meets, or why not (spec 0027, criterion 3).
+function unusedPlugs(rows, touched, lists) {
+  const owed = outsidePlugs(rows).filter((plug) => BUILDER_SOCKETS[plug.socket].each_screen);
+  const found = [];
+  for (const id of touched) {
+    for (const plug of owed) {
+      if (lists(id).some((list) => restsOn(list, plug.id))) continue;
+      found.push(
+        `screen ${id}: the owner chose ${plug.plug} at the ${BUILDER_SOCKETS[plug.socket].name} socket (decision:${plug.id}), and no list of this branch for the screen says it was used, or why not; declare it with decide --chosen --screen ${id} --choice '{"kind":"rules","what":"…","where":"FILE:LINE","basis":"decision:${plug.id}"}'`,
+      );
+    }
+  }
+  return found;
+}
+
 const waitingProblem = (waiting) =>
   waiting?.problem ? `the waiting list cannot be read: ${waiting.problem}` : null;
 
@@ -688,15 +756,17 @@ export function sheetProblem({
   // A screen this branch adds or changes was built on choices its builder made alone: the branch
   // declares them, in a list of its own for that screen, empty where there were none (spec 0024).
   const listsBefore = new Set(branch?.lists_before ?? []);
-  for (const id of branch?.screens_touched ?? []) {
-    const declared = (waiting?.chosen ?? []).some(
+  const listsOf = (id) =>
+    (waiting?.chosen ?? []).filter(
       (row) => row.item === chosenItem(id) && !listsBefore.has(row.id),
     );
-    if (declared) continue;
+  for (const id of branch?.screens_touched ?? []) {
+    if (listsOf(id).length > 0) continue;
     problems.push(
       `screen ${id}: this branch adds or changes its row of the ledger of screens, and declares no list of what its builder chose alone; declare it, empty where nothing was chosen alone, with decide --chosen --screen ${id}`,
     );
   }
+  problems.push(...unusedPlugs(rows, branch?.screens_touched ?? [], listsOf));
   const decided = new Set(rows.map((row) => String(row.id)));
   // The usual folders always, and the parts the settings give where they are known.
   const isLibrary = (file) => vendor(file) || inLibrary(file, library ?? []);
@@ -744,6 +814,7 @@ function countedProblems({ branch, sources, isLibrary, registry, behaviors, scre
   return [
     ...changed.flatMap((file) => styleColours(file, sources[file])),
     ...unregistered(changed, sources, isLibrary, registry),
+    ...writtenOutside(changed, sources, registry, isLibrary),
     ...untoldStates(branch?.screens_touched ?? [], behaviors, screens),
   ];
 }
@@ -795,6 +866,123 @@ function unregistered(changed, sources, isLibrary, registry) {
           found.push(
             `${file}:${index + 1}: ${tag[1]} is a component of the library the component ledger does not have`,
           );
+      }
+    });
+  }
+  return found;
+}
+
+// The files that draw a screen: the modules the code that lists the screens loads, and the pages
+// of an app router.
+const SCREEN_REGISTRIES = ["src/screens.ts", "src/screens.tsx"];
+const ROUTER_PAGE = /(^|\/)page\.[jt]sx$/;
+function screenFilesOf(sources) {
+  const registry = SCREEN_REGISTRIES.map((file) => sources[file]).find(
+    (text) => typeof text === "string",
+  );
+  let listed;
+  try {
+    listed = registry ? screenFiles(registry, sources).map((screen) => screen.file) : [];
+  } catch {
+    listed = [];
+  }
+  return [
+    ...new Set([
+      ...listed.filter(Boolean),
+      ...Object.keys(sources).filter((file) => ROUTER_PAGE.test(file)),
+    ]),
+  ];
+}
+
+// The files that draw a screen, and every file of the repository's own they import, however deep,
+// outside the component library: a sheet inside a table, a client view under an app router's page.
+function drawingFilesOf(sources, isLibrary) {
+  const seen = new Set();
+  const todo = screenFilesOf(sources);
+  while (todo.length > 0) {
+    const file = todo.pop();
+    if (seen.has(file) || typeof sources[file] !== "string") continue;
+    seen.add(file);
+    for (const name of importsOf(sources[file])) {
+      const next = resolveImport(file, name, sources, { wide: true });
+      if (next && !seen.has(next) && !isLibrary(next)) todo.push(next);
+    }
+  }
+  return [...seen];
+}
+
+// The view a screen file renders as its root, in a file only that screen file imports: the screen
+// itself, not a component of the library (decision 0169, a machine choice the owner can strike).
+// Each is `FILE NAME`. What the view imports is still followed and held. An entry of the screen
+// registry is already the screen's own module, so only an app router's page, a thin route that
+// renders the screen's view, is read here.
+function screenViewsOf(sources, isLibrary) {
+  const importers = new Map();
+  const resolved = new Map();
+  for (const [file, text] of Object.entries(sources)) {
+    if (typeof text !== "string") continue;
+    const targets = importsOf(text)
+      .map((name) => resolveImport(file, name, sources, { wide: true }))
+      .filter((target) => target && !isLibrary(target));
+    resolved.set(file, targets);
+    for (const target of targets) {
+      importers.set(target, new Set([...(importers.get(target) ?? []), file]));
+    }
+  }
+  const views = new Set();
+  for (const screen of Object.keys(sources).filter((file) => ROUTER_PAGE.test(file))) {
+    if (typeof sources[screen] !== "string") continue;
+    const own = (resolved.get(screen) ?? []).filter(
+      (target) => importers.get(target)?.size === 1 && typeof sources[target] === "string",
+    );
+    const exports = (target) =>
+      [...sources[target].matchAll(EXPORTED_COMPONENT)].map((match) => match[1]);
+    const root = [...sources[screen].matchAll(JSX_TAG)]
+      .map((tag) => tag[1])
+      .find((name) => own.some((target) => exports(target).includes(name)));
+    if (!root) continue;
+    const home = own.find((target) => exports(target).includes(root));
+    views.add(`${home} ${root}`);
+  }
+  return views;
+}
+
+// The last word of a component's name, which says the need it answers: Table in CustomerTable.
+const needWord = (name) => /[A-Z][a-z0-9]*$/.exec(name)?.[0] ?? name;
+const usesTag = (text, name) =>
+  text.split("\n").some((line) => [...line.matchAll(JSX_TAG)].some((tag) => tag[1] === name));
+
+// A component this branch writes in a file outside the library, that a screen uses and the
+// component ledger does not have (spec 0027, answer 2a): every component a build writes goes into
+// the library and the ledger, so the next screen with the same need takes it. A component the
+// ledger has for the same need, by the last word of its name, is named.
+function writtenOutside(changed, sources, registry, isLibrary) {
+  if (registry === null || changed.length === 0) return [];
+  let known;
+  try {
+    known = (JSON.parse(registry).components ?? []).map((item) => item?.name).filter(Boolean);
+  } catch {
+    return [];
+  }
+  const screens = drawingFilesOf(sources, isLibrary);
+  const views = screenViewsOf(sources, isLibrary);
+  const found = [];
+  for (const file of changed) {
+    sources[file].split("\n").forEach((line, index) => {
+      for (const exported of line.matchAll(EXPORTED_COMPONENT)) {
+        const name = exported[1];
+        if (known.includes(name) || views.has(`${file} ${name}`)) continue;
+        const users = screens.filter(
+          (screen) =>
+            screen !== file &&
+            typeof sources[screen] === "string" &&
+            usesTag(sources[screen], name),
+        );
+        if (users.length === 0) continue;
+        const near = known.filter((other) => needWord(other) === needWord(name));
+        found.push(
+          `${file}:${index + 1}: ${name} is a component this branch writes outside the library, used by ${users.join(", ")}, and the component ledger does not have it; move it into the library, record it in the intake ledger, and run make design-components${near.length > 0 ? `, or use ${near.slice(0, 3).join(", ")}, which the ledger has for the same need` : ""}`,
+        );
       }
     });
   }

@@ -73,8 +73,8 @@ With nothing declared, the order above holds.
 - A **near** piece holds only some of the words. It is listed, and it never stops the search.
 - `searched` names every store: what was read, how many pieces, whether it answered, and why it
   could not be read or was not reached.
-- `next` says what to do: use the piece, or take a block in with `intake --need KEY`, which asks
-  the owner and records it in the intake ledger; or, in a member of a family, first ask the
+- `next` says what to do: use the piece, or take a block in with `intake --need KEY --screen ID`,
+  which takes the top of the ladder, records it in the intake ledger and says who chose it and when; or, in a member of a family, first ask the
   family's owner to promote the block another of its repositories already has.
 
 Words in one language do not match a catalog written in another. When nothing answers, try the

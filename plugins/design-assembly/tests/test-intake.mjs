@@ -50,7 +50,18 @@ const text = (dir, file) => readFileSync(path.join(dir, file), "utf8");
 const data = (dir, file) => JSON.parse(text(dir, file));
 const node = (script, args, options = {}) =>
   spawnSync(execPath, [script, ...args], { encoding: "utf8", ...options });
-const intake = (dir, ...args) => node(INTAKE, ["--target", dir, ...args]);
+// The owner's own call: the candidates go to the waiting list for the owner to pick from. A
+// builder's call takes the top of the ladder itself (spec 0027), as `declared` makes it.
+const asking = (args) => (args.includes("--need") ? [...args, "--ask"] : args);
+const intake = (dir, ...args) => node(INTAKE, ["--target", dir, ...asking(args)]);
+const declared = (dir, ...args) => {
+  const run = node(INTAKE, ["--target", dir, ...args, "--json"]);
+  return {
+    status: run.status,
+    stderr: run.stderr,
+    result: run.stdout ? JSON.parse(run.stdout) : null,
+  };
+};
 const intakeJson = (dir, ...args) => {
   const run = intake(dir, ...args, "--json");
   return {
@@ -801,4 +812,123 @@ test("a question about a need with no candidates says so, and nothing is written
   assert.equal(run.status, 2);
   assert.match(run.stderr, /no candidates/);
   assert.deepEqual(snapshot(dir), before);
+});
+
+// ---- spec 0027, criterion 5: intake chooses the top of the ladder and declares it ----------------
+
+const waitingNow = (dir) =>
+  existsSync(path.join(dir, "design/waiting")) ? readdirSync(path.join(dir, "design/waiting")) : [];
+// The kit holds a block for the need the starter kit answers too.
+const KIT_WITH_LABEL = json({
+  items: [
+    { name: "filter-bar", kind: "block", title: "Filter bar", description: "Narrow a list" },
+    {
+      name: "held-label",
+      kind: "component",
+      title: "Held label",
+      description: "Label while action waits",
+    },
+  ],
+});
+
+test("spec 0027, criterion 5: a need with a candidate takes the top of the ladder, writes its row, asks nothing and ends with 0", () => {
+  const dir = store();
+  const { status, result, stderr } = declared(
+    dir,
+    "--need",
+    "label-while-action-waits",
+    "--screen",
+    "items",
+  );
+  assert.equal(status, 0, stderr);
+  assert.equal(result.rung, "starter");
+  assert.equal(result.waiting, null);
+  assert.deepEqual(waitingNow(dir), []);
+  const row = blocksOf(dir).find((item) => item.need === "label-while-action-waits");
+  assert.equal(row.name, "HeldLabel");
+  assert.equal(row.from, "starter");
+  // Chosen by the builder, declared in the screen's list: no person's name.
+  assert.match(row.approved_by, /builder/);
+  assert.match(row.approved_by, /chosen:items/);
+  assert.doesNotMatch(row.approved_by, /The Owner/);
+  assert.deepEqual(shapeOf(dir), []);
+});
+
+test("spec 0027, criterion 5: the source the owner named stands before every other, the starter kit too", () => {
+  const dir = store({
+    "design/kit-catalog.json": KIT_WITH_LABEL,
+    "design/theme.json": json({ version: 1, checks: {}, foundation: { named: "@kit" } }),
+  });
+  const first = declared(
+    dir,
+    "--need",
+    "label-while-action-waits",
+    "label",
+    "while",
+    "action",
+    "--screen",
+    "items",
+  );
+  // The kit's block is taken: it waits for its file, and no question is written.
+  assert.equal(first.result.chosen.name, "held-label", JSON.stringify(first.result));
+  assert.equal(first.result.chosen.store, "sources/kit");
+  assert.deepEqual(waitingNow(dir), []);
+  put(dir, "src/components/narrow-list.tsx", COMPONENT("HeldLabel"));
+  conformed(dir, "src/components/narrow-list.tsx", "label-while-action-waits");
+  const conform = data(dir, "design/conform/label-while-action-waits.json");
+  put(
+    dir,
+    "design/conform/label-while-action-waits.json",
+    json({ ...conform, item: "held-label" }),
+  );
+  const taken = declared(
+    dir,
+    "--need",
+    "label-while-action-waits",
+    "label",
+    "while",
+    "action",
+    "--file",
+    "src/components/narrow-list.tsx",
+    "--screen",
+    "items",
+  );
+  assert.equal(taken.status, 0, taken.stderr);
+  const row = blocksOf(dir).find((item) => item.need === "label-while-action-waits");
+  assert.equal(row.from, "kit");
+  assert.equal(row.source, "held-label");
+  assert.match(row.approved_by, /builder/);
+  assert.deepEqual(waitingNow(dir), []);
+});
+
+test("spec 0027, criterion 5: with no candidate, the block is made by hand with its reason, and still nothing is asked", () => {
+  const dir = store();
+  const { status, result } = declared(
+    dir,
+    "--need",
+    "weather-map",
+    "weather",
+    "map",
+    "--screen",
+    "items",
+  );
+  assert.equal(status, 1);
+  assert.equal(result.rung, "by-hand");
+  assert.equal(result.waiting, null);
+  assert.match(result.next, /--file/);
+  assert.deepEqual(waitingNow(dir), []);
+});
+
+// Review of 0027: a block the builder takes is declared in a screen's list, so the call names the
+// screen; without one it is refused and writes nothing. --ask, the owner's own call, needs none.
+test("spec 0027: the builder's path without --screen is refused and writes nothing", () => {
+  const dir = store();
+  const before = blocksOf(dir).length;
+  const refused = node(INTAKE, ["--target", dir, "--need", "label-while-action-waits"]);
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /--screen/);
+  assert.equal(blocksOf(dir).length, before);
+  assert.deepEqual(waitingNow(dir), []);
+  const asked = intake(dir, "--need", "label-while-action-waits");
+  assert.equal(asked.status, 1, asked.stderr);
 });

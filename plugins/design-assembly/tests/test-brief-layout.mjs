@@ -345,3 +345,51 @@ test("a screen structure-facts does not know, and a repository with no source of
   assert.doesNotMatch(none.answer[0].says, /carries no entity and task/);
   assert.match(none.answer[0].says, /Nothing in the repository says which entities and tasks/);
 });
+
+// Spec 0027, criterion 6: the layout slot says the surface in the words a builder builds from, and
+// names the component the repository keeps for it.
+const viewOn = (surface, more = []) => [
+  "  - entity: Order",
+  "    task: view",
+  `    surface: ${surface}`,
+  "    mode: read",
+  ...more,
+  '    decided: "«as the owner said», 2026-12-04"',
+];
+const RECORD_PANEL = ["export function WithRecord() {", "  return null;", "}", ""].join("\n");
+
+test("spec 0027, criterion 6: a panel stands beside the list, which can still be pressed, and the slot names WithRecord where the repository has it", () => {
+  const dir = sample({
+    "design/structure.yaml": structure(viewOn("panel"), EDIT_ROW),
+    "design/patterns/record-panel.md": PANEL,
+    "src/components/record-panel.tsx": RECORD_PANEL,
+  });
+  const view = layoutOf(sheet(dir).result).answer.find((line) =>
+    line.says.startsWith("Order × view"),
+  );
+  assert.match(view.says, /stands beside the list/);
+  assert.match(view.says, /the list can still be pressed/);
+  assert.match(view.says, /nothing dims or blocks it/);
+  assert.match(view.says, /`WithRecord`/);
+  // Without the component, the words stand alone.
+  const bare = sample({
+    "design/structure.yaml": structure(viewOn("panel"), EDIT_ROW),
+    "design/patterns/record-panel.md": PANEL,
+  });
+  const alone = layoutOf(sheet(bare).result).answer.find((line) =>
+    line.says.startsWith("Order × view"),
+  );
+  assert.doesNotMatch(alone.says, /WithRecord/);
+});
+
+test("spec 0027, criterion 6: a dialog covers the list and blocks it, and the template the row names says where it comes from", () => {
+  const dir = sample({
+    "design/structure.yaml": structure(viewOn("dialog", ["    pattern: record-panel"]), EDIT_ROW),
+    "design/patterns/record-panel.md": PANEL,
+  });
+  const view = layoutOf(sheet(dir).result).answer.find((line) =>
+    line.says.startsWith("Order × view"),
+  );
+  assert.match(view.says, /covers the list and blocks it until it closes/);
+  assert.match(view.says, /`RecordPanel`/);
+});

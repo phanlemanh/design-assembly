@@ -14,6 +14,7 @@ import path from "node:path";
 import { stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { builderPlugsOf, PLUGS_SECTION } from "./builder-plugs.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { directionOf, directionProblem, directionsFor } from "./directions.mjs";
 import {
@@ -1808,6 +1809,22 @@ export const OWNER_CALLS = {
 // repository, and the command to run after each kind of change. Written from what is installed, so
 // it never names a rule that is not held or a file that is not there.
 export const RULES_PAGE = ".claude/rules/design-assembly.md";
+// The files the rules page is read for, where nothing says otherwise.
+export const RULES_PATHS = ["src/**/*.tsx"];
+export { PLUGS_SECTION };
+// The members a workspace declares, its applications first, each once.
+const workspaceMembers = (workspace) => [
+  ...new Set([...(workspace.apps ?? []), workspace.library].filter(Boolean)),
+];
+// The files the rules page is read for in the repository at `root`: every member of a workspace
+// the root declares (spec 0027: the builder opens its session at the root), else the package's
+// source folder.
+export function rulesPaths({ workspace = null, folder = "src" } = {}) {
+  if (workspace && typeof workspace.library === "string") {
+    return workspaceMembers(workspace).map((member) => `${member}/**/*.tsx`);
+  }
+  return folder === "src" ? RULES_PATHS : [folder === "." ? "**/*.tsx" : `${folder}/**/*.tsx`];
+}
 // The section of the rules page whose lines no check holds: a person reviews them.
 export const UNHELD_SECTION = "No check holds these: a person reviews them";
 // The words of the rules page that say what the gate takes as a button for an action: the brief
@@ -1845,7 +1862,7 @@ function fixedFirst(blueprint, asks) {
     // Whoever wrote it there: only a principle the owner fixed is theirs.
     unfixed.length > 0 &&
       `In the blueprint but not fixed by the owner, so settling nothing: ${named(unfixed)}.`,
-    `No check holds these lines: they are what every other choice rests on. Where a choice is still open, take what they favour and say which line it rests on. Where they do not speak, or pull two ways, the choice is the owner's${asks ? ": ask it as the section on the owner's questions says" : ""}. Never add a line here or reword one: only the owner fixes a principle or takes a direction.`,
+    `No check holds these lines: they are what every other choice rests on. Where a choice is still open, take what they favour and say which line it rests on. Where they do not speak, or pull two ways, settle the choice by the one rule of asking${asks ? ", in the section «Questions only the owner answers»" : ""}. Never add a line here or reword one: only the owner fixes a principle or takes a direction.`,
   ];
 }
 
@@ -1885,32 +1902,27 @@ export const SLOTS_IN_WORDS = NUMBER_WORDS[SLOT_COUNT] ?? String(SLOT_COUNT);
 // decides the rest alone. `asks` is whether the page has the section on the owner's questions to
 // point at; without it the call is named.
 const briefFirst = (asks) => [
-  ...briefFirstLines(),
+  ...briefFirstLines(asks),
   "",
-  `The ${SLOTS_IN_WORDS} slots are the choices every screen meets. They are not every question of the screen:`,
-  "a sheet with nothing open does not mean nothing is left to ask. Any other choice that no ledger,",
-  "component or page of a kind settles is still the owner's, and is asked one question each: the",
+  `The ${SLOTS_IN_WORDS} slots are the choices every screen meets, not every question of the screen: the`,
   "name and the shape of a new concept, the word a reader sees for it, which look a control takes,",
-  "what another screen does with what this one adds. The sheet names where such choices hide on",
+  "what another screen does with what this one adds. The sheet names where such choices hide on the",
   ...(asks
-    ? [
-        "the screen. Ask each as the section «Questions only the owner answers» says, and go on with",
-        "your recommendation.",
-      ]
+    ? ["screen. Each is settled by the same one rule of asking."]
     : [
-        "the screen. Ask each with `/design-assembly:decide --ask`, with what you recommend and what",
-        "it rests on, and go on with your recommendation.",
+        "screen. Each is settled by the same one rule: choose what is easy to undo and declare it with",
+        "`/design-assembly:decide --chosen`; ask first, with `/design-assembly:decide --ask`, only what",
+        "is hard to undo, or where two decided sources say two things.",
       ]),
 ];
-const briefFirstLines = () => [
+const briefFirstLines = (asks = true) => [
   "Before you build or change a screen, run `/design-assembly:brief <screen id>`, with the screen's",
   "`id` in the ledger of screens; a screen that is not built yet is entered there first, with",
   `\`status: planned\`. It gives one sheet of ${SLOTS_IN_WORDS} slots, every choice the screen's builder meets.`,
   "A settled slot names the file and the line its answer comes from, or the owner's answer: build",
   "from it. An asked slot has a question that waits on the owner: go on with its recommendation,",
-  "unless it says it is hard to undo. An open slot has nothing behind it: ask it before you choose",
-  "alone, with the call the sheet gives, or all of them at once with `--queue`. Never answer a",
-  "slot for the owner.",
+  "unless it says it is hard to undo. An open slot has nothing behind it: settle it by the one rule",
+  `of asking${asks ? ", in the section «Questions only the owner answers»" : " below"}, with the call the sheet gives. Never answer a slot for the owner.`,
 ];
 
 // Whether the ledger of screens of a repository gives some screen a button for an action.
@@ -2018,7 +2030,7 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     : `A screen's entry in \`${SCREEN_LEDGER}\``;
   const lines = [
     "---",
-    'paths: ["src/**/*.tsx"]',
+    `paths: ${JSON.stringify(facts.paths ?? RULES_PATHS)}`,
     "---",
     "",
     "# Design rules the gate holds",
@@ -2027,6 +2039,14 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     "the decision and what is wrong. `design/decisions.yaml` lists every design decision of this",
     "repository and what holds it. This page is written by the design-assembly scripts: do not edit",
     "it.",
+    ...(facts.workspace
+      ? [
+          "",
+          "The ledgers of this repository are in `design/`, at the root of the workspace, beside the",
+          `\`.claude/\` folder of this page: one for every member (${workspaceMembers(facts.workspace).join(", ")}).`,
+          "Open your session here, at the root, to build a screen of any member.",
+        ]
+      : []),
     // Where the repository keeps a ledger of screens, a builder is handed one sheet for its screen.
     // It stands before the rules, to be read first, and is no rule itself: no check holds it.
     ...(held("screen-ledger") || facts.screens ? ["", ...briefFirst(held("decision-sheet"))] : []),
@@ -2036,6 +2056,12 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     if (shown.length > 0) lines.push("", `## ${title}`, "", ...shown.map((item) => `- ${item}`));
   };
   section(FIXED_SECTION, fixedFirst(blueprint, held("decision-sheet")));
+  // The plugs from outside the owner chose at a socket a builder meets (spec 0027): read by name,
+  // or a builder that is not told does not call them.
+  section(
+    PLUGS_SECTION,
+    (facts.plugs ?? []).map((plug) => plug.says),
+  );
   section("Type", typefaceRules(checks, blueprint, facts));
   section("Colour", colourRules(checks, blueprint));
   // The icon set the gate holds the code to, by the row the decision of icons points at.
@@ -2073,7 +2099,7 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
       (has("src/components/ui/row-actions.tsx")
         ? "A row shows one action as a button. Two or more go behind one button on the row, at every width: `RowActions` (`src/components/ui/row-actions.tsx`), given a `name` that says which row it acts on and the actions as buttons, those that can be taken back first and a delete last. Two text buttons do not fit beside the data at 320px, and one rule for every width keeps one way to reach each state. The button shows only an ellipsis, ⋯, so it takes the same small room at every width; a screen reader hears its name. Its list floats below the button and never widens the column; one is open at a time; pressing an action closes it and gives focus back to the row's button, which you hold with `pending` while the action waits; from one second of `pending` on, it turns itself into a turning circle and a screen reader hears `busyName`, which says what it is doing: each row keeps its own clock, so write no timer of your own. A state behind it is reached by pressing the row's button, then the action. It " +
           NO_NAME_EACH +
-          ": each is a button of the screen, inside a list a screen reader hears as `name`, and the name each button is heard by is its own words, which the screen chooses from the repository's words; where no page says them, ask. Never build a list of a row's actions of a screen's own."
+          ": each is a button of the screen, inside a list a screen reader hears as `name`, and the name each button is heard by is its own words, which the screen chooses from the repository's words; where no page says them, choose them and declare them. Never build a list of a row's actions of a screen's own."
         : "A row shows one action as a button. Two or more go behind one button on the row, at every width, that opens them as a list of buttons: two text buttons do not fit beside the data at 320px, and one rule for every width keeps one way to reach each state. It is a disclosure, not an ARIA menu, so every action stays a button the browser test can press and every state behind it can be listed. The actions that can be taken back come first, a delete comes last."),
     rows &&
       "Each row waits on its own: while one row's action waits, the other rows can still be used.",
@@ -2191,7 +2217,7 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
   ]);
   section("Questions only the owner answers", [
     held("decision-sheet") &&
-      `A choice that \`design/decisions.yaml\`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with \`/design-assembly:decide --chosen --screen ID --choice '{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}'\`, one \`--choice\` for each; with none, the list says you chose nothing alone. It writes one new file, \`${WAITING_FOLDER}/chosen-<screen>-<n>.json\`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, \`/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM\`, the item one of \`screens:layout:…\`, \`pattern:NAME\`, \`source-color:VALUE\`, \`logo:ID\`, \`icon-set:ID\`, or \`screens:model-changes:NAMES\` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with \`--conflict SOURCE\` twice (\`decision:ID\`, \`answer:ID\` or \`FILE:LINE\`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.`,
+      `The one rule of asking. A choice that \`design/decisions.yaml\`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with \`/design-assembly:decide --chosen --screen ID --choice '{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}'\`, one \`--choice\` for each; with none, the list says you chose nothing alone. It writes one new file, \`${WAITING_FOLDER}/chosen-<screen>-<n>.json\`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, \`/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM\`, the item one of \`screens:layout:…\`, \`pattern:NAME\`, \`source-color:VALUE\`, \`logo:ID\`, \`icon-set:ID\`, or \`screens:model-changes:NAMES\` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with \`--conflict SOURCE\` twice (\`decision:ID\`, \`answer:ID\` or \`FILE:LINE\`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.`,
     held("owner-calls") &&
       `A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, \`${KINDS_FOLDER}/<kind>.md\`, or change the \`--primary\` line of \`:root\`, ask with \`--item pattern:NAME\` or \`--item source-color:VALUE\`, and stop there: the gate fails on the branch until the owner keeps that very item.`,
     held(STRUCTURE_FIRST) &&
@@ -2223,6 +2249,8 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     held("design-tokens") && "A value in the stylesheet changed: run `make design-tokens`.",
     held("component-manifest") &&
       "A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.",
+    held("component-manifest") &&
+      "A component a screen needs that `design/component-registry.json` does not have is written in the component library's folder, never in the screen's own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.",
     held("column-align") &&
       "A field's column type or the table of column types changed: run `make design-columns`.",
     "Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.",
@@ -2851,6 +2879,10 @@ export function plan(target, blueprint) {
     buttons: ledgerButtons(target),
     // A ledger of screens the repository keeps itself, which the brief reads all the same.
     screens: screensText(target, SCREEN_LEDGER) !== null,
+    // The plugs from outside the owner chose at a builder's sockets (spec 0027).
+    plugs: builderPlugsOf(target),
+    paths: rulesPaths({ workspace: before.workspace ?? null, folder: sourceFolder(target).folder }),
+    workspace: before.workspace ?? null,
   });
   // The ledger may hold rows this plugin did not write: they are kept exactly as they are.
   // A principle the blueprint no longer lists leaves the ledger with it; a row another hand wrote

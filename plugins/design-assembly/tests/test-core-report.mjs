@@ -235,7 +235,7 @@ test("taking a block in writes nothing in the core and says the report is behind
   assert.deepEqual(read(place, "blocks/index.json").blocks[0].used_by, ["first-app"]);
 
   assert.equal(
-    run("intake.mjs", ["--target", dir, "--need", "filter-list", "bar"], list).status,
+    run("intake.mjs", ["--target", dir, "--need", "filter-list", "bar", "--ask"], list).status,
     1,
   );
   assert.ok(answerSheet(dir, "intake-filter-list keep", list).status <= 1);
@@ -397,7 +397,7 @@ test("a store's entry that lost the name of a repository that uses the block is 
   const dir = withoutFilterBar("second-app");
   joined(dir, place, list);
   assert.equal(
-    run("intake.mjs", ["--target", dir, "--need", "filter-list", "bar"], list).status,
+    run("intake.mjs", ["--target", dir, "--need", "filter-list", "bar", "--ask"], list).status,
     1,
   );
   assert.ok(answerSheet(dir, "intake-filter-list keep", list).status <= 1);

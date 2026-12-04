@@ -19,6 +19,9 @@ import {
   verbClashes,
   wayBackProblems,
   isListRoute,
+  opensOf,
+  surfaceProblems,
+  VIEW_OPEN,
 } from "../templates/tools/design-assembly/structure-rules.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -287,4 +290,75 @@ test("the decision says a shared first word is always a clash, and the release s
   const note = releases.releases.find((one) => one.version === "0.90.0").note;
   assert.match(note, /from 42 to 44/);
   assert.doesNotMatch(note, /page of one record/);
+});
+
+// ---- spec 0027, criterion 7: the row that opens a record ------------------------------------------
+
+const EVERY_VIEW = (surface) => `version: 1
+rows:
+  - entity: "*"
+    task: view
+    surface: ${surface}
+    mode: read
+`;
+
+test("spec 0027, criterion 7: the row of viewing a record gives a press, and a press that opens the other surface is one sentence", () => {
+  const opens = opensOf(repoWith(EVERY_VIEW("panel")));
+  assert.deepEqual(opens[VIEW_OPEN], {
+    entity: "*",
+    task: "view",
+    surface: "panel",
+    file: "design/structure.yaml",
+  });
+  const control = { screen: "customers", route: "/customers", name: "Acme", action: VIEW_OPEN };
+  const red = surfaceProblems([{ surface: "dialog" }], opens[VIEW_OPEN], control);
+  assert.equal(red.length, 1);
+  assert.match(red[0], /pressing «Acme».*opens a dialog.*decides a panel for \* × view/);
+  assert.deepEqual(surfaceProblems([{ surface: "panel" }], opens[VIEW_OPEN], control), []);
+  // A row that puts viewing on a page gives nothing to press.
+  assert.equal(opensOf(repoWith(EVERY_VIEW("page")))[VIEW_OPEN], undefined);
+});
+
+// A page that answers each function it is asked to run by the function's name, and remembers the
+// clicks: enough of the browser adapter's page for the press of a row.
+const pressPage = (answers) => {
+  const clicked = [];
+  return {
+    clicked,
+    goto: async () => {},
+    waitForLoadState: async () => {},
+    waitForFunction: async () => {},
+    evaluate: async (fn) =>
+      fn.name in answers ? answers[fn.name] : { controls: [], surfaces: [] },
+    locator: (selector) => ({
+      first: () => ({ click: async () => clicked.push(selector) }),
+    }),
+  };
+};
+
+test("spec 0027, criterion 7: on the adapter's path the first row is pressed, and a dialog where the row says a panel is red", async () => {
+  const plan = {
+    tasks: {},
+    problems: [],
+    opens: { [VIEW_OPEN]: opensOf(repoWith(EVERY_VIEW("panel")))[VIEW_OPEN] },
+  };
+  const screen = { id: "customers", route: "/customers" };
+  const opening = pressPage({
+    firstRowInPage: { name: "Acme" },
+    openedInPage: [{ surface: "dialog", ways: [{ label: "Close", text: "", close: false }] }],
+  });
+  const said = await checkRulesScreen(opening, screen, plan);
+  assert.equal(opening.clicked.length, 1, JSON.stringify(said));
+  assert.ok(
+    said.problems.some((line) => /pressing «Acme».*opens a dialog/.test(line)),
+    said.problems.join("\n"),
+  );
+  // A screen with no row to press says so beside, and is not red.
+  const bare = pressPage({ firstRowInPage: null });
+  const quiet = await checkRulesScreen(bare, screen, plan);
+  assert.deepEqual(quiet.problems, []);
+  assert.ok(
+    quiet.notes.some((line) => /no row to press/.test(line)),
+    quiet.notes.join("\n"),
+  );
 });

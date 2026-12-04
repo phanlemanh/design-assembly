@@ -1,28 +1,41 @@
 ---
 name: intake
-description: Take a block into the store of a repository for a need, by the ladder of three rungs — a block the intake ledger already keeps for that need, then a piece of the starter kit, a block of the family core the repository pinned or an item of a pinned outside source, then one made by hand with why — and record it in the intake ledger with who approved it and when, once the owner has answered on the decision sheet. Also lists, once the owner keeps it, what screens used before the ledger was kept. Use when the user or an agent needs a new block, component or way of working on a screen ("we need a filter bar", "take this block in", "record this component", "add it to the store"), after find says nothing answers a need, or when the inventory reports a component as unrecorded. Not for searching the store (that is find), taking stock of it (that is inventory), or retiring or merging a block.
+description: Take a block into the store of a repository for a need, by the ladder of three rungs — a block the intake ledger already keeps for that need, then a piece of the starter kit, a block of the family core the repository pinned or an item of a pinned outside source, then one made by hand with why — and record it in the intake ledger with who chose it and when: the builder takes the top of the ladder itself and declares it, and the owner is asked only when he calls for it. Also lists, once the owner keeps it, what screens used before the ledger was kept. Use when the user or an agent needs a new block, component or way of working on a screen ("we need a filter bar", "take this block in", "record this component", "add it to the store"), after find says nothing answers a need, or when the inventory reports a component as unrecorded. Not for searching the store (that is find), taking stock of it (that is inventory), or retiring or merging a block.
 ---
 
 # Take a block in
 
-Every choice is the owner's, made once on the decision sheet: this command never picks a block for
-them and never writes a person's name before that person answered. It calls no model, fetches
-nothing and runs no install line. It writes a question to the waiting list, and, after the answer,
-the block's row in the intake ledger and, for a piece of the starter kit, its files.
+Which block a repository takes for a need is easy to undo, so it is not a question for the owner
+(spec 0027): the builder takes the top of the ladder, records it, and declares it in the list of
+the screen it was for. The row says `the builder` chose it, never a person's name. The owner strikes
+a declared choice like any other; only `--ask`, the owner's own call, puts the candidates to him on
+the waiting list. It calls no model, fetches nothing and runs no install line. It writes the
+block's row in the intake ledger and, for a piece of the starter kit, its files.
 
 Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts/` (if the variable is not expanded, use the `scripts/`
 folder two levels above this file).
 
-## 1. Ask for the need
+## 1. Take the block for the need
 
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/intake.mjs --need <key> [words of the need] --target <repo>`.
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/intake.mjs --need <key> [words of the need] --screen <id> --target <repo>`.
 The key is the need in lower-case words with dashes, such as `narrow-list`; the words are what to
-search for, the key's own words when none are given. `--kind component|block` keeps one kind. Add
-`--json` for the data, `--dry-run` to see which files would be written and write none.
+search for, the key's own words when none are given. `--screen` names the screen the block is for,
+and the call is refused without it unless `--ask` is given:
+the row says it was declared in that screen's list (`chosen:<id>`), and the screen's list
+(`decide --chosen`) carries the choice. `--kind component|block` keeps one kind. Add `--json` for
+the data, `--dry-run` to see which files would be written and write none.
+
+- **Taken at the top.** A piece of the starter kit is copied and its row written; the call ends
+  with 0. A source the owner named for the foundation stands before every other, the starter kit
+  too. A block not on disk yet (an item of an outside source, a block of the family core, one made
+  by hand) is named with what to do; do it, then call again with `--file PATH`. The call ends
+  with 1 until then.
+- **`--ask`.** Only when the owner asked to choose this one himself: the candidates go to the
+  waiting list as below, and the rest of this page is how that question goes.
 
 - **Rung one, the store.** The intake ledger has a block for this need: use it. Nothing is written
   and the call ends with 0. This is the second time a need is asked: nobody is called.
-- **Rung two, the starter kit, the family's store or an outside source.** Up to three candidates,
+- **Rung two, with `--ask`: the starter kit, the family's store or an outside source.** Up to three candidates,
   the starter kit's first, else the blocks of the family core the repository pinned, else the
   pinned sources' in their order, and "by-hand" last, go to the waiting list as one
   question, `design/waiting/intake-<key>.json`. The call ends with 1. Go on with the recommended
@@ -33,14 +46,14 @@ search for, the key's own words when none are given. `--kind component|block` ke
 A piece of the repository that holds the words under another need is listed as near, never taken
 for this one: two needs are not the same need because their words match.
 
-## 2. The owner answers
+## 2. The owner answers, when asked
 
-Send the owner to the decision sheet (`/design-assembly:decide`). They keep the recommendation,
-name another candidate (or `by-hand`), or refuse. Never answer for them.
+With `--ask`, send the owner to the decision sheet (`/design-assembly:decide`). They keep the
+recommendation, name another candidate (or `by-hand`), or refuse. Never answer for them.
 
 ## 3. Call it again
 
-The same call, after the answer:
+The same call, after the answer, or with `--file PATH` once a block the builder took is on disk:
 
 - **A piece of the starter kit** is copied where the guide puts it, and its row is written. A file
   of the repository's own in its place stops the call: nothing is written over.

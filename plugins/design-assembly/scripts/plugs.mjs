@@ -30,7 +30,8 @@ import {
   readWaiting,
   WAITING_LIST,
 } from "../templates/tools/design-assembly/waiting.mjs";
-import { writeFiles, writtenFiles } from "./apply.mjs";
+import { RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
+import { builderPlugs, withPlugSection } from "./builder-plugs.mjs";
 import { today } from "./asking.mjs";
 import {
   fallbackOf,
@@ -415,6 +416,14 @@ export function plan(
     const added = written.map((entry) => entry.row);
     files[DECISIONS] = mergeLedger(ledger, added, dropped);
     rows = [...rows, ...added].filter((row) => !dropped.includes(String(row.id)));
+    // The rules page says the plugs a builder meets as soon as their rows are written (spec 0027):
+    // its plug section only, where the repository has the page.
+    const rules = path.join(root, RULES_PAGE);
+    if (existsSync(rules)) {
+      const page = readFileSync(rules, "utf8");
+      const said = withPlugSection(page, builderPlugs(rows, caps));
+      if (said !== page) files[RULES_PAGE] = said;
+    }
   }
   const board = boardOf(root, caps, rows, session);
   const gone = goneOf(board, caps, listed);

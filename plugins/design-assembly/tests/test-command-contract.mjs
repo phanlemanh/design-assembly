@@ -86,7 +86,7 @@ const COMMANDS = [
     script: "intake.mjs",
     writes: true,
     // What every call takes a block in for.
-    args: ["--need", "many-rows"],
+    args: ["--need", "many-rows", "--ask"],
     keys: ["rung", "candidates", "waiting", "chosen", "row", "install", "files"],
     cases: [
       { on: "stocked", exit: EXIT.done, real: EXIT.done, why: "the ledger keeps a block for it" },
