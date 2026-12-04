@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Giao kèo với người dựng — mọi điều đã chọn tới tay mọi loại người dựng, và người dựng làm theo
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -23,6 +23,7 @@ sources:
   - plugins/design-assembly/references/checks.md
   - plugins/design-assembly/references/capabilities.json
   - plugins/design-assembly/references/limits.json
+  - "chủ repo, 2026-12-04: đáp tờ docs/trials/stage-26-5-spec-sheet.md bằng hai tờ bấm: «Phủ từ phải (Recommended)», «Có, vào sổ hết (Recommended)», «Bốn thứ gu (Recommended)», «Một chỗ ở gốc repo (Recommended)», «Bỏ cả câu ấy (Recommended)», «Giữ cả năm (Recommended)» — tức 1a đến 5a và năm điều máy chọn"
 ---
 
 # 0027 Giao kèo với người dựng

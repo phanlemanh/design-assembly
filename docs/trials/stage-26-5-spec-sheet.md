@@ -76,3 +76,7 @@ khuôn; 0028 cho danh sách đã khai nhận lựa chọn của thiết lập; 0
 
 Một lời cho cả tờ: «Theo khuyến nghị», tức 1a đến 5a, bốn đề bài được duyệt cùng các điều máy chọn ở trên. Muốn đổi câu
 nào thì gõ số và chữ, ví dụ «Theo khuyến nghị, trừ 2b». Muốn gạch một điều máy chọn thì nêu điều ấy.
+
+## Lời chủ repo
+
+Ngày 2026-12-04, qua hai tờ bấm sau khi xem ba hình của ngăn chi tiết: «Phủ từ phải (Recommended)» (câu 2), «Có, vào sổ hết (Recommended)» (câu 3), «Bốn thứ gu (Recommended)» (câu 4), «Một chỗ ở gốc repo (Recommended)» (câu 1), «Bỏ cả câu ấy (Recommended)» (câu 5), và «Giữ cả năm (Recommended)» cho năm điều máy chọn. Tức «Theo khuyến nghị»: bốn đề bài được duyệt, trạng thái `approved`.

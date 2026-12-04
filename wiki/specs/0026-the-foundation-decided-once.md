@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Khung nền quyết một lần ở mức repo — khung ứng dụng, loại màn và khuôn, danh mục theo nhu cầu, và lớp «nguồn khuôn»
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -25,6 +25,7 @@ sources:
   - plugins/design-assembly/scripts/intake.mjs
   - plugins/design-assembly/scripts/release-parts.mjs
   - plugins/design-assembly/templates/tools/design-assembly/structure-record.mjs
+  - "chủ repo, 2026-12-04: đáp tờ docs/trials/stage-26-5-spec-sheet.md bằng hai tờ bấm: «Phủ từ phải (Recommended)», «Có, vào sổ hết (Recommended)», «Bốn thứ gu (Recommended)», «Một chỗ ở gốc repo (Recommended)», «Bỏ cả câu ấy (Recommended)», «Giữ cả năm (Recommended)» — tức 1a đến 5a và năm điều máy chọn"
 ---
 
 # 0026 Khung nền quyết một lần

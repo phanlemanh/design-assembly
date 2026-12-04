@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Một ngồi — bốn tuyến thiết lập, một bản nháp có đích, một tờ chọn bằng hình, một commit, không câu licence
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -23,6 +23,7 @@ sources:
   - plugins/design-assembly/templates/tools/design-assembly/sources-ledger.mjs
   - "chủ repo, 2026-12-02: «Ý tôi là không nên hỏi licence làm phức tạp người dùng?» (mục gác lại 12)"
   - "trang người soát của lượt đo mốc, ngoài kho: scoreboard-notes/2026-12-03-baseline/review.md và notes.md của từng ca"
+  - "chủ repo, 2026-12-04: đáp tờ docs/trials/stage-26-5-spec-sheet.md bằng hai tờ bấm: «Phủ từ phải (Recommended)», «Có, vào sổ hết (Recommended)», «Bốn thứ gu (Recommended)», «Một chỗ ở gốc repo (Recommended)», «Bỏ cả câu ấy (Recommended)», «Giữ cả năm (Recommended)» — tức 1a đến 5a và năm điều máy chọn"
 ---
 
 # 0028 Một ngồi — thiết lập trên cả bốn tuyến
