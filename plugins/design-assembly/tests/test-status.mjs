@@ -238,11 +238,15 @@ test("an answer the guide proposed waits on the owner until a person confirms it
 test("a call only a person can make, with no row in the ledger, waits too", () => {
   const dir = applied("user");
   const whole = text(dir, LEDGER);
-  edit(dir, LEDGER, (ledger) => ledger.replace(rowBlock("product-type"), ""));
+  edit(dir, LEDGER, (ledger) => ledger.replace(rowBlock("source-color"), ""));
   const result = status(dir);
-  assert.deepEqual(ids(result), ["product-type"]);
-  assert.match(result.waiting[0].answer, /^\/design-assembly:adopt --product-type /);
+  assert.deepEqual(ids(result), ["source-color"]);
+  // Answered on the one sheet, never with a second command (spec 0028, mechanism 3).
+  assert.equal(result.waiting[0].answer, "/design-assembly:decide");
   put(dir, LEDGER, whole);
+  assert.deepEqual(ids(status(dir)), []);
+  // The product type is easy to change again: chosen and declared at setup, never asked (spec 0028).
+  edit(dir, LEDGER, (ledger) => ledger.replace(rowBlock("product-type"), ""));
   assert.deepEqual(ids(status(dir)), []);
 });
 
@@ -485,7 +489,7 @@ test("the rhythms are read from the repository: each line changes when the repos
   assert.match(says(run, "periodic"), /no line yet/);
 });
 
-test("every report says what status cannot see, and names no command the plugin does not have", () => {
+test("every report says what status cannot see, by count, names each limit with --limits, and names no command the plugin does not have", () => {
   const open = reference("limits.json").limits.filter(
     (limit) => limit.area === "status" && limit.status === "open",
   );
@@ -493,7 +497,14 @@ test("every report says what status cannot see, and names no command the plugin 
   for (const dir of [empty(), applied("proposed")]) {
     const result = status(dir);
     const printed = report(result);
-    for (const limit of open) assert.ok(printed.includes(limit.id), limit.id);
+    // The codes stay with the machine (spec 0028): a person reads how many.
+    for (const limit of open) assert.ok(!printed.includes(limit.id), limit.id);
+    assert.match(
+      printed,
+      /^status does not see: \d+ known limit\(s\) of the plugin; --limits names them$/m,
+    );
+    const full = cli("--target", dir, "--limits").stdout;
+    for (const limit of open) assert.ok(full.includes(limit.id), limit.id);
     const named = `${printed}\n${JSON.stringify(result)}`.match(/\/design-assembly:[a-z-]+/g) ?? [];
     for (const command of new Set(named)) {
       const skill = path.join(PLUGIN, "skills", command.split(":")[1], "SKILL.md");

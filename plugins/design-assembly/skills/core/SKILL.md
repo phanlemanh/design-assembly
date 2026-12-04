@@ -321,15 +321,14 @@ yet". Ask their name and the reason; both are required, and an e-mail address in
 It refuses, writing nothing: a need or a file with no row (say how a block gets one: find, the
 owner's yes, `intake --need <need> --file <path>`); a block the repository took from the core (it is
 the core's already: a change of it goes up as a proposal, section 14); a piece of the starter kit
-(every repository has it); a block of an outside source whose row states no licence line; a need
+(every repository has it); a block of an outside source the repository does not pin; a need
 the core already answers (say: `--replace` replaces its files, and the block's history records who,
 when and why); a retired need; a repository that is neither the core's first repository nor a
 member; a core of a newer shape, one that does not hold its shape, or one inside a repository.
 
-A block of an outside source whose source states a licence line ends with `1` and writes nothing:
-read the line out to the person, word for word, and ask whether it allows passing the block's code
-on to the family's other repositories. Only on their yes, call again with `--licence-allows`; the
-store records the line, who said so and when. On a no, the block stays in that repository alone.
+A block of an outside source is promoted with the licence line its source states, recorded as it
+is, or «không nêu» where it states none (spec 0028, answer 3a): nobody is asked whether the line
+allows passing the code on, and you judge no licence.
 
 Members learn of the block as of any change of the store: `core --moved` names it, and `core
 --join` pins it; a member then finds it at tier 3 and takes it down with `--take` (section 7).
@@ -391,9 +390,8 @@ The family's owner sees it with `--proposals`, and answers on their word, with t
   `--proposals` ends with `1` and says the promotion is owed.
 - With `--from <folder of the repository that has the block>` the same call promotes at once, by
   the owner's name and reason given there, and never without them. Offer it when that repository is
-  on this machine. A block that came from an outside source still waits on its licence line: the
-  call ends with `1`, answers nothing, and is run again with `--licence-allows` only on the
-  person's yes (section 13); `--adapter <kind>` names the adapters as for a promotion.
+  on this machine. A block that came from an outside source carries its source's licence line, or
+  «không nêu» (section 13); `--adapter <kind>` names the adapters as for a promotion.
 - `core.mjs --refuse <id> ...` keeps the refusal with its reason; that block is not proposed again
   for that need.
 

@@ -17,8 +17,8 @@
 // Usage: node icon-source.mjs [--target DIR] (--package NAME | --folder PATH) [--title TEXT]
 //                             [--id ID] [--on DATE] [--dry-run] [--json]
 //        node icon-source.mjs [--target DIR] --draw FILE --need NAME --why TEXT [--on DATE]
-// Exit: 0 the row is written, licensed by its package, for a set the owner kept; 1 the row is
-// written, or would be, and its licence or the owner's choice waits on a person; 2 a wrong call,
+// Exit: 0 the row is written for a set the owner kept, its licence the package's or «không nêu»;
+// 1 the row is written, or would be, and the owner's choice waits on a person; 2 a wrong call,
 // an icon set the repository does not hold, a set the owner refused, or a row that is already
 // there.
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
@@ -38,6 +38,7 @@ import {
   ICON_SET_KIND,
   ICON_USE_CHECK,
   LICENCE_FROM,
+  NOT_STATED,
   readIconSets,
   SOURCES_FOLDER,
   SOURCES_VERSION,
@@ -47,7 +48,7 @@ import { toolPredates } from "./tool-knows.mjs";
 import { iconsDecision, iconsToday, proposedIconSet, recommendedIconSet } from "./icon-use.mjs";
 import { planDrawn } from "./icon-drawn.mjs";
 import { choiceData, choiceLine, ownersChoice, reasonOf } from "./icon-choice.mjs";
-import { declaredLicence, declaredLine } from "./package-licence.mjs";
+import { declaredLicence, declaredLine, recordedLicence } from "./package-licence.mjs";
 
 // The command a row says proposed it, when this script is called by itself.
 const BY = "icon-source";
@@ -79,8 +80,10 @@ export function iconPackagePin(root, name) {
   return {
     pin,
     unread: declared.why,
+    // What the lockfile says, so the row's licence is read against it again, never without it.
+    locked,
     stated: locked.license
-      ? `${locked.lockfile} says the package ${name} states the licence ${locked.license}: read it, and write the licence the icon set is used under in your own words`
+      ? `${locked.lockfile} says the package ${name} states the licence ${locked.license}`
       : null,
   };
 }
@@ -141,7 +144,10 @@ export function iconSetRow(root, { origin, title, id, own = false, by = BY, on }
     ...(origin.folder ? { folder: origin.folder } : {}),
     pin: origin.pin,
     ...(own ? { own: true } : {}),
-    ...(origin.licence ? { licence: origin.licence, [LICENCE_FROM]: origin.from } : {}),
+    // Nobody is asked a licence (spec 0028): the one the package declares, or «không nêu».
+    ...(origin.licence
+      ? { licence: origin.licence, [LICENCE_FROM]: origin.from }
+      : recordedLicence(root, origin.pin, origin.locked ?? null)),
     proposed: { by, on },
   };
   const file = `${SOURCES_FOLDER}/${named}.json`;
@@ -189,10 +195,6 @@ function recommendedPackage(root) {
   if (rec.none) throw new Error("no icon set is recommended here: give --package or --folder");
   return rec.package;
 }
-
-// What a person does next with a row a command wrote.
-export const iconLicenceStep = (file) =>
-  `write the licence the icon set is used under into licence of ${file}, in a person's words: until then the row is not held`;
 
 // The icon set the component library's settings name, with the row adopt proposes for it as the
 // repository's own, or why none is proposed; null where the settings name none. A row that pins
@@ -249,9 +251,9 @@ export function ownIconSet(root, { on, by }) {
     named_by: library.settingsFile,
     from: fromOf(origin.pin),
     stated: origin.stated,
-    // The licence the installed package declares, where one was taken: no person is asked for it.
-    licence: origin.licence ?? null,
-    licence_from: origin.from ?? null,
+    // The licence the row records: the package's, or «không nêu» (spec 0028). Nobody is asked.
+    licence: written.row.licence ?? null,
+    licence_from: written.row[LICENCE_FROM] ?? null,
   };
 }
 
@@ -296,9 +298,9 @@ const USAGE = `usage: node icon-source.mjs [--target DIR] [--package NAME | --fo
   says to stop: the gate is red on a branch that adds the row until the owner keeps it. A set the
   owner refused, or answered in other words, gets no row.
 
-  Ends with 0 when the row is written with its package's licence for a set the owner kept, and
-  when the ledger already has an icon set; with 1 when the licence or the owner's choice waits on a
-  person, and when a set is recommended, since a person chooses it; with 2 on a wrong call, an icon
+  Ends with 0 when the row is written for a set the owner kept, its licence the one its package
+  declares or «không nêu», and when the ledger already has an icon set; with 1 when the owner's
+  choice waits on a person, and when a set is recommended, since a person chooses it; with 2 on a wrong call, an icon
   set the repository does not hold, a set the owner refused, or a row that is already there.
 `;
 
@@ -356,8 +358,8 @@ function draw(call, on) {
     },
     dryRun,
   );
-  const waits = planned.fresh || !planned.licensed;
-  const next = iconLicenceStep(planned.file);
+  const waits = planned.fresh && choice?.chosen === null;
+  const next = "the owner keeps the set on the decision sheet: /design-assembly:decide";
   const text = [
     `icon drawn: ${planned.entry.file}, for the need ${planned.entry.need}: ${planned.entry.why}`,
     `  the pinned set lacks it: ${planned.lacking.join("; ")}`,
@@ -532,8 +534,8 @@ function main(args) {
     },
     dryRun,
   );
-  // The licence waits on a person only where the package gave none.
-  const next = origin.licence ? null : iconLicenceStep(written.file);
+  // No licence waits on a person (spec 0028): the row records the package's, or «không nêu».
+  const next = null;
   const text = [
     `icon set: ${written.row.title}, from ${fromOf(origin.pin)}`,
     ...lines.map((line) => `  ${line}`),
@@ -551,8 +553,9 @@ function main(args) {
     ...(icons?.predates ? [`gate: ${icons.predates}`] : []),
     ...(icons?.kept ? [`gate: ${icons.kept}`] : []),
     ...(origin.licence ? [`licence: ${declaredLine(origin.licence, origin.from)}`] : []),
-    ...(origin.unread ? [`licence: ${origin.unread}`] : []),
-    ...(origin.stated ? [`licence: ${origin.stated}`] : []),
+    ...(origin.licence
+      ? []
+      : [`licence: ${NOT_STATED}, ${origin.unread ?? "files of the repository state none"}`]),
     choiceLine(choice),
     ...(next ? [`next: ${next}`] : []),
     ...(dryRun ? ["preview only: nothing was written"] : []),
@@ -573,9 +576,8 @@ function main(args) {
       files: writtenFiles(lines),
     },
     text: `${text.join("\n")}\n`,
-    // Something waits on a person while the licence is not written or the owner has not kept
-    // the set.
-    work: next !== null || choice.chosen === null,
+    // Something waits on a person while the owner has not kept the set.
+    work: choice.chosen === null,
   });
 }
 

@@ -235,10 +235,13 @@ test("criterion 1: the command prints the board, and --json is one document by t
     "withdrawn",
     "reasked",
     "rows",
+    // What the setup chose and declared, with no question (spec 0028): empty without --declare.
+    "declared",
     "files",
     "dry_run",
   ]);
   assert.equal(result.session_listed, false);
+  assert.deepEqual(result.declared, []);
   assert.equal(result.sockets.length, 20);
   assert.deepEqual(result.questions, []);
   assert.deepEqual(result.files, []);

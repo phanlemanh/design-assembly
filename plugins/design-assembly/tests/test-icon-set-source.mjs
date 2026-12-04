@@ -156,7 +156,7 @@ test("an icon set is a kind of source whose shape the contract writes, and the l
   }
 });
 
-test("an icon set row with no pin, or with no licence and no command that proposed it, breaks its shape, and the sentence names the row", () => {
+test("an icon set row with no pin breaks its shape, and the sentence names the row; no licence breaks nothing (spec 0028)", () => {
   const noPin = shapeProblems("sources", json(packaged({ pin: undefined })), ROW);
   assert.equal(noPin.length, 1, noPin.join("\n"));
   assert.match(noPin[0], /^design\/sources\/quillmark-glyphs\.json is an icon set and has no pin/);
@@ -164,13 +164,8 @@ test("an icon set row with no pin, or with no licence and no command that propos
     const found = shapeProblems("sources", json(packaged({ pin })), ROW);
     assert.match(found.join("\n"), /is an icon set and has no pin/, JSON.stringify(pin));
   }
-  const noLicence = shapeProblems("sources", json(packaged({ licence: undefined })), ROW);
-  assert.equal(noLicence.length, 1, noLicence.join("\n"));
-  assert.match(
-    noLicence[0],
-    /^design\/sources\/quillmark-glyphs\.json is an icon set and has no licence/,
-  );
-  // A row a command wrote waits on its licence without breaking its shape.
+  // Nobody is asked a licence: a row without one is whole, written by a person or by a command.
+  assert.deepEqual(shapeProblems("sources", json(packaged({ licence: undefined })), ROW), []);
   const proposed = packaged({
     licence: undefined,
     proposed: { by: "icon-source", on: "2026-11-26" },
@@ -178,7 +173,7 @@ test("an icon set row with no pin, or with no licence and no command that propos
   assert.deepEqual(shapeProblems("sources", json(proposed), ROW), []);
 });
 
-test("the gate's ledger-shapes check turns red on an icon set row with no pin, and on one with no licence", () => {
+test("the gate's ledger-shapes check turns red on an icon set row with no pin, and stays green on one with no licence (spec 0028)", () => {
   const dir = empty();
   put(dir, "design/theme.json", json({ checks: { "ledger-shapes": [{ kind: "shapes" }] } }));
   put(dir, ROW, json(packaged()));
@@ -187,7 +182,7 @@ test("the gate's ledger-shapes check turns red on an icon set row with no pin, a
   put(dir, ROW, json(packaged({ pin: undefined })));
   assert.match(shapes().problem, /quillmark-glyphs\.json is an icon set and has no pin/);
   put(dir, ROW, json(packaged({ licence: undefined })));
-  assert.match(shapes().problem, /quillmark-glyphs\.json is an icon set and has no licence/);
+  assert.equal(shapes().problem, null);
 });
 
 test("the reader of libraries does not return an icon set; the reader of icon sets does", () => {
@@ -214,7 +209,7 @@ test("the reader of libraries does not return an icon set; the reader of icon se
 
 // ---- criterion 3: the command writes the row ---------------------------------------------------
 
-test("the command writes the row of an icon package the lockfile pins and does not hold installed: its version, no licence, nothing fetched, nothing else touched but the question to the owner", () => {
+test("the command writes the row of an icon package the lockfile pins and does not hold installed: its version, «không nêu» as its licence, nothing fetched, nothing else touched but the question to the owner", () => {
   const dir = floor("harbor-ledger");
   put(dir, "package-lock.json", LOCKFILE());
   const before = files(dir);
@@ -235,19 +230,22 @@ test("the command writes the row of an icon package the lockfile pins and does n
     title: PACKAGE,
     module: PACKAGE,
     pin: { package: PACKAGE, version: "2.4.1" },
+    licence: ledger.NOT_STATED,
+    licence_from: {
+      package: PACKAGE,
+      version: "2.4.1",
+      looked: `node_modules/${PACKAGE}/package.json`,
+    },
     proposed: { by: "icon-source", on: "2026-11-26" },
   });
   assert.match(done.stdout, /the package @quillmark\/glyphs at 2\.4\.1, as the lockfile pins it/);
+  // Nobody is asked a licence (spec 0028): no next step names one.
+  assert.doesNotMatch(done.stdout, /^next: .*licen[cs]e/m);
+  // The package is not installed here, so the licence it declares cannot be read: «không nêu».
   assert.match(
     done.stdout,
-    /package-lock\.json says the package @quillmark\/glyphs states the licence ISC/,
+    /^licence: không nêu, the package @quillmark\/glyphs is not installed here/m,
   );
-  assert.match(
-    done.stdout,
-    /^next: write the licence the icon set is used under into licence of design\/sources\/quillmark-glyphs\.json/m,
-  );
-  // The package is not installed here, so the licence it declares cannot be read, and is said so.
-  assert.match(done.stdout, /^licence: the package @quillmark\/glyphs is not installed here/m);
   // The row and the question that asks the owner which set the product takes are the files
   // added; every file of the repository is as it was.
   const QUESTION = `design/waiting/icon-set-${ID}.json`;
@@ -349,42 +347,28 @@ test("a wrong call is refused with a sentence and writes nothing", () => {
 
 // ---- criterion 5: a row the command writes waits on a person's licence --------------------------
 
-test("a row the command wrote is not held until a person writes its licence, and status names that step and writes nothing", () => {
+test("a row the command wrote is held with «không nêu» as its licence, and status asks no licence and writes nothing (spec 0028)", () => {
   const dir = adopted();
   put(dir, "package-lock.json", LOCKFILE());
+  // The owner's choice of the set still waits on the sheet; no licence does.
   assert.equal(command(dir, "--package", PACKAGE).status, 1);
   const [set] = ledger.readIconSets(dir);
-  assert.equal(set.held, false);
-  assert.match(set.waits, /quillmark-glyphs\.json has no licence yet/);
-  // The gate stays green on a row that waits on its licence.
-  const checked = gate(dir);
-  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  assert.equal(set.held, true);
+  assert.equal(set.waits, null);
+  assert.equal(read(dir, ROW).licence, ledger.NOT_STATED);
 
   const before = files(dir);
   const status = run(path.join(SCRIPTS, "status.mjs"), "--target", dir, "--json");
   assert.equal(status.reached, "");
-  assert.equal(status.status, 1);
-  const asked = JSON.parse(status.stdout).waiting.find(
-    (item) => item.id === `icon-set-licence-${ID}`,
-  );
-  assert.ok(asked, "status does not ask the licence of the icon set");
-  assert.equal(asked.question, `Which licence is the icon set ${PACKAGE} used under?`);
-  assert.match(
-    asked.recommendation,
-    /into licence of design\/sources\/quillmark-glyphs\.json, in the owner's words: no tool writes one/,
-  );
-  assert.match(asked.recommendation, /states ISC/);
-  const words = run(path.join(SCRIPTS, "status.mjs"), "--target", dir).stdout;
-  assert.match(words, /Which licence is the icon set @quillmark\/glyphs used under\?/);
-  assert.deepEqual(files(dir), before, "status wrote something");
-  assert.equal(read(dir, ROW).licence, undefined);
-
-  // Once a person wrote it, the row is held and nothing is asked.
-  put(dir, ROW, json({ ...read(dir, ROW), licence: "ISC, read by the owner." }));
-  assert.equal(ledger.readIconSets(dir)[0].held, true);
-  const quiet = fullStatus(dir);
   assert.equal(
-    quiet.waiting.some((item) => item.id === `icon-set-licence-${ID}`),
+    JSON.parse(status.stdout).waiting.some((item) => /licen[cs]e/i.test(item.id)),
+    false,
+  );
+  const words = run(path.join(SCRIPTS, "status.mjs"), "--target", dir).stdout;
+  assert.doesNotMatch(words, /Which licence/);
+  assert.deepEqual(files(dir), before, "status wrote something");
+  assert.equal(
+    fullStatus(dir).waiting.some((item) => item.id === `icon-set-licence-${ID}`),
     false,
   );
 });
@@ -419,8 +403,14 @@ test("adopt proposes the row of the icon set the library's settings name, as the
       module: "lucide-react",
       named_by: "components.json",
       from: "the package lucide-react at 1.3.0, as the lockfile pins it",
-      stated:
-        "package-lock.json says the package lucide-react states the licence ISC: read it, and write the licence the icon set is used under in your own words",
+      stated: "package-lock.json says the package lucide-react states the licence ISC",
+      // Nobody is asked a licence (spec 0028): the row records what the installed package states.
+      licence: ledger.NOT_STATED,
+      licence_from: {
+        package: "lucide-react",
+        version: "1.3.0",
+        looked: "node_modules/lucide-react/package.json",
+      },
     },
   ]);
   assert.ok(
@@ -435,20 +425,23 @@ test("adopt proposes the row of the icon set the library's settings name, as the
     module: "lucide-react",
     pin: { package: "lucide-react", version: "1.3.0" },
     own: true,
+    licence: ledger.NOT_STATED,
+    licence_from: {
+      package: "lucide-react",
+      version: "1.3.0",
+      looked: "node_modules/lucide-react/package.json",
+    },
     proposed: { by: "adopt", on: "<day>" },
   };
-  assert.ok(
-    data.person.some(
-      (item) =>
-        item.id === "icon-set-licence" &&
-        /licence of design\/sources\/lucide-react\.json/.test(item.why),
-    ),
+  assert.equal(
+    data.person.some((item) => /licen[cs]e/i.test(item.id)),
+    false,
   );
   assert.deepEqual(files(dir), before, "the preview wrote something");
   const words = adopt(dir, "--dry-run").stdout;
   assert.match(
     words,
-    /the repository's own icon set, proposed as a row of the sources ledger \(a person writes its licence\):\n {2}lucide-react: design\/sources\/lucide-react\.json, from the package lucide-react at 1\.3\.0, as the lockfile pins it; named by components\.json/,
+    /the repository's own icon set, proposed as a row of the sources ledger \(its licence is the one its installed package declares, or «không nêu»\):\n {2}lucide-react: design\/sources\/lucide-react\.json, from the package lucide-react at 1\.3\.0, as the lockfile pins it; named by components\.json/,
   );
 
   // The real run writes the row and lays the check of its pin; every file the repository had is

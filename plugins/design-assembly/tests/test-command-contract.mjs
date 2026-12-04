@@ -163,13 +163,13 @@ const COMMANDS = [
     writes: true,
     // Its probes run from a folder of stand-in programs, never the machine's own (spec 0019).
     path: () => fakePath().bin,
-    keys: ["route", "files", "plugs", "machine", "declares", "questions", "next"],
+    keys: ["destination", "cards", "route", "files", "plugs", "machine", "declares", "next"],
     cases: [
       {
         on: "answered",
-        exit: EXIT.work,
-        real: EXIT.work,
-        why: "what to declare waits on the owner",
+        exit: EXIT.done,
+        real: EXIT.done,
+        why: "what to declare is declared, not asked (spec 0028), and no card waits",
       },
       { on: "older", exit: EXIT.work, real: EXIT.work, why: "an older copy: upgrade is the route" },
     ],

@@ -1,20 +1,23 @@
-// init, the one command to start with (spec 0019, slice 14.2, criteria 8 to 17): it detects the
-// repository, the session and the machine without asking, shows one whole draft, puts the choice of
-// what the repository declares to the owner on the waiting list, and once they answered merges that
-// set into .claude/settings.json and .mcp.json, never writing over what a team keeps there. Every
+// init, the one command to start with (spec 0019, slice 14.2, criteria 8 to 17; spec 0028): it
+// detects the repository, the session and the machine without asking, shows one whole draft,
+// chooses what the repository declares by the recommendation and declares it on the setup's list
+// (spec 0028 changed criteria 13 and 17: nothing is asked), reads an answer an older plugin left on
+// the waiting list as the owner's, and merges the set into .claude/settings.json and .mcp.json,
+// never writing over what a team keeps there. Every
 // call runs on a throwaway repository with a folder of stand-in programs for PATH: no network, and
 // no program of the machine but node and git.
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { after, test } from "node:test";
 
 import { readCapabilities } from "../scripts/capabilities.mjs";
+import { DECLARED_NOTE } from "../templates/tools/design-assembly/waiting.mjs";
 import { recommendedPlugs } from "../scripts/init.mjs";
 import { TOOL_COPY, treeHash } from "../scripts/stamp.mjs";
 import { cleanup, put, snapshot, text } from "./helpers/core-family.mjs";
-import { answerDeclares, fakePath, init, INIT, KINDS, ON, OWNER } from "./helpers/init-repo.mjs";
+import { answerDeclares, fakePath, init, INIT, KINDS, ON } from "./helpers/init-repo.mjs";
 
 after(cleanup);
 
@@ -35,14 +38,17 @@ function changed(before, afterwards) {
     .sort();
 }
 const paths = (files) => files.map((file) => file.path).sort();
-// A repository whose owner answered the question of init, and the run that asked it.
-function answered(kind, fields, args = []) {
+// A repository whose owner answered the question an older plugin asked about what it declares.
+function answered(kind, fields) {
   const dir = KINDS[kind]();
-  const first = init(dir, ["--on", ON, ...args]);
-  assert.equal(first.status, 1, first.stderr);
   answerDeclares(dir, fields);
   return dir;
 }
+// The lines of the setup's list, from the waiting list.
+const setupLines = (dir) =>
+  readdirSync(path.join(dir, "design/waiting"))
+    .filter((name) => /^chosen-setup-\d+\.json$/.test(name))
+    .flatMap((name) => JSON.parse(text(dir, `design/waiting/${name}`)).choices);
 
 // ---- criterion 8 -------------------------------------------------------------------------------
 
@@ -65,6 +71,7 @@ test("criterion 8: the dry run names the right route and why on four kinds of re
     assert.deepEqual(snapshot(dir), before, `${kind}: a dry run wrote`);
     const shown = init(dir, ["--dry-run", "--on", ON]);
     assert.match(shown.stdout, new RegExp(`^route: ${name}, `, "m"), kind);
+    assert.match(shown.stdout, /^destination:$/m, kind);
   }
 });
 
@@ -95,8 +102,9 @@ test("criterion 9: the draft lists every file it will write, and the real run wr
     assert.deepEqual(done.files, planned.files, kind);
     assert.equal(done.dry_run, false, kind);
   }
-  // Once the owner answered, the declarations and the row are on the list, and only they.
-  const dir = answered("nothing", { answer: "value", said: "design-assembly, mobbin" });
+  // An answer an older plugin left: the declarations and the row are on the list, and the
+  // answered question is taken away.
+  const dir = answered("latest", { answer: "value", said: "design-assembly, mobbin" });
   const before = snapshot(dir);
   const planned = data(init(dir, ["--dry-run", "--json", "--on", ON]));
   assert.deepEqual(paths(planned.files), [MCP, SETTINGS, "design/decisions.yaml", QUESTION].sort());
@@ -119,7 +127,7 @@ test("criterion 10: on the machine only the read-only probes of the plug files r
   const fake = fakePath({ python: true, pip: false, claude: [{ id: SELF, enabled: true }] });
   const dir = KINDS.latest();
   const run = init(dir, ["--dry-run", "--on", ON], { path: fake });
-  assert.equal(run.status, 1, run.stderr);
+  assert.notEqual(run.status, 2, run.stderr);
   const calls = fake.calls().trim().split("\n").sort();
   assert.deepEqual(calls, [...probes, "claude plugin list --json"].sort());
   assert.ok(!/install/.test(fake.calls()), "an install line ran");
@@ -160,7 +168,7 @@ test("criterion 10: the count of plugins says what a person installed, disabled 
   const fake = fakePath({ claude: listed });
   const dir = KINDS.latest();
   const run = init(dir, ["--dry-run", "--on", ON], { path: fake });
-  assert.equal(run.status, 1, run.stderr);
+  assert.notEqual(run.status, 2, run.stderr);
   assert.match(
     run.stdout,
     /^ {2}claude plugin list --json: 2 plugins installed \(1 disabled\); 4 built into Claude Code, not counted$/m,
@@ -306,36 +314,37 @@ test("criterion 12: a .mcp.json that already holds a team server keeps it byte f
 
 // ---- criterion 13 ------------------------------------------------------------------------------
 
-test("criterion 13: the choice goes through the waiting list, an unmeasured plug is never marked or recommended, and the same answer asks nothing", () => {
+test("criterion 13: the choice is declared, not asked: the recommendation, an unmeasured plug never in it, and the same run changes nothing", () => {
   const dir = KINDS.latest();
   const first = init(dir, ["--on", ON, "--json"]);
-  assert.equal(first.status, 1, first.stderr);
+  assert.notEqual(first.status, 2, first.stderr);
   const result = JSON.parse(first.stdout);
-  assert.deepEqual(result.questions, ["repo-declares"]);
-  const question = JSON.parse(text(dir, QUESTION));
-  assert.equal(question.item, "decision:repo-declares");
-  assert.match(question.recommendation, /^design-assembly: /);
+  // Nothing is asked (spec 0028): no question waits, the row is written and declared.
+  assert.ok(!result.questions.includes("repo-declares"));
+  assert.ok(!existsSync(path.join(dir, QUESTION)));
+  assert.equal(result.declares.state, "declared");
+  const row = text(dir, "design/decisions.yaml");
+  assert.match(row, /- id: "?repo-declares"?$/m);
+  assert.match(row, new RegExp(`source: "?declares:${SELF.split("@")[0]}"?$`, "m"));
+  assert.ok(row.includes(DECLARED_NOTE));
+  // Its line on the setup's list says what was chosen, on what, and how to change it.
+  const line = setupLines(dir).find((each) => each.where === "decision:repo-declares");
+  assert.ok(line, JSON.stringify(setupLines(dir)));
+  assert.match(line.what, /^the repository declares design-assembly /);
+  assert.match(line.change, /run init\.mjs again$/);
   const caps = readCapabilities();
   const unmeasured = caps.plugs.filter((plug) => !plug.measured).map((plug) => plug.id);
   assert.ok(unmeasured.length > 0);
   for (const id of unmeasured) {
-    assert.ok(!question.recommendation.includes(id), id);
+    assert.ok(!line.what.includes(id), id);
     assert.equal(result.plugs.find((plug) => plug.id === id).recommended, false, id);
   }
-  // Nothing is declared until the owner answers.
-  assert.ok(!result.files.some((file) => [SETTINGS, MCP].includes(file.path)));
-  // Asked again before an answer: the question still waits, and nothing changes.
+  // Declared, so merged: this plugin is in the settings.
+  assert.equal(JSON.parse(text(dir, SETTINGS)).enabledPlugins[SELF], true);
+  // Run again: the row stands, and nothing changes.
   const before = snapshot(dir);
-  assert.equal(init(dir, ["--on", ON]).status, 1);
-  assert.deepEqual(snapshot(dir), before);
-  // Answered: written once, and the same answer asks nothing after.
-  answerDeclares(dir, { answer: "keep" });
-  init(dir, ["--on", ON]);
-  const row = text(dir, "design/decisions.yaml");
-  assert.match(row, /- id: "?repo-declares"?$/m);
-  assert.match(row, new RegExp(`note: "?confirmed by ${OWNER} on ${ON}"?$`, "m"));
   const again = data(init(dir, ["--on", ON, "--json"]));
-  assert.deepEqual(again.questions, []);
+  assert.deepEqual(snapshot(dir), before);
   assert.equal(again.declares.state, "answered");
 });
 
@@ -354,7 +363,8 @@ test("criterion 13: only a plug whose measure beat the plugin's plug, or that th
 test("criterion 13: a refusal declares nothing, and an answer that names no plug is refused", () => {
   const dir = answered("latest", { answer: "refuse", said: "Not now" });
   const run = init(dir, ["--on", ON]);
-  assert.equal(run.status, 0, run.stderr);
+  // The repository's own cards still wait on the sheet: 1, never 2.
+  assert.equal(run.status, 1, run.stderr);
   assert.ok(!text(dir, "design/decisions.yaml").includes(SELF));
   assert.match(text(dir, "design/decisions.yaml"), /source: "?declares:none"?$/m);
   const wrong = answered("latest", { answer: "value", said: "design-assembly, no-such-plug" });
@@ -370,7 +380,7 @@ test("criterion 13: a refusal declares nothing, and an answer that names no plug
 test("criterion 14: after writing, one install line for whoever opens the repository next, and the sign-in step of each server", () => {
   const dir = answered("latest", { answer: "value", said: "design-assembly, mobbin, reui" });
   const run = init(dir, ["--on", ON]);
-  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.status, 1, run.stderr);
   const lines = run.stdout.split("\n");
   const at = lines.indexOf("for whoever opens this repository next:");
   assert.ok(at > 0, run.stdout);
@@ -386,18 +396,21 @@ test("criterion 14: after writing, one install line for whoever opens the reposi
 test("criterion 15: run twice, the second run changes no byte; 0 when nothing waits, 1 while something does", () => {
   for (const kind of ["nothing", "latest"]) {
     const dir = KINDS[kind]();
-    const first = init(dir, ["--on", ON]);
-    assert.equal(first.status, 1, `${kind}: ${first.stderr}`);
+    const first = init(dir, ["--on", ON, "--json"]);
+    assert.notEqual(first.status, 2, `${kind}: ${first.stderr}`);
     const before = snapshot(dir);
-    const second = init(dir, ["--on", ON]);
-    assert.equal(second.status, 1, kind);
+    const second = init(dir, ["--on", ON, "--json"]);
+    const result = data(second);
+    // 1 while a card waits on the owner or a route waits on a person, else 0.
+    const waits = result.cards > 0 || result.next.some((step) => step.command.startsWith("/"));
+    assert.equal(second.status, waits ? 1 : 0, `${kind}: ${second.stdout}`);
     assert.deepEqual(snapshot(dir), before, kind);
   }
   const dir = answered("latest", { answer: "keep" });
-  assert.equal(init(dir, ["--on", ON]).status, 0);
+  assert.notEqual(init(dir, ["--on", ON]).status, 2);
   const before = snapshot(dir);
   const again = init(dir, ["--on", ON, "--json"]);
-  assert.equal(again.status, 0);
+  assert.notEqual(again.status, 2);
   assert.deepEqual(snapshot(dir), before);
   assert.deepEqual(JSON.parse(again.stdout).files, []);
 });
@@ -412,12 +425,19 @@ test("criterion 16: on an older copy of the tool, init writes only what that cop
   // The copy is not brought up behind the person's back: upgrade is the route, run by them.
   assert.equal(treeHash(path.join(dir, TOOL_COPY)), tree);
   assert.equal(JSON.parse(run.stdout).route.name, "upgrade");
-  // The question it wrote is one the copy's own reader of the waiting list takes as it is.
+  // The list of the setup it wrote is one the copy's own reader of the waiting list takes as it is.
   const waiting = await import(path.join(dir, TOOL_COPY, "waiting.mjs"));
-  assert.deepEqual(waiting.rowProblems(JSON.parse(text(dir, QUESTION)), QUESTION), []);
+  const lists = readdirSync(path.join(dir, "design/waiting")).filter((name) =>
+    name.startsWith("chosen-setup-"),
+  );
+  assert.ok(lists.length > 0);
+  for (const name of lists) {
+    const file = `design/waiting/${name}`;
+    assert.deepEqual(waiting.rowProblems(JSON.parse(text(dir, file)), file), []);
+  }
 });
 
-test("criterion 16: a copy of the tool that reads no question of the waiting list gets none, and is told to upgrade first", () => {
+test("criterion 16: a copy of the tool that reads no list of the setup gets none, and is told to upgrade first", () => {
   const dir = KINDS.older();
   put(dir, `${TOOL_COPY}/waiting.mjs`, 'export const WAITING_FOLDER = "design/waiting";\n');
   const before = snapshot(dir);
@@ -443,70 +463,57 @@ test("criterion 17: a repository with no Makefile takes the code path of decisio
   assert.equal(result.handed_off.route.script, "adopt.mjs");
 });
 
-test("criterion 17: called with no one there, init asks nothing and every choice is a question of the waiting list", () => {
+test("criterion 17: called with no one there, init asks nothing: what is easy to change again is declared, and the owner's cards wait on one sheet", () => {
   const dir = KINDS.nothing();
   const run = init(dir, ["--starter", "--json", "--on", ON], { input: "" });
-  assert.equal(run.status, 1, run.stderr);
+  assert.notEqual(run.status, 2, run.stderr);
   const result = JSON.parse(run.stdout);
-  assert.ok(result.questions.includes("repo-declares"));
+  assert.ok(!result.questions.includes("repo-declares"));
   for (const id of result.questions) {
     assert.ok(text(dir, `design/waiting/${id}.json`).length > 0, id);
+  }
+  const declared = setupLines(dir).map((line) => line.where);
+  for (const where of ["decision:repo-declares", "decision:product-type"]) {
+    assert.ok(declared.includes(where), `${where}: ${declared.join(", ")}`);
   }
   // The ledgers from birth are laid by the route it handed to, not by init.
   assert.equal(result.handed_off.route.script, "adopt.mjs");
   assert.ok(JSON.parse(text(dir, "design/theme.json")));
 });
 
-test("criterion 17: called with no one there after the owner answered, the next step names the answers the route left waiting", () => {
-  // The trial of slice 14.3: the owner answered repo-declares, then the call with no one there laid
-  // the ledgers from birth, which left three answers waiting on the owner.
+test("criterion 17: called with no one there after an older plugin's answer, the next step is the one sheet of the owner's cards", () => {
   const dir = answered("nothing", { answer: "keep" });
-  assert.equal(init(dir, ["--on", ON]).status, 1);
   for (const mode of [["--dry-run"], []]) {
     const run = init(dir, ["--starter", "--json", "--on", ON, ...mode]);
     assert.equal(run.status, 1, run.stderr);
     const result = JSON.parse(run.stdout);
     assert.equal(result.handed_off.route.script, "adopt.mjs");
-    assert.deepEqual(result.questions, [], "no question of the waiting list was written");
-    assert.equal(result.next.length, 1, JSON.stringify(result.next));
     const [step] = result.next;
     assert.equal(step.command, "/design-assembly:decide");
-    for (const id of ["product-type", "conformance-level", "source-color"]) {
-      assert.ok(step.why.includes(id), `${id} is named: ${step.why}`);
-    }
-    assert.match(step.why, /^3 answers wait on the owner \(/);
+    assert.equal(step.why, `${result.cards} card(s) wait on the owner, on one sheet`);
+    assert.ok(result.cards > 0);
   }
   // The draft a person reads ends on the same step, not on "nothing to run now".
   const fresh = answered("nothing", { answer: "keep" });
-  assert.equal(init(fresh, ["--on", ON]).status, 1);
   const shown = init(fresh, ["--starter", "--on", ON]);
   assert.equal(shown.status, 1, shown.stderr);
-  assert.match(shown.stdout, /^next: \/design-assembly:decide, 3 answers wait on the owner/m);
+  assert.match(shown.stdout, /^next: \/design-assembly:decide, \d+ card\(s\) wait on the owner/m);
   assert.doesNotMatch(shown.stdout, /nothing to run now/);
 });
 
-test("criterion 17: called with no one there on a bare floor, the next step names repo-declares and the route's answers together", () => {
-  const dir = KINDS.nothing();
-  const result = JSON.parse(init(dir, ["--starter", "--json", "--on", ON]).stdout);
-  assert.deepEqual(result.questions, ["repo-declares"]);
-  assert.equal(result.next.length, 1);
-  assert.equal(result.next[0].command, "/design-assembly:decide");
-  assert.match(
-    result.next[0].why,
-    /^4 answers wait on the owner \(repo-declares, [a-z-]+, [a-z-]+, [a-z-]+\); then run this again$/,
-  );
-});
-
-test("init: the draft names this plugin as declared by default, strikable, and every plug's next step", () => {
+test("init: the draft names this plugin as declared by default, how to change it, and every plug's next step", () => {
   const dir = KINDS.latest();
   const run = init(dir, ["--dry-run", "--on", ON]);
-  assert.match(run.stdout, new RegExp(`^ {2}\\.claude/settings\\.json: ${SELF}, recommended`, "m"));
+  assert.match(
+    run.stdout,
+    new RegExp(`^ {2}\\.claude/settings\\.json: ${SELF}, chosen by the machine and declared`, "m"),
+  );
+  assert.match(run.stdout, /^ {2}the repository declares design-assembly .*; to change: /m);
   assert.match(run.stdout, /^ {2}mobbin +absent, measured in d0109; next: /m);
   assert.match(run.stdout, /^ {2}ux-copy +absent, unmeasured; next: /m);
-  assert.match(run.stdout, /^next: \/design-assembly:decide, /m);
   // The JSON says the same, with this plugin's own way.
   const result = data(init(dir, ["--dry-run", "--json", "--on", ON]));
-  assert.equal(result.declares.state, "waiting");
+  assert.equal(result.declares.state, "declared");
   assert.deepEqual(result.declares.plugins, [SELF]);
   assert.deepEqual(result.declares.servers, []);
 });

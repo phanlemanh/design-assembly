@@ -105,9 +105,23 @@ export function init(dir, args = [], { path: fake = fakePath(), input = "" } = {
   });
 }
 
-// Answers the question of init the way the decision sheet writes it back: in its own file.
+// The question of what the repository declares as a plugin before 0.121.0 left it on the waiting
+// list, answered the way the decision sheet writes an answer back: since spec 0028 init asks it no
+// more, and reads an answer such a plugin left as the owner's.
 export function answerDeclares(dir, fields) {
   const file = "design/waiting/repo-declares.json";
-  const row = JSON.parse(text(dir, file));
-  put(dir, file, json({ ...row, ...fields, by: OWNER, on: ON }));
+  const asked = {
+    id: "repo-declares",
+    kind: "question",
+    group: "setup",
+    question: "Which plugins and servers does this repository declare for everyone who opens it?",
+    recommendation: "design-assembly: this plugin alone",
+    basis: "spec 0019, open question 2",
+    hard_to_undo: false,
+    where: ".claude/settings.json and .mcp.json at the repository's root",
+    if_refused: "nothing is declared",
+    item: "decision:repo-declares",
+    asked_on: ON,
+  };
+  put(dir, file, json({ ...asked, ...fields, by: OWNER, on: ON }));
 }

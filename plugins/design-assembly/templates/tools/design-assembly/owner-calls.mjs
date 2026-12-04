@@ -47,6 +47,7 @@ import {
   chosenItem,
   colourItem,
   iconSetItem,
+  isDeclared,
   logoItem,
   markChoices,
   STAMP,
@@ -631,6 +632,8 @@ function unanswered(row, { waiting, blueprint }) {
   const note = String(row.note ?? "");
   if (STAMP.test(note) || UNCONFIRMED.test(note)) return null;
   if ((waiting?.rows ?? []).some((item) => item.item === `decision:${id}`)) return null;
+  // The setup chose it alone and declared it, in the list of the setup (spec 0028).
+  if (isDeclared(row, waiting?.chosen ?? [])) return null;
   // The guide writes the row from the blueprint, where a person's answer is the layer's own, or a
   // choice the layer lists as confirmed.
   const key = id.replaceAll("-", "_");

@@ -128,14 +128,17 @@ join, once.
 
 ### Then the rest, together
 
-Once no `family` line is left, ask together, in one message: what `needs a person` lists, and, when
-the preview has a `rows of yours with no check, that could have one` table, the last question
-below. Ask nothing else:
+Once no `family` line is left, put on one sheet what `needs a person` lists, and, when the
+preview has a `rows of yours with no check, that could have one` table, the last question below.
+Ask nothing else. What is easy to change again is not asked (spec 0028): pass `--declare`, and the
+product type and the conformance level nobody stated are chosen by the plugin's recommendation
+(application, AA) and declared, a line each on the setup's list (`chosen:setup`) with the command
+that changes them. A level or a type the person states on their own is passed as
+`--conformance-level` or `--product-type`.
 
-- The conformance level, AA or AAA. Show the ratios first. Pass the answer as `--conformance-level`.
-- The product type. Pass the answer as `--product-type`.
-- Whether the primary color role the script shows is the decided brand colour. Only on a yes, pass
-  `--record source-color`. On a repository of a family whose core settled the colour, the script
+- Whether the primary color role the script shows is the decided brand colour. Do not ask it here:
+  it waits on the one sheet, `/design-assembly:decide`, whose answer writes the row (spec 0028).
+  Where the person says yes on their own, `--record source-color` writes it now. On a repository of a family whose core settled the colour, the script
   does not ask it: the row is written as inherited, or, where the core's colour is a default and
   the repository held its own before it joined, as the repository's own answer from before it
   joined. Where the core locks another colour, the line names the core's question about the
@@ -177,19 +180,17 @@ stated level that the values do not reach is not a reason to lower the level: re
    `make design-components` will say this tool manages none.
 4. For each font the repository loads and holds, a package its lockfile pins or files inside it,
    it writes the font's row of the sources ledger, `design/sources/<id>.json`, saying it is the
-   repository's own (`own: true`). It fetches nothing and writes no licence: ask the owner for the
-   licence the font is used under, show what the report says the lockfile states, and write their
-   words into the row's `licence`. A font it cannot pin, loaded from an address outside the
+   repository's own (`own: true`). It fetches nothing; the row carries the licence the installed
+   package states, with where it was read (`licence_from`), or «không nêu» and where it looked, and
+   nobody is asked a licence (spec 0028). A font it cannot pin, loaded from an address outside the
    repository or by a loader that takes it from elsewhere, gets no row: the report says so, and a
    person writes the row. A row already there is left as it is.
    The same for the icon set the component library's settings name (`iconLibrary` in
    `components.json`): where the lockfile pins its package, it writes the row of the kind
    `icon-set`, `own: true`, and the check `icon-set-pin` that holds its pin. An outside package is
    used under the licence it declares: where the package is installed at the pinned version and
-   states a licence, the row carries it, with where it was read under `licence_from`, and nobody
-   is asked. Only where the report lists `icon-set-licence` under `needs a person` (the package
-   is not installed, or declares none), ask the owner for the licence the icon set is used under,
-   and write their words into the row's `licence`; never write one yourself. A word of
+   states a licence, the row carries it, with where it was read under `licence_from`; where it
+   states none, the row says «không nêu» and where it looked. Nobody is asked. A word of
    the settings this plugin does not know, or a package the lockfile does not pin, gets no row: a
    person writes it with `node ${CLAUDE_PLUGIN_ROOT}/scripts/icon-source.mjs --target <repo>
 --package <name>` (or `--folder <path>` for icons kept as files of the repository).
@@ -202,8 +203,8 @@ stated level that the values do not reach is not a reason to lower the level: re
    Likewise for the mark: from the icons the pages declare, as the adapter of the build reads them,
    it writes one logo row, `design/sources/logo.json`, each file hashed where it is with its role
    and the variant `color`, and says the repository kept them (`own: true`). It draws, fetches and
-   changes no file. Ask the owner who holds the right to use the mark and where, and write their
-   words into the row's `licence`; correct a variant the report names, and add the other files of
+   changes no file. A mark the repository keeps is its asset, as its code is: the row's licence is
+   written by that rule, and nobody is asked about it. Correct a variant the report names, and add the other files of
    the mark with `logo-source`. An icon it cannot read, an address outside the repository or a
    file that is not there, gets nothing: the report says so. A logo row already there is left as
    it is, and the gate holds the pin of every logo row from then on. Where the repository's installed tool
@@ -243,6 +244,10 @@ Running adopt again adds only what is new. A row already in the ledger is never 
   still open.
 - After adopting, the guide refuses to generate over the adopted values. `--replace` on the guide
   is the person's decision to give them up.
+- The setup is one change: run `node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target <repo>
+--finish`. It makes one commit of the files the setup wrote, with the first entry of
+  `design/release-notes.md`, on a branch of its own when the repository stands on its default
+  branch, names any file someone else changed meanwhile, and never pushes.
 - Then follow the repository's own rules for finished work, if it has any (its agent instructions
   may ask for a log line or a decision record).
 

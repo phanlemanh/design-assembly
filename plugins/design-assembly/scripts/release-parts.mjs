@@ -62,7 +62,12 @@ import {
   isVariablesSource,
   SOURCES_FOLDER,
 } from "../templates/tools/design-assembly/sources-ledger.mjs";
-import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
+import {
+  readWaiting,
+  setupChoices,
+  SETUP_ITEM,
+  WAITING_FOLDER,
+} from "../templates/tools/design-assembly/waiting.mjs";
 import { ownedFileOf, RULES_PAGE } from "./apply.mjs";
 import { ownFrameOf } from "./foundation.mjs";
 import { FEWEST, FIXED_SECTION, principlesOf } from "./principles.mjs";
@@ -85,9 +90,11 @@ const CODES = {
   [STATES.fallback]: "fallback",
   [STATES.missing]: "not-reached",
 };
-// What a fallback says until a repository can declare one.
-const UNDECLARED =
-  "not declared: the declared list has no line for a fallback yet (criterion 4, item 26.6)";
+// What a fallback says until the list of the setup declares it (spec 0028), and once it does.
+const UNDECLARED = `not declared: no line of ${SETUP_ITEM} declares this fallback`;
+const DECLARED_FALLBACK = `declared in ${SETUP_ITEM}`;
+// Where a line of the setup's list declares the fallback of a part.
+export const partWhere = (id) => `part:${id}`;
 // The words of the rules page that send a builder to the screen brief, which reads the ledgers of
 // P1, P3 and P4 for each screen.
 const BRIEF_CALL = "/design-assembly:brief";
@@ -823,7 +830,17 @@ export function releaseParts(root) {
     gatePart,
     versionPart,
   ];
-  return { repository: root, plugin: VERSION, parts: readers.map((read) => read(facts)) };
+  // A fallback the setup declared says so (spec 0028, criterion 4 of spec 0025).
+  const lists = attempt(() => readWaiting(root)?.chosen ?? []).value ?? [];
+  const declared = new Set(setupChoices(lists).map((line) => line.where));
+  const parts = readers
+    .map((read) => read(facts))
+    .map((part) =>
+      part.declared === false && declared.has(partWhere(part.id))
+        ? { ...part, reason: part.reason.replace(UNDECLARED, DECLARED_FALLBACK), declared: true }
+        : part,
+    );
+  return { repository: root, plugin: VERSION, parts };
 }
 
 // The seven lines a person reads.

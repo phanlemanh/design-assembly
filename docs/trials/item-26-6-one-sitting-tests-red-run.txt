@@ -1,0 +1,469 @@
+# Red run of item 26.6, spec 0028 (setup in one sitting), before the code, plugin 0.120.0 at git 7bc8406
+# File: plugins/design-assembly/tests/test-one-sitting.mjs. Every test of the spec's Test plan is red; node --test prints each failure twice (once as it runs, once in the summary). Paths: <worktree>, <tmp>.
+✖ the draft says the destination first (1123.71975ms)
+✖ the draft counts the owner's cards (1004.825334ms)
+✖ nothing easy to undo is asked at setup (0.557333ms)
+✖ no licence is asked anywhere (2191.16575ms)
+✖ the build step does not stop (373.804834ms)
+✖ no one there still lays a foundation (1408.561208ms)
+✖ setup is one change (2941.271833ms)
+✖ limit codes stay with the machine (2308.2575ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11565.293792
+
+✖ failing tests:
+
+test at tests/test-one-sitting.mjs:113:1
+✖ the draft says the destination first (1123.71975ms)
+  AssertionError [ERR_ASSERTION]: route: new, to choose the values the repository does not have (its primary color role is a grey default). The guide ends by adopting what the repository already proves (14 proof(s) seen without a row; product-type, conformance-level, source-color to confirm with a person)
+  would write:
+    create design/waiting/repo-declares.json
+    create design/tokens.json
+    create design/component-registry.json
+    create design/column-types.json
+    create design/columns.json
+    create design/decisions.yaml
+    create src/lib/notify.ts
+    create tests/notify.test.tsx
+    create src/components/app-frame.tsx
+    create tests/frame.test.tsx
+    create design/patterns/app-frame.md
+    create src/components/record-panel.tsx
+    create src/lib/open-record.ts
+    create design/patterns/record-sheet.md
+    create src/components/ui/typed-table.tsx
+    create design/patterns/list.md
+    create src/lib/list.ts
+    create tests/list.test.tsx
+    create design/intake.yaml
+    create design/screens.yaml
+    create design/states.json
+    create design/screen-sizes.json
+    create design/theme.json
+    create tools/design-assembly/adapters/css-fonts.mjs
+    create tools/design-assembly/adapters/eslint.mjs
+    create tools/design-assembly/adapters/index.mjs
+    create tools/design-assembly/adapters/lockfile.mjs
+    create tools/design-assembly/adapters/nextjs-build.mjs
+    create tools/design-assembly/adapters/nextjs.mjs
+    create tools/design-assembly/adapters/playwright-contrast-states.d.mts
+    create tools/design-assembly/adapters/playwright-contrast-states.mjs
+    create tools/design-assembly/adapters/playwright-floating-parts.d.mts
+    create tools/design-assembly/adapters/playwright-floating-parts.mjs
+    create tools/design-assembly/adapters/playwright-focus.d.mts
+    create tools/design-assembly/adapters/playwright-focus.mjs
+    create tools/design-assembly/adapters/playwright-steps.d.mts
+    create tools/design-assembly/adapters/playwright-steps.mjs
+    create tools/design-assembly/adapters/playwright-structure-rules.d.mts
+    create tools/design-assembly/adapters/playwright-structure-rules.mjs
+    create tools/design-assembly/adapters/playwright-targets.d.mts
+    create tools/design-assembly/adapters/playwright-targets.mjs
+    create tools/design-assembly/adapters/playwright.mjs
+    create tools/design-assembly/adapters/react.mjs
+    create tools/design-assembly/adapters/shadcn.mjs
+    create tools/design-assembly/adapters/tailwind.mjs
+    create tools/design-assembly/adapters/vite.mjs
+    create tools/design-assembly/affected.mjs
+    create tools/design-assembly/check.mjs
+    create tools/design-assembly/choose-first.mjs
+    create tools/design-assembly/color-formulas.mjs
+    create tools/design-assembly/color.mjs
+    create tools/design-assembly/columns.mjs
+    create tools/design-assembly/components.mjs
+    create tools/design-assembly/contract.mjs
+    create tools/design-assembly/derived.mjs
+    create tools/design-assembly/exports.mjs
+    create tools/design-assembly/floating-parts.mjs
+    create tools/design-assembly/fonts.mjs
+    create tools/design-assembly/governance.mjs
+    create tools/design-assembly/host-make.mjs
+    create tools/design-assembly/intake-ledger.mjs
+    create tools/design-assembly/item-text.mjs
+    create tools/design-assembly/json.mjs
+    create tools/design-assembly/ledger.mjs
+    create tools/design-assembly/lint.mjs
+    create tools/design-assembly/owner-calls.mjs
+    create tools/design-assembly/patterns.mjs
+    create tools/design-assembly/probes.mjs
+    create tools/design-assembly/record-states.mjs
+    create tools/design-assembly/scale.mjs
+    create tools/design-assembly/screen-actions-seen.d.mts
+    create tools/design-assembly/screen-actions-seen.mjs
+    create tools/design-assembly/screen-actions.mjs
+    create tools/design-assembly/screen-facts.mjs
+    create tools/design-assembly/screen-fragments.mjs
+    create tools/design-assembly/screen-ledger.d.mts
+    create tools/design-assembly/screen-ledger.mjs
+    create tools/design-assembly/screens.mjs
+    create tools/design-assembly/source-folders.mjs
+    create tools/design-assembly/sources-ledger.mjs
+    create tools/design-assembly/structure-facts.mjs
+    create tools/design-assembly/structure-first.mjs
+    create tools/design-assembly/structure-record.mjs
+    create tools/design-assembly/structure-rules.mjs
+    create tools/design-assembly/styles.mjs
+    create tools/design-assembly/template-sources.mjs
+    create tools/design-assembly/theme.mjs
+    create tools/design-assembly/tokens.mjs
+    create tools/design-assembly/waiting.mjs
+    create tools/design-assembly/yaml.mjs
+    create mk/design-assembly.mk
+    create design/tool-stamp.json
+    create .claude/rules/design-assembly.md
+  plugs:
+    mobbin                 absent, measured in d0109; next: claude mcp add --transport http mobbin https://api.mobbin.com/mcp, then sign in with /mcp; an account at https://mobbin.com/pricing
+    claude-design          absent, measured in d0088; next: an account at https://claude.com/product/design
+    figma                  absent, measured in d0135; next: /plugin install figma@claude-plugins-official
+    stitch                 absent, unmeasured; next: an account at https://stitch.withgoogle.com (not confirmed on its maker's page)
+    logo-design            absent, unmeasured; next: on this machine, Python 3 (check: python3 --version; get it: https://www.python.org/downloads/); on this machine, the drawing library cairocffi, over the cairo library (check: python3 -m pip show cairocffi; get it: pip install cairocffi, with cairo installed through the system's usual mechanisms) (not confirmed on its maker's page); the skill itself: no place to get it is given here
+    reui                   absent, measured in d0096; next: claude mcp add --transport http reui https://mcp.reui.io, then sign in with /mcp
+    ux-copy                absent, unmeasured; next: /plugin marketplace add anthropics/knowledge-work-plugins, then /plugin install design@knowledge-work-plugins
+    frontend-design        absent, measured in d0097; next: /plugin install frontend-design@claude-plugins-official
+    axe                    in-repo, unmeasured
+    design-critique        absent, measured in d0073; next: /plugin marketplace add anthropics/knowledge-work-plugins, then /plugin install design@knowledge-work-plugins
+    accessibility-review   absent, unmeasured; next: /plugin marketplace add anthropics/knowledge-work-plugins, then /plugin install design@knowledge-work-plugins
+  on this machine:
+    python3 --version: missing: Python 3; get it: https://www.python.org/downloads/
+    python3 -m pip show cairocffi: missing: the drawing library cairocffi, over the cairo library; get it: pip install cairocffi, with cairo installed through the system's usual mechanisms
+    claude plugin list --json: not on this machine
+  declares:
+    .claude/settings.json: design-assembly@design-assembly, recommended, waiting on the owner (repo-declares)
+    .mcp.json: nothing
+  needs a person:
+    answer repo-declares on the decision sheet: which plugins and servers this repository declares
+  next: /design-assembly:decide, 4 answers wait on the owner (repo-declares, conformance-level, source-color, product-type); then run this again
+  
+  + actual - expected
+  
+  + 'route: new, to choose the values the repository does not have (its primary color role is a grey default). The guide ends by adopting what the repository already proves (14 proof(s) seen without a row; product-type, conformance-level, source-color to confirm with a person)'
+  - 'destination:'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-one-sitting.mjs:119:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'route: new, to choose the values the repository does not have (its primary color role is a grey default). The guide ends by adopting what the repository already proves (14 proof(s) seen without a row; product-type, conformance-level, source-color to confirm with a person)',
+    expected: 'destination:',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-one-sitting.mjs:136:1
+✖ the draft counts the owner's cards (1004.825334ms)
+  AssertionError [ERR_ASSERTION]: route: new, to choose the values the repository does not have (its primary color role is a grey default). The guide ends by adopting what the repository already proves (14 proof(s) seen without a row; product-type, conformance-level, source-color to confirm with a person)
+  would write:
+    create design/waiting/repo-declares.json
+    create design/tokens.json
+    create design/component-registry.json
+    create design/column-types.json
+    create design/columns.json
+    create design/decisions.yaml
+    create src/lib/notify.ts
+    create tests/notify.test.tsx
+    create src/components/app-frame.tsx
+    create tests/frame.test.tsx
+    create design/patterns/app-frame.md
+    create src/components/record-panel.tsx
+    create src/lib/open-record.ts
+    create design/patterns/record-sheet.md
+    create src/components/ui/typed-table.tsx
+    create design/patterns/list.md
+    create src/lib/list.ts
+    create tests/list.test.tsx
+    create design/intake.yaml
+    create design/screens.yaml
+    create design/states.json
+    create design/screen-sizes.json
+    create design/theme.json
+    create tools/design-assembly/adapters/css-fonts.mjs
+    create tools/design-assembly/adapters/eslint.mjs
+    create tools/design-assembly/adapters/index.mjs
+    create tools/design-assembly/adapters/lockfile.mjs
+    create tools/design-assembly/adapters/nextjs-build.mjs
+    create tools/design-assembly/adapters/nextjs.mjs
+    create tools/design-assembly/adapters/playwright-contrast-states.d.mts
+    create tools/design-assembly/adapters/playwright-contrast-states.mjs
+    create tools/design-assembly/adapters/playwright-floating-parts.d.mts
+    create tools/design-assembly/adapters/playwright-floating-parts.mjs
+    create tools/design-assembly/adapters/playwright-focus.d.mts
+    create tools/design-assembly/adapters/playwright-focus.mjs
+    create tools/design-assembly/adapters/playwright-steps.d.mts
+    create tools/design-assembly/adapters/playwright-steps.mjs
+    create tools/design-assembly/adapters/playwright-structure-rules.d.mts
+    create tools/design-assembly/adapters/playwright-structure-rules.mjs
+    create tools/design-assembly/adapters/playwright-targets.d.mts
+    create tools/design-assembly/adapters/playwright-targets.mjs
+    create tools/design-assembly/adapters/playwright.mjs
+    create tools/design-assembly/adapters/react.mjs
+    create tools/design-assembly/adapters/shadcn.mjs
+    create tools/design-assembly/adapters/tailwind.mjs
+    create tools/design-assembly/adapters/vite.mjs
+    create tools/design-assembly/affected.mjs
+    create tools/design-assembly/check.mjs
+    create tools/design-assembly/choose-first.mjs
+    create tools/design-assembly/color-formulas.mjs
+    create tools/design-assembly/color.mjs
+    create tools/design-assembly/columns.mjs
+    create tools/design-assembly/components.mjs
+    create tools/design-assembly/contract.mjs
+    create tools/design-assembly/derived.mjs
+    create tools/design-assembly/exports.mjs
+    create tools/design-assembly/floating-parts.mjs
+    create tools/design-assembly/fonts.mjs
+    create tools/design-assembly/governance.mjs
+    create tools/design-assembly/host-make.mjs
+    create tools/design-assembly/intake-ledger.mjs
+    create tools/design-assembly/item-text.mjs
+    create tools/design-assembly/json.mjs
+    create tools/design-assembly/ledger.mjs
+    create tools/design-assembly/lint.mjs
+    create tools/design-assembly/owner-calls.mjs
+    create tools/design-assembly/patterns.mjs
+    create tools/design-assembly/probes.mjs
+    create tools/design-assembly/record-states.mjs
+    create tools/design-assembly/scale.mjs
+    create tools/design-assembly/screen-actions-seen.d.mts
+    create tools/design-assembly/screen-actions-seen.mjs
+    create tools/design-assembly/screen-actions.mjs
+    create tools/design-assembly/screen-facts.mjs
+    create tools/design-assembly/screen-fragments.mjs
+    create tools/design-assembly/screen-ledger.d.mts
+    create tools/design-assembly/screen-ledger.mjs
+    create tools/design-assembly/screens.mjs
+    create tools/design-assembly/source-folders.mjs
+    create tools/design-assembly/sources-ledger.mjs
+    create tools/design-assembly/structure-facts.mjs
+    create tools/design-assembly/structure-first.mjs
+    create tools/design-assembly/structure-record.mjs
+    create tools/design-assembly/structure-rules.mjs
+    create tools/design-assembly/styles.mjs
+    create tools/design-assembly/template-sources.mjs
+    create tools/design-assembly/theme.mjs
+    create tools/design-assembly/tokens.mjs
+    create tools/design-assembly/waiting.mjs
+    create tools/design-assembly/yaml.mjs
+    create mk/design-assembly.mk
+    create design/tool-stamp.json
+    create .claude/rules/design-assembly.md
+  plugs:
+    mobbin                 absent, measured in d0109; next: claude mcp add --transport http mobbin https://api.mobbin.com/mcp, then sign in with /mcp; an account at https://mobbin.com/pricing
+    claude-design          absent, measured in d0088; next: an account at https://claude.com/product/design
+    figma                  absent, measured in d0135; next: /plugin install figma@claude-plugins-official
+    stitch                 absent, unmeasured; next: an account at https://stitch.withgoogle.com (not confirmed on its maker's page)
+    logo-design            absent, unmeasured; next: on this machine, Python 3 (check: python3 --version; get it: https://www.python.org/downloads/); on this machine, the drawing library cairocffi, over the cairo library (check: python3 -m pip show cairocffi; get it: pip install cairocffi, with cairo installed through the system's usual mechanisms) (not confirmed on its maker's page); the skill itself: no place to get it is given here
+    reui                   absent, measured in d0096; next: claude mcp add --transport http reui https://mcp.reui.io, then sign in with /mcp
+    ux-copy                absent, unmeasured; next: /plugin marketplace add anthropics/knowledge-work-plugins, then /plugin install design@knowledge-work-plugins
+    frontend-design        absent, measured in d0097; next: /plugin install frontend-design@claude-plugins-official
+    axe                    in-repo, unmeasured
+    design-critique        absent, measured in d0073; next: /plugin marketplace add anthropics/knowledge-work-plugins, then /plugin install design@knowledge-work-plugins
+    accessibility-review   absent, unmeasured; next: /plugin marketplace add anthropics/knowledge-work-plugins, then /plugin install design@knowledge-work-plugins
+  on this machine:
+    python3 --version: missing: Python 3; get it: https://www.python.org/downloads/
+    python3 -m pip show cairocffi: missing: the drawing library cairocffi, over the cairo library; get it: pip install cairocffi, with cairo installed through the system's usual mechanisms
+    claude plugin list --json: not on this machine
+  declares:
+    .claude/settings.json: design-assembly@design-assembly, recommended, waiting on the owner (repo-declares)
+    .mcp.json: nothing
+  needs a person:
+    answer repo-declares on the decision sheet: which plugins and servers this repository declares
+  next: /design-assembly:decide, 4 answers wait on the owner (repo-declares, conformance-level, source-color, product-type); then run this again
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-one-sitting.mjs:140:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test-one-sitting.mjs:149:1
+✖ nothing easy to undo is asked at setup (0.557333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'product-type',
+  +   'conformance-level',
+      'source-color'
+    ]
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-one-sitting.mjs:150:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'product-type', 'conformance-level', 'source-color' ],
+    expected: [ 'source-color' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-one-sitting.mjs:195:1
+✖ no licence is asked anywhere (2191.16575ms)
+  AssertionError [ERR_ASSERTION]: design/sources/inter.json
+  + actual - expected
+  
+  + undefined
+  - 'không nêu'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-one-sitting.mjs:204:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'không nêu',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-one-sitting.mjs:243:1
+✖ the build step does not stop (373.804834ms)
+  AssertionError [ERR_ASSERTION]: ["decision:repo-declares"]
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-one-sitting.mjs:249:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test-one-sitting.mjs:292:1
+✖ no one there still lays a foundation (1408.561208ms)
+  AssertionError [ERR_ASSERTION]: the stylesheet has no generated block
+      at laidAlone (file://<worktree>/plugins/design-assembly/tests/test-one-sitting.mjs:281:10)
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-one-sitting.mjs:293:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test-one-sitting.mjs:308:1
+✖ setup is one change (2941.271833ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --finish is not a flag of this command
+  usage: node init.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]...
+                       [--session] [--starter] [--on DATE] [--dry-run] [--json]
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-one-sitting.mjs:331:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-one-sitting.mjs:351:1
+✖ limit codes stay with the machine (2308.2575ms)
+  AssertionError [ERR_ASSERTION]: decide
+  + actual - expected
+  
+  + [
+  +   'decide-upgrade-proposals-not-read',
+  +   'decide-exceptions-not-read',
+  +   'decide-answer-kept-in-the-note',
+  +   'decide-guide-rewrites-an-answered-row',
+  +   'decide-records-a-refusal-and-changes-nothing',
+  +   'decide-cannot-tell-who-wrote-the-answers',
+  +   'decide-does-not-record-a-call-without-a-row',
+  +   'decide-hard-to-undo-by-layer-or-by-word',
+  +   'decide-no-specimen-and-no-document',
+  +   'person-calls-have-no-recommendation',
+  +   'decide-ask-trusts-the-agent-to-ask',
+  +   'queued-recommendation-not-held-against-the-change',
+  +   'decide-item-refusal-misnames-the-cause',
+  +   'decide-lists-inherited-answers-as-refused',
+  +   'decide-ask-says-red-on-the-main-branch',
+  +   'decide-ask-takes-a-licence-as-a-recommendation',
+  +   'icon-set-choice-in-other-words-not-read',
+  +   'icon-set-question-recommends-the-set-the-call-named',
+  +   'queued-licence-question-outlives-the-rule',
+  +   'decide-ask-needs-a-recommendation-for-the-owners-words',
+  +   'icon-set-question-asked-in-english-only'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-one-sitting.mjs:363:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'decide-upgrade-proposals-not-read', 'decide-exceptions-not-read', 'decide-answer-kept-in-the-note', 'decide-guide-rewrites-an-answered-row', 'decide-records-a-refusal-and-changes-nothing', 'decide-cannot-tell-who-wrote-the-answers', 'decide-does-not-record-a-call-without-a-row', 'decide-hard-to-undo-by-layer-or-by-word', 'decide-no-specimen-and-no-document', 'person-calls-have-no-recommendation', 'decide-ask-trusts-the-agent-to-ask', 'queued-recommendation-not-held-against-the-change', 'decide-item-refusal-misnames-the-cause', 'decide-lists-inherited-answers-as-refused', 'decide-ask-says-red-on-the-main-branch', 'decide-ask-takes-a-licence-as-a-recommendation', 'icon-set-choice-in-other-words-not-read', 'icon-set-question-recommends-the-set-the-call-named', 'queued-licence-question-outlives-the-rule', 'decide-ask-needs-a-recommendation-for-the-owners-words', 'icon-set-question-asked-in-english-only' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+# Red run of the review of spec 0028 (merge after fixes), before the fixes, plugin 0.121.0 at git 2cd33aa
+# Files: plugins/design-assembly/tests/test-one-sitting.mjs, test-decide.mjs, test-status.mjs. Each new or changed test was red before its fix. Lines cut at 200 characters.
+✖ a run on a repository set up already opens no record and sends no one to --finish (8265.629416ms)
+✖ --finish that finds nothing left to commit closes the record and commits nothing (4750.649166ms)
+✖ the record takes a file written through another spelling of the same folder (22.854333ms)
+    actual: true,
+    expected: false,
+    actual: 'committed: 7f411a3 on design-assembly/setup, 1 file(s) the setup wrote, with the first entry of design/release-notes.md; not pushed\n',
+    expected: /nothing the setup wrote is left to commit/,
+    actual: [ 'design/b.json' ],
+    expected: [ 'design/a.json', 'design/b.json', 'design/c.json' ],
+✖ on the person route the colour is taken on the one sheet, never by a second command (1909.896542ms)
+    actual: "tier: audit, reached. Next tier: foundations\n  core decisions: 18 held and re-run here, 13 claimed and not re-run\n\nrhythms:\n  the repository is born: no values chosen: the primary col
+    expected: /adopt --record/,
+✖ a call the ledger has no row for is a question of the one sheet, and its answer writes the row (spec 0028) (214.286333ms)
+✖ a call only a person can make, with no row in the ledger, waits too (215.231042ms)
+    actual: [ 'source-color' ],
+    expected: [],
+    actual: '/design-assembly:adopt --record source-color',
+    expected: '/design-assembly:decide',
+✖ nothing easy to undo is asked at setup (1793.688166ms)
+    actual: [ 'chosen-setup-1', 'chosen-setup-2' ],
+    expected: [ 'chosen-setup-1' ],

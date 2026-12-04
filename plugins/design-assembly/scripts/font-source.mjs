@@ -1,13 +1,13 @@
 // Writes the row of a font into the sources ledger, design/sources/<id>.json, from what the
 // repository already holds: a package its lockfile pins, at the version pinned, or font files
 // that are in the repository, each hashed where it is. It fetches nothing: a package the lockfile does not pin, or a file that
-// is not there, gets no row. The licence is a person's to write: the row says a command proposed
-// it, is not held until the licence is there, and `status` asks for it. A row that exists is
-// never written over.
+// is not there, gets no row. Nobody is asked a licence (spec 0028): the row records the one the
+// installed package declares, or «không nêu», with where it was read (`licence_from`). A row that
+// exists is never written over.
 // Usage: node font-source.mjs [--target DIR] --family NAME (--package NAME | --files PATH[,PATH])
 //                             [--variable --NAME] [--id ID] [--on DATE] [--dry-run] [--json]
-// Exit: 1 the row is written, or would be, and its licence waits on a person; 2 a wrong call, a
-// font the repository does not hold, or a row that is already there.
+// Exit: 0 the row is written, or would be; 2 a wrong call, a font the repository does not hold, or
+// a row that is already there.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
@@ -15,6 +15,7 @@ import { stdout } from "node:process";
 
 import { writeFiles, writtenFiles } from "./apply.mjs";
 import { finish, readCall, Refusal, refuse, start } from "./command.mjs";
+import { recordedLicence } from "./package-licence.mjs";
 import { buildOf } from "../templates/tools/design-assembly/adapters/index.mjs";
 import { pinnedPackage } from "../templates/tools/design-assembly/adapters/lockfile.mjs";
 import { newerProblem, shapeProblems } from "../templates/tools/design-assembly/contract.mjs";
@@ -65,9 +66,9 @@ function fileOf(root, file) {
   return relative.split(path.sep).join("/");
 }
 
-// The pin of a font that is a package: the version the lockfile pins it at, and the licence the
-// lockfile says the package states, for a person to read. It throws when the repository's
-// lockfile does not pin the package: this command installs and fetches nothing.
+// The pin of a font that is a package: the version the lockfile pins it at, and what the lockfile
+// says the package states. It throws when the repository's lockfile does not pin the package: this
+// command installs and fetches nothing.
 export function packagePin(root, name) {
   const locked = pinnedPackage(root, name);
   if (locked.lockfile === null) {
@@ -83,8 +84,9 @@ export function packagePin(root, name) {
   return {
     pin: { package: name, version: locked.version },
     stated: locked.license
-      ? `${locked.lockfile} says the package ${name} states the licence ${locked.license}: read it, and write the licence the font is used under in your own words`
+      ? `${locked.lockfile} says the package ${name} states the licence ${locked.license}`
       : null,
+    locked,
   };
 }
 
@@ -104,7 +106,7 @@ export function filesPin(root, files, more = () => ({})) {
 
 // The row of a font, as it would be written, with its file. `origin` is the pin and what the
 // lockfile states; `own` says the repository loaded the font before the row was written. The row
-// has no licence: no tool writes one.
+// records the licence the package declares, or «không nêu», and where it was read.
 export function fontRow(root, { family, variable, id, origin, own = false, by = BY, on }) {
   const named = id ?? idOf(family);
   const row = {
@@ -115,6 +117,7 @@ export function fontRow(root, { family, variable, id, origin, own = false, by = 
     family,
     ...(variable ? { variable } : {}),
     pin: origin.pin,
+    ...recordedLicence(root, origin.pin, origin.locked ?? null),
     ...(own ? { own: true } : {}),
     proposed: { by, on },
   };
@@ -225,9 +228,9 @@ export function ownFonts(root, styles, stylesheet, { on, by }) {
   return found;
 }
 
-// What a person does next with a row a command wrote.
-export const licenceStep = (file) =>
-  `write the licence the font is used under into licence of ${file}, in a person's words: until then the row is not held and the font cannot be chosen`;
+// What the row says of its licence, as a line of the report: nobody is asked one (spec 0028).
+export const licenceLine = (row) =>
+  `licence: ${row.licence}, ${row.licence_from?.file ? `as ${row.licence_from.package} declares it (${row.licence_from.file})` : `nothing stated where the command looked (${row.licence_from?.looked ?? "?"})`}`;
 
 const USAGE = `usage: node font-source.mjs [--target DIR] --family NAME (--package NAME | --files PATH[,PATH])
                             [--variable --NAME] [--id ID] [--on DATE] [--dry-run] [--json]
@@ -245,10 +248,11 @@ const USAGE = `usage: node font-source.mjs [--target DIR] --family NAME (--packa
   --json      The row, its file, what the lockfile states of the licence, and the next step.
 
   Writes one file, ${SOURCES_FOLDER}/<id>.json, and never writes over one. It fetches nothing.
-  The row has no licence: a person writes it, and the row is held from then on.
+  The row records the licence the installed package declares, or «không nêu» with where it
+  looked; nobody is asked one.
 
-  Ends with 1 when the row is written, since its licence waits on a person; with 2 on a wrong
-  call, a font the repository does not hold, or a row that is already there.
+  Ends with 0 when the row is written, or would be; with 2 on a wrong call, a font the repository
+  does not hold, or a row that is already there.
 `;
 
 const FLAGS = {
@@ -301,7 +305,7 @@ function main(args) {
     );
   }
   const lines = writeFiles(root, { [written.file]: written.content }, dryRun);
-  const next = licenceStep(written.file);
+  const next = `choose the font in the blueprint as source:${written.row.id}, then apply.mjs again`;
   const text = [
     `font: ${family}, from ${
       origin.pin.package
@@ -309,7 +313,7 @@ function main(args) {
         : `${origin.pin.files.length} file(s) of the repository, hashed where they are`
     }`,
     ...lines.map((line) => `  ${line}`),
-    ...(origin.stated ? [`licence: ${origin.stated}`] : []),
+    licenceLine(written.row),
     `next: ${next}`,
     ...(dryRun ? ["preview only: nothing was written"] : []),
   ];
@@ -324,8 +328,7 @@ function main(args) {
       files: writtenFiles(lines),
     },
     text: `${text.join("\n")}\n`,
-    // The licence waits on a person, whatever was written.
-    work: true,
+    work: false,
   });
 }
 

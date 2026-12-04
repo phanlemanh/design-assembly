@@ -152,15 +152,16 @@ device has. Weight and letter spacing are not chosen in this version.
 One choice, `mark`, asked after the typeface, and only where the sources ledger has a logo row:
 with none there is no choice to make, nothing is asked or written, and the mark is the floor's.
 
-| Option        | Why                                                                               | Trade-off                                                                    | Label       |
-| ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------- |
-| `text`        | The floor's mark: the product's name in the heading typeface. No file, no drawing | It says the name; it is no sign of the brand                                 | `manual`    |
-| `source:<id>` | The mark the repository keeps, with its row in the sources ledger, pinned         | Its row and its licence come first: who holds the right to use it, and where | `automated` |
+| Option        | Why                                                                               | Trade-off                                                                 | Label       |
+| ------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------- |
+| `text`        | The floor's mark: the product's name in the heading typeface. No file, no drawing | It says the name; it is no sign of the brand                              | `manual`    |
+| `source:<id>` | The mark the repository keeps, with its row in the sources ledger, pinned         | Its row comes first; its licence is the rule for a mark of the repository | `automated` |
 
 A logo row is written from files the repository already keeps, each named with its role and its
 variant, by `scripts/logo-source.mjs`; `adopt` proposes one from the icons the pages declare. The
-licence is the owner's to write. The guide never draws, fetches or generates a mark, and a row that
-is not there, waits on its licence, or no longer pins its files as they are, cannot be chosen.
+mark is the repository's asset as its code is: the command writes the licence of that rule, and
+nobody is asked (spec 0028). The guide never draws, fetches or generates a mark, and a row that is
+not there, or no longer pins its files as they are, cannot be chosen.
 
 **Held by:** for `source:<id>`, a check that the row can still be chosen, under the row `mark`, and
 the check `logo-pins`, which holds the pin of every logo row. `text` makes no file and has nothing

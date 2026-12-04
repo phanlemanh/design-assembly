@@ -89,8 +89,13 @@ const LOCKFILE = (pins) =>
     },
   });
 const LICENCE = "ISC, as the owner read it in the package.";
-const licensed = (dir, file = ROW) =>
-  put(dir, file, json({ ...read(dir, file), licence: LICENCE }));
+// A licence in a person's words, as a person writes it: such words carry no licence_from.
+const licensed = (dir, file = ROW) => {
+  const row = Object.fromEntries(
+    Object.entries(read(dir, file)).filter(([key]) => key !== "licence_from"),
+  );
+  put(dir, file, json({ ...row, licence: LICENCE }));
+};
 const SCREEN = "src/screens/harbor-list.tsx";
 const importing = (name, what = "Anchor") =>
   `import { ${what} } from "${name}";\nexport const HarborList = () => <${what} />;\n`;

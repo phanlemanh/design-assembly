@@ -421,7 +421,7 @@ export const LEDGERS = {
       "which outside libraries blocks are picked from, in what order, at which pin; which fonts the product uses, and which icon set, from where, at which pin, under which licence; which export of variables was brought in, at which pin",
     born: BORN.firstEntry,
     writer:
-      "a person, or the repository's own tool that pins a source; a font's row, the guide or adopt from what the repository holds; an icon set's row, icon-source or adopt from what the repository holds; the row of an export of variables, variables-source from a file the repository keeps; the licence a person, save the one a package declares for its icon set and the rule's for a mark built in the repository, each said under licence_from; one file per source",
+      "a person, or the repository's own tool that pins a source; a font's row, the guide or adopt from what the repository holds; an icon set's row, icon-source or adopt from what the repository holds; the row of an export of variables, variables-source from a file the repository keeps; the licence the one a package declares, «không nêu» where the source states none, or the rule's for a mark of the repository, each said under licence_from, or a person's sentence; nobody is asked one; one file per source",
     version: 1,
     format: "json-sources",
     root: {
@@ -502,6 +502,14 @@ export const LEDGERS = {
       proposed: {
         type: "object",
         fields: { by: required(text), on: required(day) },
+        open: true,
+      },
+      // Where the licence came from, when no person wrote it (spec 0028): the package of the pin,
+      // the version it was read at and the file that declared it; or, where the source states
+      // none and the licence is «không nêu», where the command looked.
+      licence_from: {
+        type: "object",
+        fields: { package: text, version: text, file: text, looked: text },
         open: true,
       },
     },
@@ -662,11 +670,12 @@ export const LEDGERS = {
         fields: { by: required(text), on: required(day) },
         open: true,
       },
-      // Where the licence came from, when no person wrote it: the package of the pin, the version
-      // it was read at, and the file of the installed package that declared it.
+      // Where the licence came from, when no person wrote it (spec 0028): the package of the pin,
+      // the version it was read at and the file that declared it; or, where the source states
+      // none and the licence is «không nêu», where the command looked.
       licence_from: {
         type: "object",
-        fields: { package: required(text), version: text, file: text },
+        fields: { package: text, version: text, file: text, looked: text },
         open: true,
       },
     },
@@ -942,11 +951,12 @@ const coreBlock = {
     // Each time the block's files were replaced since it was promoted, oldest first: the files
     // it had and the files it got, each with its hash, who replaced them, on which day, and why.
     history: list(blockChange),
-    // The licence line of the outside source the block was first taken from, and who said it
-    // allows passing the block's code on to the family's other repositories, on which day.
+    // The licence line of the outside source the block was first taken from, as its row states
+    // it, or «không nêu». Nobody is asked whether it allows passing the block on (spec 0028, 3a);
+    // `allowed` stays readable in a core an older plugin wrote, where a person said so.
     licence: {
       type: "object",
-      fields: { source: required(dashed), words: required(said), allowed: required(settled) },
+      fields: { source: required(dashed), words: required(said), allowed: settled },
       open: true,
     },
   },

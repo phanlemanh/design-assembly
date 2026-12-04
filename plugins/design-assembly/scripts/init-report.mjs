@@ -1,7 +1,9 @@
-// The draft of init as a person reads it (spec 0019): the route and why, every file it writes, each
-// plug from outside with where it stands and its next step, what the machine said, what the
-// repository declares and where that choice stands, what was kept as a team wrote it, what waits on
-// a person, what whoever opens the repository next does, and the commands to run next.
+// The draft of init as a person reads it (spec 0019, spec 0028): first the destination, where each
+// of the seven parts stands today and where the route takes it; how many cards the owner will see
+// on one sheet; that the setup is one branch and one commit. Then, compact: the route and why,
+// every file it writes, each plug from outside with where it stands and its next step, what the
+// machine said, what the repository declares, what the setup chose alone, what was kept as a team
+// wrote it, what whoever opens the repository next does, and the commands to run next.
 const PAD = 22;
 
 const plugLine = (plug) => {
@@ -19,13 +21,36 @@ const probeLine = (probe) =>
 
 // Where the choice of what the repository declares stands, in words.
 function standing(declares) {
+  if (declares.state === "declared") return ", chosen by the machine and declared (chosen:setup)";
   if (declares.state === "answered") return declares.note ? ` (${declares.note})` : "";
-  if (declares.state === "not-asked")
-    return ", recommended; not asked: the repository's tool cannot read the question yet";
-  return ", recommended, waiting on the owner (repo-declares)";
+  return ", recommended; not written: the repository's tool cannot read the setup's list yet";
 }
 
-function declaredLines(result) {
+// The seven parts: where each stands today, and where this route takes it.
+const destinationLines = (result) => [
+  "destination:",
+  ...result.destination.map(
+    (part) => `  ${part.id} ${part.name}: ${part.state} → ${part.promised}`,
+  ),
+];
+
+// How the setup ends: one branch, one commit, never pushed.
+function commitLine(commit) {
+  if (!commit.git) {
+    return "one branch, one commit: not a git repository here, so nothing is committed";
+  }
+  if (!commit.open) {
+    return "one branch, one commit: this run wrote nothing, so there is nothing to commit";
+  }
+  return `one branch, one commit: init --finish commits what the setup wrote on ${commit.branch}, and never pushes`;
+}
+
+const cardsLine = (cards) =>
+  cards === null
+    ? "cards: the sheet cannot be read yet; decide says why"
+    : `cards: ${cards} for the owner, on one sheet (/design-assembly:decide)`;
+
+function declaresLines(result) {
   const { declares } = result;
   const settings = declares.plugins.length > 0 ? declares.plugins.join(", ") : "nothing";
   const servers = declares.servers.length > 0 ? declares.servers.join(", ") : "nothing";
@@ -37,18 +62,10 @@ function declaredLines(result) {
   ];
 }
 
-// What waits on a person, one line each.
+// What waits on a person, one line each: the cards are counted above, on one sheet.
 function personLines(result) {
   const lines = [];
-  if (result.declares.state === "waiting") {
-    lines.push(
-      "  answer repo-declares on the decision sheet: which plugins and servers this repository declares",
-    );
-  }
   if (result.declares.predates) lines.push(`  ${result.declares.predates}`);
-  for (const id of result.questions.filter((each) => each !== "repo-declares")) {
-    lines.push(`  answer ${id} on the decision sheet`);
-  }
   if (result.missing) lines.push(`  ${result.missing}`);
   if (result.handed_off.route === null && result.route.name !== "nothing") {
     lines.push(`  run the route ${result.route.name}: its own preview comes first`);
@@ -56,10 +73,37 @@ function personLines(result) {
   return lines.length > 0 ? ["needs a person:", ...lines] : [];
 }
 
+// What the setup chose alone, one line each, with how to change it.
+const declaredLines = (declared) =>
+  declared.length > 0
+    ? [
+        `chosen and declared (${declared.length}, chosen:setup):`,
+        ...declared.map((line) => `  ${line.what}; to change: ${line.change}`),
+      ]
+    : [];
+
+// The foundation laid with no one there, and what it rests on.
+function foundationLines(foundation) {
+  if (!foundation) return [];
+  const from =
+    foundation.from.kind === "design-file"
+      ? `the values of ${foundation.from.file}, the design file the owner put in the repository`
+      : `the first recommended direction, ${foundation.from.name}`;
+  return [
+    `foundation: ${from}; máy chọn, chưa ai duyệt`,
+    ...foundation.passed.map((line) => `  passed over: ${line}`),
+    ...(foundation.refused ? [`  not applied yet: ${foundation.refused}`] : []),
+  ];
+}
+
 export function report(result) {
   const verb = result.dry_run ? "would write" : "writes";
   const lines = [
+    ...destinationLines(result),
+    cardsLine(result.cards),
+    commitLine(result.commit),
     `route: ${result.route.name}, ${result.route.why}`,
+    ...foundationLines(result.foundation),
     ...(result.files.length > 0
       ? [`${verb}:`, ...result.files.map((file) => `  ${file.change} ${file.path}`)]
       : [`${verb}: nothing`]),
@@ -68,7 +112,8 @@ export function report(result) {
     "on this machine:",
     ...result.machine.probes.map(probeLine),
     `  claude plugin list --json: ${result.machine.plugins.said}`,
-    ...declaredLines(result),
+    ...declaresLines(result),
+    ...declaredLines(result.declared ?? []),
     ...result.kept.map((line) => `kept: ${line}`),
     ...personLines(result),
     ...(result.for_next_person.length > 0
@@ -82,5 +127,21 @@ export function report(result) {
   result.next.forEach((step, index) => {
     lines.push(`${index === 0 ? "next:" : "then:"} ${step.command}, ${step.why}`);
   });
+  return `${lines.join("\n")}\n`;
+}
+
+// The one commit of the setup, as a person reads it.
+export function finishReport(committed) {
+  if (committed.closed) {
+    return "nothing the setup wrote is left to commit: it was committed already, or taken away; the record of the setup is closed, and nothing was committed\n";
+  }
+  const lines = [
+    `committed: ${committed.commit} on ${committed.branch}, ${committed.files.length} file(s) the setup wrote${committed.release_notes ? `, with the first entry of ${committed.release_notes}` : ""}; not pushed`,
+  ];
+  if (committed.left_out.length > 0) {
+    lines.push(
+      `left out: ${committed.left_out.join(", ")}: changed outside the setup, so not in its commit`,
+    );
+  }
   return `${lines.join("\n")}\n`;
 }

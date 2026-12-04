@@ -49,7 +49,7 @@ import {
 import { homeOf } from "./core-list.mjs";
 import { readMember } from "./core-marks.mjs";
 import { coreOf } from "./core-moved.mjs";
-import { placeBlock, promoteReport, readStore, replacedBlock, storeWith } from "./core-promote.mjs";
+import { placeBlock, readStore, replacedBlock, storeWith } from "./core-promote.mjs";
 import { proposalsIn, stateOfProposal } from "./core-records.mjs";
 import { fileOf, insideRoot, readIntake, readTheme, text } from "./store.mjs";
 import { coreMarkOf } from "../templates/tools/design-assembly/contract.mjs";
@@ -464,9 +464,6 @@ export function decideProposal(core, request) {
       : isGraduation
         ? grantGraduation(core, proposal, request)
         : grant(core, proposal, { index, by, on, why, dryRun });
-  // The block came from an outside source whose licence line a person reads first: nothing is
-  // answered until they say it allows passing the code on.
-  if (carried?.promoted?.waits) return { ...base, waits: carried.promoted, files: [] };
   const decided = { ...proposal, decided: carried?.decided ?? { outcome, by, on, why } };
   const problems = corePartShapeProblems("proposals", decided, `${FOLDER}/${id}.json`);
   if (problems.length > 0) {
@@ -550,13 +547,6 @@ export function decideReport(result) {
     `family core${result.dry_run ? " (not written: --dry-run)" : ""}: ${result.family}, at ${result.core}`,
     `${result.dry_run ? "would answer" : "answered"} ${result.id} of ${proposal.repository}: ${result.outcome}, by ${result.by} on ${result.on}, because ${result.why}`,
   ];
-  if (result.waits) {
-    return [
-      lines[0],
-      ...promoteReport(result.waits).slice(1),
-      `${result.id} was not answered: run the grant again with --licence-allows once a person read the line`,
-    ];
-  }
   if (result.carried?.kind === GRADUATION) {
     lines.push(...grantLines(result, result.carried));
   } else if (result.carried?.kind === "answer") {

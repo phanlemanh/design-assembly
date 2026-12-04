@@ -1,0 +1,181 @@
+// The setup is one change (spec 0028, mechanism 6): the first run of init opens a journal in the
+// repository's git folder with the files changed before it started, and every command of the plugin
+// that writes while it is open adds what it wrote (setup-journal.mjs); `init --finish` then makes
+// one commit of those files and the first entry of the release
+// notes, on a branch of its own when the repository stands on its default branch. A file someone
+// else changed meanwhile stays out of the commit and is named. Nothing is ever pushed, no hook is
+// skipped, and nothing of git's settings is changed.
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { env } from "node:process";
+
+import { Refusal } from "./command.mjs";
+import { closeJournal, noteWritten, openJournal, openSetup } from "./setup-journal.mjs";
+import { VERSION } from "./stamp.mjs";
+
+// The branch the setup is made on when the repository stands on its default branch.
+export const SETUP_BRANCH = "design-assembly/setup";
+// Where the release notes start (their shape is spec 0029's): the setup writes the first entry.
+export const RELEASE_NOTES = "design/release-notes.md";
+// Branch names taken as the default where the remote does not say.
+const DEFAULTS = ["main", "master"];
+
+const git = (root, args) => spawnSync("git", ["-C", root, ...args], { encoding: "utf8", env });
+const said = (ran) => (ran.stderr || ran.stdout || ran.error?.message || "").trim();
+
+// The git folder of the repository, or null where it is not in one.
+function gitDirOf(root) {
+  const ran = git(root, ["rev-parse", "--absolute-git-dir"]);
+  return ran.status === 0 ? ran.stdout.trim() : null;
+}
+
+// The files changed now, by their path from the root the setup ran on.
+function changedNow(root) {
+  const prefix = git(root, ["rev-parse", "--show-prefix"]).stdout.trim();
+  const ran = git(root, ["status", "--porcelain", "-z", "--untracked-files=all", "--", "."]);
+  if (ran.status !== 0) throw new Refusal(`git status failed: ${said(ran)}`);
+  const parts = ran.stdout.split("\0");
+  const files = [];
+  for (let index = 0; index < parts.length; index += 1) {
+    const entry = parts[index];
+    if (!entry) continue;
+    const code = entry.slice(0, 2);
+    const file = entry.slice(3);
+    // A rename names its old path next; that path is not a file of the tree now.
+    if (code[0] === "R" || code[0] === "C") index += 1;
+    files.push(file.startsWith(prefix) ? file.slice(prefix.length) : file);
+  }
+  return files;
+}
+
+// Opens the setup's journal before a run writes anything, where the repository is in git and none
+// is open; then the files the run wrote are added to it. Says whether it opened one.
+export function setupStart(root) {
+  if (!gitDirOf(root) || openSetup(root)) return false;
+  return openJournal(root, changedNow(root));
+}
+export const recordSetup = (root, files) => noteWritten(root, files);
+// A journal this run opened and wrote nothing into is closed again: nothing waits on --finish.
+export const setupEmpty = (root) => closeJournal(root);
+
+// What a person reads of where the setup's commit will go, before the run.
+export function commitPlan(root) {
+  const dir = gitDirOf(root);
+  if (!dir) return { git: false, branch: null };
+  const current = currentBranch(root);
+  return {
+    git: true,
+    branch: current === null || isDefault(root, current) ? SETUP_BRANCH : current,
+    // Whether a run of the setup is recorded and not committed yet.
+    open: openSetup(root) !== null,
+  };
+}
+
+function currentBranch(root) {
+  const ran = git(root, ["symbolic-ref", "--short", "-q", "HEAD"]);
+  return ran.status === 0 ? ran.stdout.trim() : null;
+}
+
+// Whether a branch is the repository's default: the one the remote's HEAD names, else main or
+// master, or the default git starts new repositories on.
+function isDefault(root, branch) {
+  const remote = git(root, ["symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD"]);
+  if (remote.status === 0) return remote.stdout.trim().replace(/^origin\//, "") === branch;
+  const set = git(root, ["config", "init.defaultBranch"]).stdout.trim();
+  return [...DEFAULTS, set].filter(Boolean).includes(branch);
+}
+
+// The first entry of the release notes, where the repository has none.
+function firstNotes(on) {
+  return [
+    "# Release notes",
+    "",
+    "What changed in this repository's design system, newest first.",
+    "",
+    `## ${on}: the design system set up`,
+    "",
+    `- Set up by design-assembly ${VERSION} in one sitting: the ledgers, the gate, the foundation and the`,
+    "  rules page for whoever builds screens.",
+    "- What the machine chose alone is declared in `design/waiting/chosen-setup-*.json` (`chosen:setup`),",
+    "  each line with what it rests on and how to change it; the owner's cards wait on",
+    "  `/design-assembly:decide`.",
+    "",
+  ].join("\n");
+}
+
+// The one commit of the setup: the files it wrote and the first entry of the release notes, on its
+// own branch where the repository stands on its default branch. Never pushed.
+export function finishSetup(root, { on }) {
+  const dir = gitDirOf(root);
+  if (!dir) {
+    throw new Refusal(
+      `${root} is not in a git repository, so there is no commit to make. Nothing was written`,
+    );
+  }
+  const known = openSetup(root);
+  if (!known) {
+    throw new Refusal(
+      "no run of the setup is recorded here: run init.mjs first (with --starter where no one is there), then --finish. Nothing was written",
+    );
+  }
+  const journal = known.file;
+  const before = new Set(known.changed_before);
+  const current = currentBranch(root);
+  // Nothing the setup wrote is changed now: it was committed already, or taken away. The record
+  // is closed, so that no later write of the plugin joins a setup that is over.
+  const written = new Set(known.files);
+  if (!changedNow(root).some((file) => written.has(file) && !before.has(file))) {
+    unlinkSync(journal);
+    return {
+      branch: current,
+      commit: null,
+      files: [],
+      left_out: [],
+      release_notes: null,
+      pushed: false,
+      closed: true,
+    };
+  }
+  const notes = path.join(root, RELEASE_NOTES);
+  const wroteNotes = !existsSync(notes);
+  if (wroteNotes) {
+    mkdirSync(path.dirname(notes), { recursive: true });
+    writeFileSync(notes, firstNotes(on));
+  }
+  const ours = new Set([...known.files, ...(wroteNotes ? [RELEASE_NOTES] : [])]);
+  const changed = changedNow(root);
+  const taken = changed.filter((file) => ours.has(file) && !before.has(file));
+  const left = changed.filter((file) => !taken.includes(file));
+  let branch = current;
+  if (current === null || isDefault(root, current)) {
+    if (
+      git(root, ["rev-parse", "--verify", "--quiet", `refs/heads/${SETUP_BRANCH}`]).status === 0
+    ) {
+      throw new Refusal(
+        `the repository stands on its default branch and the branch ${SETUP_BRANCH} is there already: switch to it, or take it away, then run this again. Nothing was committed`,
+      );
+    }
+    const made = git(root, ["checkout", "-b", SETUP_BRANCH]);
+    if (made.status !== 0) throw new Refusal(`git could not make ${SETUP_BRANCH}: ${said(made)}`);
+    branch = SETUP_BRANCH;
+  }
+  const added = git(root, ["add", "-A", "--", ...taken]);
+  if (added.status !== 0) throw new Refusal(`git add failed: ${said(added)}`);
+  const message = `chore: set up the design system with design-assembly ${VERSION}`;
+  const committed = git(root, ["commit", "-m", message, "--", ...taken]);
+  if (committed.status !== 0) {
+    throw new Refusal(
+      `the commit was refused on ${branch}: ${said(committed)}. The setup's files stay staged; mend what the hook says, then run this again`,
+    );
+  }
+  unlinkSync(journal);
+  return {
+    branch,
+    commit: git(root, ["rev-parse", "--short", "HEAD"]).stdout.trim(),
+    files: taken,
+    left_out: left,
+    release_notes: wroteNotes ? RELEASE_NOTES : null,
+    pushed: false,
+  };
+}

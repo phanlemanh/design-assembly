@@ -284,8 +284,8 @@ export function fontPin(source) {
 }
 
 // What a font row lacks beside its shape, each sentence naming the row. The pin is required of
-// every font row. The licence is required of a row a person finished: a row a command wrote says
-// so under `proposed`, and waits on its licence without being held.
+// every font row; the licence is not (spec 0028): a command writes the one the package declares, or
+// «không nêu», with where it read it.
 export function fontRowProblems(source, file) {
   const problems = [];
   if (!fontPin(source)) {
@@ -293,12 +293,7 @@ export function fontRowProblems(source, file) {
       `${file} is a font and has no pin: its row says the package and the version the lockfile pins it at, or each of its files with its sha256`,
     );
   }
-  if (!filled(source?.licence) && !isMap(source?.proposed)) {
-    problems.push(
-      `${file} is a font and has no licence: a person writes the licence the font is used under, and until then the font cannot be chosen`,
-    );
-  }
-  return problems;
+  return [...problems, ...licenceFromProblems(source, file)];
 }
 
 // How a font's pin differs from what the repository holds now, and what could not be compared.
@@ -403,13 +398,10 @@ function readFont(root, name, source) {
     proposed: isMap(source.proposed) ? source.proposed : null,
     pin,
     from,
-    // The gate holds a row that is whole: its shape, its pin and its licence.
-    held: problems.length === 0 && licensed,
-    // A row a command wrote, that only a person's licence is missing from.
-    waits:
-      problems.length === 0 && !licensed
-        ? `${file} has no licence yet: a person writes the licence the font is used under, and the row is held from then on`
-        : null,
+    // The gate holds a row that is whole: its shape and its pin.
+    held: problems.length === 0,
+    // No row waits on a licence (spec 0028): it is read from the package, or «không nêu».
+    waits: null,
     problems,
     drift,
     blind,
@@ -429,14 +421,15 @@ export function readFontSources(root) {
 }
 
 // ---- where a licence came from -------------------------------------------------------------------
-// The licence of a row is a person's sentence unless the row says otherwise under `licence_from`
-// (spec 0017 as amended, decision 0134). Two rows may say so: the row of a mark built in the
-// repository, from a package a plug left, whose licence is the rule that such a mark is the
-// repository's asset as its code is; and the row of an icon set that is an outside package, whose
-// licence is the one the installed package itself declares. A row with no `licence_from` carries a
-// person's sentence, as every row did before the key, and a mark or an icon set brought in from
-// files still waits on one.
+// Nobody is asked a licence (spec 0028, mechanism 4). A command reads the licence the installed
+// package declares and writes it with where it read it, under `licence_from`; where the package
+// declares none, or the source is files of the repository, it writes «không nêu» and where it
+// looked. A mark made in the repository is its asset as its code is (the owner, 2026-11-28): its
+// row names that rule. A row with no `licence_from` carries a person's sentence, as every row did
+// before the key, and a row with no licence at all is not held against: the gate holds the pin.
 export const LICENCE_FROM = "licence_from";
+// What a row says where the source states no licence: words of the owner's language, word for word.
+export const NOT_STATED = "không nêu";
 // The rule a mark built in the repository is licensed by, as `licence_from.rule` names it.
 export const REPOSITORY_ASSET = "repository-asset";
 // The licence that rule writes, word for word: the gate holds that a row that names the rule
@@ -452,18 +445,24 @@ export function licenceFrom(source) {
   if (from.rule === REPOSITORY_ASSET) {
     return "the rule for a mark built in the repository, not a person's sentence";
   }
+  const looked = filled(from.looked) ? from.looked : null;
   if (filled(from.package)) {
     const at = filled(from.version) ? ` at ${from.version}` : "";
+    if (source.licence === NOT_STATED) {
+      return `the package ${from.package}${at} states none${looked ? ` (looked in ${looked})` : ""}, not a person's sentence`;
+    }
     const where = filled(from.file) ? ` (${from.file})` : "";
     return `the package ${from.package}, which declares it${at}${where}, not a person's sentence`;
   }
+  if (looked)
+    return `files of the repository that state none (looked in ${looked}), not a person's sentence`;
   return null;
 }
 
 // What a row says wrongly of where its licence came from, each sentence naming the row: no licence
-// beside it; on a mark, a rule this tool does not know, no maker, or other words than the rule's;
-// on an icon set, no package, another package than the one the row pins, or another version of it
-// than the one the row pins.
+// beside it; on a mark, a rule this tool does not know, or other words than the rule's; elsewhere,
+// no package and no place looked in, another package than the one the row pins, another version of
+// it than the one the row pins, or a place looked in with a licence other than «không nêu».
 function licenceFromProblems(source, file) {
   if (source?.[LICENCE_FROM] === undefined) return [];
   const from = isMap(source[LICENCE_FROM]) ? source[LICENCE_FROM] : {};
@@ -475,28 +474,30 @@ function licenceFromProblems(source, file) {
     if (from.rule !== REPOSITORY_ASSET) {
       return [
         ...problems,
-        `${file}.${LICENCE_FROM} names no rule this tool knows: the licence of a mark comes from a person, or from the rule ${REPOSITORY_ASSET} for a mark built in the repository`,
+        `${file}.${LICENCE_FROM} names no rule this tool knows: the licence of a mark comes from a person, or from the rule ${REPOSITORY_ASSET} for a mark of the repository`,
       ];
-    }
-    const said = `${file} says its licence comes from the rule for a mark built in the repository`;
-    if (!filled(source.made?.by)) {
-      problems.push(
-        `${said}, and names no maker: only a row written from a package a plug left says who made the mark; a mark brought in from files is licensed in a person's words, with no ${LICENCE_FROM}`,
-      );
     }
     if (filled(source.licence) && source.licence !== REPOSITORY_ASSET_LICENCE) {
       problems.push(
-        `${said}, and its licence is not the rule's: a licence in a person's words carries no ${LICENCE_FROM}`,
+        `${file} says its licence comes from the rule for a mark of the repository, and its licence is not the rule's: a licence in a person's words carries no ${LICENCE_FROM}`,
+      );
+    }
+    return problems;
+  }
+  if (!filled(from.package)) {
+    if (!filled(from.looked)) {
+      problems.push(
+        `${file}.${LICENCE_FROM} names no package and no place looked in: the licence comes from a person, from the package the row pins, or is «${NOT_STATED}» where the files looked in state none`,
+      );
+    } else if (filled(source.licence) && source.licence !== NOT_STATED) {
+      problems.push(
+        `${file} says it looked in ${from.looked} and names a licence: files that state one are read as a person's sentence, with no ${LICENCE_FROM}`,
       );
     }
     return problems;
   }
   const pinned = filled(source.pin?.package) ? `the package ${source.pin.package}` : "no package";
-  if (!filled(from.package)) {
-    problems.push(
-      `${file}.${LICENCE_FROM} names no package: the licence of an icon set comes from a person, or from the package its row pins`,
-    );
-  } else if (from.package !== source.pin?.package) {
+  if (from.package !== source.pin?.package) {
     problems.push(
       `${file} says its licence comes from the package ${from.package}, and its pin is ${pinned}: a licence a package declares is that package's alone`,
     );
@@ -507,7 +508,7 @@ function licenceFromProblems(source, file) {
   ) {
     // A licence read at one version is not the licence of another.
     problems.push(
-      `${file} pins ${from.package} at ${source.pin.version}, and its licence was read from the package at ${from.version}: read the licence of the pinned version again (take the row away and write it again with icon-source), or write the licence in a person's words and take ${LICENCE_FROM} out`,
+      `${file} pins ${from.package} at ${source.pin.version}, and its licence was read from the package at ${from.version}: read the licence of the pinned version again (take the row away and write it again with the command that wrote it), or write the licence in a person's words and take ${LICENCE_FROM} out`,
     );
   }
   return problems;
@@ -537,11 +538,6 @@ export function iconSetRowProblems(source, file) {
   if (!fontPin(source)) {
     problems.push(
       `${file} is an icon set and has no pin: its row says the package and the version the lockfile pins it at, or each of its files with its sha256`,
-    );
-  }
-  if (!filled(source?.licence) && !isMap(source?.proposed)) {
-    problems.push(
-      `${file} is an icon set and has no licence: a person writes the licence the icon set is used under`,
     );
   }
   return [...problems, ...licenceFromProblems(source, file), ...drawnProblems(source, file)];
@@ -597,11 +593,9 @@ function readIconSet(root, name, source) {
     proposed: isMap(source.proposed) ? source.proposed : null,
     pin,
     from,
-    held: problems.length === 0 && licensed,
-    waits:
-      problems.length === 0 && !licensed
-        ? `${file} has no licence yet: a person writes the licence the icon set is used under, and the row is held from then on`
-        : null,
+    held: problems.length === 0,
+    // No row waits on a licence (spec 0028): it is read from the package, or «không nêu».
+    waits: null,
     problems,
     drift,
     blind,
@@ -672,11 +666,6 @@ export function logoRowProblems(source, file) {
       `${file} names ${twice} twice: each file of the mark has one role and one variant`,
     );
   }
-  if (!filled(source?.licence) && !isMap(source?.proposed)) {
-    problems.push(
-      `${file} is a logo and has no licence: a person writes who holds the right to use the mark and where it may be used, and until then the mark cannot be chosen`,
-    );
-  }
   return [...problems, ...licenceFromProblems(source, file)];
 }
 
@@ -729,13 +718,10 @@ function readLogo(root, name, source) {
     own: source.own === true,
     proposed: isMap(source.proposed) ? source.proposed : null,
     pin,
-    // The gate holds a row that is whole: its shape, its pin and its licence.
-    held: problems.length === 0 && licensed,
-    // A row a command wrote, that only a person's licence is missing from.
-    waits:
-      problems.length === 0 && !licensed
-        ? `${file} has no licence yet: a person writes who holds the right to use the mark and where it may be used, and the row is held from then on`
-        : null,
+    // The gate holds a row that is whole: its shape and its pin.
+    held: problems.length === 0,
+    // No row waits on a licence (spec 0028): it is read from the package, or «không nêu».
+    waits: null,
     problems,
     drift,
   };

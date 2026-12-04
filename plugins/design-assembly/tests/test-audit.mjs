@@ -387,9 +387,15 @@ test("the renamed script gives the same facts as the script before the rename, b
       assert.ok([0, 1].includes(run.status), run.stderr);
       return { status: run.status, facts: withoutVersions(JSON.parse(run.stdout)) };
     };
-    assert.deepEqual(
-      json(path.join(PLUGIN, "scripts/audit.mjs")),
-      json(path.join(old, "plugins/design-assembly/scripts/inventory.mjs")),
+    // Spec 0028 took the product type and the conformance level off the calls only a person
+    // makes: the setup chooses and declares them. The old script still names them.
+    const before = json(path.join(old, "plugins/design-assembly/scripts/inventory.mjs"));
+    const since0028 = JSON.parse(
+      JSON.stringify(before).replaceAll(
+        "(product-type, conformance-level, source-color to confirm with a person)",
+        "(source-color to confirm with a person)",
+      ),
     );
+    assert.deepEqual(json(path.join(PLUGIN, "scripts/audit.mjs")), since0028);
   }
 });

@@ -169,12 +169,10 @@ test("a font is a kind of source: its row says the family, its pin and its licen
   assert.equal("catalog" in packaged(), false);
 });
 
-test("a font row with no pin, or with no licence, breaks its shape, and the sentence names the row and what is missing", () => {
-  const noLicence = shapeProblems("sources", pretty(packaged({ licence: undefined })), ROW);
-  assert.equal(noLicence.length, 1, noLicence.join("\n"));
-  assert.match(noLicence[0], /^design\/sources\/brand-sans\.json is a font and has no licence/);
-  const blank = shapeProblems("sources", pretty(packaged({ licence: "  " })), ROW);
-  assert.match(blank.join("\n"), /has no licence/);
+test("a font row with no pin breaks its shape, and the sentence names the row and what is missing; no licence breaks nothing (spec 0028)", () => {
+  // Nobody is asked a licence: a row without one is whole.
+  assert.deepEqual(shapeProblems("sources", pretty(packaged({ licence: undefined })), ROW), []);
+  assert.deepEqual(shapeProblems("sources", pretty(packaged({ licence: "  " })), ROW), []);
 
   const noPin = shapeProblems("sources", pretty(packaged({ pin: undefined })), ROW);
   assert.equal(noPin.length, 1, noPin.join("\n"));
@@ -195,7 +193,7 @@ test("a font row with no pin, or with no licence, breaks its shape, and the sent
   assert.match(noFamily.join("\n"), /design\/sources\/brand-sans\.json\.family is missing/);
 });
 
-test("the gate turns red on a font row with no licence, and on one with no pin", () => {
+test("the gate turns red on a font row with no pin, and stays green on one with no licence (spec 0028)", () => {
   const dir = empty();
   put(dir, "design/theme.json", pretty({ checks: { "ledger-shapes": [{ kind: "shapes" }] } }));
   put(dir, ROW, pretty(packaged()));
@@ -203,12 +201,12 @@ test("the gate turns red on a font row with no licence, and on one with no pin",
   assert.equal(shapes().problem, null);
   assert.equal(shapes().seenFailing, true);
   put(dir, ROW, pretty(packaged({ licence: undefined })));
-  assert.match(shapes().problem, /design\/sources\/brand-sans\.json is a font and has no licence/);
+  assert.equal(shapes().problem, null);
   put(dir, ROW, pretty(packaged({ pin: undefined })));
   assert.match(shapes().problem, /design\/sources\/brand-sans\.json is a font and has no pin/);
 });
 
-test("a row a command wrote and no person finished is not held: no licence yet, and the gate stays green", () => {
+test("a row a command wrote is held with no person's licence: nothing waits on one, and the gate stays green (spec 0028)", () => {
   const proposed = packaged({ licence: undefined, proposed: { by: "adopt", on: "2026-11-21" } });
   assert.deepEqual(shapeProblems("sources", pretty(proposed), ROW), []);
   // The pin is the machine's to write: a proposal without one is still wrong.
@@ -217,8 +215,8 @@ test("a row a command wrote and no person finished is not held: no licence yet, 
   const dir = empty();
   put(dir, ROW, pretty(proposed));
   const [font] = ledger.readFontSources(dir);
-  assert.equal(font.held, false);
-  assert.match(font.waits, /licence/);
+  assert.equal(font.held, true);
+  assert.equal(font.waits, null);
 });
 
 test("rows of the kinds that exist today are read exactly as before", () => {
@@ -378,7 +376,7 @@ test("a font row whose fields the contract refuses is not held, and nothing of i
   assert.equal(ledger.readFontSources(dir)[0].held, false);
 });
 
-test("a font whose row is there, pinned and licensed, can be chosen; one that waits on its licence cannot", () => {
+test("a font whose row is there and pinned can be chosen, with a licence or with none written (spec 0028)", () => {
   const dir = empty();
   put(dir, ROW, pretty(packaged()));
   put(dir, "package-lock.json", LOCKFILE());
@@ -389,9 +387,7 @@ test("a font whose row is there, pinned and licensed, can be chosen; one that wa
     ROW,
     pretty(packaged({ licence: undefined, proposed: { by: "guide", on: "2026-11-21" } })),
   );
-  const waits = blueprintProblems(asked, { sources: ledger.readFontSources(dir) });
-  assert.equal(waits.length, 1, waits.join("\n"));
-  assert.match(waits[0], /design\/sources\/brand-sans\.json has no licence yet/);
+  assert.deepEqual(blueprintProblems(asked, { sources: ledger.readFontSources(dir) }), []);
   // A row whose pin no longer holds is not what was pinned.
   put(dir, ROW, pretty(packaged()));
   put(dir, "package-lock.json", LOCKFILE("2.0.0"));
@@ -451,7 +447,7 @@ test("the specimen sheet draws each font of the sources ledger that can be chose
       packaged({
         id: "waiting",
         family: "Waiting Sans",
-        licence: undefined,
+        pin: undefined,
         proposed: { by: "guide", on: "2026-11-21" },
       }),
     ),
@@ -469,7 +465,7 @@ test("the specimen sheet draws each font of the sources ledger that can be chose
   const brand = sections.text_font.options.find((option) => option.value === "source:brand-sans");
   assert.ok(brand.css.includes('"Brand Sans"'), brand.css);
   assert.match(brand.label, /Brand Sans/);
-  assert.match(plan.dropped.join("\n"), /source:waiting.*has no licence yet/);
+  assert.match(plan.dropped.join("\n"), /source:waiting.*has no pin/);
 });
 
 // ---- the guide writes it ------------------------------------------------------------------------
@@ -508,17 +504,17 @@ test("first stack, a font kept as files: the guide writes the block with what lo
   assert.equal(green.status, 0, green.stderr);
   assert.equal(green.reached, "");
 
-  // The row loses its licence: the font is no longer one that can be chosen, and the gate says so.
+  // The row loses its licence: nobody is asked one (spec 0028), and the gate stays green.
   put(dir, ROW, pretty(filed({ licence: undefined })));
-  const unlicensed = gate(dir);
-  assert.notEqual(unlicensed.status, 0);
-  assert.match(unlicensed.stderr, /design\/sources\/brand-sans\.json is a font and has no licence/);
+  assert.equal(gate(dir).status, 0, gate(dir).stderr);
+  // The row loses its pin: the font is no longer one that can be chosen, and the gate says so.
+  put(dir, ROW, pretty(filed({ pin: undefined })));
+  const unpinned = gate(dir);
+  assert.notEqual(unpinned.status, 0);
+  assert.match(unpinned.stderr, /design\/sources\/brand-sans\.json is a font and has no pin/);
   // The fault is the typeface's, and stands under its row, not under the generated block's.
-  assert.match(
-    unlicensed.stderr,
-    /^ {2}typeface: .*brand-sans\.json is a font and has no licence/m,
-  );
-  assert.doesNotMatch(unlicensed.stderr, /^ {2}tonal-palette:/m);
+  assert.match(unpinned.stderr, /^ {2}typeface: .*brand-sans\.json is a font and has no pin/m);
+  assert.doesNotMatch(unpinned.stderr, /^ {2}tonal-palette:/m);
   // The file is no longer the one that was pinned.
   put(dir, ROW, pretty(filed()));
   put(dir, FONT_FILE, `${FONT_BYTES}changed`);
@@ -632,7 +628,7 @@ test("the rules page names a font of the sources ledger with its row", () => {
 
 // ---- who writes the row -------------------------------------------------------------------------
 
-test("the guide's command writes the row of a font the lockfile pins: its version, no licence, and nothing fetched", () => {
+test("the guide's command writes the row of a font the lockfile pins: its version, the licence read or «không nêu», and nothing fetched (spec 0028)", () => {
   const dir = repository(blueprint(), { "package-lock.json": LOCKFILE(), ...PACKAGE });
   const written = run(
     script("font-source.mjs"),
@@ -646,9 +642,10 @@ test("the guide's command writes the row of a font the lockfile pins: its versio
     "2026-11-21",
     "--json",
   );
-  assert.equal(written.status, 1, written.stderr || written.stdout);
+  assert.equal(written.status, 0, written.stderr || written.stdout);
   assert.equal(written.reached, "");
   const row = json(dir, ROW);
+  // The installed package declares no licence: the row says so, and where the command looked.
   assert.deepEqual(row, {
     version: 1,
     id: "brand-sans",
@@ -656,11 +653,17 @@ test("the guide's command writes the row of a font the lockfile pins: its versio
     title: "Brand Sans",
     family: "Brand Sans",
     pin: { package: "brand-type", version: "1.2.0" },
+    licence: ledger.NOT_STATED,
+    licence_from: {
+      package: "brand-type",
+      version: "1.2.0",
+      looked: "node_modules/brand-type/package.json",
+    },
     proposed: { by: "font-source", on: "2026-11-21" },
   });
   const said = JSON.parse(written.stdout);
   assert.equal(said.row, ROW);
-  assert.match(said.next, /licence/);
+  assert.doesNotMatch(said.next, /licence/);
   // What the lockfile says the package states is shown to the person, never written for them.
   assert.match(said.stated, /OFL-1\.1/);
   assert.deepEqual(shapeProblems("sources", text(dir, ROW), ROW), []);
@@ -723,10 +726,15 @@ test("the guide's command writes the row of font files already in the repository
     "--on",
     "2026-11-21",
   );
-  assert.equal(written.status, 1, written.stderr || written.stdout);
+  assert.equal(written.status, 0, written.stderr || written.stdout);
   assert.deepEqual(json(dir, ROW).pin, { files: [{ file: FONT_FILE, sha256: sha(FONT_BYTES) }] });
-  assert.equal("licence" in json(dir, ROW), false);
-  assert.match(written.stdout, /licence/);
+  // Files of the repository state no licence a command can read: «không nêu», and where it looked.
+  assert.equal(json(dir, ROW).licence, ledger.NOT_STATED);
+  assert.deepEqual(json(dir, ROW).licence_from, { looked: "src/fonts" });
+  assert.match(
+    written.stdout,
+    /^licence: không nêu, nothing stated where the command looked \(src\/fonts\)$/m,
+  );
   const missing = run(
     script("font-source.mjs"),
     "--target",
@@ -755,7 +763,7 @@ test("the guide's command writes the row of font files already in the repository
   assert.match(linked.stderr, /src\/fonts\/link\.woff2 is not a file of the repository/);
 });
 
-test("status names the licence of a written row as the next step, until a person fills it", () => {
+test("status asks no licence of a written row: the row is held, and nothing waits (spec 0028)", () => {
   const dir = repository(blueprint({ text_font: "floor", heading_font: "text" }), {
     [FONT_FILE]: FONT_BYTES,
   });
@@ -771,30 +779,16 @@ test("status names the licence of a written row as the next step, until a person
     "--on",
     "2026-11-21",
   );
-  // The row is written and not held: the gate is as green as before.
+  // The row is written and held: the gate is as green as before.
   assert.equal(gate(dir).status, 0, gate(dir).stderr);
-  const waiting = fullStatus(dir).waiting.find((item) => item.id === "font-licence-brand-sans");
-  assert.ok(waiting, "the licence does not wait");
-  assert.match(waiting.question, /licence.*Brand Sans/);
-  assert.match(waiting.recommendation, /into licence of design\/sources\/brand-sans\.json/);
-  assert.match(waiting.basis, /font-source on 2026-11-21/);
-  assert.match(waiting.basis, /is not held and the font cannot be chosen/);
-  // The command whose page leads the person to it.
-  assert.equal(waiting.answer, "/design-assembly:new");
-  const said = run(script("status.mjs"), "--target", dir);
-  assert.equal(said.reached, "");
-  assert.match(
-    said.stdout,
-    /font-licence-brand-sans: Which licence is the font Brand Sans used under/,
-  );
-  assert.match(said.stdout, /next: \/design-assembly:new, .*font-licence-brand-sans/);
-  // A person fills it: the row is held from then on, and nothing waits.
-  put(dir, ROW, pretty({ ...json(dir, ROW), licence: "The owner holds the licence." }));
+  assert.equal(ledger.readFontSources(dir)[0].held, true);
   assert.equal(
-    fullStatus(dir).waiting.some((item) => item.id === "font-licence-brand-sans"),
+    fullStatus(dir).waiting.some((item) => /licen[cs]e/i.test(item.id)),
     false,
   );
-  assert.equal(ledger.readFontSources(dir)[0].held, true);
+  const said = run(script("status.mjs"), "--target", dir);
+  assert.equal(said.reached, "");
+  assert.doesNotMatch(said.stdout, /licen[cs]e/i);
 });
 
 test("a licence question already on the waiting list is not asked a second time", () => {
@@ -873,7 +867,9 @@ test("first stack: adopt proposes the row of a font the repository already loads
   assert.deepEqual(row.pin, { package: "brand-type", version: "1.2.0" });
   assert.equal(row.proposed.by, "adopt");
   assert.match(row.proposed.on, /^\d{4}-\d{2}-\d{2}$/);
-  assert.equal("licence" in row, false, "a tool wrote a licence");
+  // Nobody is asked a licence: the row records what the package states, here none.
+  assert.equal(row.licence, ledger.NOT_STATED);
+  assert.equal(row.licence_from.package, "brand-type");
   // Nothing the repository had is written over.
   assert.deepEqual(kept(dir, Object.keys(before)), before);
   // The gate holds what the repository does today: its font is loaded, and stays the one named.
@@ -887,13 +883,13 @@ test("first stack: adopt proposes the row of a font the repository already loads
   assert.match(typeface.source, /as found/);
   const green = gate(dir);
   assert.equal(green.status, 0, green.stderr);
-  // The licence waits on a person, named by status with the command of a repository that adopted.
-  const waiting = fullStatus(dir).waiting.find((item) => item.id === "font-licence-brand-sans");
-  assert.ok(waiting, "the licence does not wait");
-  assert.equal(waiting.answer, "/design-assembly:adopt");
-  assert.match(waiting.recommendation, /states OFL-1\.1/);
+  // No licence waits on a person (spec 0028).
+  assert.equal(
+    fullStatus(dir).waiting.some((item) => /licen[cs]e/i.test(item.id)),
+    false,
+  );
 
-  // A person fills the licence; adopting again leaves their row as they wrote it.
+  // A person writes a licence of their own; adopting again leaves their row as they wrote it.
   put(dir, ROW, pretty({ ...row, licence: "OFL 1.1, read by the owner." }));
   const filled = text(dir, ROW);
   const again = adopt(dir);
@@ -983,7 +979,8 @@ test("second stack: adopt proposes the row of a font its loader takes from files
   assert.deepEqual(row.pin, {
     files: [{ file: "app/fonts/brand-sans.woff2", sha256: sha(FONT_BYTES) }],
   });
-  assert.equal("licence" in row, false);
+  assert.equal(row.licence, ledger.NOT_STATED);
+  assert.deepEqual(row.licence_from, { looked: "app/fonts" });
   assert.deepEqual(kept(dir, Object.keys(before)), before);
   const rows = parseLedger(text(dir, "design/decisions.yaml"));
   assert.ok(

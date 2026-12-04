@@ -207,8 +207,11 @@ test("the skills put the family question alone first, and say what comes back af
     /When `needs a person` lists `family`[^#]*Put that one question to the person alone, before anything\s+else of `needs a person`/,
   );
   assert.match(adoptSkill, /Never put a held-back question to the person/);
-  // The rest is asked together only once the family question is gone.
-  assert.match(adoptSkill, /Once no `family` line is left, ask together, in one message/);
+  // The rest is put on one sheet only once the family question is gone (spec 0028: one sheet).
+  assert.match(
+    adoptSkill,
+    /Once no `family` line is left, put on one sheet what `needs a person` lists/,
+  );
   assert.doesNotMatch(adoptSkill, /Ask together, in one message: what `needs a person` lists/);
   // The member's steps of the core skill agree: after the join, the preview is run again, and no
   // second join is needed for the question about a difference.

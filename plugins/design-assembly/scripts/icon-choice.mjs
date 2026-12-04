@@ -1,7 +1,7 @@
 // Which icon set the product takes is the owner's call (spec 0017 as amended, decision 0134). A
 // command that writes the row of an icon set nobody chose puts one question for the owner on the
-// waiting list, through the same code decide --ask asks with, and tells the builder to stop; the
-// wall owner-calls then holds a branch that adds the row until the owner keeps that very item,
+// waiting list, through the same code decide --ask asks with, on the owner's one sheet; the build
+// goes on (spec 0028), and the wall owner-calls holds a branch that adds the row until the owner keeps that very item,
 // icon-set:<id>. Where the owner kept the item before the row was written, nothing is asked and the
 // command says who chose it; where the owner refused it, or answered in other words, no row is
 // written. Nothing here writes: the question is made in memory, for the command to write beside
@@ -90,9 +90,9 @@ export function choiceLine(choice) {
     return `chosen: by ${choice.chosen.by} on ${choice.chosen.on}, in ${choice.chosen.question} of the waiting list`;
   }
   if (choice.waits) {
-    return `owner: ${choice.item} is asked already in ${choice.waits}, which waits on the owner. Stop, and build on it once the owner keeps it; until then the gate is red on a branch that adds the row`;
+    return `owner: ${choice.item} waits on the owner's sheet, in ${choice.waits}; the build goes on, and the gate is red on a branch that adds the row until the owner keeps it`;
   }
-  return `owner: asked in ${choice.asked.file}: which icon set the product takes is the owner's call. Stop, and build on it once the owner keeps it; until then the gate is red on a branch that adds the row`;
+  return `owner: asked in ${choice.asked.file}, on the owner's sheet: which icon set the product takes is the owner's call; the build goes on, and the gate is red on a branch that adds the row until the owner keeps it`;
 }
 
 // The owner's call as a machine reads it.

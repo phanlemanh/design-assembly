@@ -407,25 +407,32 @@ is neither the floor's nor the system's. A source with no `kind`, or with a word
 repository's own, is a library as above, and is read as before. A font has `version`, `id`,
 `kind` and `family` (the name a stylesheet calls it by), and no `catalog`: it offers no block. It
 may have `title`, and `variable`, the CSS variable a font loader of the build sets for it, which a
-stylesheet then names instead of the family. Two things are required of it:
+stylesheet then names instead of the family. One thing is required of it:
 
 - its `pin`, held in the row itself, never in a `pin_file`: either `package` and `version`, the
   package the font comes in and the version the repository's lockfile pins it at; or `files`, each
   font file by its path from the repository's root (`file`) with its `sha256`, and maybe the
   `weight` it holds (`400`, or a range as `100 900`) and its `style` (`normal` or `italic`). Where
   a font comes from is what its pin names.
-- its `licence`, the licence the font is used under, in a person's words. No tool writes it.
 
-A row a command wrote says so under `proposed`: `by`, the command, and `on`, the day. Such a row
-has its pin and may still lack its licence; it is then not held, the font cannot be chosen, and
-`status` asks for the licence. Once a person writes the licence the row is held like any other, and
-`proposed` stays as the record of where the row came from. `own: true` says the repository loaded
-this font before the row was written: its own font, kept as found.
+Nobody is asked a licence (spec 0028, mechanism 4). Its `licence` is read, never asked: a command
+that writes the row writes the `license` the installed package states in its own `package.json`,
+and says where it read it under `licence_from` (`package`, the `version` it was read at, and
+`file`). Where the package states none (it is not installed, is installed at another version than
+the lockfile pins, declares none or points at a file for it, or declares another than the lockfile
+says it states), and for a font kept as files of the repository, the licence is «không nêu», and
+`licence_from` says where the command looked: `package` and `version` with `looked`, the file it
+read, or `looked` alone, the folders of the files. A licence a person writes in their own words
+carries no `licence_from`. A row with no licence at all is held as well: the licence is a record,
+not a gate.
 
-The gate fails on a font row with no pin, and on one with no licence that no command proposed;
-the sentence names the row and what is missing. A typeface chosen from the ledger is held further:
-the gate fails when its row is gone, loses its licence, or pins what the repository no longer has
-(the lockfile pins another version, a file has another hash). The pin of a font nobody chose is
+A row a command wrote says so under `proposed`: `by`, the command, and `on`, the day; `proposed`
+stays as the record of where the row came from. `own: true` says the repository loaded this font
+before the row was written: its own font, kept as found.
+
+The gate fails on a font row with no pin; the sentence names the row and what is missing. A
+typeface chosen from the ledger is held further: the gate fails when its row is gone or pins what
+the repository no longer has (the lockfile pins another version, a file has another hash). The pin of a font nobody chose is
 compared by the readers that name it, the handoff book and `status`, not by the gate.
 
 A source of the kind `icon-set` is the icon set the product uses (spec 0017; the ledger stays at
@@ -435,20 +442,19 @@ from, which is the package where the set is one; `folder`, the folder of the rep
 icon files are kept in, where the set is the repository's own files; `sizes`, the sizes in pixels
 the product draws icons at, as a list of numbers; and `stroke`, the stroke width of a set drawn in
 strokes, a number. A person answers `sizes` and `stroke`; no tool writes them, and none holds them
-yet. Two things are required of it, as of a font:
+yet. One thing is required of it, as of a font:
 
 - its `pin`, held in the row itself: either `package` and `version`, the package and the version
   the repository's lockfile pins it at; or `files`, each icon file by its path from the
   repository's root (`file`) with its `sha256`.
-- its `licence`, the licence the icon set is used under. An icon set that is an outside package is
-  used under the licence that package itself declares: `icon-source` and `adopt` read the
-  `license` the installed package states in its own `package.json` (`node_modules/<package>/`),
-  write it into `licence` as declared, and say where it came from under `licence_from`: `package`,
-  the `version` it was read at, and `file`, the file that declared it. Nothing is fetched. Where
-  the package is not installed, is installed at another version than the lockfile pins, declares no
-  licence or points at a file for it, or declares another than the lockfile says it states, and for
-  a set kept as files of the repository, the licence is a person's sentence: no tool writes it, and
-  the row has no `licence_from`.
+
+Its `licence` is read, never asked, as a font's is (spec 0028): an icon set that is an outside
+package is used under the licence that package itself declares. `icon-source` and `adopt` read the
+`license` the installed package states in its own `package.json` (`node_modules/<package>/`),
+write it into `licence` as declared, and say where it came from under `licence_from`: `package`,
+the `version` it was read at, and `file`, the file that declared it. Nothing is fetched. Where the
+package states none, and for a set kept as files of the repository, the licence is «không nêu»
+and `licence_from` says where the command looked (`looked`), as for a font.
 
 A row of the repository's own icon files may also have `drawn`: the icons drawn because the pinned
 set lacked them (spec 0017, criterion 18), each with `file`, a file of the row's pin, `need`, the
@@ -462,9 +468,9 @@ keeping every pin of that row, or writes a new row for that folder. The file sta
 an icon set row, which the check of the icons used does not read.
 
 `proposed` and `own` say what they say of a font: a row `icon-source` or `adopt` wrote has its pin
-and, where its package declared no licence that could be taken, waits on its licence, unheld, and
-`status` asks for the licence; `own: true` says the repository used the set before the row was
-written. `icon-source` writes the row from a package the
+and the licence its package states, or «không nêu» with where the command looked, and is held as
+it is: it waits on no one, and `status` asks no licence (spec 0028); `own: true` says the
+repository used the set before the row was written. `icon-source` writes the row from a package the
 lockfile pins or from a folder of the repository, each file hashed where it is; it fetches and
 installs nothing and never writes over a row, nor writes a second row for a package a row pins.
 `adopt` proposes the row of the set the component library's settings name, where the lockfile pins
@@ -486,12 +492,13 @@ sizes or the files of its folder. No question of the kind is written, by `icon-s
 `decide --ask`, on a repository whose own copy of the tool predates the item (its `waiting.mjs`
 names no `iconSetItem`): that gate would read the question as broken.
 
-The gate fails on an icon set row with no pin, and on one with no licence that no command proposed;
-on a row whose `licence_from` names another package than the one its pin names, or none, or another
-version than the one its pin names (a licence read at one version is read again once another is
-pinned: the row is taken away and written again with `icon-source`, which asks the owner nothing
-more where the item was kept, or a person writes the licence and takes `licence_from` out); and on
-one that says where its licence came from and has no licence. The gate reads no installed package:
+The gate fails on an icon set row with no pin; on a row whose `licence_from` names another package
+than the one its pin names, or neither a package nor a place `looked` in, or another version than
+the one its pin names (a licence read at one version is read again once another is pinned: the row
+is taken away and written again with `icon-source`, which asks the owner nothing more where the
+item was kept, or a person writes the licence and takes `licence_from` out); on a row that says it
+`looked` in files and names a licence other than «không nêu»; and on one that says where its
+licence came from and has no licence. A font row is held to the same rules of `licence_from`. The gate reads no installed package:
 it does not compare the words of the licence with what the package declares.
 Once the repository has a row of the kind, the check `icon-set-pin` is laid under the row that holds
 the ledgers' shapes (by `icon-source`, `adopt`, `upgrade` or the guide), and the gate fails when an icon set
@@ -535,16 +542,14 @@ and its `variant`, each one word: the role is what the file is for, `mark` (the 
 `wordmark` (the name drawn as letters), `lockup-horizontal` or `lockup-vertical` (the two side by
 side, or one above the other), `favicon` (the icon a browser shows for the page) or `app-icon` (the
 icon of the installed app); the variant is how it is coloured, `color`, `mono` (one colour) or
-`inverse` (drawn for a dark ground). A file is named once. Its `licence` says who holds the right
-to use the mark and where it may be used. For a mark brought in from files the repository already
-keeps, that is a person's sentence, and no tool writes it: as with a font, a row a command wrote
-says so under `proposed` and is not held until a person writes the licence. A mark built in the
-repository, from a package a plug left (below), is the repository's asset as its code is: the
-command writes the licence of that rule, one fixed sentence (`REPOSITORY_ASSET_LICENCE` in the
-tool), and the row says the rule wrote it under `licence_from`: `{ "rule": "repository-asset" }`.
-Such a row waits on no sentence of a person. The gate fails on a row that names the rule and
-names no maker (`made`), or whose licence is other words than the rule's: a licence a person
-rewrote carries no `licence_from`.
+`inverse` (drawn for a dark ground). A file is named once. The mark of a repository is its asset,
+as its code is (the owner, 2026-11-28; spec 0028), whether its files were kept in the repository
+or built from a package a plug left (below): the command that writes the row writes the licence of
+that rule, one fixed sentence (`REPOSITORY_ASSET_LICENCE` in the tool), and the row says the rule
+wrote it under `licence_from`: `{ "rule": "repository-asset" }`. No row waits on a sentence of a
+person, and a row with no licence is held too. The gate fails on a row that names the rule and
+whose licence is other words than the rule's: a licence a person rewrote carries no
+`licence_from`.
 `own: true` says the repository kept these files before the row was written; and `made`, `by` and
 maybe `on`, may say who made the mark (a person's hand, or a plug) and when, and maybe `candidate`,
 which of the candidates a question of the waiting list offered the mark is, as its package says.
@@ -822,8 +827,8 @@ and `description` are its row's; `adapters` are the kinds the person names, each
 has, or else those of `components` and `source` the repository has; `used_by` is that repository;
 `promoted` has `by`, `on` and `why`, the reason; and `second_use` is false, which the command says as
 "no second use yet". A block that came from an outside source also has `licence`: `source` (the id
-of the source), `words` (its licence line, as its row states it) and `allowed` (`by` and `on`), the
-person who said that line allows passing the block's code on to the family's other repositories. A
+of the source) and `words` (its licence line, as its row states it, or «không nêu» where it states
+none). Nobody is asked whether the line allows passing the code on (spec 0028, answer 3a). A
 block whose files were replaced, by the promotion's `--replace` or by a member's proposal granted,
 has `history`: each replacing, oldest first, with `was` and `became` (each its `files`, with their
 hashes), `by`, `on` and `why`; each `was` is what the one before it `became`, the last `became` is
@@ -969,7 +974,15 @@ decisions ledger, `decision-sheet` and `owner-calls`, and `checks.md` says how.
 
 The waiting list may also hold the list of what a builder chose alone for one screen: one file of
 kind `chosen`, `design/waiting/chosen-<screen>-<n>.json`, under the item `chosen:<screen>`. It is
-not a question, and a waiting list written before this kind reads as it did. A question waits on
+not a question, and a waiting list written before this kind reads as it did. The setup keeps its
+own list beside it, of the same kind (spec 0028, choice 4a): `design/waiting/chosen-setup-<n>.json`,
+under the item `chosen:setup`, one line for each thing the setup chose alone because it is easy to
+change again (what the repository declares, the plugs, the product type, the conformance level, a
+part of the seven that fell back). Each line has `kind` (`setup`), `what` was chosen, `where`
+(`decision:<row id>` for a row of the decisions ledger, `part:<P#>` for a part of the seven),
+`basis`, what it rests on, and `change`, the command that changes it; a line is declared once. A
+row of the ledger a line declares passes the wall `owner-calls` as declared, and a part a line
+declares reads «declared in chosen:setup», not «not declared». The setup asks the owner nothing of these. A question waits on
 the owner only when what it asks is hard to undo, by the closed list `waiting.mjs` states, or when
 two decided sources conflict.
 

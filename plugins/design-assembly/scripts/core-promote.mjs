@@ -26,6 +26,7 @@ import {
 import { isByHand } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { renderJson } from "../templates/tools/design-assembly/json.mjs";
 import {
+  NOT_STATED,
   readPinnedSources,
   SOURCES_FOLDER,
 } from "../templates/tools/design-assembly/sources-ledger.mjs";
@@ -127,16 +128,16 @@ function originRefusal(origin, row) {
   return null;
 }
 
-// The licence line of the outside source a block came from, as the source states it, or a refusal
-// when it states none: what its code may be passed on under is then not known.
+// The licence line of the outside source a block came from, as the source states it, or «không
+// nêu» where it states none (spec 0028, answer 3a): nobody is asked whether it allows passing the
+// code on. A source the repository does not pin is refused: where the block came from is unknown.
 function licenceOf(origin) {
-  const words = text(origin.source?.licence)?.trim();
-  if (!words) {
+  if (!origin.source) {
     throw new Refusal(
-      `the block came from the outside source ${origin.id}, ${origin.source ? "whose row states no licence line" : "which this repository does not pin"}: whether its code may be passed on to the family's other repositories is not known. Write the source's licence line (licence, in ${SOURCES_FOLDER}/${origin.id}.json) and ask again${NOTHING}`,
+      `the block came from the outside source ${origin.id}, which this repository does not pin: pin it in ${SOURCES_FOLDER}/${origin.id}.json first${NOTHING}`,
     );
   }
-  return { source: origin.id, words };
+  return { source: origin.id, words: text(origin.source.licence)?.trim() || NOT_STATED };
 }
 
 // The files of a row's block in the repository: those its conform record holds after patching,
@@ -264,9 +265,9 @@ export function replacedBlock(was, { files, adapters, repository, by, on, why, l
 }
 
 // Promotes the block of a row of the repository's intake ledger into the core, or says what it
-// would write, or why a person is asked first (a licence line), or why it is refused.
+// would write, or why it is refused. The licence line of an outside source is recorded as it is.
 export function promoteBlock(root, request) {
-  const { core, named, by, on, why, replace = false, licenceAllows = false, dryRun } = request;
+  const { core, named, by, on, why, replace = false, dryRun } = request;
   const { declaration, index, retired } = readStore(core);
   const repository = path.basename(homeOf(root));
   const ofFamily =
@@ -302,10 +303,6 @@ export function promoteBlock(root, request) {
     why,
     dry_run: dryRun,
   };
-  // A licence may forbid passing the code on: a person reads the line and says so first.
-  if (licence && !licenceAllows) {
-    return { ...base, waits: true, files: [] };
-  }
   if (retired.blocks.some((block) => block.need === need)) {
     throw new Refusal(
       `the core retired a block of ${need}, and keeps its files under ${coreBlockFile(need, "")}: a retired need is not promoted again${NOTHING}`,
@@ -340,7 +337,7 @@ export function promoteBlock(root, request) {
       `the core keeps a block named ${name} for ${other.need}: two blocks of one name would meet in a member${NOTHING}`,
     );
   }
-  const licenceEntry = licence ? { ...licence, allowed: { by, on } } : null;
+  const licenceEntry = licence;
   if (was && JSON.stringify(blockFilesKey(was.files)) === JSON.stringify(blockFilesKey(files))) {
     return { ...base, unchanged: true, replaced: false, files: [], block: was };
   }
@@ -376,16 +373,6 @@ export function promoteBlock(root, request) {
 export function promoteReport(result) {
   const lines = [];
   const where = `family core${result.dry_run ? " (not written: --dry-run)" : ""}: ${result.family}, at ${result.core}`;
-  if (result.waits) {
-    return [
-      where,
-      `${result.name} (${result.need}) came from the outside source ${result.licence_line.source}, whose licence line says:`,
-      `  ${result.licence_line.words}`,
-      "a licence may forbid passing the code on to the family's other repositories: a person reads the line and says whether it allows that",
-      `if it does, run this again with --licence-allows, and the core records the line with who said so and when; if not, the block stays in ${result.repository} alone`,
-      "nothing was written",
-    ];
-  }
   if (result.unchanged) {
     return [
       where,
@@ -405,7 +392,7 @@ export function promoteReport(result) {
   );
   if (block.licence) {
     lines.push(
-      `  licence: ${block.licence.words} (from ${block.licence.source}; ${block.licence.allowed.by} said on ${block.licence.allowed.on} it allows passing the code on)`,
+      `  licence: ${block.licence.words} (from ${block.licence.source}, as its row states it)`,
     );
   }
   lines.push(

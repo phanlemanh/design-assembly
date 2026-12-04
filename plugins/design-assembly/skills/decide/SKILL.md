@@ -227,9 +227,8 @@ More flags of `--ask`:
   owner's calls: the script says **stop**, and the agent does not build on it. The gate stays red
   on the branch until the owner keeps that very item here. `icon-source` asks `icon-set:ID`
   itself when it writes the row of a set the owner has not kept, so ask it by hand only before
-  the row is written. Never put the wording of a licence into `--recommend`: an outside package's
-  licence is read from the package, a mark built in the repository is licensed by rule, and any
-  other licence is a person's own sentence, written into the row.
+  the row is written. Never ask a licence: an outside package's licence is read from the package
+  (or «không nêu»), and a mark of the repository is licensed by rule (spec 0028).
 - `--item hold:KEY:VALUE` when the owner keeps a value of the repository against an outside source
   (KEY is one bring-in compares: `source-color`, `dark-source-color`, `type-scale`, `type-ratio`,
   `corner-radius`, `text-font`, `heading-font`; VALUE as bring-in's question says it). Kept, it

@@ -27,7 +27,8 @@ import { fileURLToPath } from "node:url";
 
 import { LEDGERS, newerLedgers } from "../templates/tools/design-assembly/contract.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
-import { LEDGER, readLedger } from "../templates/tools/design-assembly/ledger.mjs";
+import { LEDGER, mergeLedger, readLedger } from "../templates/tools/design-assembly/ledger.mjs";
+import { DEFAULT_STYLESHEET, findStylesheet } from "../templates/tools/design-assembly/styles.mjs";
 import { ledgerText } from "../templates/tools/design-assembly/screen-fragments.mjs";
 import {
   readScreenLedger,
@@ -64,12 +65,17 @@ import {
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { ROW_CHOICES, writeFiles, writtenFiles } from "./apply.mjs";
 import { branchOf } from "./brief-branch.mjs";
-import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
+import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
+import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
+import { PERSON_CALLS } from "./audit.mjs";
 import { principleOfRow } from "./principles.mjs";
 import { status } from "./status.mjs";
 import { TOOL_COPY } from "./stamp.mjs";
 import { toolPredates } from "./tool-knows.mjs";
 import { listLines, listsPart, markQuiet, READING, verdictsOf } from "./verdict.mjs";
+
+// What this command says to a person keeps the codes of the plugin's limits with the machine.
+const finish = speaking(finishText);
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const json = (file) => JSON.parse(readFileSync(path.join(PLUGIN, file), "utf8"));
@@ -95,6 +101,8 @@ const WORDS = {
 // What a row of the ledger says once a person answered it.
 const VERBS = { keep: "confirmed", refuse: "refused", value: "answered" };
 const ANSWER_OF = Object.fromEntries(Object.entries(VERBS).map(([answer, verb]) => [verb, answer]));
+// Where the repository's theme names the stylesheet its values are read from.
+const THEME_FILE = "design/theme.json";
 // The layers every other layer is built on: an answer there is hard to undo.
 const BASE_LAYERS = ["context", "foundations"];
 
@@ -134,8 +142,23 @@ function sheetOf({ rows, waiting, list }) {
         where: LEDGER,
         if_refused: null,
       });
+    } else if (!row && PERSON_CALLS[item.id]) {
+      // A call only a person can make, with no row yet: asked here, and the answer writes its row
+      // (spec 0028, mechanism 3).
+      questions.push({
+        id: item.id,
+        source: "ledger",
+        group: null,
+        question: item.question,
+        recommendation: item.recommendation,
+        basis: item.basis,
+        hard_to_undo: BASE_LAYERS.includes(PERSON_CALLS[item.id].layer),
+        where: LEDGER,
+        if_refused: null,
+        new_row: true,
+      });
     } else {
-      // A call only a person can make, with no row yet: the row is written while adopting.
+      // Waits on another command: the sheet names it.
       elsewhere.push({
         id: item.id,
         source: "ledger",
@@ -375,6 +398,29 @@ function restamp(text, id, stamp) {
   return { text: lines.join("\n"), note };
 }
 
+// The row a person's answer to a call with no row writes: in the call's layer, a judgment that
+// rests on the stylesheet the repository's values are read from, with who answered and when.
+function newRow(root, id, stamp) {
+  if (/["\\]/.test(stamp)) {
+    throw new Error(
+      `${id}: a note of the ledger cannot keep a double quote or a backslash; say it without`,
+    );
+  }
+  if (UNCONFIRMED.test(stamp)) {
+    throw new Error(
+      `${id}: with these words the row would read as not confirmed; say it in other words`,
+    );
+  }
+  let named;
+  try {
+    named = JSON.parse(read(root, THEME_FILE) ?? "null")?.stylesheet ?? null;
+  } catch {
+    named = null;
+  }
+  const source = typeof named === "string" ? named : (findStylesheet(root) ?? DEFAULT_STYLESHEET);
+  return { id, layer: PERSON_CALLS[id].layer, kind: "judgment", source, note: stamp };
+}
+
 // Confirming a row the guide writes for more than one choice confirms each, with who answered and
 // when: the guide asks for that on these choices.
 const CHOICES_OF_ROW = ROW_CHOICES;
@@ -516,6 +562,12 @@ function recordAnswers(root, state, answers, { by, on, only }) {
     const blueprintText = read(root, BLUEPRINT);
     const blueprint = blueprintText === null ? null : JSON.parse(blueprintText);
     for (const answer of inLedger) {
+      if (find("questions", answer.id).new_row) {
+        const row = newRow(root, answer.id, stampOf(answer, by, on));
+        text = mergeLedger(text, [row]);
+        say(LEDGER, `${answer.id}: a row is written in ${row.layer}, its note "${row.note}"`);
+        continue;
+      }
       const stamped = restamp(text, answer.id, stampOf(answer, by, on));
       text = stamped.text;
       say(LEDGER, `${answer.id}: the note becomes "${stamped.note}"`);
@@ -663,7 +715,7 @@ export function report(result) {
     .map((item) => item.id);
   if (open.length > 0) {
     lines.push(
-      `  refused or given another answer, and no command changes anything for it yet (limit decide-records-a-refusal-and-changes-nothing): ${open.join(", ")}`,
+      `  refused or given another answer, and no command changes anything for it yet${limitsShown() ? " (limit decide-records-a-refusal-and-changes-nothing)" : ""}: ${open.join(", ")}`,
     );
   }
   if (questions.length > 0) {
@@ -679,7 +731,12 @@ export function report(result) {
   const blind = LIMITS.filter((limit) => limit.area === "decide" && limit.status === "open");
   lines.push(
     "",
-    `decide does not see: ${blind.map((limit) => limit.id).join(", ")} (${LIMITS_FILE})`,
+    blindLine(
+      "decide does not see",
+      blind.map((limit) => limit.id),
+      LIMITS_FILE,
+      limitsShown(),
+    ),
   );
   return `${lines.join("\n")}\n`;
 }
@@ -809,6 +866,7 @@ const FLAGS = {
   "--choice": "list",
   "--split": "switch",
   "--dry-run": "switch",
+  [LIMITS_FLAG]: "switch",
 };
 const ASKING = [
   "--recommend",

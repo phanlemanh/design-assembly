@@ -1,14 +1,16 @@
 ---
 name: init
-description: Start here, in one sitting — detect what a repository already has, what this session holds and what this machine has, show one whole draft (the route to take and why, every file that will be written, where each outside plug stands and its next step, what needs a person, and what the repository will declare for everyone who opens it), put the choice of what it declares to the owner on the waiting list, and once they answered merge that set into `.claude/settings.json` and `.mcp.json` without writing over what a team keeps; then hand over to the route that already exists (new, adopt or upgrade) and the plugs step. Use when the user asks how to start with this plugin, to set the plugin up in a repository, to "init" or "set up" the design system, or to declare the plugin and its tools for the team. Not for answering the questions (that is decide).
+description: Start here, in one sitting — detect what a repository already has, what this session holds and what this machine has, and show one draft that says first where each of the seven parts of the design system stands today and where this route takes it, how many cards the owner will see on one sheet, and that the setup is one branch and one commit; then choose and declare what is easy to change again (what the repository declares for everyone who opens it, the plugs, the product type, the conformance level), run the route that lays the ledgers, lay the foundation when no one is there, and end with one commit of the setup. Use when the user asks how to start with this plugin, to set the plugin up in a repository, to "init" or "set up" the design system, or to declare the plugin and its tools for the team. Not for answering the cards (that is decide).
 ---
 
 # Init: one command to start with
 
-This command asks nothing itself and answers nothing for anyone. It detects, shows one draft, and
-puts the one choice that is the owner's (what the repository declares) on the waiting list, where
-the owner answers it on the decision sheet like every other question. It never installs anything,
-never signs in, never approves a server, never writes a permission rule, a token or a secret.
+This command asks nothing itself and answers nothing for anyone. What is easy to change again it
+chooses by the plugin's recommendation and declares, one line each on the setup's list
+(`chosen:setup`), with what it rests on and the command that changes it. What is the owner's (the
+principles, the direction, the icon set, the words of a mark) waits as cards on one sheet, which
+the owner answers with `/design-assembly:decide`. It never installs anything, never signs in,
+never approves a server, never writes a permission rule, a token or a secret, and never pushes.
 
 Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts/` (if the variable is not expanded, use the `scripts/`
 folder two levels above this file).
@@ -20,53 +22,52 @@ session holds, as for the plugs step: `--skill <name>` for each skill or slash c
 lists, `--server <name>` for each server it has, and `--needs-sign-in <name>` for each server that
 is there and waits for a sign-in, each name a flag of its own, never several names in one value.
 
-On the machine it runs only the read-only probes the plug files list, and Claude Code's own list of
-installed plugins when that program is there; it prints what each said. Show the draft to the user
-as it is, in one message:
+The draft makes the run on a copy of the repository in the temporary folder and says what it did
+there, so what it promises is what the run does. Show the first lines to the user as they are, in
+one message:
 
-- `route:` the route this repository takes and why: `new` (nothing of a design system yet, on a
-  floor), `adopt` (values of its own and no ledger), `upgrade` (its copy of the tool is not the
-  installed plugin's), or `nothing` (set up; or no design floor, which it says).
-- `would write:` every file the real run writes, and nothing else is written.
-- `plugs:` each plug from outside, where it stands, whether it was measured, and its `next:` step.
-  A next step is information, never a recommendation.
-- `on this machine:` what each probe found, and how to get what is missing.
-- `declares:` what `.claude/settings.json` and `.mcp.json` would declare. Until the owner answers,
-  that is the recommendation: this plugin alone, unless a plug from outside beat the plugin's plug
-  in its measure or the owner named it. An unmeasured plug is never marked or recommended.
-- `kept:` an entry a team already keeps that says something else: it stays as the team wrote it.
-- `needs a person:` and `next:` what waits, and the commands to run next.
+- `destination:` the seven parts, each with where it stands today and where this route takes it
+  (`tới`, `lùi` or `chưa tới`).
+- `cards:` how many cards the owner will see, on one sheet.
+- `one branch, one commit:` where the setup's one commit will go.
+
+The rest is compact: `route:` and why, `would write:` every file, `plugs:` where each plug from
+outside stands (a next step is information, never a recommendation), `on this machine:` what each
+read-only probe found, `declares:` what `.claude/settings.json` and `.mcp.json` declare, `chosen
+and declared:` what the setup chose alone and how to change each, and `kept:` an entry a team
+already keeps, which stays as the team wrote it. The codes of the plugin's limits are not printed;
+`--limits` names them for whoever works on the plugin.
 
 ## 2. Write
 
-Run it again without `--dry-run`. It writes the files it listed and then runs the plugs step. It ends
-with:
+Run it again without `--dry-run` (with `--starter` where no one is there). It writes the files it
+listed, runs the route that lays the ledgers, the plugs step, and, with no one there, lays the
+foundation from a design file the owner put in the repository, or the first recommended
+direction, marked «máy chọn, chưa ai duyệt». It ends with:
 
 - `0`: nothing waits.
-- `1`: something waits on a person: the question `repo-declares`, a question of the plugs, or the
-  route to run. Not an error.
+- `1`: cards wait on the owner, or a route waits on a person. Not an error.
 - `2`: a wrong call, or a file it would merge into that cannot be read (a `.claude/settings.json`
   or `.mcp.json` that is not JSON, for one). The reason is on the error stream and nothing is
   written. Say the reason as it is; never mend the file yourself.
 
-## 3. The owner strikes once
+## 3. Hand over
 
-Tell the user the question `repo-declares` waits on the decision sheet (`/design-assembly:decide`).
-Keeping the recommendation declares it; refusing declares nothing; answering with names (a comma
-between each) declares exactly those, from the names its basis lists. After they answer, run this
-command again: it writes the answer as a row `repo-declares` of the decision ledger, merges the set
-into the two files, and prints, for whoever opens the repository next, one install line and the
-sign-in step of each server. The same answer again asks nothing and changes no byte.
+Follow the `next:` lines in order: the one sheet (`/design-assembly:decide`), then the guide of the
+route (`/design-assembly:new`, `/design-assembly:adopt`, `/design-assembly:upgrade`) from its own
+first step; upgrade's own preview comes before anything changes. Never put a card to the owner
+outside the sheet.
 
-## 4. Hand over
+## 4. One commit
 
-Follow the `next:` lines in order. When the route is `new`, `adopt` or `upgrade`, go on with that
-skill (`/design-assembly:new`, `/design-assembly:adopt`, `/design-assembly:upgrade`) from its own
-first step: init does not do its work, and upgrade's own preview comes before anything changes.
+When the route is done, `node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target <repo> --finish`.
+It makes one commit of every file the setup wrote, with the first entry of
+`design/release-notes.md`, on `design-assembly/setup` when the repository stands on its default
+branch. A file someone else changed meanwhile stays out of the commit and is named: read the names
+out. It never pushes. Make no other commit during the setup.
 
 ## With no one there
 
-A tool that sets repositories up calls `init.mjs --target <repo> --starter` right after it laid the
-floor. Then the route that lays the ledgers from birth runs too (`adopt.mjs --starter`), nothing is
-asked of anyone, and every choice, this command's own included, is a question on the waiting list
-that `status` prints.
+A tool that sets repositories up calls `init.mjs --target <repo> --starter --finish` right after it
+laid the floor. Nothing is asked of anyone: the route runs, the foundation is laid, the cards wait
+on the sheet for the owner's first look, and the setup is one commit.
