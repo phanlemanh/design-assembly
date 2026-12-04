@@ -1,4 +1,4 @@
-// The allowance the recordings of older versions get for item 26.7 (plugin 0.123.0): the four
+// The allowance the recordings of older versions get for item 26.7 (plugin 0.124.0): the four
 // questions of the table of colour roles are answered on the one sheet of decide, in words, no
 // longer with the guide (spec 0028). `beforeRoleCards` takes what status prints now on the guided
 // repository and gives back what it printed before: each card of the table says «answer with:

@@ -9020,6 +9020,28 @@
       "note": "Where the repository has no toast package, the setup lays the application's frame without the toaster (by d0175). Once the package is added, the guide installs the toast and the module that tells results, but never writes over the frame, which is the repository's: the toaster stays unmounted until someone adds it.",
       "closed": "2026-12-04",
       "closed_by": "item 26.7, after review: the gate row notification-channel already reads it. Where a module tells results through the toast library and a screen calls it, and no source of the repository draws the toaster, the row is red and says to draw it once, in the application's frame; so a screen that tells a result through a toaster nobody mounted cannot pass. Held by tests/test-setup-faults.mjs, seen red before the row was closed"
+    },
+    {
+      "id": "older-plugin-copies-do-not-stop",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-04",
+      "where": ["d0174", "scripts/command.mjs"],
+      "status": "open",
+      "note": "A command of the plugin stops on a repository whose tool stamp names a later version, but only from version 0.123.0 on: a copy older than that, such as one left in the machine's plugin cache, does not know the guard and still runs when a builder calls it by its path. Only the words of the rules page keep a builder on the plugin its session loaded until such a copy leaves the machine."
+    },
+    {
+      "id": "chosen-screen-unchecked-without-ledger",
+      "area": "decide",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-04",
+      "where": ["d0174", "scripts/decide.mjs"],
+      "status": "open",
+      "note": "Where the repository keeps no ledger of screens, decide --chosen takes the screen id the builder gives and checks it against nothing: two spellings of one screen make two lists, and nothing joins them to a screen until the ledger is there."
     }
   ]
 }

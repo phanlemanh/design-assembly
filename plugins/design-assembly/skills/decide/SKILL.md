@@ -187,6 +187,9 @@ each thing chosen alone:
   `chosen:<screen>`), never over one that is there. It is no question, it stops nothing, and the
   sheet counts it apart. The gate (`decision-sheet`) is red on a branch that adds or changes a
   screen's row of the ledger of screens and declares no list for that screen.
+- `<screen id>` is the screen's id in the ledger of screens. Where the repository keeps none yet
+  (a workspace adopted as found), give the screen an id of your own and the same one on every list
+  of it: declaring is never refused for a ledger the repository lacks.
 - On a repository whose installed tool predates the list, the script refuses and names upgrade
   first.
 - A choice of a kind the owner agreed with five times running is still declared: the script marks

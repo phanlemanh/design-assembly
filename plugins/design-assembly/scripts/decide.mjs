@@ -984,6 +984,8 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
   --chosen   Declare what the agent chose alone for one screen (--screen ID), once the screen is
              built: one new list, ${WAITING_FOLDER}/chosen-<screen>-<n>.json, never over one that
              is there. It is no question and stops nothing: the owner reads it with the screen.
+             ID is the screen's id in the ledger of screens; where the repository keeps none
+             yet, the id you give the screen, the same on every list of it.
              --screen ${SETUP} declares what the setup or an upgrade chose alone on the setup's
              list instead, each choice with "change", the command that changes it; no ledger of
              screens is needed.
@@ -1473,7 +1475,7 @@ function chosenCall(root, state, call) {
   const screen = call.flags["--screen"];
   if (screen === undefined) {
     throw refused(
-      "say which screen the choices are of, by its id in the ledger of screens: --screen ID",
+      "say which screen the choices are of, by its id in the ledger of screens, or, where the repository keeps none yet, an id of your own for it: --screen ID",
     );
   }
   if (screen === SETUP) return setupChosenCall(root, state, call, refused);
@@ -1481,7 +1483,11 @@ function chosenCall(root, state, call) {
   if (problem) {
     throw refused(`--screen: ${problem}`);
   }
-  const stranger = strangerScreen(root, `${SCREEN_ITEM}${screen}:other`);
+  // Where the repository keeps a ledger of screens, the list names one of its screens. Where it
+  // keeps none yet, as a workspace adopted as found, the builder names its screen itself: declaring
+  // is no question and stops nothing, so it is never refused for a ledger the repository lacks.
+  const unledgered = ledgerText(root) === null;
+  const stranger = unledgered ? null : strangerScreen(root, `${SCREEN_ITEM}${screen}:other`);
   if (stranger) throw refused(`--screen: ${stranger}`);
   if (state.list?.shape === "file") {
     throw refused(
@@ -1545,6 +1551,7 @@ function chosenCall(root, state, call) {
       id,
       file,
       screen,
+      unledgered,
       choices: choices.length,
       quiet: marked.filter((entry) => entry.quiet).length,
     },
@@ -1613,7 +1620,9 @@ function chosenReport(chosen, dryRun) {
       ? `nothing chosen alone for the screen ${chosen.screen}: the list is empty, and says so`
       : `${chosen.choices} choice(s) made alone for ${chosen.screen === SETUP ? "the setup" : `the screen ${chosen.screen}`}${chosen.quiet > 0 ? `, ${chosen.quiet} of a quiet kind, kept off the owner's sheet` : ""}`,
     "it is no question and stops nothing: the owner reads it with the screen",
-  ];
+    chosen.unledgered &&
+      `this repository keeps no ledger of screens (${SCREEN_LEDGER}) yet: the list names the screen ${chosen.screen} as you gave it, so give the same id on every list of that screen`,
+  ].filter(Boolean);
   if (dryRun) lines.push(PREVIEW);
   return `${lines.join("\n")}\n\n`;
 }

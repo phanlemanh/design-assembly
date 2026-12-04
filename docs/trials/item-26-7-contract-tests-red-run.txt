@@ -1,0 +1,1102 @@
+✖ 26.7, 1: on a workspace with no ledger of screens, --chosen declares the list, and the gate reads it (939.257958ms)
+✖ 26.7, 1: on that workspace an easy question is sent to --chosen, and the --chosen it names is written (1720.547666ms)
+✖ 26.7, 2: a component a builder adds is named by the gate with the command this repository runs, and that command makes it green (941.888791ms)
+✖ 26.7, 2: the rules page of a repository with no Makefile names its own gate and writers, and says to run the gate before a commit (257.467125ms)
+✖ 26.7, 3: a plugin older than the repository's stamp says so and stops, writing nothing (1042.294208ms)
+✖ 26.7, 3: the rules page sends the builder to the plugin the repository adopted, by its stamp (255.316083ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5303.20875
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:113:1
+✖ 26.7, 1: on a workspace with no ledger of screens, --chosen declares the list, and the gate reads it (939.257958ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --screen: this repository keeps no ledger of screens (design/screens.yaml), so there is no screen campaign-sheet to ask about. Nothing was written
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:129:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:144:1
+✖ 26.7, 1: on that workspace an easy question is sent to --chosen, and the --chosen it names is written (1720.547666ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --screen: this repository keeps no ledger of screens (design/screens.yaml), so there is no screen campaign-sheet to ask about. Nothing was written
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:172:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:201:1
+✖ 26.7, 2: a component a builder adds is named by the gate with the command this repository runs, and that command makes it green (941.888791ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /make design-components/. Input:
+  
+  'design-assembly: 2 problem(s)\n' +
+    '  component-manifest: design/component-registry.json is not what . gives (ActivitySheet is not in the file; Home differs): the source is where a component changes, so run make design-components to write the file again from the source\n' +
+    '  ledger-shapes: apps/web/components/activity-sheet.tsx holds ActivitySheet, a component this branch adds with no row of the intake ledger: look in the stores first with find, then take it in with intake --need KEY, which makes it by hand only with --by-hand --why\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:217:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: 2 problem(s)\n  component-manifest: design/component-registry.json is not what . gives (ActivitySheet is not in the file; Home differs): the source is where a component changes, so run make design-components to write the file again from the source\n  ledger-shapes: apps/web/components/activity-sheet.tsx holds ActivitySheet, a component this branch adds with no row of the intake ledger: look in the stores first with find, then take it in with intake --need KEY, which makes it by hand only with --by-hand --why\n',
+    expected: /make design-components/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:225:1
+✖ 26.7, 2: the rules page of a repository with no Makefile names its own gate and writers, and says to run the gate before a commit (257.467125ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /`make [a-z-]+`/. Input:
+  
+  '---\n' +
+    'paths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n' +
+    '---\n' +
+    '\n' +
+    '# Design rules the gate holds\n' +
+    '\n' +
+    '`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\n' +
+    'the decision and what is wrong. `design/decisions.yaml` lists every design decision of this\n' +
+    'repository and what holds it. This page is written by the design-assembly scripts: do not edit\n' +
+    'it.\n' +
+    '\n' +
+    'The ledgers of this repository are in `design/`, at the root of the workspace, beside the\n' +
+    '`.claude/` folder of this page: one for every member (apps/web, packages/ui).\n' +
+    'Open your session here, at the root, to build a screen of any member.\n' +
+    '\n' +
+    '## Type\n' +
+    '\n' +
+    '- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n' +
+    "- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner's answer in the guide, never a class.\n" +
+    '\n' +
+    '## Questions only the owner answers\n' +
+    '\n' +
+    '- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n' +
+    '- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n' +
+    "- A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n" +
+    '\n' +
+    '## No check holds these: a person reviews them\n' +
+    '\n' +
+    '- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n' +
+    '\n' +
+    '## After a change\n' +
+    '\n' +
+    '- A value in the stylesheet changed: run `make design-tokens`.\n' +
+    '- A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n' +
+    "- A component a screen needs that `design/component-registry.json` does not have is written in the component library's folder, never in the screen's own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n" +
+    '- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:228:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\nThe ledgers of this repository are in `design/`, at the root of the workspace, beside the\n`.claude/` folder of this page: one for every member (apps/web, packages/ui).\nOpen your session here, at the root, to build a screen of any member.\n\n## Type\n\n- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner\'s answer in the guide, never a class.\n\n## Questions only the owner answers\n\n- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n- A new kind of screen and the brand colour are the owner\'s alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n\n## No check holds these: a person reviews them\n\n- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n\n## After a change\n\n- A value in the stylesheet changed: run `make design-tokens`.\n- A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n- A component a screen needs that `design/component-registry.json` does not have is written in the component library\'s folder, never in the screen\'s own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n',
+    expected: /`make [a-z-]+`/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:236:1
+✖ 26.7, 3: a plugin older than the repository's stamp says so and stops, writing nothing (1042.294208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /0\.122\.0/. Input:
+  
+  'design-assembly: --screen: this repository keeps no ledger of screens (design/screens.yaml), so there is no screen campaign-sheet to ask about. Nothing was written\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:252:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: --screen: this repository keeps no ledger of screens (design/screens.yaml), so there is no screen campaign-sheet to ask about. Nothing was written\n',
+    expected: /0\.122\.0/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:260:1
+✖ 26.7, 3: the rules page sends the builder to the plugin the repository adopted, by its stamp (255.316083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /design\/tool-stamp\.json/. Input:
+  
+  '---\n' +
+    'paths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n' +
+    '---\n' +
+    '\n' +
+    '# Design rules the gate holds\n' +
+    '\n' +
+    '`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\n' +
+    'the decision and what is wrong. `design/decisions.yaml` lists every design decision of this\n' +
+    'repository and what holds it. This page is written by the design-assembly scripts: do not edit\n' +
+    'it.\n' +
+    '\n' +
+    'The ledgers of this repository are in `design/`, at the root of the workspace, beside the\n' +
+    '`.claude/` folder of this page: one for every member (apps/web, packages/ui).\n' +
+    'Open your session here, at the root, to build a screen of any member.\n' +
+    '\n' +
+    '## Type\n' +
+    '\n' +
+    '- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n' +
+    "- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner's answer in the guide, never a class.\n" +
+    '\n' +
+    '## Questions only the owner answers\n' +
+    '\n' +
+    '- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n' +
+    '- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n' +
+    "- A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n" +
+    '\n' +
+    '## No check holds these: a person reviews them\n' +
+    '\n' +
+    '- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n' +
+    '\n' +
+    '## After a change\n' +
+    '\n' +
+    '- A value in the stylesheet changed: run `make design-tokens`.\n' +
+    '- A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n' +
+    "- A component a screen needs that `design/component-registry.json` does not have is written in the component library's folder, never in the screen's own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n" +
+    '- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:263:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\nThe ledgers of this repository are in `design/`, at the root of the workspace, beside the\n`.claude/` folder of this page: one for every member (apps/web, packages/ui).\nOpen your session here, at the root, to build a screen of any member.\n\n## Type\n\n- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner\'s answer in the guide, never a class.\n\n## Questions only the owner answers\n\n- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n- A new kind of screen and the brand colour are the owner\'s alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n\n## No check holds these: a person reviews them\n\n- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n\n## After a change\n\n- A value in the stylesheet changed: run `make design-tokens`.\n- A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n- A component a screen needs that `design/component-registry.json` does not have is written in the component library\'s folder, never in the screen\'s own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n',
+    expected: /design\/tool-stamp\.json/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+
+# After the independent review (five findings), the new and changed tests, run before the fixes.
+# The test "each line the rules page names for a repository with no Makefile is the line its make
+# target runs" was green from the start: it guards the table WRITERS, added in the same change as
+# the test, against the gate step it copies; there was no earlier state for it to fail on.
+
+✔ 26.7, 1: on a workspace with no ledger of screens, --chosen declares the list, and the gate reads it (3604.356291ms)
+✔ 26.7, 1: on that workspace an easy question is sent to --chosen, and the --chosen it names is written (5264.205916ms)
+✔ 26.7, 2: a component a builder adds is named by the gate with the command this repository runs, and that command makes it green (3669.560292ms)
+✖ 26.7, 2: an export of the ledgers names the command this repository runs to write it again (0.434917ms)
+✔ 26.7, 2: the rules page of a repository with no Makefile names its own gate and writers, and says to run the gate before a commit (431.426792ms)
+✖ 26.7, 3: a plugin older than the repository's stamp says so and stops, writing nothing (689.685291ms)
+✖ 26.7, 3: a call aimed at one package of a workspace finds the stamp at the repository's root (555.42025ms)
+✖ 26.7, 3: the rules page sends the builder to the plugin the repository adopted, by its stamp (412.273083ms)
+✔ 26.7, 2: each line the rules page names for a repository with no Makefile is the line its make target runs (0.579917ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 5
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14959.733709
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:234:1
+✖ 26.7, 2: an export of the ledgers names the command this repository runs to write it again (0.434917ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /node tools\/design-assembly\/exports.mjs --write/. Input:
+  
+  'DESIGN.md is missing: write it again with make design-exports'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:236:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DESIGN.md is missing: write it again with make design-exports',
+    expected: /node tools\/design-assembly\/exports.mjs --write/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:251:1
+✖ 26.7, 3: a plugin older than the repository's stamp says so and stops, writing nothing (689.685291ms)
+  AssertionError [ERR_ASSERTION]: {
+    "state": {
+      "productType": "application",
+      "conformanceLevel": "AA",
+      "sourceColor": null,
+      "typeScale": "standard",
+      "typeRatio": null,
+      "cornerRadius": "floor",
+      "textFont": null,
+      "neutralFamily": null,
+      "recordPanel": null,
+      "assumed": [
+        "conformance level AA",
+        "product type application"
+      ]
+    },
+    "sections": [
+      {
+        "id": "color",
+        "key": "source_color",
+        "title": "source color",
+        "question": "Which colour is the product's? The primary color role is solved from it, in light and in dark.",
+        "shots": [
+          "ready",
+          "empty"
+        ],
+        "options": [
+          {
+            "letter": "A",
+            "value": "oklch(0.52 0.2 262)",
+            "label": "starter: blue",
+            "notes": [
+              "light: primary oklch(0.52 0.2 262), the source color itself; 5.74:1 on the background, text on it 5.50:1",
+              "dark: primary oklch(0.606 0.2 262), moved from the source to reach the contrast ratio; 4.98:1 on the background, text on it 4.50:1"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.52 0.2 262)",
+                "onPrimary": "oklch(0.985 0 0)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.606 0.2 262)",
+                "onPrimary": "oklch(0.205 0 0)"
+              }
+            ],
+            "css": "/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n:root {\n  --palette-primary-0: oklch(0 0.089 262);\n  --palette-primary-10: oklch(0.231 0.116 262);\n  --palette-primary-20: oklch(0.32 0.152 262);\n  --palette-primary-30: oklch(0.408 0.191 262);\n  --palette-primary-40: oklch(0.493 0.2 262);\n  --palette-primary-50: oklch(0.577 0.2 262);\n  --palette-primary-60: oklch(0.661 0.179 262);\n  --palette-primary-70: oklch(0.744 0.131 262);\n  --palette-primary-80: oklch(0.828 0.085 262);\n  --palette-primary-90: oklch(0.914 0.041 262);\n  --palette-primary-95: oklch(0.957 0.02 262);\n  --palette-primary-98: oklch(0.983 0.008 262);\n  --palette-primary-99: oklch(0.991 0.004 262);\n  --palette-primary-100: oklch(1 0 262);\n  --radius: 0.625rem;\n  --primary: oklch(0.52 0.2 262);\n  --primary-foreground: oklch(0.985 0 0);\n  --ring: oklch(0.52 0.2 262);\n}\n\n.dark {\n  --primary: oklch(0.606 0.2 262);\n  --primary-foreground: oklch(0.205 0 0);\n  --ring: oklch(0.606 0.2 262);\n}\n/* design-assembly:tokens:end */",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          },
+          {
+            "letter": "B",
+            "value": "oklch(0.55 0.11 195)",
+            "label": "starter: teal",
+            "notes": [
+              "light: primary oklch(0.546 0.093 195), moved from the source to reach the contrast ratio; 4.72:1 on the background, text on it 4.52:1",
+              "dark: primary oklch(0.588 0.1 195), moved from the source to reach the contrast ratio; 5.01:1 on the background, text on it 4.53:1"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.546 0.093 195)",
+                "onPrimary": "oklch(0.985 0 0)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.588 0.1 195)",
+                "onPrimary": "oklch(0.205 0 0)"
+              }
+            ],
+            "css": "/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n:root {\n  --palette-primary-0: oklch(0 0.11 195);\n  --palette-primary-10: oklch(0.219 0.039 195);\n  --palette-primary-20: oklch(0.304 0.052 195);\n  --palette-primary-30: oklch(0.389 0.066 195);\n  --palette-primary-40: oklch(0.473 0.081 195);\n  --palette-primary-50: oklch(0.558 0.095 195);\n  --palette-primary-60: oklch(0.642 0.109 195);\n  --palette-primary-70: oklch(0.729 0.11 195);\n  --palette-primary-80: oklch(0.815 0.11 195);\n  --palette-primary-90: oklch(0.901 0.11 195);\n  --palette-primary-95: oklch(0.948 0.078 195);\n  --palette-primary-98: oklch(0.979 0.03 195);\n  --palette-primary-99: oklch(0.99 0.014 195);\n  --palette-primary-100: oklch(1 0 195);\n  --radius: 0.625rem;\n  --primary: oklch(0.546 0.093 195);\n  --primary-foreground: oklch(0.985 0 0);\n  --ring: oklch(0.546 0.093 195);\n}\n\n.dark {\n  --primary: oklch(0.588 0.1 195);\n  --primary-foreground: oklch(0.205 0 0);\n  --ring: oklch(0.588 0.1 195);\n}\n/* design-assembly:tokens:end */",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          },
+          {
+            "letter": "C",
+            "value": "oklch(0.55 0.15 150)",
+            "label": "starter: green",
+            "notes": [
+              "light: primary oklch(0.54 0.149 150), moved from the source to reach the contrast ratio; 4.73:1 on the background, text on it 4.53:1",
+              "dark: primary oklch(0.582 0.15 150), moved from the source to reach the contrast ratio; 4.98:1 on the background, text on it 4.51:1"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.54 0.149 150)",
+                "onPrimary": "oklch(0.985 0 0)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.582 0.15 150)",
+                "onPrimary": "oklch(0.205 0 0)"
+              }
+            ],
+            "css": "/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n:root {\n  --palette-primary-0: oklch(0 0.116 150);\n  --palette-primary-10: oklch(0.217 0.062 150);\n  --palette-primary-20: oklch(0.301 0.084 150);\n  --palette-primary-30: oklch(0.385 0.107 150);\n  --palette-primary-40: oklch(0.469 0.129 150);\n  --palette-primary-50: oklch(0.553 0.15 150);\n  --palette-primary-60: oklch(0.639 0.15 150);\n  --palette-primary-70: oklch(0.725 0.15 150);\n  --palette-primary-80: oklch(0.811 0.15 150);\n  --palette-primary-90: oklch(0.897 0.15 150);\n  --palette-primary-95: oklch(0.947 0.088 150);\n  --palette-primary-98: oklch(0.979 0.033 150);\n  --palette-primary-99: oklch(0.99 0.015 150);\n  --palette-primary-100: oklch(1 0 150);\n  --radius: 0.625rem;\n  --primary: oklch(0.54 0.149 150);\n  --primary-foreground: oklch(0.985 0 0);\n  --ring: oklch(0.54 0.149 150);\n}\n\n.dark {\n  --primary: oklch(0.582 0.15 150);\n  --primary-foreground: oklch(0.205 0 0);\n  --ring: oklch(0.582 0.15 150);\n}\n/* design-assembly:tokens:end */",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          },
+          {
+            "letter": "D",
+            "value": "oklch(0.62 0.14 70)",
+            "label": "starter: amber",
+            "notes": [
+              "light: primary oklch(0.564 0.122 70), moved from the source to reach the contrast ratio; 4.70:1 on the background, text on it 4.50:1",
+              "dark: primary oklch(0.62 0.134 70), the source color itself; 5.28:1 on the background, text on it 4.78:1"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.564 0.122 70)",
+                "onPrimary": "oklch(0.985 0 0)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.62 0.134 70)",
+                "onPrimary": "oklch(0.205 0 0)"
+              }
+            ],
+            "css": "/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n:root {\n  --palette-primary-0: oklch(0 0.053 70);\n  --palette-primary-10: oklch(0.227 0.052 70);\n  --palette-primary-20: oklch(0.314 0.069 70);\n  --palette-primary-30: oklch(0.401 0.087 70);\n  --palette-primary-40: oklch(0.488 0.106 70);\n  --palette-primary-50: oklch(0.576 0.125 70);\n  --palette-primary-60: oklch(0.662 0.14 70);\n  --palette-primary-70: oklch(0.748 0.14 70);\n  --palette-primary-80: oklch(0.834 0.131 70);\n  --palette-primary-90: oklch(0.916 0.062 70);\n  --palette-primary-95: oklch(0.958 0.03 70);\n  --palette-primary-98: oklch(0.983 0.012 70);\n  --palette-primary-99: oklch(0.992 0.005 70);\n  --palette-primary-100: oklch(1 0 70);\n  --radius: 0.625rem;\n  --primary: oklch(0.564 0.122 70);\n  --primary-foreground: oklch(0.985 0 0);\n  --ring: oklch(0.564 0.122 70);\n}\n\n.dark {\n  --primary: oklch(0.62 0.134 70);\n  --primary-foreground: oklch(0.205 0 0);\n  --ring: oklch(0.62 0.134 70);\n}\n/* design-assembly:tokens:end */",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          },
+          {
+            "letter": "E",
+            "value": "oklch(0.55 0.2 27)",
+            "label": "starter: red",
+            "notes": [
+              "light: primary oklch(0.55 0.2 27), the source color itself; 5.37:1 on the background, text on it 5.15:1",
+              "dark: primary oklch(0.622 0.2 27), moved from the source to reach the contrast ratio; 4.98:1 on the background, text on it 4.51:1"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.55 0.2 27)",
+                "onPrimary": "oklch(0.985 0 0)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.622 0.2 27)",
+                "onPrimary": "oklch(0.205 0 0)"
+              }
+            ],
+            "css": "/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n:root {\n  --palette-primary-0: oklch(0 0.099 27);\n  --palette-primary-10: oklch(0.234 0.098 27);\n  --palette-primary-20: oklch(0.326 0.134 27);\n  --palette-primary-30: oklch(0.417 0.17 27);\n  --palette-primary-40: oklch(0.507 0.2 27);\n  --palette-primary-50: oklch(0.593 0.2 27);\n  --palette-primary-60: oklch(0.679 0.2 27);\n  --palette-primary-70: oklch(0.758 0.144 27);\n  --palette-primary-80: oklch(0.838 0.089 27);\n  --palette-primary-90: oklch(0.918 0.042 27);\n  --palette-primary-95: oklch(0.959 0.02 27);\n  --palette-primary-98: oklch(0.984 0.007 27);\n  --palette-primary-99: oklch(0.992 0.003 27);\n  --palette-primary-100: oklch(1 0 27);\n  --radius: 0.625rem;\n  --primary: oklch(0.55 0.2 27);\n  --primary-foreground: oklch(0.985 0 0);\n  --ring: oklch(0.55 0.2 27);\n}\n\n.dark {\n  --primary: oklch(0.622 0.2 27);\n  --primary-foreground: oklch(0.205 0 0);\n  --ring: oklch(0.622 0.2 27);\n}\n/* design-assembly:tokens:end */",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "type",
+        "key": "type_scale",
+        "title": "type scale",
+        "question": "Which set of sizes reads right on this screen?",
+        "shots": [
+          "ready"
+        ],
+        "options": [
+          {
+            "letter": "A",
+            "value": "standard",
+            "label": "the floor's standard sizes",
+            "notes": [
+              "the sizes every user of the framework already knows"
+            ],
+            "css": "",
+            "steps": [],
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "B",
+            "value": "modular, major-second",
+            "choice": {
+              "type_scale": "modular",
+              "type_ratio": "major-second"
+            },
+            "label": "modular scale, major-second (1.125)",
+            "notes": [
+              "sizes in px: 13, 14, 16, 18, 20, 23, 26, 29, 32"
+            ],
+            "css": ":root {\n  --text-xs: 0.8125rem;\n  --text-xs--line-height: calc(20 / 13);\n  --text-sm: 0.875rem;\n  --text-sm--line-height: calc(24 / 14);\n  --text-base: 1rem;\n  --text-base--line-height: calc(24 / 16);\n  --text-lg: 1.125rem;\n  --text-lg--line-height: calc(24 / 18);\n  --text-xl: 1.25rem;\n  --text-xl--line-height: calc(28 / 20);\n  --text-2xl: 1.4375rem;\n  --text-2xl--line-height: calc(32 / 23);\n  --text-3xl: 1.625rem;\n  --text-3xl--line-height: calc(36 / 26);\n  --text-4xl: 1.8125rem;\n  --text-4xl--line-height: calc(40 / 29);\n  --text-5xl: 2rem;\n  --text-5xl--line-height: calc(40 / 32);\n}",
+            "steps": [
+              {
+                "step": "xs",
+                "size": "13px"
+              },
+              {
+                "step": "sm",
+                "size": "14px"
+              },
+              {
+                "step": "base",
+                "size": "16px"
+              },
+              {
+                "step": "lg",
+                "size": "18px"
+              },
+              {
+                "step": "xl",
+                "size": "20px"
+              },
+              {
+                "step": "2xl",
+                "size": "23px"
+              },
+              {
+                "step": "3xl",
+                "size": "26px"
+              },
+              {
+                "step": "4xl",
+                "size": "29px"
+              },
+              {
+                "step": "5xl",
+                "size": "32px"
+              }
+            ],
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "C",
+            "value": "modular, minor-third",
+            "choice": {
+              "type_scale": "modular",
+              "type_ratio": "minor-third"
+            },
+            "label": "modular scale, minor-third (1.2)",
+            "notes": [
+              "sizes in px: 11, 13, 16, 19, 23, 28, 33, 40, 48",
+              "text-xs is 11px: below the floor's smallest size"
+            ],
+            "css": ":root {\n  --text-xs: 0.6875rem;\n  --text-xs--line-height: calc(20 / 11);\n  --text-sm: 0.8125rem;\n  --text-sm--line-height: calc(20 / 13);\n  --text-base: 1rem;\n  --text-base--line-height: calc(24 / 16);\n  --text-lg: 1.1875rem;\n  --text-lg--line-height: calc(24 / 19);\n  --text-xl: 1.4375rem;\n  --text-xl--line-height: calc(32 / 23);\n  --text-2xl: 1.75rem;\n  --text-2xl--line-height: calc(36 / 28);\n  --text-3xl: 2.0625rem;\n  --text-3xl--line-height: calc(44 / 33);\n  --text-4xl: 2.5rem;\n  --text-4xl--line-height: calc(52 / 40);\n  --text-5xl: 3rem;\n  --text-5xl--line-height: calc(60 / 48);\n}",
+            "steps": [
+              {
+                "step": "xs",
+                "size": "11px"
+              },
+              {
+                "step": "sm",
+                "size": "13px"
+              },
+              {
+                "step": "base",
+                "size": "16px"
+              },
+              {
+                "step": "lg",
+                "size": "19px"
+              },
+              {
+                "step": "xl",
+                "size": "23px"
+              },
+              {
+                "step": "2xl",
+                "size": "28px"
+              },
+              {
+                "step": "3xl",
+                "size": "33px"
+              },
+              {
+                "step": "4xl",
+                "size": "40px"
+              },
+              {
+                "step": "5xl",
+                "size": "48px"
+              }
+            ],
+            "modes": [
+              "light"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "radius",
+        "key": "corner_radius",
+        "title": "corner radius",
+        "question": "How round are the corners?",
+        "shots": [
+          "ready",
+          "empty"
+        ],
+        "options": [
+          {
+            "letter": "A",
+            "value": "floor",
+            "label": "floor (0.625rem)",
+            "notes": [],
+            "css": ":root {\n  --radius: 0.625rem;\n}",
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "B",
+            "value": "none",
+            "label": "none (0rem)",
+            "notes": [],
+            "css": ":root {\n  --radius: 0rem;\n}",
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "C",
+            "value": "extra-small",
+            "label": "extra-small (0.25rem)",
+            "notes": [],
+            "css": ":root {\n  --radius: 0.25rem;\n}",
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "D",
+            "value": "small",
+            "label": "small (0.5rem)",
+            "notes": [],
+            "css": ":root {\n  --radius: 0.5rem;\n}",
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "E",
+            "value": "medium",
+            "label": "medium (0.75rem)",
+            "notes": [],
+            "css": ":root {\n  --radius: 0.75rem;\n}",
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "F",
+            "value": "large",
+            "label": "large (1rem)",
+            "notes": [],
+            "css": ":root {\n  --radius: 1rem;\n}",
+            "modes": [
+              "light"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "text-font",
+        "key": "text_font",
+        "title": "text typeface",
+        "question": "Which typeface reads right for running text on this screen?",
+        "shots": [
+          "ready"
+        ],
+        "options": [
+          {
+            "letter": "A",
+            "value": "floor",
+            "label": "floor: The floor's own font, which its stylesheet already names and loads.",
+            "notes": [
+              "font-family: \"Geist Variable\", sans-serif"
+            ],
+            "css": "html, .font-sans {\n  font-family: \"Geist Variable\", sans-serif;\n}\n.font-heading {\n  font-family: \"Geist Variable\", sans-serif;\n}\n",
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "B",
+            "value": "system",
+            "label": "system: The font each device uses for its own interface: no file to load, and it looks a little different on every system.",
+            "notes": [
+              "font-family: ui-sans-serif, system-ui, sans-serif"
+            ],
+            "css": "html, .font-sans {\n  font-family: ui-sans-serif, system-ui, sans-serif;\n}\n.font-heading {\n  font-family: ui-sans-serif, system-ui, sans-serif;\n}\n",
+            "modes": [
+              "light"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "heading-font",
+        "key": "heading_font",
+        "title": "heading typeface",
+        "question": "Which typeface do headings take, beside running text in the floor typeface?",
+        "shots": [
+          "ready"
+        ],
+        "options": [
+          {
+            "letter": "A",
+            "value": "text",
+            "label": "text: The same typeface as running text.",
+            "notes": [
+              "font-family: \"Geist Variable\", sans-serif"
+            ],
+            "css": "html, .font-sans {\n  font-family: \"Geist Variable\", sans-serif;\n}\n.font-heading {\n  font-family: \"Geist Variable\", sans-serif;\n}\n",
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "B",
+            "value": "floor",
+            "label": "floor: The floor's own heading font, as its stylesheet names it.",
+            "notes": [
+              "font-family: \"Geist Variable\", sans-serif"
+            ],
+            "css": "html, .font-sans {\n  font-family: \"Geist Variable\", sans-serif;\n}\n.font-heading {\n  font-family: \"Geist Variable\", sans-serif;\n}\n",
+            "modes": [
+              "light"
+            ]
+          },
+          {
+            "letter": "C",
+            "value": "system",
+            "label": "system: The font each device uses for its own interface: no file to load.",
+            "notes": [
+              "font-family: ui-sans-serif, system-ui, sans-serif"
+            ],
+            "css": "html, .font-sans {\n  font-family: \"Geist Variable\", sans-serif;\n}\n.font-heading {\n  font-family: ui-sans-serif, system-ui, sans-serif;\n}\n",
+            "modes": [
+              "light"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "neutral",
+        "key": "neutral_family",
+        "title": "neutral family",
+        "question": "Which greys does the interface take? Every neutral role is written by the formula, so every pair of them reaches the contrast ratio.",
+        "shots": [
+          "ready",
+          "empty"
+        ],
+        "options": [
+          {
+            "letter": "A",
+            "value": "grey",
+            "label": "grey: Pure grey, the floor's own family: no screen changes hue, and a text colour moves only where its contrast needs it.",
+            "notes": [
+              "recommended: the floor's own neutral family is pure grey: kept, no screen changes hue, and the formula moves a text colour only where its pair is below the threshold",
+              "light: every neutral pair reaches 4.5:1; --muted-foreground on --muted is 4.52:1, the lowest is --muted-foreground on --muted at 4.52:1",
+              "dark: every neutral pair reaches 4.5:1; --muted-foreground on --muted is 5.83:1, the lowest is --muted-foreground on --muted at 5.83:1"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.145 0 0)",
+                "onPrimary": "oklch(1 0 0)",
+                "tint": "oklch(0.97 0 0)",
+                "tintText": "oklch(0.546 0 0)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.985 0 0)",
+                "onPrimary": "oklch(0.145 0 0)",
+                "tint": "oklch(0.269 0 0)",
+                "tintText": "oklch(0.708 0 0)"
+              }
+            ],
+            "css": ":root {\n  --background: oklch(1 0 0);\n  --card: oklch(1 0 0);\n  --popover: oklch(1 0 0);\n  --secondary: oklch(0.97 0 0);\n  --muted: oklch(0.97 0 0);\n  --accent: oklch(0.97 0 0);\n  --border: oklch(0.922 0 0);\n  --input: oklch(0.922 0 0);\n  --sidebar: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.97 0 0);\n  --sidebar-border: oklch(0.922 0 0);\n  --foreground: oklch(0.145 0 0);\n  --card-foreground: oklch(0.145 0 0);\n  --popover-foreground: oklch(0.145 0 0);\n  --secondary-foreground: oklch(0.205 0 0);\n  --muted-foreground: oklch(0.546 0 0);\n  --accent-foreground: oklch(0.205 0 0);\n  --sidebar-foreground: oklch(0.145 0 0);\n  --sidebar-accent-foreground: oklch(0.205 0 0);\n}\n.dark {\n  --background: oklch(0.145 0 0);\n  --card: oklch(0.205 0 0);\n  --popover: oklch(0.205 0 0);\n  --secondary: oklch(0.269 0 0);\n  --muted: oklch(0.269 0 0);\n  --accent: oklch(0.269 0 0);\n  --border: oklch(1 0 0 / 10%);\n  --input: oklch(1 0 0 / 15%);\n  --sidebar: oklch(0.205 0 0);\n  --sidebar-accent: oklch(0.269 0 0);\n  --sidebar-border: oklch(1 0 0 / 10%);\n  --foreground: oklch(0.985 0 0);\n  --card-foreground: oklch(0.985 0 0);\n  --popover-foreground: oklch(0.985 0 0);\n  --secondary-foreground: oklch(0.985 0 0);\n  --muted-foreground: oklch(0.708 0 0);\n  --accent-foreground: oklch(0.985 0 0);\n  --sidebar-foreground: oklch(0.985 0 0);\n  --sidebar-accent-foreground: oklch(0.985 0 0);\n}",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "status",
+        "key": "status_tones",
+        "many": true,
+        "title": "status tones",
+        "question": "Which status tones does the product use? Pick the letters: the error tone is always taken, and a tone not picked writes no role.",
+        "shots": [
+          "ready"
+        ],
+        "options": [
+          {
+            "letter": "A",
+            "value": "error",
+            "label": "error (red): Something failed, or an action cannot be taken back: the floor's destructive role. Always taken.",
+            "notes": [
+              "recommended: the floor has only the error tone, and its screens use no other: a tone no screen uses is a role nothing reads, and one can be added when a screen needs it",
+              "always taken: every product says when something failed",
+              "light: --destructive oklch(0.553 0.226 27.32), 5.38:1 on the background, 4.50:1 on its own tint",
+              "dark: --destructive oklch(0.704 0.187 22.22), 6.91:1 on the background, 5.35:1 on its own tint"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.553 0.226 27.32)",
+                "onPrimary": "oklch(1 0 0)",
+                "tint": "oklch(0.942 0.023 10.96)",
+                "tintText": "oklch(0.553 0.226 27.32)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.704 0.187 22.22)",
+                "onPrimary": "oklch(0.145 0 0)",
+                "tint": "oklch(0.27 0.049 18.79)",
+                "tintText": "oklch(0.704 0.187 22.22)"
+              }
+            ],
+            "css": ":root {\n  --destructive: oklch(0.553 0.226 27.32);\n}\n.dark {\n  --destructive: oklch(0.704 0.187 22.22);\n}",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          },
+          {
+            "letter": "B",
+            "value": "success",
+            "label": "success (green): Something a person asked for is done.",
+            "notes": [
+              "light: --success oklch(0.519 0.146 149.21), 5.18:1 on the background, 4.50:1 on its own tint",
+              "dark: --success oklch(0.792 0.209 151.71), 11.15:1 on the background, 7.68:1 on its own tint"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.519 0.146 149.21)",
+                "onPrimary": "oklch(1 0 0)",
+                "tint": "oklch(0.95 0.016 160.62)",
+                "tintText": "oklch(0.519 0.146 149.21)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.792 0.209 151.71)",
+                "onPrimary": "oklch(0.145 0 0)",
+                "tint": "oklch(0.293 0.062 156.77)",
+                "tintText": "oklch(0.792 0.209 151.71)"
+              }
+            ],
+            "css": ":root {\n  --success: oklch(0.519 0.146 149.21);\n}\n.dark {\n  --success: oklch(0.792 0.209 151.71);\n}",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          },
+          {
+            "letter": "C",
+            "value": "warning",
+            "label": "warning (amber): Something needs attention before it becomes a fault.",
+            "notes": [
+              "light: --warning oklch(0.546 0.13 58.32), 5.14:1 on the background, 4.51:1 on its own tint",
+              "dark: --warning oklch(0.828 0.17 84.43), 11.50:1 on the background, 7.75:1 on its own tint"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.546 0.13 58.32)",
+                "onPrimary": "oklch(1 0 0)",
+                "tint": "oklch(0.955 0.014 74.42)",
+                "tintText": "oklch(0.546 0.13 58.32)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.828 0.17 84.43)",
+                "onPrimary": "oklch(0.145 0 0)",
+                "tint": "oklch(0.306 0.055 90.68)",
+                "tintText": "oklch(0.828 0.17 84.43)"
+              }
+            ],
+            "css": ":root {\n  --warning: oklch(0.546 0.13 58.32);\n}\n.dark {\n  --warning: oklch(0.828 0.17 84.43);\n}",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          },
+          {
+            "letter": "D",
+            "value": "information",
+            "label": "information (sky): Something a person should know, with nothing wrong.",
+            "notes": [
+              "light: --info oklch(0.532 0.126 241.97), 5.17:1 on the background, 4.50:1 on its own tint",
+              "dark: --info oklch(0.746 0.153 232.66), 9.01:1 on the background, 6.59:1 on its own tint"
+            ],
+            "swatches": [
+              {
+                "mode": "light",
+                "background": "oklch(1 0 0)",
+                "primary": "oklch(0.532 0.126 241.97)",
+                "onPrimary": "oklch(1 0 0)",
+                "tint": "oklch(0.952 0.014 231.21)",
+                "tintText": "oklch(0.532 0.126 241.97)"
+              },
+              {
+                "mode": "dark",
+                "background": "oklch(0.145 0 0)",
+                "primary": "oklch(0.746 0.153 232.66)",
+                "onPrimary": "oklch(0.145 0 0)",
+                "tint": "oklch(0.279 0.047 228.33)",
+                "tintText": "oklch(0.746 0.153 232.66)"
+              }
+            ],
+            "css": ":root {\n  --info: oklch(0.532 0.126 241.97);\n}\n.dark {\n  --info: oklch(0.746 0.153 232.66);\n}",
+            "modes": [
+              "light",
+              "dark"
+            ]
+          }
+        ]
+      }
+    ],
+    "dropped": [
+      "neutral family tinted: it leans to the source colour, and none is chosen yet"
+    ],
+    "choices": {
+      "color": {
+        "A": {
+          "source_color": "oklch(0.52 0.2 262)"
+        },
+        "B": {
+          "source_color": "oklch(0.55 0.11 195)"
+        },
+        "C": {
+          "source_color": "oklch(0.55 0.15 150)"
+        },
+        "D": {
+          "source_color": "oklch(0.62 0.14 70)"
+        },
+        "E": {
+          "source_color": "oklch(0.55 0.2 27)"
+        }
+      },
+      "type": {
+        "A": {
+          "type_scale": "standard"
+        },
+        "B": {
+          "type_scale": "modular",
+          "type_ratio": "major-second"
+        },
+        "C": {
+          "type_scale": "modular",
+          "type_ratio": "minor-third"
+        }
+      },
+      "radius": {
+        "A": {
+          "corner_radius": "floor"
+        },
+        "B": {
+          "corner_radius": "none"
+        },
+        "C": {
+          "corner_radius": "extra-small"
+        },
+        "D": {
+          "corner_radius": "small"
+        },
+        "E": {
+          "corner_radius": "medium"
+        },
+        "F": {
+          "corner_radius": "large"
+        }
+      },
+      "text-font": {
+        "A": {
+          "text_font": "floor"
+        },
+        "B": {
+          "text_font": "system"
+        }
+      },
+      "heading-font": {
+        "A": {
+          "heading_font": "text"
+        },
+        "B": {
+          "heading_font": "floor"
+        },
+        "C": {
+          "heading_font": "system"
+        }
+      },
+      "neutral": {
+        "A": {
+          "neutral_family": "grey"
+        }
+      },
+      "status": {
+        "A": {
+          "status_tones": "error"
+        },
+        "B": {
+          "status_tones": "success"
+        },
+        "C": {
+          "status_tones": "warning"
+        },
+        "D": {
+          "status_tones": "information"
+        }
+      }
+    }
+  }
+  
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:275:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:285:1
+✖ 26.7, 3: a call aimed at one package of a workspace finds the stamp at the repository's root (555.42025ms)
+  AssertionError [ERR_ASSERTION]: decision sheet: no question waits on the owner
+  
+  answered: 0
+  
+  decide does not see: 23 known limit(s) of the plugin; --limits names them
+  
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:291:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:296:1
+✖ 26.7, 3: the rules page sends the builder to the plugin the repository adopted, by its stamp (412.273083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /from\s+(design-assembly\s+)?0\.123\.0\s+on/. Input:
+  
+  '---\n' +
+    'paths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n' +
+    '---\n' +
+    '\n' +
+    '# Design rules the gate holds\n' +
+    '\n' +
+    '`bun run design:check` checks what this page lists. Run it before every\n' +
+    'commit: a change whose build and tests pass is not done while it is red. A failure names\n' +
+    'the decision and what is wrong. `design/decisions.yaml` lists every design decision of this\n' +
+    'repository and what holds it. This page is written by the design-assembly scripts: do not edit\n' +
+    'it.\n' +
+    '\n' +
+    'The `/design-assembly:<name>` commands this page names are those of the plugin this\n' +
+    'repository adopted, the version `design/tool-stamp.json` names: run them through the skills of the\n' +
+    'plugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy\n' +
+    'older than that version says so and stops.\n' +
+    '\n' +
+    'The ledgers of this repository are in `design/`, at the root of the workspace, beside the\n' +
+    '`.claude/` folder of this page: one for every member (apps/web, packages/ui).\n' +
+    'Open your session here, at the root, to build a screen of any member.\n' +
+    '\n' +
+    '## Type\n' +
+    '\n' +
+    '- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n' +
+    "- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner's answer in the guide, never a class.\n" +
+    '\n' +
+    '## Questions only the owner answers\n' +
+    '\n' +
+    '- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n' +
+    '- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n' +
+    "- A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n" +
+    '\n' +
+    '## No check holds these: a person reviews them\n' +
+    '\n' +
+    '- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n' +
+    '\n' +
+    '## After a change\n' +
+    '\n' +
+    '- A value in the stylesheet changed: run `node tools/design-assembly/tokens.mjs --write`.\n' +
+    '- A component you add or change, or one of its variants: run `node tools/design-assembly/components.mjs --write`, and commit the file it writes with the component. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n' +
+    "- A component a screen needs that `design/component-registry.json` does not have is written in the component library's folder, never in the screen's own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `node tools/design-assembly/components.mjs --write`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n" +
+    '- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/`.\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:302:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`bun run design:check` checks what this page lists. Run it before every\ncommit: a change whose build and tests pass is not done while it is red. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\nThe `/design-assembly:<name>` commands this page names are those of the plugin this\nrepository adopted, the version `design/tool-stamp.json` names: run them through the skills of the\nplugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy\nolder than that version says so and stops.\n\nThe ledgers of this repository are in `design/`, at the root of the workspace, beside the\n`.claude/` folder of this page: one for every member (apps/web, packages/ui).\nOpen your session here, at the root, to build a screen of any member.\n\n## Type\n\n- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner\'s answer in the guide, never a class.\n\n## Questions only the owner answers\n\n- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n- A new kind of screen and the brand colour are the owner\'s alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n\n## No check holds these: a person reviews them\n\n- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n\n## After a change\n\n- A value in the stylesheet changed: run `node tools/design-assembly/tokens.mjs --write`.\n- A component you add or change, or one of its variants: run `node tools/design-assembly/components.mjs --write`, and commit the file it writes with the component. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n- A component a screen needs that `design/component-registry.json` does not have is written in the component library\'s folder, never in the screen\'s own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `node tools/design-assembly/components.mjs --write`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/`.\n',
+    expected: /from\s+(design-assembly\s+)?0\.123\.0\s+on/,
+    operator: 'match',
+    diff: 'simple'
+  }

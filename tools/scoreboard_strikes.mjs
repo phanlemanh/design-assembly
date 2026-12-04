@@ -10,7 +10,8 @@
 //       source, a component the behaviours page requires and the run did not define;
 //   L4  not the build's choice: a tag the file drew before the build (a moved line), a component the
 //       repository defined before the run, taken from the file that held it (not a package of the
-//       same name), and the run did not define anew;
+//       same name), and the run did not define anew; the screen the list of screens loads, drawn
+//       under a name the file gives it (item 26.7: Loaded for the old Screen);
 //   L5  a state the behaviours page tells in its own form (**Detail:**), not only as **… (detail)**.
 //
 // What a builder declared (L6) stays the reviewer's to strike. The structure cells (L7) the reviewer
@@ -107,6 +108,37 @@ const iconThroughName = (text, name, imports, icons) => {
   return values.length > 0 && sets.every(Boolean) ? sets[0] : null;
 };
 
+// A name the file binds to the screen the list of screens loads: the value of a screen's load(),
+// awaited (const Loaded = await screen.load()) or taken in a then ((Loaded) => …). The screen is
+// one of the list's: what load() is called on starts with a name the file imports from the list of
+// screens (src/screens.ts, by any path ending in screens: pick(…).screen, SCREENS[0]), with a name
+// typed by one of them (screen: Screen), or with a name bound to one of them (const found = pick(…)).
+// The screen itself, drawn under a new name: what is registered, not a component the build chose.
+const SCREEN_LIST_MODULE = /(?:^|\/)screens$/;
+const STEP = String.raw`[A-Za-z_$][\w$]*(?:\([^()]*\)|\[[^\]]*\])?`;
+const RECEIVER = String.raw`(${STEP}(?:\??\.${STEP})*)\??\.load\(`;
+const loadedScreen = (text, name, imports) => {
+  const listed = [...imports.spec.entries()]
+    .filter(([, entry]) => SCREEN_LIST_MODULE.test(entry.from))
+    .map(([local]) => escape(local));
+  if (listed.length === 0) return false;
+  const names = listed.join("|");
+  const ofList = (receiver) => {
+    const root = escape(/^[A-Za-z_$][\w$]*/.exec(receiver)[0]);
+    return (
+      new RegExp(`^(?:${names})$`).test(root) ||
+      new RegExp(`\\b${root}\\s*\\??:\\s*(?:${names})\\b`).test(text) ||
+      new RegExp(`\\b(?:const|let)\\s+${root}\\s*=\\s*(?:await\\s+)?(?:${names})\\b`).test(text)
+    );
+  };
+  const named = escape(name);
+  const bound = [
+    new RegExp(`\\b(?:const|let)\\s+${named}\\s*=\\s*await\\s+${RECEIVER}`, "g"),
+    new RegExp(`${RECEIVER}[^)]*\\)\\s*\\.then\\(\\s*\\(?\\s*${named}\\s*\\)?\\s*=>`, "g"),
+  ];
+  return bound.some((re) => [...text.matchAll(re)].some((m) => ofList(m[1])));
+};
+
 // Why one use of a component is not the build's silent decision, or null. `use`: { name, file }.
 const whyStruck = (use, ctx) => {
   if (isLibraryCode(use.file)) {
@@ -147,6 +179,13 @@ const whyStruck = (use, ctx) => {
   const before = ctx.textBefore(use.file);
   if (before !== null && new RegExp(`<${escape(use.name)}(?![\\w$])`).test(before)) {
     return { rule: "L4", why: "the file drew it before the build" };
+  }
+  // Before a component the run defined: const Loaded = … reads as a definition, and is none.
+  if (!spec && loadedScreen(text, use.name, imports)) {
+    return {
+      rule: "L4",
+      why: "the screen the list of screens loads, under a name the file gives it",
+    };
   }
   // A component the run defined itself is its choice, whatever an older file or the page calls it.
   if (ctx.definedAnew.has(spec?.original ?? use.name)) return null;

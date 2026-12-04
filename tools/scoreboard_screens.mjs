@@ -21,6 +21,14 @@
 // fields and a filter component are one part, a filter; two details boxes are one part, details
 // (tools/scoreboard_render.mjs, roleOf). The tag names stay in the layout shown. Reading a part by its
 // role is a choice of the machine, as N1 is: the owner can strike it.
+//
+// A sample screen that draws no frame (it draws the table the page forbids outside the frame) is read,
+// for a screen that draws the frame, where the frame would stand: at the first forbidden component its
+// main render draws, so the two are compared at the same level (item 26.7; the reviewer of the 26.6
+// re-run struck the comparison of a frame with a sample's outermost element by hand, rule L8), first
+// at the components the page gives the frame for (thay_cho). A choice of the machine the owner can
+// strike, declared in definition 6 (decision 0173); the sample stays off its page in the repository's
+// count.
 import {
   globPattern,
   KINDS_FOLDER,
@@ -235,6 +243,41 @@ const screenLayout = (repo, file, template, ctx) => {
         }
       : { frame: null, parts: [], roles: [], where: file };
   }
+  // Where the frame would stand in a source that draws none (item 26.7): a component the page forbids
+  // outside the frame that its main render draws, found as the frame is (a variable, a component of
+  // its own, files down), with its parts; first those the page gives the frame for (thay_cho), then
+  // the rest of the forbidden list. A screen read at the frame is compared with a sample read there,
+  // at the same level, not with the sample's outermost element.
+  let atFrame = null;
+  const outside = template?.forbidden ?? [];
+  if (frames.length > 0 && !first && outside.length > 0) {
+    const givenFor = outside.filter((name) => frames.includes(template.replacements[name]));
+    const standIn = (names) =>
+      names.length === 0
+        ? null
+        : trees
+            .map((tree) =>
+              frameIn(
+                { ...look, frames: names, passed: new Set() },
+                source,
+                tree.at,
+                tree.end,
+                FOLLOW,
+                new Map(),
+              ),
+            )
+            .find(Boolean);
+    const stand = standIn(givenFor) ?? standIn(outside.filter((name) => !givenFor.includes(name)));
+    const node = stand ? nodeAt(stand.source.roots, stand.at) : null;
+    if (node) {
+      atFrame = {
+        frame: frames[0],
+        standsIn: stand.original,
+        parts: partsOf(node, ctx.isOverlay),
+        roles: rolesOf(node, ctx.isOverlay, ctx.needOf),
+      };
+    }
+  }
   // Every file walked to the frame, in every branch of the main render.
   const walked = hits.flatMap(({ hit }) => (hit ? [...(hit.via ?? []), hit.source.file] : []));
   const read = [...new Set([file, ...walked, ...(layout.where ? [layout.where] : [])])];
@@ -261,12 +304,14 @@ const screenLayout = (repo, file, template, ctx) => {
     missing: missing.map((tree) => `${tree.name || "a fragment"} (${file})`),
     passed: [...look.passed],
     hits: hits.map((item) => item.hit).filter(Boolean),
+    atFrame,
     forbidden,
     dynamic,
   };
 };
 
-export const shown = (layout) => `${layout.frame} > ${layout.parts.join(", ") || "(no part)"}`;
+export const shown = (layout) =>
+  `${layout.standsIn ? `${layout.standsIn} (where the frame ${layout.frame} stands)` : layout.frame} > ${layout.parts.join(", ") || "(no part)"}`;
 // What D2 compares (item 26.6): the frame and the role of each of its parts, not their tag names.
 const byRole = (layout) => `${layout.frame} > ${(layout.roles ?? layout.parts).join(", ")}`;
 
@@ -314,13 +359,18 @@ const offTemplate = (repo, screen, layout, template, reference) => {
   const frameIsReference = Boolean(
     reference && template?.frameFile && reference.file === template.frameFile,
   );
+  // A screen read at the frame against a sample that draws none: the sample where the frame stands.
+  const sample =
+    reference && layout.hits.length > 0 && reference.layout.hits.length === 0
+      ? (reference.layout.atFrame ?? reference.layout)
+      : reference?.layout;
   const compared =
     !frame &&
     reference &&
     !frameIsReference &&
     reference.file !== screen &&
-    byRole(reference.layout) !== byRole(layout)
-      ? `${screen} lays out ${shown(layout)} (by role: ${byRole(layout)}) where ${reference.file} lays out ${shown(reference.layout)} (by role: ${byRole(reference.layout)})`
+    byRole(sample) !== byRole(layout)
+      ? `${screen} lays out ${shown(layout)} (by role: ${byRole(layout)}) where ${reference.file} lays out ${shown(sample)} (by role: ${byRole(sample)})`
       : null;
   const why = [frame, forbidden, compared].filter(Boolean);
   return { why: why.length > 0 ? why.join("; ") : null, unread };

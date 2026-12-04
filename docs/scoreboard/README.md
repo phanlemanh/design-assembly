@@ -85,7 +85,8 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
   về một dòng sổ (biểu tượng của bộ ghim, linh kiện của nguồn ghim như @reui, linh kiện trang hành vi đòi dùng như
   `PermittedAction`, khi bản dựng không tự viết tên ấy); L4 không phải lựa chọn của bản dựng (thẻ tệp đã vẽ trước bản dựng,
   linh kiện repo đã có trước lượt đo, lấy từ chính tệp đã định nghĩa nó chứ không từ một gói cùng tên, mà lượt đo không
-  viết lại); L5 trạng thái trang hành vi kể theo dạng riêng (`**Detail:**`). `--since` là commit bản sao
+  viết lại; màn của sổ màn được nạp rồi vẽ dưới tên tệp tự đặt, như `const Loaded = await screen.load()` hay
+  `.load().then((Loaded) => …)`, khi thứ gọi `load()` truy về một tên tệp nhập từ sổ màn `src/screens.ts` (mục 26.7)); L5 trạng thái trang hành vi kể theo dạng riêng (`**Detail:**`). `--since` là commit bản sao
   đứng lúc lượt đo lấy nó; thiếu thì gốc của dải thay. Điều người dựng đã khai (L6) vẫn là của người soát; ô cấu trúc (L7)
   máy đếm từ định nghĩa bản 5;
   `machine` là số sau khi gạch, `machine_counted` là số trước.
@@ -139,4 +140,4 @@ nguồn ngoài và tệp công cụ plugin dưới `tools/design-assembly/` đú
 
 Ngưỡng bản 5: D1, D2, D3 của nhánh P bằng 0 ở mọi ca (câu 2a, 3a, 4a); K2 cộng mọi màn của các ca có người quyết (câu 5a);
 ngưỡng đọc theo màn chỉ phán màn của ca có người quyết (câu 7a, `scope`). Năm lựa chọn của máy, không có trong lời chủ repo,
-chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted`; D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch); phần vẽ chính phải chứa khung; lớp trình bày đứng như khung; màn mẫu là tệp của khung thì khung là khuôn.
+chủ repo gạch được (N1, quyết định 0165): ô gạch `D-counted`; D2 khắt khe (khác màn mẫu một phần con trực tiếp là lệch); phần vẽ chính phải chứa khung; lớp trình bày đứng như khung; màn mẫu là tệp của khung thì khung là khuôn. Định nghĩa bản 6 (mục 26.7, quyết định 0173) thêm lựa chọn thứ sáu, ngưỡng bản 7 không đổi gì ngoài trỏ sang nó: màn mẫu không vẽ khung thì, với màn vẽ khung, bố cục của màn mẫu đọc ở chỗ khung đứng, linh kiện trang cấm ngoài khung đầu tiên mà nó vẽ, trước hết linh kiện trang cho khung thay (`thay_cho`), để hai màn so ở cùng mức.

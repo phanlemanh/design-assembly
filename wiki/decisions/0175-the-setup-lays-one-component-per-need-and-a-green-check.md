@@ -16,7 +16,7 @@ sources:
 
 ## Status
 
-Đã quyết, 2026-12-04, mục 26.7 (các lỗi thiết lập lộ ra ở lượt đo lại 26.6). Plugin 0.123.0.
+Đã quyết, 2026-12-04, mục 26.7 (các lỗi thiết lập lộ ra ở lượt đo lại 26.6). Plugin 0.124.0.
 
 ## Context
 
@@ -91,5 +91,5 @@ Sau phản biện độc lập:
   `references/capabilities.json` (ổ duy nhất viết `blueprint`), không mở ổ mới.
 - Bảng của chính repo này (`src/components/ui/typed-table.tsx`, `tests/typed-table.test.tsx`) theo mẫu: hàng dày `h-11`.
 - Các bản ghi của phiên bản cũ ở repo được dẫn dắt (guided) được một phép trừ riêng
-  (`tests/helpers/role-cards-shift-0.123.0.mjs`): thẻ vai màu đọc lại lệnh cũ, dòng `next` tách lại như trước; mọi xê
+  (`tests/helpers/role-cards-shift-0.124.0.mjs`): thẻ vai màu đọc lại lệnh cũ, dòng `next` tách lại như trước; mọi xê
   dịch khác vẫn đỏ.

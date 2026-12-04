@@ -32,7 +32,7 @@ import { withRecordLayout, RECORD_LINE } from "../templates/tools/design-assembl
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { bornFloor, cleanupFoundation, questionsOf } from "./helpers/foundation-repo.mjs";
 import { own } from "./helpers/guided-repo.mjs";
-import { beforeRoleCards } from "./helpers/role-cards-shift-0.123.0.mjs";
+import { beforeRoleCards } from "./helpers/role-cards-shift-0.124.0.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
