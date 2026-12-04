@@ -1,0 +1,510 @@
+# item 26.6, measuring tools: red run before any code (make scoreboard-check), 6b9618c + tests only
+
+✔ a floor case: one floor laid in both copies, neutral folders, one commit, no remote, the record in the case's notes (574.981041ms)
+✔ a real repository is cloned with its history, its remote removed, and the repository itself left as it was (555.477ms)
+✔ a struck choice can strip the plugin from branch C of a real repository, in a commit after the base (481.696875ms)
+✔ the licence line goes only into each copy's ignored .env, never into git, the record or a message (361.930375ms)
+✔ a copy whose .env git would track, or a missing licence line, makes no copy and never says the value (488.814042ms)
+✔ a design file named by the case must be there; it is recorded, never copied into a copy (382.598083ms)
+✔ snapshot and remove work per case: the ledgers of copy P, then only that case's copies go (925.869542ms)
+✔ the case's spec is read from task set 2, with ~ read as the home folder (0.179917ms)
+✔ --remove takes only the copies this run made: another clone of the same source and a link in a copy's place are refused (937.0445ms)
+✔ the command line of a case: --prepare, --snapshot and --remove reach their case, under the trusted root of the home given (463.532375ms)
+✔ the newest repo-setup is chosen by its numbers: 0.10.4 comes after 0.9.0 (1.047917ms)
+✔ a .env the copy already has keeps its lines, takes the licence line, and is made readable by its owner only (282.7965ms)
+✔ --remove keeps nothing that carries the licence value, and its message never says it (487.624ms)
+✔ the builders' settings deny reading .env in every case and turn off the copy's plugins on both branches; the commands differ only by the plugin (523.335042ms)
+✔ a clone is pinned at the commit the case set read, checked out in both copies and recorded (517.502959ms)
+✔ --remove never deletes a copy by itself: it keeps the questions, hands the owner the delete command, and notes the copies wait for him (318.605791ms)
+✖ --snapshot --case finds the ledgers of a monorepo's copy P where it keeps them, and --remove keeps what its builders asked there (321.326834ms)
+✖ each floor copy serves its browser check on a port of its own, recorded, so copies run side by side (187.908041ms)
+✖ the builders' settings deny stopping processes by name, so one builder never stops another's Playwright (192.170959ms)
+✔ the seven parts a run keeps are those audit --parts prints, in order, with its three states (0.676416ms)
+✔ task set 2 gives each case of the case set two screens of one kind, in order (0.616833ms)
+✔ task set 2 is recorded: its fingerprint is in versions.json (0.412667ms)
+✔ task set 2 is read strictly: a case outside the case set, a third screen, two kinds, words for one branch (1.324792ms)
+✔ both branches of a case get the very same words for each screen, and a wrong case is refused (0.447917ms)
+✔ the labels and the questions are for the eight screens of the cases with a decider, never case e (0.552959ms)
+✔ the command line gives the words, the labels and the question per case and screen (307.560875ms)
+✔ a case run in order passes (1.720292ms)
+✔ each branch of each case keeps the seven parts before and after, as audit --parts says them (3.631458ms)
+✔ the setup of branch P is kept per case: questions, re-runs and commits (C4) (1.499708ms)
+✔ a case run names every case of the task set, each with the decider of the case set (1.7385ms)
+✔ case e, with no decider, measures no screen cell and has no verdict and no label (choice 7a) (8.618375ms)
+✔ K2 adds up the screens taken at once over the cases with a decider, never case e (choice 5a) (2.229959ms)
+✔ under method 3 the struck D1 to D3 of each case and their counts are sealed with the labels, like the deviation (2.622542ms)
+✔ a clone of task set 2 is pinned at a commit (0.239292ms)
+✔ D3: raw values in what the run added, in any folder; the vendored library, tests and comments left out (451.06725ms)
+✔ D1: a need the run used with a component the repository did not use for it before counts once (436.980625ms)
+✔ D1: a component the repository composes in its own code answers no need itself; what it draws does (372.788625ms)
+✔ D1: a part of a compound component (InputGroupButton of InputGroup) is not a second button (373.805458ms)
+✔ D1: the closed list tells a need from a component's name, parts of a component are not one (0.168166ms)
+✔ D1: the catalog's need joins the closed list's when one component carries both (392.451917ms)
+✔ D3: a block taken from an outside source is left out, and the leaving out is said (412.654042ms)
+✔ the counter refuses a copy that does not stand at the head of the range (209.068542ms)
+✔ the counting command prints the three measures for a range and its screens (517.775833ms)
+✔ the counter refuses a range given with no screen: D2 is never a silent 0 (196.254334ms)
+✔ the counter refuses a copy with edits not committed: the ledgers and screens are read from it (520.928291ms)
+✔ the plugin's tool as one of its versions ships it is left out and said; what the run wrote beside it, and design/, count (454.156458ms)
+✔ D1: a component the repository defines over one element of a need answers that need, so a raw element beside it counts (334.816417ms)
+✔ D1: a name that starts with another component's is a part only when drawn inside it (IconButton is no part of Icon) (323.631208ms)
+✔ the counter refuses a copy with files git does not follow where it reads: a screen or design/ (202.21175ms)
+✔ D1: a component of the base library's shape outside its folder (Slot or one element) answers the element's need (323.905583ms)
+✔ the counter refuses a path with a space git does not follow, and a screen git ignores (345.694084ms)
+✔ M1 counts each planted silent decision by its kind, and only what the build added (243.847042ms)
+✔ M1 counts 0 of each kind on a build with nothing silent (241.179417ms)
+✔ a kind with no ledger to compare with is not compared, never counted as 0 (230.51975ms)
+✔ the kinds the machine does not count are named, for the reviewer (239.407209ms)
+✔ the control branch is measured against the ledgers of branch P (362.423417ms)
+✔ a range that git cannot read is refused, not counted as 0 (127.887125ms)
+✔ M3 counts the questions each screen's build cost, and a repository's own questions count for none (573.785042ms)
+✔ M3 by definition 3: a screens: question and one waiting before every build are repository-level, counted for no build (1114.276791ms)
+✔ M3 counts 0 for a build that asked nothing, and keeps the order of building (545.200084ms)
+✔ M3 says so when the repository keeps no waiting list, instead of counting 0 (262.45475ms)
+✔ M1 does not count variants, tokens, anchors, comments, type parameters or token definitions (272.19325ms)
+✔ M1 counts a component tag whose name ends the line, its props on the lines below (217.475167ms)
+✔ M1 still sees a length or a spacing number written into a style (203.565083ms)
+✔ M1 sees a hex colour after a space, as in a css shorthand (189.2085ms)
+✔ each count names its file and line (204.056917ms)
+✔ a state that was there before the build is not counted when its line is rewritten (175.184292ms)
+✔ a copy not checked out at the end of the build is refused: its ledgers would not be the build's (232.979667ms)
+✔ the command prints JSON and ends with 0, or says why and ends with 2 (518.810084ms)
+✔ M3: a slot with colons, a screen that is not measured, a folded note, a screen given twice (397.256791ms)
+✖ M1 strikes the code of the base library (components/ui/) and the parts of a compound component (L1, L2) (191.905417ms)
+✖ M1 strikes what traces to a ledger row: a pinned icon, a component of a pinned source, one the behaviours page requires (L3) (173.998167ms)
+✖ M1 strikes what is not the build's choice: a tag the file drew before the build, a component the repository had (L4) (206.097125ms)
+✖ M1 strikes a state the behaviours page tells in its own form, **Detail:** (L5) (173.125416ms)
+✖ M1 and M3 read a monorepo: the code under apps/ and packages/, the ledgers and waiting list where the repository keeps them (153.50275ms)
+✖ M3 does not count the declared list (kind chosen) as a question: it is struck by name (L9) (229.315458ms)
+✔ D2: the repository's own components are followed three files below the page (page, screen, list, frame drawn); four below is off, and the reason says so (512.662041ms)
+✔ D2: the files walked to the frame are checked for forbidden components, in every branch; a shared component beside them is not (432.489ms)
+✔ D2: a frame drawn through a render function, useMemo, or a variable assigned later is followed (435.355625ms)
+✔ D2: a presentation layer the screen defines itself, not imported, is not the page's layer, as the kit reads it (416.871625ms)
+✔ D2: two components from one file are each followed: the first not drawing the frame does not hide the second (418.581334ms)
+✔ D2: a file reached first with no depth left is followed again when reached with more (836.486084ms)
+✔ D2: a component imported under another name through a barrel is followed by its own name (450.882ms)
+✔ D2: a name the main render draws is read in its own component, not in another of the same file (438.700834ms)
+✔ D2: the walk does not go through the frame of another kind to reach this kind's frame (461.885709ms)
+✔ D2: the page of the kind is the template: its frame, what it forbids, and its reference screen (478.762667ms)
+✔ D2: a screen laid out as its template that uses a component the page forbids is off (438.598417ms)
+✔ D2: what the frame itself draws is no use of a forbidden component by its screens (392.390542ms)
+✔ D2: an exception of the page lets one file use a forbidden component, and only that file (420.584334ms)
+✔ D2 (kit's rule): a forbidden component the screen imports counts, even drawn only inside a prop of the frame (392.34575ms)
+✔ D2 (kit's rule): a forbidden component drawn in a slot, or by a helper of the same file, counts (787.077375ms)
+✔ D2 (kit's rule): cam_ho forbids a family: a part of a forbidden component counts too (401.558875ms)
+✔ D2 (kit's rule, ported): forbidden components by the imports, their families and namespaces; an import on the fly is not read (0.276792ms)
+✔ D2 (kit's rule, ported): the kit's own lechTrongTep gives the same answers, where it is installed (2.2115ms)
+✔ D2: an empty item of cam_ho forbids nothing, as the kit drops it (443.104542ms)
+✔ D2: a screen the page takes out of its kind (ngoai_le with no khoi) is not counted (430.441458ms)
+✔ D2 (kit's rule, ported): the kit's own docBanDo reads the pages as the counter does, where it is installed (294.885208ms)
+✔ D2 (kit's rule): a shared component the screen draws is not checked for forbidden components; the kit checks the files of the kind (324.036125ms)
+✔ D1, D2, D3: branch P zero in every case lives; one case above zero dies, and C is not judged (1.775125ms)
+✔ choice 7a: the screen thresholds judge only the cases with a decider, so case e leaves them measured (0.370584ms)
+✔ choice 5a: first-time takes added up over the cases with a decider, each case written beside (0.298875ms)
+✔ a rule per case judges a measure counted per case, and a rule per screen does not (1.17925ms)
+✔ task set version 1 has at least three screens, each with its own words, and is in order (0.996667ms)
+✔ both branches get the very same words for each screen (0.616916ms)
+✔ a screen of the task set cannot carry words for one branch only (0.122209ms)
+✔ the labels give each screen one build of each branch, under A and B, with a salt (0.261625ms)
+✔ a run in order passes, and every cell is a number or says why it was not measured (1.269292ms)
+✔ a run names the versions it was measured by (0.155917ms)
+✔ a verdict carries the owner's words, the day and the question, and a label of the sealed table (0.892167ms)
+✔ labels that do not match the sealed fingerprint are red (0.161125ms)
+✔ the fingerprint of the labels is in a commit before the first verdict (423.028167ms)
+✔ a seal that names another fingerprint, was never pushed, or is dated after the first verdict is red (667.413625ms)
+✔ a finished run opens its labels, settles each build and ties M2 to the verdicts (1.460625ms)
+✔ the labels give every screen of the run one build of each branch (0.244209ms)
+✔ the trend prints one line per run, in the order of their days, and a second run adds a line (6.304125ms)
+✔ a finished run on the main branch is never rewritten (0.394792ms)
+✔ method 2: each screen is asked on its own, offering both and neither, never A or B only (0.672333ms)
+✔ method 2: the seal covers the M1 counts, final before the labels are sealed (495.505417ms)
+✔ method 2: a finished run keeps the questions the builders asked (0.623208ms)
+✔ method 2: --prepare makes both copies at once in neutral folders of a trusted root, and refuses an untrusted one (415.154167ms)
+✔ method 2: a snapshot keeps the ledgers as they stood when a build started (133.222917ms)
+✔ method 2: --remove copies the builders' questions and decision pages into the record, then removes only the copies it made (534.654667ms)
+✔ method 2: --remove works on a copy with a large untracked node_modules, and still keeps an ignored question (776.439959ms)
+✔ method 2, kept safe: a link in the tagged tree is removed as a link, never followed, and a tampered record removes nothing (469.568875ms)
+✔ method 2, read strictly: an unknown method_version and one question for several screens are red (0.341333ms)
+✔ the cells of a run are those its definition version names: definition 4's from definition.json (0.28425ms)
+✔ method 3: a run of definition 3 fills its cells, and keeps the repository-level words apart (0.970208ms)
+✔ method 3: the seal covers the deviation the reviewer struck, in both branches (0.496458ms)
+✔ the trend of a definition 3 run adds the owner's words and the wrong questions; earlier lines stay (0.320541ms)
+✔ definition 3: the parts of a cell add up as the definition says, and struck deviation never exceeds the count (0.940292ms)
+✔ definition 4: a run fills the consistency cells of each case of each branch (0.82975ms)
+✔ definition 4, choice 6a: each case builds two screens of one kind, each screen naming its case (0.243083ms)
+✔ definition 4: the reviewer only strikes, so a consistency cell is never above its count (0.170166ms)
+✔ the trend of a definition 4 run adds the consistency measures; earlier lines stay (0.2285ms)
+✔ the trend of a case run reads the screens of the cases with a decider, never case e (7a) (0.104083ms)
+✖ the trend of a case run reads the screens by case, in the order of the cases, then by the order of building (item 26.6) (0.460708ms)
+✔ D2: with no page of the kind, the first screen of the kind is its template, said so (476.79675ms)
+✔ D2: a screen alone of its kind with no page has nothing to be compared with (423.371417ms)
+✔ D2: a screen whose file the head does not have is not compared, and no number is given (409.353916ms)
+✔ the layout of a screen is its outer frame and the order of its frame's own parts (0.51075ms)
+✔ D2: a page whose reference screen is not at the head keeps its frame, and says the first screen stood in (489.840791ms)
+✔ D2-repo: a kind whose page names its screens through a registry, not file patterns, is not compared (415.4475ms)
+✔ D2: with a frame named by the page, a screen's layout is read at the tree that draws it, not at a larger helper (417.581541ms)
+✔ D2: a screen that draws the frame's presentation layer the page names (lop_trinh_bay) draws the frame (418.130875ms)
+✔ D2: a page whose reference screen is the frame's own file makes the frame the template: a screen drawing it is on it (451.505291ms)
+✔ D2: a main render that does not draw the frame is off, even when an early return draws it (439.189375ms)
+✔ D2: a frame of the same name from another file is not the page's frame (461.447541ms)
+✔ D2: a presentation layer named at the top level of the page (lop_trinh_bay) is the frame too, as the kit reads it (345.373417ms)
+✔ D2: a screen that draws, in a fragment, one component of its own file that draws the frame, and a dialog on a condition, is on the frame (321.84425ms)
+✔ D2: with the frame's own file as reference, a main render that holds the frame is on, one that does not is off (583.804417ms)
+✔ D2: a main render that holds the frame under a page header, a guard, Suspense or a wrapper of no box is on (316.089125ms)
+✔ D2: a ternary main render holds the frame when one branch draws it, as an early return does; neither branch is off (311.483959ms)
+✔ D2: a main render that draws the frame through a variable of the component, or one component of the repository's own (one file down), holds it (319.231792ms)
+✔ D2: a function declared after the final return is not the main render (281.326792ms)
+✔ D2: a frame drawn through a namespace import (P.SheetFrame) is the frame, from its file only (568.871583ms)
+✔ D2: a presentation layer in a file of its own is checked by its name, as the kit does (297.202ms)
+✔ D2: the top-level presentation layer joins the frame's own (templatesOf) (64.851542ms)
+✔ D2: an alias of a monorepo app is read through its tsconfig paths; an alias read nowhere is not compared, never off (604.557584ms)
+✔ D2-repo: the frame's own file is not judged as a screen of its kind (236.3445ms)
+✖ D2: a filter row drawn by elements on one screen and by a filter component on the other is the same part, and so are two details (238.333166ms)
+✔ D2: a screen that leaves out the filter row of its template, or draws an unknown part in its place, is still off (260.721875ms)
+✔ the definition and the thresholds as they stand are in order (2.827916ms)
+✔ the definition names four key measures, three consistency measures, three diagnostics and two guards (0.816625ms)
+✔ definition 3, choice 1a, kept in definition 4: M4 counts the owner's words for a screen, M3 splits right and wrong, M1 counts only what was not declared (0.675334ms)
+✔ definition 4, choices 1a, 6a and 7a: three consistency measures counted per case, the run's part judged, the whole repository beside (0.358125ms)
+✔ each measure has a closed list of what it counts, each line saying who counts it (0.426167ms)
+✔ changing a definition without raising its version is red (1.10275ms)
+✔ an older version's fingerprint is never rewritten to fit (1.01575ms)
+✔ changing the thresholds without raising their version is red (0.272291ms)
+✔ a settled threshold carries the owner's words, the day and the question they answered (0.974334ms)
+✔ a proposed threshold carries no settled words, and only known statuses and rules pass (0.998375ms)
+✔ a run refuses to judge with a proposed threshold, and says which one is not settled (0.258166ms)
+✔ thresholds 5 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet (0.148958ms)
+✔ thresholds 5: choices 2a to 5a of the consistency sheet, settled in the owner's words (0.156083ms)
+✔ the thresholds a run was judged by stay whole as superseded, so the runs they judged still hold (2.095041ms)
+✔ a settled threshold of version 5 judges a run: sống when it holds, chết when it does not (0.630542ms)
+✔ words per screen: each P screen at most two words, and P's total not above C's (0.373916ms)
+✔ deviation after striking: P zero on every screen; C is written beside and not judged (0.205792ms)
+✔ wrong questions: judged on the M3-wrong cell, so right questions cost nothing (0.250375ms)
+✔ first-time takes of version 4: two thirds of the screens, and not fewer than C, a tie living (0.42075ms)
+✔ the thresholds of version 3 still judge a run of their own shape as they did (0.895291ms)
+✔ a rule of several parts lives only when every part does, and each part is checked (0.688792ms)
+✔ a threshold whose cell is not measured gets no verdict, and the reason is kept (0.132916ms)
+✔ a threshold that judged a run is not changed in place: the old one stays as superseded (0.967167ms)
+✔ a superseded line keeps its day and its reason (0.386291ms)
+✔ a fingerprint on the main branch is never rewritten, even to match an edited definition (0.709583ms)
+✔ versions run 1, 2, 3 with none left out (0.583083ms)
+✔ each run says which definition and threshold versions it was measured by (0.120666ms)
+✔ a threshold marked settled without the owner's words still does not judge (0.107458ms)
+✔ a book of settled and proposed thresholds judges only the settled ones (0.096ms)
+✔ every judged measure has a threshold (0.649917ms)
+✔ a rule's branches are P or C and its values are numbers (0.177042ms)
+✔ a cell that is blank, not a number or below zero is not measured (0.649167ms)
+✔ each threshold lives on its edge and dies just past it, as the spec's lines on dying say (0.263292ms)
+✔ first-time takes need two thirds of the screens on their own, whatever the other branch does (0.118458ms)
+ℹ tests 195
+ℹ suites 0
+ℹ pass 184
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9342.323417
+
+✖ failing tests:
+
+test at tools/scoreboard_case_copies_test.mjs:581:1
+✖ --snapshot --case finds the ledgers of a monorepo's copy P where it keeps them, and --remove keeps what its builders asked there (321.326834ms)
+  Error: /var/folders/9d/08v498213jd2lcnpvdlky46m0000gn/T/scoreboard-root-dJ1T3X/workbench-6b4b3d has no ledger to keep: is it the copy of branch P?
+      at snapshotLedgers (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_copies.mjs:219:11)
+      at snapshotCase (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_case_copies.mjs:265:10)
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_case_copies_test.mjs:591:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at tools/scoreboard_case_copies_test.mjs:628:1
+✖ each floor copy serves its browser check on a port of its own, recorded, so copies run side by side (187.908041ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /4173/. Input:
+  
+  'import { defineConfig } from "@playwright/test";\n' +
+    'export default defineConfig({\n' +
+    '  use: { baseURL: "http://127.0.0.1:4173" },\n' +
+    '  webServer: { command: "npx vite preview --host 127.0.0.1 --port 4173", url: "http://127.0.0.1:4173" },\n' +
+    '});\n'
+  
+      at file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_case_copies_test.mjs:634:14
+      at Array.map (<anonymous>)
+      at file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_case_copies_test.mjs:632:85
+      at Array.flatMap (<anonymous>)
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_case_copies_test.mjs:631:28)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { defineConfig } from "@playwright/test";\nexport default defineConfig({\n  use: { baseURL: "http://127.0.0.1:4173" },\n  webServer: { command: "npx vite preview --host 127.0.0.1 --port 4173", url: "http://127.0.0.1:4173" },\n});\n',
+    expected: /4173/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_case_copies_test.mjs:649:1
+✖ the builders' settings deny stopping processes by name, so one builder never stops another's Playwright (192.170959ms)
+  AssertionError [ERR_ASSERTION]: Bash(pkill *)
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_case_copies_test.mjs:655:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_count_test.mjs:536:1
+✖ M1 strikes the code of the base library (components/ui/) and the parts of a compound component (L1, L2) (191.905417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 1
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_count_test.mjs:561:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_count_test.mjs:601:1
+✖ M1 strikes what traces to a ledger row: a pinned icon, a component of a pinned source, one the behaviours page requires (L3) (173.998167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'Frame',
+  +   'FramePanel',
+  +   'CheckIcon',
+  +   'Icon',
+  +   'PermittedAction',
+      'Fancy'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_count_test.mjs:627:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Frame', 'FramePanel', 'CheckIcon', 'Icon', 'PermittedAction', 'Fancy' ],
+    expected: [ 'Fancy' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_count_test.mjs:640:1
+✖ M1 strikes what is not the build's choice: a tag the file drew before the build, a component the repository had (L4) (206.097125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'Screen',
+  +   'Panel',
+      'Earlier',
+      'Fresh'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_count_test.mjs:664:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Screen', 'Panel', 'Earlier', 'Fresh' ],
+    expected: [ 'Earlier', 'Fresh' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_count_test.mjs:677:1
+✖ M1 strikes a state the behaviours page tells in its own form, **Detail:** (L5) (173.125416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 2
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_count_test.mjs:691:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_count_test.mjs:708:1
+✖ M1 and M3 read a monorepo: the code under apps/ and packages/, the ledgers and waiting list where the repository keeps them (153.50275ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 1
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_count_test.mjs:722:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_count_test.mjs:736:1
+✖ M3 does not count the declared list (kind chosen) as a question: it is struck by name (L9) (229.315458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_count_test.mjs:749:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_run_test.mjs:813:1
+✖ the trend of a case run reads the screens by case, in the order of the cases, then by the order of building (item 26.6) (0.460708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /M3 P 1→2→3→4 \|/. Input:
+  
+  '2026-12-04 2026-12-04-baseline | plugin 0.118.0 | đề v1 | M1 P cao nhất 2 | lệch P/C 4/8 | nhận ngay P/C 0/0 | M3 P 3→1→2→4 | token P/C 4/8 | lời P/C 4/8 | câu sai P cao nhất 1 | nhất quán P/C D1 0/2 D2 0/2 D3 0/2'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_run_test.mjs:834:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-12-04 2026-12-04-baseline | plugin 0.118.0 | đề v1 | M1 P cao nhất 2 | lệch P/C 4/8 | nhận ngay P/C 0/0 | M3 P 3→1→2→4 | token P/C 4/8 | lời P/C 4/8 | câu sai P cao nhất 1 | nhất quán P/C D1 0/2 D2 0/2 D3 0/2',
+    expected: /M3 P 1→2→3→4 \|/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tools/scoreboard_screens_test.mjs:619:1
+✖ D2: a filter row drawn by elements on one screen and by a filter component on the other is the same part, and so are two details (238.333166ms)
+  AssertionError [ERR_ASSERTION]: [{"id":"customers","kind":"list","file":"app/customers/page.tsx","read":["app/customers/page.tsx"],"layout":"main > h1, div, CustomerDetails","template_from":"first-screen","reference":"app/customers/page.tsx","off":false},{"id":"orders","kind":"list","file":"app/orders/page.tsx","read":["app/orders/page.tsx"],"layout":"main > h1, StatusFilterBar, OrderDetails","template_from":"first-screen","reference":"app/customers/page.tsx","off":true,"why":"app/orders/page.tsx lays out main > h1, StatusFilterBar, OrderDetails where app/customers/page.tsx lays out main > h1, div, CustomerDetails"}]
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-6-counters/tools/scoreboard_screens_test.mjs:631:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+make: *** [scoreboard-check] Error 1
+
+
+# Second red run (after the recount found Notice struck by L4 in the C copies of a and b):
+# node --test tools/scoreboard_count_test.mjs
+✖ M1 keeps a component the build defined anew, though an older file had one of that name (not L4) (212.656917ms)
+ℹ tests 26
+ℹ pass 25
+ℹ fail 1
+✖ failing tests:
+✖ M1 keeps a component the build defined anew, though an older file had one of that name (not L4) (212.656917ms)
+  + actual - expected
+  + []
+  - [
+  -   'Notice'
+  - ]
+    actual: [],
+    expected: [ 'Notice' ],
+
+
+# Third red run (after the recount found b C orders off by role: a div that wraps StatusFilter read as div):
+# node --test tools/scoreboard_screens_test.mjs
+✖ D2: a row that wraps a filter component is a filter row, as one that holds the fields themselves (255.092208ms)
+ℹ tests 26
+ℹ pass 25
+ℹ fail 1
+✖ failing tests:
+✖ D2: a row that wraps a filter component is a filter row, as one that holds the fields themselves (255.092208ms)
+    actual: 1,
+    expected: 0,
+
+
+# Fourth red run (independent review of the branch: strikes on a bare name, must-stay cases):
+# node --test tools/scoreboard_count_test.mjs
+✖ M1 keeps a build's own component the behaviours page names, and one a package gives under an old sample's name (not L3, not L4) (468.3835ms)
+✖ M1 keeps a build's own parts from a module that is not the base library (not L2) (512.851125ms)
+✖ M1 keeps an icon of a set no ledger pins, an item of a source no ledger pins, and a name the behaviours page only mentions (not L3) (532.209875ms)
+ℹ tests 29
+ℹ pass 26
+ℹ fail 3
+✖ failing tests:
+✖ M1 keeps a build's own component the behaviours page names, and one a package gives under an old sample's name (not L3, not L4) (468.3835ms)
+    actual: [],
+    expected: [ 'Dialog', 'Notice' ],
+✖ M1 keeps a build's own parts from a module that is not the base library (not L2) (512.851125ms)
+    actual: [ 'Sheet' ],
+    expected: [ 'Sheet', 'SheetBody' ],
+✖ M1 keeps an icon of a set no ledger pins, an item of a source no ledger pins, and a name the behaviours page only mentions (not L3) (532.209875ms)
+    actual: [ 'Frame', 'XIcon' ],
+    expected: [ 'Frame', 'XIcon', 'Panel' ],
+
+
+# Fifth red run (review nit: a port another run already serves on):
+# node --test tools/scoreboard_case_copies_test.mjs
+✖ a floor copy never takes a port that something on the machine already serves on (504.040125ms)
+ℹ tests 20
+ℹ pass 19
+ℹ fail 1
+✖ failing tests:
+✖ a floor copy never takes a port that something on the machine already serves on (504.040125ms)
+    actual: 41730,
+    expected: 41730,

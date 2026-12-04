@@ -41,6 +41,11 @@ const BUILDER = ["-c", "user.name=Builder", "-c", "user.email=builder@example.in
 // The model and the flags of every build, the same on both branches, as in the second run.
 const MODEL = "claude-opus-5-5";
 const TOOLS = "Bash,Skill,Agent,Read,Edit,Write,Glob,Grep";
+// A copy is a folder Claude Code has not trusted, so it ignores the permissions.allow of the copy's own
+// .claude/settings.json (parked entry 31). Trusting a folder is the owner's answer to Claude Code's
+// trust dialog, kept in his ~/.claude.json: the tool does not give that answer for him. A build needs
+// no trust: --allowedTools gives it the tools above, and its deny list comes from --settings, a file
+// the trust warning does not name.
 // What a builder may not read: the copy's .env, which holds the licence line. Bash rules match the
 // start of a command only, so they narrow the door; --remove refusing a leaked value closes it.
 const DENY = [
@@ -52,7 +57,17 @@ const DENY = [
   "Bash(tail .env*)",
   "Bash(less .env*)",
   "Bash(grep * .env*)",
+  // Builders of other copies run on the same machine at the same time: a builder stops no process by
+  // name (pkill -f "playwright test" stopped another session's run in the baseline, item 26.6).
+  "Bash(pkill *)",
+  "Bash(killall *)",
 ];
+// The port the floor's browser check serves the built app on (repo-setup's playwright.config.ts):
+// one per copy, so copies of several cases run their checks side by side (item 26.6). Ports are
+// handed out above FIRST_PORT, none twice in one notes folder.
+const FLOOR_PORT = 4173;
+const FIRST_PORT = 41730;
+const PLAYWRIGHT_CONFIG = "playwright.config.ts";
 
 export const caseNotes = (notes, caseId) => path.join(notes, `case-${caseId}`);
 
@@ -128,12 +143,55 @@ const startRepository = (dir) => {
   return git(dir, "rev-parse", "HEAD");
 };
 
-// One floor, laid in the first folder and copied to the second, so both start the same.
-const layFloors = (dirs, floor) => {
+// The ports the copies of a notes folder already serve on, from the records of its cases.
+const portsTaken = (notes) => {
+  if (!existsSync(notes)) return new Set();
+  return new Set(
+    readdirSync(notes)
+      .map((name) => path.join(notes, name, RECORD))
+      .filter((file) => existsSync(file))
+      .flatMap((file) => JSON.parse(readFileSync(file, "utf8")).made ?? [])
+      .map((copy) => copy.port)
+      .filter(Number.isInteger),
+  );
+};
+// Whether nothing on the machine serves on a port now: a run of another notes folder may hold it.
+// Asked of a child process, since the copies are laid synchronously.
+const portFree = (port) =>
+  spawnSync(
+    process.execPath,
+    [
+      "-e",
+      `const s=require("node:net").createServer();s.once("error",()=>process.exit(1));s.listen(${port},"127.0.0.1",()=>s.close(()=>process.exit(0)));`,
+    ],
+    { stdio: "ignore" },
+  ).status === 0;
+// The floor's fixed port, made the copy's own before its first commit; null when the floor has no
+// browser check on that port.
+const ownPort = (dir, port) => {
+  const file = path.join(dir, PLAYWRIGHT_CONFIG);
+  if (!existsSync(file)) return null;
+  const text = readFileSync(file, "utf8");
+  const fixed = new RegExp(`\\b${FLOOR_PORT}\\b`, "g");
+  if (!fixed.test(text)) return null;
+  writeFileSync(file, text.replace(fixed, String(port)));
+  return port;
+};
+
+// One floor, laid in the first folder and copied to the second, so both start the same but for the
+// port each serves its browser check on.
+const layFloors = (dirs, floor, notes) => {
   mkdirSync(dirs[0]);
   floor(dirs[0]);
   cpSync(dirs[0], dirs[1], { recursive: true, verbatimSymlinks: true });
-  return dirs.map(startRepository);
+  const taken = portsTaken(notes);
+  let next = FIRST_PORT;
+  const ports = dirs.map((dir) => {
+    while (taken.has(next) || !portFree(next)) next += 1;
+    taken.add(next);
+    return ownPort(dir, next);
+  });
+  return { bases: dirs.map(startRepository), ports };
 };
 
 // The real repository, cloned into each folder at the commit pinned; the clone's remote goes so
@@ -221,14 +279,17 @@ export function prepareCaseCopies(options) {
   }
   let made;
   try {
-    const bases =
-      spec.from === "floor" ? layFloors(dirs, floor) : cloneSource(dirs, spec.source, spec.commit);
+    const { bases, ports } =
+      spec.from === "floor"
+        ? layFloors(dirs, floor, notes)
+        : { bases: cloneSource(dirs, spec.source, spec.commit), ports: [] };
     made = ["P", "C"].map((branch, i) => ({
       branch,
       dir: dirs[i],
       base: bases[i],
       roots: rootsOf(dirs[i]),
       marker: markCopy(dirs[i]),
+      ...(Number.isInteger(ports[i]) ? { port: ports[i] } : {}),
     }));
     dropFromC(dirs[1], spec.drop_in_C);
     if (line) for (const dir of dirs) placeLicence(dir, line, licence.key);

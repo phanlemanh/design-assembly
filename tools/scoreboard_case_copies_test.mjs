@@ -18,6 +18,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -574,4 +575,104 @@ test("--remove never deletes a copy by itself: it keeps the questions, hands the
     /waiting for the owner to delete them/,
   );
   assert.equal(existsSync(path.join(notes, "again.json")), false);
+});
+
+// ---- item 26.6: the hygiene of a run, and a monorepo's ledgers ----
+
+test("--snapshot --case finds the ledgers of a monorepo's copy P where it keeps them, and --remove keeps what its builders asked there", () => {
+  const root = temp("root");
+  const notes = temp("notes");
+  const c = prepare({ caseId: "c", spec: { from: "clone", source: sampleReal() }, root, notes });
+  write(branchOf(c, "P"), {
+    "packages/ui/design/tokens.json": '{"color": {}}\n',
+    "packages/ui/design/component-registry.json": '{"components": []}\n',
+    "packages/ui/design/decisions.yaml": "version: 1\ndecisions: []\n",
+    "packages/ui/design/sources/lucide-react.json":
+      '{"kind": "icon-set", "module": "lucide-react"}\n',
+  });
+  const kept = snapshotCase({ notes, caseId: "c", screen: "c-campaign-sheet" });
+  assert.deepEqual(kept, [
+    "design/component-registry.json",
+    "design/decisions.yaml",
+    "design/sources/lucide-react.json",
+    "design/tokens.json",
+  ]);
+  const into = path.join(caseNotes(notes, "c"), "ledgers-c-campaign-sheet");
+  for (const file of kept) assert.equal(existsSync(path.join(into, file)), true, file);
+  write(branchOf(c, "P"), {
+    "packages/ui/design/waiting/q1.json": '{"question": "which sheet?"}\n',
+  });
+  const asked = removeCaseCopies({
+    notes,
+    caseId: "c",
+    into: path.join(notes, "asked-c.json"),
+    deleteForTestOk: true,
+  });
+  assert.deepEqual(
+    asked.map((item) => `${item.branch} ${item.file}`),
+    ["P packages/ui/design/decisions.yaml", "P packages/ui/design/waiting/q1.json"],
+  );
+});
+
+// A floor whose browser check serves the built app on a fixed port, as repo-setup lays it.
+const floorWithPort = (dir) =>
+  write(dir, {
+    ".gitignore": ".env\n",
+    Makefile: "check:\n",
+    "playwright.config.ts": [
+      'import { defineConfig } from "@playwright/test";',
+      "export default defineConfig({",
+      '  use: { baseURL: "http://127.0.0.1:4173" },',
+      '  webServer: { command: "npx vite preview --host 127.0.0.1 --port 4173", url: "http://127.0.0.1:4173" },',
+      "});",
+      "",
+    ].join("\n"),
+  });
+
+test("each floor copy serves its browser check on a port of its own, recorded, so copies run side by side", () => {
+  const root = temp("root");
+  const notes = temp("notes");
+  const ports = ["a", "e"].flatMap((caseId) =>
+    prepare({ caseId, spec: { from: "floor" }, root, notes, floor: floorWithPort }).map((copy) => {
+      const config = readFileSync(path.join(copy.dir, "playwright.config.ts"), "utf8");
+      assert.doesNotMatch(config, /\b4173\b/);
+      assert.equal(config.match(new RegExp(`\\b${copy.port}\\b`, "g")).length, 3);
+      // The port is in the copy's first commit: nothing for a build to carry.
+      assert.equal(git(copy.dir, "status", "--porcelain"), "");
+      return copy.port;
+    }),
+  );
+  assert.equal(new Set(ports).size, 4, ports.join(" "));
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  assert.deepEqual(
+    record.made.map((copy) => typeof copy.port),
+    ["number", "number"],
+  );
+});
+
+test("a floor copy never takes a port that something on the machine already serves on", async () => {
+  // Another run, from another notes folder, serves on the first port the tool hands out.
+  const held = createServer();
+  await new Promise((done) => held.listen(41730, "127.0.0.1", done));
+  try {
+    const copies = prepare({
+      caseId: "a",
+      spec: { from: "floor" },
+      root: temp("root"),
+      notes: temp("notes"),
+      floor: floorWithPort,
+    });
+    for (const copy of copies) assert.notEqual(copy.port, 41730);
+  } finally {
+    await new Promise((done) => held.close(done));
+  }
+});
+
+test("the builders' settings deny stopping processes by name, so one builder never stops another's Playwright", () => {
+  const notes = temp("notes");
+  prepare({ caseId: "a", spec: { from: "floor" }, root: temp("root"), notes });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  const settings = JSON.parse(readFileSync(record.settings, "utf8"));
+  for (const rule of ["Bash(pkill *)", "Bash(killall *)"])
+    assert.ok(settings.permissions.deny.includes(rule), rule);
 });

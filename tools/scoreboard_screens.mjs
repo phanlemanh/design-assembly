@@ -16,6 +16,11 @@
 // that a screen's file draw the frame somewhere; D2 asks that every tree of the screen's main render
 // (its last return, both branches of a ternary) hold the frame or a presentation layer, and that the
 // frame itself come from the file the page names.
+//
+// Two screens of a kind are compared by role, not by tag name (item 26.6, parked entry 25): a row of
+// fields and a filter component are one part, a filter; two details boxes are one part, details
+// (tools/scoreboard_render.mjs, roleOf). The tag names stay in the layout shown. Reading a part by its
+// role is a choice of the machine, as N1 is: the owner can strike it.
 import {
   globPattern,
   KINDS_FOLDER,
@@ -28,6 +33,7 @@ import {
   nodeAt,
   outermostOf,
   partsOf,
+  rolesOf,
   sourceFrom,
 } from "./scoreboard_render.mjs";
 import { REGISTRY_KEY } from "./scoreboard_templates.mjs";
@@ -200,7 +206,11 @@ const screenLayout = (repo, file, template, ctx) => {
   let layout;
   if (first) {
     const node = nodeAt(first.source.roots, first.at);
-    layout = { frame: frames[0], parts: node ? partsOf(node, ctx.isOverlay) : [] };
+    layout = {
+      frame: frames[0],
+      parts: node ? partsOf(node, ctx.isOverlay) : [],
+      roles: node ? rolesOf(node, ctx.isOverlay, ctx.needOf) : [],
+    };
   } else {
     let node = outermostOf(source, trees.at(-1) ?? null, ctx.isOverlay);
     let where = source;
@@ -217,8 +227,13 @@ const screenLayout = (repo, file, template, ctx) => {
       );
     }
     layout = node
-      ? { frame: node.name || "Fragment", parts: partsOf(node, ctx.isOverlay), where: where.file }
-      : { frame: null, parts: [], where: file };
+      ? {
+          frame: node.name || "Fragment",
+          parts: partsOf(node, ctx.isOverlay),
+          roles: rolesOf(node, ctx.isOverlay, ctx.needOf),
+          where: where.file,
+        }
+      : { frame: null, parts: [], roles: [], where: file };
   }
   // Every file walked to the frame, in every branch of the main render.
   const walked = hits.flatMap(({ hit }) => (hit ? [...(hit.via ?? []), hit.source.file] : []));
@@ -240,6 +255,7 @@ const screenLayout = (repo, file, template, ctx) => {
   return {
     frame: layout.frame,
     parts: layout.parts,
+    roles: layout.roles,
     read,
     trees: trees.length,
     missing: missing.map((tree) => `${tree.name || "a fragment"} (${file})`),
@@ -251,6 +267,8 @@ const screenLayout = (repo, file, template, ctx) => {
 };
 
 export const shown = (layout) => `${layout.frame} > ${layout.parts.join(", ") || "(no part)"}`;
+// What D2 compares (item 26.6): the frame and the role of each of its parts, not their tag names.
+const byRole = (layout) => `${layout.frame} > ${(layout.roles ?? layout.parts).join(", ")}`;
 
 // ---- judging a screen ----
 
@@ -301,8 +319,8 @@ const offTemplate = (repo, screen, layout, template, reference) => {
     reference &&
     !frameIsReference &&
     reference.file !== screen &&
-    shown(reference.layout) !== shown(layout)
-      ? `${screen} lays out ${shown(layout)} where ${reference.file} lays out ${shown(reference.layout)}`
+    byRole(reference.layout) !== byRole(layout)
+      ? `${screen} lays out ${shown(layout)} (by role: ${byRole(layout)}) where ${reference.file} lays out ${shown(reference.layout)} (by role: ${byRole(reference.layout)})`
       : null;
   const why = [frame, forbidden, compared].filter(Boolean);
   return { why: why.length > 0 ? why.join("; ") : null, unread };
