@@ -936,14 +936,14 @@ function intakeFileOf(target) {
 }
 
 // Rows of the intake ledger written as they are, in the ledger the gate reads: the blocks the
-// foundation picked from a registry (spec 0026).
-export function intakeRowsPlan(target, rows) {
-  return starterIntakeFiles(target, intakeFileOf(target), rows);
+// foundation picked from a registry, and the running sources among what was made before (spec 0026).
+export function intakeRowsPlan(target, rows, before = []) {
+  return starterIntakeFiles(target, intakeFileOf(target), rows, before);
 }
 
 // The rows of the intake ledger for the pieces of the starter kit, in the ledger the gate reads,
-// with the `extra` rows given beside them.
-export function starterIntakePlan(target, files, layout, extra = []) {
+// with the `extra` rows given beside them, and the `before` rows of what was made before.
+export function starterIntakePlan(target, files, layout, extra = [], before = []) {
   const file = intakeFileOf(target);
   const asLaid = (template) => {
     const text = readFileSync(path.join(PLUGIN, "templates/owned", template), "utf8");
@@ -961,7 +961,7 @@ export function starterIntakePlan(target, files, layout, extra = []) {
     asLaid,
     onMain,
   });
-  return starterIntakeFiles(target, file, [...rows, ...extra]);
+  return starterIntakeFiles(target, file, [...rows, ...extra], before);
 }
 
 // The data table layer: the repository's column types, the file code reads, the rows and checks

@@ -43,7 +43,9 @@ người viết, nên mỗi repo mới phải đoán khung và khuôn từng mà
   khối đã cài trong repo, rồi khai: trang nêu khối, sổ nhận thêm một dòng. Khối gần nhất chưa cài thì nói lệnh cài, không
   khai. Không gọi mạng, không gọi mô hình.
 - **Bốn nhu cầu** của khung và khuôn: `application-frame`, `open-one-record`, `table-by-column-type`,
-  `list-load-retry-filter`. Danh mục là sổ nhận (`design/intake.yaml`), dòng theo nhu cầu.
+  `list-load-retry-filter`. Danh mục là sổ nhận (`design/intake.yaml`), dòng theo nhu cầu. Nguồn đang chạy (khung riêng,
+  trang repo đã có) được ghi một dòng ở `before` của sổ nhận: tên linh kiện, tệp của linh kiện (không phải tệp trang), nhu
+  cầu và lý do; nhu cầu sổ đã trả lời thì không ghi thêm. Ở CRM, `open-one-record` là `RecordSheetFrame`.
 - **`adopt` đặt khung nền** (qua `scripts/foundation.mjs`), không hỏi ai. Mọi lần `adopt` viết trang cho nguồn repo đã
   có (đang chạy, gọi tên, registry); `adopt --starter` thêm khuôn của plugin cho nhu cầu không nguồn nào trả lời: trang
   khung, trang ngăn bản ghi, trang danh sách, và dòng danh mục cho mỗi nhu cầu. Trang ngăn bản ghi tả đúng cách bày mà mã
@@ -73,8 +75,7 @@ người viết, nên mỗi repo mới phải đoán khung và khuôn từng mà
   - 0027 đặt bề mặt của ngăn bản ghi (cách bày «over»), cho tuyến nhận tự chọn khối thay vì hỏi, và hợp đồng của người
     dựng.
   - 0028 cho đường `new` không dừng ở bản nháp.
-  - Khối máy chọn từ registry chưa có hồ sơ chỉnh (`conform`), nên phần linh kiện (P4) có thể báo chưa tới cho khối ấy;
-    trang đang chạy không tự sinh dòng danh mục (tiêu chí 6 ở ca c, d).
+  - Khối máy chọn chưa có hồ sơ chỉnh (`conform`), nên phần linh kiện (P4) có thể đọc «chưa tới» cho tới 0027.
 - Sau lượt soát độc lập của nhánh, sáu chỗ sửa ở trên (khung theo app và app router, trang theo nhu cầu, `adopt` thường
   đặt nền, `--named` và nấc 3, chữ của ngăn bản ghi, gỡ phần khai workspace) có bài kiểm đỏ trước, ở
   `tests/test-foundation-sources.mjs`.

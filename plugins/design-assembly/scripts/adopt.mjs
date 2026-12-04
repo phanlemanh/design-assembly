@@ -466,14 +466,19 @@ export function adoption(
   const layout = recordLayout(blueprintOf(root).blueprint ?? {}).layout;
   const planned = foundationPlan(root, { layout, fallback: starter, named });
   const foundation =
-    starter || Object.keys(planned.files).length > 0 || (named && planned.named) ? planned : null;
+    starter ||
+    Object.keys(planned.files).length > 0 ||
+    planned.before.length > 0 ||
+    (named && planned.named)
+      ? planned
+      : null;
   if (foundation) {
     Object.assign(starting, foundation.files);
     Object.assign(
       starting,
       starter
-        ? starterIntakePlan(root, foundation.files, layout, foundation.rows)
-        : intakeRowsPlan(root, foundation.rows),
+        ? starterIntakePlan(root, foundation.files, layout, foundation.rows, foundation.before)
+        : intakeRowsPlan(root, foundation.rows, foundation.before),
     );
     result.foundation = foundation.said;
   }

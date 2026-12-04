@@ -381,7 +381,8 @@ function unkindedScreens(root, kinds) {
 }
 
 // What laying the foundation writes in the repository at `root`, and what it says: `{ files,
-// running, said, sources, rows, named }`. `pending` holds files this run is about to write;
+// running, said, sources, rows, before, named }`; `rows` are the blocks the machine picked, `before`
+// the running sources, each a row of the intake ledger to write. `pending` holds files this run is about to write;
 // `layout` is how a record opens, for the record sheet the plugin lays; `fallback` lays the
 // plugin's own templates where no other source is present (`adopt --starter`), and without it only
 // the pages of the sources the repository has are written; `named` is the source the owner names
@@ -406,6 +407,7 @@ export function foundationPlan(
   const said = [];
   const sources = {};
   const rows = [];
+  const before = [];
   const context = {
     root,
     named,
@@ -436,10 +438,28 @@ export function foundationPlan(
     kinds.find((kind) => kind.source?.need === need) ??
     kinds.find((kind) => (NEED_PAGES[need] ?? []).includes(kind.name)) ??
     null;
+  // A running source has a row of the intake ledger among what was made before it: the component
+  // and its file, so the need reads as answered. None where the ledger answers the need already.
+  const answered = (need) =>
+    [...(ledger?.blocks ?? []), ...(ledger?.before ?? [])].some((row) => row?.need === need);
+  const runningRow = (need, file, name) => {
+    if (!file || /[*?[{]/.test(file) || answered(need)) return;
+    before.push({
+      name: name || path.posix.basename(file, path.posix.extname(file)),
+      file,
+      need,
+      why: `The repository's own ${NEED_WORDS[need]}, running before the foundation: read as its source.`,
+    });
+  };
   const lay = (need, source, extra = {}) => {
     const own = pageFor(need);
     if (own) {
       sources[need] = own.source ?? { kind: "running", need, file: own.file };
+      if (own.source === null) {
+        runningRow(need, own.reference || own.globs[0], own.template.name);
+      } else if (own.source.kind === "running") {
+        runningRow(need, own.source.file, exportedName(read(root, own.source.file ?? "")));
+      }
       return;
     }
     const plugin = source === null;
@@ -489,6 +509,7 @@ export function foundationPlan(
     if (source?.row && !(ledger?.blocks ?? []).some((row) => row?.need === need)) {
       rows.push(source.row);
     }
+    if (source?.kind === "running") runningRow(need, main, exportedName(read(root, main)));
     said.push(
       plugin
         ? `${NEED_WORDS[need]}: the plugin's own template ${owned.component}, the fallback, declared on ${KINDS_FOLDER}/${owned.name}.md`
@@ -523,5 +544,5 @@ export function foundationPlan(
   }
   for (const file of running)
     said.push(`${file}: kept byte for byte, read as the repository's running page`);
-  return { files, running, said, sources, rows, named };
+  return { files, running, said, sources, rows, before, named };
 }

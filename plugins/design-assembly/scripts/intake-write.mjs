@@ -116,7 +116,8 @@ const read = (root, file) =>
 // The files to write so that the ledger at `file` holds the entries added to `part`: "blocks" or
 // "before". `spelled` is the repository's spelling of each key, the contract's when it has no
 // ledger yet. A block of a ledger kept as one file per block is a new file named after its need.
-export function ledgerWith(root, file, part, entries, spelled) {
+// `pending` holds files this run is about to write, read in place of the ones on disk.
+export function ledgerWith(root, file, part, entries, spelled, pending = {}) {
   const listKey = spelled[part];
   if (listKey === null || listKey === undefined) {
     throw new Refusal(
@@ -143,14 +144,14 @@ export function ledgerWith(root, file, part, entries, spelled) {
       return { [name]: content };
     }
     const shared = `${fragmentsFolder(file)}/${FRAGMENTS_SHARED}`;
-    const content = keepingEndings(found.shared, (said) =>
+    const content = keepingEndings(shared in pending ? pending[shared] : found.shared, (said) =>
       withEntries(said, listKey, entries, spelled),
     );
     if (!readsBack(joined, joinFound({ ...found, shared: content }), part, entries))
       throw refused();
     return { [shared]: content };
   }
-  const before = read(root, file);
+  const before = file in pending ? pending[file] : read(root, file);
   const start =
     before ??
     [...HEADER, "version: 1", part === "blocks" ? "blocks:" : "blocks: []", ""].join("\n");

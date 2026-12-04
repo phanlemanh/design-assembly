@@ -16,7 +16,10 @@ import { after, test } from "node:test";
 
 import { readIntakeLedger } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { frontMatter, readKinds } from "../templates/tools/design-assembly/screens.mjs";
-import { sourceProblems } from "../templates/tools/design-assembly/template-sources.mjs";
+import {
+  catalogueOf,
+  sourceProblems,
+} from "../templates/tools/design-assembly/template-sources.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { ownFrameOf } from "../scripts/foundation.mjs";
 import {
@@ -199,6 +202,35 @@ test("review 2 and 3: a plain adopt at a workspace root writes the frame's page 
   assert.deepEqual(theme.foundation?.running, ["design/patterns/ngan-ban-ghi.md"]);
   // A plain adopt lays none of the plugin's own templates.
   assert.equal(existsSync(path.join(dir, "packages/ui/src/components/app-frame.tsx")), false);
+});
+
+test("re-review: the running sources are written to the intake ledger, each with its component's file", () => {
+  const dir = workspace({
+    "design/patterns/ngan-ban-ghi.md": RECORD_PAGE.replaceAll(
+      "src/components/record-sheet.tsx",
+      "apps/app/components/record-sheet.tsx",
+    ),
+    "apps/app/components/record-sheet.tsx": SHEET,
+  });
+  const result = adopt(dir, "--product-type", "application");
+  assert.notEqual(result.status, 2, result.stderr);
+  const intake = text(dir, "design/intake.yaml");
+  assert.deepEqual([...(catalogueOf(intake)?.needs ?? [])].sort(), [
+    "application-frame",
+    "open-one-record",
+  ]);
+  const before = (readIntakeLedger(intake)?.before ?? []).map((row) => [
+    row.need,
+    row.name,
+    row.file,
+  ]);
+  assert.deepEqual(before.sort(), [
+    ["application-frame", "AppHeader", "apps/app/components/app-header.tsx"],
+    ["open-one-record", "RecordSheetFrame", "apps/app/components/record-sheet.tsx"],
+  ]);
+  // Adopting again writes no second row for a need the ledger answers.
+  adopt(dir, "--product-type", "application");
+  assert.equal(readIntakeLedger(text(dir, "design/intake.yaml")).before.length, 2);
 });
 
 test("review 2: with --starter, a page of the repository's own answers its need and no plugin record sheet is laid", () => {

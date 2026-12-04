@@ -720,7 +720,9 @@ settings declare, the same way, the machine picking the nearest installed block 
 catalog and declaring it; and last, with `--starter` only, the plugin's owned templates, each
 fallback said in the run and declared on its page. A page of the repository's own answers its need
 whatever its name (`record-sheet` or `ngan-ban-ghi` for the record sheet, `app-frame` for the
-frame) and is kept byte for byte. A page whose source is `named` names the registry
+frame) and is kept byte for byte. A running source, the repository's own frame or a page it already
+has, gets a row under `before` in the intake ledger: the component's name, its file (the component's,
+not the page's), the need and why; none where the ledger answers the need already. A page whose source is `named` names the registry
 `foundation.named` keeps. At the root of a workspace of packages, adopting writes the one `design/`
 folder there and `design/theme.json` names the members (answer 1a): `workspace`, with `library`,
 the package that keeps the component library, and `apps`, those that keep screens; the component
