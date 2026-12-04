@@ -471,3 +471,21 @@ test("review: the owner's word records the place it was said of, and a plug that
     `${system.file}: recommended by the owner at ${socket} without what it sends, the place the word was said of`,
   ]);
 });
+
+// Spec 0026, test 4: the screen kinds socket has the plug of the foundation, which writes the page
+// of the frame and of each owned template where no other source gives them, and the limit that
+// said the socket had no plug is closed.
+test("spec 0026: the screen kinds socket has a plug, and the limit that said it had none is closed", () => {
+  const kinds = capability(table, "screen-kinds");
+  assert.ok(kinds.plugs.length >= 1, "no plug");
+  const plug = kinds.plugs.find((item) => item.default);
+  assert.ok(plug, "no default plug");
+  assert.ok(plug.scripts.includes("scripts/foundation.mjs"), plug.scripts.join(", "));
+  assert.equal(kinds.limit, undefined);
+  assert.equal(kinds.socket.machine.unheld, undefined);
+  assert.ok(kinds.socket.machine.held_by, "no held_by");
+  const old = LIMITS.find((row) => row.id === "capability-screen-kinds-has-no-plug");
+  assert.equal(old.status, "closed");
+  assert.match(old.closed_by, /0026/);
+  assert.deepEqual(gapProblems(table, LIMITS), []);
+});

@@ -117,3 +117,20 @@ export function workspaceLines(space) {
   );
   return lines;
 }
+
+// What the root of a workspace declares once it keeps the one design folder of the repository
+// (spec 0026, answer 1a): the package that keeps the component library, which is the one whose
+// stylesheet is its own, the other packages that hold screens or a stylesheet, and that stylesheet from the root. Null
+// when no package keeps a stylesheet of its own: then there is no library to name.
+export function workspaceDeclaration(space) {
+  const library = space.packages.find(
+    (item) => item.stylesheet !== null && !item.stylesheet.startsWith(".."),
+  );
+  if (!library) return null;
+  const apps = space.packages.filter((item) => item.path !== library.path).map((item) => item.path);
+  return {
+    library: library.path,
+    apps,
+    stylesheet: path.posix.join(library.path, library.stylesheet),
+  };
+}

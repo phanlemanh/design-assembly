@@ -19,6 +19,7 @@ import { catalogueProblems, READERS, readCatalogue, SLOT_STATES } from "../scrip
 import { EXIT } from "../scripts/command.mjs";
 import { PARTS, partsOf } from "../scripts/document.mjs";
 import { factsOf, PACK_FILE, packOf } from "../scripts/review-pack.mjs";
+import { bornFloor, cleanupFoundation, starterOn } from "./helpers/foundation-repo.mjs";
 import { BUILT, briefRepository, DROPS, FILES, PLANNED, WIDTHS } from "./helpers/brief-repo.mjs";
 import { canDraw, reviewRepository } from "./helpers/review-repo.mjs";
 
@@ -33,6 +34,7 @@ const copy = (data) => JSON.parse(JSON.stringify(data));
 
 const removals = [];
 after(() => removals.forEach((remove) => remove()));
+after(cleanupFoundation);
 const folder = () => {
   const dir = mkdtempSync(path.join(tmpdir(), "design-brief-out-"));
   removals.push(() => rmSync(dir, { recursive: true, force: true }));
@@ -759,4 +761,27 @@ test("a screen kept in a file of its own is read from that file, and a planned s
   assert.equal(result.screen.status, "planned");
   assert.equal(slotOf(result, "kind").answer[0].source.file, "design/screens/returns.yaml");
   assert.deepEqual(result.widths, WIDTHS);
+});
+
+// Spec 0026, test 8: on a floor laid with nobody there, the sheet of a list screen settles its kind
+// with the page of the template, the template's file and the reference screen. On a repository
+// with no foundation, the first line says so and names the command that lays it.
+test("spec 0026: the kind of a list screen is settled by the foundation; without one, the first line says how to lay it", () => {
+  const dir = bornFloor();
+  const laid = starterOn(dir);
+  assert.ok([0, 1].includes(laid.status), laid.stderr);
+  const result = sheet(dir, "list");
+  const kind = slotOf(result, "kind");
+  assert.equal(kind.state, "settled", JSON.stringify(kind));
+  assert.equal(result.kind.page, "design/patterns/list.md");
+  assert.equal(result.kind.template.file, "src/components/ui/typed-table.tsx");
+  assert.equal(result.reference.file, "src/pages/List.tsx");
+  const shown = run(["list", "--target", dir]);
+  assert.doesNotMatch(shown.stdout.split("\n")[0], /no foundation/);
+  // A repository with no foundation: the first line says so and names the command.
+  const bare = sample();
+  const first = run([BUILT, "--target", bare]).stdout.split("\n")[0];
+  assert.match(first, /^screen brief: /);
+  assert.match(first, /no foundation/);
+  assert.match(first, /adopt\.mjs --target \S+ --starter|adopt --starter/);
 });

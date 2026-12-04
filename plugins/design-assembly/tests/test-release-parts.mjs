@@ -255,8 +255,69 @@ test("with no frame to draw from, the frame part is not reached", () => {
   assert.match(part(result, "P3").reason, /frame/);
 });
 
-test("a registry whose templates could give the frame leaves the frame part not reached", () => {
-  const dir = floor();
+// A page of a template under design/patterns, written as the foundation writes one (spec 0026):
+// the kit's eight keys, the unit, and the template's source inside khuon.
+function templatePage(name, { unit = "phan-tu", component, file, source, task }) {
+  const head = [
+    "---",
+    `nhom: ${name}`,
+    `don_vi: ${unit}`,
+    `doi_tuong: The ${name} of every screen.`,
+    "khuon:",
+    `  ten: ${component}`,
+    `  nhap: "${file}"`,
+    "  source:",
+    ...Object.entries(source).map(([key, value]) => `    ${key}: "${value}"`),
+    "nhan_dien:",
+    `  - ${file}`,
+    "mau_dang_chay:",
+    `  tep: ${file}`,
+    "khe_bat_buoc: []",
+    "cam_ngoai_khuon: []",
+    "ngoai_le: []",
+    `nhan_viec: ${task}`,
+    "---",
+    "",
+    `The ${name}.`,
+    "",
+  ];
+  return head.join("\n");
+}
+
+// The list page of the floor with a source of its own, so that every page names one.
+function listWithSource(dir, source) {
+  const page = text(dir, "design/patterns/list.md");
+  const lines = Object.entries(source).map(([key, value]) => `    ${key}: "${value}"`);
+  put(
+    dir,
+    "design/patterns/list.md",
+    page.replace(
+      '  nhap: "@/components/ui/typed-table"\n',
+      `  nhap: "@/components/ui/typed-table"\n  source:\n${lines.join("\n")}\n`,
+    ),
+  );
+}
+
+// An intake row of the catalogue for a block taken from an outside source.
+function catalogued(dir, { name, need, from, file }) {
+  put(
+    dir,
+    `design/intake/${need}.yaml`,
+    [
+      `name: ${name}`,
+      `file: ${file}`,
+      `source: ${from}/${name.toLowerCase()}`,
+      `from: ${from}`,
+      `pin: ${from}@1.0.0`,
+      `need: ${need}`,
+      "approved: 2026-12-04",
+      "approved_by: Owner Of The Sample",
+      "",
+    ].join("\n"),
+  );
+}
+
+const withRegistry = (dir) => {
   const settings = JSON.parse(text(dir, "components.json"));
   put(
     dir,
@@ -266,19 +327,118 @@ test("a registry whose templates could give the frame leaves the frame part not 
       registries: { "@blocks": "https://blocks.example.invalid/r/{name}.json" },
     }),
   );
+};
+
+test("a registry with no page naming it leaves the frame part not reached, and says the page is missing", () => {
+  const dir = floor();
+  withRegistry(dir);
   const result = releaseParts(dir);
   assert.equal(part(result, "P3").state, STATES.missing);
   assert.match(part(result, "P3").reason, /@blocks/);
-  assert.match(part(result, "P3").reason, /S1/);
+  assert.match(part(result, "P3").reason, /no page/);
+  assert.doesNotMatch(part(result, "P3").reason, /S1/);
 });
 
-test("a frame of the repository's own leaves the frame part not reached, owned frame or not", () => {
+// A frame of the repository's own: the file that draws every screen draws a region of its own
+// around them, here the navigation, and not the plugin's frame.
+const OWN_FRAME = [
+  "export function App() {",
+  "  return (",
+  "    <>",
+  "      <nav />",
+  "      <main />",
+  "    </>",
+  "  );",
+  "}",
+  "",
+].join("\n");
+
+test("a frame of the repository's own with no page naming it leaves the frame part not reached, and says the page is missing", () => {
   const dir = floor();
-  put(dir, "src/App.tsx", "export function App() {\n  return <main />;\n}\n");
+  put(dir, "src/App.tsx", OWN_FRAME);
   const result = releaseParts(dir);
   assert.equal(part(result, "P3").state, STATES.missing);
   assert.match(part(result, "P3").reason, /own frame/);
-  assert.match(part(result, "P3").reason, /S1/);
+  assert.match(part(result, "P3").reason, /no page/);
+  assert.doesNotMatch(part(result, "P3").reason, /S1/);
+});
+
+// Spec 0026, test 1.
+test("a registry the owner named, with the frame page and a template page naming its blocks, reaches the frame part", () => {
+  const dir = floor();
+  withRegistry(dir);
+  const named = { kind: "named", registry: "@blocks", pin: "@blocks@1.0.0" };
+  put(
+    dir,
+    "design/patterns/app-frame.md",
+    templatePage("app-frame", {
+      component: "AppShell",
+      file: "src/components/app-shell.tsx",
+      task: "Move between the screens of the application",
+      source: {
+        ...named,
+        need: "application-frame",
+        block: "AppShell",
+        file: "src/components/app-shell.tsx",
+      },
+    }),
+  );
+  put(
+    dir,
+    "design/patterns/record-sheet.md",
+    templatePage("record-sheet", {
+      component: "RecordSheet",
+      file: "src/components/record-sheet.tsx",
+      task: "Read one record beside its list",
+      source: {
+        ...named,
+        need: "open-one-record",
+        block: "RecordSheet",
+        file: "src/components/record-sheet.tsx",
+      },
+    }),
+  );
+  listWithSource(dir, { kind: "plugin", need: "table-by-column-type", block: "TypedTable" });
+  catalogued(dir, {
+    name: "AppShell",
+    need: "application-frame",
+    from: "@blocks",
+    file: "src/components/app-shell.tsx",
+  });
+  catalogued(dir, {
+    name: "RecordSheet",
+    need: "open-one-record",
+    from: "@blocks",
+    file: "src/components/record-sheet.tsx",
+  });
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P3").state, STATES.reached, part(result, "P3").reason);
+  assert.match(part(result, "P3").reason, /@blocks/);
+  assert.match(part(result, "P3").reason, /frame/);
+  assert.match(part(result, "P3").reason, /record sheet/);
+  assert.doesNotMatch(part(result, "P3").reason, /S1/);
+});
+
+// Spec 0026, test 2.
+test("a frame of the repository's own, written on the frame page as running, reaches the frame part", () => {
+  const dir = floor();
+  put(dir, "src/App.tsx", OWN_FRAME);
+  put(
+    dir,
+    "design/patterns/app-frame.md",
+    templatePage("app-frame", {
+      component: "App",
+      file: "src/App.tsx",
+      task: "Move between the screens of the application",
+      source: { kind: "running", need: "application-frame", file: "src/App.tsx" },
+    }),
+  );
+  listWithSource(dir, { kind: "running", need: "table-by-column-type" });
+  const result = releaseParts(dir);
+  assert.equal(part(result, "P3").state, STATES.reached, part(result, "P3").reason);
+  assert.match(part(result, "P3").reason, /running/);
+  assert.match(part(result, "P3").reason, /src\/App\.tsx/);
+  assert.doesNotMatch(part(result, "P3").reason, /S1/);
 });
 
 test("an outside block with no pin and no conform record leaves the components not reached", () => {

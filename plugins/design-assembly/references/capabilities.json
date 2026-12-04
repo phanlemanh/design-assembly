@@ -494,12 +494,19 @@
           "asks": "what a screen of this kind must hold"
         },
         "machine": {
-          "rules": "a screen of a kind is built from its model",
-          "unheld": "capability-screen-kinds-has-no-plug"
+          "rules": "every page of a template names its source, one of four in a fixed order, and a block it names has its row in the intake ledger; a screen of a kind is built from its model",
+          "held_by": "make design-assembly"
         }
       },
-      "plugs": [],
-      "limit": "capability-screen-kinds-has-no-plug",
+      "plugs": [
+        {
+          "id": "foundation",
+          "kind": "command",
+          "default": true,
+          "scripts": ["scripts/foundation.mjs", "scripts/adopt.mjs"],
+          "reads": ["screen-kinds", "intake", "components"]
+        }
+      ],
       "layers": ["templates"],
       "tiers": ["templates"]
     },

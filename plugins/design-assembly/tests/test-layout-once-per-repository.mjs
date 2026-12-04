@@ -310,3 +310,42 @@ test("criterion 7: version 1 reads as before, version 2 reads the repository's r
   });
   assert.ok(readStructure(pointing).faults.some((fault) => /no-such-question/.test(fault)));
 });
+
+// Spec 0026, test 6: once the template of the record sheet is laid, the one question for the
+// repository proposes it on the row of viewing for every entity, and the rows written as waiting
+// carry it: the decided layout points at the template, not only at a word.
+const RECORD_SHEET = lines(
+  "---",
+  "nhom: record-sheet",
+  "don_vi: phan-tu",
+  "doi_tuong: One record opened from a list.",
+  "khuon:",
+  "  ten: WithRecord",
+  '  nhap: "@/components/record-panel"',
+  "  source:",
+  "    kind: plugin",
+  "    need: open-one-record",
+  "    block: WithRecord",
+  "    file: src/components/record-panel.tsx",
+  "nhan_dien:",
+  "  - src/components/record-panel.tsx",
+  "mau_dang_chay:",
+  "  tep: src/components/record-panel.tsx",
+  "khe_bat_buoc: []",
+  "cam_ngoai_khuon: []",
+  "ngoai_le: []",
+  "nhan_viec: Read one record without leaving its list",
+  "---",
+);
+
+test("spec 0026: with the record sheet laid, the repository's question and the rows written as waiting name it on viewing", () => {
+  const dir = sample({ "design/patterns/record-sheet.md": RECORD_SHEET });
+  const facts = structureFactsOf(dir);
+  assert.equal(facts.repository.proposal.view.pattern, "record-sheet");
+  queue(dir, "orders");
+  const [{ id }] = layoutQuestions(dir);
+  const wrote = record(dir, "--waiting", id);
+  assert.equal(wrote.status, 0, wrote.stderr);
+  const view = readStructure(dir).rows.find((row) => row.entity === "*" && row.task === "view");
+  assert.equal(view.pattern, "record-sheet");
+});

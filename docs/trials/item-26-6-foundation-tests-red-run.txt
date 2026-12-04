@@ -1,0 +1,317 @@
+# Red run of item 26.6, spec 0026 (the foundation decided once), before the code, plugin 0.118.0 at git 6b9618c
+# Files: test-release-parts, test-starter, test-capabilities, test-adopt, test-layout-once-per-repository, test-patterns, test-brief (plugins/design-assembly/tests)
+# Every new test of the spec's Test plan is red, and the two rewritten «gap S1» tests; node --test prints each failure twice (once as it runs, once in the summary). Paths: <worktree>, <tmp>.
+✖ a registry with no page naming it leaves the frame part not reached, and says the page is missing (948.078917ms)
+✖ a frame of the repository's own with no page naming it leaves the frame part not reached, and says the page is missing (895.788875ms)
+✖ a registry the owner named, with the frame page and a template page naming its blocks, reaches the frame part (955.799416ms)
+✖ a frame of the repository's own, written on the frame page as running, reaches the frame part (1156.948083ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4095.967667
+
+✖ failing tests:
+
+test at tests/test-release-parts.mjs:326:1
+✖ a registry with no page naming it leaves the frame part not reached, and says the page is missing (948.078917ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no page/. Input:
+  
+  'a frame the plugin cannot read yet: the registry @blocks that components.json names, beside the owned frame src/components/app-frame.tsx (gap S1)'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-release-parts.mjs:332:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'a frame the plugin cannot read yet: the registry @blocks that components.json names, beside the owned frame src/components/app-frame.tsx (gap S1)',
+    expected: /no page/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-release-parts.mjs:336:1
+✖ a frame of the repository's own with no page naming it leaves the frame part not reached, and says the page is missing (895.788875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no page/. Input:
+  
+  "a frame the plugin cannot read yet: the repository's own frame in src/App.tsx, src/greet.ts, src/main.tsx, beside the owned frame src/components/app-frame.tsx (gap S1)"
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-release-parts.mjs:342:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "a frame the plugin cannot read yet: the repository's own frame in src/App.tsx, src/greet.ts, src/main.tsx, beside the owned frame src/components/app-frame.tsx (gap S1)",
+    expected: /no page/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-release-parts.mjs:347:1
+✖ a registry the owner named, with the frame page and a template page naming its blocks, reaches the frame part (955.799416ms)
+  AssertionError [ERR_ASSERTION]: a frame the plugin cannot read yet: the registry @blocks that components.json names, beside the owned frame src/components/app-frame.tsx (gap S1)
+  
+  'chưa tới' !== 'tới'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-release-parts.mjs:375:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'chưa tới',
+    expected: 'tới',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-release-parts.mjs:383:1
+✖ a frame of the repository's own, written on the frame page as running, reaches the frame part (1156.948083ms)
+  AssertionError [ERR_ASSERTION]: a frame the plugin cannot read yet: the repository's own frame in src/App.tsx, src/greet.ts, src/main.tsx, beside the owned frame src/components/app-frame.tsx (gap S1)
+  
+  'chưa tới' !== 'tới'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-release-parts.mjs:398:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'chưa tới',
+    expected: 'tới',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+## tests/test-starter.mjs
+✖ the contract says of every ledger whether a repository has it from birth (1.18475ms)
+✔ on a newly born repository: every ledger it has from birth, no question, the gate green (691.319ms)
+✔ status names each ledger a repository should have from birth and has not (330.973542ms)
+✔ a repository born with a brand colour gets every ledger from birth, and nothing of it is the floor's (747.114916ms)
+✔ status says when none of the ledgers from birth is there yet, and how to lay them (91.054709ms)
+✖ spec 0026: a newly born repository gets the frame, a page per owned template and a catalogue row per need, asking nothing (205.01675ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2173.714459
+
+✖ failing tests:
+
+test at tests/test-starter.mjs:85:1
+✖ the contract says of every ledger whether a repository has it from birth (1.18475ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'blueprint',
+      'columns',
+      'conform',
+      'intake',
+      'parts',
+  +   'screen-kinds',
+      'sources',
+      'structure'
+    ]
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-starter.mjs:93:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'blueprint', 'columns', 'conform', 'intake', 'parts', 'screen-kinds', 'sources', 'structure' ],
+    expected: [ 'blueprint', 'columns', 'conform', 'intake', 'parts', 'sources', 'structure' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-starter.mjs:310:1
+✖ spec 0026: a newly born repository gets the frame, a page per owned template and a catalogue row per need, asking nothing (205.01675ms)
+  AssertionError [ERR_ASSERTION]: src/components/app-frame.tsx
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-starter.mjs:316:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+## tests/test-capabilities.mjs
+✖ spec 0026: the screen kinds socket has a plug, and the limit that said it had none is closed (0.686583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.172541
+
+✖ failing tests:
+
+test at tests/test-capabilities.mjs:478:1
+✖ spec 0026: the screen kinds socket has a plug, and the limit that said it had none is closed (0.686583ms)
+  AssertionError [ERR_ASSERTION]: no plug
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-capabilities.mjs:480:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+## tests/test-adopt.mjs
+✖ spec 0026: at the root of a workspace adopting writes one design folder, its component ledger covers every member, the pages kept (83.662625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.408666
+
+✖ failing tests:
+
+test at tests/test-adopt.mjs:679:1
+✖ spec 0026: at the root of a workspace adopting writes one design folder, its component ledger covers every member, the pages kept (83.662625ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: workspace: this folder is the root of a workspace of 2 package(s), and holds no screens and no stylesheet of its own
+    packages that hold screens or a stylesheet:
+      apps/web: 0 source file(s), stylesheet ../../packages/ui/src/styles/globals.css
+      packages/ui: 1 source file(s), stylesheet src/styles/globals.css
+    aim at one with --target, as --target apps/web; nothing is read or written at the root
+    a root that keeps screens of its own names their folder with source_folder in design/theme.json, and is then read as any repository
+  Nothing was written
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-adopt.mjs:705:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+## tests/test-layout-once-per-repository.mjs
+✖ spec 0026: with the record sheet laid, the repository's question and the rows written as waiting name it on viewing (26.299208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.821958
+
+✖ failing tests:
+
+test at tests/test-layout-once-per-repository.mjs:341:1
+✖ spec 0026: with the record sheet laid, the repository's question and the rows written as waiting name it on viewing (26.299208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - 'record-sheet'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-layout-once-per-repository.mjs:344:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'record-sheet',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+## tests/test-patterns.mjs
+✖ spec 0026: the gate is red on a template page with no source, or naming a block the catalogue lacks (378.154042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 439.232417
+
+✖ failing tests:
+
+test at tests/test-patterns.mjs:450:1
+✖ spec 0026: the gate is red on a template page with no source, or naming a block the catalogue lacks (378.154042ms)
+  Error: ENOENT: no such file or directory, open '<tmp>/design-assembly-foundation-taZQfy/design/patterns/list.md'
+      at readFileSync (node:fs:539:20)
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-patterns.mjs:461:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<tmp>/design-assembly-foundation-taZQfy/design/patterns/list.md'
+  }
+## tests/test-brief.mjs
+✖ spec 0026: the kind of a list screen is settled by the foundation; without one, the first line says how to lay it (320.500708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 419.040834
+
+✖ failing tests:
+
+test at tests/test-brief.mjs:769:1
+✖ spec 0026: the kind of a list screen is settled by the foundation; without one, the first line says how to lay it (320.500708ms)
+  AssertionError [ERR_ASSERTION]: {"number":1,"id":"kind","name":"kind and reference screen","question":"Of which kind is the screen, and which screen is it built like?","state":"open","answer":[],"why":["the screen's row names no kind: its `family` is empty"],"ask":{"item":"screen:list:kind","id":"screen-list-kind","question":"For the screen list, which is built, slot 1, kind and reference screen: Of which kind is the screen, and which screen is it built like? Nothing in the repository settles it: the screen's row names no kind: its `family` is empty.","recommendation":"Do not build the screen until its row names a kind that has a page with a reference screen: give the row such a kind, or ask for the new kind on its own.","basis":{"kind":"standard","text":"The floor's rule that every screen is of one kind, and that a kind has a page naming the screen to build it like. The sheet read: the screen's row names no kind: its `family` is empty."},"hard_to_undo":false},"chosen":"node '<worktree>/plugins/design-assembly/scripts/decide.mjs' --target '<tmp>/design-assembly-foundation-MmBPHi' --chosen --screen 'list' --choice '{\"kind\":\"kind\",\"what\":\"WHAT YOU CHOSE\",\"where\":\"FILE:LINE\",\"basis\":\"WHAT IT RESTS ON\"}'"}
+  
+  'open' !== 'settled'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-brief.mjs:775:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'open',
+    expected: 'settled',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

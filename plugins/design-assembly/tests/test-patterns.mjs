@@ -24,6 +24,7 @@ import {
   wordsProblem,
 } from "../templates/tools/design-assembly/patterns.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { bornFloor, cleanupFoundation, starterOn } from "./helpers/foundation-repo.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -35,6 +36,7 @@ const STATES = "design/states.json";
 
 const made = [];
 after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+after(cleanupFoundation);
 
 function folder(files) {
   const dir = mkdtempSync(path.join(tmpdir(), "design-assembly-patterns-"));
@@ -440,4 +442,33 @@ test("a screen that links to another screen is found; the frame, and other links
   assert.match(found, /src\/example\/A\.tsx: links to the screen \/aside itself/);
   assert.match(found, /src\/example\/B\.tsx: links to the screen \/\?scenario=x itself/);
   assert.doesNotMatch(found, /C\.tsx|App\.tsx|app-frame/);
+});
+
+// Spec 0026, test 7: once the foundation is laid, each page of a template names its source, and a
+// block it names has its row in the catalogue. The gate goes red on a page with no source, and on
+// one that names a block the catalogue lacks.
+test("spec 0026: the gate is red on a template page with no source, or naming a block the catalogue lacks", () => {
+  const dir = bornFloor();
+  const laid = starterOn(dir);
+  assert.ok([0, 1].includes(laid.status), laid.stderr);
+  const gate = () =>
+    spawnSync(execPath, [path.join(dir, "tools/design-assembly/check.mjs"), "--target", dir], {
+      encoding: "utf8",
+    });
+  const green = gate();
+  assert.equal(green.status, 0, green.stdout + green.stderr);
+  const file = path.join(dir, "design/patterns/list.md");
+  const page = readFileSync(file, "utf8");
+  assert.match(page, /\n {2}source:\n/);
+  // No source.
+  writeFileSync(file, page.replace(/\n {2}source:\n(?: {4}.*\n)+/, "\n"));
+  const unsourced = gate();
+  assert.equal(unsourced.status, 1);
+  assert.match(unsourced.stdout + unsourced.stderr, /list\.md names no source/);
+  // A block the catalogue does not have.
+  writeFileSync(file, page.replace(/(\n {4}block: )\S+/, "$1NoSuchBlock"));
+  const stranger = gate();
+  assert.equal(stranger.status, 1);
+  assert.match(stranger.stdout + stranger.stderr, /NoSuchBlock/);
+  assert.match(stranger.stdout + stranger.stderr, /intake ledger/);
 });

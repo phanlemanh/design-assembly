@@ -12,14 +12,15 @@
 //
 // A part is reached when its things are there, their checks pass and what they say reaches the
 // builder: the rules page or the screen brief reads it (principle N2). Where the code cannot tell,
-// the reason says so rather than guess. A fallback is not a fault; today no repository can declare
-// one, so a fallback says it is not declared (criterion 4 is built in item 26.6).
+// the reason says so rather than guess. A fallback is not a fault. The frame's fallback, the
+// plugin's owned frame and templates, is declared on the pages the foundation writes (spec 0026);
+// every other fallback says it is not declared yet.
 import { spawnSync } from "node:child_process";
 import { env } from "node:process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { adapterOf, buildOf } from "../templates/tools/design-assembly/adapters/index.mjs";
+import { adapterOf } from "../templates/tools/design-assembly/adapters/index.mjs";
 
 import { LEDGERS, presentLedgers } from "../templates/tools/design-assembly/contract.mjs";
 import { readState, runChecks } from "../templates/tools/design-assembly/check.mjs";
@@ -37,7 +38,13 @@ import {
 } from "../templates/tools/design-assembly/host-make.mjs";
 import { isByHand, readIntakeLedger } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { readLedger } from "../templates/tools/design-assembly/ledger.mjs";
-import { readKinds, readPages } from "../templates/tools/design-assembly/screens.mjs";
+import { PART_UNIT, readKinds, readPages } from "../templates/tools/design-assembly/screens.mjs";
+import {
+  FOUNDATION_KEY,
+  FOUNDATION_NEEDS,
+  foundationLaid,
+  NEED_WORDS,
+} from "../templates/tools/design-assembly/template-sources.mjs";
 import { ledgerText } from "../templates/tools/design-assembly/screen-fragments.mjs";
 import { readYaml } from "../templates/tools/design-assembly/yaml.mjs";
 import {
@@ -56,6 +63,7 @@ import {
 } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
 import { ownedFileOf, RULES_PAGE } from "./apply.mjs";
+import { ownFrameOf } from "./foundation.mjs";
 import { FEWEST, FIXED_SECTION, principlesOf } from "./principles.mjs";
 import { readStamp, STAMP, TOOL_COPY, treeHash, VERSION } from "./stamp.mjs";
 
@@ -404,38 +412,60 @@ export function foundationsPart(facts) {
 
 // ---- P3 frame -----------------------------------------------------------------------------------
 
-// The frame of the application the plugin can read: today only its own, the owned frame. A
-// repository's own frame has no place in the ledgers yet: the layer of templates from a source is
-// gap S1 of the spec.
+// The plugin's owned frame, where it is laid: the fallback of the frame.
 function frameOf(root) {
   const owned = attempt(() => ownedFileOf(root, FRAME_TEMPLATE)).value;
   return owned && existsSync(path.join(root, owned)) ? owned : null;
 }
 
-// The sources of a frame the plugin cannot read yet (gap S1): the registries the library's
-// settings name, whose templates could give one, and a frame of the repository's own, which is
-// what the files that draw every screen are when none of them draws the owned frame. The owned
-// frame is the fallback: with such a source beside it, the repository did not fall back on it.
+// The sources of a frame other than the plugin's (spec 0026, the layer of «nguồn khuôn»): the
+// registries the library's settings name, whose blocks could give the frame and the templates,
+// and a frame of the repository's own, which is what the files that draw every screen are when
+// none of them draws the owned frame and they draw a navigation, header or aside of their own. Each must be named by a page under design/patterns before
+// the frame part reads it: `registries` by a page whose source names the registry, `own` by the
+// page of the frame with the running source.
 function otherFrames(root) {
-  const found = [];
   const library = librarySettings(root);
   const registries = Object.keys(library?.settings?.registries ?? {});
-  if (registries.length > 0) {
-    found.push(`the registry ${registries.join(", ")} that ${library.library.settingsFile} names`);
-  }
-  const owned = path.basename(attempt(() => ownedFileOf(root, FRAME_TEMPLATE)).value ?? "");
-  const name = owned.replace(/\.[^.]+$/, "");
-  const files = attempt(() => buildOf(root).frameFiles?.(root) ?? []).value ?? [];
-  const draws = (file) => name !== "" && (textAt(root, file) ?? "").includes(name);
-  if (files.length > 0 && !files.some(draws)) {
-    found.push(`the repository's own frame in ${files.slice(0, 3).join(", ")}`);
-  }
-  return found;
+  // The repository's own frame is read as the foundation reads it, so that the two never differ.
+  const own = (attempt(() => ownFrameOf(root)).value ?? []).slice(0, 3);
+  return { registries, settings: library?.library.settingsFile ?? null, own };
+}
+
+// What the pages say of the sources, and what they leave unnamed.
+function sourcesOf(root, kinds, others) {
+  const sourced = kinds.filter((kind) => kind.source !== null);
+  const frame = sourced.find((kind) => kind.source.need === FOUNDATION_NEEDS.frame) ?? null;
+  const named = new Set(sourced.map((kind) => kind.source.registry).filter(Boolean));
+  const ownNamed = frame?.source.kind === "running";
+  const unnamed = [
+    ...others.registries
+      .filter((registry) => !named.has(registry) && !ownNamed)
+      .map((registry) => `the registry ${registry} that ${others.settings} names`),
+    ...(others.own.length > 0 && !ownNamed
+      ? [`the repository's own frame in ${others.own.join(", ")}`]
+      : []),
+  ];
+  return { sourced, frame, unnamed };
+}
+
+// How a page's source is said in a reason.
+function sourceWords(kind) {
+  const { source } = kind;
+  const what = NEED_WORDS[source.need] ?? source.need ?? kind.name;
+  const from = {
+    named: `${source.registry ?? "a source"}, named by the owner`,
+    running: `the repository's running code${source.file ? ` (${source.file})` : ""}`,
+    registry: `${source.registry ?? "a registry"}, declared by the repository and chosen by the machine`,
+    plugin: "the plugin's own template",
+  }[source.kind];
+  const block = source.block ? `, block ${source.block}` : "";
+  return `the ${what} from ${from}${block} (${kind.file})`;
 }
 
 function noFrame(root) {
   return missing("P3", [
-    `no frame the plugin can read: no ${ownedFileOf(root, FRAME_TEMPLATE)}, and a repository's own frame has no place in the ledgers yet (gap S1)`,
+    `no frame the plugin can read: no ${ownedFileOf(root, FRAME_TEMPLATE)}, and no page under ${KINDS} names the frame's source`,
   ]);
 }
 
@@ -456,18 +486,32 @@ const layoutOnce = (root) =>
   );
 
 export function framePart(facts) {
-  const { root, shapes: found, rules } = facts;
-  const frame = frameOf(root);
+  const { root, shapes: found, rules, theme } = facts;
+  const owned = frameOf(root);
+  const kinds = readKinds(readPages(root));
   const others = otherFrames(root);
-  if (others.length > 0) {
+  const pages = sourcesOf(root, kinds, others);
+  if (pages.unnamed.length > 0) {
     return missing("P3", [
-      `a frame the plugin cannot read yet: ${others.join("; ")}${frame ? `, beside the owned frame ${frame}` : ""} (gap S1)`,
+      `a source of the frame or the templates that no page under ${KINDS} names: ${pages.unnamed.join("; ")}${owned ? `, beside the owned frame ${owned}` : ""}; the foundation writes that page`,
     ]);
   }
-  if (!frame) return noFrame(root);
-  const kinds = readKinds(readPages(root));
-  if (kinds.length === 0) return missing("P3", [`no page of a kind of screen under ${KINDS}`]);
-  const screens = attempt(() => screensWithoutPage(root, kinds));
+  // Once the foundation is laid, every page names its source; the frame's page says which.
+  const laid = foundationLaid(kinds, theme.value?.[FOUNDATION_KEY]);
+  const running = new Set(theme.value?.[FOUNDATION_KEY]?.running ?? []);
+  if (laid) {
+    const bare = kinds.filter((kind) => kind.source === null && !running.has(kind.file));
+    if (bare.length > 0) {
+      return missing("P3", [
+        `a page that names no source: ${bare.map((kind) => kind.file).join(", ")}`,
+      ]);
+    }
+  }
+  if (!pages.frame && !owned) return noFrame(root);
+  const screenKinds = kinds.filter((kind) => kind.unit !== PART_UNIT);
+  if (screenKinds.length === 0)
+    return missing("P3", [`no page of a kind of screen under ${KINDS}`]);
+  const screens = attempt(() => screensWithoutPage(root, screenKinds));
   if (screens.problem) {
     return missing("P3", [`the ledger of screens cannot be read: ${screens.problem}`]);
   }
@@ -480,13 +524,33 @@ export function framePart(facts) {
   if (problems.length > 0) return missing("P3", [`off the contract's shape: ${problems[0]}`]);
   const reach = reachProblem(rules, "P3");
   if (reach) return missing("P3", [reach]);
-  return fallback("P3", [
-    `the plugin's owned frame ${frame}`,
-    `${screens.value.count} screen(s), each of a kind with its page (${kinds.length} kind(s))`,
+  const said = [
+    `${screens.value.count} screen(s), each of a kind with its page (${screenKinds.length} kind(s))`,
     layoutOnce(root)
       ? "the layout decided once for the repository"
       : "no layout decided once for the repository yet",
-  ]);
+  ];
+  if (pages.frame && pages.frame.source.kind !== "plugin") {
+    const sources = pages.sourced.filter((kind) => kind.source.kind !== "plugin").map(sourceWords);
+    const runningPages = [...running].map(
+      (file) => `${file}, kept as the repository's running page`,
+    );
+    return verdict("P3", STATES.reached, [...sources, ...runningPages, ...said]);
+  }
+  // The plugin's owned frame and templates: the fallback, declared on their pages where the
+  // foundation wrote them.
+  if (pages.frame) {
+    return verdict(
+      "P3",
+      STATES.fallback,
+      [
+        `the plugin's owned frame and templates, declared on their pages: ${pages.sourced.map((kind) => kind.file).join(", ")}`,
+        ...said,
+      ],
+      { declared: true },
+    );
+  }
+  return fallback("P3", [`the plugin's owned frame ${owned}`, ...said]);
 }
 
 // ---- P4 components ------------------------------------------------------------------------------

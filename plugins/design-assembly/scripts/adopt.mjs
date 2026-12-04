@@ -7,7 +7,7 @@
 //                       [--json]
 // Exit: 0 done; 1 something still needs a person's answer; 2 a wrong call, or a repository that
 // cannot be read.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { stdout } from "node:process";
 import { fileURLToPath } from "node:url";
@@ -39,7 +39,7 @@ import {
   sourceFolder,
 } from "../templates/tools/design-assembly/source-folders.mjs";
 import { gateCandidate, gateFiles, gateSaid, trialPackage } from "./script-gate.mjs";
-import { workspaceLines, workspaceOf } from "./workspace.mjs";
+import { workspaceDeclaration, workspaceLines, workspaceOf } from "./workspace.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { TAKEN_DOWN_CHECK } from "../templates/tools/design-assembly/check.mjs";
 import { CHOOSE_FIRST_CHECK } from "../templates/tools/design-assembly/choose-first.mjs";
@@ -121,8 +121,14 @@ import {
   floatingParts,
   OWNER_CALLS,
   ownValuesProblem,
+  recordLayout,
+  starterIntakePlan,
   startingSizes,
+  templatesPlan,
 } from "./apply.mjs";
+import { foundationPlan } from "./foundation.mjs";
+import { FOUNDATION_KEY } from "../templates/tools/design-assembly/template-sources.mjs";
+import { SOURCE_KEY } from "../templates/tools/design-assembly/source-folders.mjs";
 import { licenceStep, ownFonts, today } from "./font-source.mjs";
 import {
   licenceStep as markLicenceStep,
@@ -334,6 +340,31 @@ function valueCandidates(styles, level, open, words = {}) {
   return { candidates, failing, unreadable };
 }
 
+// The source files this run is about to write under a folder, by path.
+function arrivingIn(pending, folder) {
+  const under = folder === "." ? "" : `${folder}/`;
+  return Object.fromEntries(
+    Object.entries(pending).filter(([file]) => file.startsWith(under) && /\.[jt]sx$/.test(file)),
+  );
+}
+
+// The pages of templates this run is about to write in a folder, by path.
+function arrivingPages(pending, folder) {
+  return Object.fromEntries(
+    Object.entries(pending).filter(
+      ([file]) => path.posix.dirname(file) === folder && file.endsWith(".md"),
+    ),
+  );
+}
+
+// What the tool data keeps of the foundation: the owner's named source, and the pages kept as the
+// repository's running source once the foundation is laid.
+function foundationOf(theme, foundation) {
+  const before = theme?.[FOUNDATION_KEY];
+  if (!foundation) return before ? { [FOUNDATION_KEY]: before } : {};
+  return { [FOUNDATION_KEY]: { ...before, running: foundation.running } };
+}
+
 // What adopting would add to the repository at `root`, and what it leaves for a person.
 export function adoption(
   root,
@@ -399,6 +430,16 @@ export function adoption(
   // The ledgers a repository has from birth that only a person writes after that: laid on a floor
   // in the form the guide starts from, each to be confirmed or changed by a person.
   const starting = {};
+  // The foundation, decided once for the repository (spec 0026): the frame, a page for each
+  // template its screens use and a row of the catalogue for each need, laid with the floor and
+  // asking nobody. Planned first, so every reader of this run sees what it lays.
+  const layout = recordLayout(blueprintOf(root).blueprint ?? {}).layout;
+  const foundation = starter ? foundationPlan(root, { layout }) : null;
+  if (foundation) {
+    Object.assign(starting, foundation.files);
+    Object.assign(starting, starterIntakePlan(root, foundation.files, layout));
+    result.foundation = foundation.said;
+  }
   const taken = (id) =>
     [result.rows, result.pointed, result.holdable].some((list) => list.some((r) => r.id === id));
   // Open: no row yet, or a row of the repository's that has no check.
@@ -486,7 +527,12 @@ export function adoption(
       }
     }
     // The same for the component manifest: read from the source, which is left as it is.
-    const components = open(COMPONENTS_DECISION) ? componentsPlan(root, false) : {};
+    const components = open(COMPONENTS_DECISION) ? componentsPlan(root, false, starting) : {};
+    // A manifest the tool already holds lists the components the foundation lays now.
+    if (foundation && !open(COMPONENTS_DECISION)) {
+      const again = componentsPlan(root, true, starting);
+      if (again.file) starting[again.file] = again.content;
+    }
     if (components.skipped) {
       result.kept.push({ id: COMPONENTS_DECISION, why: components.skipped });
     } else if (components.file) {
@@ -537,8 +583,17 @@ export function adoption(
     for (const item of columns.failing ?? []) if (open(item.id)) result.failing.push(item);
     // States, words and error messages: held where the repository meets the rule today. The list
     // of required states is a person's file, so adopting writes none.
-    const patterns = patternsPlan(root, { starter });
+    const patterns = patternsPlan(root, { starter, pending: starting });
     if (starter) Object.assign(starting, patterns.files, startingSizes(root));
+    // The pages of the foundation are held as every page is: every screen of one kind, each kind
+    // with its page, each page with its source.
+    if (foundation) {
+      const templates = templatesPlan(root, { starter, pending: starting });
+      for (const [id, item] of Object.entries(templates.held).filter(([key]) => open(key))) {
+        const row = { kind: item.row.kind, source: item.row.source, note: item.row.note };
+        candidates[id] = { what: item.what, row, checks: item.checks };
+      }
+    }
     for (const [id, item] of Object.entries(patterns.held).filter(([key]) => open(key))) {
       const row = { kind: item.row.kind, source: item.row.source, note: item.row.note };
       candidates[id] = { what: item.what, row, checks: item.checks };
@@ -835,7 +890,7 @@ export function adoption(
         ),
         folders: Object.fromEntries(
           checkFolders(Object.values(candidates).flatMap((candidate) => candidate.checks)).map(
-            (folder) => [folder, readFolder(root, folder)],
+            (folder) => [folder, { ...readFolder(root, folder), ...arrivingIn(starting, folder) }],
           ),
         ),
         pages: Object.fromEntries(
@@ -846,12 +901,16 @@ export function adoption(
                 .map((item) => item.pages)
                 .filter(Boolean),
             ),
-          ].map((folder) => [folder, readPages(root, folder)]),
+          ].map((folder) => [
+            folder,
+            { ...readPages(root, folder), ...arrivingPages(starting, folder) },
+          ]),
         ),
         theme: {
           checks: Object.fromEntries(
             Object.entries(candidates).map(([id, candidate]) => [id, candidate.checks]),
           ),
+          ...foundationOf(theme, foundation),
         },
       };
       for (const outcome of runChecks(trial)) {
@@ -976,6 +1035,11 @@ export function adoption(
       // its own, is the repository's own.
       ...(floorValues.length > 0 ? { [FROM_FLOOR]: floorValues } : {}),
       checks: { ...theme?.checks, ...checks },
+      // Where the package keeps its source, the members of its workspace and its foundation: the
+      // repository's word, kept as it is.
+      ...(theme?.[SOURCE_KEY] !== undefined ? { [SOURCE_KEY]: theme[SOURCE_KEY] } : {}),
+      ...(theme?.workspace ? { workspace: theme.workspace } : {}),
+      ...foundationOf(theme, foundation),
       // What a person wrote of the change map is theirs: kept as it is.
       ...(theme?.affected ? { affected: theme.affected } : {}),
     };
@@ -1238,6 +1302,7 @@ export function report(result) {
     });
     return `${mode.name} (${[mode.scope].flat().join(", ")}): ${pairs.join("; ")}`;
   });
+  section("foundation:", result.foundation ?? [], (line) => line);
   lines.push("", `rows to add: ${result.rows.length}`);
   for (const how of Object.keys(HOW)) {
     const rows = result.rows.filter((row) => row.how === how);
@@ -1337,6 +1402,26 @@ const FLAGS = {
   "--starter": "switch",
 };
 
+// The members of a workspace as the root declares them, in words.
+const declaredLines = (declared) => [
+  `workspace: the root keeps the one design folder; the library is ${declared.library}, the screens are in ${declared.apps.join(", ") || "no package"}`,
+  `  ${FILES.theme} names them, the stylesheet ${declared.stylesheet} and the root as the folder of the source`,
+];
+
+// The root of a workspace declares its members in the tool data, beside what that already says.
+function declareWorkspace(root, declared) {
+  const theme = JSON.parse(read(root, FILES.theme) ?? "{}");
+  const data = {
+    version: 1,
+    ...theme,
+    stylesheet: theme.stylesheet ?? declared.stylesheet,
+    [SOURCE_KEY]: theme[SOURCE_KEY] ?? ".",
+    workspace: { library: declared.library, apps: declared.apps },
+  };
+  mkdirSync(path.join(root, path.dirname(FILES.theme)), { recursive: true });
+  writeFileSync(path.join(root, FILES.theme), renderJson(data, lineWidth(root)));
+}
+
 function main(args) {
   const call = readCall(args, FLAGS);
   if (call.problem) return refuse(call.problem, USAGE);
@@ -1344,12 +1429,26 @@ function main(args) {
   const root = call.target;
   const dryRun = call.flags["--dry-run"] === true;
   const list = (flag) => (call.flags[flag] ?? "").split(",").filter(Boolean);
-  // The root of a workspace holds nothing to adopt: the packages are named, and nothing is written.
-  const space = workspaceOf(root);
-  if (space) throw new Refusal(`${workspaceLines(space).join("\n")}\nNothing was written`);
   // A ledger a newer plugin wrote is never written over by this one.
   const newer = newerLedgers(root);
   if (newer.length > 0) throw new Refusal(`${newer.join("; ")}. Nothing was written`);
+  // The root of a workspace keeps the one design folder of the repository (spec 0026, answer 1a):
+  // it declares its members first, and is then read as any repository. A workspace with no
+  // package that keeps a stylesheet of its own has no library to name: nothing is written.
+  const space = workspaceOf(root);
+  let members = null;
+  if (space) {
+    const declared = workspaceDeclaration(space);
+    if (!declared) throw new Refusal(`${workspaceLines(space).join("\n")}\nNothing was written`);
+    const said = declaredLines(declared);
+    if (dryRun) {
+      return void stdout.write(
+        `${said.join("\n")}\nthe root declares its members first, and is then read as any repository\npreview only: nothing was written\n`,
+      );
+    }
+    declareWorkspace(root, declared);
+    members = { declared, said };
+  }
   let result;
   try {
     result = adoption(root, {
@@ -1362,7 +1461,7 @@ function main(args) {
   } catch (error) {
     throw new Refusal(error.message);
   }
-  const lines = [...report(result), "", "files:"];
+  const lines = [...(members ? [...members.said, ""] : []), ...report(result), "", "files:"];
   const written = writeFiles(root, result.files, dryRun);
   for (const line of written) lines.push(`  ${line}`);
   if (written.length === 0) lines.push("  nothing to write");
@@ -1380,7 +1479,12 @@ function main(args) {
   );
   return finish({
     json: call.json,
-    result: { dry_run: dryRun, ...facts, files: writtenFiles(written) },
+    result: {
+      dry_run: dryRun,
+      ...(members ? { workspace: members.declared } : {}),
+      ...facts,
+      files: writtenFiles(written),
+    },
     text: `${lines.join("\n")}\n`,
     work: result.person.length > 0,
   });

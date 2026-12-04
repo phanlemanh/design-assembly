@@ -771,6 +771,13 @@
       "scripts": "05f0ae99b1c5f617047ca140d1bf4bca06fbd2e6",
       "tool": "85257cbb56f3c21601576c4f9ccb8308b09fc799",
       "note": "The audit says, with --parts, how far a repository reaches each of the seven parts of the design system release, one line a part: reached, on the plugin's fallback (not declared yet), or not reached, with the reason. It writes nothing itself and runs no make: the gate's checks are this plugin's, run in memory. Git is read with several commands (rev-parse, merge-base, ls-tree, show, diff, ls-files, check-ignore, log), no lock taken, the index read through a copy so a refresh never reaches it, and nothing fetched, not in a shallow clone nor for an object a partial clone left out. The checks of a lint decision run the repository's own eslint config in a child process, and that config is the repository's code, so the command cannot promise it only reads. For this the tool's state reader takes a switch that fetches nothing and reads the index through a copy, off by default, so the tool a repository receives behaves as before. Nothing a repository holds changes, and the gate stays green."
+    },
+    {
+      "version": "0.119.0",
+      "templates": "17f069b02a36ee73e18abeee551828873741a0d2",
+      "scripts": "29b7b10ad0c60593c6c35a0a20b8a92b328c7ef5",
+      "tool": "02944d92cc90f6845121f9c48a44937f793210ae",
+      "note": "The foundation is decided once for a repository (spec 0026). Each page under design/patterns names, in khuon.source, where its template comes from, by a fixed ladder: the source the owner named, the repository's running screens, a registry it declares, then the plugin's own templates. adopt --starter lays the frame, a record sheet that slides in from the right over the dimmed list, the list template and a row of the intake ledger for each need, asking nobody; pages the repository already had are kept byte for byte as its running source. Once laid, the screen-kinds check holds every page to a source and every named block to a row of the intake ledger. The frame part of audit --parts reads the sources: a named, running or registry frame reaches it, the plugin's frame is the declared fallback, and a frame of the repository's own is one that draws a navigation, header or aside. The brief names the template of the screen's kind, or the command that lays the foundation. At the root of a workspace adopt now keeps one design folder, declaring the library and the apps in design/theme.json; the library's folder is the member's, and the component manifest covers every member. A repository that never lays the foundation is held as before."
     }
   ]
 }

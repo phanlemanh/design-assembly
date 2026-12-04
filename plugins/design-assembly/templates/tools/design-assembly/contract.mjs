@@ -720,7 +720,9 @@ export const LEDGERS = {
   "screen-kinds": {
     folder: "design/patterns",
     question: "how a screen of each kind is built",
-    born: BORN.firstEntry,
+    // From the floor (spec 0026): the plugin's owned frame and templates, where no other source
+    // gives them, are laid with the other ledgers a repository has from birth.
+    born: BORN.floor,
     writer: "a person",
     // The acceptance kit defines the page and has no version for it.
     version: null,
@@ -732,7 +734,23 @@ export const LEDGERS = {
       // `modes` and `slots` are the plugin's own machine-read part of the template.
       khuon: required({
         type: "object",
-        fields: { ten: required(text), modes: { type: "array" }, slots: { type: "array" } },
+        fields: {
+          ten: required(text),
+          modes: { type: "array" },
+          slots: { type: "array" },
+          // Where the template comes from (spec 0026): one of the four kinds, and what it names.
+          source: {
+            type: "object",
+            fields: {
+              kind: required({ ...text, values: ["named", "running", "registry", "plugin"] }),
+              need: text,
+              block: text,
+              registry: text,
+              file: text,
+              pin: text,
+            },
+          },
+        },
         open: true,
       }),
       nhan_dien: required({ type: "array|string|object" }),

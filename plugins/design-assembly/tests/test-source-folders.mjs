@@ -158,7 +158,7 @@ function workspace() {
   return { root, web };
 }
 
-test("at the root of a workspace every command names the packages to aim at, and adopting writes nothing", () => {
+test("at the root of a workspace every reader names the packages to aim at, and a preview of adopting writes nothing", () => {
   const { root } = workspace();
   const before = snapshot(root);
   for (const script of ["audit.mjs", "status.mjs", "inventory.mjs"]) {
@@ -182,9 +182,19 @@ test("at the root of a workspace every command names the packages to aim at, and
     assert.match(said.stdout, /aim at one with --target, as --target apps\/web/, script);
   }
   assert.match(run("find.mjs", ["--target", root, "save"], listIn()).stdout, /^workspace: /m);
-  const adopted = run("adopt.mjs", ["--target", root, "--product-type", "application"], listIn());
-  assert.equal(adopted.status, 2);
-  assert.match(adopted.stderr, /workspace of 3 package\(s\)[\s\S]*Nothing was written/);
+  // Spec 0026, answer 1a: adopting at the root declares the members first; a preview says so and
+  // writes nothing.
+  const adopted = run(
+    "adopt.mjs",
+    ["--target", root, "--product-type", "application", "--dry-run"],
+    listIn(),
+  );
+  assert.equal(adopted.status, 0, adopted.stderr);
+  assert.match(
+    adopted.stdout,
+    /^workspace: the root keeps the one design folder; the library is packages\/ui/m,
+  );
+  assert.match(adopted.stdout, /preview only: nothing was written/);
   assert.deepEqual(snapshot(root), before);
 });
 

@@ -641,3 +641,91 @@ test("the rules page names a typeface the build's font loader sets, and cites th
   assert.doesNotMatch(type, /generated block/);
   assert.match(type, /`src\/app\/globals\.css`/);
 });
+
+// Spec 0026, test 5 (answer 1a): at the root of a workspace, with the screens in an application
+// package, the component library in another and the pages of the templates at the root, adopting
+// writes one design folder at the root. Its component ledger covers every member, and the pages
+// the repository already had are kept byte for byte.
+const SCREEN = (name) => `export function ${name}() {\n  return <main />;\n}\n`;
+const CARD = [
+  'import * as React from "react";',
+  "",
+  'export function Card(props: React.ComponentProps<"div">) {',
+  "  return <div {...props} />;",
+  "}",
+  "",
+].join("\n");
+const RECORD_PAGE = [
+  "---",
+  "nhom: ngan-ban-ghi",
+  "doi_tuong: [deal]",
+  "khuon:",
+  "  ten: RecordSheetFrame",
+  "  nhap: apps/web/components/record-sheet.tsx",
+  "nhan_dien:",
+  "  - apps/web/components/record-sheet.tsx",
+  "mau_dang_chay:",
+  "  tep: apps/web/components/record-sheet.tsx",
+  "khe_bat_buoc: [title]",
+  "cam_ngoai_khuon: [Sheet]",
+  "ngoai_le: []",
+  "---",
+  "",
+  "Ngăn bản ghi của repo, viết tay.",
+  "",
+].join("\n");
+
+test("spec 0026: at the root of a workspace adopting writes one design folder, its component ledger covers every member, the pages kept", () => {
+  const dir = folder({
+    "package.json": JSON.stringify({
+      name: "suite",
+      private: true,
+      workspaces: ["apps/*", "packages/*"],
+    }),
+    "apps/web/package.json": JSON.stringify({ name: "web", private: true }),
+    "apps/web/components.json": JSON.stringify({
+      tailwind: { css: "../../packages/ui/src/styles/globals.css" },
+      aliases: { components: "@/components", ui: "@suite/ui/components" },
+    }),
+    "apps/web/app/page.tsx": SCREEN("Home"),
+    "apps/web/components/record-sheet.tsx": SCREEN("RecordSheetFrame"),
+    "packages/ui/package.json": JSON.stringify({ name: "@suite/ui", private: true }),
+    "packages/ui/components.json": JSON.stringify({
+      tailwind: { css: "src/styles/globals.css" },
+      aliases: { components: "@/components", ui: "@/components/ui" },
+    }),
+    "packages/ui/src/styles/globals.css": withoutBlock(own("src/index.css")),
+    "packages/ui/src/components/ui/card.tsx": CARD,
+    "design/patterns/ngan-ban-ghi.md": RECORD_PAGE,
+  });
+  const result = spawnSync(execPath, [ADOPT, "--target", dir, "--product-type", "application"], {
+    encoding: "utf8",
+  });
+  assert.notEqual(result.status, 2, result.stderr);
+  // One design folder, at the root; none inside a member.
+  assert.ok(existsSync(path.join(dir, "design/theme.json")));
+  assert.equal(existsSync(path.join(dir, "packages/ui/design")), false);
+  assert.equal(existsSync(path.join(dir, "apps/web/design")), false);
+  // The root declares its members: the package that keeps the library, the ones that keep screens.
+  const theme = JSON.parse(readFileSync(path.join(dir, "design/theme.json"), "utf8"));
+  assert.equal(theme.workspace?.library, "packages/ui");
+  assert.deepEqual(theme.workspace?.apps, ["apps/web"]);
+  // The component ledger covers the application and the library.
+  const registry = JSON.parse(
+    readFileSync(path.join(dir, "design/component-registry.json"), "utf8"),
+  );
+  const files = registry.components.map((item) => item.file);
+  assert.ok(
+    files.some((file) => file.startsWith("apps/web/")),
+    files.join(", "),
+  );
+  assert.ok(
+    files.some((file) => file.startsWith("packages/ui/")),
+    files.join(", "),
+  );
+  // The page the repository had is kept byte for byte.
+  assert.equal(
+    readFileSync(path.join(dir, "design/patterns/ngan-ban-ghi.md"), "utf8"),
+    RECORD_PAGE,
+  );
+});
