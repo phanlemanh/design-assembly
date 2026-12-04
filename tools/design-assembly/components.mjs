@@ -617,9 +617,10 @@ export function targetProblem(files, min, folder) {
 }
 
 // Why the file is not what the source gives, or null. Compared as data. The reason names the
-// first components that differ, so a person can see which side moved.
+// first components that differ, so a person can see which side moved. `options.writer` is how the
+// repository writes the file again, a make target where its Makefile runs the gate step.
 export function componentsProblem(text, files, file, folder, options = {}) {
-  const again = "run make design-components to write the file again from the source";
+  const again = `run ${options.writer ?? "make design-components"} to write the file again from the source`;
   if (text === null || text === undefined) return `${file} is missing: ${again}`;
   let data;
   try {

@@ -138,6 +138,19 @@ export const readGateStep = (root) => readText(root, GATE_STEP);
 export const joinsMkFiles = (makefile) =>
   typeof makefile === "string" && pattern("include-mk").test(makefile);
 
+// The targets of the gate step a person or a builder runs by hand after a change, each with the
+// line the gate step runs for it. A repository whose Makefile reads every mk file runs a target; one
+// that keeps no Makefile has no gate step, and runs the same line itself.
+export const WRITERS = {
+  "design-tokens": "node tools/design-assembly/tokens.mjs --write",
+  "design-exports": "node tools/design-assembly/exports.mjs --write",
+  "design-components": "node tools/design-assembly/components.mjs --write",
+  "design-columns": "node tools/design-assembly/columns.mjs --write",
+};
+// How the repository whose Makefile is `makefile` (null where it keeps none) runs one of them.
+export const writerCommand = (makefile, target) =>
+  joinsMkFiles(makefile) ? `make ${target}` : WRITERS[target];
+
 // Whether `make check` runs CHECK_TARGETS (or design-assembly itself), directly or through the
 // targets it depends on: a gate may write `check: check-quick check-heavy` and
 // `check-quick: $(CHECK_TARGETS)`. Only prerequisites count, not a comment after `##` or `#`.

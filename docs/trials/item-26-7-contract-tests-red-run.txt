@@ -1,0 +1,208 @@
+✖ 26.7, 1: on a workspace with no ledger of screens, --chosen declares the list, and the gate reads it (939.257958ms)
+✖ 26.7, 1: on that workspace an easy question is sent to --chosen, and the --chosen it names is written (1720.547666ms)
+✖ 26.7, 2: a component a builder adds is named by the gate with the command this repository runs, and that command makes it green (941.888791ms)
+✖ 26.7, 2: the rules page of a repository with no Makefile names its own gate and writers, and says to run the gate before a commit (257.467125ms)
+✖ 26.7, 3: a plugin older than the repository's stamp says so and stops, writing nothing (1042.294208ms)
+✖ 26.7, 3: the rules page sends the builder to the plugin the repository adopted, by its stamp (255.316083ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5303.20875
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:113:1
+✖ 26.7, 1: on a workspace with no ledger of screens, --chosen declares the list, and the gate reads it (939.257958ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --screen: this repository keeps no ledger of screens (design/screens.yaml), so there is no screen campaign-sheet to ask about. Nothing was written
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:129:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:144:1
+✖ 26.7, 1: on that workspace an easy question is sent to --chosen, and the --chosen it names is written (1720.547666ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --screen: this repository keeps no ledger of screens (design/screens.yaml), so there is no screen campaign-sheet to ask about. Nothing was written
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:172:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:201:1
+✖ 26.7, 2: a component a builder adds is named by the gate with the command this repository runs, and that command makes it green (941.888791ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /make design-components/. Input:
+  
+  'design-assembly: 2 problem(s)\n' +
+    '  component-manifest: design/component-registry.json is not what . gives (ActivitySheet is not in the file; Home differs): the source is where a component changes, so run make design-components to write the file again from the source\n' +
+    '  ledger-shapes: apps/web/components/activity-sheet.tsx holds ActivitySheet, a component this branch adds with no row of the intake ledger: look in the stores first with find, then take it in with intake --need KEY, which makes it by hand only with --by-hand --why\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:217:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: 2 problem(s)\n  component-manifest: design/component-registry.json is not what . gives (ActivitySheet is not in the file; Home differs): the source is where a component changes, so run make design-components to write the file again from the source\n  ledger-shapes: apps/web/components/activity-sheet.tsx holds ActivitySheet, a component this branch adds with no row of the intake ledger: look in the stores first with find, then take it in with intake --need KEY, which makes it by hand only with --by-hand --why\n',
+    expected: /make design-components/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:225:1
+✖ 26.7, 2: the rules page of a repository with no Makefile names its own gate and writers, and says to run the gate before a commit (257.467125ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /`make [a-z-]+`/. Input:
+  
+  '---\n' +
+    'paths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n' +
+    '---\n' +
+    '\n' +
+    '# Design rules the gate holds\n' +
+    '\n' +
+    '`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\n' +
+    'the decision and what is wrong. `design/decisions.yaml` lists every design decision of this\n' +
+    'repository and what holds it. This page is written by the design-assembly scripts: do not edit\n' +
+    'it.\n' +
+    '\n' +
+    'The ledgers of this repository are in `design/`, at the root of the workspace, beside the\n' +
+    '`.claude/` folder of this page: one for every member (apps/web, packages/ui).\n' +
+    'Open your session here, at the root, to build a screen of any member.\n' +
+    '\n' +
+    '## Type\n' +
+    '\n' +
+    '- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n' +
+    "- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner's answer in the guide, never a class.\n" +
+    '\n' +
+    '## Questions only the owner answers\n' +
+    '\n' +
+    '- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n' +
+    '- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n' +
+    "- A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n" +
+    '\n' +
+    '## No check holds these: a person reviews them\n' +
+    '\n' +
+    '- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n' +
+    '\n' +
+    '## After a change\n' +
+    '\n' +
+    '- A value in the stylesheet changed: run `make design-tokens`.\n' +
+    '- A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n' +
+    "- A component a screen needs that `design/component-registry.json` does not have is written in the component library's folder, never in the screen's own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n" +
+    '- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:228:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\nThe ledgers of this repository are in `design/`, at the root of the workspace, beside the\n`.claude/` folder of this page: one for every member (apps/web, packages/ui).\nOpen your session here, at the root, to build a screen of any member.\n\n## Type\n\n- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner\'s answer in the guide, never a class.\n\n## Questions only the owner answers\n\n- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n- A new kind of screen and the brand colour are the owner\'s alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n\n## No check holds these: a person reviews them\n\n- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n\n## After a change\n\n- A value in the stylesheet changed: run `make design-tokens`.\n- A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n- A component a screen needs that `design/component-registry.json` does not have is written in the component library\'s folder, never in the screen\'s own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n',
+    expected: /`make [a-z-]+`/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:236:1
+✖ 26.7, 3: a plugin older than the repository's stamp says so and stops, writing nothing (1042.294208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /0\.122\.0/. Input:
+  
+  'design-assembly: --screen: this repository keeps no ledger of screens (design/screens.yaml), so there is no screen campaign-sheet to ask about. Nothing was written\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:252:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: --screen: this repository keeps no ledger of screens (design/screens.yaml), so there is no screen campaign-sheet to ask about. Nothing was written\n',
+    expected: /0\.122\.0/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-on-any-repo.mjs:260:1
+✖ 26.7, 3: the rules page sends the builder to the plugin the repository adopted, by its stamp (255.316083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /design\/tool-stamp\.json/. Input:
+  
+  '---\n' +
+    'paths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n' +
+    '---\n' +
+    '\n' +
+    '# Design rules the gate holds\n' +
+    '\n' +
+    '`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\n' +
+    'the decision and what is wrong. `design/decisions.yaml` lists every design decision of this\n' +
+    'repository and what holds it. This page is written by the design-assembly scripts: do not edit\n' +
+    'it.\n' +
+    '\n' +
+    'The ledgers of this repository are in `design/`, at the root of the workspace, beside the\n' +
+    '`.claude/` folder of this page: one for every member (apps/web, packages/ui).\n' +
+    'Open your session here, at the root, to build a screen of any member.\n' +
+    '\n' +
+    '## Type\n' +
+    '\n' +
+    '- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n' +
+    "- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner's answer in the guide, never a class.\n" +
+    '\n' +
+    '## Questions only the owner answers\n' +
+    '\n' +
+    '- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n' +
+    '- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n' +
+    "- A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n" +
+    '\n' +
+    '## No check holds these: a person reviews them\n' +
+    '\n' +
+    '- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n' +
+    '\n' +
+    '## After a change\n' +
+    '\n' +
+    '- A value in the stylesheet changed: run `make design-tokens`.\n' +
+    '- A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n' +
+    "- A component a screen needs that `design/component-registry.json` does not have is written in the component library's folder, never in the screen's own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n" +
+    '- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-contract/plugins/design-assembly/tests/test-builder-on-any-repo.mjs:263:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\nThe ledgers of this repository are in `design/`, at the root of the workspace, beside the\n`.claude/` folder of this page: one for every member (apps/web, packages/ui).\nOpen your session here, at the root, to build a screen of any member.\n\n## Type\n\n- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner\'s answer in the guide, never a class.\n\n## Questions only the owner answers\n\n- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n- A new kind of screen and the brand colour are the owner\'s alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n\n## No check holds these: a person reviews them\n\n- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n\n## After a change\n\n- A value in the stylesheet changed: run `make design-tokens`.\n- A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.\n- A component a screen needs that `design/component-registry.json` does not have is written in the component library\'s folder, never in the screen\'s own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.\n- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n',
+    expected: /design\/tool-stamp\.json/,
+    operator: 'match',
+    diff: 'simple'
+  }

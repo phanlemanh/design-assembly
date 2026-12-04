@@ -101,8 +101,14 @@ export function buildColumns(table, displays) {
 }
 
 // Why the derived file is not what the table and the data model give, or null.
-export function columnsProblem(text, typesText, displays, file = COLUMNS_FILE) {
-  const again = "run make design-columns to write the file again";
+export function columnsProblem(
+  text,
+  typesText,
+  displays,
+  file = COLUMNS_FILE,
+  writer = "make design-columns",
+) {
+  const again = `run ${writer} to write the file again`;
   if (typesProblem(typesText, displays)) return null; // said once, by the check on the table
   if (text === null || text === undefined) return `${file} is missing: ${again}`;
   let data;

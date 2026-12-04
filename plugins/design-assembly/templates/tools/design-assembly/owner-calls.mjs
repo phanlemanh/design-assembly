@@ -733,6 +733,7 @@ const waitingProblem = (waiting) =>
 // them; without it, the usual folders.
 // `registry`, `behaviors` and `screens` are the texts of the component ledger, the behaviours page
 // and the ledger of screens (null where there is none): the three machine counts (spec 0024, 6a).
+// `writer` is how the repository writes its component ledger again, as its gate runs it.
 export function sheetProblem({
   ledger,
   branch,
@@ -744,6 +745,7 @@ export function sheetProblem({
   registry = null,
   behaviors = null,
   screens = null,
+  writer = "make design-components",
 }) {
   const rows = ledger ?? [];
   const problems = [];
@@ -774,7 +776,15 @@ export function sheetProblem({
   // The usual folders always, and the parts the settings give where they are known.
   const isLibrary = (file) => vendor(file) || inLibrary(file, library ?? []);
   problems.push(
-    ...countedProblems({ branch, sources: sources ?? {}, isLibrary, registry, behaviors, screens }),
+    ...countedProblems({
+      branch,
+      sources: sources ?? {},
+      isLibrary,
+      registry,
+      behaviors,
+      screens,
+      writer,
+    }),
   );
   for (const [id, around] of Object.entries(bypasses(sources, isLibrary))) {
     if (decided.has(id) && around.count > 0) {
@@ -810,14 +820,14 @@ const ALWAYS_TOLD = new Set(["ready"]);
 const SCREENS_FILE = "design/screens.yaml";
 const BEHAVIOURS_FILE = "design/behaviors.md";
 
-function countedProblems({ branch, sources, isLibrary, registry, behaviors, screens }) {
+function countedProblems({ branch, sources, isLibrary, registry, behaviors, screens, writer }) {
   const changed = (branch?.sources_changed ?? []).filter(
     (file) => typeof sources[file] === "string" && !isLibrary(file),
   );
   return [
     ...changed.flatMap((file) => styleColours(file, sources[file])),
     ...unregistered(changed, sources, isLibrary, registry),
-    ...writtenOutside(changed, sources, registry, isLibrary),
+    ...writtenOutside(changed, sources, registry, isLibrary, writer),
     ...untoldStates(branch?.screens_touched ?? [], behaviors, screens),
   ];
 }
@@ -959,7 +969,7 @@ const usesTag = (text, name) =>
 // component ledger does not have (spec 0027, answer 2a): every component a build writes goes into
 // the library and the ledger, so the next screen with the same need takes it. A component the
 // ledger has for the same need, by the last word of its name, is named.
-function writtenOutside(changed, sources, registry, isLibrary) {
+function writtenOutside(changed, sources, registry, isLibrary, writer = "make design-components") {
   if (registry === null || changed.length === 0) return [];
   let known;
   try {
@@ -984,7 +994,7 @@ function writtenOutside(changed, sources, registry, isLibrary) {
         if (users.length === 0) continue;
         const near = known.filter((other) => needWord(other) === needWord(name));
         found.push(
-          `${file}:${index + 1}: ${name} is a component this branch writes outside the library, used by ${users.join(", ")}, and the component ledger does not have it; move it into the library, record it in the intake ledger, and run make design-components${near.length > 0 ? `, or use ${near.slice(0, 3).join(", ")}, which the ledger has for the same need` : ""}`,
+          `${file}:${index + 1}: ${name} is a component this branch writes outside the library, used by ${users.join(", ")}, and the component ledger does not have it; move it into the library, record it in the intake ledger, and run ${writer}${near.length > 0 ? `, or use ${near.slice(0, 3).join(", ")}, which the ledger has for the same need` : ""}`,
         );
       }
     });

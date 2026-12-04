@@ -136,6 +136,7 @@ import {
   readPackage,
   scriptGateProblem,
   scriptThatCannotFail,
+  writerCommand,
 } from "./host-make.mjs";
 import { tokensProblem } from "./tokens.mjs";
 import { exportProblem, inputsOf, typeOf, unlistedProblems, withManifest } from "./exports.mjs";
@@ -651,7 +652,13 @@ const KINDS = {
   // The design tokens file says what the stylesheet says: it was written from it, not by hand.
   tokens: {
     run(state, check) {
-      return tokensProblem(state.files?.[check.file], state, check.file, state.stylesheet);
+      return tokensProblem(
+        state.files?.[check.file],
+        state,
+        check.file,
+        state.stylesheet,
+        writerCommand(state.makefile, "design-tokens"),
+      );
     },
     // A new theme variable is a new token: the file on disk no longer matches.
     change(state) {
@@ -689,6 +696,8 @@ const KINDS = {
       const read = check.own ?? check.folder;
       const files = state.folders?.[read] ?? {};
       return componentsProblem(state.files?.[check.file], files, check.file, read, {
+        // How this repository writes the file again: a make target, or the tool's own line.
+        writer: writerCommand(state.makefile, "design-components"),
         // Where the library shares its folder, the guide listed its parts one by one.
         library: check.library ?? [check.folder, ...(check.libraries ?? [])],
         pages: check.pages ? (state.pages?.[check.pages] ?? {}) : {},
@@ -965,7 +974,13 @@ const KINDS = {
   columns: {
     run(state, check) {
       const types = state.files?.[check.types];
-      return columnsProblem(state.files?.[check.file], types, state.displays ?? {}, check.file);
+      return columnsProblem(
+        state.files?.[check.file],
+        types,
+        state.displays ?? {},
+        check.file,
+        writerCommand(state.makefile, "design-columns"),
+      );
     },
     // One more typed field in the data model: the file on disk no longer matches.
     change(state, check) {
@@ -1542,6 +1557,7 @@ const KINDS = {
         registry: check.registry ? (state.files?.[check.registry] ?? null) : null,
         behaviors: check.behaviors ? (state.files?.[check.behaviors] ?? null) : null,
         screens: check.behaviors ? (state.files?.[LEDGERS.screens.file] ?? null) : null,
+        writer: writerCommand(state.makefile, "design-components"),
       });
     },
     notes: (state) => branchNotes(state.branch ?? null),

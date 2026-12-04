@@ -2033,10 +2033,21 @@ function colourRules(checks, blueprint) {
   ];
 }
 
+// The commands a rules page names where nothing says otherwise: the gate step's make targets.
+const MAKE_COMMANDS = {
+  gate: "make design-assembly",
+  whole: "make check",
+  writer: (target) => `make ${target}`,
+};
+
 // `facts.buttons` is whether the ledger of screens gives some screen a button for an action;
 // `facts.fonts` and `facts.stylesheet`, what the build loads and the stylesheet, for the typeface.
+// `facts.commands` is how the repository runs its gate and writes its derived files again
+// (pageCommands of script-gate.mjs): make targets unless it keeps no Makefile.
 export function rulesPage(checks, has, blueprint = null, facts = {}) {
   const held = (id) => id in checks;
+  const commands = facts.commands ?? MAKE_COMMANDS;
+  const run = (target) => `\`${commands.writer(target)}\``;
   // Where a screen is entered in the ledger: its own file, or the one file every screen shares.
   const inFragments = Object.values(checks)
     .flat()
@@ -2057,10 +2068,16 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     "",
     "# Design rules the gate holds",
     "",
-    "`make design-assembly` checks what this page lists, and `make check` runs it. A failure names",
+    `\`${commands.gate}\` checks what this page lists${commands.whole ? `, and \`${commands.whole}\` runs it` : ""}. Run it before every`,
+    "commit: a change whose build and tests pass is not done while it is red. A failure names",
     "the decision and what is wrong. `design/decisions.yaml` lists every design decision of this",
     "repository and what holds it. This page is written by the design-assembly scripts: do not edit",
     "it.",
+    "",
+    "The `/design-assembly:<name>` commands this page names are those of the plugin this",
+    `repository adopted, the version \`${STAMP}\` names: run them through the skills of the`,
+    "plugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy",
+    "older than that version says so and stops.",
     ...(facts.workspace
       ? [
           "",
@@ -2097,7 +2114,7 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     held("display-kind") &&
       "A column shows a field of the data model. The field names its column type once: a `display` key on its property in `ontology/entities/`, with a type listed in `design/column-types.json`.",
     held("column-align") &&
-      "To add a column: give the property its `display` key, run `make gen` and `make design-columns`, add the header to the repository's words, then use the field in the screen.",
+      `To add a column: give the property its \`display\` key, run \`make gen\` and ${run("design-columns")}, add the header to the repository's words, then use the field in the screen.`,
     held("column-align") &&
       (typed
         ? "Build the table from `TypedTable`, `TypedRow`, `TypedHead` and `TypedCell` (`src/components/ui/typed-table.tsx`). They take alignment, width and row height from the column type."
@@ -2270,14 +2287,14 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
       `A control is at least ${target}px high. Do not add a smaller size to a component, and do not shrink one in a screen.`,
   ]);
   section("After a change", [
-    held("design-tokens") && "A value in the stylesheet changed: run `make design-tokens`.",
+    held("design-tokens") && `A value in the stylesheet changed: run ${run("design-tokens")}.`,
     held("component-manifest") &&
-      "A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.",
+      `A component you add or change, or one of its variants: run ${run("design-components")}, and commit the file it writes with the component. Look a component and its variants up in \`design/component-registry.json\` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.`,
     held("component-manifest") &&
-      "A component a screen needs that `design/component-registry.json` does not have is written in the component library's folder, never in the screen's own folder: take it in for its need with `/design-assembly:intake --need KEY --screen ID`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run `make design-components`. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.",
+      `A component a screen needs that \`design/component-registry.json\` does not have is written in the component library's folder, never in the screen's own folder: take it in for its need with \`/design-assembly:intake --need KEY --screen ID\`, which takes the top of the ladder and declares it, or makes it by hand with its reason when nothing answers; then run ${run("design-components")}. The next screen with the same need takes it from there. The gate fails on a component a branch writes outside the library that a screen uses and the ledger does not have.`,
     held("column-align") &&
-      "A field's column type or the table of column types changed: run `make design-columns`.",
-    "Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.",
+      `A field's column type or the table of column types changed: run ${run("design-columns")}.`,
+    `Never edit by hand the files those commands write, \`design/theme.json\`, \`tools/design-assembly/\`${commands.whole ? " or `mk/design-assembly.mk`" : ""}.`,
   ]);
   return `${lines.join("\n")}\n`;
 }

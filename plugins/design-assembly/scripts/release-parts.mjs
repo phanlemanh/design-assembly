@@ -76,7 +76,7 @@ import {
 import { ownedFileOf, RULES_PAGE } from "./apply.mjs";
 import { ownFrameOf } from "./foundation.mjs";
 import { FEWEST, FIXED_SECTION, principlesOf } from "./principles.mjs";
-import { readStamp, STAMP, TOOL_COPY, treeHash, VERSION } from "./stamp.mjs";
+import { isForward, readStamp, STAMP, TOOL_COPY, treeHash, VERSION } from "./stamp.mjs";
 
 // The three states, by the words the spec gives them.
 export const STATES = { reached: "tới", fallback: "lùi", missing: "chưa tới" };
@@ -777,11 +777,7 @@ export function stampVersions(root, now) {
 
 // Whether a step of the stamp goes forward: a step back (a merge that brought an older stamp
 // in) is no upgrade, and owes no entry.
-export function isForward(from, to) {
-  const [a, b] = [from, to].map((one) => String(one).split(".").map(Number));
-  const at = a.findIndex((part, index) => part !== b[index]);
-  return at !== -1 && (b[at] ?? 0) > (a[at] ?? 0);
-}
+export { isForward };
 
 // The steps of the stamp git keeps, oldest first, read against the release notes: `before`, how
 // many forward steps came before the notes began (to the version the setup marks, or the end of

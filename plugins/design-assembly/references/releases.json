@@ -799,6 +799,13 @@
       "scripts": "90a6930e8d5a089c33ce5419809cd4fb87219196",
       "tool": "9d81abcb421da9d1c889cbd3d9e756c6741d6830",
       "note": "The system that evolves (spec 0029). A builder who finds a rule outdated proposes its change through one lane: decide --propose --rule decision:ID|structure:ENTITY/TASK|choice:KEY --to --why --screen writes a proposal to the waiting list, keeps building by the rule as it stands, and the owner answers it on the decision sheet; taken, the rule changes and its other screens turn red until moved; refused, a row records why. Each row the plugin holds in the decisions ledger says what it serves (shape 2, raised only when such a row is written). design/release-notes.md stays in the repository, newest first, written by setup, upgrade, decide, change and structure-record; a new gate line release-notes is red on a branch that changes a rule and adds no entry; the version part of the seven-part release is reached when every step of the stamp has its entry. structure-record takes --on YYYY-MM-DD. status counts proposals raised, taken, refused and waiting, and complaints repeated. After review: only «nhận» (nhan, taken), alone or before «:» or «,», takes a proposal, any other answer refuses it; writing serves and raising the ledger's shape is no change of a rule for the release-notes check; the first entry of a repository upgraded before the notes marks those steps as one before-notes range and says how many, never a step back, and P7 reaches on the steps since; an upgrade at the same version adds no entry; today is the local day."
+    },
+    {
+      "version": "0.123.0",
+      "templates": "e0f2d9549519b3749b38fb07f167feeceef93efd",
+      "scripts": "f1e31823dce34c09ef35cc92a269c356ad94b09c",
+      "tool": "976418edfea13036c88cdf14865d7e20e97df3da",
+      "note": "The builder's contract on any repository (item 26.7). decide --chosen declares a list on a repository that keeps no ledger of screens yet, by the screen id the builder gives, and says so; an easy question that --ask sends back now names a call that works there. The gate and the rules page name the commands the repository has: a make target where its Makefile runs the gate step, else the tool's own line (node tools/design-assembly/components.mjs --write, and the same for tokens and columns) and the gate's package script; the rules page says to run the gate before every commit and to commit the component ledger with the component. Every command reads the tool stamp first: a plugin older than the version the repository adopted names both versions and stops, writing nothing; help is still help."
     }
   ]
 }

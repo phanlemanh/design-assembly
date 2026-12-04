@@ -11,6 +11,7 @@ import {
   PACKAGE_FILE,
   readPackage,
   withCheckScript,
+  WRITERS,
 } from "../templates/tools/design-assembly/host-make.mjs";
 
 // Where the acceptance kit keeps what it is told of a repository, and the key under which its
@@ -99,13 +100,34 @@ function withKitLine(text, command) {
   return lines.join("\n");
 }
 
+// How a person or a builder runs the gate's script: with the package manager the repository
+// names, else the check's own line.
+export function gateRun(root, host) {
+  const manager = managerOf(root);
+  return manager ? `${manager} run ${host.name}` : CHECK_COMMAND;
+}
+
+// The commands the rules page names, for where the gate is: the gate, the whole gate of the
+// repository where it has one, and how each file the tool derives is written again. Make targets
+// where the Makefile runs the gate step; the package script and the tool's own lines where the
+// repository keeps no Makefile, which has neither make nor the gate step.
+export function pageCommands(root, host) {
+  if (host?.kind !== "script") {
+    return {
+      gate: "make design-assembly",
+      whole: "make check",
+      writer: (target) => `make ${target}`,
+    };
+  }
+  return { gate: gateRun(root, host), whole: null, writer: (target) => WRITERS[target] };
+}
+
 // What the person is told of the gate, and the kit's file when the gate is written to it: the
 // command they run, and the line the kit needs. The kit's file is written only where it lies in the
 // folder being adopted; one above it is said, and never written.
 export function gateSaid(root, host) {
   if (host.kind !== "script") return { lines: [], files: {} };
-  const manager = managerOf(root);
-  const run = manager ? `${manager} run ${host.name}` : `node tools/design-assembly/check.mjs`;
+  const run = gateRun(root, host);
   const lines = [
     `gate: the package script ${host.name} of ${PACKAGE_FILE} runs this plugin's check (${CHECK_COMMAND}); the repository keeps no Makefile, so none is written. Run it with: ${run}`,
   ];

@@ -12,6 +12,8 @@ import path from "node:path";
 import process, { argv, cwd, stderr, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { olderThanStamp } from "./stamp.mjs";
+
 export const EXIT = { done: 0, work: 1, wrong: 2 };
 
 // The flags every command takes. `switch` takes no value, `value` takes one, `list` may be given
@@ -75,10 +77,15 @@ export function readCall(args, flags = {}, { words: takesWords = false } = {}) {
     return { problem: `${target} is not a folder` };
   }
   const own = Object.fromEntries(Object.entries(found).filter(([flag]) => !(flag in COMMON)));
+  const help = found["--help"] === true || found["-h"] === true;
+  // A plugin older than the one the repository adopted stops before it reads anything; help is
+  // still help.
+  const older = help ? null : olderThanStamp(target);
+  if (older) return { problem: older };
   return {
     target,
     json: found["--json"] === true,
-    help: found["--help"] === true || found["-h"] === true,
+    help,
     flags: own,
     ...(takesWords ? { words } : {}),
   };
