@@ -933,3 +933,26 @@ test("M1 strikes the screen the list of screens loads, drawn under a new name (L
   );
   assert.deepEqual(struckOf(result, "unregistered-component"), { Loaded: "L4", Shown: "L4" });
 });
+
+test("M1 keeps a name bound to an unrelated load() in a file that imports from the list of screens (not L4)", () => {
+  const dir = repo();
+  const base = commit(dir, { ...LEDGERS, ...APP });
+  const head = commit(dir, {
+    "src/report.tsx": [
+      'import { SCREENS } from "@/screens";',
+      'import { plugins } from "./plugins";',
+      "export async function report() {",
+      "  const Chart = await plugins.chart.load();",
+      "  const Extra = await fetchExtra().load();",
+      "  return <Chart count={SCREENS.length}><Extra /></Chart>;",
+      "}",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head });
+  assert.deepEqual(
+    result.kinds["unregistered-component"].found.map((f) => f.what),
+    ["Chart", "Extra"],
+  );
+  assert.deepEqual(struckOf(result, "unregistered-component"), {});
+});

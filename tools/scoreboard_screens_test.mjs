@@ -756,3 +756,31 @@ test("D2: a sample screen that draws no frame is read where the frame stands, th
     JSON.stringify(D2.repo_off),
   );
 });
+
+test("D2: where the frame stands in a sample is the component the frame is given for (thay_cho), not the first forbidden one", () => {
+  const dir = repo();
+  const page = TABLE_PAGE.replace(
+    "cam_ngoai_khuon: [Table]",
+    "cam_ngoai_khuon: [Dialog, Table]\nthay_cho:\n  Table: TypedTable",
+  );
+  // A confirm dialog the sample draws first, then its table.
+  const sample = SAMPLE.replace(
+    "      <h1>Example</h1>",
+    "      <Dialog open={false}><p>Sure?</p></Dialog>\n      <h1>Example</h1>",
+  ).replace("import { Table,", 'import { Dialog } from "@/components/ui/dialog";\nimport { Table,');
+  const base = commit(dir, {
+    "design/patterns/list.md": page,
+    "app/frames/typed-table.tsx": lines(
+      "export function TypedTable({ children }) {",
+      "  return <table>{children}</table>;",
+      "}",
+    ),
+    "app/example/page.tsx": sample,
+  });
+  const head = commit(dir, {
+    "app/customers/page.tsx": typedScreen("<TableHeader /><TableBody />"),
+  });
+  const screens = [{ id: "customers", kind: "list", file: "app/customers/page.tsx" }];
+  const { D2 } = countConsistency({ repo: dir, base, head, screens });
+  assert.equal(D2.counted, 0, JSON.stringify(D2.screens));
+});

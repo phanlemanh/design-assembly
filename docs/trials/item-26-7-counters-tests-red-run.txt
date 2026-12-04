@@ -72,3 +72,33 @@ test at tools/scoreboard_screens_test.mjs:723:1
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
+
+# After the independent review: the red runs before each fix (failing lines as printed)
+
+$ node --test --test-name-pattern='thay_cho' tools/scoreboard_screens_test.mjs
+✖ D2: where the frame stands in a sample is the component the frame is given for (thay_cho), not the first forbidden one
+  AssertionError [ERR_ASSERTION]: [{"id":"customers",...,"off":true,"why":"app/customers/page.tsx lays out TypedTable > TableHeader, TableBody (by role: TypedTable > TableHeader, TableBody) where app/example/page.tsx lays out Dialog (where the frame TypedTable stands) > p (by role: TypedTable > p)"}]
+ℹ pass 0
+ℹ fail 1
+
+$ node --test --test-name-pattern='unrelated load' tools/scoreboard_count_test.mjs
+✖ M1 keeps a name bound to an unrelated load() in a file that imports from the list of screens (not L4)
+    actual: [ 'Extra' ],
+    expected: [ 'Chart', 'Extra' ]
+ℹ pass 0
+ℹ fail 1
+
+$ node --test --test-name-pattern='definition 6|thresholds 7' tools/scoreboard_test.mjs
+✖ thresholds 7 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 6 (0.987125ms)
+✖ definition 6 declares a fifth machine reading of D2, the sample read where the frame stands, the owner can strike; thresholds 7 only point at it (0.298375ms)
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+✖ thresholds 7 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 6 (0.987125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 6,
+    expected: 7,
+✖ definition 6 declares a fifth machine reading of D2, the sample read where the frame stands, the owner can strike; thresholds 7 only point at it (0.298375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 5,
+    expected: 6,

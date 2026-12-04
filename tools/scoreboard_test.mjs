@@ -2,7 +2,7 @@
 // threshold the owner has not settled never judges a run. The consistency measures per case are tested
 // in tools/scoreboard_rules_test.mjs. Run with `node --test tools/scoreboard_test.mjs`.
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
@@ -212,11 +212,9 @@ const RERUN_SHEET = "docs/trials/stage-26-6-rerun-sheet.md";
 
 test("definition 5, answer 21a: a structure cell with no row is a silent decision the machine counts, and no deviation", () => {
   const book = definition();
-  assert.equal(book.version, 5);
-  assert.equal(book.changed_by.words, "Theo khuyến nghị");
-  assert.equal(book.changed_by.on, "2026-12-04");
-  assert.equal(book.changed_by.choice, "21a");
-  assert.equal(book.changed_by.sheet, RERUN_SHEET);
+  // Answer 21a of the re-run sheet made version 5; version 6 keeps it whole.
+  assert.ok(book.version >= 5);
+  assert.ok(existsSync(path.join(ROOT, RERUN_SHEET)));
   const measure = (id) => book.measures.find((m) => m.id === id);
   const cell = measure("M1").counts.find((line) => line.id === "structure-cell-without-row");
   assert.equal(cell.counted_by, "machine");
@@ -332,10 +330,10 @@ test("a run refuses to judge with a proposed threshold, and says which one is no
   assert.ok(!verdicts.some((v) => v.verdict === "sống" || v.verdict === "chết"));
 });
 
-test("thresholds 6 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 5", () => {
+test("thresholds 7 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 6", () => {
   const book = realThresholds();
-  assert.equal(book.version, 6);
-  assert.equal(book.definition_version, 5);
+  assert.equal(book.version, 7);
+  assert.equal(book.definition_version, 6);
   const kept = book.thresholds.filter(
     (t) => t.settled.sheet === "docs/trials/stage-22-threshold-sheet.md",
   );
@@ -620,8 +618,8 @@ test("each run says which definition and threshold versions it was measured by",
     /run-1 .*definition version/,
   );
   assert.match(
-    runProblems([{ id: "run-1", definition_version: 1, thresholds_version: 7 }], book).join("\n"),
-    /thresholds version 7/,
+    runProblems([{ id: "run-1", definition_version: 1, thresholds_version: 99 }], book).join("\n"),
+    /thresholds version 99/,
   );
 });
 
@@ -713,4 +711,24 @@ test("first-time takes need two thirds of the screens on their own, whatever the
     s.C.M2 = 2;
   });
   assert.equal(verdictOf(judge(allSettled(), few), "accepted-first-time").verdict, "chết");
+});
+
+test("definition 6 declares a fifth machine reading of D2, the sample read where the frame stands, the owner can strike; thresholds 7 only point at it", () => {
+  const book = definition();
+  assert.equal(book.version, 6);
+  assert.equal(book.changed_by.item, "26.7");
+  assert.match(book.changed_by.only, /Bản 6 bằng bản 5/);
+  assert.match(book.changed_by.only, /Ngưỡng không đổi/);
+  const d2 = book.measures.find((m) => m.id === "D2");
+  assert.match(d2.definition, /Năm cách đọc của D2 là lựa chọn của máy/);
+  assert.match(d2.definition, /màn mẫu không vẽ khung/);
+  assert.match(d2.definition, /thay_cho/);
+  // Thresholds 7 are thresholds 6 written for definition 6: the same thresholds, word for word.
+  const book7 = realThresholds();
+  assert.equal(book7.version, 7);
+  assert.equal(book7.definition_version, 6);
+  assert.equal(
+    fingerprint({ ...book7, version: 6, definition_version: 5 }),
+    versions().thresholds["6"],
+  );
 });

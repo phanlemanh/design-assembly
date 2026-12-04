@@ -25,8 +25,10 @@
 // A sample screen that draws no frame (it draws the table the page forbids outside the frame) is read,
 // for a screen that draws the frame, where the frame would stand: at the first forbidden component its
 // main render draws, so the two are compared at the same level (item 26.7; the reviewer of the 26.6
-// re-run struck the comparison of a frame with a sample's outermost element by hand, rule L8). Also a
-// choice of the machine the owner can strike; the sample stays off its page in the repository's count.
+// re-run struck the comparison of a frame with a sample's outermost element by hand, rule L8), first
+// at the components the page gives the frame for (thay_cho). A choice of the machine the owner can
+// strike, declared in definition 6 (decision 0173); the sample stays off its page in the repository's
+// count.
 import {
   globPattern,
   KINDS_FOLDER,
@@ -241,16 +243,31 @@ const screenLayout = (repo, file, template, ctx) => {
         }
       : { frame: null, parts: [], roles: [], where: file };
   }
-  // Where the frame would stand in a source that draws none (item 26.7): the first component the page
-  // forbids outside the frame that its main render draws, found as the frame is (a variable, a
-  // component of its own, files down), with its parts. A screen read at the frame is compared with a
-  // sample read there, at the same level, not with the sample's outermost element.
+  // Where the frame would stand in a source that draws none (item 26.7): a component the page forbids
+  // outside the frame that its main render draws, found as the frame is (a variable, a component of
+  // its own, files down), with its parts; first those the page gives the frame for (thay_cho), then
+  // the rest of the forbidden list. A screen read at the frame is compared with a sample read there,
+  // at the same level, not with the sample's outermost element.
   let atFrame = null;
-  if (frames.length > 0 && !first && (template?.forbidden ?? []).length > 0) {
-    const instead = { ...look, frames: template.forbidden, passed: new Set() };
-    const stand = trees
-      .map((tree) => frameIn(instead, source, tree.at, tree.end, FOLLOW, new Map()))
-      .find(Boolean);
+  const outside = template?.forbidden ?? [];
+  if (frames.length > 0 && !first && outside.length > 0) {
+    const givenFor = outside.filter((name) => frames.includes(template.replacements[name]));
+    const standIn = (names) =>
+      names.length === 0
+        ? null
+        : trees
+            .map((tree) =>
+              frameIn(
+                { ...look, frames: names, passed: new Set() },
+                source,
+                tree.at,
+                tree.end,
+                FOLLOW,
+                new Map(),
+              ),
+            )
+            .find(Boolean);
+    const stand = standIn(givenFor) ?? standIn(outside.filter((name) => !givenFor.includes(name)));
     const node = stand ? nodeAt(stand.source.roots, stand.at) : null;
     if (node) {
       atFrame = {

@@ -109,18 +109,34 @@ const iconThroughName = (text, name, imports, icons) => {
 };
 
 // A name the file binds to the screen the list of screens loads: the value of a screen's load(),
-// awaited (const Loaded = await screen.load()) or taken in a then ((Loaded) => …), in a file that
-// imports from the list of screens (src/screens.ts, by any path ending in screens). The screen
-// itself, drawn under a new name: what is registered, not a component the build chose.
+// awaited (const Loaded = await screen.load()) or taken in a then ((Loaded) => …). The screen is
+// one of the list's: what load() is called on starts with a name the file imports from the list of
+// screens (src/screens.ts, by any path ending in screens: pick(…).screen, SCREENS[0]), with a name
+// typed by one of them (screen: Screen), or with a name bound to one of them (const found = pick(…)).
+// The screen itself, drawn under a new name: what is registered, not a component the build chose.
 const SCREEN_LIST_MODULE = /(?:^|\/)screens$/;
+const STEP = String.raw`[A-Za-z_$][\w$]*(?:\([^()]*\)|\[[^\]]*\])?`;
+const RECEIVER = String.raw`(${STEP}(?:\??\.${STEP})*)\??\.load\(`;
 const loadedScreen = (text, name, imports) => {
-  if (![...imports.spec.values()].some((entry) => SCREEN_LIST_MODULE.test(entry.from)))
-    return false;
+  const listed = [...imports.spec.entries()]
+    .filter(([, entry]) => SCREEN_LIST_MODULE.test(entry.from))
+    .map(([local]) => escape(local));
+  if (listed.length === 0) return false;
+  const names = listed.join("|");
+  const ofList = (receiver) => {
+    const root = escape(/^[A-Za-z_$][\w$]*/.exec(receiver)[0]);
+    return (
+      new RegExp(`^(?:${names})$`).test(root) ||
+      new RegExp(`\\b${root}\\s*\\??:\\s*(?:${names})\\b`).test(text) ||
+      new RegExp(`\\b(?:const|let)\\s+${root}\\s*=\\s*(?:await\\s+)?(?:${names})\\b`).test(text)
+    );
+  };
   const named = escape(name);
-  return (
-    new RegExp(`\\b(?:const|let)\\s+${named}\\s*=\\s*await\\s+[\\w$.?]+\\.load\\(`).test(text) ||
-    new RegExp(`\\.load\\([^)]*\\)\\s*\\.then\\(\\s*\\(?\\s*${named}\\s*\\)?\\s*=>`).test(text)
-  );
+  const bound = [
+    new RegExp(`\\b(?:const|let)\\s+${named}\\s*=\\s*await\\s+${RECEIVER}`, "g"),
+    new RegExp(`${RECEIVER}[^)]*\\)\\s*\\.then\\(\\s*\\(?\\s*${named}\\s*\\)?\\s*=>`, "g"),
+  ];
+  return bound.some((re) => [...text.matchAll(re)].some((m) => ofList(m[1])));
 };
 
 // Why one use of a component is not the build's silent decision, or null. `use`: { name, file }.
