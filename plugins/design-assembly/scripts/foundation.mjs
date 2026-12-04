@@ -26,7 +26,8 @@ import { CONFORM_FOLDER } from "../templates/tools/design-assembly/contract.mjs"
 import { readIntakeLedger } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { LEDGER, parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import { joinFound, readFragments } from "../templates/tools/design-assembly/screen-fragments.mjs";
-import { EVERY_ENTITY, readStructure } from "../templates/tools/design-assembly/screen-ledger.mjs";
+import { readStructure } from "../templates/tools/design-assembly/screen-ledger.mjs";
+import { layoutOfRows } from "../templates/tools/design-assembly/patterns.mjs";
 import {
   KINDS_FOLDER,
   PART_UNIT,
@@ -43,7 +44,7 @@ import { readFolder } from "../templates/tools/design-assembly/components.mjs";
 import { sourceFolder } from "../templates/tools/design-assembly/source-folders.mjs";
 import { readPinnedSources } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import { today } from "./asking.mjs";
-import { foundationPieceFiles, ownedFileOf } from "./apply.mjs";
+import { componentsFolder, foundationPieceFiles, ownedFileOf, toastInstalled } from "./apply.mjs";
 import { starterPin } from "./starter-intake.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -76,23 +77,14 @@ const RECORD_LOOKS =
     .layers?.find((layer) => layer.id === "patterns")
     ?.choices?.find((choice) => choice.key === "record_panel")?.options ?? {};
 const DEFAULT_LAYOUT = "beside";
-// How a record opens, by the surface the structure ledger decides for viewing one (spec 0027): a
-// dialog is the sheet over the list, a panel the pane beside it, a page takes the list's place.
-const LAYOUT_OF_SURFACE = { dialog: "over", panel: "beside", page: "in-place" };
-
 // How a record opens, as the owner decided it in the structure ledger's row of viewing a record
-// for every entity; null where no such row says.
+// for every entity (spec 0027); null where no such row says.
 export function decidedRecordLayout(root) {
-  let structure;
   try {
-    structure = readStructure(root);
+    return layoutOfRows(readStructure(root)?.rows);
   } catch {
     return null;
   }
-  const row = (structure?.rows ?? []).find(
-    (item) => String(item?.entity) === EVERY_ENTITY && String(item?.task) === "view",
-  );
-  return LAYOUT_OF_SURFACE[String(row?.surface)] ?? null;
 }
 // The owned frame's file name, which a frame of the repository's own does not draw.
 const OWNED_FRAME = "app-frame";
@@ -312,7 +304,7 @@ const OWNED_PAGES = {
       "`useOpenRecord`. It never builds a sheet, a dialog or a page of its own for a record.",
     ],
   }),
-  [FOUNDATION_NEEDS.table]: ({ screens }) => ({
+  [FOUNDATION_NEEDS.table]: ({ screens, running = null }) => ({
     name: "list",
     unit: "man",
     object: "A screen that shows many items of one type in a table, to find one and work with it.",
@@ -330,6 +322,23 @@ const OWNED_PAGES = {
       "loading, trying again, filtering by name and changing one row in place are the same on every",
       "list. Opening an item is the record sheet's (`record-sheet`).",
     ],
+    // The library's table the screens already draw is the list's frame: one need, one component.
+    ...(running
+      ? {
+          component: "Table",
+          required: [],
+          forbidden: [],
+          reference: running.screen,
+          body: [
+            "## How a screen uses it",
+            "",
+            `A list screen draws its items with the library's \`Table\`, as ${running.screen} does, and loads`,
+            "them with `useList` (`list-load-retry-filter`): loading, trying again, filtering by name and",
+            "changing one row in place are the same on every list. Opening an item is the record sheet's",
+            "(`record-sheet`). A second table component for the same need is not built.",
+          ],
+        }
+      : {}),
   }),
 };
 
@@ -398,11 +407,33 @@ function sourceFor(need, { root, named, registries, ledger, ownFrame, installed,
   if (need === FOUNDATION_NEEDS.frame && ownFrame.length > 0) {
     return { kind: "running", file: ownFrame[0] };
   }
+  // The library's table the screens already draw answers the list: a second table component for
+  // the same need would be laid beside it (the 26.6 re-run, measure D1).
+  const table = need === FOUNDATION_NEEDS.table ? runningTableOf(root) : null;
+  if (table) {
+    return { kind: "running", file: table.file, block: "Table", component: "Table", ...table };
+  }
   for (const registry of registries) {
     const found = fromRegistry(registry, "registry");
     if (found) return found;
   }
   return null;
+}
+
+// The library's table where a screen of the registry draws it: its file, and the first screen that
+// draws it. Null where no screen does, or the library has no table.
+const LIBRARY_TABLE =
+  /import\s*(?:type\s*)?\{[^}]*\bTable\b[^}]*\}\s*from\s*["'][^"']*\/ui\/table["']/;
+function runningTableOf(root) {
+  const registry = read(root, SCREENS);
+  if (registry === null) return null;
+  const screen = screenFiles(registry, readFolder(root, "src"))
+    .map((each) => each.file)
+    .filter(Boolean)
+    .find((file) => LIBRARY_TABLE.test(read(root, file) ?? ""));
+  if (!screen) return null;
+  const file = `${componentsFolder(root)}/table.tsx`;
+  return read(root, file) === null ? null : { file, screen };
 }
 
 // The screens of the registry with no kind of the pages the repository has: the screens the
@@ -559,14 +590,22 @@ export function foundationPlan(
     );
   };
   lay(FOUNDATION_NEEDS.frame, sourceFor(FOUNDATION_NEEDS.frame, context));
+  if (sources[FOUNDATION_NEEDS.frame]?.kind === "plugin" && !toastInstalled(root)) {
+    said.push(
+      `${NEED_WORDS[FOUNDATION_NEEDS.frame]}: laid without the toast, since the repository has no toast package: add it and run the guide again, which installs the toast and the module screens tell results through`,
+    );
+  }
   lay(FOUNDATION_NEEDS.record, sourceFor(FOUNDATION_NEEDS.record, context));
   // The list: the repository's own kinds of screen stand where it has them.
   if (!hasScreenKind) {
     const screens = unkindedScreens(root, kinds);
     const source = sourceFor(FOUNDATION_NEEDS.table, context);
-    lay(FOUNDATION_NEEDS.table, source, { screens });
-    // What every list shares comes with the plugin's list.
-    if (source === null && fallback) layPieces(pieceFiles(FOUNDATION_NEEDS.list, layout));
+    const running = source?.kind === "running" ? { screen: source.screen } : null;
+    lay(FOUNDATION_NEEDS.table, source, { screens, running });
+    // What every list shares comes with the plugin's list, and with the library's running table.
+    if ((source === null || running) && fallback) {
+      layPieces(pieceFiles(FOUNDATION_NEEDS.list, layout));
+    }
   } else {
     said.push(
       `screen kinds: the repository's own pages stand (${kinds

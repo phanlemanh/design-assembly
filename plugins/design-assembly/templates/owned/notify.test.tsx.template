@@ -51,7 +51,10 @@ it("the button that tries a failed action again carries the name of that action"
     }),
   );
   await settle();
-  expect(screen.getByRole("button", { name: "Retry" })).toHaveAttribute("data-model-action", "addItem");
+  expect(screen.getByRole("button", { name: "Retry" })).toHaveAttribute(
+    "data-model-action",
+    "addItem",
+  );
 });
 
 it("a button given no action carries no mark at all", async () => {

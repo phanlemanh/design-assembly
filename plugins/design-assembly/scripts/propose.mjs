@@ -35,7 +35,10 @@ import {
   Refusal as StructureRefusal,
   structureFactsOf,
 } from "../templates/tools/design-assembly/structure-facts.mjs";
-import { answerText } from "../templates/tools/design-assembly/structure-record.mjs";
+import {
+  answerText,
+  recordLayoutFollows,
+} from "../templates/tools/design-assembly/structure-record.mjs";
 import {
   isDay,
   PROPOSAL_PREFIX,
@@ -466,6 +469,8 @@ export function proposalAnswers(root, state, answers, { by, on, texts }) {
         throw error;
       }
       files[made.file] = made.text;
+      // How a record opens follows the owner's words (row * × view).
+      Object.assign(files, recordLayoutFollows(root, made.row));
       say(
         made.file,
         `${rule.entity} × ${rule.task}: replaced from ${proposal.id}, decided ${made.row.decided}`,

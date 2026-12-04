@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { recordLayout, UNREVIEWED_STATUS } from "./apply.mjs";
+import { decidedRecordLayout } from "./foundation.mjs";
 import { candidateFrom } from "./bring-in.mjs";
 import { directionsFor } from "./directions.mjs";
 import { CATALOG, FEWEST, recommendations } from "./principles.mjs";
@@ -129,13 +130,17 @@ export function setupBlueprint(root, { on }) {
       if (!layer.built) return [layer.id, { status: "planned" }];
       if (layer.id === "context") return [layer.id, context];
       if (layer.id === "foundations") return [layer.id, foundations];
+      // The owner's words in the structure ledger win over the plugin's recommendation.
+      const said = decidedRecordLayout(root);
       return [
         layer.id,
         {
           status: "decided",
           source: "proposed",
-          choice: { record_panel: recordLayout({ layers: { context } }).layout },
-          why: "The plugin's recommendation for the product type: how a record opens. Chosen by the machine at setup; nobody reviewed it.",
+          choice: { record_panel: said ?? recordLayout({ layers: { context } }).layout },
+          why: said
+            ? "How a record opens, as the owner's words in the structure ledger say it (row * × view): the setup follows them."
+            : "The plugin's recommendation for the product type: how a record opens. Chosen by the machine at setup; nobody reviewed it.",
           rejected: [],
           declared: DECLARED[layer.id] ?? [],
         },

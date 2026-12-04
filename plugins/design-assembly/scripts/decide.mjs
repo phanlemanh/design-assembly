@@ -22,7 +22,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import path from "node:path";
-import { stdout } from "node:process";
+import { env, execPath, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { LEDGERS, newerLedgers } from "../templates/tools/design-assembly/contract.mjs";
@@ -62,6 +62,7 @@ import {
   CHOICE_KINDS,
   REPOSITORY_LAYOUT,
   rowProblems,
+  SETUP,
   sharedNames,
   STAMP,
   UNCONFIRMED,
@@ -69,10 +70,12 @@ import {
   WAITING_LIST,
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { ROW_CHOICES, writeFiles, writtenFiles } from "./apply.mjs";
+import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { branchOf } from "./brief-branch.mjs";
 import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
 import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
-import { PERSON_CALLS } from "./audit.mjs";
+import { DECIDE, PERSON_CALLS } from "./audit.mjs";
+import { choiceOf, COLOR_ROLES, listedSource, valuesOf } from "./color-roles.mjs";
 import { principleOfRow } from "./principles.mjs";
 import { proposalAnswers, proposalLines, proposalsPart, proposeOf } from "./propose.mjs";
 import { status } from "./status.mjs";
@@ -124,13 +127,13 @@ export function readState(root) {
     root,
     rows.map((row) => String(row.id)),
   );
-  return { rows, waiting, list };
+  return { rows, waiting, list, blueprint: existsSync(path.join(root, BLUEPRINT)) };
 }
 
 // The sheet of a repository as it is now. `questions` take an answer here. `elsewhere` wait on the
 // owner too, and another command records their answer. `permissions` are the owner's to give, step
 // by step: no answer settles one, so they are listed and never counted.
-function sheetOf({ rows, waiting, list }) {
+function sheetOf({ rows, waiting, list, blueprint = false }) {
   const rowOf = (id) => rows.find((row) => String(row.id) === id);
   const questions = [];
   const elsewhere = [];
@@ -162,6 +165,21 @@ function sheetOf({ rows, waiting, list }) {
         where: LEDGER,
         if_refused: null,
         new_row: true,
+      });
+    } else if (blueprint && COLOR_ROLES.questions[item.id] && item.answer === DECIDE) {
+      // A question of the table of colour roles, answered here in the owner's words: the answer is
+      // written into the blueprint and the guide applies it (spec 0028; the 26.6 re-run).
+      questions.push({
+        id: item.id,
+        source: "ledger",
+        group: null,
+        question: item.question,
+        recommendation: item.recommendation,
+        basis: item.basis,
+        hard_to_undo: false,
+        where: BLUEPRINT,
+        if_refused: null,
+        role_words: true,
       });
     } else {
       // Waits on another command: the sheet names it.
@@ -601,6 +619,44 @@ function recordQuestionsAndLists(root, state, answers, { by, on, only }) {
   };
 }
 
+// The owner's word for a question of the table of colour roles, written into the blueprint the
+// guide applies: the source the answer names (keeping takes the recommended one), with who gave it
+// and the day; an answer that names values of the choice the formula reads writes them too. An
+// answer the question does not take is refused, and nothing is written. Says what changed.
+function roleWords(blueprint, answer, { by, on }) {
+  const question = COLOR_ROLES.questions[answer.id];
+  const source = listedSource(answer.id, { answer: answer.answer, said: answer.said });
+  if (!source || !blueprint?.layers?.foundations) {
+    throw new Error(
+      `${answer.id} takes ${question.sources.join(" or ")}${question.choice ? `, or values of ${question.choice}` : ""}, in the owner's words, or «giữ» for the recommended ${question.recommended}`,
+    );
+  }
+  const foundations = blueprint.layers.foundations;
+  foundations.roles = { ...(foundations.roles ?? {}), [answer.id]: { source, by, on } };
+  const values =
+    answer.answer === "value" && question.choice ? valuesOf(question.choice, answer.said) : null;
+  if (values) {
+    const many = choiceOf(question.choice)?.many;
+    foundations.choice = {
+      ...(foundations.choice ?? {}),
+      [question.choice]: many ? values : values[0],
+    };
+  }
+  return `foundations.roles.${answer.id}: ${source}, by ${by} on ${on}${values ? `; foundations.choice.${question.choice}: ${values.join(", ")}` : ""}`;
+}
+
+// The guide applies the blueprint again once the owner's words for the colour roles are in it, so
+// the stylesheet and the gate follow them. A refusal of the guide is said, never hidden.
+function applyRoleWords(root) {
+  const ran = spawnSync(
+    execPath,
+    [path.join(path.dirname(fileURLToPath(import.meta.url)), "apply.mjs"), "--target", root],
+    { encoding: "utf8", env },
+  );
+  if (ran.status === 0 || ran.status === 1) return null;
+  return (ran.stderr || ran.error?.message || "").trim().replace(/^design-assembly: /, "");
+}
+
 // The answers to questions put where each question lives, as `record` describes.
 function recordAnswers(root, state, answers, { by, on, only }) {
   const before = sheetOf(state);
@@ -652,6 +708,10 @@ function recordAnswers(root, state, answers, { by, on, only }) {
     const blueprintText = read(root, BLUEPRINT);
     const blueprint = blueprintText === null ? null : JSON.parse(blueprintText);
     for (const answer of inLedger) {
+      if (find("questions", answer.id).role_words) {
+        say(BLUEPRINT, roleWords(blueprint, answer, { by, on }));
+        continue;
+      }
       if (find("questions", answer.id).new_row) {
         const row = newRow(root, answer.id, stampOf(answer, by, on));
         text = mergeLedger(text, [row]);
@@ -665,7 +725,7 @@ function recordAnswers(root, state, answers, { by, on, only }) {
       const confirmed = confirmInBlueprint(blueprint, rowOf(answer.id), { by, on });
       if (confirmed) say(BLUEPRINT, confirmed);
     }
-    files[LEDGER] = text;
+    if (inLedger.some((answer) => !find("questions", answer.id).role_words)) files[LEDGER] = text;
     if (changes[BLUEPRINT]) files[BLUEPRINT] = renderJson(blueprint, lineWidth(root));
   }
   if (inList.length > 0) {
@@ -924,6 +984,9 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
   --chosen   Declare what the agent chose alone for one screen (--screen ID), once the screen is
              built: one new list, ${WAITING_FOLDER}/chosen-<screen>-<n>.json, never over one that
              is there. It is no question and stops nothing: the owner reads it with the screen.
+             --screen ${SETUP} declares what the setup or an upgrade chose alone on the setup's
+             list instead, each choice with "change", the command that changes it; no ledger of
+             screens is needed.
   --choice   With --chosen, one choice, as JSON: {"kind": KIND, "what": what was chosen, "where":
              FILE:LINE, "basis": what it rests on}; KIND one of ${CHOICE_KINDS.join(", ")}.
              Once per choice; with none, the list is empty and says nothing was chosen alone.
@@ -1413,6 +1476,7 @@ function chosenCall(root, state, call) {
       "say which screen the choices are of, by its id in the ledger of screens: --screen ID",
     );
   }
+  if (screen === SETUP) return setupChosenCall(root, state, call, refused);
   const problem = chosenScreenProblem(screen);
   if (problem) {
     throw refused(`--screen: ${problem}`);
@@ -1488,13 +1552,66 @@ function chosenCall(root, state, call) {
   };
 }
 
+// What the setup chose alone, declared on the setup's one list (`--screen setup`, spec 0028): each
+// choice with the command that changes it, added to the list the setup keeps open, so that no
+// choice of the setup waits in a document, a spec or a commit message (the 26.6 re-run, case d).
+// No ledger of screens is needed: the setup is no screen.
+function setupChosenCall(root, state, call, refused) {
+  if (state.list?.shape === "file") {
+    throw refused(
+      `the waiting list is one shared file, ${WAITING_LIST}, and a list is a file of its own: split it first, with --split`,
+    );
+  }
+  const given = call.flags["--choice"] ?? [];
+  if (given.length === 0) {
+    throw refused(
+      `say each choice the setup made alone with --choice '{"kind":"${SETUP}","what":"…","where":"FILE:LINE","basis":"…","change":"how to change it"}'`,
+    );
+  }
+  const lines = given.map((text, index) => {
+    let entry;
+    try {
+      entry = JSON.parse(text);
+    } catch {
+      throw refused(`--choice ${index + 1} is not JSON`);
+    }
+    const why =
+      choiceProblem({ ...entry, kind: entry?.kind ?? SETUP }) ??
+      (entry.kind !== undefined && entry.kind !== SETUP
+        ? `a choice of the setup is of the kind ${SETUP}`
+        : typeof entry.change !== "string" || !entry.change.trim()
+          ? "a choice of the setup says the command that changes it: change"
+          : null);
+    if (why) throw refused(`--choice ${index + 1}: ${why}`);
+    return setupLine({
+      what: entry.what.trim(),
+      where: entry.where.trim(),
+      basis: entry.basis.trim(),
+      change: entry.change.trim(),
+    });
+  });
+  const on = call.flags["--on"] ?? today();
+  if (!isDay(on)) throw refused(`--on takes a day written YYYY-MM-DD, and ${on} is not one`);
+  const made = setupListFile(root, lines, { on });
+  if (made === null) throw refused("every choice given is declared on the setup's list already");
+  const row = JSON.parse(made.content);
+  const chosen = [...(state.list?.chosen ?? []).filter((list) => list.id !== row.id), row];
+  const list = { ...state.list, shape: "folder", rows: state.list?.rows ?? [], chosen };
+  return {
+    file: made.file,
+    content: made.content,
+    chosen: { id: row.id, file: made.file, screen: SETUP, choices: made.lines.length, quiet: 0 },
+    after: sheetOf({ ...state, list }),
+  };
+}
+
 // What a declared list tells the agent that declared it.
 function chosenReport(chosen, dryRun) {
   const lines = [
     `${dryRun ? "a list would be declared" : "declared"}: ${chosen.id}, written to ${chosen.file}`,
     chosen.choices === 0
       ? `nothing chosen alone for the screen ${chosen.screen}: the list is empty, and says so`
-      : `${chosen.choices} choice(s) made alone for the screen ${chosen.screen}${chosen.quiet > 0 ? `, ${chosen.quiet} of a quiet kind, kept off the owner's sheet` : ""}`,
+      : `${chosen.choices} choice(s) made alone for ${chosen.screen === SETUP ? "the setup" : `the screen ${chosen.screen}`}${chosen.quiet > 0 ? `, ${chosen.quiet} of a quiet kind, kept off the owner's sheet` : ""}`,
     "it is no question and stops nothing: the owner reads it with the screen",
   ];
   if (dryRun) lines.push(PREVIEW);
@@ -1727,6 +1844,14 @@ function main(args) {
   }
   const recorded = recordCall(root, state, call, only);
   const written = writeFiles(root, recorded.files, dryRun);
+  // The owner's words for the colour roles reach the stylesheet through the guide.
+  const roles = (recorded.moved ?? []).some((item) => COLOR_ROLES.questions[item.id]);
+  const refusedApply = roles && !dryRun ? applyRoleWords(root) : null;
+  if (refusedApply) {
+    throw new Refusal(
+      `the answers are written, and the guide could not apply the colour roles: ${refusedApply}. Run /design-assembly:new to apply them`,
+    );
+  }
   const after = narrow(recorded.after, only);
   // To a machine: the sheet as it is once the answers are written, the files as a list, and what
   // changes in each; never their content.

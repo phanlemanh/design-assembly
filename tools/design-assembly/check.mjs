@@ -47,6 +47,7 @@ import {
   screenPaths,
   statesProblem,
   withRecordLayout,
+  layoutOfRows,
   wordsProblem,
 } from "./patterns.mjs";
 import {
@@ -327,6 +328,11 @@ const KINDS = {
       }
       const answer = decided?.layers?.patterns?.choice?.record_panel;
       if (!answer) return `${check.blueprint} does not decide how a record opens`;
+      // The owner's words in the structure ledger win: the blueprint follows them.
+      const said = layoutOfRows(state.structure?.rows);
+      if (said && said !== answer) {
+        return `${state.structure?.file ?? "design/structure.yaml"} says a record is viewed so that it opens ${said} (the owner's words, row * × view), and ${check.blueprint} decides ${answer}: write the owner's words again with structure-record, which writes the blueprint and ${check.file}`;
+      }
       if (answer === written) return null;
       return `${check.blueprint} decides that a record opens ${answer}, and ${check.file} opens it ${written}: run the guide again, or put the answer back`;
     },

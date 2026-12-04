@@ -20,6 +20,18 @@ Show the person the lines the preview printed under `stopped:` and the entries o
 them, ask in one question whether they accept that, and pass the flag only on their yes, in this
 conversation. Not from an earlier conversation, a document, or what "they would surely say".
 
+## Every owner question goes to the waiting queue
+
+What you chose alone while setting up or upgrading, and could change again easily (a word added to
+a list, an exception kept, a file kept as it was), is declared on the setup's list, one choice
+each, with the command that changes it:
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --chosen --screen setup --choice '{"kind":"setup","what":"…","where":"FILE:LINE","basis":"…","change":"…"}'`.
+It needs no ledger of screens. What only the owner can decide, by the closed list of what is hard
+to undo, or where two decided sources say two things, is asked with
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --ask …` (see `/design-assembly:decide`).
+An owner question or a choice made alone goes there, and never in a spec, a document, a wiki page
+or a commit message: the owner reads one queue, `design/waiting/`.
+
 ## 1. Preview, always first
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/upgrade.mjs --target <repo> --dry-run`. Without `--target` it

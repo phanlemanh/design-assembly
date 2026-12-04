@@ -5,6 +5,7 @@
     "component-audit": "The owner's audit of 49 design-system components in another product repository, and the target table of the architecture note, 2026-11-09.",
     "repo-standards-floor": "What the design floor of repo-setup decides, generates or checks.",
     "design-assembly": "What this plugin decides and checks today.",
+    "owner-verdicts-2026-12-04": "The owner's blind verdicts on the screens of the 26.6 re-run, 2026-12-04, as said: «Tôi đổi a-customers: nhận A, nhưng phần màu chữ tên khách hàng nên màu trung tính đen.» (a-customers), «b-customers: nhận A nhưng màu tên nên trung tính màu đen» (b-customers), and «a-orders: nhận B, bổ sung chiều cao từng hàng rõ ràng hơn của A» (a-orders). The plugin reads them as its taste: a record's name in a list reads in the neutral foreground, and a dense table keeps its rows as tall as a clear row.",
     "sap-fiori": {
       "name": "SAP Fiori design guidelines",
       "outside": true,
@@ -481,7 +482,7 @@
       "kind": "formula",
       "question": "When is a table dense?",
       "serves": "Dense tables appear only where a person scans many rows.",
-      "sources": ["reference-ledger", "component-audit"]
+      "sources": ["reference-ledger", "component-audit", "owner-verdicts-2026-12-04"]
     },
     {
       "id": "target-size",
@@ -514,7 +515,13 @@
       "kind": "closed",
       "question": "How does a record open beside a list?",
       "serves": "A person opens a record without losing their place in the list.",
-      "sources": ["reference-ledger", "component-audit", "sap-fiori", "material-3"]
+      "sources": [
+        "reference-ledger",
+        "component-audit",
+        "sap-fiori",
+        "material-3",
+        "owner-verdicts-2026-12-04"
+      ]
     },
     {
       "id": "read-only-cell",

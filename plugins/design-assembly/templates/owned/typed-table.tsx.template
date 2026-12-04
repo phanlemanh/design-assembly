@@ -28,10 +28,12 @@ const ALIGN_CLASS = { left: "text-left", right: "text-right tabular-nums" } as c
 const PINNED_START = "sm:first:sticky sm:first:left-0 sm:first:z-10 sm:first:bg-background";
 // A row is as tall as its tallest cell needs, so the dense row also tightens its cells: no
 // padding above and below a cell (a cell that holds a control would otherwise push the row past
-// the dense height), and a header cell no taller than the row.
+// the dense height), and a header cell no taller than the row. A dense row stays clear to read
+// row by row: the owner chose rows this tall on a phone (2026-12-04), and a dense table is
+// narrower cells, not shorter rows.
 const ROW_CLASS: Record<Density, string> = {
   normal: "h-12",
-  dense: "h-8 [&>td]:py-0 [&>th]:h-8",
+  dense: "h-11 [&>td]:py-0 [&>th]:h-11",
 };
 
 function columnType(field: ColumnField): ColumnType {

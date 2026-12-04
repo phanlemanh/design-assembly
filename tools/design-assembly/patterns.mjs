@@ -243,6 +243,18 @@ export function channelsProblem(files, skip = []) {
 export const RECORD_LAYOUTS = ["beside", "over", "in-place"];
 export const RECORD_LINE = /^export const RECORD_LAYOUT: RecordLayout = "([\w-]+)";$/m;
 
+// How a record opens, by the surface the structure ledger decides for viewing one (spec 0027): a
+// dialog is the sheet over the list, a panel the pane beside it, a page takes the list's place.
+export const LAYOUT_OF_SURFACE = { dialog: "over", panel: "beside", page: "in-place" };
+// How the owner decided a record opens, from the rows of the structure ledger: the row of viewing a
+// record for every entity (`*` × `view`); null where no such row says.
+export function layoutOfRows(rows) {
+  const row = (Array.isArray(rows) ? rows : []).find(
+    (item) => String(item?.entity) === "*" && String(item?.task) === "view",
+  );
+  return LAYOUT_OF_SURFACE[String(row?.surface)] ?? null;
+}
+
 // The record panel's source with its arrangement set, or null when the line is gone.
 export function withRecordLayout(source, layout) {
   if (!RECORD_LINE.test(source)) return null;

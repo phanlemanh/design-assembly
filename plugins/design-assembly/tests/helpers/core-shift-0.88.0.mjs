@@ -22,6 +22,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { beforeRoleCards } from "./role-cards-shift-0.123.0.mjs";
+
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const STANDARD = JSON.parse(
   readFileSync(path.join(PLUGIN, "references/standard-decisions.json"), "utf8"),
@@ -125,7 +127,9 @@ function beyondLine(line, answered) {
 
 // `answered` is the sample kind the text was printed for, or the answered gained decisions with
 // their states; without it, only the gained decisions with no row are taken back.
-export function beforeCoreShift(text, answered = []) {
+export function beforeCoreShift(given, answered = []) {
+  // The guided repository's colour roles, answered on the sheet since 0.123.0, are put back first.
+  const text = beforeRoleCards(given, answered);
   if (typeof text !== "string" || coreCount() !== CORE_SHIFT.to) return text;
   const back = typeof answered === "string" ? (ANSWERED_BY_KIND[answered] ?? []) : answered;
   const t = tally(back);

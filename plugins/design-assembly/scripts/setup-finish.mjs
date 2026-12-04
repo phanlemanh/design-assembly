@@ -15,9 +15,11 @@ import {
   labelsOf,
   RELEASE_NOTES,
 } from "../templates/tools/design-assembly/release-notes.mjs";
+import { adapterOf } from "../templates/tools/design-assembly/adapters/index.mjs";
 import { Refusal } from "./command.mjs";
 import { closeJournal, noteWritten, openJournal, openSetup } from "./setup-journal.mjs";
 import { VERSION } from "./stamp.mjs";
+import { workspaceDeclaration, workspaceOf } from "./workspace.mjs";
 
 // The branch the setup is made on when the repository stands on its default branch.
 export const SETUP_BRANCH = "design-assembly/setup";
@@ -112,6 +114,18 @@ function firstNotes(root, on) {
   );
 }
 
+// The library's settings, at the root and in each package a workspace declares: the setup changes
+// them by hand where it declares a registry of blocks, so a change to them made during the setup
+// is the setup's own (the 26.6 re-run, case b).
+function librarySettings(root) {
+  const file = adapterOf("components")?.settingsFile;
+  if (!file) return [];
+  const space = workspaceOf(root);
+  const declared = space ? workspaceDeclaration(space) : null;
+  const folders = [".", ...(declared ? [declared.library, ...declared.apps] : [])];
+  return folders.map((folder) => path.posix.join(folder, file));
+}
+
 // The one commit of the setup: the files it wrote and the first entry of the release notes, on its
 // own branch where the repository stands on its default branch. Never pushed.
 export function finishSetup(root, { on }) {
@@ -151,7 +165,11 @@ export function finishSetup(root, { on }) {
     mkdirSync(path.dirname(notes), { recursive: true });
     writeFileSync(notes, firstNotes(root, on));
   }
-  const ours = new Set([...known.files, ...(wroteNotes ? [RELEASE_NOTES] : [])]);
+  const ours = new Set([
+    ...known.files,
+    ...librarySettings(root),
+    ...(wroteNotes ? [RELEASE_NOTES] : []),
+  ]);
   const changed = changedNow(root);
   const taken = changed.filter((file) => ours.has(file) && !before.has(file));
   const left = changed.filter((file) => !taken.includes(file));

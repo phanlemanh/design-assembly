@@ -1,0 +1,374 @@
+# Red run of item 26.7 (the setup's faults of the 26.6 re-run, fixes 1-8), before the code, plugin 0.122.0 at git 660a739
+# File: plugins/design-assembly/tests/test-setup-faults.mjs; command: node --test --test-reporter=spec <file>. Every test is red; node --test prints each failure twice. Paths: <worktree>, <tmp>.
+✖ a floor whose screens draw the library's table keeps one table: the list page names it (2106.210375ms)
+✖ setup writes no file that imports a package the repository does not have (2122.915958ms)
+✖ the code the setup lays is laid out as the floor's formatter leaves it (218.6665ms)
+✖ init --finish commits the library's settings the setup changed (6619.301125ms)
+✖ a choice the setup made alone is declared on the setup's list, not as a screen's (2290.875708ms)
+✖ the setup's words send every owner question to the waiting queue, never into a document (0.492041ms)
+✖ the colour roles wait on the one sheet, and an answer in words is recorded there (2328.34975ms)
+✖ init takes the root of a workspace whose library keeps the stylesheet as a floor (1012.252625ms)
+✖ the gate fails where the blueprint opens a record otherwise than the structure ledger says (0.457166ms)
+✖ the owner's words for viewing a record write the blueprint and the record panel (51.658625ms)
+✖ the setup's blueprint opens a record as the structure ledger already says (9.7025ms)
+✖ a dense row of the typed table is as tall as a clear row, as the owner chose (0.269833ms)
+✖ the rules page says a record's name in its row reads in the neutral foreground (2186.760125ms)
+✖ the owner's words of 2026-12-04 are kept where the plugin keeps its standard (0.262209ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 0
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19106.630417
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:140:1
+✖ a floor whose screens draw the library's table keeps one table: the list page names it (2106.210375ms)
+  AssertionError [ERR_ASSERTION]: 
+  nhom: list
+  doi_tuong: "A screen that shows many items of one type in a table, to find one and work with it."
+  khuon:
+    ten: TypedTable
+    nhap: "@/components/ui/typed-table"
+    source:
+      kind: "plugin"
+      need: "table-by-column-type"
+      block: "TypedTable"
+      file: "src/components/ui/typed-table.tsx"
+      pin: "design-assembly 0.122.0"
+  nhan_dien:
+    - "src/pages/List.tsx"
+    - "src/pages/Archive.tsx"
+  mau_dang_chay:
+    tep: src/pages/List.tsx
+  khe_bat_buoc: [columns]
+  cam_ngoai_khuon: [Table]
+  ngoai_le: []
+  nhan_viec: Find one item in the list, then work with it
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:144:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '---\nnhom: list\ndoi_tuong: "A screen that shows many items of one type in a table, to find one and work with it."\nkhuon:\n  ten: TypedTable\n  nhap: "@/components/ui/typed-table"\n  source:\n    kind: "plugin"\n    need: "table-by-column-type"\n    block: "TypedTable"\n    file: "src/components/ui/typed-table.tsx"\n    pin: "design-assembly 0.122.0"\nnhan_dien:\n  - "src/pages/List.tsx"\n  - "src/pages/Archive.tsx"\nmau_dang_chay:\n  tep: src/pages/List.tsx\nkhe_bat_buoc: [columns]\ncam_ngoai_khuon: [Table]\nngoai_le: []\nnhan_viec: Find one item in the list, then work with it\n---\n\nLaid by the plugin as the foundation\'s fallback: no other source of a table by column type was present. The owner can replace it by naming a source.\n\n## How a screen uses it\n\nA list screen draws its items with `TypedTable`, whose column types give the alignment, the\nwidth and the height of each row, and loads them with `useList` (`list-load-retry-filter`):\nloading, trying again, filtering by name and changing one row in place are the same on every\nlist. Opening an item is the record sheet\'s (`record-sheet`).\n',
+    expected: /^ {2}ten: Table$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:201:1
+✖ setup writes no file that imports a package the repository does not have (2122.915958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'src/components/ui/sonner.tsx imports sonner',
+  +   'src/lib/notify.ts imports sonner',
+  +   'tests/notify.test.tsx imports sonner'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:219:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src/components/ui/sonner.tsx imports sonner', 'src/lib/notify.ts imports sonner', 'tests/notify.test.tsx imports sonner' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:228:1
+✖ the code the setup lays is laid out as the floor's formatter leaves it (218.6665ms)
+  AssertionError [ERR_ASSERTION]: Checking formatting...
+  [warn] ../../../../../../..<tmp>/design-setup-faults-format-JroH0N/notify.test.tsx
+  [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:243:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:249:1
+✖ init --finish commits the library's settings the setup changed (6619.301125ms)
+  AssertionError [ERR_ASSERTION]: .claude/rules/design-assembly.md
+  .claude/settings.json
+  design/blueprint.json
+  design/column-types.json
+  design/columns.json
+  design/component-registry.json
+  design/decisions.yaml
+  design/decisions/context.md
+  design/decisions/foundations.md
+  design/decisions/patterns.md
+  design/escapes.md
+  design/intake.yaml
+  design/parts.json
+  design/patterns/app-frame.md
+  design/patterns/list.md
+  design/patterns/record-sheet.md
+  design/release-notes.md
+  design/screen-sizes.json
+  design/screens.yaml
+  design/sources/geist-variable.json
+  design/states.json
+  design/theme.json
+  design/tokens.json
+  design/tool-stamp.json
+  design/waiting/chosen-setup-1.json
+  design/waiting/icon-set-lucide-react.json
+  mk/design-assembly.mk
+  src/components/app-frame.tsx
+  src/components/held-label.tsx
+  src/components/record-panel.tsx
+  src/components/ui/row-actions.tsx
+  src/components/ui/table-actions.tsx
+  src/components/ui/typed-table.tsx
+  src/index.css
+  src/lib/list.ts
+  src/lib/notify.ts
+  src/lib/open-record.ts
+  tests/e2e/templates.spec.ts
+  tests/frame.test.tsx
+  tests/held-label.test.tsx
+  tests/list.test.tsx
+  tests/notify.test.tsx
+  tests/record-panel.test.tsx
+  tests/row-actions.test.tsx
+  tests/table-actions.test.tsx
+  tools/design-assembly/adapters/css-fonts.mjs
+  tools/design-assembly/adapters/eslint.mjs
+  tools/design-assembly/adapters/index.mjs
+  tools/design-assembly/adapters/lockfile.mjs
+  tools/design-assembly/adapters/nextjs-build.mjs
+  tools/design-assembly/adapters/nextjs.mjs
+  tools/design-assembly/adapters/playwright-contrast-states.d.mts
+  tools/design-assembly/adapters/playwright-contrast-states.mjs
+  tools/design-assembly/adapters/playwright-floating-parts.d.mts
+  tools/design-assembly/adapters/playwright-floating-parts.mjs
+  tools/design-assembly/adapters/playwright-focus.d.mts
+  tools/design-assembly/adapters/playwright-focus.mjs
+  tools/design-assembly/adapters/playwright-steps.d.mts
+  tools/design-assembly/adapters/playwright-steps.mjs
+  tools/design-assembly/adapters/playwright-structure-rules.d.mts
+  tools/design-assembly/adapters/playwright-structure-rules.mjs
+  tools/design-assembly/adapters/playwright-targets.d.mts
+  tools/design-assembly/adapters/playwright-targets.mjs
+  tools/design-assembly/adapters/playwright.mjs
+  tools/design-assembly/adapters/react.mjs
+  tools/design-assembly/adapters/shadcn.mjs
+  tools/design-assembly/adapters/tailwind.mjs
+  tools/design-assembly/adapters/vite.mjs
+  tools/design-assembly/affected.mjs
+  tools/design-assembly/check.mjs
+  tools/design-assembly/choose-first.mjs
+  tools/design-assembly/color-formulas.mjs
+  tools/design-assembly/color.mjs
+  tools/design-assembly/columns.mjs
+  tools/design-assembly/components.mjs
+  tools/design-assembly/contract.mjs
+  tools/design-assembly/derived.mjs
+  tools/design-assembly/exports.mjs
+  tools/design-assembly/floating-parts.mjs
+  tools/design-assembly/fonts.mjs
+  tools/design-assembly/governance.mjs
+  tools/design-assembly/host-make.mjs
+  tools/design-assembly/intake-ledger.mjs
+  tools/design-assembly/item-text.mjs
+  tools/design-assembly/json.mjs
+  tools/design-assembly/ledger.mjs
+  tools/design-assembly/lint.mjs
+  tools/design-assembly/owner-calls.mjs
+  tools/design-assembly/patterns.mjs
+  tools/design-assembly/probes.mjs
+  tools/design-assembly/record-states.mjs
+  tools/design-assembly/release-notes.mjs
+  tools/design-assembly/scale.mjs
+  tools/design-assembly/screen-actions-seen.d.mts
+  tools/design-assembly/screen-actions-seen.mjs
+  tools/design-assembly/screen-actions.mjs
+  tools/design-assembly/screen-facts.mjs
+  tools/design-assembly/screen-fragments.mjs
+  tools/design-assembly/screen-ledger.d.mts
+  tools/design-assembly/screen-ledger.mjs
+  tools/design-assembly/screens.mjs
+  tools/design-assembly/source-folders.mjs
+  tools/design-assembly/sources-ledger.mjs
+  tools/design-assembly/structure-facts.mjs
+  tools/design-assembly/structure-first.mjs
+  tools/design-assembly/structure-record.mjs
+  tools/design-assembly/structure-rules.mjs
+  tools/design-assembly/styles.mjs
+  tools/design-assembly/template-sources.mjs
+  tools/design-assembly/theme.mjs
+  tools/design-assembly/tokens.mjs
+  tools/design-assembly/waiting.mjs
+  tools/design-assembly/yaml.mjs
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:272:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '.claude/rules/design-assembly.md\n.claude/settings.json\ndesign/blueprint.json\ndesign/column-types.json\ndesign/columns.json\ndesign/component-registry.json\ndesign/decisions.yaml\ndesign/decisions/context.md\ndesign/decisions/foundations.md\ndesign/decisions/patterns.md\ndesign/escapes.md\ndesign/intake.yaml\ndesign/parts.json\ndesign/patterns/app-frame.md\ndesign/patterns/list.md\ndesign/patterns/record-sheet.md\ndesign/release-notes.md\ndesign/screen-sizes.json\ndesign/screens.yaml\ndesign/sources/geist-variable.json\ndesign/states.json\ndesign/theme.json\ndesign/tokens.json\ndesign/tool-stamp.json\ndesign/waiting/chosen-setup-1.json\ndesign/waiting/icon-set-lucide-react.json\nmk/design-assembly.mk\nsrc/components/app-frame.tsx\nsrc/components/held-label.tsx\nsrc/components/record-panel.tsx\nsrc/components/ui/row-actions.tsx\nsrc/components/ui/table-actions.tsx\nsrc/components/ui/typed-table.tsx\nsrc/index.css\nsrc/lib/list.ts\nsrc/lib/notify.ts\nsrc/lib/open-record.ts\ntests/e2e/templates.spec.ts\ntests/frame.test.tsx\ntests/held-label.test.tsx\ntests/list.test.tsx\ntests/notify.test.tsx\ntests/record-panel.test.tsx\ntests/row-actions.test.tsx\ntests/table-actions.test.tsx\ntools/design-assembly/adapters/css-fonts.mjs\ntools/design-assembly/adapters/eslint.mjs\ntools/design-assembly/adapters/index.mjs\ntools/design-assembly/adapters/lockfile.mjs\ntools/design-assembly/adapters/nextjs-build.mjs\ntools/design-assembly/adapters/nextjs.mjs\ntools/design-assembly/adapters/playwright-contrast-states.d.mts\ntools/design-assembly/adapters/playwright-contrast-states.mjs\ntools/design-assembly/adapters/playwright-floating-parts.d.mts\ntools/design-assembly/adapters/playwright-floating-parts.mjs\ntools/design-assembly/adapters/playwright-focus.d.mts\ntools/design-assembly/adapters/playwright-focus.mjs\ntools/design-assembly/adapters/playwright-steps.d.mts\ntools/design-assembly/adapters/playwright-steps.mjs\ntools/design-assembly/adapters/playwright-structure-rules.d.mts\ntools/design-assembly/adapters/playwright-structure-rules.mjs\ntools/design-assembly/adapters/playwright-targets.d.mts\ntools/design-assembly/adapters/playwright-targets.mjs\ntools/design-assembly/adapters/playwright.mjs\ntools/design-assembly/adapters/react.mjs\ntools/design-assembly/adapters/shadcn.mjs\ntools/design-assembly/adapters/tailwind.mjs\ntools/design-assembly/adapters/vite.mjs\ntools/design-assembly/affected.mjs\ntools/design-assembly/check.mjs\ntools/design-assembly/choose-first.mjs\ntools/design-assembly/color-formulas.mjs\ntools/design-assembly/color.mjs\ntools/design-assembly/columns.mjs\ntools/design-assembly/components.mjs\ntools/design-assembly/contract.mjs\ntools/design-assembly/derived.mjs\ntools/design-assembly/exports.mjs\ntools/design-assembly/floating-parts.mjs\ntools/design-assembly/fonts.mjs\ntools/design-assembly/governance.mjs\ntools/design-assembly/host-make.mjs\ntools/design-assembly/intake-ledger.mjs\ntools/design-assembly/item-text.mjs\ntools/design-assembly/json.mjs\ntools/design-assembly/ledger.mjs\ntools/design-assembly/lint.mjs\ntools/design-assembly/owner-calls.mjs\ntools/design-assembly/patterns.mjs\ntools/design-assembly/probes.mjs\ntools/design-assembly/record-states.mjs\ntools/design-assembly/release-notes.mjs\ntools/design-assembly/scale.mjs\ntools/design-assembly/screen-actions-seen.d.mts\ntools/design-assembly/screen-actions-seen.mjs\ntools/design-assembly/screen-actions.mjs\ntools/design-assembly/screen-facts.mjs\ntools/design-assembly/screen-fragments.mjs\ntools/design-assembly/screen-ledger.d.mts\ntools/design-assembly/screen-ledger.mjs\ntools/design-assembly/screens.mjs\ntools/design-assembly/source-folders.mjs\ntools/design-assembly/sources-ledger.mjs\ntools/design-assembly/structure-facts.mjs\ntools/design-assembly/structure-first.mjs\ntools/design-assembly/structure-record.mjs\ntools/design-assembly/structure-rules.mjs\ntools/design-assembly/styles.mjs\ntools/design-assembly/template-sources.mjs\ntools/design-assembly/theme.mjs\ntools/design-assembly/tokens.mjs\ntools/design-assembly/waiting.mjs\ntools/design-assembly/yaml.mjs\n',
+    expected: /^components\.json$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:278:1
+✖ a choice the setup made alone is declared on the setup's list, not as a screen's (2290.875708ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --screen: setup is not a screen of the ledger of screens; it has: list, archive. No sheet would read a question about it. Nothing was written
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:299:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:309:1
+✖ the setup's words send every owner question to the waiting queue, never into a document (0.492041ms)
+  AssertionError [ERR_ASSERTION]: init: no way to declare
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:312:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '---\nname: init\ndescription: Start here, in one sitting — detect what a repository already has, what this session holds and what this machine has, and show one draft that says first where each of the seven parts of the design system stands today and where this route takes it, how many cards the owner will see on one sheet, and that the setup is one branch and one commit; then choose and declare what is easy to change again (what the repository declares for everyone who opens it, the plugs, the product type, the conformance level), run the route that lays the ledgers, lay the foundation when no one is there, and end with one commit of the setup. Use when the user asks how to start with this plugin, to set the plugin up in a repository, to "init" or "set up" the design system, or to declare the plugin and its tools for the team. Not for answering the cards (that is decide).\n---\n\n# Init: one command to start with\n\nThis command asks nothing itself and answers nothing for anyone. What is easy to change again it\nchooses by the plugin\'s recommendation and declares, one line each on the setup\'s list\n(`chosen:setup`), with what it rests on and the command that changes it. What is the owner\'s (the\nprinciples, the direction, the icon set, the words of a mark) waits as cards on one sheet, which\nthe owner answers with `/design-assembly:decide`. It never installs anything, never signs in,\nnever approves a server, never writes a permission rule, a token or a secret, and never pushes.\n\nScripts are in `${CLAUDE_PLUGIN_ROOT}/scripts/` (if the variable is not expanded, use the `scripts/`\nfolder two levels above this file).\n\n## 1. Detect and show the draft\n\n`node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target <repo> --session --dry-run`, with what this\nsession holds, as for the plugs step: `--skill <name>` for each skill or slash command the session\nlists, `--server <name>` for each server it has, and `--needs-sign-in <name>` for each server that\nis there and waits for a sign-in, each name a flag of its own, never several names in one value.\n\nThe draft makes the run on a copy of the repository in the temporary folder and says what it did\nthere, so what it promises is what the run does. Show the first lines to the user as they are, in\none message:\n\n- `destination:` the seven parts, each with where it stands today and where this route takes it\n  (`tới`, `lùi` or `chưa tới`).\n- `cards:` how many cards the owner will see, on one sheet.\n- `one branch, one commit:` where the setup\'s one commit will go.\n\nThe rest is compact: `route:` and why, `would write:` every file, `plugs:` where each plug from\noutside stands (a next step is information, never a recommendation), `on this machine:` what each\nread-only probe found, `declares:` what `.claude/settings.json` and `.mcp.json` declare, `chosen\nand declared:` what the setup chose alone and how to change each, and `kept:` an entry a team\nalready keeps, which stays as the team wrote it. The codes of the plugin\'s limits are not printed;\n`--limits` names them for whoever works on the plugin.\n\n## 2. Write\n\nRun it again without `--dry-run` (with `--starter` where no one is there). It writes the files it\nlisted, runs the route that lays the ledgers, the plugs step, and, with no one there, lays the\nfoundation from a design file the owner put in the repository, or the first recommended\ndirection, marked «máy chọn, chưa ai duyệt». It ends with:\n\n- `0`: nothing waits.\n- `1`: cards wait on the owner, or a route waits on a person. Not an error.\n- `2`: a wrong call, or a file it would merge into that cannot be read (a `.claude/settings.json`\n  or `.mcp.json` that is not JSON, for one). The reason is on the error stream and nothing is\n  written. Say the reason as it is; never mend the file yourself.\n\n## 3. Hand over\n\nFollow the `next:` lines in order: the one sheet (`/design-assembly:decide`), then the guide of the\nroute (`/design-assembly:new`, `/design-assembly:adopt`, `/design-assembly:upgrade`) from its own\nfirst step; upgrade\'s own preview comes before anything changes. Never put a card to the owner\noutside the sheet.\n\n## 4. One commit\n\nWhen the route is done, `node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target <repo> --finish`.\nIt makes one commit of every file the setup wrote, with the first entry of\n`design/release-notes.md`, on `design-assembly/setup` when the repository stands on its default\nbranch. A file someone else changed meanwhile stays out of the commit and is named: read the names\nout. It never pushes. Make no other commit during the setup.\n\n## With no one there\n\nA tool that sets repositories up calls `init.mjs --target <repo> --starter --finish` right after it\nlaid the floor. Nothing is asked of anyone: the route runs, the foundation is laid, the cards wait\non the sheet for the owner\'s first look, and the setup is one commit.\n',
+    expected: /decide\.mjs --chosen --screen setup/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:324:1
+✖ the colour roles wait on the one sheet, and an answer in words is recorded there (2328.34975ms)
+  AssertionError [ERR_ASSERTION]: a colour role is answered with another command
+  + actual - expected
+  
+  + [
+  +   'color-roles-sidebar: /design-assembly:new',
+  +   'color-roles-neutral: /design-assembly:new',
+  +   'color-roles-status: /design-assembly:new',
+  +   'color-roles-chart: /design-assembly:new'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:329:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'color-roles-sidebar: /design-assembly:new', 'color-roles-neutral: /design-assembly:new', 'color-roles-status: /design-assembly:new', 'color-roles-chart: /design-assembly:new' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:384:1
+✖ init takes the root of a workspace whose library keeps the stylesheet as a floor (1012.252625ms)
+  AssertionError [ERR_ASSERTION]: src/index.css is missing, and no stylesheet is named elsewhere: this repository has no design floor to build on. The plugin builds on a design floor and does not lay one; once one is laid, run this again
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:387:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'nothing',
+    expected: 'nothing',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:405:1
+✖ the gate fails where the blueprint opens a record otherwise than the structure ledger says (0.457166ms)
+  AssertionError [ERR_ASSERTION]: the conflict is not caught
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:414:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:418:1
+✖ the owner's words for viewing a record write the blueprint and the record panel (51.658625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'beside' !== 'over'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:455:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'beside',
+    expected: 'over',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:459:1
+✖ the setup's blueprint opens a record as the structure ledger already says (9.7025ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'beside' !== 'over'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:473:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'beside',
+    expected: 'over',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:478:1
+✖ a dense row of the typed table is as tall as a clear row, as the owner chose (0.269833ms)
+  AssertionError [ERR_ASSERTION]: a dense row is 32px tall
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:482:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:485:1
+✖ the rules page says a record's name in its row reads in the neutral foreground (2186.760125ms)
+  AssertionError [ERR_ASSERTION]: the name may still take the brand colour
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:489:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["src/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\nBefore you build or change a screen, run `/design-assembly:brief <screen id>`, with the screen\'s\n`id` in the ledger of screens; a screen that is not built yet is entered there first, with\n`status: planned`. It gives one sheet of thirteen slots, every choice the screen\'s builder meets.\nA settled slot names the file and the line its answer comes from, or the owner\'s answer: build\nfrom it. An asked slot has a question that waits on the owner: go on with its recommendation,\nunless it says it is hard to undo. An open slot has nothing behind it: settle it by the one rule\nof asking, in the section «Questions only the owner answers», with the call the sheet gives. Never answer a slot for the owner.\n\nThe thirteen slots are the choices every screen meets, not every question of the screen: the\nname and the shape of a new concept, the word a reader sees for it, which look a control takes,\nwhat another screen does with what this one adds. The sheet names where such choices hide on the\nscreen. Each is settled by the same one rule of asking.\n\n## What the owner fixed before any value\n\n- The direction the owner took is `workbench`: A tool for working all day: dense rows, close steps of type, small corners.\n- In the blueprint but not fixed by the owner, so settling nothing: `principle-dense-and-scannable`, `principle-context-stays-in-view`, `principle-one-task-at-a-time`.\n- No check holds these lines: they are what every other choice rests on. Where a choice is still open, take what they favour and say which line it rests on. Where they do not speak, or pull two ways, settle the choice by the one rule of asking, in the section «Questions only the owner answers». Never add a line here or reword one: only the owner fixes a principle or takes a direction.\n\n## Type\n\n- Running text is set in the floor\'s font (`"Geist Variable", sans-serif`) and headings in the text typeface, as `design/blueprint.json` decides: the generated block of the stylesheet names them as `--font-sans` and `--font-heading`, and the gate holds both.\n- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner\'s answer in the guide, never a class.\n- Every typeface the stylesheet names is loaded, or is one every device has: a new one comes with what loads it (an @font-face rule, a font package the stylesheet imports, or the build\'s own font loader), or the gate fails.\n\n## Colour\n\n- Every colour role of the stylesheet stands in the table of colour roles (`references/color-roles.json` of the plugin), with where its value comes from and the pairs it is measured in; `status --roles` prints it. A screen or a component takes a colour only through a role.\n- --background, --foreground, --card, --card-foreground, --popover, --popover-foreground, --secondary, --secondary-foreground, --muted, --muted-foreground, --accent, --accent-foreground, --border, --input, --sidebar, --sidebar-foreground, --sidebar-accent, --sidebar-accent-foreground and --sidebar-border are kept from the floor until the owner answers color-roles-neutral, then the formula neutral-family.\n- --primary comes from the formula primary-on-background, from the owner\'s source color.\n- --primary-foreground comes from the formula text-on-primary, from the owner\'s source color.\n- --destructive is kept from the floor until the owner answers color-roles-status, then the formula status-tone.\n- --ring comes from the formula ring-is-primary, from the owner\'s source color.\n- --chart-1, --chart-2, --chart-3, --chart-4 and --chart-5 are kept from the floor, waiting on the owner (color-roles-chart).\n- --sidebar-primary follows --primary once the owner says so; kept from the floor until then (color-roles-sidebar).\n- --sidebar-primary-foreground follows --primary-foreground once the owner says so; kept from the floor until then (color-roles-sidebar).\n- --sidebar-ring follows --ring once the owner says so; kept from the floor until then (color-roles-sidebar).\n- Every pair the table declares is measured in light and dark mode at the threshold of the conformance level: 30 in all, of which 2 below the threshold wait on the owner, named on every run and held at the ratio each began to wait at until the owner answers.\n\n## A table of data\n\n- To add a column: give the property its `display` key, run `make gen` and `make design-columns`, add the header to the repository\'s words, then use the field in the screen.\n- Build the table from `TypedTable`, `TypedRow`, `TypedHead` and `TypedCell` (`src/components/ui/typed-table.tsx`). They take alignment, width and row height from the column type.\n- Never put a text-alignment or width class on a table cell, or a height or text-size class on a table row, typed or plain.\n\n## Actions on a row\n\n- A column that holds a row\'s actions and no data uses `TableActionsHead` and `TableActions` (`src/components/ui/table-actions.tsx`). When the table is wider than its place it scrolls sideways inside itself, and that column stays in place.\n- The first column of a typed table stays in place too from 640px up. On a phone it scrolls with the data, so every column can still be read.\n- A row shows one action as a button. Two or more go behind one button on the row, at every width: `RowActions` (`src/components/ui/row-actions.tsx`), given a `name` that says which row it acts on and the actions as buttons, those that can be taken back first and a delete last. Two text buttons do not fit beside the data at 320px, and one rule for every width keeps one way to reach each state. The button shows only an ellipsis, ⋯, so it takes the same small room at every width; a screen reader hears its name. Its list floats below the button and never widens the column; one is open at a time; pressing an action closes it and gives focus back to the row\'s button, which you hold with `pending` while the action waits; from one second of `pending` on, it turns itself into a turning circle and a screen reader hears `busyName`, which says what it is doing: each row keeps its own clock, so write no timer of your own. A state behind it is reached by pressing the row\'s button, then the action. It takes no name for each action: each is a button of the screen, inside a list a screen reader hears as `name`, and the name each button is heard by is its own words, which the screen chooses from the repository\'s words; where no page says them, choose them and declare them. Never build a list of a row\'s actions of a screen\'s own.\n- Each row waits on its own: while one row\'s action waits, the other rows can still be used.\n- A button that says it is working keeps its width: write its label with `HeldLabel` (`src/components/held-label.tsx`), giving both the label and the label while it waits.\n\n## A record beside a list\n\n- A record opened from a list opens with `WithRecord` (`src/components/record-panel.tsx`), and the screen keeps which one is open with `useOpenRecord` (`src/lib/open-record.ts`). It opens as the person chose in `design/blueprint.json`: beside the list, over it, or in its place. Never build a panel, a sheet or a page of a screen\'s own for it.\n- A record that opens over the list starts below the application frame\'s header, the page\'s banner, and never covers it. While it is open the header can still be pressed, which closes it; the keyboard and a screen reader reach the header once it is closed.\n- The record\'s name in its row is the button that opens it. The record\'s title is its name; it shows the record\'s fields under the same headers as the table\'s columns.\n- A screen that opens a record lists a state for it in `src/screens.ts`, reached by pressing that button, so the browser test measures it at every width.\n- To change how a record opens, change the answer in `design/blueprint.json` and run the guide again. Never edit the `RECORD_LAYOUT` line by hand: the gate fails when it differs from the answer.\n\n## Words\n\n- A screen writes no word itself: not between tags, not in `aria-label`, `placeholder`, `title` or `alt`, not as a header or label in code. Take every word from the repository\'s one place for words.\n\n## States\n\n- Every screen in `src/screens.ts` declares the states listed in `design/states.json`. A screen that loads no data is excused in that file, with a reason: that is a person\'s decision.\n- A state is listed with words it puts on the page, which the browser test waits for. `RowActions` says a row\'s action is waiting only by `busyName`, which a screen reader hears and which puts no word on the page, so a row\'s waiting state behind it has no words of its own. Two rules meet there, and which gives way is the owner\'s: do not list such a state with words the page shows before it, such as the row\'s name; the brief of the screen gives the question to ask.\n\n## Telling a person\n\n- The result of an action is told through `notifyDone` in `src/lib/notify.ts`; pass it the undo when the action can be taken back.\n- An action done at once that fails is told through `notifyFailed` in the same module: what was not done, what to do next, and a button that tries again. Never drop a failure, and never tell a failed undo as done.\n- A failure where the dialog or form is still open is shown in it, not in a toast. What the person typed is kept.\n- An action on a row that asks first closes its dialog as soon as the person confirms: the row\'s own control waits for the answer, so the other rows can still be used. From there it is an action done at once: done, it is told through `notifyDone`; failed, through `notifyFailed`, whose button tries again without asking again. The browser test fails when the dialog is st'... 9678 more characters,
+    expected: /name in its row[^\n]*text-foreground/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:492:1
+✖ the owner's words of 2026-12-04 are kept where the plugin keeps its standard (0.262209ms)
+  AssertionError [ERR_ASSERTION]: no source holds the owner's words of 2026-12-04
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:500:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

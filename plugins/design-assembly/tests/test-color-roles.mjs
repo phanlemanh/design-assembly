@@ -389,7 +389,8 @@ test("upgrade on a repository the guide wrote before changes no value, leaves th
     "color-roles-status",
   ]);
   for (const item of asked) {
-    assert.equal(item.answer, "/design-assembly:new");
+    // Answered on the one sheet, in words (spec 0028; plan item 26.7).
+    assert.equal(item.answer, "/design-assembly:decide");
     assert.ok(item.recommendation.length > 0 && item.basis.length > 0, item.id);
   }
   const neutral = asked.find((item) => item.id === "color-roles-neutral");
