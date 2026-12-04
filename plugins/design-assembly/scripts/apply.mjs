@@ -14,7 +14,7 @@ import path from "node:path";
 import { stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
-import { builderPlugsOf } from "./builder-plugs.mjs";
+import { builderPlugsOf, PLUGS_SECTION } from "./builder-plugs.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { directionOf, directionProblem, directionsFor } from "./directions.mjs";
 import {
@@ -1811,7 +1811,7 @@ export const OWNER_CALLS = {
 export const RULES_PAGE = ".claude/rules/design-assembly.md";
 // The files the rules page is read for, where nothing says otherwise.
 export const RULES_PATHS = ["src/**/*.tsx"];
-export const PLUGS_SECTION = "Plugs the owner chose";
+export { PLUGS_SECTION };
 // The members a workspace declares, its applications first, each once.
 const workspaceMembers = (workspace) => [
   ...new Set([...(workspace.apps ?? []), workspace.library].filter(Boolean)),

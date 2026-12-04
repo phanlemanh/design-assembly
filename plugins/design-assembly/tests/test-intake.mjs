@@ -859,7 +859,16 @@ test("spec 0027, criterion 5: the source the owner named stands before every oth
     "design/kit-catalog.json": KIT_WITH_LABEL,
     "design/theme.json": json({ version: 1, checks: {}, foundation: { named: "@kit" } }),
   });
-  const first = declared(dir, "--need", "label-while-action-waits", "label", "while", "action");
+  const first = declared(
+    dir,
+    "--need",
+    "label-while-action-waits",
+    "label",
+    "while",
+    "action",
+    "--screen",
+    "items",
+  );
   // The kit's block is taken: it waits for its file, and no question is written.
   assert.equal(first.result.chosen.name, "held-label", JSON.stringify(first.result));
   assert.equal(first.result.chosen.store, "sources/kit");
@@ -881,6 +890,8 @@ test("spec 0027, criterion 5: the source the owner named stands before every oth
     "action",
     "--file",
     "src/components/narrow-list.tsx",
+    "--screen",
+    "items",
   );
   assert.equal(taken.status, 0, taken.stderr);
   const row = blocksOf(dir).find((item) => item.need === "label-while-action-waits");
@@ -892,10 +903,32 @@ test("spec 0027, criterion 5: the source the owner named stands before every oth
 
 test("spec 0027, criterion 5: with no candidate, the block is made by hand with its reason, and still nothing is asked", () => {
   const dir = store();
-  const { status, result } = declared(dir, "--need", "weather-map", "weather", "map");
+  const { status, result } = declared(
+    dir,
+    "--need",
+    "weather-map",
+    "weather",
+    "map",
+    "--screen",
+    "items",
+  );
   assert.equal(status, 1);
   assert.equal(result.rung, "by-hand");
   assert.equal(result.waiting, null);
   assert.match(result.next, /--file/);
   assert.deepEqual(waitingNow(dir), []);
+});
+
+// Review of 0027: a block the builder takes is declared in a screen's list, so the call names the
+// screen; without one it is refused and writes nothing. --ask, the owner's own call, needs none.
+test("spec 0027: the builder's path without --screen is refused and writes nothing", () => {
+  const dir = store();
+  const before = blocksOf(dir).length;
+  const refused = node(INTAKE, ["--target", dir, "--need", "label-while-action-waits"]);
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /--screen/);
+  assert.equal(blocksOf(dir).length, before);
+  assert.deepEqual(waitingNow(dir), []);
+  const asked = intake(dir, "--need", "label-while-action-waits");
+  assert.equal(asked.status, 1, asked.stderr);
 });

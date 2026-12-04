@@ -24,6 +24,7 @@ import { fallbackOf, readCapabilities } from "../scripts/capabilities.mjs";
 import { documentProblems } from "../scripts/document.mjs";
 import { eyeChoice, eyesOf } from "../scripts/review-harvest.mjs";
 import { eyeLines } from "../scripts/review.mjs";
+import { rulesPage } from "../scripts/apply.mjs";
 import { documentOf } from "../scripts/plugs-page.mjs";
 import {
   boardOf,
@@ -1260,4 +1261,31 @@ test("spec 0015 review: a recorded choice of an outside plug at a ladder socket 
     plugsJson.sockets.find((socket) => socket.id === "components").chosen.state,
     "kept-not-applied",
   );
+});
+
+// Spec 0027, review: the rules page says the plug the owner chose as soon as its row is written,
+// not at the next adopt or guide.
+test("spec 0027: writing a plug row rewrites the plug section of the rules page, and writes no page where there is none", () => {
+  const dir = fixtureRepo();
+  const page = ".claude/rules/design-assembly.md";
+  put(
+    dir,
+    page,
+    rulesPage({}, () => false),
+  );
+  run(dir);
+  answer(dir, "plug-screen-build", { answer: "keep" });
+  run(dir);
+  const lines = read(dir, page)
+    .split("\n")
+    .filter((line) => line.includes("sharp-builder"));
+  assert.equal(lines.length, 1, read(dir, page));
+  assert.match(lines[0], /decision:plug-screen-build/);
+  assert.match(read(dir, page), /## Plugs the owner chose/);
+  // A repository with no rules page gets none from this command.
+  const bare = fixtureRepo();
+  run(bare);
+  answer(bare, "plug-screen-build", { answer: "keep" });
+  run(bare);
+  assert.equal(existsSync(path.join(bare, page)), false);
 });

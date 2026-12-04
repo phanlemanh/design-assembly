@@ -387,7 +387,7 @@ test("a rule turned off for the item's folder in the formatter, the lint configu
 
 test("intake refuses the row while the item's folder is left out of the formatter with no exemption", () => {
   const dir = started({ ".prettierignore": "src/components/kit/\n" });
-  const ask = node(INTAKE, ["--target", dir, "--need", "narrow-list", "filter", "bar"]);
+  const ask = node(INTAKE, ["--target", dir, "--need", "narrow-list", "filter", "bar", "--ask"]);
   assert.equal(ask.status, 1, ask.stderr);
   const answers = path.join(empty(), "answers.txt");
   writeFileSync(answers, "intake-narrow-list giữ\n");

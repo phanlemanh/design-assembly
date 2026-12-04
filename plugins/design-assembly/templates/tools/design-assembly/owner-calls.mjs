@@ -30,7 +30,7 @@ import path from "node:path";
 import { env } from "node:process";
 
 import { inLibrary, VENDOR } from "./components.mjs";
-import { pastDay } from "./governance.mjs";
+import { importsOf, pastDay, resolveImport } from "./governance.mjs";
 import { parseLedger } from "./ledger.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
@@ -814,7 +814,7 @@ function countedProblems({ branch, sources, isLibrary, registry, behaviors, scre
   return [
     ...changed.flatMap((file) => styleColours(file, sources[file])),
     ...unregistered(changed, sources, isLibrary, registry),
-    ...writtenOutside(changed, sources, registry),
+    ...writtenOutside(changed, sources, registry, isLibrary),
     ...untoldStates(branch?.screens_touched ?? [], behaviors, screens),
   ];
 }
@@ -894,6 +894,23 @@ function screenFilesOf(sources) {
   ];
 }
 
+// The files that draw a screen, and every file of the repository's own they import, however deep,
+// outside the component library: a sheet inside a table, a client view under an app router's page.
+function drawingFilesOf(sources, isLibrary) {
+  const seen = new Set();
+  const todo = screenFilesOf(sources);
+  while (todo.length > 0) {
+    const file = todo.pop();
+    if (seen.has(file) || typeof sources[file] !== "string") continue;
+    seen.add(file);
+    for (const name of importsOf(sources[file])) {
+      const next = resolveImport(file, name, sources, { wide: true });
+      if (next && !seen.has(next) && !isLibrary(next)) todo.push(next);
+    }
+  }
+  return [...seen];
+}
+
 // The last word of a component's name, which says the need it answers: Table in CustomerTable.
 const needWord = (name) => /[A-Z][a-z0-9]*$/.exec(name)?.[0] ?? name;
 const usesTag = (text, name) =>
@@ -903,7 +920,7 @@ const usesTag = (text, name) =>
 // component ledger does not have (spec 0027, answer 2a): every component a build writes goes into
 // the library and the ledger, so the next screen with the same need takes it. A component the
 // ledger has for the same need, by the last word of its name, is named.
-function writtenOutside(changed, sources, registry) {
+function writtenOutside(changed, sources, registry, isLibrary) {
   if (registry === null || changed.length === 0) return [];
   let known;
   try {
@@ -911,7 +928,7 @@ function writtenOutside(changed, sources, registry) {
   } catch {
     return [];
   }
-  const screens = screenFilesOf(sources);
+  const screens = drawingFilesOf(sources, isLibrary);
   const found = [];
   for (const file of changed) {
     sources[file].split("\n").forEach((line, index) => {

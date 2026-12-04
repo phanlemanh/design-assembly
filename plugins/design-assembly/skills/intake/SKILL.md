@@ -19,7 +19,8 @@ folder two levels above this file).
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/intake.mjs --need <key> [words of the need] --screen <id> --target <repo>`.
 The key is the need in lower-case words with dashes, such as `narrow-list`; the words are what to
-search for, the key's own words when none are given. `--screen` names the screen the block is for:
+search for, the key's own words when none are given. `--screen` names the screen the block is for,
+and the call is refused without it unless `--ask` is given:
 the row says it was declared in that screen's list (`chosen:<id>`), and the screen's list
 (`decide --chosen`) carries the choice. `--kind component|block` keeps one kind. Add `--json` for
 the data, `--dry-run` to see which files would be written and write none.

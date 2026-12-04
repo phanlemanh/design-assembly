@@ -1,5 +1,6 @@
 # Spec 0027 (item 26.6): the tests the spec names, run red on plugin 0.119.0 before any code
-# 4b89127, v26.7.0
+# 4b89127, v26.7.0. The spec says 0.118.0: main had moved to 0.119.0 (spec 0026, PR 281) before
+# this branch was cut, so the red run is on 0.119.0, the base this branch builds on.
 # test-builder-reach.mjs is red at its import: scripts/builder-plugs.mjs, the reader of the plug rows
 # for the rules page and the brief, does not exist yet (no script reads a plug- row for a builder).
 # Lines are the failing tests and the first line of each failure; passing older tests are left out.
@@ -80,3 +81,38 @@ SyntaxError: The requested module '../templates/tools/design-assembly/structure-
 ✖ spec 0027: the record sheet the foundation lays follows the row the owner decided for viewing a record (162.317125ms)
   AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
 
+
+# ---- Review of 0027, on 7bc8406 (main merged in), before the fixes --------------------------------
+# Five tests the review asked for, red before their code: a component nested one level under a screen
+# and under an app router's page (the gate read only the top-level screen files); the builder's path
+# without --screen (it wrote a row no screen's list declares); plugs writing a row and not the rules
+# page; and a block of the family core on the builder's path. That last one failed first on the
+# test's own pattern for the move (fixed in the test); run again before the code, its real red was
+# the row written with --file: source by-hand and no `from: core`, since the walk no longer offers a
+# block whose files were taken down.
+
+## node --test --test-name-pattern=... tests/test-choose-and-declare.mjs tests/test-core-blocks.mjs tests/test-intake.mjs tests/test-plugs.mjs
+✖ failing tests:
+test at tests/test-choose-and-declare.mjs:713:1
+✖ spec 0027, criterion 8: a component nested one level under a screen is red, as the one the screen uses (2.502166ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /src\/customers\/CustomerSheet\.tsx:1: CustomerSheet/. Input:
+test at tests/test-choose-and-declare.mjs:728:1
+✖ spec 0027, criterion 8: a component under an app router's page, one folder down, is red (0.277ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /app\/customers\/view\/ClientRow\.tsx:1: ClientRow/. Input:
+test at tests/test-core-blocks.mjs:1477:1
+✖ spec 0027: without --ask a block of the core is named with its move, then taken in with --file, chosen by the builder (208.354458ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /core\.mjs --target .* --take many-rows/. Input:
+test at tests/test-intake.mjs:905:1
+✖ spec 0027: the builder's path without --screen is refused and writes nothing (88.876125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  0 !== 2
+test at tests/test-plugs.mjs:1268:1
+✖ spec 0027: writing a plug row rewrites the plug section of the rules page, and writes no page where there is none (11.840917ms)
+  AssertionError [ERR_ASSERTION]: ---
+  - A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.
+  - Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.
+  0 !== 1
+## the family-core test again, its pattern fixed, before the code
+AssertionError [ERR_ASSERTION]: {"name":"OrderRows","file":"src/components/order-rows.tsx","source":"by-hand","need":"order-rows",...,"approved_by":"the builder, declared in chosen:orders",...}
+  + undefined
+  - 'core'

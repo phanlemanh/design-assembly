@@ -517,16 +517,16 @@ export function find(root, { words, kind = null, limit = LIMIT, from = 1, named 
 function nextOf(matches) {
   const [first] = matches;
   if (!first) {
-    return "nothing in the store answers this: take a block in for the need with intake --need KEY, which takes the top of the ladder, records it in the intake ledger and says who chose it and when";
+    return "nothing in the store answers this: take a block in for the need with intake --need KEY --screen ID, which takes the top of the ladder, records it in the intake ledger and says who chose it and when";
   }
   if (first.tier === 1) return `use ${first.name}, ${first.file ?? "already in the repository"}`;
   if (first.tier === 2) {
-    return `${first.name} is in the starter kit: take it in with intake --need ${first.need}, which asks the owner, copies ${first.files.join(", ")} from this plugin, and records it in the intake ledger`;
+    return `${first.name} is in the starter kit: take it in with intake --need ${first.need} --screen ID, which takes it, copies ${first.files.join(", ")} from this plugin, and records it in the intake ledger, chosen by the builder`;
   }
   if (first.tier === 3) {
-    return `${first.name} is a block of ${CORE_WORDS}: take it in with intake --need ${first.need}, which asks the owner; core --take ${first.need} then copies ${first.files.join(", ")} from this repository's copy of the core, fetching nothing, and it is conformed before its row is written in the intake ledger`;
+    return `${first.name} is a block of ${CORE_WORDS}: take it in with intake --need ${first.need} --screen ID, which takes it and names the move; core --take ${first.need} then copies ${first.files.join(", ")} from this repository's copy of the core, fetching nothing, and it is conformed before its row is written in the intake ledger`;
   }
-  return `take ${first.name} in with intake --need KEY, which asks the owner, gives its install line${first.install ? ` (${first.install})` : ""} without running it, and records it in the intake ledger`;
+  return `take ${first.name} in with intake --need KEY --screen ID, which takes it, gives its install line${first.install ? ` (${first.install})` : ""} without running it, and records it in the intake ledger`;
 }
 
 // ---- for a person ---------------------------------------------------------------------------------

@@ -114,7 +114,7 @@ const COMMANDS = [
     script: "intake.mjs",
     // What the call takes a block in for. A throwaway repository has no block for it, and the
     // first call asks the owner: as a preview, it writes no question beside the page.
-    args: ["--need", "many-rows", "--dry-run"],
+    args: ["--need", "many-rows", "--ask", "--dry-run"],
     writes: true,
     file: "intake-report",
     title: "Intake report",

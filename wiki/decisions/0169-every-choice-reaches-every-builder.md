@@ -41,7 +41,8 @@ của việc «xem» (tấm hay hộp) không có phép kiểm nào; người d�
   cổng dùng (`outsidePlugs` trong `owner-calls.mjs`), cho bốn ổ người dựng gặp: dựng màn, lời, soát thiết kế, báo cáo
   trợ năng (hằng `BUILDER_SOCKETS`, một chỗ duy nhất). Phích của plugin và `none` không thành dòng. Trang luật có mục
   «Plugs the owner chose», mỗi phích một câu: ổ, skill, lúc gọi, dòng `decision:plug-<ổ>`. Ô «luật» của tờ đề bài liệt kê
-  cùng câu ấy, nguồn là dòng của sổ.
+  cùng câu ấy, nguồn là dòng của sổ. Khi `plugs` ghi hay gỡ một dòng phích, nó viết lại mục ấy của trang luật trong cùng
+  lần ghi (chỉ mục ấy, phần còn lại giữ nguyên từng byte); repo chưa có trang luật thì không viết trang nào.
 - **Cổng đòi khai đã dùng phích.** Ổ gặp ở mỗi màn (dựng màn, lời): nhánh thêm hay đổi một màn mà danh sách đã khai của
   màn không có điều nào dựa vào `decision:plug-<ổ>` thì đỏ, nêu màn và phích. Hai ổ còn lại chỉ có dòng ở trang luật.
 - **Một luật hỏi, nói một lần.** Lựa chọn dễ đổi lại là của người dựng: chọn, dựng lên, khai bằng `decide --chosen`. Chỉ
@@ -49,15 +50,17 @@ của việc «xem» (tấm hay hộp) không có phép kiểm nào; người d�
   `icon-set:ID`, `screens:model-changes:…`), hay khi hai nguồn đã quyết nói hai điều. Câu «vẫn là của chủ repo, hỏi
   từng câu» bỏ hẳn.
 - **`intake` chọn rồi khai.** Không có `--ask`: máy lấy khối đứng đầu nấc thang (nguồn chủ repo đã gọi tên đứng trước
-  mọi nguồn, cả bộ khởi đầu), ghi dòng sổ nhận với `approved_by: the builder[, declared in chosen:<màn>]`, kết thúc 0;
-  khối chưa có trên đĩa thì nói việc cần làm rồi gọi lại với `--file`. `--ask` là lệnh của chính chủ repo, giữ đường hỏi
+  mọi nguồn, cả bộ khởi đầu), ghi dòng sổ nhận với `approved_by: the builder, declared in chosen:<màn>`, kết thúc 0;
+  khối chưa có trên đĩa thì nói việc cần làm rồi gọi lại với `--file`. Đường này đòi `--screen` (thiếu thì từ chối, không
+  ghi gì), để điều đã chọn luôn tới danh sách của một màn. Khối lõi họ đã hạ xuống (`core --take`) được nhận theo hồ sơ
+  chỉnh của nó ở lần gọi với `--file`, vì lượt dò không còn đưa nó ra khi tệp đã ở trong repo. `--ask` là lệnh của chính chủ repo, giữ đường hỏi
   cũ. Chọn cờ `--ask` (không bỏ hẳn đường hỏi) để các luồng lõi họ (promote, graduate, take) và câu hỏi miễn trừ vẫn chạy
   y như trước khi chủ repo muốn tự chọn. Ổ `components` trong `capabilities.json` đổi người quyết sang máy.
 - **Linh kiện viết ngoài thư viện.** Cổng đỏ với tệp nhánh viết ngoài thư viện, xuất một linh kiện mà màn dùng, sổ linh
-  kiện không có: nêu tệp, dòng, tên, màn dùng, và linh kiện sổ có cho cùng nhu cầu. «Màn» đọc theo cách đoán: tệp
-  mỗi màn mà `src/screens.ts(x)` nạp, và các `page.tsx` của app router; linh kiện chỉ được dùng qua một tệp trung gian
-  thì chưa thấy. Trang luật thêm bước: linh kiện mới vào
-  thư mục thư viện, `intake --need KEY --screen ID`, rồi `make design-components`.
+  kiện không có: nêu tệp, dòng, tên, màn dùng, và linh kiện sổ có cho cùng nhu cầu. «Màn» là tệp mỗi màn mà
+  `src/screens.ts(x)` nạp và các `page.tsx` của app router, cùng mọi tệp của repo ngoài thư viện mà chúng nạp, sâu bao
+  nhiêu cũng vậy (`importsOf`, `resolveImport` của `governance.mjs`): ngăn bên trong bảng, hay khung nhìn dưới
+  `page.tsx`, đều thấy. Trang luật thêm bước: linh kiện mới vào thư mục thư viện, `intake --need KEY --screen ID`, rồi `make design-components`.
 - **Lời dựng của bề mặt.** Ô «cách bày» nói bề mặt bằng lời dựng (tấm: đứng cạnh danh sách, danh sách vẫn bấm được;
   hộp: phủ và chặn danh sách tới khi đóng) và nêu linh kiện repo giữ cho nó: linh kiện của trang khuôn `pattern`, trang
   của nhu cầu ngăn bản ghi, hay `WithRecord` khi tệp `record-panel.tsx` có.
@@ -65,7 +68,8 @@ của việc «xem» (tấm hay hộp) không có phép kiểm nào; người d�
   thực thể khi chúng cùng nói một bề mặt), bấm dòng đầu của mỗi màn danh sách, và đỏ khi hộp mở ra cho dòng nói tấm, hay
   ngược lại. Màn không có dòng để bấm: nói bên cạnh, không đỏ.
 - **Theo 0168.** Ngăn bản ghi khung nền đặt theo dòng sổ của việc «xem» (`dialog` → «over», `panel` → «beside», `page`
-  → «in-place»); khối máy chọn có hồ sơ chỉnh (`design/conform/<need>.json`) và dòng sổ nêu nó, để P4 đọc được «tới».
+  → «in-place»); khối máy chọn có hồ sơ chỉnh (`design/conform/<need>.json`) và dòng sổ nêu nó, để P4 đọc được «tới». Hồ sơ chỉnh cho khối máy chọn là phần 0026 để lại (0168, mục Consequences),
+  làm ở đây.
 - **Gốc workspace.** Trang luật ở gốc git, `paths` phủ tệp của mọi thành viên (`apps/web/**/*.tsx`,
   `packages/ui/**/*.tsx`), và nói sổ nằm ở `design/` ở gốc workspace.
 - Sửa kèm: `adopt` không còn dừng khi repo đã có `design/structure.yaml` trước lúc adopt (dòng `structure-coverage`
@@ -76,8 +80,6 @@ của việc «xem» (tấm hay hộp) không có phép kiểm nào; người d�
 - Hai giới hạn đóng: `screen-build-plug-reached-only-when-told`, `plugs-fallback-read-by-the-review-route-only`.
 - Các bài kiểm cũ đòi `intake` xếp câu hỏi nay gọi với `--ask`, là lệnh của chủ repo.
 - Còn lại cho các đề bài sau:
-  - `plugs.mjs` ghi dòng phích nhưng chưa viết lại mục phích của trang luật; trang luật cập nhật ở lần `adopt` hay hướng
-    dẫn chạy lại.
   - Lượt đo lại đổi dòng sổ cấu trúc của ca a, b sang `dialog` cùng `pattern: record-sheet` (câu 1a) trước khi đo.
   - Nhánh «sổ trong gói» của tiêu chí 9 không dựng, vì chủ repo chọn một `design/` ở gốc.
   - Tiêu chí 10 đo bằng lượt đo lại của 26.6 trên năm ca, không chạy trong PR này.

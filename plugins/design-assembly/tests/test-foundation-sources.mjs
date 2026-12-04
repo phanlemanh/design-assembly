@@ -394,13 +394,15 @@ const EVERY_VIEW = (surface, pattern = null) =>
 
 test("spec 0027: the record sheet the foundation lays follows the row the owner decided for viewing a record", () => {
   const over = bornFloor({ "design/structure.yaml": EVERY_VIEW("dialog", "record-sheet") });
-  starterOn(over);
+  // A structure ledger born before adopting is read, never a reason to stop.
+  const laid = starterOn(over);
+  assert.notEqual(laid.status, 2, laid.stderr);
   assert.match(pagesOf(over)["record-sheet"], /side sheet over the list/);
   assert.match(
     text(over, "src/components/record-panel.tsx"),
     /RECORD_LAYOUT: RecordLayout = "over"/,
   );
   const beside = bornFloor({ "design/structure.yaml": EVERY_VIEW("panel") });
-  starterOn(beside);
+  assert.notEqual(starterOn(beside).status, 2);
   assert.match(pagesOf(beside)["record-sheet"], /in a pane beside the list/);
 });

@@ -1056,9 +1056,10 @@ or `origin/master`, the first git knows), with what is not committed yet.
   `decision:plug-<socket>`: used, or why not. The failure names the screen, the plug and the
   socket. The rules page and the rules slot of the brief say the same plugs, read the same way.
 - **`decision-sheet`: a component written outside the library** (spec 0027). A source file the
-  branch writes outside the component library that exports a component a screen file uses (a file
-  the screen registry `src/screens.ts` loads, or an app router's `page.tsx`) fails while the
-  component manifest does not have it; a component used only through another file is not seen. The failure names the file, the line, the component and
+  branch writes outside the component library that exports a component a screen uses fails while
+  the component manifest does not have it. A screen is read as a file the screen registry
+  `src/screens.ts` loads, or an app router's `page.tsx`, with every file of the repository's own
+  outside the library that it imports, however deep: a sheet inside a table is seen. The failure names the file, the line, the component and
   the screens that use it, and a component the manifest has for the same need where there is one;
   it is green once the component is in the library, recorded in the intake ledger and in the
   manifest (`make design-components`).

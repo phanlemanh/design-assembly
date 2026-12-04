@@ -715,8 +715,15 @@ function needCall(root, state, options) {
 // named with what to do, and this is called again with --file.
 function declaredCall(root, state, options, base) {
   const { need, words, kind, byHand, why, named, screen } = options;
+  if (!screen) {
+    throw new Refusal(
+      `--screen ID: the block the builder takes for ${need} is declared in that screen's list, so name the screen; or --ask, the owner's own call, to put the candidates to the owner. Nothing was written`,
+    );
+  }
   const fresh = candidatesFor(root, { need, words, kind, byHand, why });
-  const [chosen] = fresh.candidates;
+  // A block of the family core already taken down for this need is the one taken: the walk no
+  // longer offers it once its files are in the repository.
+  const [chosen] = [...(named ? takenDown(root, need, words) : []), ...fresh.candidates];
   const rung = rungOf(chosen);
   const declared = {
     by: screen ? `${BUILDER}, declared in ${chosenItem(screen)}` : BUILDER,
@@ -774,6 +781,29 @@ function declaredCall(root, state, options, base) {
     },
     work: false,
   };
+}
+
+// The block of the family core the conform record of a need says was taken down, as a candidate.
+function takenDown(root, need, words) {
+  const file = path.join(root, CONFORM_FOLDER, `${need}.json`);
+  if (!existsSync(file)) return [];
+  let record;
+  try {
+    record = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return [];
+  }
+  if (record?.source !== CORE_SOURCE) return [];
+  const block = readFamilyStore(root).blocks?.find((each) => each.need === record.item);
+  if (!block) return [];
+  const piece = {
+    name: block.name ?? block.need,
+    kind: block.kind,
+    store: FAMILY_STORE,
+    need: block.need,
+  };
+  const made = candidateOf(root, piece, need, words);
+  return made.candidate ? [made.candidate] : [];
 }
 
 const rungOf = (candidate) =>

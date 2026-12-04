@@ -61,7 +61,7 @@ test("criterion 9: with nothing declared, the starter kit answers before an outs
   );
   assert.deepEqual(stores(found).slice(-3), ["starter", "family", "sources"]);
   assert.match(found.searched.at(-1).why, /a nearer store answers/);
-  const { result } = intakeJson(dir, "--need", "label-while-action-waits");
+  const { result } = intakeJson(dir, "--need", "label-while-action-waits", "--ask");
   assert.equal(result.candidates[0].name, "HeldLabel");
   assert.equal(result.rung, "starter");
 });
@@ -91,7 +91,7 @@ test("criterion 9: a source declared before the starter kit answers first, in fi
       /a nearer store answers/,
     );
   }
-  const { result } = intakeJson(dir, "--need", "label-while-action-waits");
+  const { result } = intakeJson(dir, "--need", "label-while-action-waits", "--ask");
   assert.equal(result.candidates[0].name, "held-label-pro");
   assert.equal(result.rung, "external");
   // Declared after, it walks as with nothing declared.

@@ -145,7 +145,7 @@ test("only a block with a row may be promoted: a need or a file with none is ref
     assert.equal(refused.status, 2, named);
     assert.match(
       refused.stderr,
-      /a block gets its row when intake takes it in: find, then the owner's yes on the decision sheet, then intake --need NEED --file PATH/,
+      /a block gets its row when intake takes it in: find, then intake --need NEED --screen ID, which takes the top of the ladder, then intake --need NEED --file PATH/,
     );
     assert.match(refused.stderr, /Nothing was written/);
   }

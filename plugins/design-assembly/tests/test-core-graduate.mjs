@@ -202,7 +202,7 @@ test("intake says the same before it asks the owner, and offers nothing of anoth
   const coreBefore = snapshot(place);
   const asked = run(
     "intake.mjs",
-    ["--target", dir, "--need", "filter-list", "long", "list", "--json"],
+    ["--target", dir, "--need", "filter-list", "long", "list", "--ask", "--json"],
     list,
     { guard: true },
   );
@@ -657,7 +657,7 @@ for (const kind of Object.keys(KINDS)) {
     assert.ok(!("family_needs" in data));
     const asked = run(
       "intake.mjs",
-      ["--target", dir, "--need", "long-list", "--dry-run", "--json"],
+      ["--target", dir, "--need", "long-list", "--ask", "--dry-run", "--json"],
       list,
       { guard: true },
     );

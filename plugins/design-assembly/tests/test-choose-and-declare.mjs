@@ -707,3 +707,39 @@ test("spec 0027, criterion 8: a component this branch writes outside the library
   // A file this branch does not write is not this branch's.
   assert.equal(counted({ sources: CUSTOMERS }), null);
 });
+
+// Review of 0027: a component one file deeper than the screen is seen too, through what the screen
+// imports, as a sheet inside a table, or a client view under an app router's page.
+test("spec 0027, criterion 8: a component nested one level under a screen is red, as the one the screen uses", () => {
+  const sources = {
+    ...CUSTOMERS,
+    "src/customers/CustomerSheet.tsx":
+      "export function CustomerSheet() {\n  return <aside />;\n}\n",
+    "src/customers/CustomerTable.tsx":
+      'import { CustomerSheet } from "./CustomerSheet";\nexport function CustomerTable() {\n  return <CustomerSheet />;\n}\n',
+  };
+  const red = counted({
+    branch: {
+      sources_changed: ["src/customers/CustomerSheet.tsx", ...writes.branch.sources_changed],
+    },
+    sources,
+  });
+  assert.match(red, /src\/customers\/CustomerSheet\.tsx:1: CustomerSheet/);
+  assert.match(red, /src\/customers\/CustomerTable\.tsx:2: CustomerTable/);
+});
+
+test("spec 0027, criterion 8: a component under an app router's page, one folder down, is red", () => {
+  const sources = {
+    "app/customers/page.tsx":
+      'import { CustomersView } from "./view/CustomersView";\nexport default function Page() {\n  return <CustomersView />;\n}\n',
+    "app/customers/view/CustomersView.tsx":
+      'import { ClientRow } from "./ClientRow";\nexport function CustomersView() {\n  return <ClientRow />;\n}\n',
+    "app/customers/view/ClientRow.tsx": "export function ClientRow() {\n  return <tr />;\n}\n",
+  };
+  const red = counted({
+    branch: { sources_changed: Object.keys(sources) },
+    sources,
+  });
+  assert.match(red, /app\/customers\/view\/ClientRow\.tsx:1: ClientRow/);
+  assert.match(red, /CustomersView/);
+});

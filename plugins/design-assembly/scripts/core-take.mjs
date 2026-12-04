@@ -2,7 +2,7 @@
 // of item 7.2, answer 7): the block's files are copied from the repository's copy of the core, at
 // its pin, into the repository's own components, and its conform record is started, as taken down.
 // From there the block goes the way of an item of an outside source: conformed, then taken in with
-// intake, which asks the owner. Nothing is linked: the code is the repository's from then on.
+// intake, which records who chose it. Nothing is linked: the code is the repository's from then on.
 // Called again once the copy holds a newer block, it writes the files that changed, and conform
 // --taken-down applies the patches again. It reads the copy, never the core folder, fetches
 // nothing, and runs nothing.
@@ -331,7 +331,7 @@ function takeReport(result) {
       ? `next: conform --need ${result.need} --taken-down, which applies the repository's patches again on the newer files and records the block as taken down`
       : result.rules.length > 0
         ? `next: patch the code and record it with conform --need ${result.need} --patch PATH --reason SENTENCE, or let the block off a rule that is not mandatory with conform --need ${result.need} --exempt RULE --file PATH --reason SENTENCE; then intake --need ${result.need} --file ${result.main}`
-        : `next: intake --need ${result.need} --file ${result.main}, which writes its row once the owner kept it`,
+        : `next: intake --need ${result.need} --file ${result.main} --screen ID, which writes its row, chosen by the builder (or once the owner kept it, where the owner was asked)`,
     `nothing was fetched: the files ${result.dry_run ? "would be" : "were"} copied from ${PINNED_CORE.snapshot}, this repository's copy of the core`,
   );
   return lines;
