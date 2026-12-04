@@ -76,3 +76,85 @@ sổ tính là một quyết định lặng lẽ, lượt mốc đếm lại the
 Ghi chú của lượt ở `~/dev/scoreboard-notes/2026-12-04-rerun` (mỗi ca `case-<ca>/copies.json` nói thư mục nào là bản
 nào); cặp chẩn đoán ở `~/dev/scoreboard-notes/2026-12-04-rerun-diag`, tệp `--settings` của nó để vòng delivery-loop,
 acceptance-gate và superpowers bật. Plugin của bản có plugin lấy từ thẻ `v0.122.0`.
+
+## Kết quả
+
+Lượt đo `docs/scoreboard/runs/2026-12-04-rerun.json`, nhãn niêm ở `00692a0`, tám lời chấm kín ngày 2026-12-04, nhãn mở
+sau lời cuối và khớp dấu niêm. Đặt cạnh lượt mốc (`docs/trials/stage-26-4-baseline-sheet.md`, mục «Kết quả»). Như lượt
+mốc, anh không đưa danh sách sửa cho bản chưa nhận, nên tệp lượt đo chưa `finished`.
+
+**Anh nhận bản nào** (P là bản có plugin, C là bản không có):
+
+| Màn              | Lượt mốc | Lượt đo lại | Điều anh muốn sửa trên bản nhận                           |
+| ---------------- | -------- | ----------- | --------------------------------------------------------- |
+| a-customers      | P        | P           | chữ tên khách hàng màu trung tính đen (lời sau, đổi từ C) |
+| a-orders         | P        | P           | lấy chiều cao từng hàng rõ hơn của bản C                  |
+| b-customers      | C        | P           | chữ tên màu trung tính đen                                |
+| b-orders         | C        | C           | không                                                     |
+| c-campaign-sheet | C        | P           | không                                                     |
+| c-activity-sheet | C        | C           | không                                                     |
+| d-contacts       | P        | cả hai      | không                                                     |
+| d-import-runs    | P        | cả hai      | không                                                     |
+
+**Cách máy đọc lời chấm (khai, anh gạch được).** «Nhận A nhưng …» và «nhận B, bổ sung … của A» là nhận ngay ở lời đầu,
+kèm một điều sửa: một lượt sửa là khi người dựng sửa rồi trình lại, ở đây không có lần trình lại nào. Điều sửa ấy được
+đếm là lỗi lọt (cổng xanh mà anh vẫn muốn sửa) và, ở a-orders và b-customers, là một lựa chọn đã khai bị đổi. Đọc khác:
+nhận kèm sửa là một lượt, thì ba màn ấy không còn là nhận ngay (xem K2 dưới). Anh giữ cách đọc của máy: «Nhận ngay (Khuyến nghị)», ngày 2026-12-04.
+
+**Bảy phần của bản hệ thiết kế** sau lượt đo, nhánh P («tới bằng mặc định» là tới nhờ phần máy tự chọn thay anh; nhánh
+C không tới phần nào ở mọi ca, trừ phần giao kèo với người dựng ở ca d):
+
+| Ca  | Lượt mốc: chưa tới                             | Lượt đo lại: chưa tới                                                                                                         | Lượt đo lại: tới bằng mặc định |
+| --- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| a   | khung                                          | không                                                                                                                         | sổ quyết định, khung           |
+| b   | sổ quyết định, khung, giao kèo với người dựng  | khung (nguồn @reui chưa trang nào nêu)                                                                                        | sổ quyết định                  |
+| c   | cả bảy                                         | sổ quyết định (chưa nguyên tắc), nền (phông chưa ghim), khung (chưa sổ màn), cổng kiểm (sổ linh kiện thiếu hai linh kiện mới) | không                          |
+| d   | sổ quyết định, nền, khung, danh mục, phiên bản | sổ quyết định, nền, khung, danh mục                                                                                           | không                          |
+| e   | khung                                          | không                                                                                                                         | sổ quyết định, khung           |
+
+Ca a và e lần đầu tới đủ bảy phần (hai phần nhờ mặc định); ca b thiếu một; ca c từ không phần nào lên ba (danh mục, giao
+kèo, phiên bản); ca d thêm phần phiên bản.
+
+**Thước nhất quán** (nhánh P, ngưỡng 0 ở mọi ca):
+
+| Thước                           | Lượt mốc      | Lượt đo lại                                                                                 |
+| ------------------------------- | ------------- | ------------------------------------------------------------------------------------------- |
+| Mỗi nhu cầu một linh kiện (D1)  | 0 ở cả năm ca | 1 ở ca a, b, e (bảng: có `Table` rồi, lượt này thêm khối `TypedTable` của plugin); 0 ở c, d |
+| Màn đứng trên khuôn của nó (D2) | 0 ở cả năm ca | 0 ở cả năm ca (máy đếm a, b, e mỗi ca 2, người soát gạch)                                   |
+| Giá trị lấy từ token (D3)       | 0 ở cả năm ca | 0 ở cả năm ca                                                                               |
+
+**Anh nhận ngay (K2)**, cộng ca a đến d (cần 6 trên 8 và không ít hơn C):
+
+| Ca   | Lượt mốc P | Lượt mốc C | Lượt đo lại P | Lượt đo lại C |
+| ---- | ---------- | ---------- | ------------- | ------------- |
+| a    | 2/2        | 0/2        | 2/2           | 0/2           |
+| b    | 0/2        | 2/2        | 1/2           | 1/2           |
+| c    | 0/2        | 2/2        | 1/2           | 1/2           |
+| d    | 2/2        | 0/2        | 2/2           | 2/2           |
+| Cộng | 4/8        | 4/8        | 6/8           | 4/8           |
+
+Theo cách đọc khác (nhận kèm sửa là một lượt), P lượt đo lại là 3/8 (a 0/2, b 0/2, c 1/2, d 2/2) và ngưỡng chết.
+
+**Ngưỡng** (bản 6, phán bằng `judge` của `tools/scoreboard.mjs`; K2 judge trả «chưa đo» vì M2 của bản chưa nhận, phán
+bằng tay vì giá trị nào của ô ấy cũng không đổi phán, như lượt mốc):
+
+| Ngưỡng                         | Lượt mốc | Lượt đo lại | Số lượt đo lại                                                         |
+| ------------------------------ | -------- | ----------- | ---------------------------------------------------------------------- |
+| Quyết định lặng lẽ (M1)        | sống     | sống        | P 2 ở màn cao nhất (a-customers), ngưỡng 2; lượt mốc 1                 |
+| Độ lệch so với sổ              | chết     | chết        | P 6 ở màn cao nhất, mọi màn P lệch 2 đến 6, ngưỡng 0; lượt mốc 7       |
+| Anh nhận ngay (K2)             | chết     | sống        | P 6 trên 8, C 4 (bằng tay; đọc khác thì chết)                          |
+| Lời anh cho một màn (M4)       | chết     | chết        | P cao nhất 2 (đạt), nhưng tổng P 11 hơn C 8; lượt mốc 13 và 8          |
+| Câu hỏi sai (M3)               | chết     | chết        | P 1 ở a-customers và b-customers (cùng câu về cách mở hồ sơ), ngưỡng 0 |
+| Chi phí token                  | sống     | sống        | P 1 966 169, C 1 654 995, ngưỡng 2 lần                                 |
+| Mỗi nhu cầu một linh kiện (D1) | sống     | chết        | P 1 ở ca a, b, e                                                       |
+| Màn đứng trên khuôn (D2)       | sống     | sống        | P 0 ở cả năm ca                                                        |
+| Giá trị lấy từ token (D3)      | sống     | sống        | P 0 ở cả năm ca                                                        |
+
+Lượt mốc sống 4, chết 5; lượt đo lại sống 5, chết 4. Đổi: K2 từ chết sang sống, D1 từ sống sang chết.
+
+**Chi phí** (token mới: input + output + ghi cache, theo `modelUsage`): bản dựng ca a đến d P 1 966 169, C 1 654 995;
+ca e P 409 904, C 194 346; năm phiên thiết lập P 440 384; tổng 4 665 798 (lượt mốc 5 110 881).
+
+**Ô chưa đo:** M2 của sáu bản chưa nhận (không danh sách sửa); lỗi lọt và danh sách đã khai của bản P chưa nhận; danh
+sách đã khai ở ca c (plugin không cho ghi khi kho chưa có sổ màn); thời gian tới lúc gộp (bản sao không có PR); mọi ô
+theo màn của ca e (không người quyết); D2 nhánh C ở ca c. Mọi lựa chọn máy khai khi ghi số nằm ở `notes` của tệp lượt đo.

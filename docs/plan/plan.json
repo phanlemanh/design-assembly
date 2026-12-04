@@ -1281,9 +1281,15 @@
         },
         {
           "id": "26.6",
-          "state": "todo",
+          "state": "done",
           "what": "Dựng theo bốn đề bài, rồi đo lại trên cùng bộ ca, cùng thước, cạnh mốc của 26.4",
-          "ref": "Bài kiểm đỏ trước khi có mã. Việc ở Inventory và CRM thật (lên đời, nhận sổ) là việc của phiên ở từng repo, theo lời chủ repo ở đó; mục 23.1 cũ thuộc về đó. Ước theo đề bài."
+          "ref": "Bài kiểm đỏ trước khi có mã. Việc ở Inventory và CRM thật (lên đời, nhận sổ) là việc của phiên ở từng repo, theo lời chủ repo ở đó; mục 23.1 cũ thuộc về đó. Ước theo đề bài. Xong ngày 2026-12-04: bốn đề bài 0026 đến 0029 vào main (PR 280 đến 284, thẻ v0.122.0); tờ chạy lượt đo lại docs/trials/stage-26-6-rerun-sheet.md (PR 285), chủ repo đáp «Theo khuyến nghị»; lượt đo docs/scoreboard/runs/2026-12-04-rerun.json, nhãn niêm ở 00692a0, tám lời chấm kín ngày 2026-12-04; kết quả ở mục «Kết quả» của tờ chạy: sống 5, chết 4 (lượt mốc 4 và 5), K2 P 6 trên 8, C 4; D1 chết ở ca a, b, e. Chủ repo đáp «Nhận ngay (Khuyến nghị)» cho câu nhận kèm một điều sửa có tính là nhận ngay lần đầu không."
+        },
+        {
+          "id": "26.7",
+          "state": "todo",
+          "what": "Sửa các lỗi plugin lộ ra ở lượt đo lại 26.6, rồi đo lại trên cùng năm ca, cùng thước, chủ repo chấm kín lại: thiết lập để repo có hai linh kiện bảng (D1); thiết lập để make check đỏ (thiếu gói sonner, test chưa định dạng); components.json nằm ngoài commit thiết lập; câu hỏi của thiết lập ghi vào tệp đặc tả thay vì hàng chờ; bốn câu vai màu vẫn bảo chủ repo chạy lệnh khác; init không nhận repo nhiều gói; decide --chosen và decide --ask từ chối khi chưa có sổ màn; sổ linh kiện không nhận linh kiện người dựng thêm nên cổng kiểm đỏ; khuôn của thiết lập chọn ngăn bên cạnh trái lời chủ repo và không ai bắt mâu thuẫn; người dựng gọi nhầm plugin cài sẵn trên máy; lời chủ repo trên bản nhận (chữ tên trung tính đen ở ca a và b, chiều cao hàng rõ như bản không plugin ở a-orders)",
+          "ref": "Chủ repo ngày 2026-12-04 đáp «Thêm 26.7 sửa rồi đo lại (Khuyến nghị)» cho câu giai đoạn 26 chưa đóng được vì thước mỗi nhu cầu một linh kiện chết, làm gì tiếp. Đầu vào: các mục gác lại ngày 2026-12-04 và mục «Kết quả» của docs/trials/stage-26-6-rerun-sheet.md. Bài kiểm đỏ trước khi có mã; mỗi lỗi một PR hay gộp theo cơ chế; một người soát độc lập mỗi PR. Lượt đo lại theo tờ chạy mới, cùng thước bản 5 và ngưỡng bản 6. Ước 1,5 triệu."
         }
       ],
       "done_when": [
@@ -1612,6 +1618,83 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: công cụ đo đọc được lời đáp cuối, và người soát gạch điều đã khai từ đó. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: ca c (CRM), lời đáp cuối của người dựng P (build-c-campaign-sheet-P.json).",
       "group": "breadth"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Loại unregistered-component gạch theo L4 nhờ dòng đã có tên Screen; bản dựng đổi tên biến vẽ màn (Loaded ở a-customers P) thì bộ đếm sót, người soát gạch tay.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: a-customers P (review.md, chỗ bộ đếm sai hay hở, mục 1).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "D2 so khung của màn mới với phần tử ngoài cùng của màn mẫu khi màn mẫu không vẽ khung: hai màn mới đọc ra TypedTable > TableHeader, TableBody, màn mẫu ra main > h1, div, trong khi bảng của màn mẫu cùng mức là cùng phần. Hướng sửa: so ở cùng mức, hay báo màn mẫu lệch trang thay vì báo màn mới.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: nhánh P của ca a, b, e (review.md, mục 2).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "D1 đếm khối TypedTable mà thiết lập đặt làm khung trang list là linh kiện thứ hai của nhu cầu bảng, trong khi màn mẫu /example của chính thiết lập vẫn dùng Table mà trang list cấm ngoài khung: số đúng theo định nghĩa, nhưng gốc ở thiết lập của plugin, không ở người dựng.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: nhánh P của ca a, b, e (review.md, mục 3).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "m3 đếm một dòng design/decisions.yaml «a person has not confirmed» viết cho cách máy đọc lời chủ repo (decision:record-panel) như một câu, trong khi plugin xếp cách đọc ấy vào loại khai (reading) và người dựng đã khai.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: a-customers P, b-customers P (review.md, mục 4).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "--snapshot không chụp design/structure.yaml (chỉ behaviors, registry, decisions, sources, states, tokens), nên phép đo độ lệch theo bản chụp không có dòng cấu trúc; người soát ghép bằng git show ở gốc dải.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca a, b (notes.md của ca b; review.md, mục 5).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Ở repo nhiều gói chưa có design/screens.yaml, câu chờ của người dựng không vào được design/waiting/: decide --ask chỉ nhận danh sách đóng, nên câu nằm trong thân commit (c-campaign-sheet P) hay là tệp viết tay (c-activity-sheet P); M3 và nguồn khai dựa vào đọc.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca c (review.md, mục 6; notes.md của ca c).",
+      "group": "breadth"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Thiết lập v0.122.0 để make check đỏ ở sàn: init viết src/components/ui/sonner.tsx, src/lib/notify.ts, tests/notify.test.tsx mà package.json không có gói sonner (init không cài), ca b còn 7 kiểm trình duyệt của màn mẫu /example đỏ, ca e tệp kiểm chưa qua Prettier; người dựng P màn đầu tự sửa, chi phí nằm trong token màn đầu.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca a, b, e (notes.md của từng ca).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "init.mjs chỉ tìm src/index.css nên trả «route: nothing» trên monorepo; phiên thiết lập chạy thẳng adopt.mjs --starter --declare, init --finish không có gì để commit, phiên tự commit và tự nới .oxlintrc.json cho tools/design-assembly.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca c (notes.md của ca c).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "init --finish chỉ commit tệp thiết lập tự ghi: components.json (dòng @reui) mà tuyến new khai nằm ngoài commit, người chạy commit hộ.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca b (notes.md của ca b).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Plugin không bắt mâu thuẫn giữa dòng cấu trúc \"*\" × view nói dialog (lời chủ repo) và patterns.record_panel: beside mà thiết lập tự chọn ở design/blueprint.json; make design-assembly xanh, tờ quyết không có câu nào, người dựng P màn đầu tự đổi thành over và ghi là chưa ai xác nhận.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca a, b (notes.md của ca a, b).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Người dựng P tìm thấy plugin design-assembly 0.82.0 cài sẵn ở bộ nhớ đệm plugin của máy và gọi script ở đó thay cho plugin của --plugin-dir; lệnh người dựng không chặn đường ấy.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: c-activity-sheet P (notes.md của ca c, review.md).",
+      "group": "small"
     }
   ]
 }
