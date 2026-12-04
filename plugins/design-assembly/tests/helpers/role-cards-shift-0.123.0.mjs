@@ -17,7 +17,7 @@ const SAID_NOW =
   "answer it here, in words («giữ» keeps it, or name the values), and the guide applies it.";
 const SAID_BEFORE =
   "answer it in the guide, on the sheet that draws each value on this repository's screen.";
-const LINE = new RegExp(`^(next|then): ${DECIDE}, \\d+ answers? waits? on the owner \\(.*\\)$`);
+const LINE = new RegExp(`^(next|then): ${DECIDE}, (\\d+) answers? waits? on the owner \\((.*)\\)$`);
 
 const plural = (count) => `${count} ${count === 1 ? "answer waits" : "answers wait"}`;
 const listed = (ids) => `${ids.slice(0, SHOWN).join(", ")}${ids.length > SHOWN ? ", ..." : ""}`;
@@ -47,7 +47,9 @@ export function beforeRoleCards(given, kind) {
         return [`     answer with: ${GUIDE}`];
       }
       const next = line.match(LINE);
-      if (!next) return [line];
+      // Split only the line that counts and names the cards themselves: any other line is left as
+      // printed, so a recording still sees what it says.
+      if (!next || Number(next[2]) !== ids.length || next[3] !== listed(ids)) return [line];
       return [
         [DECIDE, others],
         [GUIDE, roles],

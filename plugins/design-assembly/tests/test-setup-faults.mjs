@@ -23,12 +23,16 @@ import { env, execPath } from "node:process";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { TOASTLESS } from "../scripts/apply.mjs";
 import { setupBlueprint } from "../scripts/setup-foundation.mjs";
+import { cellProblems } from "../templates/tools/design-assembly/columns.mjs";
+import { channelsProblem } from "../templates/tools/design-assembly/patterns.mjs";
 import { KINDS_FOR_TEST } from "../templates/tools/design-assembly/check.mjs";
 import { withRecordLayout, RECORD_LINE } from "../templates/tools/design-assembly/patterns.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { bornFloor, cleanupFoundation, questionsOf } from "./helpers/foundation-repo.mjs";
 import { own } from "./helpers/guided-repo.mjs";
+import { beforeRoleCards } from "./helpers/role-cards-shift-0.123.0.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -517,4 +521,191 @@ test("the owner's words of 2026-12-04 are kept where the plugin keeps its standa
     standard.decisions.find((row) => row.id === decision)?.sources.includes(id);
   assert.ok(cites("table-density"), "table-density does not cite the owner's words");
   assert.ok(cites("record-panel"), "record-panel does not cite the owner's words");
+});
+
+// ---- the independent review of item 26.7 ---------------------------------------------------------
+
+test("review: the recordings' allowance splits a next line only where its count and names are the cards'", () => {
+  const cards = [
+    "  1. source-color: Which source color?",
+    "     answer with: /design-assembly:decide",
+    "  2. color-roles-chart: Which chart colours?",
+    "     answer with: /design-assembly:decide",
+  ];
+  const said = (line) => [...cards, line].join("\n");
+  const split = beforeRoleCards(
+    said(
+      "next: /design-assembly:decide, 2 answers wait on the owner (source-color, color-roles-chart)",
+    ),
+    "guided",
+  );
+  assert.match(
+    split,
+    /^next: \/design-assembly:decide, 1 answer waits on the owner \(source-color\)\nthen: \/design-assembly:new, 1 answer waits on the owner \(color-roles-chart\)$/m,
+  );
+  // A line that counts or names other than the cards is left as printed, so a recording sees it.
+  for (const line of [
+    "next: /design-assembly:decide, 3 answers wait on the owner (source-color, color-roles-chart)",
+    "next: /design-assembly:decide, 2 answers wait on the owner (source-color, Q9)",
+  ]) {
+    assert.ok(beforeRoleCards(said(line), "guided").endsWith(`\n${line}`), line);
+  }
+});
+
+// A screen of the floor whose name, in the first cell of each row, opens the record as a link does.
+const LINKED_TABLE_SCREEN = TABLE_SCREEN.replace(
+  "<TableCell>One</TableCell>",
+  '<TableCell>\n              <Button variant="link">One</Button>\n            </TableCell>',
+);
+
+test("review: on a floor with a Table screen the owner's row height reaches the library's table", () => {
+  const dir = bornFloor({ "src/pages/List.tsx": TABLE_SCREEN });
+  setUpAlone(dir);
+  const blueprint = JSON.parse(text(dir, "design/blueprint.json"));
+  assert.equal(blueprint.layers.foundations.choice.list_row, "2.75rem");
+  const css = text(dir, "src/index.css");
+  assert.match(
+    css,
+    /\[data-slot="table-body"\] \[data-slot="table-row"\] \{\n\s+height: 2\.75rem;/,
+    "the stylesheet gives the library's rows no height",
+  );
+  // The block is the guide's, and the gate reads it again from the blueprint.
+  const gate = spawnSync(
+    execPath,
+    [path.join(dir, "tools/design-assembly/check.mjs"), "--target", dir],
+    { encoding: "utf8" },
+  );
+  assert.doesNotMatch(gate.stdout + gate.stderr, /generated block|blueprint\.json decides/);
+  // The page every builder reads says it too, with the name's colour.
+  const page = text(dir, "design/patterns/list.md");
+  assert.match(page, /44px/);
+  assert.match(page, /text-foreground/);
+});
+
+test("review: a fresh floor with no Table screen still gets the typed table, and no row height", () => {
+  const dir = bornFloor();
+  setUpAlone(dir);
+  const page = text(dir, "design/patterns/list.md");
+  assert.match(page, /^ {2}ten: TypedTable$/m);
+  assert.match(page, /^cam_ngoai_khuon: \[.*\bTable\b/m);
+  assert.ok(existsSync(path.join(dir, "src/components/ui/typed-table.tsx")));
+  const blueprint = JSON.parse(text(dir, "design/blueprint.json"));
+  assert.equal(blueprint.layers.foundations.choice.list_row, undefined);
+  assert.doesNotMatch(text(dir, "src/index.css"), /data-slot="table-row"/);
+});
+
+test("review: the gate holds the name of a row in the neutral colour, on any table", () => {
+  const skip = ["src/components/ui/"];
+  const at = (source) => ({ "src/pages/List.tsx": source });
+  assert.match(cellProblems(at(LINKED_TABLE_SCREEN), "name", skip) ?? "", /List\.tsx/);
+  const primary = TABLE_SCREEN.replace(
+    "<TableCell>One</TableCell>",
+    '<TableCell>\n              <button className="text-primary">One</button>\n            </TableCell>',
+  );
+  assert.ok(cellProblems(at(primary), "name", skip), "a brand-coloured name passes");
+  const typed = [
+    "<TypedRow>",
+    '  <TypedCell field="Item.name">',
+    '    <Button variant="link" className="-ml-2">{item.name}</Button>',
+    "  </TypedCell>",
+    "</TypedRow>",
+  ].join("\n");
+  assert.ok(cellProblems(at(typed), "name", skip), "a linked name of the typed table passes");
+  // The neutral name passes, a link made neutral passes, and a later cell's link is not the name.
+  const neutral = LINKED_TABLE_SCREEN.replace(
+    'variant="link"',
+    'variant="link" className="text-foreground"',
+  );
+  assert.equal(cellProblems(at(neutral), "name", skip), null);
+  assert.equal(cellProblems(at(TABLE_SCREEN), "name", skip), null);
+  const later = TABLE_SCREEN.replace(
+    "<TableCell>One</TableCell>",
+    '<TableCell>One</TableCell>\n            <TableCell>\n              <Button variant="link">Open</Button>\n            </TableCell>',
+  );
+  assert.equal(cellProblems(at(later), "name", skip), null);
+  // The setup lays the check where the record panel is held.
+  const dir = bornFloor({ "src/pages/List.tsx": TABLE_SCREEN });
+  setUpAlone(dir);
+  const checks = JSON.parse(text(dir, "design/theme.json")).checks["record-panel"] ?? [];
+  assert.ok(
+    checks.some((check) => check.kind === "cells" && check.rule === "name"),
+    JSON.stringify(checks),
+  );
+});
+
+test("review: the owner's words for viewing a record make the blueprint's answer the owner's", () => {
+  const dir = scratch("structure-source");
+  put(
+    dir,
+    "design/blueprint.json",
+    pretty({
+      layers: {
+        patterns: {
+          status: "decided",
+          source: "proposed",
+          choice: { record_panel: "beside" },
+          why: "Chosen by the machine at setup from the plugin's recommendation; nobody reviewed it.",
+        },
+      },
+    }),
+  );
+  const ran = run(
+    "structure-record.mjs",
+    [
+      "--target",
+      dir,
+      "--entity",
+      "*",
+      "--task",
+      "view",
+      "--surface",
+      "dialog",
+      "--mode",
+      "read",
+      "--said",
+      "mở bản ghi trong hộp thoại",
+      "--on",
+      ON,
+    ],
+    TOOLS,
+  );
+  assert.equal(ran.status, 0, ran.stderr);
+  const patterns = JSON.parse(text(dir, "design/blueprint.json")).layers.patterns;
+  assert.equal(patterns.source, "user");
+  assert.doesNotMatch(patterns.why, /nobody reviewed it/);
+  assert.match(patterns.why, /mở bản ghi trong hộp thoại/);
+  assert.match(patterns.why, new RegExp(ON));
+});
+
+test("review: the toastless frame is laid from the templates or not at all", () => {
+  const owned = (name) => readFileSync(path.join(PLUGIN, "templates/owned", name), "utf8");
+  for (const name of ["app-frame.tsx.template", "app-frame.test.tsx.template"]) {
+    const laid = TOASTLESS[name](owned(name));
+    assert.doesNotMatch(laid, /notify|Toaster|sonner/, name);
+    // A template that no longer holds a text the cut names fails loudly, never silently.
+    assert.throws(() => TOASTLESS[name]("// another frame\n"), /toast/);
+  }
+  const dir = bornFloor({
+    "package.json": JSON.stringify(FLOOR_DEPENDENCIES),
+    "src/components/ui/sonner.tsx": null,
+  });
+  setUpAlone(dir);
+  const frameTests = walk(dir, "tests").filter((file) => /frame\.test\.tsx$/.test(file));
+  assert.ok(frameTests.length > 0, "no test of the frame was laid");
+  for (const file of frameTests) assert.doesNotMatch(text(dir, file), /notify/, file);
+});
+
+test("review: a screen that tells a result through a toaster nobody mounted turns the gate red", () => {
+  // The toast package added after a toastless setup: the module is there, the frame draws none.
+  const files = {
+    "src/lib/notify.ts":
+      'import { toast } from "sonner";\nexport const notifyDone = (m: string) => toast(m);\n',
+    "src/pages/List.tsx":
+      'import { notifyDone } from "@/lib/notify";\nexport const Save = () => <button onClick={() => notifyDone("Saved")} />;\n',
+    "src/components/app-frame.tsx": "export function AppFrame() {\n  return <main />;\n}\n",
+  };
+  assert.match(channelsProblem(files, ["src/components/ui/"]) ?? "", /toaster is drawn nowhere/);
+  const limits = JSON.parse(readFileSync(path.join(PLUGIN, "references/limits.json"), "utf8"));
+  const row = limits.limits.find((item) => item.id === "frame-toastless-stays-toastless");
+  assert.equal(row?.status, "closed", "the limit still says no check holds it");
 });

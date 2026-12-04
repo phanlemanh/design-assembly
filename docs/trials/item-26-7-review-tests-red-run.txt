@@ -1,0 +1,131 @@
+# Item 26.7, independent review: the tests run red before the code (git 4947131, plugin 0.123.0)
+# node --test --test-name-pattern="review:" plugins/design-assembly/tests/test-setup-faults.mjs
+
+✖ review: the recordings' allowance splits a next line only where its count and names are the cards' (0.951125ms)
+✖ review: on a floor with a Table screen the owner's row height reaches the library's table (1865.779292ms)
+✔ review: a fresh floor with no Table screen still gets the typed table, and no row height (1939.458625ms)
+✖ review: the gate holds the name of a row in the neutral colour, on any table (0.171208ms)
+✖ review: the owner's words for viewing a record make the blueprint's answer the owner's (45.595667ms)
+✖ review: the toastless frame is laid from the templates or not at all (0.3265ms)
+✖ review: a screen that tells a result through a toaster nobody mounted turns the gate red (1.592958ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3934.718958
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:528:1
+✖ review: the recordings' allowance splits a next line only where its count and names are the cards' (0.951125ms)
+  AssertionError [ERR_ASSERTION]: next: /design-assembly:decide, 3 answers wait on the owner (source-color, color-roles-chart)
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:549:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:559:1
+✖ review: on a floor with a Table screen the owner's row height reaches the library's table (1865.779292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '2.75rem'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:563:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '2.75rem',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:595:1
+✖ review: the gate holds the name of a row in the neutral colour, on any table (0.171208ms)
+  TypeError: Cannot destructure property 'on' of 'RULES[rule]' as it is undefined.
+      at cellProblems (file://<worktree>/plugins/design-assembly/templates/tools/design-assembly/columns.mjs:150:11)
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:598:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:634:1
+✖ review: the owner's words for viewing a record make the blueprint's answer the owner's (45.595667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'proposed' !== 'user'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:672:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'proposed',
+    expected: 'user',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:678:1
+✖ review: the toastless frame is laid from the templates or not at all (0.3265ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:684:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /toast/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-setup-faults.mjs:696:1
+✖ review: a screen that tells a result through a toaster nobody mounted turns the gate red (1.592958ms)
+  AssertionError [ERR_ASSERTION]: the limit still says no check holds it
+  
+  'open' !== 'closed'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-setup-faults.mjs:706:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'open',
+    expected: 'closed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

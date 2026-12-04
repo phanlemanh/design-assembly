@@ -232,6 +232,7 @@ const KINDS = {
         textFont: foundations.text_font,
         headingFont: foundations.heading_font,
         mark: foundations.mark,
+        listRow: foundations.list_row,
         // A blueprint the machine wrote at setup, nobody reviewed yet (spec 0028).
         unreviewed: decided.status === "unreviewed" ? true : undefined,
       };
@@ -276,6 +277,7 @@ const KINDS = {
         "textFont",
         "headingFont",
         "mark",
+        "listRow",
         "colorRoles",
         "neutralFamily",
         "statusTones",
@@ -979,7 +981,8 @@ const KINDS = {
       return { ...state, displays: { ...state.displays, "ChangedCopy.field": first } };
     },
   },
-  // No screen sets on a table what the column type decides.
+  // No screen sets on a table what the column type decides; the name of a row reads in the text's
+  // own colour.
   cells: {
     run(state, check) {
       return cellProblems(state.folders?.[check.folder] ?? {}, check.rule, liveSkip(state, check));
@@ -987,7 +990,7 @@ const KINDS = {
     change(state, check) {
       const added = path.posix.join(check.folder, "changed-copy.tsx");
       const source =
-        'export const ChangedCopy = () => (\n  <tr className="h-9">\n    <td className="w-40 text-right" />\n  </tr>\n);\n';
+        'export const ChangedCopy = () => (\n  <tr className="h-9">\n    <td className="w-40 text-right text-primary" />\n  </tr>\n);\n';
       const files = { ...state.folders?.[check.folder], [added]: source };
       return { ...state, folders: { ...state.folders, [check.folder]: files } };
     },

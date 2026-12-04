@@ -210,6 +210,17 @@ const readJsonAt = (root, file) => {
   }
 };
 
+// Why the patterns layer opens a record as it does once the owner's words decide it: the words
+// and the day of the structure row, and, where the layer answers more, that those answers stay the
+// plugin's recommendation.
+function ownersWhy(row, patterns) {
+  const words = String(row.decided ?? "").startsWith("«")
+    ? row.decided
+    : "the row of the structure ledger";
+  const others = Object.keys(patterns.choice ?? {}).filter((key) => key !== "record_panel");
+  return `How a record opens is the owner's words for viewing one (${STRUCTURE_LEDGER}, * × view): ${words}.${others.length > 0 ? ` The layer's other answers (${others.join(", ")}) are the plugin's recommendation.` : ""}`;
+}
+
 // What follows the owner's words for viewing a record (row * × view): the blueprint's answer of
 // how a record opens, and the RECORD_LAYOUT line of each record panel the gate reads, so that the
 // three say the same and the owner's words win (the 26.6 re-run). Files whose text changes, by
@@ -229,7 +240,11 @@ export function recordLayoutFollows(root, row) {
         patterns: {
           ...patterns,
           status: "decided",
+          // The answer is now the owner's: the layer says who said it and when, and no longer
+          // that the machine chose it at setup with nobody there.
+          source: "user",
           choice: { ...patterns.choice, record_panel: layout },
+          why: ownersWhy(row, patterns),
           confirmed,
         },
       },

@@ -63,6 +63,21 @@ Lượt đo lại 26.6 cho thấy tám chỗ thiết lập của plugin làm sai
   của chính nó (`text-foreground`), không màu thương hiệu; lời nguyên văn kèm ngày là nguồn `owner-verdicts-2026-12-04`
   của `references/standard-decisions.json`, `table-density` và `record-panel` dẫn nguồn ấy.
 
+Sau phản biện độc lập:
+
+- **Chiều cao hàng và màu tên tới cả `Table` của thư viện**: ở sàn có màn vẽ `Table`, bản thiết kế lúc thiết lập ghi
+  `list_row: 2.75rem`; khối sinh ra của stylesheet viết chiều cao ấy cho hàng thân bảng (`data-slot="table-row"` trong
+  `data-slot="table-body"`, ở lớp base để thành phần riêng của repo vẫn thắng), cổng đọc lại từ bản thiết kế như mọi
+  đáp án. Trang `list` nói hàng 44px và tên `text-foreground`. Không ghi đè `table.tsx` của repo: đó là mã của repo.
+- **Màu tên có phép kiểm**: phép kiểm `cells` thêm luật `name`, đặt dưới dòng `record-panel` khi nó đang đúng; đỏ khi ô
+  đầu của một hàng (tên) mang màu thương hiệu lúc nghỉ, hay dáng liên kết mà không có `text-foreground`. Bảng của chính
+  repo này (`src/components/item-table.tsx`) theo luật ấy.
+- **Lời chủ repo về cách mở bản ghi làm nguồn của lớp patterns thành của chủ repo** (`source: user`, lời và ngày), bỏ
+  câu «máy chọn, chưa ai duyệt».
+- **Khung không toast hỏng to tiếng**: mỗi đoạn cắt khỏi mẫu phải có trong mẫu, không thì lượt chạy dừng với lời nói rõ.
+- **Giới hạn `frame-toastless-stays-toastless` đóng**: dòng `notification-channel` đã đỏ khi màn báo kết quả qua toast mà
+  không nơi nào vẽ toaster.
+
 ## Consequences
 
 - Ở sàn có màn mẫu vẽ `Table`, lượt đo lại phải thấy D1 = 0 ở nhánh P sau thiết lập; ở sàn chưa có màn nào vẽ bảng,

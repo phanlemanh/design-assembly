@@ -144,9 +144,59 @@ const RULES = {
   },
 };
 
+// The name of a row reads in the text's own colour, as plain as the cells beside it, on any table:
+// never the brand colour of a link (the owner's words, 2026-12-04). The name is the first cell of a
+// row; an element in it that takes the brand colour at rest, or a link's look without the text's
+// colour, is what this rule finds.
+const ROW = /<(TableRow|TypedRow|tr)(?=[\s>])/g;
+const CELL = /<(TableCell|TypedCell|td)(?=[\s/>])/;
+const BRAND = /^text-(primary|brand(-[\w-]+)?|link)$/;
+const LINK = /\bvariant\s*=\s*(?:\{\s*)?["'`]link["'`]/;
+const NAME_FROM = "the name of a row reads in text-foreground, never the brand colour of a link";
+
+// The class names an element writes at rest: those with no variant before them.
+const atRest = (attributes) =>
+  literals(attributes)
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((token) => parts(token).length === 1)
+    .map((token) => token.replace(/^!|!$/g, ""));
+
+// The first cell of the row that opens at `from`, as text, or null where the row has none.
+function nameCell(text, from, row) {
+  const close = text.indexOf(`</${row}>`, from);
+  const body = text.slice(from, close === -1 ? undefined : close);
+  const cell = CELL.exec(body);
+  if (!cell) return null;
+  const end = body.indexOf(`</${cell[1]}>`, cell.index);
+  return body.slice(cell.index, end === -1 ? undefined : end);
+}
+
+function nameProblems(files, skip) {
+  const found = [];
+  for (const [file, text] of Object.entries(files)) {
+    if (skip.some((prefix) => file.startsWith(prefix))) continue;
+    for (const row of text.matchAll(ROW)) {
+      const cell = nameCell(text, row.index + row[0].length, row[1]);
+      if (cell === null) continue;
+      for (const tag of cell.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
+        const attributes = openingTag(cell, tag.index + tag[0].length);
+        const rest = atRest(attributes);
+        const brand = rest.find((token) => BRAND.test(token));
+        const link = LINK.test(attributes) && !rest.includes("text-foreground");
+        if (brand) found.push(`${file}: the name of a row is written ${brand}`);
+        else if (link) found.push(`${file}: the name of a row is a link in the brand colour`);
+      }
+    }
+  }
+  return found.length > 0 ? `${[...new Set(found)].slice(0, 5).join("; ")}: ${NAME_FROM}` : null;
+}
+
 // Places where a screen sets on a table what the column type decides. `files` is source by path;
-// paths under `skip` are the system's own components.
+// paths under `skip` are the system's own components. The rule `name` holds the name of a row in
+// the text's own colour instead.
 export function cellProblems(files, rule, skip = []) {
+  if (rule === "name") return nameProblems(files, skip);
   const { on, classes, from } = RULES[rule];
   const found = [];
   for (const [file, text] of Object.entries(files)) {

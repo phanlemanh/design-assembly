@@ -336,6 +336,14 @@ const OWNED_PAGES = {
             "them with `useList` (`list-load-retry-filter`): loading, trying again, filtering by name and",
             "changing one row in place are the same on every list. Opening an item is the record sheet's",
             "(`record-sheet`). A second table component for the same need is not built.",
+            "",
+            "## How a row looks",
+            "",
+            "Each row of the list is 44px tall: the stylesheet gives the library's rows that height",
+            "(`list_row` of the blueprint), so a screen sets no height on a row. The name in the first",
+            "cell opens the item and reads in the text's own colour (`text-foreground`), as plain as the",
+            "cells beside it, never the brand colour of a link; the gate holds it (the owner's words,",
+            "2026-12-04).",
           ],
         }
       : {}),
@@ -424,7 +432,7 @@ function sourceFor(need, { root, named, registries, ledger, ownFrame, installed,
 // draws it. Null where no screen does, or the library has no table.
 const LIBRARY_TABLE =
   /import\s*(?:type\s*)?\{[^}]*\bTable\b[^}]*\}\s*from\s*["'][^"']*\/ui\/table["']/;
-function runningTableOf(root) {
+export function runningTableOf(root) {
   const registry = read(root, SCREENS);
   if (registry === null) return null;
   const screen = screenFiles(registry, readFolder(root, "src"))

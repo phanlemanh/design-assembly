@@ -61,8 +61,9 @@ export function ItemTable({
         {items.map((item) => (
           <TypedRow key={item.id}>
             <TypedCell field="Item.name">
+              {/* The name reads in the text's own colour, never the brand's (owner, 2026-12-04). */}
               <Button
-                variant="link"
+                variant="ghost"
                 size="sm"
                 className="-ml-2"
                 onClick={(event) => onOpen(item, event.currentTarget)}

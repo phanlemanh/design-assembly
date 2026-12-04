@@ -12,11 +12,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { recordLayout, UNREVIEWED_STATUS } from "./apply.mjs";
-import { decidedRecordLayout } from "./foundation.mjs";
+import { decidedRecordLayout, runningTableOf } from "./foundation.mjs";
 import { candidateFrom } from "./bring-in.mjs";
 import { directionsFor } from "./directions.mjs";
 import { CATALOG, FEWEST, recommendations } from "./principles.mjs";
 
+// The height of a clear row, as the owner chose it on a phone (2026-12-04).
+const LIST_ROW = "2.75rem";
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LAYERS = JSON.parse(readFileSync(path.join(PLUGIN, "references/layers.json"), "utf8")).layers;
 // The choices a question of the table of colour roles writes: never chosen here (they stay cards).
@@ -125,6 +127,12 @@ export function setupBlueprint(root, { on }) {
     declared: DECLARED.foundations,
   };
   if (foundations.choice.type_scale !== "modular") delete foundations.choice.type_ratio;
+  // Where the screens draw the library's table, its rows take the height the owner chose for a
+  // clear row (2026-12-04): the repository's table is not the plugin's, so the stylesheet gives it.
+  if (runningTableOf(root)) {
+    foundations.choice.list_row = LIST_ROW;
+    foundations.why = `${foundations.why} The rows of the library's table the screens draw are ${LIST_ROW} (44px) tall: the owner's words, 2026-12-04.`;
+  }
   const layers = Object.fromEntries(
     LAYERS.map((layer) => {
       if (!layer.built) return [layer.id, { status: "planned" }];
