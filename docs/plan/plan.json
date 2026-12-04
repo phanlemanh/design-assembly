@@ -1275,9 +1275,9 @@
         },
         {
           "id": "26.5",
-          "state": "todo",
+          "state": "done",
           "what": "Bốn đề bài theo cơ chế chung, không theo công cụ, từ kết quả 26.3 và 26.4: S1 khung nền (khung ứng dụng, loại màn và khuôn, danh mục theo nhu cầu, quyết một lần ở mức repo; thêm lớp «nguồn khuôn»); S2 giao kèo với người dựng (mọi điều đã chọn tới tay mọi loại người dựng); S3 một ngồi (thiết lập cho cả bốn tuyến, không hỏi licence, phích ngoài ghép theo nấc thang); S4 hệ sống (làn đề xuất đổi luật, phiên bản và ghi chú phát hành)",
-          "ref": "Mỗi đề bài có mục «Charter fit». Đề xuất D1 đến D7 (docs/trials/setup-journey-simulated.md) và nhóm gác lại «Lần dùng đầu» vào S3 và S2. Chủ repo duyệt từng đề bài. Ước 1,0 triệu."
+          "ref": "Mỗi đề bài có mục «Charter fit». Đề xuất D1 đến D7 (docs/trials/setup-journey-simulated.md) và nhóm gác lại «Lần dùng đầu» vào S3 và S2. Chủ repo duyệt từng đề bài. Ước 1,0 triệu. Xong ngày 2026-12-04: đề bài wiki/specs/0026-the-foundation-decided-once.md, 0027-every-choice-reaches-every-builder.md, 0028-setup-in-one-sitting.md, 0029-the-system-that-evolves.md, mỗi đề bài có mục «Charter fit» (make charter-check giữ) và các bài kiểm đỏ 26.6 viết trước; tờ duyệt docs/trials/stage-26-5-spec-sheet.md. Bốn người viết song song, một người soát độc lập, sửa theo lời soát. Chủ repo đáp năm câu theo khuyến nghị (1a–5a) và giữ năm điều máy chọn, ngày 2026-12-04. Thứ tự dựng ở 26.6: 0026, 0027, 0028, 0029, mỗi đề bài một PR."
         },
         {
           "id": "26.6",
