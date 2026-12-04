@@ -169,6 +169,7 @@ test("a kind with no ledger to compare with is not compared, never counted as 0"
   assert.equal(result.machine, 1);
   assert.deepEqual(result.not_compared.sort(), [
     "raw-value",
+    "structure-cell-against-row",
     "structure-cell-without-row",
     "unregistered-component",
   ]);
@@ -191,6 +192,7 @@ test("the control branch is measured against the ledgers of branch P", () => {
   const alone = countSilent({ repo: control, base, head });
   assert.deepEqual(alone.not_compared.sort(), [
     "raw-value",
+    "structure-cell-against-row",
     "structure-cell-without-row",
     "unregistered-component",
     "untold-state",

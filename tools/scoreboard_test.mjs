@@ -228,6 +228,13 @@ test("definition 5, answer 21a: a structure cell with no row is a silent decisio
       assert.equal(line.counted_by, "machine", `${id} ${line.id}`);
   // Answer 21a, not 21b: the deviation does not count it.
   assert.ok(!measure("deviation").counts.some((line) => line.id === "structure-cell-without-row"));
+  // A cell built against a row the owner decided is the deviation's, found by the machine.
+  const against = measure("deviation").counts.find(
+    (line) => line.id === "structure-cell-against-row",
+  );
+  assert.equal(against?.counted_by, "machine");
+  assert.match(against.how, /dialog/);
+  assert.match(against.how, /panel/);
   // Everything else of definition 4 stays: the same measures, the same cells.
   assert.deepEqual(measure("M1").cells, ["M1", "M1-machine", "M1-reviewer"]);
   assert.deepEqual(measure("deviation").cells, ["deviation", "deviation-counted"]);

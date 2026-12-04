@@ -306,6 +306,7 @@ test("M1 adds the structure cells to what the machine counts; the deviation does
   // The other kinds have no ledger here: not compared, and the total says so.
   assert.deepEqual(result.not_compared.sort(), [
     "raw-value",
+    "structure-cell-against-row",
     "unregistered-component",
     "untold-state",
   ]);

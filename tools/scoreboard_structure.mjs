@@ -25,6 +25,7 @@ import {
 } from "../plugins/design-assembly/templates/tools/design-assembly/screen-actions.mjs";
 import { ledgerText } from "../plugins/design-assembly/templates/tools/design-assembly/screen-fragments.mjs";
 import {
+  EVERY_ENTITY,
   readScreenLedger,
   readStructure,
   repositoryRow,
@@ -188,4 +189,52 @@ export function structureCells({ repo, base, head }) {
     rmSync(atHead.root, { recursive: true, force: true });
     rmSync(atBase.root, { recursive: true, force: true });
   }
+}
+
+// The deviation's structure cells (definition 5, the coordinator's reading of «làm khác điều anh
+// đã quyết», a reading of the machine the owner can strike): a cell a build sets against a row
+// of the structure ledger it is measured by. Only the surface is read, and only as the plugin's
+// own browser test tells surfaces apart (references/checks.md, structure rules): a dialog
+// (role dialog or alertdialog, a <dialog>, or a component that renders one: Dialog, AlertDialog,
+// Sheet, Drawer) where the row says panel, or a panel (an <aside>, role complementary) where it
+// says dialog. The code is what the build added to the screen's code, without the library's own
+// files; a build that draws both, or neither, is not counted. A row for every entity is read for
+// every build, an entity's own row only where the build's code names the entity.
+export const AGAINST_KIND = "structure-cell-against-row";
+export const ONLY_A_DEVIATION =
+  "a structure cell against a row is a deviation: measured with --ledgers, the ledgers of branch P (definition 5)";
+export const NO_ROWS = `no ${STRUCTURE_LEDGER} or ${STRUCTURE_FOLDER}/ among the ledgers given`;
+const DRAWN = {
+  dialog:
+    /<(?:Dialog|DialogContent|AlertDialog|AlertDialogContent|Sheet|SheetContent|Drawer|DrawerContent|dialog)\b|role=["'](?:alert)?dialog["']/,
+  panel: /<aside\b|role=["']complementary["']/,
+};
+const OTHER = { dialog: "panel", panel: "dialog" };
+const LIBRARY = /(?:^|\/)components\/ui\/|^packages\/ui\//;
+
+export function cellsAgainstRows({ ledgers, added }) {
+  const structure = readStructure(ledgers);
+  if (structure === null) return { not_compared: NO_ROWS };
+  const code = added.filter((line) => !LIBRARY.test(line.file));
+  const drawn = Object.fromEntries(
+    Object.entries(DRAWN).map(([surface, re]) => [surface, code.filter((l) => re.test(l.text))]),
+  );
+  const found = [];
+  for (const row of (structure.rows ?? []).filter(object)) {
+    const said = String(row.surface ?? "");
+    const built = OTHER[said];
+    if (!built || drawn[built].length === 0 || drawn[said].length > 0) continue;
+    const entity = String(row.entity);
+    if (entity !== EVERY_ENTITY && !code.some((l) => new RegExp(`\\b${entity}\\b`).test(l.text)))
+      continue;
+    const [first] = drawn[built];
+    found.push({
+      file: first.file,
+      line: first.line,
+      what: `${entity} × ${row.task}: surface`,
+      row: said,
+      built,
+    });
+  }
+  return { found, struck: [] };
 }

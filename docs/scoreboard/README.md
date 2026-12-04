@@ -73,6 +73,11 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
   màn mới có; repo không có `ontology/actions.yaml` thì đối tượng màn hiện, là việc `view`, lựa chọn của máy), mỗi ô của
   việc ấy mà dòng của cặp (dòng riêng, không thì dòng `"*"`) không nói. Không so khi không có sổ cấu trúc. Với `--ledgers`
   (độ lệch) loại này không so: độ lệch không đếm nó.
+- **Độ lệch, ô đi khác một dòng đã có (định nghĩa bản 5):** dòng sổ cấu trúc của nhánh P nói bề mặt hộp thoại mà mã thêm
+  chỉ vẽ tấm, hay ngược lại (`structure-cell-against-row`); máy đọc bằng `cellsAgainstRows` của
+  `tools/scoreboard_structure.mjs`, như phép kiểm bề mặt của plugin, bỏ mã thư viện nền; dòng riêng chỉ đọc khi mã gọi tên
+  đối tượng, dòng `"*"` luôn đọc. Chỉ so với `--ledgers`; ở M1 không so. Bản chụp sổ của lượt đo giữ cả
+  `design/structure.yaml` và `design/structure/`.
 - **M1, máy tự gạch (mục 26.6):** mỗi loại in `counted` (số đếm như `how` của định nghĩa đọc, tức độ lệch trước khi
   gạch; ở repo nhiều gói thì với phạm vi máy chọn, xem dưới) và `count` (số còn lại sau khi máy gạch); mỗi chỗ bị gạch nằm trong `struck` kèm luật và lý do, theo các luật người
   soát đã dùng ở lượt đo nền (`review.md` của hồ sơ lượt đo 2026-12-03): L1 mã của thư viện nền (`components/ui/`,

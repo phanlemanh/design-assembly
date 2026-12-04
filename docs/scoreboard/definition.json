@@ -8,7 +8,7 @@
     "choice": "21a",
     "sheet": "docs/trials/stage-26-6-rerun-sheet.md",
     "decision": "wiki/decisions/0172-a-structure-cell-without-a-row-is-a-silent-decision.md",
-    "only": "Bản 5 bằng bản 4, trừ một điều: ô cấu trúc không có dòng sổ là một loại của M1 máy đếm, người soát chỉ gạch; độ lệch không đếm nó. Ngưỡng không đổi."
+    "only": "Bản 5 bằng bản 4, trừ hai điều về ô cấu trúc: ô không có dòng sổ là một loại của M1 máy đếm (câu 21a); ô đi khác một dòng sổ đã có là một loại của độ lệch máy đếm (nghĩa thường của độ lệch, cách đọc của máy, chủ repo gạch được). Người soát chỉ gạch ở cả hai. Ngưỡng không đổi."
   },
   "unit": "Màn: một mục của sổ màn (design/screens/). Mọi số đo tính trên một màn của một nhánh, trừ thước nhất quán (D1, D2, D3, unit case): số của một nhánh của một ca.",
   "branches": {
@@ -214,11 +214,17 @@
           "id": "untold-state",
           "what": "Như loại cùng tên của M1, đo theo sổ của nhánh P.",
           "counted_by": "machine"
+        },
+        {
+          "id": "structure-cell-against-row",
+          "what": "Ô cấu trúc bản dựng đặt khác một dòng đã có của sổ cấu trúc của nhánh P: làm khác điều chủ repo đã quyết.",
+          "counted_by": "machine",
+          "how": "tools/scoreboard_count.mjs m1 --ledgers (tools/scoreboard_structure.mjs), với dòng của design/structure.yaml (hay design/structure/) trong sổ được đưa (bản chụp sổ của P ở đầu bản dựng). Chỉ đọc bề mặt, và chỉ như phép kiểm trong trình duyệt của plugin tách bề mặt: một hộp thoại (role dialog hay alertdialog, thẻ <dialog>, hay linh kiện vẽ ra nó: Dialog, AlertDialog, Sheet, Drawer) ở chỗ dòng nói panel, hay một tấm (<aside>, role complementary) ở chỗ dòng nói dialog. Đọc các dòng bản dựng thêm vào mã của màn, trừ tệp của thư viện nền (components/ui/, packages/ui/); bản dựng vẽ cả hai hay không vẽ cái nào thì không tính. Dòng cho mọi đối tượng (\"*\") đọc cho mọi bản dựng; dòng riêng của một đối tượng chỉ đọc khi mã bản dựng thêm có tên đối tượng ấy. Mỗi dòng tính nhiều nhất một lần mỗi bản dựng, ở tệp và dòng của chỗ mở đầu tiên. Đây là cách đọc của máy, đã khai, chủ repo gạch được. Không so khi sổ được đưa không có sổ cấu trúc. Người soát gạch chỗ máy đếm nhầm."
         }
       ],
       "reported_as": "Hai ô trên mỗi màn của mỗi nhánh: deviation-counted là số đếm trước khi gạch, deviation là số sau khi người soát gạch; người soát chỉ gạch, nên deviation không hơn deviation-counted.",
       "cells": ["deviation", "deviation-counted"],
-      "not_counted": "Ô cấu trúc không có dòng sổ: là quyết định lặng lẽ của M1, đo theo sổ của chính bản dựng, không là độ lệch (câu 21a, không phải 21b)."
+      "not_counted": "Ô cấu trúc không có dòng sổ: là quyết định lặng lẽ của M1, đo theo sổ của chính bản dựng (câu 21a, không phải 21b). Chế độ, khuôn và các ô khác đi khác dòng: máy không đọc từ mã."
     },
     {
       "id": "escapes",

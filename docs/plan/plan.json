@@ -1612,13 +1612,6 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: công cụ đo đọc được lời đáp cuối, và người soát gạch điều đã khai từ đó. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: ca c (CRM), lời đáp cuối của người dựng P (build-c-campaign-sheet-P.json).",
       "group": "breadth"
-    },
-    {
-      "on": "2026-12-04",
-      "what": "Ô cấu trúc đi khác một dòng sổ cấu trúc đã có (ví dụ dòng nói panel, bản dựng mở Sheet modal phủ danh sách) không thước nào đếm: định nghĩa bản 5 đưa ô không có dòng vào M1 và bỏ loại ô cấu trúc khỏi độ lệch; ô đi khác dòng chỉ còn ở diagnostics của tệp lượt đo.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: lượt đo mốc đã để ô này ở diagnostics, lượt đo lại đo bằng cùng định nghĩa; đếm nó vào số được phán là đổi định nghĩa, việc chủ repo quyết. Thấy khi đếm lại lượt đo mốc theo câu 21a ngày 2026-12-04 (docs/trials/stage-26-6-baseline-recount.md).",
-      "group": "small"
     }
   ]
 }

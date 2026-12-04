@@ -8,8 +8,9 @@ cách dựng. Chỉ những điều dưới đây khác. Máy khai từng điề
 
 - Năm ca, mười màn, chữ đề ở [bộ đề bản 2](../scoreboard/tasks/v2.json). Anh chấm kín 8 cặp ở ứng dụng mẫu (ca a), ứng
   dụng mẫu có tệp Figma (ca b), CRM (ca c) và Inventory (ca d). Ca không người (ca e) không có lời chấm.
-- Thước: [định nghĩa bản 4](../scoreboard/definition.json), [ngưỡng bản 5](../scoreboard/thresholds.json), cách đo bản 3.
-  Ngưỡng không đổi sau khi đã có số.
+- Thước: [định nghĩa bản 5](../scoreboard/definition.json), [ngưỡng bản 6](../scoreboard/thresholds.json), cách đo bản 3.
+  Bản 5 là bản 4 thêm hai điều về ô cấu trúc (dưới «Khai sau lời anh»); ngưỡng bản 6 giữ đúng số của bản 5. Ngưỡng không
+  đổi sau khi đã có số.
 - CRM ghim ở `074c10a`, Inventory ghim ở `6038c5d`, như lượt mốc. Mô hình `claude-opus-5-5`, cùng cờ người dựng, cùng
   tệp `--settings` cấm đọc `.env`, cùng cách tắt plugin khác ở CRM và Inventory (mục 9 đến 13 của tờ mốc).
 - Inventory, bản không plugin: giữ plugin 0.76.0 như repo đang đứng, nên cặp ở Inventory so «lên đời hay đứng yên».
@@ -61,6 +62,14 @@ Một lời: «Theo khuyến nghị», tức 21a và năm điều khác ở trê
 
 2026-12-04, trong cuộc trò chuyện, sau bản tóm tắt bối cảnh: «Theo khuyến nghị». Tức 21a (ô cấu trúc không có dòng trong
 sổ tính là một quyết định lặng lẽ, lượt mốc đếm lại theo cùng cách) và năm điều khác ở trên.
+
+## Khai sau lời anh, anh gạch được
+
+- Ở ca a, b, e repo không có `ontology/actions.yaml`, nên máy không biết màn nào làm việc gì với đối tượng nào; máy đoán:
+  đối tượng nào màn mới hiện thì màn ấy là chỗ xem đối tượng đó.
+- Ô cấu trúc mà bản dựng làm khác một dòng sổ đã có (ví dụ dòng nói mở bản ghi bằng hộp thoại mà bản dựng mở tấm bên phải,
+  hay ngược lại) máy tính vào độ lệch, vì đó là làm khác điều anh đã quyết. Máy chỉ đọc hộp thoại hay tấm, như phép kiểm
+  của plugin.
 
 ## Bản sao
 
