@@ -24,6 +24,7 @@ const RECORD = path.join(TOOLS, "structure-record.mjs");
 const FIXED_DAY = path.join(HERE, "helpers/fixed-day.mjs");
 const PINNED = path.join(HERE, "helpers/structure-facts-v2.json");
 const DAY = "2026-11-30";
+const DAY_BEFORE = "2026-11-29";
 
 const SCREENS = `version: 1
 screens:
@@ -475,4 +476,80 @@ test("in a ledger kept as a folder, an entity whose file would be the shared one
     readFileSync(path.join(root, "design/structure/_shared.yaml"), "utf8"),
     "version: 1\n",
   );
+});
+
+// ---- spec 0029, criterion 13: words said another day keep their day ------------------------------
+
+test("criterion 13: --on keeps the day the owner spoke; a day after today or no day is refused; without it, today", () => {
+  const call = (root, ...extra) =>
+    run(RECORD, root, [
+      "--entity",
+      "Listing",
+      "--task",
+      "create",
+      "--surface",
+      "panel",
+      "--mode",
+      "draft",
+      "--said",
+      "trong ngăn",
+      ...extra,
+    ]);
+  const root = sample();
+  const said = call(root, "--on", "2026-11-28");
+  assert.equal(said.status, 0, said.stderr);
+  assert.equal(pair(facts(root), "Listing", "create").row.decided, "«trong ngăn», 2026-11-28");
+  for (const day of ["2999-12-31", "28/11/2026", "2026-02-30"]) {
+    const other = sample();
+    const before = readFileSync(path.join(other, "design/structure.yaml"), "utf8");
+    const refused = call(other, "--on", day);
+    assert.equal(refused.status, 2, day);
+    assert.match(refused.stderr, /--on/, day);
+    assert.equal(readFileSync(path.join(other, "design/structure.yaml"), "utf8"), before, day);
+  }
+  const plain = sample();
+  assert.equal(call(plain).status, 0);
+  assert.equal(pair(facts(plain), "Listing", "create").row.decided, `«trong ngăn», ${DAY}`);
+});
+
+// In Vietnam from 00:00 to 07:00 the day there is a day after the one in UTC: the day the owner
+// speaks is the local one, so today is not refused as ahead and no day is not yesterday.
+test("review: at 01:00 in Asia/Ho_Chi_Minh, --on today is today, and without it the row carries today", () => {
+  const at = (root, ...extra) =>
+    spawnSync(
+      execPath,
+      [
+        "--import",
+        FIXED_DAY,
+        RECORD,
+        "--target",
+        root,
+        "--entity",
+        "Listing",
+        "--task",
+        "create",
+        "--surface",
+        "panel",
+        "--mode",
+        "draft",
+        "--said",
+        "trong ngăn",
+        ...extra,
+      ],
+      {
+        encoding: "utf8",
+        env: {
+          ...env,
+          TZ: "Asia/Ho_Chi_Minh",
+          DESIGN_ASSEMBLY_TEST_INSTANT: `${DAY_BEFORE}T18:00:00Z`,
+        },
+      },
+    );
+  const given = sample();
+  const said = at(given, "--on", DAY);
+  assert.equal(said.status, 0, said.stderr);
+  assert.equal(pair(facts(given), "Listing", "create").row.decided, `«trong ngăn», ${DAY}`);
+  const plain = sample();
+  assert.equal(at(plain).status, 0);
+  assert.equal(pair(facts(plain), "Listing", "create").row.decided, `«trong ngăn», ${DAY}`);
 });

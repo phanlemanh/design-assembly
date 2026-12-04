@@ -35,6 +35,7 @@ import { noteLines, runChecks } from "../templates/tools/design-assembly/check.m
 import { branchFacts, wallProblem } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
 import { adopted, listIn, OWNER } from "./helpers/core-family.mjs";
+import { beforeReleaseNotes } from "./helpers/before-release-notes.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -583,6 +584,7 @@ function withOlderTool(dir, release) {
   const archive = execFileSync("git", ["-C", ROOT, "archive", release.tool]);
   execFileSync("tar", ["-x", "-C", tool], { input: archive });
   put(dir, "design/tool-stamp.json", pretty({ version: release.version, tree: release.tool }));
+  beforeReleaseNotes(dir);
   return dir;
 }
 

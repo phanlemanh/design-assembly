@@ -71,6 +71,9 @@ It ends with:
   screens that use those items from their next run, because what they find there is a real fault
   on a running screen.
 - `upgrade does not see`: its open limits, by id, in `references/limits.json`.
+- `files` lists `design/release-notes.md` on an upgrade that brings the tool or its stamp: the
+  upgrade adds one entry on top of it (from, to, the tool files, the checks and rows added, the
+  book's words still missing) and keeps every byte of the entries below. A preview writes nothing.
 
 ## 3. Upgrade
 

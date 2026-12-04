@@ -133,11 +133,11 @@
   "adopted_files": [
     ".claude/",
     ".claude/rules/",
-    ".claude/rules/design-assembly.md 28598db29fb5b6c5e4a48223cd316eac8c032c97f73f874c088cc391bd899499",
+    ".claude/rules/design-assembly.md d267bb8686841237c5d1f57bb293616c564c05aa8fd3bece9880988f1c49661d",
     "Makefile 767e6fa05b990ea3efc885db73ed4618a2c93290163b634d3e237559de4ec2b3",
     "design/",
     "design/decisions.yaml c0f1a9da507d9f9b17459cee13b6878c70ccb6d18c401ae2bb2f148b865025e1",
-    "design/theme.json c107be11992ba111f42847baea6d7efcd884372ab45b010881192c8ca9e7bc62",
+    "design/theme.json 7803563d0767b15eaabde4fc2863dfbd22bfd3f05e49c0797325c7bf9d195b1f",
     "design/tokens.json 077473b6bfe59243b3f9f83d2a023d1dd12d0fd21836be5b874b472eb9129b15",
     "design/tool-stamp.json db2521e38955cb6a9b87a6214c7ca3b8662e860ecdb7b73a1628663ed9fa6893",
     "mk/",

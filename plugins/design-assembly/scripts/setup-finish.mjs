@@ -10,6 +10,11 @@ import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { env } from "node:process";
 
+import {
+  addEntry,
+  labelsOf,
+  RELEASE_NOTES,
+} from "../templates/tools/design-assembly/release-notes.mjs";
 import { Refusal } from "./command.mjs";
 import { closeJournal, noteWritten, openJournal, openSetup } from "./setup-journal.mjs";
 import { VERSION } from "./stamp.mjs";
@@ -17,7 +22,7 @@ import { VERSION } from "./stamp.mjs";
 // The branch the setup is made on when the repository stands on its default branch.
 export const SETUP_BRANCH = "design-assembly/setup";
 // Where the release notes start (their shape is spec 0029's): the setup writes the first entry.
-export const RELEASE_NOTES = "design/release-notes.md";
+export { RELEASE_NOTES };
 // Branch names taken as the default where the remote does not say.
 const DEFAULTS = ["main", "master"];
 
@@ -86,22 +91,25 @@ function isDefault(root, branch) {
   return [...DEFAULTS, set].filter(Boolean).includes(branch);
 }
 
-// The first entry of the release notes, where the repository has none.
-function firstNotes(on) {
-  return [
-    "# Release notes",
-    "",
-    "What changed in this repository's design system, newest first.",
-    "",
-    `## ${on}: the design system set up`,
-    "",
-    `- Set up by design-assembly ${VERSION} in one sitting: the ledgers, the gate, the foundation and the`,
-    "  rules page for whoever builds screens.",
-    "- What the machine chose alone is declared in `design/waiting/chosen-setup-*.json` (`chosen:setup`),",
-    "  each line with what it rests on and how to change it; the owner's cards wait on",
-    "  `/design-assembly:decide`.",
-    "",
-  ].join("\n");
+// The first entry of the release notes, where the repository has none: marked `setup`, with the
+// version the stamp starts from, so the version part reads every upgrade after it.
+function firstNotes(root, on) {
+  return addEntry(
+    null,
+    {
+      on,
+      title: "the design system set up",
+      what: "the ledgers, the gate, the foundation and the rules page for whoever builds screens, in one sitting",
+      why: "the repository takes up design-assembly",
+      screens: [],
+      lines: [
+        "what the machine chose alone is declared in `design/waiting/chosen-setup-*.json` (`chosen:setup`), each line with what it rests on and how to change it; the owner's cards wait on `/design-assembly:decide`",
+      ],
+      plugin: VERSION,
+      marker: { kind: "setup", to: VERSION },
+    },
+    labelsOf(root),
+  );
 }
 
 // The one commit of the setup: the files it wrote and the first entry of the release notes, on its
@@ -141,7 +149,7 @@ export function finishSetup(root, { on }) {
   const wroteNotes = !existsSync(notes);
   if (wroteNotes) {
     mkdirSync(path.dirname(notes), { recursive: true });
-    writeFileSync(notes, firstNotes(on));
+    writeFileSync(notes, firstNotes(root, on));
   }
   const ours = new Set([...known.files, ...(wroteNotes ? [RELEASE_NOTES] : [])]);
   const changed = changedNow(root);

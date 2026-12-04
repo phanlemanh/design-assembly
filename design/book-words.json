@@ -139,5 +139,8 @@
       "dontText": "localhost cho biết: Đã lưu",
       "ok": "OK"
     }
+  },
+  "releaseNotes": {
+    "beforeNotes": "{n} bước lên đời trước khi có ghi chú phát hành"
   }
 }

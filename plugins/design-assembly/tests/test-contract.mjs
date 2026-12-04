@@ -320,3 +320,36 @@ test("adopting holds the shapes of the ledgers it leaves, and says why when one 
     ),
   );
 });
+
+// ---- spec 0029, criteria 7 and 8: what a rule serves ---------------------------------------------
+
+test("criterion 7: the decisions ledger of shape 2 takes serves; a file of shape 1 still reads; the page says so", () => {
+  assert.equal(LEDGERS.decisions.version, 2);
+  const row = "  - id: a\n    layer: b\n    kind: closed\n    source: c\n";
+  const served = `${row}    serves: "a person finds the action where they look"\n`;
+  assert.deepEqual(shapeProblems("decisions", `version: 2\ndecisions:\n${served}`), []);
+  assert.deepEqual(shapeProblems("decisions", `version: 1\ndecisions:\n${row}`), []);
+  assert.match(
+    shapeProblems("decisions", `version: 2\ndecisions:\n${row}    reason: x\n`)[0],
+    /reason/,
+  );
+  assert.equal(newerProblem("decisions", { version: 2 }), null);
+  assert.match(newerProblem("decisions", { version: 3 }), /shape 3/);
+  const page = readFileSync(path.join(PLUGIN, "references/contract.md"), "utf8");
+  assert.match(page, /`serves`/);
+});
+
+test("criterion 8: every row of the standard decisions says what it serves", () => {
+  const standard = JSON.parse(
+    readFileSync(path.join(PLUGIN, "references/standard-decisions.json"), "utf8"),
+  ).decisions;
+  const without = standard.filter(
+    (row) => typeof row.serves !== "string" || row.serves.trim().length < 12,
+  );
+  assert.deepEqual(
+    without.map((row) => row.id),
+    [],
+  );
+  // Each sentence is its own: no two rows serve in the same words.
+  assert.equal(new Set(standard.map((row) => row.serves)).size, standard.length);
+});

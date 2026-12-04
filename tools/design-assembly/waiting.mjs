@@ -13,9 +13,10 @@ export const WAITING_LIST = "design/waiting-list.json";
 export const WAITING_FOLDER = "design/waiting";
 export const LIST_VERSION = 1;
 
-// A row is a question, a permission, or a list of what a builder chose alone for one screen
-// (spec 0024): the list is no question, takes no answer here, and is read apart from the rows.
-export const ROW_KINDS = ["question", "permission", "chosen"];
+// A row is a question, a permission, a list of what a builder chose alone for one screen (spec
+// 0024), or a builder's proposal to change a rule (spec 0029): the list and the proposal are no
+// question, and are read apart from the rows.
+export const ROW_KINDS = ["question", "permission", "chosen", "proposal"];
 export const ROW_KEYS = [
   "id",
   "kind",
@@ -123,7 +124,20 @@ export const CHOICE_KINDS = [
 export const CHOICE_KEYS = ["kind", "what", "where", "basis", "change", "quiet", "verdict"];
 // A list keeps the owner's verdict on its screen once it is given: taken or not taken, with the
 // owner's words as said (needed where it is not taken), who gave it and the day.
-const CHOSEN_KEYS = ["id", "kind", "item", "choices", "chosen_on", "verdict", "said", "by", "on"];
+// `repeats` names the row an earlier verdict wrote that this verdict's words replace: the same
+// complaint made again (spec 0029).
+const CHOSEN_KEYS = [
+  "id",
+  "kind",
+  "item",
+  "choices",
+  "chosen_on",
+  "verdict",
+  "said",
+  "by",
+  "on",
+  "repeats",
+];
 export const VERDICTS = ["taken", "not-taken"];
 // What a verdict makes of each choice: agreed where the screen was taken and the owner saw it,
 // changed where the machine's reading of the owner's words touches it, and no verdict elsewhere.
@@ -362,6 +376,7 @@ export const colourItem = (value) => `source-color:${String(value).replace(/\s+/
 // Every way one row cannot be read, one line each. `at` names it.
 export function rowProblems(row, at) {
   if (row.kind === "chosen") return chosenProblems(row, at);
+  if (row.kind === "proposal") return proposalProblems(row, at);
   const found = [];
   for (const key of Object.keys(row)) {
     if (!ROW_KEYS.includes(key)) found.push(`${at}: unknown key '${key}'`);
@@ -556,6 +571,118 @@ function chosenProblems(row, at) {
   }
   const verdict = Array.isArray(row.choices) ? verdictProblem(row) : null;
   if (verdict) found.push(`${at}: ${verdict}`);
+  if (
+    row.repeats !== undefined &&
+    (typeof row.repeats !== "string" || row.repeats.trim() === "" || row.verdict !== "not-taken")
+  ) {
+    found.push(`${at}: repeats names the row an earlier verdict wrote, on a screen not taken`);
+  }
+  return found;
+}
+
+// ---- proposals (spec 0029) ------------------------------------------------------------------------
+
+// A builder's proposal to change a rule, once the screen is built by the rule as it stands: the
+// rule by its address, the rule as decided, what it serves and who says so, the change and why,
+// the screen it came from and the screens it reaches, and two shots side by side or why there are
+// none. The owner's answer adds `answer`, `by`, `on`, the words `said` where given, and `row`, the
+// judgment of the decisions ledger the answer wrote, where it wrote one.
+export const PROPOSAL_KEYS = [
+  "id",
+  "kind",
+  "rule",
+  "as_decided",
+  "serves",
+  "serves_by",
+  "to",
+  "why",
+  "screen",
+  "scope",
+  "shots",
+  "no_trial",
+  "proposed_on",
+  "answer",
+  "said",
+  "by",
+  "on",
+  "row",
+];
+export const PROPOSAL_ANSWERS = ["taken", "refused"];
+// Who says what a rule serves: its row of the ledger, the plugin's standard decisions, or the
+// machine's own reading, said as such.
+export const SERVES_BY = ["ledger", "plugin", "machine"];
+export const PROPOSAL_PREFIX = "propose-";
+// The three kinds of rule a proposal can name: a row of the decisions ledger, a row of the
+// structure ledger (the entity `*` for every entity), a choice of the blueprint.
+export const RULE =
+  /^(?:decision:[A-Za-z0-9_.-]+|structure:(?:\*|[\p{L}\p{N}_-]+)\/[\p{L}\p{N}_-]+|choice:[a-z0-9_-]+)$/u;
+// A rule's address as the part of a file's name: lowercase words and dashes, `*` said `every`.
+export const ruleSlug = (rule) =>
+  String(rule)
+    .replace("*", "every")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+export const proposalId = (rule, n) => `${PROPOSAL_PREFIX}${ruleSlug(rule)}-${n}`;
+
+// Every way a proposal cannot be read, one line each.
+function proposalProblems(row, at) {
+  const found = [];
+  for (const key of Object.keys(row)) {
+    if (!PROPOSAL_KEYS.includes(key)) found.push(`${at}: unknown key '${key}'`);
+  }
+  if (typeof row.rule !== "string" || !RULE.test(row.rule)) {
+    found.push(`${at}: rule is decision:ID, structure:ENTITY/TASK or choice:KEY`);
+  }
+  for (const key of ["as_decided", "serves", "to", "why", "screen"]) {
+    if (typeof row[key] !== "string" || row[key].trim() === "") {
+      found.push(`${at}: ${key} is not a written text`);
+    }
+  }
+  if (!SERVES_BY.includes(row.serves_by)) {
+    found.push(`${at}: serves_by is one of ${SERVES_BY.join(", ")}`);
+  }
+  if (!Array.isArray(row.scope) || !row.scope.every((one) => typeof one === "string")) {
+    found.push(`${at}: scope is the list of the screens the rule reaches`);
+  }
+  const shots = row.shots !== undefined;
+  if (shots === (row.no_trial !== undefined)) {
+    found.push(`${at}: a proposal has its shots, or no_trial, why it has none; one of the two`);
+  }
+  if (
+    shots &&
+    !(
+      Array.isArray(row.shots) &&
+      row.shots.length === 2 &&
+      row.shots.every((shot) => typeof shot === "string" && shot.trim() !== "")
+    )
+  ) {
+    found.push(`${at}: shots are two: the screen as the rule stands, then the trial`);
+  }
+  if (row.no_trial !== undefined && (typeof row.no_trial !== "string" || !row.no_trial.trim())) {
+    found.push(`${at}: no_trial is a written text`);
+  }
+  if (!isDay(row.proposed_on)) found.push(`${at}: proposed_on is a day written YYYY-MM-DD`);
+  if (row.answer === undefined) {
+    if (["said", "by", "on", "row"].some((key) => row[key] !== undefined)) {
+      found.push(`${at}: words, a name, a day or a row with no answer`);
+    }
+  } else {
+    if (!PROPOSAL_ANSWERS.includes(row.answer)) {
+      found.push(`${at}: answer is one of ${PROPOSAL_ANSWERS.join(", ")}`);
+    }
+    if (typeof row.by !== "string" || row.by.trim() === "" || !isDay(row.on)) {
+      found.push(`${at}: an answer with no name of who gave it, or no date`);
+    }
+    if (row.said !== undefined && (typeof row.said !== "string" || row.said.trim() === "")) {
+      found.push(`${at}: said is the owner's words as said`);
+    }
+    if (row.row !== undefined && (typeof row.row !== "string" || row.row.trim() === "")) {
+      found.push(`${at}: row is the id of the judgment the answer wrote`);
+    }
+  }
   return found;
 }
 
@@ -668,8 +795,9 @@ export function readWaiting(root, ledgerIds = []) {
     const kept = [...rows].sort(byId);
     return {
       shape: "folder",
-      rows: kept.filter((row) => row.kind !== "chosen"),
+      rows: kept.filter((row) => row.kind !== "chosen" && row.kind !== "proposal"),
       chosen: kept.filter((row) => row.kind === "chosen"),
+      proposals: kept.filter((row) => row.kind === "proposal"),
       files,
       list: null,
     };
@@ -689,9 +817,9 @@ export function readWaiting(root, ledgerIds = []) {
       return [`has version ${list.version}, newer than this plugin reads (${LIST_VERSION})`];
     }
     if (!Array.isArray(list.rows)) return ["no rows"];
-    if (list.rows.some((row) => row?.kind === "chosen")) {
+    if (list.rows.some((row) => row?.kind === "chosen" || row?.kind === "proposal")) {
       return [
-        `a list of what was chosen alone is one file of ${WAITING_FOLDER}, never a row of the shared file`,
+        `a list of what was chosen alone, or a proposal, is one file of ${WAITING_FOLDER}, never a row of the shared file`,
       ];
     }
     return rowsProblems(
@@ -703,7 +831,7 @@ export function readWaiting(root, ledgerIds = []) {
   })();
   if (problems.length > 0) throw new Error(`${WAITING_LIST}: ${problems.join("; ")}`);
   const files = Object.fromEntries(list.rows.map((row) => [row.id, WAITING_LIST]));
-  return { shape: "file", rows: list.rows, chosen: [], files, list };
+  return { shape: "file", rows: list.rows, chosen: [], proposals: [], files, list };
 }
 
 // The questions the folder holds on disk, as each file reads, whatever else is beside it: what a

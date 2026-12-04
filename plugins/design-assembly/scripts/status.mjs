@@ -813,6 +813,31 @@ export function fullStatus(root) {
   return {
     ...resultOf(read, [...read.waiting, ...listed.map(fromList)]),
     ...(kinds ? { choice_kinds: kinds } : {}),
+    ...aliveCounts(root),
+  };
+}
+
+// Whether the system is alive (spec 0029): the proposals to change a rule, raised, taken, refused
+// and waiting, and the complaints repeated, each a verdict not taken whose row replaces a row an
+// earlier verdict wrote. Counted from the waiting list alone; none where it cannot be read.
+export function aliveCounts(root) {
+  let list;
+  try {
+    list = readWaiting(root);
+  } catch {
+    list = null;
+  }
+  const proposals = list?.proposals ?? [];
+  const count = (answer) => proposals.filter((row) => row.answer === answer).length;
+  return {
+    proposals: {
+      raised: proposals.length,
+      taken: count("taken"),
+      refused: count("refused"),
+      waiting: count(undefined),
+    },
+    repeated_complaints: (list?.chosen ?? []).filter((row) => typeof row.repeats === "string")
+      .length,
   };
 }
 
@@ -937,6 +962,15 @@ export function report(result) {
         ([kind, count]) =>
           `  ${kind}: ${count.declared}, ${count.agreed}, ${count.changed}${count.quiet ? "; quiet: kept off the decision sheet until a verdict changes one" : ""}`,
       ),
+    );
+  }
+  // Whether the system is alive: proposals to change a rule, and complaints repeated. The line is
+  // printed once there is one of either; the JSON carries the counts always, zeros included.
+  if (result.proposals && (result.proposals.raised > 0 || result.repeated_complaints > 0)) {
+    const { raised, taken, refused, waiting: open } = result.proposals;
+    lines.push(
+      "",
+      `proposals to change a rule: ${raised} raised, ${taken} taken, ${refused} refused, ${open} waiting; complaints repeated: ${result.repeated_complaints}`,
     );
   }
   // The mark the owner chose among candidates: which, by whom, when.

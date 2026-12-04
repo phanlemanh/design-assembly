@@ -412,6 +412,17 @@ the other's checks in the tool data as they were.
   `_shared.yaml`: the command cuts the list by its own name and names each file by its own key.
 - The ledger's path is the one the shapes check names under `ledgers.intake`, else the usual one.
 
+## The release notes
+
+The `ledger-shapes` row also holds the release notes, `design/release-notes.md` (spec 0029), with
+the check `release-notes`. It reads the branch against where it left the main branch, with what is
+not committed yet, and is red when the branch changes a rule (a row of the decisions ledger, a row
+of the structure ledger, a choice of the blueprint, a block of the intake ledger retired, merged or
+widened, or the tool stamp's version) and adds no entry on top of the page, naming the rules
+changed; and when an entry the main branch has was changed or taken away. A main branch with no
+release notes holds nothing yet: the branch that brings the page is the setup's or an upgrade's,
+and writes its first entry. Outside git, nothing is compared.
+
 ## Choose before make
 
 The `ledger-shapes` row also holds the choice before making (spec 0015), with the check
@@ -1434,7 +1445,7 @@ tool writes. The gate step is the plugin's whole: one that differs from the inst
 is missing, is written again, said under `gate step` before it is, and the gate after upgrading is
 measured with it. It never writes a ledger row a person wrote, the stylesheet, the Makefile, or a
 tool of the repository's own. Under the `ledger-shapes` row it adds, said under `check` before it
-does, the checks `taken-down`, `choose-first` and `floating-parts` when the tool data lacks them,
+does, the checks `taken-down`, `choose-first`, `release-notes` and `floating-parts` when the tool data lacks them,
 and `family-core` on a repository that declares its family, `floating-parts` only where the
 repository lists the adapter's test browser, with its browser test when the
 repository has none; it lists the conform records that test will hold and runs no browser. A repository with no copy of

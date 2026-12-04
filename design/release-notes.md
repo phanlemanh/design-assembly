@@ -1,0 +1,18 @@
+# Release notes
+
+What changed in this repository's design system, newest first.
+
+## 2026-12-04: upgraded to design-assembly 0.122.0
+
+<!-- design-assembly: before-notes 0.1.0 -> 0.121.0 -->
+<!-- design-assembly: upgrade 0.121.0 -> 0.122.0 -->
+
+- changed: the tool copy from 0.121.0 to 0.122.0
+- why: the installed plugin is newer than the repository's copy of its tool
+- screens to bring over: none
+- 119 bước lên đời trước khi có ghi chú phát hành
+- tool files: 7
+- checks added: ledger-shapes gains release-notes
+- rows added: none
+- left to do: design/book-words.json lacks 31 word(s) of the book: contents, open, brandTitle, brandQuestion, brandLede, brandMark, brandIcons, brandFloorText, …
+- plugin: design-assembly 0.122.0

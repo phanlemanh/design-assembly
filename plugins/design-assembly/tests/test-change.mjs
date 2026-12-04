@@ -161,7 +161,8 @@ test("once kept, the entry says it is retired with the answer's name and day; no
   const { status, result } = changeJson(dir, "many-rows");
   assert.equal(status, 0);
   const written = changed(before, snapshot(dir));
-  assert.deepEqual(written, ["design/intake.yaml"]);
+  // A kept change adds an entry on top of the release notes (spec 0029).
+  assert.deepEqual(written, ["design/intake.yaml", "design/release-notes.md"]);
   assert.deepEqual(
     preview.result.files.map((item) => item.path),
     written,
@@ -268,7 +269,11 @@ test("a ledger kept as one file per block: only the block's own file changes", (
   retired(dir);
   const before = snapshot(dir);
   assert.equal(change(dir, "many-rows").status, 0);
-  assert.deepEqual(changed(before, snapshot(dir)), ["design/intake/many-rows.yaml"]);
+  // A kept change adds an entry on top of the release notes (spec 0029).
+  assert.deepEqual(changed(before, snapshot(dir)), [
+    "design/intake/many-rows.yaml",
+    "design/release-notes.md",
+  ]);
   assert.equal(blockOf(dir, "many-rows", "design/intake.yaml").retired.why, WHY);
   assert.deepEqual(shapeOf(dir), []);
 });
@@ -435,7 +440,11 @@ test("a block kept in a file not named after its need is found by its need, and 
   retired(dir);
   const before = snapshot(dir);
   assert.equal(change(dir, "many-rows").status, 0);
-  assert.deepEqual(changed(before, snapshot(dir)), ["design/intake/data-region.yaml"]);
+  // A kept change adds an entry on top of the release notes (spec 0029).
+  assert.deepEqual(changed(before, snapshot(dir)), [
+    "design/intake/data-region.yaml",
+    "design/release-notes.md",
+  ]);
 });
 
 test("an entry that already holds an empty retired, or a need two entries answer, is refused before anything is asked", () => {

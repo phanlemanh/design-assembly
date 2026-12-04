@@ -265,8 +265,15 @@ function judged(list, { verdict, said, changed }, { by, on }) {
 // The verdicts of an answers file put where each list lives, and the row each not taken makes.
 // `answers` are the lines whose id is a list, and the readings; `texts` the files as the other
 // answers leave them. Gives the files to write, what changes in each, the lists once judged, and
-// the judgments written. Throws, and nothing is written, where one cannot be taken.
-export function verdictsOf(root, state, answers, { by, on, texts, lineWidth, render }) {
+// the judgments written. A verdict not taken whose row replaces a row an earlier verdict wrote is
+// marked `repeats` on its list, where the repository's tool knows the key (`marksRepeats`).
+// Throws, and nothing is written, where one cannot be taken.
+export function verdictsOf(
+  root,
+  state,
+  answers,
+  { by, on, texts, lineWidth, render, marksRepeats = true },
+) {
   const lists = state.list?.chosen ?? [];
   const readings = answers.filter((item) => item.answer === READING);
   const given = answers.filter((item) => item.answer !== READING);
@@ -305,6 +312,7 @@ export function verdictsOf(root, state, answers, { by, on, texts, lineWidth, ren
       throw new Error(`${list.id}: a reading goes with a screen not taken, not with «nhận»`);
     }
     let changed = [];
+    let repeats = null;
     if (verdict.verdict === "not-taken") {
       if (!verdict.said) {
         throw new Error(
@@ -328,6 +336,21 @@ export function verdictsOf(root, state, answers, { by, on, texts, lineWidth, ren
         structureWritten = true;
         const made = structureRow(root, list, read.structure, at);
         files[made.file] = made.text;
+        // The row for every entity of this task an earlier verdict not taken wrote: these words
+        // replace it, and the list says so (a complaint repeated, spec 0029).
+        const before = repositoryRow(readStructure(root)?.rows ?? [], read.structure.task);
+        if (
+          before &&
+          String(before.entity) === EVERY_ENTITY &&
+          lists.some(
+            (other) =>
+              other.verdict === "not-taken" &&
+              other.said &&
+              String(before.decided) === `«${other.said}», ${other.on}`,
+          )
+        ) {
+          repeats = `structure:${EVERY_ENTITY}/${read.structure.task}`;
+        }
         say(
           made.file,
           `${made.row.entity} × ${made.row.task}: ${made.replaced > 0 ? "replaced" : "written"} from the verdict on ${list.id}, decided ${made.row.decided}`,
@@ -339,6 +362,7 @@ export function verdictsOf(root, state, answers, { by, on, texts, lineWidth, ren
           );
         }
         const row = judgmentRow(rows, list, read.judgment, at);
+        if (rows.some((one) => String(one.id) === row.id)) repeats = row.id;
         ledger = mergeLedger(ledger, [row]);
         rows = parseLedger(ledger);
         files[LEDGER] = ledger;
@@ -346,7 +370,10 @@ export function verdictsOf(root, state, answers, { by, on, texts, lineWidth, ren
         say(LEDGER, `${row.id}: a judgment from the verdict on ${list.id}, note "${row.note}"`);
       }
     }
-    const after = judged(list, { ...verdict, changed }, { by, on });
+    const after = {
+      ...judged(list, { ...verdict, changed }, { by, on }),
+      ...(repeats && marksRepeats ? { repeats } : {}),
+    };
     const problems = rowProblems(after, after.id);
     if (problems.length > 0) throw new Error(problems.join("; "));
     const file = questionFile(list.id);

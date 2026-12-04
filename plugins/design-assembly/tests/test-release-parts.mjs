@@ -22,6 +22,7 @@ import { execPath } from "node:process";
 import { after, test } from "node:test";
 
 import { gatePart, readFacts, releaseParts, PARTS, STATES } from "../scripts/release-parts.mjs";
+import { addEntry, RELEASE_NOTES } from "../templates/tools/design-assembly/release-notes.mjs";
 import { VERSION } from "../scripts/stamp.mjs";
 import {
   cleanup,
@@ -583,13 +584,14 @@ test("without its copy of the tool, the version part says the folder is missing"
   assert.match(part(result, "P7").reason, /tools\/design-assembly is missing/);
 });
 
-test("a stamp never upgraded is reached; an upgrade leaves no release note, so it is not", () => {
+test("a stamp never upgraded is reached; an upgrade with no entry in the release notes is not, and names the step", () => {
   const fresh = committed(floor());
   const kept = part(releaseParts(fresh), "P7");
   assert.equal(kept.state, STATES.reached);
   assert.match(kept.reason, /no upgrade yet/);
 
   const dir = floor();
+  rmSync(path.join(dir, RELEASE_NOTES), { force: true });
   const stamp = JSON.parse(text(dir, "design/tool-stamp.json"));
   put(dir, "design/tool-stamp.json", json({ ...stamp, version: "0.100.0" }));
   committed(dir, "older plugin");
@@ -597,8 +599,47 @@ test("a stamp never upgraded is reached; an upgrade leaves no release note, so i
   committed(dir, "upgrade");
   const upgraded = part(releaseParts(dir), "P7");
   assert.equal(upgraded.state, STATES.missing);
-  assert.match(upgraded.reason, /0\.100\.0/);
-  assert.match(upgraded.reason, /S4/);
+  assert.match(upgraded.reason, new RegExp(`0\\.100\\.0 to ${VERSION.replaceAll(".", "\\.")}`));
+  assert.match(upgraded.reason, /release-notes\.md/);
+});
+
+test("criterion 10: an upgraded repository with an entry for each step of its stamp reaches the version part; a step with none is named", () => {
+  const dir = floor();
+  rmSync(path.join(dir, RELEASE_NOTES), { force: true });
+  const stamp = JSON.parse(text(dir, "design/tool-stamp.json"));
+  for (const version of ["0.76.0", "0.118.0"]) {
+    put(dir, "design/tool-stamp.json", json({ ...stamp, version }));
+    committed(dir, version);
+  }
+  put(dir, "design/tool-stamp.json", json({ ...stamp, version: VERSION }));
+  const note = (from, to) => ({
+    on: "2026-12-04",
+    title: `upgraded from ${from} to ${to}`,
+    plugin: to,
+    marker: { kind: "upgrade", from, to },
+  });
+  // One step written, one missing.
+  put(dir, RELEASE_NOTES, addEntry(null, note("0.118.0", VERSION)));
+  committed(dir, "upgrade");
+  const half = part(releaseParts(dir), "P7");
+  assert.equal(half.state, STATES.missing);
+  assert.match(half.reason, /0\.76\.0 to 0\.118\.0/);
+  put(dir, RELEASE_NOTES, addEntry(text(dir, RELEASE_NOTES), note("0.76.0", "0.118.0")));
+  committed(dir, "the earlier step");
+  const whole = part(releaseParts(dir), "P7");
+  assert.equal(whole.state, STATES.reached, whole.reason);
+  assert.match(whole.reason, /release 2|2 entries/);
+});
+
+test("criterion 8: a row that says what it serves has a reason, as a note does", () => {
+  const dir = floor();
+  put(
+    dir,
+    "design/decisions.yaml",
+    `${text(dir, "design/decisions.yaml").trimEnd()}\n  - id: served-row\n    layer: components\n    kind: closed\n    source: "a rule nothing holds"\n    serves: "a person finds the same control in the same place"\n`,
+  );
+  const result = releaseParts(dir);
+  assert.doesNotMatch(part(result, "P1").reason, /served-row/);
 });
 
 test("a repository with no design folder says what each part lacks", () => {

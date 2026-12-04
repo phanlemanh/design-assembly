@@ -272,7 +272,7 @@ test("--only narrows the sheet, the data and the exit code to the questions name
   assert.match(stranger.stderr, /^design-assembly: .*Q9/);
 });
 
-test("an answers file is one line per answer: the id, then giữ, bác with a sentence, or a value", () => {
+test("an answers file is one line per answer: the id, then giữ, bác with a sentence, or a value; the whole answer is kept as text", () => {
   const read = parseAnswers(
     [
       "# what the owner said on the call",
@@ -289,15 +289,30 @@ test("an answers file is one line per answer: the id, then giữ, bác with a se
     ].join("\n"),
   );
   assert.deepEqual(read, [
-    { id: "A1", answer: "keep", said: null },
-    { id: "A2", answer: "keep", said: null },
-    { id: "A3", answer: "keep", said: null },
-    { id: "A4", answer: "keep", said: null },
-    { id: "B1", answer: "refuse", said: "Đổi màn mẫu thứ hai thành «mục sắp hết hạn»" },
-    { id: "B2", answer: "refuse", said: null },
-    { id: "B3", answer: "refuse", said: "say it in English" },
-    { id: "C1", answer: "value", said: "Màn thật" },
-    { id: "C2", answer: "keep", said: "nhưng làm sau lát đầu" },
+    { id: "A1", answer: "keep", said: null, text: "giữ" },
+    { id: "A2", answer: "keep", said: null, text: "Giữ" },
+    { id: "A3", answer: "keep", said: null, text: "keep" },
+    { id: "A4", answer: "keep", said: null, text: "giữ" },
+    {
+      id: "B1",
+      answer: "refuse",
+      said: "Đổi màn mẫu thứ hai thành «mục sắp hết hạn»",
+      text: "bác Đổi màn mẫu thứ hai thành «mục sắp hết hạn»",
+    },
+    { id: "B2", answer: "refuse", said: null, text: "bác" },
+    {
+      id: "B3",
+      answer: "refuse",
+      said: "say it in English",
+      text: "refuse say it in English",
+    },
+    { id: "C1", answer: "value", said: "Màn thật", text: "Màn thật" },
+    {
+      id: "C2",
+      answer: "keep",
+      said: "nhưng làm sau lát đầu",
+      text: "giữ nhưng làm sau lát đầu",
+    },
   ]);
   // A line with an id and nothing after it is not an answer, and an id is answered once.
   assert.throws(() => parseAnswers("A1\n"), /line 1.*no answer/);
@@ -503,7 +518,13 @@ test("--dry-run writes nothing, and names exactly the files the real run then wr
   );
   const named = (out) =>
     [...out.matchAll(/^ {2}(create|update) +(\S+?):/gm)].map((found) => found[2]);
-  assert.deepEqual(named(preview.stdout), [LEDGER, BLUEPRINT, WAITING_LIST]);
+  // Answers that change a rule add an entry on top of the release notes (spec 0029).
+  assert.deepEqual(named(preview.stdout), [
+    LEDGER,
+    BLUEPRINT,
+    WAITING_LIST,
+    "design/release-notes.md",
+  ]);
   // What changes in each file is said, row by row.
   assert.match(preview.stdout, /design\/decisions\.yaml: .*product-type/);
   assert.match(preview.stdout, /design\/waiting-list\.json: .*Q2/);

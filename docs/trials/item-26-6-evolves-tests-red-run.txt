@@ -1,0 +1,766 @@
+# Red run of item 26.6, spec 0029 (the system that evolves), before the code, plugin 0.121.0 at git 2cd33aa
+# Files: plugins/design-assembly/tests/test-propose.mjs, test-release-notes.mjs (new), and the criteria added to test-apply, test-contract, test-release-parts, test-upgrade, test-structure-facts, test-status. Every test of the spec's Test plan is red; three files fail whole because templates/tools/design-assembly/release-notes.mjs does not exist yet. node --test prints each failure twice. Paths: <worktree>, <tmp>.
+✖ criterion 6: the rules page teaches the lane of proposals: build the compliant screen first, then --propose, never drift quietly (122.0115ms)
+✖ criterion 8: the guide writes what each row it holds serves, from the standard decisions, and lays the check of the release notes (120.139458ms)
+✖ criterion 7: the decisions ledger of shape 2 takes serves; a file of shape 1 still reads; the page says so (0.784375ms)
+✖ criterion 8: every row of the standard decisions says what it serves (0.908ms)
+✖ criterion 1: --propose writes one file of kind proposal with the rule as decided, what it serves, the change, why, the screens it reaches and the trial (94.776625ms)
+✖ criterion 1: with no shot, the file says why there is no trial (86.937541ms)
+✖ criterion 2: an unknown rule, no --why, a screen outside the ledger, a rule with a proposal waiting and one the owner refused are refused with 2, nothing written (87.277291ms)
+✖ criterion 3: taken, a structure proposal replaces the row, decided with the owner's words and the proposal's id, and a release note lists the screens (87.979209ms)
+✖ criterion 3: taken, a choice proposal writes the blueprint as change --to does, and a decision proposal writes a judgment with the owner's words (85.270417ms)
+✖ criterion 4: refused, a judgment with the owner's words, the day and the proposal's id, which the brief of a screen the rule reaches carries (83.177875ms)
+✖ criterion 5: the sheet shows a proposal apart from the questions, one card with its shots, and --json does not count it as waiting (86.077458ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<worktree>/plugins/design-assembly/templates/tools/design-assembly/release-notes.mjs' imported from <worktree>/plugins/design-assembly/tests/test-release-notes.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+    at #resolve (node:internal/modules/esm/loader:690:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:277:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:389:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file://<worktree>/plugins/design-assembly/templates/tools/design-assembly/release-notes.mjs'
+}
+
+Node.js v26.7.0
+✖ tests/test-release-notes.mjs (62.275584ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<worktree>/plugins/design-assembly/templates/tools/design-assembly/release-notes.mjs' imported from <worktree>/plugins/design-assembly/tests/test-release-parts.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+    at #resolve (node:internal/modules/esm/loader:690:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:277:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:389:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file://<worktree>/plugins/design-assembly/templates/tools/design-assembly/release-notes.mjs'
+}
+
+Node.js v26.7.0
+✖ tests/test-release-parts.mjs (61.9415ms)
+✔ criterion 7: the board has a chosen column, a line for a plug chosen and not here, and the exit code does not change (732.074708ms)
+✖ criterion 14: status counts the proposals (raised, taken, refused, waiting) and the complaints that repeat (85.489083ms)
+✖ criterion 13: --on keeps the day the owner spoke; a day after today or no day is refused; without it, today (42.921875ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<worktree>/plugins/design-assembly/templates/tools/design-assembly/release-notes.mjs' imported from <worktree>/plugins/design-assembly/tests/test-upgrade.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+    at #resolve (node:internal/modules/esm/loader:690:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:277:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:389:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file://<worktree>/plugins/design-assembly/templates/tools/design-assembly/release-notes.mjs'
+}
+
+Node.js v26.7.0
+✖ tests/test-upgrade.mjs (72.106083ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 1
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 926.758167
+
+✖ failing tests:
+
+test at tests/test-apply.mjs:530:1
+✖ criterion 6: the rules page teaches the lane of proposals: build the compliant screen first, then --propose, never drift quietly (122.0115ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /decide --propose --rule/. Input:
+  
+  '---\n' +
+    'paths: ["src/**/*.tsx"]\n' +
+    '---\n' +
+    '\n' +
+    '# Design rules the gate holds\n' +
+    '\n' +
+    '`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\n' +
+    'the decision and what is wrong. `design/decisions.yaml` lists every design decision of this\n' +
+    'repository and what holds it. This page is written by the design-assembly scripts: do not edit\n' +
+    'it.\n' +
+    '\n' +
+    '## Colour\n' +
+    '\n' +
+    '- Every colour role of the stylesheet stands in the table of colour roles (`references/color-roles.json` of the plugin), with where its value comes from and the pairs it is measured in; `status --roles` prints it. A screen or a component takes a colour only through a role.\n' +
+    '- --background, --foreground, --card, --card-foreground, --popover, --popover-foreground, --secondary, --secondary-foreground, --muted, --muted-foreground, --accent, --accent-foreground, --border, --input, --sidebar, --sidebar-foreground, --sidebar-accent, --sidebar-accent-foreground and --sidebar-border are kept from the floor until the owner answers color-roles-neutral, then the formula neutral-family.\n' +
+    "- --primary comes from the formula primary-on-background, from the owner's source color.\n" +
+    "- --primary-foreground comes from the formula text-on-primary, from the owner's source color.\n" +
+    '- --destructive is kept from the floor until the owner answers color-roles-status, then the formula status-tone.\n' +
+    "- --ring comes from the formula ring-is-primary, from the owner's source color.\n" +
+    '- --chart-1, --chart-2, --chart-3, --chart-4 and --chart-5 are kept from the floor, waiting on the owner (color-roles-chart).\n' +
+    '- --sidebar-primary follows --primary once the owner says so; kept from the floor until then (color-roles-sidebar).\n' +
+    '- --sidebar-primary-foreground follows --primary-foreground once the owner says so; kept from the floor until then (color-roles-sidebar).\n' +
+    '- --sidebar-ring follows --ring once the owner says so; kept from the floor until then (color-roles-sidebar).\n' +
+    '- Every pair the table declares is measured in light and dark mode at the threshold of the conformance level: 30 in all, of which 2 below the threshold wait on the owner, named on every run and held at the ratio each began to wait at until the owner answers.\n' +
+    '\n' +
+    '## A table of data\n' +
+    '\n' +
+    "- To add a column: give the property its `display` key, run `make gen` and `make design-columns`, add the header to the repository's words, then use the field in the screen.\n" +
+    '- Alignment and width come from the column type of the field.\n' +
+    '- Never put a text-alignment or width class on a table cell, or a height or text-size class on a table row, typed or plain.\n' +
+    '\n' +
+    '## Actions on a row\n' +
+    '\n' +
+    "- When a table is wider than its place it scrolls sideways inside itself, and the column of a row's actions stays in place.\n" +
+    '- The first column stays in place too only where that leaves room to read the columns between.\n' +
+    '- A row shows one action as a button. Two or more go behind one button on the row, at every width, that opens them as a list of buttons: two text buttons do not fit beside the data at 320px, and one rule for every width keeps one way to reach each state. It is a disclosure, not an ARIA menu, so every action stays a button the browser test can press and every state behind it can be listed. The actions that can be taken back come first, a delete comes last.\n' +
+    "- Each row waits on its own: while one row's action waits, the other rows can still be used.\n" +
+    '- A button that says it is working keeps its width: the label while it waits takes no more room than the label before.\n' +
+    '\n' +
+    '## The system itself\n' +
+    '\n' +
+    '- When you find a fault that every check let through, add a line to `design/escapes.md` before you fix it: the date, what slipped, the layer that should have caught it, and what was done.\n' +
+    '- A departure on purpose stays beside the rule it bends, with its reason: a lint exception, a screen excused from the states, a file left out of its kind.\n' +
+    '\n' +
+    '## Questions only the owner answers\n' +
+    '\n' +
+    '- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n' +
+    "- A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n" +
+    '\n' +
+    '## No check holds these: a person reviews them\n' +
+    '\n' +
+    '- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n' +
+    '\n' +
+    '## After a change\n' +
+    '\n' +
+    '- A value in the stylesheet changed: run `make design-tokens`.\n' +
+    "- A field's column type or the table of column types changed: run `make design-columns`.\n" +
+    '- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-apply.mjs:534:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["src/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`make design-assembly` checks what this page lists, and `make check` runs it. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\n## Colour\n\n- Every colour role of the stylesheet stands in the table of colour roles (`references/color-roles.json` of the plugin), with where its value comes from and the pairs it is measured in; `status --roles` prints it. A screen or a component takes a colour only through a role.\n- --background, --foreground, --card, --card-foreground, --popover, --popover-foreground, --secondary, --secondary-foreground, --muted, --muted-foreground, --accent, --accent-foreground, --border, --input, --sidebar, --sidebar-foreground, --sidebar-accent, --sidebar-accent-foreground and --sidebar-border are kept from the floor until the owner answers color-roles-neutral, then the formula neutral-family.\n- --primary comes from the formula primary-on-background, from the owner\'s source color.\n- --primary-foreground comes from the formula text-on-primary, from the owner\'s source color.\n- --destructive is kept from the floor until the owner answers color-roles-status, then the formula status-tone.\n- --ring comes from the formula ring-is-primary, from the owner\'s source color.\n- --chart-1, --chart-2, --chart-3, --chart-4 and --chart-5 are kept from the floor, waiting on the owner (color-roles-chart).\n- --sidebar-primary follows --primary once the owner says so; kept from the floor until then (color-roles-sidebar).\n- --sidebar-primary-foreground follows --primary-foreground once the owner says so; kept from the floor until then (color-roles-sidebar).\n- --sidebar-ring follows --ring once the owner says so; kept from the floor until then (color-roles-sidebar).\n- Every pair the table declares is measured in light and dark mode at the threshold of the conformance level: 30 in all, of which 2 below the threshold wait on the owner, named on every run and held at the ratio each began to wait at until the owner answers.\n\n## A table of data\n\n- To add a column: give the property its `display` key, run `make gen` and `make design-columns`, add the header to the repository\'s words, then use the field in the screen.\n- Alignment and width come from the column type of the field.\n- Never put a text-alignment or width class on a table cell, or a height or text-size class on a table row, typed or plain.\n\n## Actions on a row\n\n- When a table is wider than its place it scrolls sideways inside itself, and the column of a row\'s actions stays in place.\n- The first column stays in place too only where that leaves room to read the columns between.\n- A row shows one action as a button. Two or more go behind one button on the row, at every width, that opens them as a list of buttons: two text buttons do not fit beside the data at 320px, and one rule for every width keeps one way to reach each state. It is a disclosure, not an ARIA menu, so every action stays a button the browser test can press and every state behind it can be listed. The actions that can be taken back come first, a delete comes last.\n- Each row waits on its own: while one row\'s action waits, the other rows can still be used.\n- A button that says it is working keeps its width: the label while it waits takes no more room than the label before.\n\n## The system itself\n\n- When you find a fault that every check let through, add a line to `design/escapes.md` before you fix it: the date, what slipped, the layer that should have caught it, and what was done.\n- A departure on purpose stays beside the rule it bends, with its reason: a lint exception, a screen excused from the states, a file left out of its kind.\n\n## Questions only the owner answers\n\n- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n- A new kind of screen and the brand colour are the owner\'s alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n\n## No check holds these: a person reviews them\n\n- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n\n## After a change\n\n- A value in the stylesheet changed: run `make design-tokens`.\n- A field\'s column type or the table of column types changed: run `make design-columns`.\n- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.\n',
+    expected: /decide --propose --rule/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-apply.mjs:539:1
+✖ criterion 8: the guide writes what each row it holds serves, from the standard decisions, and lays the check of the release notes (120.139458ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^version: 2$/m. Input:
+  
+  '# Determinism ledger: one row per design decision.\n' +
+    '#   kind   standard | formula | closed | judgment\n' +
+    '#   check  test:<path> | e2e:<path> | tool:<path> | eslint:<rule>. Leave it out until a check exists.\n' +
+    '#          A test or e2e file names the decision it proves with `decision:<id>`. A tool is run by the gate.\n' +
+    '#          Keep this file in block style.\n' +
+    'version: 1\n' +
+    'decisions:\n' +
+    '  - id: product-type\n' +
+    '    layer: context\n' +
+    '    kind: judgment\n' +
+    '    source: "design/blueprint.json"\n' +
+    '    note: "proposed by the guide; a person has not confirmed it"\n' +
+    '  - id: conformance-level\n' +
+    '    layer: context\n' +
+    '    kind: judgment\n' +
+    '    source: "design/blueprint.json"\n' +
+    '    note: "proposed by the guide; a person has not confirmed it"\n' +
+    '  - id: source-color\n' +
+    '    layer: foundations\n' +
+    '    kind: judgment\n' +
+    '    source: "design/blueprint.json"\n' +
+    '    note: "proposed by the guide; a person has not confirmed it"\n' +
+    '  - id: tonal-palette\n' +
+    '    layer: foundations\n' +
+    '    kind: formula\n' +
+    '    source: "the source color, tones 0 to 100"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '  - id: color-contrast\n' +
+    '    layer: foundations\n' +
+    '    kind: formula\n' +
+    '    source: "WCAG 2.2 level AA, contrast ratio for text and for parts that are not text"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    `    note: "every pair of the plugin's table of colour roles (references/color-roles.json) in light and dark mode, 30 in all: text at the threshold for text, a ring at the threshold for parts that are not text; 2 below the threshold wait on the owner and are named on every run"\n` +
+    '  - id: type-scale-values\n' +
+    '    layer: foundations\n' +
+    '    kind: standard\n' +
+    `    source: "the framework's type scale"\n` +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '  - id: spacing-values\n' +
+    '    layer: foundations\n' +
+    '    kind: standard\n' +
+    `    source: "the framework's 4px unit"\n` +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '  - id: radius-value\n' +
+    '    layer: foundations\n' +
+    '    kind: closed\n' +
+    '    source: "shape scale, floor"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '  - id: checks-in-gate\n' +
+    '    layer: governance\n' +
+    '    kind: standard\n' +
+    '    source: "make check"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '  - id: design-tokens\n' +
+    '    layer: foundations\n' +
+    '    kind: formula\n' +
+    '    source: "src/index.css, written out by make design-tokens"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '  - id: column-align\n' +
+    '    layer: components\n' +
+    '    kind: formula\n' +
+    '    source: "the column type of the field"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '  - id: column-width\n' +
+    '    layer: components\n' +
+    '    kind: formula\n' +
+    '    source: "the header and the sample length of the column type"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '    note: "the sample lengths and the padding, and that no screen sets a width; the sum itself is done by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it"\n' +
+    '  - id: table-density\n' +
+    '    layer: components\n' +
+    '    kind: formula\n' +
+    '    source: "whether the columns fit at their least width"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '    note: "that no screen sets a row height; the choice between the two densities is made by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it"\n' +
+    '  - id: escapes\n' +
+    '    layer: governance\n' +
+    '    kind: closed\n' +
+    '    source: "design/escapes.md, one line per fault that every check let through"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    `    note: "that every line can be acted on; that a fault gets a line at all is a person's habit, and an empty record passes"\n` +
+    '  - id: decision-sheet\n' +
+    '    layer: governance\n' +
+    '    kind: closed\n' +
+    '    source: "every choice points at a row, and every judgment nobody confirmed waits on the decision sheet"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    `    note: "what this branch writes is read from git against the main branch; a person's answer is read from the note of a row, as the decision sheet writes it; the choices it reads are values, components, kinds of screen, states, words and column types, and free layout inside a screen is not read"\n` +
+    '  - id: owner-calls\n' +
+    '    layer: governance\n' +
+    '    kind: closed\n' +
+    `    source: "a new kind of screen and the brand colour wait for the owner's answer in the waiting list"\n` +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    `    note: "a new page under design/patterns, and the root colour line of the stylesheet, against the main branch; enforcing it on the hosting service is not this tool's"\n` +
+    '  - id: ledger-shapes\n' +
+    '    layer: governance\n' +
+    '    kind: closed\n' +
+    '    source: "the design-assembly contract, one shape per ledger with its version"\n' +
+    '    check: "tool:tools/design-assembly/check.mjs"\n' +
+    '    note: "that each ledger present has its shape and a version this tool reads; what a ledger says is held by the rows about it"\n'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-apply.mjs:552:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '# Determinism ledger: one row per design decision.\n#   kind   standard | formula | closed | judgment\n#   check  test:<path> | e2e:<path> | tool:<path> | eslint:<rule>. Leave it out until a check exists.\n#          A test or e2e file names the decision it proves with `decision:<id>`. A tool is run by the gate.\n#          Keep this file in block style.\nversion: 1\ndecisions:\n  - id: product-type\n    layer: context\n    kind: judgment\n    source: "design/blueprint.json"\n    note: "proposed by the guide; a person has not confirmed it"\n  - id: conformance-level\n    layer: context\n    kind: judgment\n    source: "design/blueprint.json"\n    note: "proposed by the guide; a person has not confirmed it"\n  - id: source-color\n    layer: foundations\n    kind: judgment\n    source: "design/blueprint.json"\n    note: "proposed by the guide; a person has not confirmed it"\n  - id: tonal-palette\n    layer: foundations\n    kind: formula\n    source: "the source color, tones 0 to 100"\n    check: "tool:tools/design-assembly/check.mjs"\n  - id: color-contrast\n    layer: foundations\n    kind: formula\n    source: "WCAG 2.2 level AA, contrast ratio for text and for parts that are not text"\n    check: "tool:tools/design-assembly/check.mjs"\n    note: "every pair of the plugin\'s table of colour roles (references/color-roles.json) in light and dark mode, 30 in all: text at the threshold for text, a ring at the threshold for parts that are not text; 2 below the threshold wait on the owner and are named on every run"\n  - id: type-scale-values\n    layer: foundations\n    kind: standard\n    source: "the framework\'s type scale"\n    check: "tool:tools/design-assembly/check.mjs"\n  - id: spacing-values\n    layer: foundations\n    kind: standard\n    source: "the framework\'s 4px unit"\n    check: "tool:tools/design-assembly/check.mjs"\n  - id: radius-value\n    layer: foundations\n    kind: closed\n    source: "shape scale, floor"\n    check: "tool:tools/design-assembly/check.mjs"\n  - id: checks-in-gate\n    layer: governance\n    kind: standard\n    source: "make check"\n    check: "tool:tools/design-assembly/check.mjs"\n  - id: design-tokens\n    layer: foundations\n    kind: formula\n    source: "src/index.css, written out by make design-tokens"\n    check: "tool:tools/design-assembly/check.mjs"\n  - id: column-align\n    layer: components\n    kind: formula\n    source: "the column type of the field"\n    check: "tool:tools/design-assembly/check.mjs"\n  - id: column-width\n    layer: components\n    kind: formula\n    source: "the header and the sample length of the column type"\n    check: "tool:tools/design-assembly/check.mjs"\n    note: "the sample lengths and the padding, and that no screen sets a width; the sum itself is done by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it"\n  - id: table-density\n    layer: components\n    kind: formula\n    source: "whether the columns fit at their least width"\n    check: "tool:tools/design-assembly/check.mjs"\n    note: "that no screen sets a row height; the choice between the two densities is made by whatever draws the table, such as the typed table parts with their own tests; no test of the repository names this decision, so the tool holds only that no screen sets it"\n  - id: escapes\n    layer: governance\n    kind: closed\n    source: "design/escapes.md, one line per fault that every check let through"\n    check: "tool:tools/design-assembly/check.mjs"\n    note: "that every line can be acted on; that a fault gets a line at all is a person\'s habit, and an empty record passes"\n  - id: decision-sheet\n    layer: governance\n    kind: closed\n    source: "every choice points at a row, and every judgment nobody confirmed waits on the decision sheet"\n    check: "tool:tools/design-assembly/check.mjs"\n    note: "what this branch writes is read from git against the main branch; a person\'s answer is read from the note of a row, as the decision sheet writes it; the choices it reads are values, components, kinds of screen, states, words and column types, and free layout inside a screen is not read"\n  - id: owner-calls\n    layer: governance\n    kind: closed\n    source: "a new kind of screen and the brand colour wait for the owner\'s answer in the waiting list"\n    check: "tool:tools/design-assembly/check.mjs"\n    note: "a new page under design/patterns, and the root colour line of the stylesheet, against the main branch; enforcing it on the hosting service is not this tool\'s"\n  - id: ledger-shapes\n    layer: governance\n    kind: closed\n    source: "the design-assembly contract, one shape per ledger with its version"\n    check: "tool:tools/design-assembly/check.mjs"\n    note: "that each ledger present has its shape and a version this tool reads; what a ledger says is held by the rows about it"\n',
+    expected: /^version: 2$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-contract.mjs:326:1
+✖ criterion 7: the decisions ledger of shape 2 takes serves; a file of shape 1 still reads; the page says so (0.784375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-contract.mjs:327:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-contract.mjs:342:1
+✖ criterion 8: every row of the standard decisions says what it serves (0.908ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'product-type',
+  +   'conformance-level',
+  +   'primary-task',
+  +   'information-order',
+  +   'copy-content',
+  +   'source-color',
+  +   'color-role',
+  +   'color-palette',
+  +   'color-contrast',
+  +   'tonal-palette',
+  +   'design-tokens',
+  +   'type-scale',
+  +   'type-scale-values',
+  +   'spacing',
+  +   'spacing-values',
+  +   'radius',
+  +   'radius-value',
+  +   'typeface',
+  +   'font-loaded',
+  +   'motion',
+  +   'theme-modes',
+  +   'status-tone',
+  +   'brand-exceptions',
+  +   'raw-controls',
+  +   'raw-table',
+  +   'native-dialogs',
+  +   'no-aschild',
+  +   'icons',
+  +   'no-restyled-component',
+  +   'no-inline-style',
+  +   'whole-class-names',
+  +   'component-manifest',
+  +   'component-level',
+  +   'display-kind',
+  +   'column-align',
+  +   'column-width',
+  +   'table-density',
+  +   'target-size',
+  +   'state-matrix',
+  +   'notification-channel',
+  +   'record-panel',
+  +   'read-only-cell',
+  +   'edit-in-cell',
+  +   'undo-or-confirm',
+  +   'failed-action',
+  +   'empty-state-actions',
+  +   'navigation-in-frame',
+  +   'asked-action-closes',
+  +   'focus-after-action',
+  +   'row-actions-in-view',
+  +   'button-verbs-by-task',
+  +   'way-back',
+  +   'errors-after-input',
+  +   'submit-not-disabled',
+  +   'commit-place-by-container',
+  +   'form-field-layout',
+  +   'multi-page-flow',
+  +   'one-save-per-entity',
+  +   'leave-unsaved-asks',
+  +   'child-saved-with-parent',
+  +   'actions-follow-record-state',
+  +   'feedback-by-delay',
+  +   'paste-login-code',
+  +   'search-filter-pagination',
+  +   'labels',
+  +   'terms',
+  +   'label-lookup',
+  +   'tone-position',
+  +   'error-copy',
+  +   'format-number-date',
+  +   'one-main-one-h1',
+  +   'no-sideways-scroll',
+  +   'wcag-aa',
+  +   'test-screen-sizes',
+  +   'focus-not-obscured',
+  +   'mobile-navigation',
+  +   'web-vitals',
+  +   'page-layouts',
+  +   'reference-implementation',
+  +   'lint-exceptions',
+  +   'checks-in-gate',
+  +   'tier-direction',
+  +   'module-doors',
+  +   'product-invariants',
+  +   'escapes',
+  +   'escapes-closed',
+  +   'structure-first',
+  +   'screen-ledger',
+  +   'screen-actions',
+  +   'screen-actions-seen',
+  +   'ledger-shapes',
+  +   'decision-sheet',
+  +   'owner-calls'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-contract.mjs:349:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'product-type',                'conformance-level',     'primary-task',
+      'information-order',           'copy-content',          'source-color',
+      'color-role',                  'color-palette',         'color-contrast',
+      'tonal-palette',               'design-tokens',         'type-scale',
+      'type-scale-values',           'spacing',               'spacing-values',
+      'radius',                      'radius-value',          'typeface',
+      'font-loaded',                 'motion',                'theme-modes',
+      'status-tone',                 'brand-exceptions',      'raw-controls',
+      'raw-table',                   'native-dialogs',        'no-aschild',
+      'icons',                       'no-restyled-component', 'no-inline-style',
+      'whole-class-names',           'component-manifest',    'component-level',
+      'display-kind',                'column-align',          'column-width',
+      'table-density',               'target-size',           'state-matrix',
+      'notification-channel',        'record-panel',          'read-only-cell',
+      'edit-in-cell',                'undo-or-confirm',       'failed-action',
+      'empty-state-actions',         'navigation-in-frame',   'asked-action-closes',
+      'focus-after-action',          'row-actions-in-view',   'button-verbs-by-task',
+      'way-back',                    'errors-after-input',    'submit-not-disabled',
+      'commit-place-by-container',   'form-field-layout',     'multi-page-flow',
+      'one-save-per-entity',         'leave-unsaved-asks',    'child-saved-with-parent',
+      'actions-follow-record-state', 'feedback-by-delay',     'paste-login-code',
+      'search-filter-pagination',    'labels',                'terms',
+      'label-lookup',                'tone-position',         'error-copy',
+      'format-number-date',          'one-main-one-h1',       'no-sideways-scroll',
+      'wcag-aa',                     'test-screen-sizes',     'focus-not-obscured',
+      'mobile-navigation',           'web-vitals',            'page-layouts',
+      'reference-implementation',    'lint-exceptions',       'checks-in-gate',
+      'tier-direction',              'module-doors',          'product-invariants',
+      'escapes',                     'escapes-closed',        'structure-first',
+      'screen-ledger',               'screen-actions',        'screen-actions-seen',
+      'ledger-shapes',               'decision-sheet',        'owner-calls'
+    ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-propose.mjs:76:1
+✖ criterion 1: --propose writes one file of kind proposal with the rule as decided, what it serves, the change, why, the screens it reaches and the trial (94.776625ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --propose is not a flag of this command
+  usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers FILE [--by NAME] [--on DATE]]
+                        [--ask QUESTION --recommend TEXT --because TEXT (--hard-to-undo | --easy-to-undo)
+                         [--item KIND:WHICH [--candidate NAME ...]] [--conflict SOURCE ...] [--id ID]
+                         [--on DATE]]
+                        [--chosen --screen ID [--choice JSON ...] [--on DATE]]
+                        [--split] [--dry-run] [--json]
+  
+    --only     Narrow the sheet, the data and the exit code to these questions.
+    --answers  A file a person's answers were written to, one line per answer:
+                 ID giữ            keep it as it is recommended (or: keep)
+                 ID bác SENTENCE   refuse it; the sentence says what to change (or: refuse)
+                 ID VALUE          the person's own answer, in their words
+               Empty lines and lines that start with # are skipped. One answer that cannot be
+               taken refuses the whole file.
+    --by       Who answered. Without it, the name git has for the repository.
+    --on       The day they answered, as YYYY-MM-DD. Without it, today.
+    --ask      Queue a question nobody has answered, as one new file of design/waiting; no other
+               file is touched. Give what the agent recommends (--recommend), what it rests on
+               (--because) and whether it is hard to undo. A question waits on the owner only where
+               the answer is hard to undo, by a closed list: --hard-to-undo with --item
+               screens:layout:…, pattern:…, source-color:…, logo:…, icon-set:…,
+               or screens:model-changes:NAMES where the branch changes or drops what the data model of
+               the main branch has (adding is declared); or where two decided sources say two
+               things (--conflict). Anything else is refused: choose it, and declare it (--chosen).
+    --conflict A decided source that says one of two things: decision:ID (a row of the ledger),
+               answer:ID (an answered question of the waiting list), or FILE:LINE (a line of a
+               file of the repository, such as the rules page or another ledger). Twice or more,
+               with --ask, easy or hard to undo; the agent builds on neither until the answer.
+    --chosen   Declare what the agent chose alone for one screen (--screen ID), once the screen is
+               built: one new list, design/waiting/chosen-<screen>-<n>.json, never over one that
+               is there. It is no question and stops nothing: the owner reads it with the screen.
+    --choice   With --chosen, one choice, as JSON: {"kind": KIND, "what": what was chosen, "where":
+               FILE:LINE, "basis": what it rests on}; KIND one of kind, shows, actions, states, components, words, rules, principles, widths-and-checks, model-changes, navigation, touched-screens, reading, other, setup.
+               Once per choice; with none, the list is empty and says nothing was chosen alone.
+    --item     What the question is about, when it is one item: decision:ID (a row of the ledger),
+               pattern:NAME (a new page of a kind of screen), source-color:VALUE (the root colour),
+               screen:ID:SLOT (one slot of the brief of one screen, which the ledger of
+               screens must have), screens:principles, screens:model-changes:NAMES or
+               screens:layout:PAIRS, each pair Entity.task (one slot asked once for every
+               screen it concerns), logo:ID (a new logo row of the sources
+               ledger, or a changed file of one), icon-set:ID (a new icon set row there, or one
+               that names another set), hold:KEY:VALUE (a value the repository keeps against
+               outside sources, KEY one bring-in compares, such as dark-source-color; once kept,
+               bring-in asks about that value no more). A new kind of screen, the brand colour,
+               the mark and the icon set are the owner's calls: the agent stops, and the gate
+               stays red until the owner keeps it.
+    --candidate With --item logo:ID, a mark the owner chooses from, by its name; once per mark, the
+               recommended one first. Keeping takes the first; the owner answers with the name of
+               another to choose it, and the gate reads either as the owner's choice.
+    --id       The question's id, and the name of its file. Without it, made from the item, or
+               from the words of the question.
+    --replaces The ids of questions that wait and that this one asks the same about more, a comma
+               between them: they wait no longer, and their files stay as they are.
+    --split    Turn a waiting list kept as one shared file, design/waiting-list.json, into one file per
+               question; stops, and writes nothing, if a question could be lost.
+    --dry-run  With --answers, --ask or --split: say which files would be written and what would
+               change in each, and write nothing.
+    --json     The sheet as data: questions, answered, elsewhere, permissions, replaced, and the files
+               written.
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-propose.mjs:89:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-propose.mjs:119:1
+✖ criterion 1: with no shot, the file says why there is no trial (86.937541ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --propose is not a flag of this command
+  usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers FILE [--by NAME] [--on DATE]]
+                        [--ask QUESTION --recommend TEXT --because TEXT (--hard-to-undo | --easy-to-undo)
+                         [--item KIND:WHICH [--candidate NAME ...]] [--conflict SOURCE ...] [--id ID]
+                         [--on DATE]]
+                        [--chosen --screen ID [--choice JSON ...] [--on DATE]]
+                        [--split] [--dry-run] [--json]
+  
+    --only     Narrow the sheet, the data and the exit code to these questions.
+    --answers  A file a person's answers were written to, one line per answer:
+                 ID giữ            keep it as it is recommended (or: keep)
+                 ID bác SENTENCE   refuse it; the sentence says what to change (or: refuse)
+                 ID VALUE          the person's own answer, in their words
+               Empty lines and lines that start with # are skipped. One answer that cannot be
+               taken refuses the whole file.
+    --by       Who answered. Without it, the name git has for the repository.
+    --on       The day they answered, as YYYY-MM-DD. Without it, today.
+    --ask      Queue a question nobody has answered, as one new file of design/waiting; no other
+               file is touched. Give what the agent recommends (--recommend), what it rests on
+               (--because) and whether it is hard to undo. A question waits on the owner only where
+               the answer is hard to undo, by a closed list: --hard-to-undo with --item
+               screens:layout:…, pattern:…, source-color:…, logo:…, icon-set:…,
+               or screens:model-changes:NAMES where the branch changes or drops what the data model of
+               the main branch has (adding is declared); or where two decided sources say two
+               things (--conflict). Anything else is refused: choose it, and declare it (--chosen).
+    --conflict A decided source that says one of two things: decision:ID (a row of the ledger),
+               answer:ID (an answered question of the waiting list), or FILE:LINE (a line of a
+               file of the repository, such as the rules page or another ledger). Twice or more,
+               with --ask, easy or hard to undo; the agent builds on neither until the answer.
+    --chosen   Declare what the agent chose alone for one screen (--screen ID), once the screen is
+               built: one new list, design/waiting/chosen-<screen>-<n>.json, never over one that
+               is there. It is no question and stops nothing: the owner reads it with the screen.
+    --choice   With --chosen, one choice, as JSON: {"kind": KIND, "what": what was chosen, "where":
+               FILE:LINE, "basis": what it rests on}; KIND one of kind, shows, actions, states, components, words, rules, principles, widths-and-checks, model-changes, navigation, touched-screens, reading, other, setup.
+               Once per choice; with none, the list is empty and says nothing was chosen alone.
+    --item     What the question is about, when it is one item: decision:ID (a row of the ledger),
+               pattern:NAME (a new page of a kind of screen), source-color:VALUE (the root colour),
+               screen:ID:SLOT (one slot of the brief of one screen, which the ledger of
+               screens must have), screens:principles, screens:model-changes:NAMES or
+               screens:layout:PAIRS, each pair Entity.task (one slot asked once for every
+               screen it concerns), logo:ID (a new logo row of the sources
+               ledger, or a changed file of one), icon-set:ID (a new icon set row there, or one
+               that names another set), hold:KEY:VALUE (a value the repository keeps against
+               outside sources, KEY one bring-in compares, such as dark-source-color; once kept,
+               bring-in asks about that value no more). A new kind of screen, the brand colour,
+               the mark and the icon set are the owner's calls: the agent stops, and the gate
+               stays red until the owner keeps it.
+    --candidate With --item logo:ID, a mark the owner chooses from, by its name; once per mark, the
+               recommended one first. Keeping takes the first; the owner answers with the name of
+               another to choose it, and the gate reads either as the owner's choice.
+    --id       The question's id, and the name of its file. Without it, made from the item, or
+               from the words of the question.
+    --replaces The ids of questions that wait and that this one asks the same about more, a comma
+               between them: they wait no longer, and their files stay as they are.
+    --split    Turn a waiting list kept as one shared file, design/waiting-list.json, into one file per
+               question; stops, and writes nothing, if a question could be lost.
+    --dry-run  With --answers, --ask or --split: say which files would be written and what would
+               change in each, and write nothing.
+    --json     The sheet as data: questions, answered, elsewhere, permissions, replaced, and the files
+               written.
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-propose.mjs:132:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-propose.mjs:144:1
+✖ criterion 2: an unknown rule, no --why, a screen outside the ledger, a rule with a proposal waiting and one the owner refused are refused with 2, nothing written (87.277291ms)
+  AssertionError [ERR_ASSERTION]: --rule decision:no-such-row --to x --why the detail of an order reads better beside the list than on a page of its own --screen orders
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-propose.mjs:192:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: `design-assembly: --propose is not a flag of this command\nusage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers FILE [--by NAME] [--on DATE]]\n                      [--ask QUESTION --recommend TEXT --because TEXT (--hard-to-undo | --easy-to-undo)\n                       [--item KIND:WHICH [--candidate NAME ...]] [--conflict SOURCE ...] [--id ID]\n                       [--on DATE]]\n                      [--chosen --screen ID [--choice JSON ...] [--on DATE]]\n                      [--split] [--dry-run] [--json]\n\n  --only     Narrow the sheet, the data and the exit code to these questions.\n  --answers  A file a person's answers were written to, one line per answer:\n               ID giữ            keep it as it is recommended (or: keep)\n               ID bác SENTENCE   refuse it; the sentence says what to change (or: refuse)\n               ID VALUE          the person's own answer, in their words\n             Empty lines and lines that start with # are skipped. One answer that cannot be\n             taken refuses the whole file.\n  --by       Who answered. Without it, the name git has for the repository.\n  --on       The day they answered, as YYYY-MM-DD. Without it, today.\n  --ask      Queue a question nobody has answered, as one new file of design/waiting; no other\n             file is touched. Give what the agent recommends (--recommend), what it rests on\n             (--because) and whether it is hard to undo. A question waits on the owner only where\n             the answer is hard to undo, by a closed list: --hard-to-undo with --item\n             screens:layout:…, pattern:…, source-color:…, logo:…, icon-set:…,\n             or screens:model-changes:NAMES where the branch changes or drops what the data model of\n             the main branch has (adding is declared); or where two decided sources say two\n             things (--conflict). Anything else is refused: choose it, and declare it (--chosen).\n  --conflict A decided source that says one of two things: decision:ID (a row of the ledger),\n             answer:ID (an answered question of the waiting list), or FILE:LINE (a line of a\n             file of the repository, such as the rules page or another ledger). Twice or more,\n             with --ask, easy or hard to undo; the agent builds on neither until the answer.\n  --chosen   Declare what the agent chose alone for one screen (--screen ID), once the screen is\n             built: one new list, design/waiting/chosen-<screen>-<n>.json, never over one that\n             is there. It is no question and stops nothing: the owner reads it with the screen.\n  --choice   With --chosen, one choice, as JSON: {"kind": KIND, "what": what was chosen, "where":\n             FILE:LINE, "basis": what it rests on}; KIND one of kind, shows, actions, states, components, words, rules, principles, widths-and-checks, model-changes, navigation, touched-screens, reading, other, setup.\n             Once per choice; with none, the list is empty and says nothing was chosen alone.\n  --item     What the question is about, when it is one item: decision:ID (a row of the ledger),\n             pattern:NAME (a new page of a kind of screen), source-color:VALUE (the root colour),\n             screen:ID:SLOT (one slot of the brief of one screen, which the ledger of\n             screens must have), screens:principles, screens:model-changes:NAMES or\n             screens:layout:PAIRS, each pair Entity.task (one slot asked once for every\n             screen it concerns), logo:ID (a new logo row of the sources\n             ledger, or a changed file of one), icon-set:ID (a new icon set row there, or one\n             that names another set), hold:KEY:VALUE (a value the repository keeps against\n             outside sources, KEY one bring-in compares, such as dark-source-color; once kept,\n             bring-in asks about that value no more). A new kind of screen, the brand colour,\n             the mark and the icon set are the owner's calls: the agent stops, and the gate\n             stays red until the owner keeps it.\n  --candidate With --item logo:ID, a mark the owner chooses from, by its name; once per mark, the\n             recommended one first. Keeping takes the first; the owner answers with the name of\n             another to choose it, and the gate reads either as the owner's choice.\n  --id       The question's id, and the name of its file. Without it, made from the item, or\n             from the words of the question.\n  --replaces The ids of questions that wait and that this one asks the same about more, a comma\n             between them: they wait no longer, and their files stay as they are.\n  --split    Turn a waiting list kept as one shared file, design/waiting-list.json, into one file per\n             question; stops, and writes nothing, if a question could be lost.\n  --dry-run  With --answers, --ask or --split: say which files would be written and what would\n             change in each, and write nothing.\n  --json     The sheet as data: questions, answered, elsewhere, permissions, replaced, and the files\n             written.\n`,
+    expected: /no-such-row/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-propose.mjs:230:1
+✖ criterion 3: taken, a structure proposal replaces the row, decided with the owner's words and the proposal's id, and a release note lists the screens (87.979209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-propose.mjs:232:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-propose.mjs:253:1
+✖ criterion 3: taken, a choice proposal writes the blueprint as change --to does, and a decision proposal writes a judgment with the owner's words (85.270417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-propose.mjs:255:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-propose.mjs:304:1
+✖ criterion 4: refused, a judgment with the owner's words, the day and the proposal's id, which the brief of a screen the rule reaches carries (83.177875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-propose.mjs:306:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-propose.mjs:329:1
+✖ criterion 5: the sheet shows a proposal apart from the questions, one card with its shots, and --json does not count it as waiting (86.077458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-propose.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-release-notes.mjs:1:1
+✖ tests/test-release-notes.mjs (62.275584ms)
+  'test failed'
+
+test at tests/test-release-parts.mjs:1:1
+✖ tests/test-release-parts.mjs (61.9415ms)
+  'test failed'
+
+test at tests/test-status.mjs:729:1
+✖ criterion 14: status counts the proposals (raised, taken, refused, waiting) and the complaints that repeat (85.489083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-status.mjs:757:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-structure-facts.mjs:482:1
+✖ criterion 13: --on keeps the day the owner spoke; a day after today or no day is refused; without it, today (42.921875ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --on is not a flag of this command
+  Usage: structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...] --said "<words>" [--json] [--target DIR]
+     or: structure-record.mjs --waiting ID [--keys key=spelling,...] [--json] [--target DIR]
+  --said takes the next argument as the words said, even when it starts with --
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/design-assembly/tests/test-structure-facts.mjs:499:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-upgrade.mjs:1:1
+✖ tests/test-upgrade.mjs (72.106083ms)
+  'test failed'

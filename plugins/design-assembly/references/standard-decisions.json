@@ -183,6 +183,7 @@
       "layer": "context",
       "kind": "judgment",
       "question": "Is the product an application people work in, or a content site people read?",
+      "serves": "People get screens shaped for what they come to do: working in the product, or reading it.",
       "sources": ["design-assembly", "repo-standards-floor"]
     },
     {
@@ -190,6 +191,7 @@
       "layer": "context",
       "kind": "judgment",
       "question": "Which accessibility conformance level does the product commit to?",
+      "serves": "Everyone, including people with disabilities, can use the product to the level it promises.",
       "sources": ["design-assembly", "reference-ledger"],
       "note": "In the reference ledger it is recorded as the source of wcag-aa, not as a row of its own."
     },
@@ -198,6 +200,7 @@
       "layer": "context",
       "kind": "judgment",
       "question": "What is the main task of each screen?",
+      "serves": "A person sees at once what each screen is for and can do it first.",
       "sources": ["reference-ledger", "component-audit"],
       "tier": "templates",
       "note": "Decided per screen, so it belongs with templates, not with foundations."
@@ -207,6 +210,7 @@
       "layer": "context",
       "kind": "judgment",
       "question": "In what order does each screen present its information?",
+      "serves": "A person reads what matters most first, in the same order on every screen.",
       "sources": ["reference-ledger", "component-audit"],
       "tier": "templates",
       "note": "Decided per screen, so it belongs with templates, not with foundations."
@@ -216,6 +220,7 @@
       "layer": "context",
       "kind": "judgment",
       "question": "What do the words on each screen say?",
+      "serves": "A person understands what each screen says without guessing.",
       "sources": ["reference-ledger", "component-audit"],
       "tier": "templates",
       "note": "Decided per screen, so it belongs with templates, not with foundations."
@@ -225,6 +230,7 @@
       "layer": "foundations",
       "kind": "judgment",
       "question": "Which source color does the theme start from?",
+      "serves": "The product looks like one brand on every screen.",
       "sources": ["design-assembly", "repo-standards-floor"]
     },
     {
@@ -232,6 +238,7 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Does the source use color roles only, never a raw colour?",
+      "serves": "A colour always means the same thing to a person, wherever it appears.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"]
     },
     {
@@ -239,6 +246,7 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Which palette may neutral and status colours come from?",
+      "serves": "Neutral and status colours stay calm and recognisable across the product.",
       "sources": ["reference-ledger", "component-audit"]
     },
     {
@@ -246,6 +254,7 @@
       "layer": "foundations",
       "kind": "formula",
       "question": "Does every pair of color roles reach the contrast ratio of the conformance level?",
+      "serves": "A person can read every text and see every control against its background.",
       "sources": ["design-assembly", "repo-standards-floor", "component-audit"]
     },
     {
@@ -253,6 +262,7 @@
       "layer": "foundations",
       "kind": "formula",
       "question": "Is the tonal palette exactly what the source color gives?",
+      "serves": "Shades of the brand colour stay in harmony, in light and dark alike.",
       "sources": ["design-assembly", "material-3"]
     },
     {
@@ -260,6 +270,7 @@
       "layer": "foundations",
       "kind": "formula",
       "question": "Does the design tokens file say exactly what the stylesheet says?",
+      "serves": "What designers and tools read about the look is what people actually see.",
       "sources": ["design-assembly"]
     },
     {
@@ -267,6 +278,7 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Does the source use the type scale only, never an arbitrary size?",
+      "serves": "Text sizes tell a person what is a heading and what is body, the same everywhere.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"]
     },
     {
@@ -274,6 +286,7 @@
       "layer": "foundations",
       "kind": "formula",
       "question": "Are the sizes and line heights of the type scale the decided ones?",
+      "serves": "Text stays comfortable to read at the sizes the product chose.",
       "sources": ["design-assembly", "material-3"]
     },
     {
@@ -281,6 +294,7 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Does the source use the spacing scale only, never an arbitrary distance?",
+      "serves": "Screens feel ordered: related things sit close, unrelated things apart.",
       "sources": ["reference-ledger", "repo-standards-floor"]
     },
     {
@@ -288,6 +302,7 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Is the unit of the spacing scale the decided one?",
+      "serves": "Every distance on screen follows one rhythm a person can feel.",
       "sources": ["design-assembly", "carbon"]
     },
     {
@@ -295,6 +310,7 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Does the source use the shape scale only, never an arbitrary corner radius?",
+      "serves": "Corners look consistent, so every surface reads as part of one product.",
       "sources": ["reference-ledger", "repo-standards-floor"]
     },
     {
@@ -302,6 +318,7 @@
       "layer": "foundations",
       "kind": "closed",
       "question": "Is the corner radius the decided step of the shape scale?",
+      "serves": "The shape of surfaces carries the character the product chose.",
       "sources": ["design-assembly", "material-3"]
     },
     {
@@ -309,6 +326,7 @@
       "layer": "foundations",
       "kind": "closed",
       "question": "Which typeface does running text use, and which do headings use?",
+      "serves": "Running text and headings read in the faces chosen for this product.",
       "sources": ["design-assembly", "material-3"]
     },
     {
@@ -316,6 +334,7 @@
       "layer": "foundations",
       "kind": "closed",
       "question": "Is every typeface the stylesheet names loaded by something in the repository, or one every device has?",
+      "serves": "A person sees the chosen typeface, not a fallback that shifts the layout.",
       "sources": ["design-assembly"]
     },
     {
@@ -323,6 +342,7 @@
       "layer": "foundations",
       "kind": "standard",
       "question": "Which durations and easings may motion use?",
+      "serves": "Movement helps a person follow what changed, without delay or distraction.",
       "sources": ["reference-ledger", "carbon"]
     },
     {
@@ -330,6 +350,7 @@
       "layer": "foundations",
       "kind": "closed",
       "question": "Which modes does the theme have: light, dark?",
+      "serves": "A person can work in the light or dark mode the product offers.",
       "sources": ["reference-ledger", "carbon"]
     },
     {
@@ -337,6 +358,7 @@
       "layer": "foundations",
       "kind": "closed",
       "question": "Which status tones exist, and what colour does each take?",
+      "serves": "Success, warning and error look the same everywhere, so a person reads them at a glance.",
       "sources": ["reference-ledger", "carbon"]
     },
     {
@@ -344,6 +366,7 @@
       "layer": "foundations",
       "kind": "closed",
       "question": "Which brand values depart from the standard palette, and where are they listed?",
+      "serves": "Brand colours outside the palette stay rare, known and deliberate.",
       "sources": ["reference-ledger"],
       "note": "Could sit in governance: it is a list of exceptions."
     },
@@ -352,6 +375,7 @@
       "layer": "components",
       "kind": "standard",
       "question": "Does the source use the core components only, never a raw control?",
+      "serves": "Every control behaves and looks the same, accessible by default.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"]
     },
     {
@@ -359,6 +383,7 @@
       "layer": "components",
       "kind": "standard",
       "question": "Does every table go through the system's table component?",
+      "serves": "Every table sorts, aligns and reads the same way for a person.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"]
     },
     {
@@ -366,6 +391,7 @@
       "layer": "components",
       "kind": "standard",
       "question": "Does every dialog go through the system's dialog component?",
+      "serves": "Every dialog traps focus, closes the same way and looks part of the product.",
       "sources": ["reference-ledger"]
     },
     {
@@ -373,6 +399,7 @@
       "layer": "components",
       "kind": "standard",
       "question": "How does a component render as another element?",
+      "serves": "A component rendered as another element keeps its behaviour and accessibility.",
       "sources": ["reference-ledger"]
     },
     {
@@ -380,6 +407,7 @@
       "layer": "components",
       "kind": "standard",
       "question": "Which icon set is used, at which sizes and stroke?",
+      "serves": "Icons read as one family at sizes a person can recognise.",
       "sources": ["reference-ledger", "material-3"]
     },
     {
@@ -387,6 +415,7 @@
       "layer": "components",
       "kind": "closed",
       "question": "Is a component's look changed only through its variants?",
+      "serves": "A component looks the same wherever it appears, through its variants only.",
       "sources": ["reference-ledger", "repo-standards-floor"]
     },
     {
@@ -394,6 +423,7 @@
       "layer": "components",
       "kind": "closed",
       "question": "Is inline style forbidden?",
+      "serves": "No screen quietly departs from the shared look with a one-off style.",
       "sources": ["reference-ledger", "repo-standards-floor"]
     },
     {
@@ -401,6 +431,7 @@
       "layer": "components",
       "kind": "closed",
       "question": "Are class names written whole, so that tools can read them?",
+      "serves": "Styles a person sees are never lost because a tool could not read the class.",
       "sources": ["reference-ledger", "repo-standards-floor"]
     },
     {
@@ -408,6 +439,7 @@
       "layer": "components",
       "kind": "formula",
       "question": "Does the component manifest list exactly the components and variants the source declares?",
+      "serves": "What the design system says it offers is exactly what screens can use.",
       "sources": ["design-assembly"]
     },
     {
@@ -415,6 +447,7 @@
       "layer": "components",
       "kind": "formula",
       "question": "How is a component's size on the atoms-to-organisms scale determined?",
+      "serves": "A person meets pieces of consistent size and weight on every screen.",
       "sources": ["reference-ledger", "atomic-design"]
     },
     {
@@ -422,6 +455,7 @@
       "layer": "components",
       "kind": "closed",
       "question": "Which column type does each data field have?",
+      "serves": "Each kind of data looks the same in every table, so a person reads values quickly.",
       "sources": ["reference-ledger", "component-audit"],
       "note": "Could sit in content: it decides formatting as well as the cell component."
     },
@@ -430,6 +464,7 @@
       "layer": "components",
       "kind": "formula",
       "question": "How does a column type decide alignment?",
+      "serves": "Numbers line up for comparison, and text reads from its natural edge.",
       "sources": ["reference-ledger", "component-audit"]
     },
     {
@@ -437,6 +472,7 @@
       "layer": "components",
       "kind": "formula",
       "question": "How is a column's width computed?",
+      "serves": "Columns are wide enough for their content and no wider.",
       "sources": ["reference-ledger", "component-audit"]
     },
     {
@@ -444,6 +480,7 @@
       "layer": "components",
       "kind": "formula",
       "question": "When is a table dense?",
+      "serves": "Dense tables appear only where a person scans many rows.",
       "sources": ["reference-ledger", "component-audit"]
     },
     {
@@ -451,6 +488,7 @@
       "layer": "components",
       "kind": "standard",
       "question": "Does every control reach the target size of the conformance level?",
+      "serves": "A person can hit every control without precision, by finger or pointer.",
       "sources": ["reference-ledger", "component-audit"],
       "note": "Could sit in foundations: a size token can carry it."
     },
@@ -459,6 +497,7 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "Which states does a view have, and what does each show: loading state, empty state, error state?",
+      "serves": "A person always knows whether a view is loading, empty or failed, and what to do.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"]
     },
     {
@@ -466,6 +505,7 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "Through which single channel is the person notified?",
+      "serves": "A person knows where messages appear and never misses one.",
       "sources": ["reference-ledger", "component-audit"]
     },
     {
@@ -473,6 +513,7 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "How does a record open beside a list?",
+      "serves": "A person opens a record without losing their place in the list.",
       "sources": ["reference-ledger", "component-audit", "sap-fiori", "material-3"]
     },
     {
@@ -480,6 +521,7 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "How does a cell that cannot be edited show it?",
+      "serves": "A person sees at once which cells they cannot change.",
       "sources": ["reference-ledger", "cloudscape"]
     },
     {
@@ -487,6 +529,7 @@
       "layer": "patterns",
       "kind": "formula",
       "question": "Which cells are edited in place?",
+      "serves": "A person edits small values in place, where they read them.",
       "sources": ["reference-ledger"]
     },
     {
@@ -494,6 +537,7 @@
       "layer": "patterns",
       "kind": "formula",
       "question": "When does a destructive action ask first, and when does it offer undo?",
+      "serves": "A person is protected from losing work, without being asked needlessly.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"]
     },
     {
@@ -501,6 +545,7 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "What does a person see when an action done at once fails, or when its undo fails?",
+      "serves": "A person learns when an action failed and can recover from it.",
       "sources": ["design-assembly"]
     },
     {
@@ -508,6 +553,7 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "What may an empty state offer a person: a button, a link, or nothing?",
+      "serves": "An empty screen points a person to the next useful step.",
       "sources": ["design-assembly", "carbon"]
     },
     {
@@ -515,6 +561,7 @@
       "layer": "templates",
       "kind": "closed",
       "question": "Where does a person move between screens?",
+      "serves": "A person moves between screens from one familiar place.",
       "sources": ["design-assembly", "material-3"]
     },
     {
@@ -522,6 +569,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Once a person answers the dialog an action on a row asked, what waits for the result?",
+      "serves": "After answering a dialog, a person sees the result of the action they confirmed.",
       "sources": ["design-assembly"]
     },
     {
@@ -529,6 +577,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Where does focus go when the control a person just used leaves the page?",
+      "serves": "A keyboard user keeps their place when the control they used goes away.",
       "sources": ["design-assembly", "w3c-wai"]
     },
     {
@@ -536,6 +585,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Can a person reach a row's actions at every width without scrolling sideways, and still read every column?",
+      "serves": "A person reaches a row's actions at any width and still reads every column.",
       "sources": ["design-assembly"]
     },
     {
@@ -543,6 +593,7 @@
       "layer": "content",
       "kind": "standard",
       "question": "Do the button that opens and the button that commits create, attach and edit each take the verb of their own task, never the verb of another task, where a shared first word always counts as a clash?",
+      "serves": "Buttons name the task, so a person knows what pressing them will do.",
       "sources": ["sap-fiori", "carbon", "design-assembly"]
     },
     {
@@ -550,6 +601,7 @@
       "layer": "templates",
       "kind": "standard",
       "question": "Does every dialog or panel show a way to close it or go back, not only the Escape key or the browser's back button?",
+      "serves": "A person always sees how to close a dialog or go back.",
       "sources": ["shopify-app-design", "design-assembly"]
     },
     {
@@ -557,6 +609,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Does a field wait to show an error until the person has typed in it and left it, or sent the form, so that no field is marked wrong as a screen first shows?",
+      "serves": "A person is not scolded before they finish typing.",
       "sources": ["carbon", "design-assembly"]
     },
     {
@@ -564,6 +617,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Can the button that sends a form always be pressed, saying what is wrong when it is, instead of being disabled while the input is incomplete or wrong?",
+      "serves": "A person can always press send and learn what is missing.",
       "sources": ["gov-uk", "design-assembly"],
       "note": "Carbon allows disabling it on a short form sent to a server, and while a form is being sent; the rule reads only how a screen first shows."
     },
@@ -572,6 +626,7 @@
       "layer": "templates",
       "kind": "standard",
       "question": "Does the button that sends a form sit where the repository chose for the container the form is in (a page, a dialog, a panel): at the start of the form, at its end or across it?",
+      "serves": "A person finds the send button in the same place for each kind of container.",
       "sources": ["carbon", "gov-uk", "design-assembly"]
     },
     {
@@ -579,6 +634,7 @@
       "layer": "templates",
       "kind": "standard",
       "question": "How are the fields of a form laid out: in one column, or two only from a wide screen; with each label above its field, or beside it in a panel; and with a field's help beneath its label rather than as placeholder text?",
+      "serves": "Forms read top to bottom, each label clearly with its field.",
       "sources": ["carbon", "gov-uk"]
     },
     {
@@ -586,6 +642,7 @@
       "layer": "templates",
       "kind": "standard",
       "question": "When a task takes several pages, does it show a task list with the status of each part, and, before the task is sent, a page to check the answers with a way to change each one?",
+      "serves": "A person sees where they are in a long task and checks it before sending.",
       "sources": ["gov-uk"],
       "note": "No repository has a flow over several pages yet: nothing checks it, and the statuses, their words and whether a part that cannot start yet is linked are the repository's own answer."
     },
@@ -594,6 +651,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Does each entity save one way, the whole record at once or a part at a time, never both, so that a person never learns two ways to keep the same kind of record, saving with its parent standing beside either one for a child made inside its parent?",
+      "serves": "A person never wonders whether part of a record was saved.",
       "sources": ["sap-fiori", "design-assembly"]
     },
     {
@@ -601,6 +659,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "What happens when a person leaves or closes a page, dialog or panel with input not yet saved: does it ask first, keep the input as a draft, or let it go, and which of these on which surface?",
+      "serves": "A person does not lose unsaved input by leaving a page by accident.",
       "sources": ["sap-fiori", "shopify-app-design", "cloudscape"],
       "note": "undo-or-confirm is about an action that destroys something; this one is about leaving or closing with input not yet saved. The standards agree that something must be decided, not on the answer."
     },
@@ -609,6 +668,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Is an object that lives inside another (a line of an order, a photo of a listing) saved with its parent, or validated and saved on its own, and where is it made: in the parent's form, in a panel beside it, or on a page of its own?",
+      "serves": "A person knows when the lines inside a record are saved.",
       "sources": ["sap-fiori", "cloudscape"]
     },
     {
@@ -616,6 +676,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Do the actions a screen offers follow the state of the record, and is an action not available in that state disabled with a reason, disabled alone, or hidden?",
+      "serves": "A person is offered only the actions the record allows right now.",
       "sources": ["cloudscape", "carbon", "gov-uk"]
     },
     {
@@ -623,6 +684,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "What feedback does a wait of each length get?",
+      "serves": "A person knows the product is working, whatever the wait.",
       "sources": ["reference-ledger", "nngroup"]
     },
     {
@@ -630,6 +692,7 @@
       "layer": "patterns",
       "kind": "standard",
       "question": "Can a login code be pasted?",
+      "serves": "A person signs in without retyping a code by hand.",
       "sources": ["reference-ledger", "w3c-wai"]
     },
     {
@@ -637,6 +700,7 @@
       "layer": "patterns",
       "kind": "closed",
       "question": "How do search, filters and paging behave on a list?",
+      "serves": "A person finds records the same way on every list.",
       "sources": ["component-audit", "cloudscape"]
     },
     {
@@ -644,6 +708,7 @@
       "layer": "content",
       "kind": "closed",
       "question": "Where does every label on a screen come from?",
+      "serves": "A person reads the same name for the same thing everywhere.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"]
     },
     {
@@ -651,6 +716,7 @@
       "layer": "content",
       "kind": "closed",
       "question": "Which words must not be swapped for one another?",
+      "serves": "Words keep one meaning, so a person is never misled by a synonym.",
       "sources": ["repo-standards-floor", "component-audit"]
     },
     {
@@ -658,6 +724,7 @@
       "layer": "content",
       "kind": "formula",
       "question": "Which label wins when more than one source names a thing?",
+      "serves": "When sources disagree, a person still sees one consistent name.",
       "sources": ["reference-ledger"]
     },
     {
@@ -665,6 +732,7 @@
       "layer": "content",
       "kind": "closed",
       "question": "Which voice and tone does each kind of message take?",
+      "serves": "Messages speak to a person in a voice that fits the moment.",
       "sources": ["reference-ledger"]
     },
     {
@@ -672,6 +740,7 @@
       "layer": "content",
       "kind": "closed",
       "question": "What are the parts of an error sentence?",
+      "serves": "An error tells a person what happened and what to do next.",
       "sources": ["reference-ledger", "component-audit"]
     },
     {
@@ -679,6 +748,7 @@
       "layer": "content",
       "kind": "standard",
       "question": "Are numbers, money and dates formatted in one place, for the product's localization?",
+      "serves": "Numbers, money and dates read the way people in the product's locale expect.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"]
     },
     {
@@ -686,6 +756,7 @@
       "layer": "templates",
       "kind": "standard",
       "question": "Does every page have exactly one main region and one top heading?",
+      "serves": "Screen readers and search find one clear main region and title on each page.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"]
     },
     {
@@ -693,6 +764,7 @@
       "layer": "templates",
       "kind": "formula",
       "question": "Does every page fit its width at every tested screen size?",
+      "serves": "A person never scrolls sideways to read a page.",
       "sources": ["reference-ledger", "repo-standards-floor"]
     },
     {
@@ -700,6 +772,7 @@
       "layer": "templates",
       "kind": "standard",
       "question": "Does every page pass the automated accessibility checks?",
+      "serves": "Pages pass the checks that catch common barriers for people with disabilities.",
       "sources": ["reference-ledger", "repo-standards-floor", "component-audit"],
       "note": "A page-level check; the conformance level it tests against is conformance-level."
     },
@@ -708,6 +781,7 @@
       "layer": "templates",
       "kind": "formula",
       "question": "At which screen sizes are pages checked?",
+      "serves": "Pages work at the screen sizes people actually use.",
       "sources": ["reference-ledger", "repo-standards-floor"]
     },
     {
@@ -715,6 +789,7 @@
       "layer": "templates",
       "kind": "standard",
       "question": "Is the focused element never hidden by another?",
+      "serves": "A keyboard user always sees where focus is.",
       "sources": ["reference-ledger", "w3c-wai"]
     },
     {
@@ -722,6 +797,7 @@
       "layer": "templates",
       "kind": "closed",
       "question": "How does navigation change on a small screen?",
+      "serves": "A person can move around the product on a small screen.",
       "sources": ["reference-ledger", "material-3"]
     },
     {
@@ -729,6 +805,7 @@
       "layer": "templates",
       "kind": "standard",
       "question": "Which loading and responsiveness thresholds must pages meet?",
+      "serves": "Pages load and respond fast enough that a person does not wait.",
       "sources": ["reference-ledger", "web-dev"]
     },
     {
@@ -736,6 +813,7 @@
       "layer": "templates",
       "kind": "closed",
       "question": "Which page layouts exist?",
+      "serves": "Pages of the same kind share one layout a person learns once.",
       "sources": ["component-audit", "sap-fiori", "material-3"]
     },
     {
@@ -743,6 +821,7 @@
       "layer": "templates",
       "kind": "closed",
       "question": "Which real screen is the reference implementation of each template?",
+      "serves": "Each template has a real screen that shows builders the intended result.",
       "sources": ["repo-standards-floor", "component-audit"]
     },
     {
@@ -750,6 +829,7 @@
       "layer": "governance",
       "kind": "closed",
       "question": "Does every exception to a design lint rule carry a reason?",
+      "serves": "Every departure from a design rule is explained, so it can be reviewed.",
       "sources": ["reference-ledger", "repo-standards-floor"]
     },
     {
@@ -757,6 +837,7 @@
       "layer": "governance",
       "kind": "standard",
       "question": "Do the design checks run in the repository's gate, in a way that can fail?",
+      "serves": "A break in the design system is caught before it reaches people.",
       "sources": ["design-assembly", "repo-standards-floor"]
     },
     {
@@ -764,6 +845,7 @@
       "layer": "governance",
       "kind": "closed",
       "question": "Which part of the system may import which?",
+      "serves": "Low-level parts stay stable because higher-level parts cannot leak into them.",
       "sources": ["reference-ledger", "component-audit"]
     },
     {
@@ -771,6 +853,7 @@
       "layer": "governance",
       "kind": "closed",
       "question": "Through which entry points may a module be used?",
+      "serves": "Modules change safely because others use them only through their front doors.",
       "sources": ["reference-ledger"]
     },
     {
@@ -778,6 +861,7 @@
       "layer": "governance",
       "kind": "closed",
       "question": "Which product rules may no screen break?",
+      "serves": "No screen breaks a rule the product promises its people.",
       "sources": ["reference-ledger"]
     },
     {
@@ -785,6 +869,7 @@
       "layer": "governance",
       "kind": "closed",
       "question": "Does every escape name the layer that should have caught it?",
+      "serves": "A defect that slipped through teaches which layer should have caught it.",
       "sources": ["component-audit"]
     },
     {
@@ -792,6 +877,7 @@
       "layer": "governance",
       "kind": "closed",
       "question": "Is every escape closed by a check that can fail, a row of the decision ledger, or the owner's own acceptance not to hold it, with its day and words?",
+      "serves": "The same defect does not reach people a second time.",
       "sources": ["component-audit"]
     },
     {
@@ -799,6 +885,7 @@
       "layer": "templates",
       "kind": "closed",
       "question": "Does a screen or an action a branch adds have its surface and its mode decided by the owner, for the entity and task it carries, before it is built?",
+      "serves": "A new screen or action sits where the owner decided, the same for every entity.",
       "sources": ["design-assembly"]
     },
     {
@@ -806,6 +893,7 @@
       "layer": "templates",
       "kind": "closed",
       "question": "Does one ledger list every screen, with its kind and its states, as the code has them?",
+      "serves": "Every screen people can reach is known, with its kind and states.",
       "sources": ["design-assembly", "reference-ledger"]
     },
     {
@@ -813,6 +901,7 @@
       "layer": "templates",
       "kind": "closed",
       "question": "Is every action of the domain model offered on a screen to every role that may run it, and does no screen show a record or a button to a role without the right?",
+      "serves": "Each role finds every action it may run, and none it may not.",
       "sources": ["design-assembly", "reference-ledger"]
     },
     {
@@ -820,6 +909,7 @@
       "layer": "templates",
       "kind": "closed",
       "question": "In a browser, does each role see the buttons the ledger of screens and the domain model give it on every screen it opens, and no other?",
+      "serves": "What each role sees in the browser matches what it is allowed to do.",
       "sources": ["design-assembly"]
     },
     {
@@ -827,6 +917,7 @@
       "layer": "governance",
       "kind": "closed",
       "question": "Does every ledger have the one shape every tool that reads it relies on?",
+      "serves": "Every tool reads the design records the same way, so nothing is misread.",
       "sources": ["design-assembly"]
     },
     {
@@ -834,6 +925,7 @@
       "layer": "governance",
       "kind": "closed",
       "question": "Does every choice point at a row of the ledger, and does every judgment nobody confirmed wait on the decision sheet?",
+      "serves": "Every choice rests on a decision, and open judgments reach the owner.",
       "sources": ["design-assembly"]
     },
     {
@@ -841,6 +933,7 @@
       "layer": "governance",
       "kind": "closed",
       "question": "Do a new kind of screen and a new brand colour wait for the owner's answer before they are built on?",
+      "serves": "Choices that are hard to undo wait for the owner before people see them.",
       "sources": ["design-assembly"]
     }
   ]

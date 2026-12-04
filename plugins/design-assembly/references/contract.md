@@ -21,7 +21,7 @@ a screen kind, must have its shape.
 
 | Ledger         | File                             | Question                                                                             | Writer                                                                               | From birth  | Shape |
 | -------------- | -------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ----------- | ----- |
-| `decisions`    | `design/decisions.yaml`          | What the repository decided, and what holds each decision                            | People, the guide for its own rows, and the decision sheet, from the owner's verdict | yes         | 1     |
+| `decisions`    | `design/decisions.yaml`          | What the repository decided, and what holds each decision                            | People, the guide for its own rows, and the decision sheet, from the owner's verdict | yes         | 2     |
 | `blueprint`    | `design/blueprint.json`          | What the person answered, layer by layer                                             | The person, through the guide                                                        | first entry | 1     |
 | `tokens`       | `design/tokens.json`             | Which values exist                                                                   | `make design-tokens`                                                                 | yes         | none  |
 | `components`   | `design/component-registry.json` | Which components exist, where, and of what                                           | `make design-components`                                                             | yes         | 2     |
@@ -41,8 +41,21 @@ a screen kind, must have its shape.
 
 Block-style YAML: `version`, then `decisions`, a list of rows. A row has `id`, `layer`, `kind` (one
 of `standard`, `formula`, `closed`, `judgment`) and `source`, and may have `check` (written
-`test:`, `e2e:`, `tool:` or `eslint:` and a target) and `note`. No other key. What each row means
-is in `checks.md`.
+`test:`, `e2e:`, `tool:` or `eslint:` and a target), `note` and `serves`. No other key. What each
+row means is in `checks.md`.
+
+`serves` (shape 2, spec 0029, choice 3a) is one sentence of what the rule keeps for the people who
+use the product, quoted. The guide writes it on every row it holds, from the plugin's standard
+decisions, and raises the file's `version` to 2 the first time it does; a row a person wrote need
+not have it, and a proposal to change such a row says how the machine reads its purpose instead. A
+file of shape 1 reads as before, a new file is born at shape 1 so that an older copy of the tool still
+reads it, and `upgrade` writes no `serves` into a row already there.
+
+The decision sheet also writes one row for each answer of the owner to a proposal to change a rule
+(spec 0029): refused, a `judgment` whose id is the proposal's without `propose-` and with
+`-refused`, whose `source` is the proposal's file and whose note is `refused by <name> on <day>:
+«<words>» (proposal <id>: <rule> to «<change>»)`; taken, for a rule of this ledger, a `judgment`
+ending `-taken`, whose note is `answered by <name> on <day>: «<words>» (proposal …)`.
 
 The decision sheet writes one row of its own (spec 0024, answer 9a): where the owner does not take a
 screen and says why, and the words are not about the structure, they become a `judgment` row whose
@@ -986,6 +999,19 @@ declares reads «declared in chosen:setup», not «not declared». The setup ask
 the owner only when what it asks is hard to undo, by the closed list `waiting.mjs` states, or when
 two decided sources conflict.
 
+The waiting list may also hold a proposal to change a rule (spec 0029): one file of kind
+`proposal`, `design/waiting/propose-<rule>-<n>.json`, which `decide --propose` writes once the screen
+is built by the rule as it stands. It is no question: it stops nothing and the sheet does not count
+it. It has `rule` (`decision:<id>`, `structure:<entity>/<task>` or `choice:<key>`), `as_decided`
+(the rule as decided, word for word), `serves` and `serves_by` (`ledger`, `plugin` or `machine`: who
+says what the rule serves), `to`, `why`, `screen`, `scope` (the screens the rule reaches),
+`shots` (two files side by side) or `no_trial` (why there are none), and `proposed_on`. Once the
+owner answers it on the sheet it has `answer` (`taken` or `refused`), `by`, `on`, `said` where the
+owner gave words, and `row`, the row of the decisions ledger the answer wrote. One proposal of a rule
+waits at a time; a change refused is not proposed again. A list of what was chosen alone whose
+verdict's row replaces a row an earlier verdict wrote has `repeats`, the id of that row: a complaint
+repeated.
+
 The list also keeps the owner's verdict on its screen, once the decision sheet records it (spec
 0024, answer 7a): `verdict` is `taken` or `not-taken`, with `by` and `on`, and `said`, the owner's
 words, which a screen not taken always has. Each choice then carries its own `verdict`: `agreed`
@@ -1014,6 +1040,22 @@ lint's own comment that sets it below an error inside the file, or by a lint con
 file that sets a folder of the item apart. The base library's own
 folder, set apart by the repository, is the repository's, not the item's. A record written before
 keeps the gate green; `conform`'s plain check and the inventory name the exemption.
+
+## Not a ledger: the release notes
+
+`design/release-notes.md` says what changed in the repository's design system, newest entry first
+(spec 0029). It is no ledger: several commands write it, and each adds one entry on top and keeps
+every byte of the entries below. `init --finish` writes its first entry; `upgrade` (not a preview)
+writes one for each upgrade; `decide` for each answer to a proposal and for the answers that change
+a rule; `change` for a change the owner kept; `structure-record` for the owner's words. An entry is a
+heading `## <day>: <title>`, a line `<!-- design-assembly: <kind> [<from> -> <to> | <to>] -->` that
+says what kind of change it records (`setup`, `upgrade`, `rule`, `refusal`, `verdict`, `answers`,
+`change`), then one item each for what changed, why, who answered, the screens to bring over and
+the plugin's version. The labels are English unless `design/book-words.json` gives its own under
+`releaseNotes`. The release of the system is the count of entries: derived, never stored. The check
+`release-notes`, under the row `ledger-shapes`, is red on a branch that changes a rule (a row of the
+decisions or structure ledger, a choice of the blueprint, a block retired, merged or widened, the
+tool stamp) and adds no entry, or that changes an entry the main branch has.
 
 ## Seams: the commands a delivery loop calls
 
@@ -1071,11 +1113,13 @@ structure ledger of a newer shape, or a repository it cannot read.
 
 `node tools/design-assembly/structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode
 MODE [--pattern NAME[#SLOT]] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...]
---said "<the owner's words as said>" [--json] [--target DIR]`. It writes one row of the structure
+--said "<the owner's words as said>" [--on YYYY-MM-DD] [--json] [--target DIR]`. It writes one row of the structure
 ledger: the row of the pair is replaced, a twin of it removed, a new pair added at the end, and every
 other byte kept. In a ledger kept as a folder it writes `design/structure/<entity>.yaml`. The row's
 `actions` are those `structure-facts` gives the pair, and `decided` is `«<words>», <day>`, the words
-as said, quoted in the file. It refuses, writing nothing, a surface, mode, `then`, `save` or place of `--entry` outside
+as said, quoted in the file; `<day>` is `--on`, the day the owner said them (spec 0029), today
+without it, and a day after today or one that is no day is refused. Each call that writes adds an
+entry on top of `design/release-notes.md`. It refuses, writing nothing, a surface, mode, `then`, `save` or place of `--entry` outside
 the lists of the structure ledger, a screen not in the ledger of screens, a name that is not one,
 words that are empty or not on one line, and a ledger of a newer shape. With `--json`: `version`
 (2), `file`, `row` (the keys of a row of the structure ledger) and `replaced` (how many rows it

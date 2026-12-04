@@ -30,6 +30,7 @@ import {
   SOURCE_FOLDER,
 } from "../templates/tools/design-assembly/governance.mjs";
 import { questionFile } from "../templates/tools/design-assembly/waiting.mjs";
+import { notesWith, RELEASE_NOTES } from "../templates/tools/design-assembly/release-notes.mjs";
 import { writeFiles, writtenFiles } from "./apply.mjs";
 import { answerOf, questionFiles, readStore, rowOf, rowsOf, today, writable } from "./asking.mjs";
 import { finish, readCall, Refusal, start } from "./command.mjs";
@@ -238,7 +239,13 @@ function widened(root, state, entry, question, kept, answered) {
     ...answered,
     row: { ...entry, ...added },
     next: `${text(entry.name) ?? need} is widened, ${answerOf(question)}: every screen that uses it meets the change`,
-    writes: ledgerWithChange(root, state.intake.file, need, added, state.spelled),
+    writes: withNote(root, ledgerWithChange(root, state.intake.file, need, added, state.spelled), {
+      on: question.on,
+      title: `block widened: \`block:${need}\``,
+      what: `\`block:${need}\` widened (${file})`,
+      why: kept.why,
+      by: question.by,
+    }),
     work: false,
   };
 }
@@ -371,8 +378,27 @@ function changeCall(root, state, options) {
     ...was,
     row: { ...entry, ...added },
     next: `${text(entry.name) ?? need} is ${kept.action === "merge" ? `merged into ${kept.into}` : "retired"}, ${answerOf(question)}; no file is removed: fix the import lines listed`,
-    writes: ledgerWithChange(root, state.intake.file, need, added, state.spelled),
+    writes: withNote(root, ledgerWithChange(root, state.intake.file, need, added, state.spelled), {
+      on: question.on,
+      title: `block ${kept.action === "merge" ? "merged" : "retired"}: \`block:${need}\``,
+      what: `\`block:${need}\` ${kept.action === "merge" ? `merged into ${kept.into}` : "retired"}`,
+      why: kept.why,
+      by: question.by,
+    }),
     work: false,
+  };
+}
+
+// The files a kept change writes, with an entry on top of the release notes (spec 0029).
+function withNote(root, writes, entry) {
+  return {
+    ...writes,
+    [RELEASE_NOTES]: notesWith(root, {
+      ...entry,
+      why: entry.why ?? "the owner kept the change",
+      plugin: VERSION,
+      marker: { kind: "change" },
+    }),
   };
 }
 

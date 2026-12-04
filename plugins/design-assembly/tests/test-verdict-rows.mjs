@@ -711,10 +711,11 @@ test("criterion 16, regression: a list declared before verdicts reads as it did,
 
 test("criterion 17, regression: structure-record --said writes the row for every entity as before, same flags and same JSON", () => {
   const dir = sample({ "design/structure.yaml": SHARED_VIEW });
+  // The usage gained --on (spec 0029), which no older call gives: every old call reads as before.
   const help = node(RECORD, "--help");
   assert.equal(
     help.stdout,
-    'Usage: structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...] --said "<words>" [--json] [--target DIR]\n   or: structure-record.mjs --waiting ID [--keys key=spelling,...] [--json] [--target DIR]\n--said takes the next argument as the words said, even when it starts with --\n',
+    'Usage: structure-record.mjs --entity NAME --task TASK --surface SURFACE --mode MODE [--pattern NAME] [--then THEN] [--save SAVE] [--entry PLACE,...] [--screen ID] [--keys key=spelling,...] --said "<words>" [--on YYYY-MM-DD] [--json] [--target DIR]\n   or: structure-record.mjs --waiting ID [--keys key=spelling,...] [--json] [--target DIR]\n--said takes the next argument as the words said, even when it starts with --\n',
   );
   const ran = node(
     RECORD,

@@ -318,8 +318,15 @@ const MARK = /`(check|decision):([^`\s]*)`|`accepted:([^`\s]*)`\s*«([^«»]*)»
 const ANY_MARK = /`(?:check|decision|accepted):/;
 const LOOSE_ACCEPTED = /`accepted:[^`]*`(?!\s*«[^«»]*»)/;
 
+// Today, written YYYY-MM-DD, as the clock of the place the command runs says it: the day a person
+// speaks there, which in Vietnam from 00:00 to 07:00 is a day after the one in UTC.
+export function localDay(now = new Date()) {
+  const two = (value) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
 // Whether `day` is a real calendar day written YYYY-MM-DD, not later than `today`.
-export function pastDay(day, today = new Date().toISOString().slice(0, 10)) {
+export function pastDay(day, today = localDay()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
   const [year, month, date] = day.split("-").map(Number);
   const real = new Date(Date.UTC(year, month - 1, date));

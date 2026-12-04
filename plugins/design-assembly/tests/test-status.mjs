@@ -363,8 +363,10 @@ test("the same repository gives the same answer twice, to a person and to a mach
   const data = cli("--target", dir, "--json");
   assert.equal(cli("--target", dir).stdout, first.stdout);
   assert.equal(cli("--target", dir, "--json").stdout, data.stdout);
-  assert.equal(first.stdout, report(status(dir)));
-  assert.deepEqual(JSON.parse(data.stdout), status(dir));
+  // The command gives the whole status: the ledgers' and the waiting list's (spec 0029 counts the
+  // proposals there).
+  assert.equal(first.stdout, report(fullStatus(dir)));
+  assert.deepEqual(JSON.parse(data.stdout), fullStatus(dir));
   // With no --target it reads the folder it is run from.
   const here = spawnSync(execPath, [STATUS, "--json"], { cwd: dir, encoding: "utf8" });
   assert.equal(here.stdout, data.stdout);
@@ -723,4 +725,102 @@ test("a board with no empty socket prints no empty part, and a plug is here only
       s.outside.every((plug) => !plug.here),
     ),
   );
+});
+
+// ---- spec 0029, criterion 14: is the system alive -------------------------------------------------
+
+test("criterion 14: status counts the proposals (raised, taken, refused, waiting) and the complaints that repeat", async () => {
+  const { briefRepository, BUILT } = await import("./helpers/brief-repo.mjs");
+  const copy = briefRepository();
+  const dir = copy.dir;
+  try {
+    const node = (script, ...args) =>
+      spawnSync(execPath, [path.join(PLUGIN, "scripts", script), "--target", dir, ...args], {
+        encoding: "utf8",
+      });
+    const answer = (...lines) => {
+      put(dir, "answers.txt", `${lines.join("\n")}\n`);
+      const ran = node(
+        "decide.mjs",
+        "--answers",
+        path.join(dir, "answers.txt"),
+        "--by",
+        "Owner",
+        "--on",
+        "2026-12-04",
+      );
+      assert.notEqual(ran.status, 2, ran.stderr);
+    };
+    const why = [
+      "--why",
+      "the rule no longer serves the person who reads the list",
+      "--screen",
+      BUILT,
+    ];
+    assert.equal(
+      node(
+        "decide.mjs",
+        "--propose",
+        "--rule",
+        "structure:Order/view",
+        "--to",
+        "surface=panel,mode=read",
+        ...why,
+      ).status,
+      0,
+    );
+    assert.equal(
+      node("decide.mjs", "--propose", "--rule", "choice:conformance-level", "--to", "AAA", ...why)
+        .status,
+      0,
+    );
+    answer(
+      "propose-structure-order-view-1 nhận",
+      "propose-choice-conformance-level-1 bác: AA là đủ",
+    );
+    // Two verdicts not taken whose words write the same judgment: the second repeats the first.
+    for (const day of ["2026-12-04", "2026-12-05"]) {
+      const declared = node(
+        "decide.mjs",
+        "--chosen",
+        "--screen",
+        BUILT,
+        "--choice",
+        JSON.stringify({
+          kind: "components",
+          what: "a card",
+          where: "src/screens/Orders.tsx:1",
+          basis: "none said",
+        }),
+        "--json",
+      );
+      assert.notEqual(declared.status, 2, declared.stderr);
+      const { id } = JSON.parse(declared.stdout).chosen;
+      put(
+        dir,
+        "answers.txt",
+        `${id} chưa nhận: chi tiết ở bên phải\n${id} reading ${JSON.stringify({ changed: [1], judgment: { id: "detail-on-the-right", layer: "patterns" } })}\n`,
+      );
+      const ran = node(
+        "decide.mjs",
+        "--answers",
+        path.join(dir, "answers.txt"),
+        "--by",
+        "Owner",
+        "--on",
+        day,
+      );
+      assert.notEqual(ran.status, 2, ran.stderr);
+    }
+    const ran = node("status.mjs", "--json");
+    assert.notEqual(ran.status, 2, ran.stderr);
+    const result = JSON.parse(ran.stdout);
+    assert.deepEqual(result.proposals, { raised: 2, taken: 1, refused: 1, waiting: 0 });
+    assert.equal(result.repeated_complaints, 1);
+    const shown = node("status.mjs").stdout;
+    assert.match(shown, /proposals.*2.*1.*1.*0/);
+    assert.match(shown, /repeat/);
+  } finally {
+    copy.remove();
+  }
 });
