@@ -53,7 +53,7 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
   `--ledgers` là bản sao nhánh P. **Bản 2:** độ lệch của một màn, ở cả hai nhánh, đo với `--ledgers` là bản chụp
   `ledgers-<màn>` lấy ở đầu bản dựng, không phải bản sao P ở cuối nó: dòng sổ mà chính bản dựng của P thêm vào không có ở
   nhánh C lúc nó dựng. Phần người soát (ô cấu trúc, điều người dựng tự khai) do một người soát độc lập đếm từ
-  danh sách người dựng khai và mã của màn.
+  danh sách người dựng khai và mã của màn. Từ định nghĩa bản 5, ô cấu trúc máy đếm; người soát chỉ gạch.
 - **Bản 3, độ lệch gạch ở cả hai nhánh:** số máy đếm của mỗi màn, ở mỗi nhánh, ghi vào `deviation-counted`. Một người soát
   độc lập gạch chỗ đếm nhầm ở cả hai nhánh theo cùng một cách, và ghi số sau khi gạch vào `deviation`; số ấy là số được phán.
   Cả hai ô được niêm cùng nhãn, như M1.

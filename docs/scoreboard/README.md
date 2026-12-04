@@ -67,6 +67,12 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
 - **M1, máy đếm ba loại:** giá trị viết thẳng (khi có `design/tokens.json`), linh kiện sổ không có (khi có
   `design/component-registry.json`), trạng thái trang hành vi không kể (khi có `design/behaviors.md`). Thiếu sổ thì loại ấy
   ghi «không so», không ghi 0. Mỗi chỗ đếm có tệp và dòng.
+- **M1, loại thứ tư (định nghĩa bản 5, câu 21a của [tờ chạy lượt đo lại](../trials/stage-26-6-rerun-sheet.md)):** ô cấu
+  trúc bản dựng đặt mà sổ cấu trúc không có dòng nói nó (`structure-cell-without-row`), máy đếm bằng
+  `tools/scoreboard_structure.mjs`, đọc trong git ở cuối dải: cặp đối tượng × việc mà một màn mang lần đầu (hành động sổ
+  màn mới có; repo không có `ontology/actions.yaml` thì đối tượng màn hiện, là việc `view`, lựa chọn của máy), mỗi ô của
+  việc ấy mà dòng của cặp (dòng riêng, không thì dòng `"*"`) không nói. Không so khi không có sổ cấu trúc. Với `--ledgers`
+  (độ lệch) loại này không so: độ lệch không đếm nó.
 - **M1, máy tự gạch (mục 26.6):** mỗi loại in `counted` (số đếm như `how` của định nghĩa đọc, tức độ lệch trước khi
   gạch; ở repo nhiều gói thì với phạm vi máy chọn, xem dưới) và `count` (số còn lại sau khi máy gạch); mỗi chỗ bị gạch nằm trong `struck` kèm luật và lý do, theo các luật người
   soát đã dùng ở lượt đo nền (`review.md` của hồ sơ lượt đo 2026-12-03): L1 mã của thư viện nền (`components/ui/`,
@@ -75,7 +81,8 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
   `PermittedAction`, khi bản dựng không tự viết tên ấy); L4 không phải lựa chọn của bản dựng (thẻ tệp đã vẽ trước bản dựng,
   linh kiện repo đã có trước lượt đo, lấy từ chính tệp đã định nghĩa nó chứ không từ một gói cùng tên, mà lượt đo không
   viết lại); L5 trạng thái trang hành vi kể theo dạng riêng (`**Detail:**`). `--since` là commit bản sao
-  đứng lúc lượt đo lấy nó; thiếu thì gốc của dải thay. Điều người dựng đã khai (L6) và ô cấu trúc (L7) vẫn là của người soát;
+  đứng lúc lượt đo lấy nó; thiếu thì gốc của dải thay. Điều người dựng đã khai (L6) vẫn là của người soát; ô cấu trúc (L7)
+  máy đếm từ định nghĩa bản 5;
   `machine` là số sau khi gạch, `machine_counted` là số trước.
 - **Repo nhiều gói (monorepo):** khi gốc có `workspaces` hay `pnpm-workspace.yaml` ở HEAD của dải, `m1` đọc mã ở `apps/*/` và
   `packages/*/` (không đọc kiểm thử, cấu hình, mã sinh, thư mục build), và sổ ở `design/` của gốc, nếu không có thì ở
@@ -84,7 +91,7 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
   (N1), không phải một lần đổi định nghĩa.
 - **M1, người soát đếm hai loại:** ô cấu trúc không có dòng sổ, và điều người dựng tự khai là chọn không nguồn. Ở định
   nghĩa bản 3 chỉ còn ô cấu trúc không dòng sổ mà không được khai hay hỏi, và người soát gạch mọi chỗ có trong danh sách
-  đã khai.
+  đã khai. Từ định nghĩa bản 5 máy đếm cả ô cấu trúc; người soát chỉ gạch, và `M1-reviewer` là 0.
 - **Độ lệch:** chạy `m1` trên bản dựng của nhánh C với `--ledgers` là bản sao của nhánh P.
 - **D1, D2, D3 (định nghĩa bản 4):** `consistency` đọc dải commit của cả lượt đo trong một bản sao (một nhánh của một ca) và
   các màn lượt đo dựng; xem mục «Thước nhất quán» dưới đây.

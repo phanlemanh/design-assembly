@@ -1594,13 +1594,6 @@
     },
     {
       "on": "2026-12-03",
-      "what": "Định nghĩa độ lệch cho người soát chỉ gạch (deviation không hơn deviation-counted), mà cùng định nghĩa giao ô cấu trúc (structure-cell-without-row) cho người soát đếm thêm: ô cấu trúc thêm không có chỗ trong số được phán.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: a-orders C, b-orders P, mọi màn ca c; tệp lượt đo để ô cấu trúc ở diagnostics (review.md, chỗ 2).",
-      "group": "small"
-    },
-    {
-      "on": "2026-12-03",
       "what": "Phiên thiết lập không người không commit phần nó để lại (C4 commits 0 ở ca a, b, c, e; người chạy commit hộ); chỉ phiên upgrade của ca d tự commit.",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: C4 của bốn ca, hồ sơ ca a, b, c, e.",
@@ -1615,17 +1608,17 @@
     },
     {
       "on": "2026-12-03",
-      "what": "Lệnh structure-record không có cờ ngày: lời chủ repo nói hôm trước được ghi với ngày ghi, không phải ngày nói.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: lời mức repo ngày 2026-12-02 ở ca a và b mang ngày 2026-12-03 trong design/structure.yaml.",
-      "group": "small"
-    },
-    {
-      "on": "2026-12-03",
       "what": "Plugin từ chối danh sách đã khai (chosen-*.json) khi kho chưa có screens.yaml, nên ở repo nhiều gói người dựng chỉ khai được trong lời đáp cuối. Là lỗi của plugin, phần còn lại của mục gác lại về monorepo mà mục 26.6 sửa ở công cụ đo.",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: công cụ đo đọc được lời đáp cuối, và người soát gạch điều đã khai từ đó. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: ca c (CRM), lời đáp cuối của người dựng P (build-c-campaign-sheet-P.json).",
       "group": "breadth"
+    },
+    {
+      "on": "2026-12-04",
+      "what": "Ô cấu trúc đi khác một dòng sổ cấu trúc đã có (ví dụ dòng nói panel, bản dựng mở Sheet modal phủ danh sách) không thước nào đếm: định nghĩa bản 5 đưa ô không có dòng vào M1 và bỏ loại ô cấu trúc khỏi độ lệch; ô đi khác dòng chỉ còn ở diagnostics của tệp lượt đo.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: lượt đo mốc đã để ô này ở diagnostics, lượt đo lại đo bằng cùng định nghĩa; đếm nó vào số được phán là đổi định nghĩa, việc chủ repo quyết. Thấy khi đếm lại lượt đo mốc theo câu 21a ngày 2026-12-04 (docs/trials/stage-26-6-baseline-recount.md).",
+      "group": "small"
     }
   ]
 }

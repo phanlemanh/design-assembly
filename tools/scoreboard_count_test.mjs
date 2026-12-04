@@ -167,15 +167,19 @@ test("a kind with no ledger to compare with is not compared, never counted as 0"
   assert.equal(result.kinds["untold-state"].count, 1);
   // The total is of what was compared, and says what was not.
   assert.equal(result.machine, 1);
-  assert.deepEqual(result.not_compared.sort(), ["raw-value", "unregistered-component"]);
+  assert.deepEqual(result.not_compared.sort(), [
+    "raw-value",
+    "structure-cell-without-row",
+    "unregistered-component",
+  ]);
 });
 
-test("the kinds the machine does not count are named, for the reviewer", () => {
+test("what the machine leaves to the reviewer is named: only what the builder declared, since definition 5", () => {
   const dir = repo();
   const base = commit(dir, { ...LEDGERS, ...APP });
   const head = commit(dir, CLEAN);
   const result = countSilent({ repo: dir, base, head });
-  assert.deepEqual(result.reviewer.sort(), ["self-declared", "structure-cell-without-row"]);
+  assert.deepEqual(result.reviewer, ["self-declared"]);
 });
 
 test("the control branch is measured against the ledgers of branch P", () => {
@@ -187,6 +191,7 @@ test("the control branch is measured against the ledgers of branch P", () => {
   const alone = countSilent({ repo: control, base, head });
   assert.deepEqual(alone.not_compared.sort(), [
     "raw-value",
+    "structure-cell-without-row",
     "unregistered-component",
     "untold-state",
   ]);

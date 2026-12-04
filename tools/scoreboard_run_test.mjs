@@ -611,9 +611,12 @@ const runV3 = () => {
   return v3;
 };
 
-test("the cells of a run are those its definition version names: definition 4's from definition.json", () => {
+test("the cells of a run are those its definition version names: definition 5's from definition.json", () => {
   const named = definition().measures.flatMap((measure) => measure.cells ?? [measure.id]);
-  assert.deepEqual([...cellsFor(4), ...caseCellsFor(4)].sort(), [...named].sort());
+  assert.deepEqual([...cellsFor(5), ...caseCellsFor(5)].sort(), [...named].sort());
+  // Definition 5 changes who counts a kind of M1, not the cells: those of definition 4.
+  assert.deepEqual(cellsFor(5), cellsFor(4));
+  assert.deepEqual(caseCellsFor(5), caseCellsFor(4));
   // Definition 4 adds cells of a case only; a screen has the cells of definition 3.
   assert.deepEqual(cellsFor(4), cellsFor(3));
   assert.deepEqual(caseCellsFor(3), []);
