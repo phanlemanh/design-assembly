@@ -136,8 +136,9 @@ product type and the conformance level nobody stated are chosen by the plugin's 
 that changes them. A level or a type the person states on their own is passed as
 `--conformance-level` or `--product-type`.
 
-- Whether the primary color role the script shows is the decided brand colour. Only on a yes, pass
-  `--record source-color`. On a repository of a family whose core settled the colour, the script
+- Whether the primary color role the script shows is the decided brand colour. Do not ask it here:
+  it waits on the one sheet, `/design-assembly:decide`, whose answer writes the row (spec 0028).
+  Where the person says yes on their own, `--record source-color` writes it now. On a repository of a family whose core settled the colour, the script
   does not ask it: the row is written as inherited, or, where the core's colour is a default and
   the repository held its own before it joined, as the repository's own answer from before it
   joined. Where the core locks another colour, the line names the core's question about the

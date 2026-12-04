@@ -730,26 +730,27 @@ test("who answered: named with --by, else the name git has for the repository, e
   assert.match(data(today, WAITING_LIST).rows[1].on, /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test("a call the ledger has no row for is listed, counted, and sent to the command that records it", () => {
+test("a call the ledger has no row for is a question of the one sheet, and its answer writes the row (spec 0028)", () => {
   const dir = repo();
   edit(dir, LEDGER, (ledger) => ledger.replace(/ {2}- id: source-color\n(?: {4}.*\n)*/, ""));
   const result = sheet(dir);
-  assert.deepEqual(ids(result.questions), [
-    "product-type",
-    "conformance-level",
-    "typeface",
-    "Q1",
-    "Q2",
-  ]);
-  assert.deepEqual(ids(result.elsewhere), ["source-color"]);
-  assert.match(result.elsewhere[0].answer_with, /^\/design-assembly:adopt --record source-color/);
-  assert.ok(report(result).includes(result.elsewhere[0].answer_with));
+  assert.deepEqual(ids(result.elsewhere), []);
+  const call = result.questions.find((item) => item.id === "source-color");
+  assert.ok(call, "the colour is asked on the sheet");
+  assert.equal(call.source, "ledger");
+  assert.equal(call.hard_to_undo, true);
+  assert.doesNotMatch(report(result), /adopt --record/);
   // It waits on the owner, so the run ends with 1 even when it alone is left.
   assert.equal(cli("--target", dir, "--only", "source-color").status, 1);
-  // The sheet cannot take its answer: a row for it is written while adopting.
+  // The sheet takes its answer and writes the row, in the foundations, with who and when.
   const run = cli("--target", dir, ...WHO, "--answers", answersFile(["source-color #0246ff"]));
-  assert.equal(run.status, 2);
-  assert.match(run.stderr, /source-color.*\/design-assembly:adopt --record source-color/);
+  assert.notEqual(run.status, 2, run.stderr);
+  assert.match(
+    text(dir, LEDGER),
+    / {2}- id: source-color\n {4}layer: foundations\n {4}kind: judgment\n/,
+  );
+  assert.equal(noteOf(dir, "source-color"), '"answered by Test Person on 2026-11-15: #0246ff"');
+  assert.ok(!ids(sheet(dir).questions).includes("source-color"));
 });
 
 test("the product type and the conformance level are no call only a person makes: with no row, nothing is sent to adopt (spec 0028)", () => {

@@ -241,7 +241,8 @@ test("a call only a person can make, with no row in the ledger, waits too", () =
   edit(dir, LEDGER, (ledger) => ledger.replace(rowBlock("source-color"), ""));
   const result = status(dir);
   assert.deepEqual(ids(result), ["source-color"]);
-  assert.match(result.waiting[0].answer, /^\/design-assembly:adopt --record source-color/);
+  // Answered on the one sheet, never with a second command (spec 0028, mechanism 3).
+  assert.equal(result.waiting[0].answer, "/design-assembly:decide");
   put(dir, LEDGER, whole);
   assert.deepEqual(ids(status(dir)), []);
   // The product type is easy to change again: chosen and declared at setup, never asked (spec 0028).

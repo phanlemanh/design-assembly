@@ -125,15 +125,16 @@ ledger, `source:<id>`; headings may take the text's.
   which, and where it is named.
 - A font of the sources ledger is named by its family, or by the variable its build's font loader
   sets, then the system font. It can be chosen only while its row is whole: of the kind `font`,
-  with its pin and its licence, and with a pin that is still what the repository holds (the
-  version its lockfile pins, the hash of each file). The `tonal-palette` row writes the block again
-  from the row on every run, so the gate turns red when the row is gone, loses its licence, or no
-  longer pins what the repository has, and the sentence names the row. On the first build stack a
+  with its pin, and with a pin that is still what the repository holds (the version its lockfile
+  pins, the hash of each file). Its licence is a record, not a condition (spec 0028). The
+  `tonal-palette` row writes the block again from the row on every run, so the gate turns red when
+  the row is gone or no longer pins what the repository has, and the sentence names the row. On the first build stack a
   font kept as files is loaded by the block itself, an `@font-face` rule per file; any other font is
   loaded by what a person writes, and `font-loaded` holds it.
-- `ledger-shapes` holds every font row: one with no pin, or with no licence that no command
-  proposed, is red, and the sentence names the row and what is missing. A row a command proposed
-  and no person finished is not held, and `status` asks for its licence.
+- `ledger-shapes` holds every font row: one with no pin is red, and the sentence names the row
+  and what is missing. A row with no licence, or with «không nêu», is held: the licence the
+  installed package states is recorded with where it was read (`licence_from`), or «không nêu»
+  with where the command looked, and nobody is asked; `status` asks no licence (spec 0028).
 - `adopt` holds the typefaces a repository names as found (`typeface`, where no guide wrote the
   block) and that they are loaded (`font-loaded`), and proposes a row for each font it loads that
   the repository holds: the row says `own: true`. It writes over nothing.

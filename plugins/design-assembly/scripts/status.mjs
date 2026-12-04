@@ -402,17 +402,19 @@ function waitingOf(audit, rows, blueprint, answered = new Set()) {
   const calls =
     rows.length === 0 ? [] : Object.entries(PERSON_CALLS).filter(([id]) => !answered.has(id));
   const unanswered = calls
-    .map(([id, flag]) => [decisionOf(id), flag])
-    .filter(([decision]) => decision && !decision.in_ledger)
-    .map(([decision, flag]) => {
+    .map(([id]) => decisionOf(id))
+    .filter((decision) => decision && !decision.in_ledger)
+    .map((decision) => {
       const shown = decision.seen?.replace(/: a person confirms it$/, "");
       return {
         id: decision.id,
         source: "ledger",
         question: decision.question,
-        recommendation: "Answer it: only a person can, and the ledger has no row for it.",
+        recommendation:
+          "Answer it on the one sheet: only a person can, and the answer writes its row in the ledger.",
         basis: shown ? `${MEASURED}${shown}` : standardBasis(decision),
-        answer: inGuide ? "/design-assembly:new" : `/design-assembly:adopt ${flag}`,
+        // Taken on the one sheet, never by a second command (spec 0028, mechanism 3).
+        answer: inGuide ? "/design-assembly:new" : DECIDE,
       };
     });
   return [...proposals, ...unanswered];

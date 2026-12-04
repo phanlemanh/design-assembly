@@ -468,9 +468,9 @@ keeping every pin of that row, or writes a new row for that folder. The file sta
 an icon set row, which the check of the icons used does not read.
 
 `proposed` and `own` say what they say of a font: a row `icon-source` or `adopt` wrote has its pin
-and, where its package declared no licence that could be taken, waits on its licence, unheld, and
-`status` asks for the licence; `own: true` says the repository used the set before the row was
-written. `icon-source` writes the row from a package the
+and the licence its package states, or «không nêu» with where the command looked, and is held as
+it is: it waits on no one, and `status` asks no licence (spec 0028); `own: true` says the
+repository used the set before the row was written. `icon-source` writes the row from a package the
 lockfile pins or from a folder of the repository, each file hashed where it is; it fetches and
 installs nothing and never writes over a row, nor writes a second row for a package a row pins.
 `adopt` proposes the row of the set the component library's settings name, where the lockfile pins

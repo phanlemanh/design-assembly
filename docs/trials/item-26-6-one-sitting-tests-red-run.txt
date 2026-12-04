@@ -443,3 +443,27 @@ test at tests/test-one-sitting.mjs:351:1
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
+
+# Red run of the review of spec 0028 (merge after fixes), before the fixes, plugin 0.121.0 at git 2cd33aa
+# Files: plugins/design-assembly/tests/test-one-sitting.mjs, test-decide.mjs, test-status.mjs. Each new or changed test was red before its fix. Lines cut at 200 characters.
+✖ a run on a repository set up already opens no record and sends no one to --finish (8265.629416ms)
+✖ --finish that finds nothing left to commit closes the record and commits nothing (4750.649166ms)
+✖ the record takes a file written through another spelling of the same folder (22.854333ms)
+    actual: true,
+    expected: false,
+    actual: 'committed: 7f411a3 on design-assembly/setup, 1 file(s) the setup wrote, with the first entry of design/release-notes.md; not pushed\n',
+    expected: /nothing the setup wrote is left to commit/,
+    actual: [ 'design/b.json' ],
+    expected: [ 'design/a.json', 'design/b.json', 'design/c.json' ],
+✖ on the person route the colour is taken on the one sheet, never by a second command (1909.896542ms)
+    actual: "tier: audit, reached. Next tier: foundations\n  core decisions: 18 held and re-run here, 13 claimed and not re-run\n\nrhythms:\n  the repository is born: no values chosen: the primary col
+    expected: /adopt --record/,
+✖ a call the ledger has no row for is a question of the one sheet, and its answer writes the row (spec 0028) (214.286333ms)
+✖ a call only a person can make, with no row in the ledger, waits too (215.231042ms)
+    actual: [ 'source-color' ],
+    expected: [],
+    actual: '/design-assembly:adopt --record source-color',
+    expected: '/design-assembly:decide',
+✖ nothing easy to undo is asked at setup (1793.688166ms)
+    actual: [ 'chosen-setup-1', 'chosen-setup-2' ],
+    expected: [ 'chosen-setup-1' ],

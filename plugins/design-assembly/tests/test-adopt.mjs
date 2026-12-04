@@ -441,8 +441,9 @@ test("the audit and adopting give one answer about the same repository", () => {
   for (const id of claimed) {
     assert.equal(after.decisions.find((d) => d.id === id).state, "claimed", id);
   }
-  // What is left for adopting is a person's word.
-  assert.match(after.next, /^\/design-assembly:adopt, .*to confirm with a person/);
+  // What is left is a person's word, taken on the one sheet of decide: adopting has nothing more
+  // to do for it (spec 0028, mechanism 3).
+  assert.match(after.next, /^nothing more to generate or adopt now/);
 });
 
 test("a repository with a brand colour of its own is sent to adopting, never to the guide", () => {

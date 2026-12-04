@@ -92,11 +92,12 @@ export { UNCONFIRMED };
 // The command that lists each decision's state, and the one that takes a person's answers.
 export const AUDIT = "/design-assembly:audit";
 export const DECIDE = "/design-assembly:decide";
-// The calls only a person can make, each with the flag that states the answer when adopting. The
-// product type and the conformance level are easy to change again: the setup chooses and declares
-// them, and nobody is asked (spec 0028, choice 1a).
+// The calls only a person can make, each with the layer of the row its answer writes. They are
+// answered on the one sheet of decide, which writes the row (spec 0028, mechanism 3); the product
+// type and the conformance level are easy to change again: the setup chooses and declares them,
+// and nobody is asked (choice 1a).
 export const PERSON_CALLS = {
-  "source-color": "--record source-color",
+  "source-color": { layer: "foundations" },
 };
 
 function walk(root, dir, keep, from = dir) {
@@ -242,12 +243,15 @@ function nextStep(facts, decisions) {
   );
   const reasons = [
     ...(proofs.length > 0 ? [`${proofs.length} proof(s) seen without a row`] : []),
-    ...(calls.length > 0 ? [`${calls.map((d) => d.id).join(", ")} to confirm with a person`] : []),
     ...(unheld.length > 0
       ? [`${unheld.length} row(s) with no check, some of which it may be able to hold`]
       : []),
   ];
-  const adopt = `/design-assembly:adopt, to record what the repository already has${reasons.length > 0 ? ` (${reasons.join("; ")})` : ""}`;
+  // A call only a person can make is answered on the one sheet of decide, never by adopting
+  // (spec 0028, mechanism 3): it is named, and sends no one to adopt.
+  const confirm =
+    calls.length > 0 ? [`${calls.map((d) => d.id).join(", ")} to confirm with a person`] : [];
+  const adopt = `/design-assembly:adopt, to record what the repository already has${reasons.length > 0 ? ` (${[...reasons, ...confirm].join("; ")})` : ""}`;
   if (facts.generated || facts.adopted) {
     if (reasons.length > 0) return adopt;
     // Nothing for the scripts to do. Say what the repository can still close by itself.
@@ -271,7 +275,7 @@ function nextStep(facts, decisions) {
   if (facts.primary?.own) {
     return `${adopt}. Not the guide: the stylesheet has a primary color role of its own (${facts.primary.value}), which the guide would replace`;
   }
-  return `/design-assembly:new, to choose the values the repository does not have (its primary color role is a grey default). The guide ends by adopting what the repository already proves${reasons.length > 0 ? ` (${reasons.join("; ")})` : ""}`;
+  return `/design-assembly:new, to choose the values the repository does not have (its primary color role is a grey default). The guide ends by adopting what the repository already proves${reasons.length + confirm.length > 0 ? ` (${[...reasons, ...confirm].join("; ")})` : ""}`;
 }
 
 function need(root, item, facts, tier) {

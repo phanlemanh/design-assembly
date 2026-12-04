@@ -39,6 +39,9 @@ function commitLine(commit) {
   if (!commit.git) {
     return "one branch, one commit: not a git repository here, so nothing is committed";
   }
+  if (!commit.open) {
+    return "one branch, one commit: this run wrote nothing, so there is nothing to commit";
+  }
   return `one branch, one commit: init --finish commits what the setup wrote on ${commit.branch}, and never pushes`;
 }
 
@@ -129,6 +132,9 @@ export function report(result) {
 
 // The one commit of the setup, as a person reads it.
 export function finishReport(committed) {
+  if (committed.closed) {
+    return "nothing the setup wrote is left to commit: it was committed already, or taken away; the record of the setup is closed, and nothing was committed\n";
+  }
   const lines = [
     `committed: ${committed.commit} on ${committed.branch}, ${committed.files.length} file(s) the setup wrote${committed.release_notes ? `, with the first entry of ${committed.release_notes}` : ""}; not pushed`,
   ];

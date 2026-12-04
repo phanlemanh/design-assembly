@@ -87,3 +87,10 @@ unreviewed`, tệp CSS ghi «máy chọn, chưa ai duyệt», ba nguyên tắc m
 - Còn lại cho 0029: định dạng và nhãn của `design/release-notes.md`, mục ghi chú của `upgrade`, `decide` và thay đổi
   sau thiết lập, dòng cổng giữ ghi chú phát hành, và P7 đọc ghi chú.
 - Tiêu chí 9 đo bằng lượt đo lại của 26.6 trên năm ca, không chạy trong PR này.
+- Sau lượt soát (gộp sau khi sửa): chạy lại `init` trên repo đã thiết lập (tuyến `nothing`, hay lượt không ghi tệp nào)
+  không mở nhật ký và không gửi tới `init --finish`; `--finish` không còn tệp thiết lập nào để commit thì đóng nhật ký
+  thay vì kết 2 và để nó lại; nhật ký so đường thật của thư mục (`/tmp` và `/private/tmp`, liên kết). Màu gốc không còn
+  gửi sang `adopt --record`: `decide` hỏi nó trên một tờ và câu trả lời viết dòng ở nền tảng; `audit` không gửi ai sang
+  `adopt` chỉ vì nó. Một lần thiết lập ghi một danh sách `chosen-setup-<n>.json`: mỗi lệnh ghi thêm vào danh sách mới
+  nhất chủ repo chưa phán. `references/contract.md`, `references/checks.md` và trang lớp nền tảng thôi nói dòng phông,
+  bộ biểu tượng hay logo chờ licence.

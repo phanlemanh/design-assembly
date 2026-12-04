@@ -51,7 +51,7 @@ import { askAll } from "./queue.mjs";
 import { partWhere, releaseParts, STATES } from "./release-parts.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { draftCopy, dropCopy } from "./setup-draft.mjs";
-import { commitPlan, finishSetup, recordSetup, setupStart } from "./setup-finish.mjs";
+import { commitPlan, finishSetup, recordSetup, setupEmpty, setupStart } from "./setup-finish.mjs";
 import { setupBlueprint } from "./setup-foundation.mjs";
 import { status } from "./status.mjs";
 import { toolPredates } from "./tool-knows.mjs";
@@ -487,13 +487,21 @@ export function carryOut(planned, dryRun) {
   const before = partStates(root);
   const target = dryRun ? draftCopy(root) : root;
   try {
-    if (!dryRun) setupStart(root);
+    // A run that sets nothing up opens no record (spec 0028 review): the route nothing, or a run
+    // that wrote no file, leaves nothing for --finish.
+    const setsUp = planned.route.name !== "nothing";
+    const opened = !dryRun && setsUp && setupStart(root);
     const done = setUp(planned, target);
     if (!dryRun)
       recordSetup(
         root,
         done.files.map((file) => file.path),
       );
+    if (opened && done.files.length === 0) setupEmpty(root);
+    const planOfCommit = commitPlan(root);
+    const commit = dryRun
+      ? { ...planOfCommit, open: planOfCommit.open || (setsUp && done.files.length > 0) }
+      : planOfCommit;
     const after = partStates(target);
     const questions = [
       ...questionsIn(list(done.route?.data.files)),
@@ -513,7 +521,7 @@ export function carryOut(planned, dryRun) {
     return {
       destination: before.map((part, index) => ({ ...part, promised: after[index].state })),
       cards,
-      commit: commitPlan(root),
+      commit,
       route: { name: planned.route.name, why: planned.route.why },
       missing: planned.route.missing,
       files: done.files,
@@ -609,7 +617,9 @@ function main(args) {
   const planned = plan(call.target, { on, flags: call.flags });
   const { work, answers, ...result } = carryOut(planned, dryRun);
   const next = nextSteps(result, answers, planned);
-  const committed = finishing ? finishSetup(call.target, { on }) : null;
+  // With the run, --finish commits only where the run left a record: a run that set nothing up
+  // has nothing to commit, and says so on its commit line.
+  const committed = finishing && result.commit.open ? finishSetup(call.target, { on }) : null;
   const full = { ...result, next, ...(committed ? { committed } : {}) };
   return finish({
     json: call.json,
@@ -643,7 +653,7 @@ function nextSteps(result, answers = [], planned = {}) {
   ) {
     steps.push({ command: `/design-assembly:${result.route.name}`, why: result.route.why });
   }
-  if (result.commit.git && (result.commit.open || result.route.name !== "nothing")) {
+  if (result.commit.git && result.commit.open) {
     steps.push({
       command: "node init.mjs --finish",
       why: `the one commit of the setup, on ${result.commit.branch}; never pushed`,

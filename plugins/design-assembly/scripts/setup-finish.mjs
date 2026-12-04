@@ -11,7 +11,7 @@ import path from "node:path";
 import { env } from "node:process";
 
 import { Refusal } from "./command.mjs";
-import { noteWritten, openJournal, openSetup } from "./setup-journal.mjs";
+import { closeJournal, noteWritten, openJournal, openSetup } from "./setup-journal.mjs";
 import { VERSION } from "./stamp.mjs";
 
 // The branch the setup is made on when the repository stands on its default branch.
@@ -50,12 +50,14 @@ function changedNow(root) {
 }
 
 // Opens the setup's journal before a run writes anything, where the repository is in git and none
-// is open; then the files the run wrote are added to it.
+// is open; then the files the run wrote are added to it. Says whether it opened one.
 export function setupStart(root) {
-  if (!gitDirOf(root) || openSetup(root)) return;
-  openJournal(root, changedNow(root));
+  if (!gitDirOf(root) || openSetup(root)) return false;
+  return openJournal(root, changedNow(root));
 }
 export const recordSetup = (root, files) => noteWritten(root, files);
+// A journal this run opened and wrote nothing into is closed again: nothing waits on --finish.
+export const setupEmpty = (root) => closeJournal(root);
 
 // What a person reads of where the setup's commit will go, before the run.
 export function commitPlan(root) {
@@ -118,6 +120,23 @@ export function finishSetup(root, { on }) {
     );
   }
   const journal = known.file;
+  const before = new Set(known.changed_before);
+  const current = currentBranch(root);
+  // Nothing the setup wrote is changed now: it was committed already, or taken away. The record
+  // is closed, so that no later write of the plugin joins a setup that is over.
+  const written = new Set(known.files);
+  if (!changedNow(root).some((file) => written.has(file) && !before.has(file))) {
+    unlinkSync(journal);
+    return {
+      branch: current,
+      commit: null,
+      files: [],
+      left_out: [],
+      release_notes: null,
+      pushed: false,
+      closed: true,
+    };
+  }
   const notes = path.join(root, RELEASE_NOTES);
   const wroteNotes = !existsSync(notes);
   if (wroteNotes) {
@@ -125,16 +144,9 @@ export function finishSetup(root, { on }) {
     writeFileSync(notes, firstNotes(on));
   }
   const ours = new Set([...known.files, ...(wroteNotes ? [RELEASE_NOTES] : [])]);
-  const before = new Set(known.changed_before);
   const changed = changedNow(root);
   const taken = changed.filter((file) => ours.has(file) && !before.has(file));
   const left = changed.filter((file) => !taken.includes(file));
-  if (taken.length === 0) {
-    throw new Refusal(
-      "nothing the setup wrote is left to commit: it was committed already, or taken away. Nothing was written",
-    );
-  }
-  const current = currentBranch(root);
   let branch = current;
   if (current === null || isDefault(root, current)) {
     if (

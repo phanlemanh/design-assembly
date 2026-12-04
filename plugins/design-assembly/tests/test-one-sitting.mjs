@@ -14,6 +14,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -29,6 +30,7 @@ import { candidateFrom } from "../scripts/bring-in.mjs";
 import { PARTS, STATES } from "../scripts/release-parts.mjs";
 import { readBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { bornFloor, cleanupFoundation, questionsOf } from "./helpers/foundation-repo.mjs";
+import { noteWritten, openJournal, openSetup } from "../scripts/setup-journal.mjs";
 import { SAMPLE } from "./helpers/saved-design-sample.mjs";
 import { savedFile } from "./helpers/saved-design-writer.mjs";
 
@@ -165,6 +167,12 @@ test("nothing easy to undo is asked at setup", () => {
     assert.ok(!asked.some((id) => id.startsWith("plug-")), `${args}: ${asked.join(", ")}`);
     // Each is a line of the list the setup declared: what was chosen, on what, and how to change.
     const choices = setupChoices(dir);
+    // One setup writes one list, its writers adding to it (the coordinator's review of spec 0028).
+    assert.deepEqual(
+      setupLists(dir).map((list) => list.id),
+      ["chosen-setup-1"],
+      `${args}: one list of what the setup chose`,
+    );
     for (const id of ["repo-declares", "product-type", "conformance-level"]) {
       const line = choices.find((choice) => choice.where === `decision:${id}`);
       assert.ok(line, `${args}: no declared line for ${id}: ${JSON.stringify(choices)}`);
@@ -379,6 +387,85 @@ test("setup is one change", () => {
   const notes = git("show", "HEAD:design/release-notes.md").stdout;
   assert.equal(notes.match(/^## /gm)?.length, 1, notes);
   assert.doesNotMatch(fake.calls(), /^git push/m);
+});
+
+test("on the person route the colour is taken on the one sheet, never by a second command", () => {
+  const dir = bornFloor();
+  assert.notEqual(init(dir, []).status, 2);
+  const said = run("status.mjs", ["--target", dir]);
+  assert.notEqual(said.status, 2, said.stderr);
+  assert.doesNotMatch(said.stdout, /adopt --record/);
+  assert.doesNotMatch(said.stdout, /^next: \/design-assembly:adopt/m);
+  const sheet = sheetOf(dir);
+  assert.ok(
+    sheet.questions.some((item) => item.id === "source-color"),
+    "asked on the sheet",
+  );
+  assert.ok(!sheet.elsewhere.some((item) => item.id === "source-color"));
+});
+
+// A floor made a git repository on main, in one commit, with git run as the tests run it.
+function committedFloor() {
+  const dir = bornFloor();
+  const git = (...args) =>
+    spawnSync("git", ["-C", dir, ...args], { encoding: "utf8", env: { ...env, ...gitEnv } });
+  for (const args of [
+    ["init", "-b", "main"],
+    ["add", "-A"],
+    ["commit", "-m", "chore: the floor"],
+  ]) {
+    const done = git(...args);
+    assert.equal(done.status, 0, done.stderr);
+  }
+  return { dir, git };
+}
+const recordOf = (dir) => path.join(dir, ".git", "design-assembly-setup.json");
+
+test("a run on a repository set up already opens no record and sends no one to --finish", () => {
+  const { dir } = committedFloor();
+  const fake = fakePath();
+  assert.notEqual(init(dir, ["--starter"], { fake }).status, 2);
+  const finished = init(dir, ["--finish"], { fake });
+  assert.equal(finished.status, 0, finished.stderr);
+  assert.equal(existsSync(recordOf(dir)), false);
+  for (const args of [["--starter"], []]) {
+    const again = init(dir, args, { fake });
+    assert.notEqual(again.status, 2, again.stderr);
+    assert.match(again.stdout, /^route: nothing/m, args.join(" "));
+    assert.equal(existsSync(recordOf(dir)), false, `a record was opened by init ${args.join(" ")}`);
+    assert.doesNotMatch(again.stdout, /--finish/, args.join(" "));
+    assert.match(again.stdout, /^one branch, one commit: this run wrote nothing/m);
+  }
+});
+
+test("--finish that finds nothing left to commit closes the record and commits nothing", () => {
+  const { dir, git } = committedFloor();
+  const fake = fakePath();
+  assert.notEqual(init(dir, ["--starter"], { fake }).status, 2);
+  assert.ok(existsSync(recordOf(dir)));
+  // The person commits what the setup wrote by hand.
+  assert.equal(git("add", "-A").status, 0);
+  assert.equal(git("commit", "-m", "chore: by hand").status, 0);
+  const head = git("rev-parse", "HEAD").stdout;
+  const finished = init(dir, ["--finish"], { fake });
+  assert.equal(finished.status, 0, finished.stderr);
+  assert.match(finished.stdout, /nothing the setup wrote is left to commit/);
+  assert.match(finished.stdout, /the record of the setup is closed/);
+  assert.equal(existsSync(recordOf(dir)), false);
+  assert.equal(git("rev-parse", "HEAD").stdout, head);
+  assert.equal(git("status", "--porcelain").stdout, "");
+});
+
+test("the record takes a file written through another spelling of the same folder", () => {
+  const real = scratch("record-real");
+  mkdirSync(path.join(real, ".git"));
+  const link = path.join(scratch("record-link"), "app");
+  symlinkSync(real, link);
+  openJournal(link, []);
+  noteWritten(real, ["design/a.json"]);
+  noteWritten(link, ["design/b.json"]);
+  noteWritten(realpathSync(real), ["design/c.json"]);
+  assert.deepEqual(openSetup(real).files, ["design/a.json", "design/b.json", "design/c.json"]);
 });
 
 // ---- 8. limit codes stay with the machine -------------------------------------------------------

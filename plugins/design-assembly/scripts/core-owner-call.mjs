@@ -14,8 +14,9 @@
 //                    graduation granted is not promoted yet, else 0
 //   --grant ID       the owner grants a proposal, carried out with --change or the replace: 0. A
 //                    graduation is granted with the block chosen (--choose, where it names two):
-//                    the promotion is named, or made at once from the folder --from names; 1 when
-//                    that block's licence line waits on a person's word, nothing being answered
+//                    the promotion is named, or made at once from the folder --from names, the
+//                    licence line of an outside source recorded as its row states it, or «không
+//                    nêu»: nobody is asked (spec 0028, answer 3a)
 //   --refuse ID      the owner refuses a proposal, with the reason: 0
 // Every move ends with 2 on a wrong call, a repository or a core that cannot be read or reached, or
 // a core of a newer shape; then nothing is written. None calls a model or the network.

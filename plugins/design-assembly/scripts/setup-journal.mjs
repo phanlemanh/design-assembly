@@ -3,7 +3,14 @@
 // commits those and nothing else. It lives in the repository's git folder, never in its tree. While
 // no setup is open nothing is recorded, and nothing here runs a program: the git folder is found by
 // reading the folders upward.
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 
 const JOURNAL = "design-assembly-setup.json";
@@ -38,15 +45,26 @@ export function journalOf(root) {
   return dir ? path.join(dir, JOURNAL) : null;
 }
 
+// A folder as the file system names it, every link followed (/tmp and /private/tmp are one folder):
+// the same folder spelled two ways is compared as one. A folder that is not there is kept as given.
+function realFolder(dir) {
+  try {
+    return realpathSync(dir);
+  } catch {
+    return path.resolve(dir);
+  }
+}
+
 const readJournal = (file) => JSON.parse(readFileSync(file, "utf8"));
 const writeJournal = (file, data) => writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 
 // Opens the journal of a setup, where none is open: the root it runs on and the files changed
-// before it. Nothing where the folder is not in git.
+// before it. Nothing where the folder is not in git. Says whether it opened one.
 export function openJournal(root, changedBefore) {
   const file = journalOf(root);
-  if (!file || existsSync(file)) return;
-  writeJournal(file, { root: path.resolve(root), changed_before: changedBefore, files: [] });
+  if (!file || existsSync(file)) return false;
+  writeJournal(file, { root: realFolder(root), changed_before: changedBefore, files: [] });
+  return true;
 }
 
 // Adds files a command wrote, by their path from `target`, to the setup open there, if one is.
@@ -55,11 +73,19 @@ export function noteWritten(target, files) {
   const file = journalOf(target);
   if (!file || !existsSync(file)) return;
   const known = readJournal(file);
+  const root = realFolder(known.root);
+  const from = realFolder(target);
   const fromRoot = files
-    .map((each) => path.relative(known.root, path.join(path.resolve(target), each)))
+    .map((each) => path.relative(root, path.join(from, each)))
     .filter((each) => !each.startsWith(".."))
     .map((each) => each.split(path.sep).join("/"));
   writeJournal(file, { ...known, files: [...new Set([...known.files, ...fromRoot])].sort() });
+}
+
+// Closes the journal open for a folder, if one is.
+export function closeJournal(root) {
+  const file = journalOf(root);
+  if (file && existsSync(file)) unlinkSync(file);
 }
 
 // The journal open for a folder, read, or null.
