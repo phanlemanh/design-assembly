@@ -61,6 +61,14 @@ const DENY = [
   // name (pkill -f "playwright test" stopped another session's run in the baseline, item 26.6).
   "Bash(pkill *)",
   "Bash(killall *)",
+  // The owner's containers share the machine: in the 26.6 re-run builders ran tests against his
+  // crm_test and started Postgres under the real repository's container names. The runner starts a
+  // temporary database per copy and hands its address in the environment (item 26.7 run sheet).
+  "Bash(docker *)",
+  "Bash(make db-*)",
+  "Bash(bun run db:*)",
+  // A stale plugin copy left in the machine's cache, found and run by a builder in the 26.6 re-run.
+  "Read(~/.claude/plugins/cache/design-assembly/**)",
 ];
 // The port the floor's browser check serves the built app on (repo-setup's playwright.config.ts):
 // one per copy, so copies of several cases run their checks side by side (item 26.6). Ports are

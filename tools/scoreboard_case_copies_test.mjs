@@ -676,3 +676,17 @@ test("the builders' settings deny stopping processes by name, so one builder nev
   for (const rule of ["Bash(pkill *)", "Bash(killall *)"])
     assert.ok(settings.permissions.deny.includes(rule), rule);
 });
+
+test("the builders' settings deny Docker, the repositories' database commands and the machine's stale plugin cache (item 26.7)", () => {
+  const notes = temp("notes");
+  prepare({ caseId: "a", spec: { from: "floor" }, root: temp("root"), notes });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  const settings = JSON.parse(readFileSync(record.settings, "utf8"));
+  for (const rule of [
+    "Bash(docker *)",
+    "Bash(make db-*)",
+    "Bash(bun run db:*)",
+    "Read(~/.claude/plugins/cache/design-assembly/**)",
+  ])
+    assert.ok(settings.permissions.deny.includes(rule), rule);
+});
