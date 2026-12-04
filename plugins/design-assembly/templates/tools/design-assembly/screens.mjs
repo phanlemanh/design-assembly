@@ -6,6 +6,7 @@ import path from "node:path";
 
 import { CORE_STATES, listedScreens, readScreens, REGISTRY, withoutComments } from "./patterns.mjs";
 import { builtScreens, MODES, readScreenLedger, SCREEN_LEDGER } from "./screen-ledger.mjs";
+import { readSource, sourceProblems, TEMPLATE_SOURCE } from "./template-sources.mjs";
 import { readYaml } from "./yaml.mjs";
 
 // One page per kind of screen. The folder and the front matter are the ones the acceptance kit
@@ -30,7 +31,10 @@ export const KEY = {
   // which reads only the frame's name, import and presentation layers, reads the page as before.
   modes: "modes", // [read | edit | draft]: the modes the template opens in
   slots: "slots", // [{ name, place, files }]: the template's named slots and the files that fill them
+  unit: "don_vi", // man (a screen, the default) | phan-tu (a part drawn by every screen of a kind)
 };
+// A page about a part, not a whole screen: the frame, or the record sheet.
+export const PART_UNIT = "phan-tu";
 // The keys of one slot.
 export const SLOT_KEY = { name: "name", place: "place", files: "files" };
 // Files in the folder that are not a kind of screen.
@@ -103,6 +107,13 @@ export function readKinds(pages) {
     return {
       file,
       name: path.posix.basename(file, ".md"),
+      unit: data[KEY.unit] === PART_UNIT ? PART_UNIT : "man",
+      // Null where the page names none: a page from before the foundation is read as it was.
+      source: readSource(frame[TEMPLATE_SOURCE]),
+      template: {
+        name: typeof frame[KEY.frameName] === "string" ? frame[KEY.frameName] : "",
+        import: typeof frame[KEY.frameImport] === "string" ? frame[KEY.frameImport] : "",
+      },
       // Null where the page does not declare them: such a page is read as it always was.
       // An empty list is a fault of the page, not a template with no mode or no slot: it is
       // read as not declared, so it does not turn every screen and every row red.
@@ -175,10 +186,13 @@ export function kindsProblem(
   folder = KINDS_FOLDER,
   ledgerText = null,
   structure = null,
+  foundation = {},
 ) {
   const kinds = readKinds(pages);
   if (kinds.length === 0) return `no page under ${folder} describes a kind of screen`;
   const found = kinds.flatMap(templateShapeProblems);
+  // Once the foundation is laid, every page names its source, and a block it names is catalogued.
+  found.push(...sourceProblems(kinds, foundation));
   for (const kind of kinds) {
     const missing = [
       ...(kind.kind ? [] : [KEY.kind]),
@@ -308,6 +322,13 @@ export function referenceProblem(pages, registryText, statesText, sources, ledge
   for (const kind of kinds) {
     if (!kind.reference) {
       found.push(`${kind.file} names no reference screen (${KEY.reference}.${KEY.file})`);
+      continue;
+    }
+    // The page of a part, the frame or the record sheet, names the file that draws it.
+    if (kind.unit === PART_UNIT) {
+      if (!(kind.reference in (sources ?? {}))) {
+        found.push(`${kind.file}: ${kind.reference} is not a source file of the repository`);
+      }
       continue;
     }
     const screen = screens.find((item) => item.file === kind.reference);

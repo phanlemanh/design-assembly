@@ -24,7 +24,16 @@
 // Exit: 0 all the slots are settled; 1 a slot is asked or open, or the document was written in
 // fewer formats than asked; 2 a wrong call, a screen the ledger does not have, a question that
 // cannot be asked, or a repository that cannot be read.
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { stdout } from "node:process";
+import { fileURLToPath } from "node:url";
+
+import { readKinds, readPages } from "../templates/tools/design-assembly/screens.mjs";
+import {
+  FOUNDATION_KEY,
+  foundationLaid,
+} from "../templates/tools/design-assembly/template-sources.mjs";
 
 import { SLOTS_IN_WORDS, writeFiles, writtenFiles } from "./apply.mjs";
 import { older } from "./asking.mjs";
@@ -187,6 +196,24 @@ function readingsOf(target, id, layout) {
 // promised, the slots, how they stand, the ones that are asked and the ones still open.
 // Nothing is written. `catalogue` is the list of slots to read, the plugin's own when not given;
 // `waiting` is the waiting list to look questions up on, the repository's own when not given.
+// Whether the repository has its foundation: a page of a template that names its source, or the
+// tool data's word that it was laid. Where it has none, the command that lays it.
+function foundationOf(target) {
+  const kinds = readKinds(readPages(target));
+  const theme = readThemeData(target);
+  if (foundationLaid(kinds, theme?.[FOUNDATION_KEY])) return { laid: true, command: null };
+  const adopt = path.join(path.dirname(fileURLToPath(import.meta.url)), "adopt.mjs");
+  return { laid: false, command: `node ${adopt} --target ${target} --starter` };
+}
+
+function readThemeData(target) {
+  try {
+    return JSON.parse(readFileSync(path.join(target, "design/theme.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 export function brief(target, id, { catalogue, waiting } = {}) {
   const facts = factsOf(target, id, { unbuilt: true });
   const found = slotsOf(target, facts, {
@@ -218,6 +245,8 @@ export function brief(target, id, { catalogue, waiting } = {}) {
     },
     kind: data.kind ?? null,
     reference: data.reference ?? null,
+    // Whether the foundation is laid, and the command that lays it where it is not (spec 0026).
+    foundation: foundationOf(target),
     components: data.components ?? [],
     states: data.states ?? [],
     // The lines of the rules page, the principles and the direction, as the review pack has them.
@@ -447,7 +476,7 @@ export function report(result) {
       ? `; ${plural(summary.against, "question that waits recommends", "questions that wait recommend")} what the repository no longer does`
       : "";
   return [
-    `screen brief: ${screen.id} (${screen.route ?? "no route"}), ${built ? "built" : "declared ahead, not built yet"}`,
+    `screen brief: ${screen.id} (${screen.route ?? "no route"}), ${built ? "built" : "declared ahead, not built yet"}${result.foundation?.laid === false ? `; no foundation laid yet, so no template to build on: ${result.foundation.command} lays it` : ""}`,
     `  ${summary.settled} of ${plural(slots.length, "slot", "slots")} settled, ${summary.asked} asked, ${summary.open} open${waiting}${mine}${against}`,
     branchLine(result.branch),
     "",

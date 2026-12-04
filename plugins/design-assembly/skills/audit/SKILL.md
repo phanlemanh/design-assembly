@@ -143,13 +143,14 @@ line is `P<n> <state> — <reason>`, the state one of:
 - `tới`: its files are there, their checks pass, and what it decides reaches the builder: the rules
   page names it, or sends the builder to the screen brief that reads it.
 - `lùi`: it runs on the plugin's fallback (the standard decisions, the floor's tokens, the owned
-  frame, the starter kit). Not a fault. The reason says whether the fallback is declared; no
-  repository can declare one yet, so it says it is not.
+  frame, the starter kit). Not a fault. The reason says whether the fallback is declared: the
+  frame is, once the foundation laid its page with the plugin as its source (spec 0026).
 - `chưa tới`: a file is missing, a check fails, or what is decided does not reach the builder. The
   reason names the first thing found. Among them: no principle written at all (P1); a typeface or
-  icon set in use with no pin in `design/sources/` (P2); a frame the plugin cannot read yet, a
-  registry the library's settings name or a frame of the repository's own, even beside the owned
-  frame (P3, gap S1); a rules page whose front matter does not read (P5); a stamp that git shows
+  icon set in use with no pin in `design/sources/` (P2); a registry the library's settings name,
+  or a frame of the repository's own, that no page under `design/patterns` names as its source, or
+  a page with no source once the foundation is laid (P3); a rules page whose front matter does not
+  read (P5); a stamp that git shows
   was upgraded, since an upgrade leaves no release note yet (P7, gap S4).
 
 It is asked alone: `--all`, `--out` and `--format` are refused beside it. `--json` gives the same

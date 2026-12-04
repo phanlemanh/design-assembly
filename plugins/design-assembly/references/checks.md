@@ -1133,7 +1133,13 @@ says which folders it read and how it knew; where it is `src`, nothing is said, 
 
 At the root of a workspace (a `package.json` with `workspaces`) that holds no stylesheet and no
 source of its own, the audit, `status`, `find` and `inventory` name the packages that hold screens
-or a stylesheet and end with `1`; `adopt` and `upgrade` refuse there and write nothing. A row that points at a lint rule, where the repository shows no sign of the lint tool the lint adapter runs (no configuration file of a shape it reads, no key of the package file that holds one, and not among its packages, in its folder or a folder above up to the top of its checkout), is `not-held`, with why, and `status` counts such rows.
+or a stylesheet and end with `1`; `upgrade` refuses there and writes nothing. `adopt` keeps the one
+`design/` of the repository there (spec 0026, answer 1a): where one package keeps a stylesheet of its
+own, it writes `workspace: {library, apps}`, that stylesheet and `source_folder: "."` to
+`design/theme.json` first, then reads the root as any repository, its component manifest covering every
+member; with `--dry-run` it says what it would declare and writes nothing, and when adopting refuses
+the declaration is taken back. Where no package keeps a
+stylesheet of its own, it refuses as before. A row that points at a lint rule, where the repository shows no sign of the lint tool the lint adapter runs (no configuration file of a shape it reads, no key of the package file that holds one, and not among its packages, in its folder or a folder above up to the top of its checkout), is `not-held`, with why, and `status` counts such rows.
 
 ## What a check of this plugin is
 

@@ -188,6 +188,8 @@ function kind(context) {
     ),
   );
   if (page.task) said.push(answer(taskWords(page, screen), pageAt(page, PAGE.task)));
+  const template = templateOf(page);
+  if (template.file) said.push(answer(templateWords(template), pageAt(page, PAGE.frame)));
   const reference = referenceOf(context);
   return {
     answer: [...said, ...(reference.line ? [reference.line] : [])],
@@ -199,10 +201,34 @@ function kind(context) {
         task: page.task || null,
         // The screen the page says it of: the page of a kind describes its reference screen.
         task_of: page.task ? page.reference || null : null,
+        // The template the screen is built on, its file and where it comes from (spec 0026).
+        template,
       },
       reference: reference.data ?? null,
     },
   };
+}
+
+// The template a page of a kind names: its component, the file that holds it and the kind of its
+// source (spec 0026), each null where the page does not say.
+function templateOf(page) {
+  return {
+    name: page.template?.name || null,
+    file: page.source?.file ?? null,
+    source: page.source?.kind ?? null,
+  };
+}
+
+const SOURCE_SAID = {
+  named: "the source the owner named",
+  running: "the repository's running code",
+  registry: "a registry the repository declares",
+  plugin: "the plugin's owned templates",
+};
+
+function templateWords(template) {
+  const from = SOURCE_SAID[template.source] ? `, from ${SOURCE_SAID[template.source]}` : "";
+  return `The template of the kind is ${template.name ?? "named on the page"}, in ${template.file}${from}: build on it, never beside it`;
 }
 
 // What the page of a kind says a person comes for, said of the screen it is said of: the page

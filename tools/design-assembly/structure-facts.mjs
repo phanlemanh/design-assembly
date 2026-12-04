@@ -26,6 +26,8 @@ import {
   TASK_OF_KIND,
 } from "./screen-actions.mjs";
 import { recordStatesOf } from "./record-states.mjs";
+import { readKinds, readPages } from "./screens.mjs";
+import { FOUNDATION_NEEDS } from "./template-sources.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
   ENTRIES,
@@ -141,6 +143,15 @@ function patternsOf(root) {
     .filter((name) => /^[^_.].*\.md$/.test(name))
     .map((name) => name.replace(/\.md$/, ""))
     .sort();
+}
+
+// The template of the record sheet, by name: the page whose source answers the need of opening one
+// record. Null where the foundation laid none.
+function recordTemplateOf(root) {
+  const page = readKinds(readPages(root, PATTERNS)).find(
+    (kind) => kind.source?.need === FOUNDATION_NEEDS.record,
+  );
+  return page ? page.name : null;
 }
 
 // The row of a pair as the answer gives it: every key of the contract, null when unsaid; a part
@@ -421,7 +432,7 @@ function questionOf(pair, problems, candidates, proposal, reasons = {}) {
 // The one question for the layout of every entity (spec 0023): for each task of the five that a pair
 // of the model has, with no row for every entity and some pair with no row of its own, the row this
 // tool proposes, as for one pair, with its reasons. Null where no task is left to ask.
-function repositoryQuestion(known, { rows, patterns, raw, everyRow, ownRow }) {
+function repositoryQuestion(known, { rows, patterns, record, raw, everyRow, ownRow }) {
   const tasks = REPOSITORY_TASKS.filter(
     (task) =>
       everyRow(task) === undefined &&
@@ -443,6 +454,11 @@ function repositoryQuestion(known, { rows, patterns, raw, everyRow, ownRow }) {
     };
     const candidates = { patterns, surfaces: surfacesFor(pair, rows) };
     const found = recommendedRow(pair, null, candidates, { rows, model: raw });
+    // Viewing a record is the record sheet's, where the foundation laid its template (spec 0026).
+    if (task === "view" && record !== null) {
+      found.proposal.pattern = record;
+      found.reasons.pattern = "the template of the record sheet the foundation laid";
+    }
     proposal[task] = found.proposal;
     if (found.proposal.surface === null) {
       open.push(`There is no surface to propose: ${found.reasons.surface} (for ${task}).`);
@@ -555,7 +571,14 @@ export function structureFactsOf(root, asked = {}, callKeys = {}) {
   };
   const ownRow = (pair) =>
     rows.find((item) => String(item.entity) === pair.entity && String(item.task) === pair.task);
-  const repository = repositoryQuestion(known, { rows, patterns, raw, everyRow, ownRow });
+  const repository = repositoryQuestion(known, {
+    rows,
+    patterns,
+    record: recordTemplateOf(root),
+    raw,
+    everyRow,
+    ownRow,
+  });
   const pairs = chosen.map((pair) => {
     const row = ownRow(pair);
     const problems = row ? structureRowProblems(row, pair.via).problems : [];

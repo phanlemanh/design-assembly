@@ -3783,8 +3783,10 @@
       "plan": "keep",
       "opened": "2026-11-20",
       "where": ["spec", "d0069", "d0157"],
-      "status": "open",
-      "note": "The screen kinds socket has no plug of its own: the page of a kind of screen is written by hand with a person. Kept on the owner's word (d0157): a socket with no plug is the plugin's scope, not a fault; reopened when a repository needs that socket or the owner opens a specification for it."
+      "status": "closed",
+      "note": "The screen kinds socket has no plug of its own: the page of a kind of screen is written by hand with a person. Kept on the owner's word (d0157): a socket with no plug is the plugin's scope, not a fault; reopened when a repository needs that socket or the owner opens a specification for it.",
+      "closed": "2026-12-04",
+      "closed_by": "spec 0026, built in item 26.6 (plugin 0.119.0): the foundation is the default plug of the screen kinds socket. adopt --starter lays the frame, one page for the frame and for each template the screens use, each naming its source (named, running, registry or plugin, the first present winning), and a row of the intake ledger for each need, asking nobody; page-layouts fails where a page names no source or a block the intake ledger lacks. Held by tests/test-starter.mjs, tests/test-patterns.mjs, tests/test-release-parts.mjs and tests/test-capabilities.mjs, seen red before the code (docs/trials/item-26-6-foundation-tests-red-run.txt). Whether the fallback measures better than the 26.4 baseline is for the re-measure of 26.6"
     },
     {
       "id": "capability-screen-brief-has-no-plug",

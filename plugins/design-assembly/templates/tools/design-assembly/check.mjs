@@ -67,6 +67,7 @@ import {
   unrecordedLine,
 } from "./choose-first.mjs";
 import { readIntakeLedger } from "./intake-ledger.mjs";
+import { FOUNDATION_KEY } from "./template-sources.mjs";
 import { SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
   kindsProblem,
@@ -1376,6 +1377,11 @@ const KINDS = {
         check.pages,
         state.files?.[check.ledger] ?? null,
         state.structure ?? null,
+        {
+          intake: state.files?.[LEDGERS.intake.file] ?? null,
+          running: state.theme?.[FOUNDATION_KEY]?.running,
+          named: state.theme?.[FOUNDATION_KEY]?.named,
+        },
       );
     },
     // No page at all: every screen is left without a kind.

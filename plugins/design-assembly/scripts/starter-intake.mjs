@@ -82,11 +82,15 @@ export function starterRows(
 
 // The files that write those rows into the ledger: one call for a ledger kept as one file, one new
 // file per row for a ledger kept as one file per block. Nothing when there is no row.
-export function starterIntakeFiles(root, file, rows) {
-  if (rows.length === 0) return {};
+export function starterIntakeFiles(root, file, rows, before = []) {
+  if (rows.length === 0 && before.length === 0) return {};
   const spelled = readIntakeLedger(ledgerText(root, file))?.spelled ?? spellingOf({});
-  if (readFragments(root, file, "intake") === null) {
-    return ledgerWith(root, file, "blocks", rows, spelled);
-  }
-  return Object.assign({}, ...rows.map((row) => ledgerWith(root, file, "blocks", [row], spelled)));
+  const blocks =
+    rows.length === 0
+      ? {}
+      : readFragments(root, file, "intake") === null
+        ? ledgerWith(root, file, "blocks", rows, spelled)
+        : Object.assign({}, ...rows.map((row) => ledgerWith(root, file, "blocks", [row], spelled)));
+  if (before.length === 0) return blocks;
+  return { ...blocks, ...ledgerWith(root, file, "before", before, spelled, blocks) };
 }

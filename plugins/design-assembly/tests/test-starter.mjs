@@ -15,6 +15,15 @@ import { fileURLToPath } from "node:url";
 
 import { BORN, LEDGERS, missingAtBirth } from "../templates/tools/design-assembly/contract.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { readIntakeLedger } from "../templates/tools/design-assembly/intake-ledger.mjs";
+import { frontMatter } from "../templates/tools/design-assembly/screens.mjs";
+import {
+  bornFloor,
+  cleanupFoundation,
+  pagesOf,
+  questionsOf,
+  starterOn,
+} from "./helpers/foundation-repo.mjs";
 import { blueprint, own, REGISTRY, SOURCE } from "./helpers/guided-repo.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +34,7 @@ const STATUS = path.join(PLUGIN, "scripts/status.mjs");
 
 const made = [];
 after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+after(cleanupFoundation);
 
 function folder(files) {
   const dir = mkdtempSync(path.join(tmpdir(), "design-assembly-starter-"));
@@ -77,7 +87,8 @@ test("the contract says of every ledger whether a repository has it from birth",
     assert.ok(Object.values(BORN).includes(ledger.born), `${kind}: born is ${ledger.born}`);
   }
   // The ones a person's first entry brings: a block taken in, a data model's columns, a part, an
-  // answer of the guide, a source, a page about a kind of screen.
+  // answer of the guide, a source. The pages of the kinds of screen come with the floor (spec 0026):
+  // the plugin's owned frame and templates, where no other source gives them.
   const later = Object.keys(LEDGERS).filter((kind) => LEDGERS[kind].born === BORN.firstEntry);
   assert.deepEqual(later.sort(), [
     "blueprint",
@@ -85,7 +96,6 @@ test("the contract says of every ledger whether a repository has it from birth",
     "conform",
     "intake",
     "parts",
-    "screen-kinds",
     "sources",
     "structure",
   ]);
@@ -290,4 +300,46 @@ test("status says when none of the ledgers from birth is there yet, and how to l
     status.stdout,
     /ledgers from birth: none of \d+ is here yet; on a floor, \/design-assembly:adopt --starter lays them/,
   );
+});
+
+// Spec 0026, test 3: the foundation is there before the first screen. On a floor with the library
+// parts the plugin's own templates draw on and no other source of templates, laying the ledgers
+// also lays the application's frame and the record sheet, writes one page for the frame and for
+// each owned template, each naming the plugin as its source, and one row of the catalogue for each
+// need of theirs. The fallback is declared on the pages; nothing about it waits on a person.
+test("spec 0026: a newly born repository gets the frame, a page per owned template and a catalogue row per need, asking nothing", () => {
+  const dir = bornFloor();
+  const result = starterOn(dir);
+  assert.ok([0, 1].includes(result.status), result.stderr);
+  // The frame and the record sheet are laid as code.
+  for (const file of ["src/components/app-frame.tsx", "src/components/record-panel.tsx"]) {
+    assert.ok(existsSync(path.join(dir, file)), file);
+  }
+  // One page for the frame and for each owned template, each naming the plugin as its source.
+  const pages = pagesOf(dir);
+  for (const name of ["app-frame", "list", "record-sheet"]) {
+    assert.ok(name in pages, `${name}: ${Object.keys(pages).join(", ")}`);
+    const head = frontMatter(pages[name]);
+    assert.equal(head.nhom, name);
+    assert.equal(head.khuon?.source?.kind, "plugin", name);
+    assert.ok(head.khuon.source.need, name);
+  }
+  // One row of the catalogue for each need of the frame and the templates.
+  const ledger = readIntakeLedger(text(dir, "design/intake.yaml"));
+  const needs = (ledger?.blocks ?? []).map((block) => block.need);
+  for (const need of [
+    "application-frame",
+    "open-one-record",
+    "table-by-column-type",
+    "list-load-retry-filter",
+  ]) {
+    assert.ok(needs.includes(need), `${need}: ${needs.join(", ")}`);
+  }
+  // No question about the frame or a template: the fallback is declared, not asked.
+  const asked = questionsOf(dir).filter((row) =>
+    /frame|template|pattern|screen-kind|record/i.test(`${row.item ?? ""} ${row.question ?? ""}`),
+  );
+  assert.deepEqual(asked, []);
+  const checked = check(dir);
+  assert.equal(checked.status, 0, checked.stderr);
 });

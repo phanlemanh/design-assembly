@@ -28,6 +28,7 @@ import {
 } from "./principles.mjs";
 import { STAMP, stampText } from "./stamp.mjs";
 import { starterIntakeFiles, starterRows } from "./starter-intake.mjs";
+import { FOUNDATION_KEY } from "../templates/tools/design-assembly/template-sources.mjs";
 import { branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
 import {
   FILES,
@@ -689,6 +690,10 @@ export function tokensFile(target) {
 // The folder that holds the repository's components: where its component settings say, else the
 // usual place.
 export function componentsFolder(target) {
+  // At the root of a workspace (spec 0026, answer 1a) the library is the member the tool data
+  // names: its folder, from the root.
+  const member = priorTheme(target)?.workspace?.library ?? null;
+  if (member) return path.posix.join(member, componentsFolder(path.join(target, member)));
   return libraryFolders(target)[0] ?? COMPONENTS_FOLDER;
 }
 
@@ -705,9 +710,12 @@ function priorTheme(target) {
 // The component manifest for the source as it is, with its ledger row and its check; or why it
 // is left alone. `nothing` means the repository has no components to list.
 export function componentsPlan(target, alreadyHeld, pending = {}) {
+  // At the root of a workspace (spec 0026, answer 1a) the components of every member are listed:
+  // the whole root is read.
+  const member = priorTheme(target)?.workspace?.library ?? null;
   const folder = componentsFolder(target);
   // Components of the repository's own sit beside the library's folder, and are listed too.
-  const own = ownFolder(folder);
+  const own = member ? "." : ownFolder(folder);
   const read = own ?? folder;
   // `pending` holds files about to be written: a component installed in the same run is listed.
   const arriving = Object.entries(pending).filter(([file]) => file.startsWith(`${read}/`));
@@ -715,12 +723,16 @@ export function componentsPlan(target, alreadyHeld, pending = {}) {
   if (!Object.keys(sources).some((name) => name.startsWith(`${folder}/`))) return { nothing: true };
   // Another library's folder, installed from a second registry, is a library too. Where the
   // library shares its folder with the repository's own components, its parts are its files.
-  const others = libraryFolders(target).filter((item) => item !== folder);
+  const others = member ? [] : libraryFolders(target).filter((item) => item !== folder);
   const parts = own ? null : libraryParts(target);
   // The folder `@/` stands for: said in the check only where it is not the usual one.
   const { folder: source } = sourceFolder(target);
   const away = source === DEFAULT_FOLDER ? {} : { source };
-  const options = { library: parts ?? [folder, ...others], pages: readPages(target), ...away };
+  const options = {
+    library: parts ?? [folder, ...others],
+    pages: pagesWith(target, pending),
+    ...away,
+  };
   const file = socket(target, "registry") ?? REGISTRY;
   const full = path.join(target, file);
   const before = existsSync(full) ? readFileSync(full, "utf8") : null;
@@ -864,20 +876,75 @@ const TOAST_PARTS = (folder) => ({
   "app-frame.test.tsx.template": "tests/frame.test.tsx",
 });
 
+// The pages of the kinds of screen, with those this run is about to write.
+function pagesWith(target, pending = {}) {
+  const arriving = Object.entries(pending).filter(
+    ([file]) => path.posix.dirname(file) === KINDS_FOLDER && file.endsWith(".md"),
+  );
+  return { ...readPages(target), ...Object.fromEntries(arriving) };
+}
+
+// Where a piece goes at the root of a workspace (spec 0026, answer 1a): what is not the library's
+// goes to the first application the root declares, its tests and modules with it.
+function inApplication(target, file) {
+  const space = priorTheme(target)?.workspace;
+  if (!file || !space?.library || file.startsWith(`${space.library}/`)) return file;
+  const app = Array.isArray(space.apps) ? space.apps[0] : null;
+  return app ? path.posix.join(app, file) : file;
+}
+
 // Where a template of the starter kit goes in a repository: the place the guide writes it, from
 // the folder of its components. Null for a template the guide does not place.
 export function ownedFileOf(target, template) {
   const folder = componentsFolder(target);
   const placed = { ...OWNED, ...ROW_PARTS, ...RECORD_PARTS }[template];
-  return placed ? placed(folder) : (TOAST_PARTS(folder)[template] ?? null);
+  return inApplication(target, placed ? placed(folder) : (TOAST_PARTS(folder)[template] ?? null));
 }
 
-// The rows of the intake ledger for the pieces of the starter kit, in the ledger the gate reads.
-function starterIntakePlan(target, files, layout) {
+// The files of the starter kit that answer one need of the foundation (spec 0026), as the guide
+// lays them, each the text it lays: the frame with the toast it draws, the record sheet with the
+// line that says how a record opens, the table by column type and what every list shares.
+const FOUNDATION_PIECES = {
+  "application-frame": (folder) => TOAST_PARTS(folder),
+  "open-one-record": (folder) =>
+    Object.fromEntries(Object.entries(RECORD_PARTS).map(([name, place]) => [name, place(folder)])),
+  "table-by-column-type": (folder) =>
+    Object.fromEntries(Object.entries(OWNED).map(([name, place]) => [name, place(folder)])),
+  "list-load-retry-filter": (folder) =>
+    Object.fromEntries(
+      ["list.ts.template", "list.test.tsx.template"].map((name) => [name, ROW_PARTS[name](folder)]),
+    ),
+};
+export function foundationPieceFiles(target, need, layout) {
+  const placed = FOUNDATION_PIECES[need]?.(componentsFolder(target)) ?? {};
+  return Object.fromEntries(
+    Object.entries(placed).map(([name, file]) => {
+      const text = readFileSync(path.join(PLUGIN, "templates/owned", name), "utf8");
+      const place = inApplication(target, file);
+      return [place, name === RECORD_TEMPLATE && layout ? withRecordLayout(text, layout) : text];
+    }),
+  );
+}
+
+// The intake ledger the gate reads: the one the check of the ledgers' shapes names, or the usual.
+function intakeFileOf(target) {
   const named = priorTheme(target)?.checks?.["ledger-shapes"];
-  const file =
+  return (
     (Array.isArray(named) ? named.map((check) => check?.ledgers?.intake).find(Boolean) : null) ??
-    LEDGERS.intake.file;
+    LEDGERS.intake.file
+  );
+}
+
+// Rows of the intake ledger written as they are, in the ledger the gate reads: the blocks the
+// foundation picked from a registry, and the running sources among what was made before (spec 0026).
+export function intakeRowsPlan(target, rows, before = []) {
+  return starterIntakeFiles(target, intakeFileOf(target), rows, before);
+}
+
+// The rows of the intake ledger for the pieces of the starter kit, in the ledger the gate reads,
+// with the `extra` rows given beside them, and the `before` rows of what was made before.
+export function starterIntakePlan(target, files, layout, extra = [], before = []) {
+  const file = intakeFileOf(target);
   const asLaid = (template) => {
     const text = readFileSync(path.join(PLUGIN, "templates/owned", template), "utf8");
     return template === RECORD_TEMPLATE && layout ? withRecordLayout(text, layout) : text;
@@ -894,7 +961,7 @@ function starterIntakePlan(target, files, layout) {
     asLaid,
     onMain,
   });
-  return starterIntakeFiles(target, file, rows);
+  return starterIntakeFiles(target, file, [...rows, ...extra], before);
 }
 
 // The data table layer: the repository's column types, the file code reads, the rows and checks
@@ -1008,9 +1075,10 @@ export function columnsPlan(target, { starter, code }) {
 // screen declares, that no screen writes its own words, and that an error message has both of its
 // parts. A rule the repository does not meet today gets no row: it is listed under `failing`.
 // `starter` writes the list of required states when the repository has none.
-export function patternsPlan(target, { starter, code = false }) {
+export function patternsPlan(target, { starter, code = false, pending = {} }) {
   const read = (file) =>
     existsSync(path.join(target, file)) ? readFileSync(path.join(target, file), "utf8") : null;
+  const pages = pagesWith(target, pending);
   const folder = componentsFolder(target);
   const skip = [...libraryParts(target), "src/generated/"];
   const sources = readFolder(target, "src");
@@ -1030,7 +1098,7 @@ export function patternsPlan(target, { starter, code = false }) {
   // repository that keeps fragments is never given the one file again.
   let ledgerText = screensText(target, SCREEN_LEDGER);
   if (registry !== null && ledgerText === null && starter) {
-    ledgerText = renderScreenLedger(ledgerFromCode(registry, readPages(target), sources));
+    ledgerText = renderScreenLedger(ledgerFromCode(registry, pages, sources));
     files[SCREEN_LEDGER] = ledgerText;
   }
   const withLedger = ledgerText === null ? {} : { ledger: SCREEN_LEDGER };
@@ -1043,7 +1111,7 @@ export function patternsPlan(target, { starter, code = false }) {
       "screen-ledger",
       shape.length > 0
         ? shape.slice(0, 3).join("; ")
-        : screenLedgerProblem(ledgerText, registry, readPages(target), ledgerName),
+        : screenLedgerProblem(ledgerText, registry, pages, ledgerName),
       {
         what: `${ledgerName} lists the screens ${SCREENS} lists, each of a described kind`,
         row: {
@@ -1400,7 +1468,10 @@ const ROUTES = "tests/e2e/routes.ts";
 // checked at the widths a person listed. `starter` writes the list of widths when the repository
 // has none; `code` installs the browser test that reads it. What a kind's page says is a person's:
 // no page is ever written here.
-export function templatesPlan(target, { starter, code = false, pending = {}, layout = null }) {
+export function templatesPlan(
+  target,
+  { starter, code = false, pending = {}, layout = null, foundation = null },
+) {
   const read = (file) =>
     file in pending
       ? pending[file]
@@ -1427,8 +1498,13 @@ export function templatesPlan(target, { starter, code = false, pending = {}, lay
   };
 
   const registry = read(SCREENS);
-  const pages = readPages(target);
-  const sources = readFolder(target, "src");
+  const pages = pagesWith(target, pending);
+  const sources = {
+    ...readFolder(target, "src"),
+    ...Object.fromEntries(
+      Object.entries(pending).filter(([file]) => file.startsWith("src/") && /\.[jt]sx$/.test(file)),
+    ),
+  };
   // The ledger this run is about to write, else the one on disk in whichever shape it is kept.
   const ledgerText =
     SCREEN_LEDGER in pending ? pending[SCREEN_LEDGER] : screensText(target, SCREEN_LEDGER);
@@ -1443,6 +1519,14 @@ export function templatesPlan(target, { starter, code = false, pending = {}, lay
       KINDS_FOLDER,
       ledgerText,
       readStructure(target),
+      {
+        intake:
+          LEDGERS.intake.file in pending
+            ? pending[LEDGERS.intake.file]
+            : screensText(target, LEDGERS.intake.file, "intake"),
+        running: foundation?.running ?? priorTheme(target)?.[FOUNDATION_KEY]?.running,
+        named: foundation?.named ?? priorTheme(target)?.[FOUNDATION_KEY]?.named,
+      },
     );
     propose("page-layouts", problem, {
       what: `every screen of ${SCREENS} is of one kind, and each kind has its page under ${KINDS_FOLDER}`,

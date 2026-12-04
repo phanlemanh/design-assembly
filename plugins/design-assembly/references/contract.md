@@ -35,7 +35,7 @@ a screen kind, must have its shape.
 | `intake`       | `design/intake.yaml`             | Which need got which block, from where, approved by whom, when                       | The round that takes the block in, once                                              | first entry | 1     |
 | `sources`      | `design/sources/<id>.json`       | Which outside libraries and fonts come in, at which pin                              | A person, the pinning tool, `font-source`                                            | first entry | 1     |
 | `conform`      | `design/conform/<need>.json`     | What an outside item brought, how it was conformed, what is let off                  | A person, until the conform command                                                  | first entry | 1     |
-| `screen-kinds` | `design/patterns/<kind>.md`      | How a screen of each kind is built                                                   | A person                                                                             | first entry | none  |
+| `screen-kinds` | `design/patterns/<kind>.md`      | How a screen of each kind is built                                                   | A person, or the foundation for the plugin's owned templates                         | yes         | none  |
 
 ### decisions
 
@@ -696,15 +696,48 @@ template it sits, in the page's own words) and `files` (a glob or a list of glob
 fill it). A page without them is read as before; `page-layouts` reads them where they are, as
 `checks.md` says.
 
+The template's source (spec 0026) is the third key of that part: `source`, a map with `kind`, one
+of `named` (the source the owner named), `running` (the repository's running code), `registry` (a
+registry the repository declares and the owner did not name) and `plugin` (the plugin's owned
+template, the fallback), in the order the foundation walks them, the first present winning; and
+`need` (the need of the intake ledger it answers), `block`, `registry`, `file` and `pin`, each where
+it applies. `don_vi: phan-tu` marks the page of a part every screen draws, the frame and the record
+sheet, whose `mau_dang_chay` names the file that draws it rather than a screen. Once one page names
+a source, the foundation is laid: from then on `page-layouts` fails where a page names none, unless
+the tool data lists it under `foundation.running` as a page the repository had before and keeps
+byte for byte, and where a page names a block that has no row in the intake ledger. A page from
+before the foundation is read as it was.
+
+### The foundation
+
+`adopt` lays the foundation before the first screen (spec 0026): the frame, a page for the frame
+and for each template the screens use (at least the list and the record sheet), and a row of the
+intake ledger for each need of theirs, asking nobody. Each need takes the first source present: the
+registry the owner named with `adopt --named`, one the library's settings declare, kept as
+`foundation.named` in `design/theme.json` (its block in the intake ledger, else its nearest block
+installed); the repository's own frame and the pages it already has; a registry the library's
+settings declare, the same way, the machine picking the nearest installed block of its pinned
+catalog and declaring it; and last, with `--starter` only, the plugin's owned templates, each
+fallback said in the run and declared on its page. A page of the repository's own answers its need
+whatever its name (`record-sheet` or `ngan-ban-ghi` for the record sheet, `app-frame` for the
+frame) and is kept byte for byte. A running source, the repository's own frame or a page it already
+has, gets a row under `before` in the intake ledger: the component's name, its file (the component's,
+not the page's), the need and why; none where the ledger answers the need already. A page whose source is `named` names the registry
+`foundation.named` keeps. At the root of a workspace of packages, adopting writes the one `design/`
+folder there and `design/theme.json` names the members (answer 1a): `workspace`, with `library`,
+the package that keeps the component library, and `apps`, those that keep screens; the component
+ledger covers every member, and the plugin's tests and modules go to the first application.
+
 ## From birth
 
 A ledger marked **yes** is there from the day a repository is born: once the floor is laid,
 `adopt --starter` lays it without asking anyone (the decisions, tokens and components as adopting
-always writes them, the others in the form the guide starts from), and `status`
+always writes them, the pages of the templates as the foundation writes them, the others in the
+form the guide starts from), and `status`
 names each one that is missing on the line of the rhythm "the repository is born". A ledger marked
 **first entry** comes with its first entry, which only a person or a later round brings: the
 person's first answer, a block taken in, a data model's columns, a part, a source, an item taken
-down, a page about a kind of screen. Its absence is not a gap. The mark is `born` in the contract, `with-the-floor` or
+down. Its absence is not a gap. The mark is `born` in the contract, `with-the-floor` or
 `with-its-first-entry`, and is read at the contract's own paths.
 
 ## Not a ledger: the core of a family
