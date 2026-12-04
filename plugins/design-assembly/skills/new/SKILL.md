@@ -276,10 +276,9 @@ the repository already holds, with `node <plugin>/scripts/font-source.mjs --targ
 "<name>"` and one of: `--package <name>`, a package the repository's lockfile already pins (the
 row takes the pinned version); or `--files <path>,<path>`, font files already in the repository
 (each is hashed where it is). A font that is neither: say that the person installs the package or
-puts the files in the repository first, and stop there. The row has no licence: ask the owner for
-the licence the font is used under, show what the command printed the lockfile states, and never
-write a licence yourself. Until the licence is in the row the font cannot be chosen, the sheet
-leaves it out and says why, and `status` names the licence as the next step.
+puts the files in the repository first. The command records the licence the installed package
+states, with where it read it (`licence_from`), or «không nêu» and where it looked; nobody is asked
+a licence (spec 0028), and you write none yourself.
 
 A letter is the person's answer: write `text_font` and `heading_font` to
 `layers.foundations.choice`, and beside them who answered and when,
@@ -299,17 +298,17 @@ and no file is made. Never draw, generate or fetch a mark, and never offer a let
 from the name: that is a brand decision nobody gave.
 
 With one or more, ask one question: the floor's text (`text`) or a row (`source:<id>`). Name each
-row with its files, their roles and variants, and whether it can be chosen: a row whose licence is
-not written, or whose files no longer match their pin, cannot, and the guide refuses it. The mark is
+row with its files, their roles and variants, and whether it can be chosen: a row whose files no
+longer match their pin cannot, and the guide refuses it. The mark is
 the owner's to choose: recommend nothing, and put the question to the owner. Their answer goes to
 `layers.foundations.choice.mark`, with `answered.mark`, `{ "by": "<their name>", "on": "<today>" }`.
 
 A mark the repository keeps and the ledger lacks comes in through its row: `node
 <plugin>/scripts/logo-source.mjs --target <repo> --file <path>:<role>:<variant>`, once per file,
 for files already in the repository (roles `mark`, `wordmark`, `lockup-horizontal`,
-`lockup-vertical`, `favicon`, `app-icon`; variants `color`, `mono`, `inverse`). The row has no
-licence: ask the owner who holds the right to use the mark and where it may be used, and write
-their words into the row's `licence`; never write one yourself.
+`lockup-vertical`, `favicon`, `app-icon`; variants `color`, `mono`, `inverse`). A mark the
+repository keeps is its asset, as its code is: the command writes the row's licence by that rule
+(`licence_from`), and nobody is asked about it.
 
 A mark an outside plug of the brand assets socket built, once the owner chose it, comes in from
 the package it left: `node <plugin>/scripts/logo-source.mjs --target <repo> --package <folder>`. The
@@ -317,9 +316,8 @@ command reads the package's `manifest.json`, compares every file with the hash i
 a package that does not match; the row says which plug made the mark and on which day. Never write
 who chose the mark yourself: the command reads it from the owner's answer on the waiting list. A
 mark built in the repository this way is the repository's asset, as its code is: the command
-writes the row's licence by that rule and says so in the row (`licence_from`). Ask the owner for
-no sentence about the right to use it, and write none; that sentence is asked only for a mark
-brought in with `--file`.
+writes the row's licence by that rule and says so in the row (`licence_from`); nobody is asked
+about it.
 
 ### The neutral family and the status tones
 
@@ -363,25 +361,21 @@ A brand that has its own colour for a status tone gives it under
 you. The guide writes the colour as given, adds the row `brand-exceptions`, and measures it like
 every role: below the threshold it refuses, and says the ratio.
 
-### The sidebar, the chart roles and the font's licence
+### The sidebar and the chart roles
 
 Then the two questions of the table of colour roles that no sheet draws, each once, in words
 (`status.mjs --roles` prints the table; `references/color-roles.json` has each question's
 `question`, `recommended` and `why`): `color-roles-sidebar`, whether the sidebar's primary, its
 text and its ring follow the primary colour or are kept from the floor; and `color-roles-chart`,
-whether the five chart roles are kept from the floor. Ask them here, before the final review, not
-in the build step: the build does not stop. Recommend what the table recommends and give its
+whether the five chart roles are kept from the floor. They go on the one sheet of the final review
+(`/design-assembly:decide` lists them as cards), not in the build step: the build does not stop. Recommend what the table recommends and give its
 `why`. The person's words are their answer: write it under `layers.foundations.roles.<question>`,
 `{ "source": "follows" | "floor", "by": "<their name>", "on": "<today>" }`, the source the question
 takes. A question the person leaves open waits on the owner; say so, and say which roles keep the
 floor's value until then.
 
-The typeface the person chose may need a row of the sources ledger that the build writes without
-its licence: the floor's own font, or a font the repository loads from a package or from files.
-Ask the licence now, beside these two: show what the lockfile states for the font's package (its
-`license` entry), and ask the licence the font is used under. Write nothing yet. After the build
-writes the row (step 6, `adopt.mjs` proposes it), put the person's words into its `licence`, as
-they gave them, then run `make design-assembly`. Never write a licence they did not give.
+The typeface the person chose may need a row of the sources ledger: the build writes it (step 6,
+`adopt.mjs` proposes it) with the licence the package states, or «không nêu». Nobody is asked.
 
 ### How a record opens
 
@@ -420,12 +414,17 @@ Then run the preview again, `apply.mjs --target <repo> --dry-run`, and show:
   color had to move;
 - the type scale and the corner radius, and any note about small type sizes;
 - the typeface, the neutral family, the status tones, and the owner's word for each question of
-  the table of colour roles, with any question still open and the licence of a font, if asked;
+  the table of colour roles, with any question still open;
 - the files that would be created or updated.
+
+Every card still open is on one sheet: run `/design-assembly:decide` and put that sheet to the
+person, all at once, never a question outside it.
 
 On approval, set `status: approved`. The approval is the person's: never set it for them. If the
 person wants another colour or level instead, change that layer, keep `status: designing`, and show
-the preview again.
+the preview again. When nobody is there at the final review, do not stop at the draft (spec 0028):
+set `status: unreviewed` and build. The stylesheet then says «máy chọn, chưa ai duyệt», the cards
+wait on the sheet, and once the owner answers, the guide applies again.
 
 ## 6. Build without stopping
 
@@ -475,15 +474,13 @@ the preview again.
    one set and not two. Put it to the person: take it, or name another. It installs nothing: a set
    the lockfile does not pin is installed the way the repository installs a package, then its row
    is written with `--recommended` (or `--package <name>` for another set, `--folder <path>` for
-   icons kept as files). Which set the product takes is the owner's call, never yours: where the
-   owner has not kept it, the command writes one question about it on the waiting list
-   (`icon-set:<id>`) and says `owner: asked in …`. Stop there, put that question to the owner
-   with the decision sheet, and go on once they keep it; a branch that adds the row is red at the
-   gate until then. A set the owner refused gets no row. The licence of a package is the one the
-   installed package declares: the command writes it into the row and says where it was read, so
-   ask nobody for it. Only where the command prints `next: write the licence …` (the package is
-   not installed or declares none, or the icons are files of the repository), ask the owner for
-   it and write their words into the row's `licence`; never write one yourself. Where the gate
+   icons kept as files). Which set the product takes is the owner's call, never yours: `init`
+   put its card (`icon-set:<id>`) on the one sheet before the build, so the owner answered it at
+   the final review and the command says `chosen: by …`. Where the card still waits, the command
+   says so and goes on: the build does not stop, and a branch that adds the row is red at the gate
+   until the owner keeps it. A set the owner refused gets no row. The command records the licence
+   the installed package states, with where it was read, or «không nêu» and where it looked;
+   nobody is asked a licence. Where the gate
    is installed, the row answers `icons` and the gate holds, from then on, that the code takes
    its icons from it: read out any `gate: red today:` line.
 3. `make format`, then `make design-assembly`. Then the repository's own `make check`.
@@ -588,12 +585,11 @@ answers <question>`: that pair is the floor's, below the threshold, and becomes 
     installed, say that the rule stands and the module that tells a failure is not there yet.
 13. The system itself. Repeat the lines for `tier-direction` and `escapes`. The guide wrote
     `design/parts.json`, the parts of the code from the top down, once a kind of screen was
-    described; read the parts out and ask whether the order is right, because the list is the
-    person's from now on. A `note:` for `tier-direction` names an import that goes against the
-    order today: no check was added, and moving the shared code is the repository's work.
-    The guide also wrote `design/escapes.md` with no line. Say what it is for: when anyone finds
-    a fault that every check let through, a line goes in before the fix. Say plainly that no tool
-    can tell a fault was left out, and that the audit calls an empty record what it is.
+    described: the order is the plugin's recommendation, declared, not asked (spec 0028); the
+    list is the person's to change from now on. A `note:` for `tier-direction` names an import that
+    goes against the order today: no check was added, and moving the shared code is the
+    repository's work. The guide also wrote `design/escapes.md` with no line: a fault every check
+    let through gets a line there before the fix. Do not stop to introduce it.
 14. Repeat the `target size:` line the script printed: the smallest control and the controls it
     could not measure. If it printed a note instead, some controls are below what the conformance
     level asks and no check was added: name them, and say that the components change first or the
@@ -601,7 +597,11 @@ answers <question>`: that pair is the floor's, below the threshold, and becomes 
 
 ## 7. Finish
 
-Offer one commit. Then a short summary: what was decided, the three numbers and what they do not
+The setup is one change (spec 0028): run `node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target
+<repo> --finish`. It makes one commit of every file the setup wrote, with the first entry of
+`design/release-notes.md`, on `design-assembly/setup` when the repository stands on its default
+branch; a file someone else changed meanwhile stays out and is named. It never pushes. Make no
+other commit during the setup. Then a short summary: what was decided, the three numbers and what they do not
 measure (whether the result looks good), what is not built yet, and that running this guide again
 with the same answers changes nothing. A source color Claude proposed is a placeholder, not a brand
 decision: say so in the summary.

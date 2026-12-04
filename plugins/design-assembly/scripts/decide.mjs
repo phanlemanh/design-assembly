@@ -64,12 +64,16 @@ import {
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { ROW_CHOICES, writeFiles, writtenFiles } from "./apply.mjs";
 import { branchOf } from "./brief-branch.mjs";
-import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
+import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
+import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
 import { principleOfRow } from "./principles.mjs";
 import { status } from "./status.mjs";
 import { TOOL_COPY } from "./stamp.mjs";
 import { toolPredates } from "./tool-knows.mjs";
 import { listLines, listsPart, markQuiet, READING, verdictsOf } from "./verdict.mjs";
+
+// What this command says to a person keeps the codes of the plugin's limits with the machine.
+const finish = speaking(finishText);
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const json = (file) => JSON.parse(readFileSync(path.join(PLUGIN, file), "utf8"));
@@ -663,7 +667,7 @@ export function report(result) {
     .map((item) => item.id);
   if (open.length > 0) {
     lines.push(
-      `  refused or given another answer, and no command changes anything for it yet (limit decide-records-a-refusal-and-changes-nothing): ${open.join(", ")}`,
+      `  refused or given another answer, and no command changes anything for it yet${limitsShown() ? " (limit decide-records-a-refusal-and-changes-nothing)" : ""}: ${open.join(", ")}`,
     );
   }
   if (questions.length > 0) {
@@ -679,7 +683,12 @@ export function report(result) {
   const blind = LIMITS.filter((limit) => limit.area === "decide" && limit.status === "open");
   lines.push(
     "",
-    `decide does not see: ${blind.map((limit) => limit.id).join(", ")} (${LIMITS_FILE})`,
+    blindLine(
+      "decide does not see",
+      blind.map((limit) => limit.id),
+      LIMITS_FILE,
+      limitsShown(),
+    ),
   );
   return `${lines.join("\n")}\n`;
 }
@@ -809,6 +818,7 @@ const FLAGS = {
   "--choice": "list",
   "--split": "switch",
   "--dry-run": "switch",
+  [LIMITS_FLAG]: "switch",
 };
 const ASKING = [
   "--recommend",

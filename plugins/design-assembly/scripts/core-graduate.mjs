@@ -189,7 +189,6 @@ export function grantGraduation(core, proposal, request) {
     on,
     why: grantReason(proposal, why),
     adapters: request.adapters ?? [],
-    licenceAllows: request.licenceAllows === true,
     dryRun,
   });
   return { kind: GRADUATION, chosen, decided, call, promoted, files: promoted.files ?? [] };

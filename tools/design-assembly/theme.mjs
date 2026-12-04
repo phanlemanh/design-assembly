@@ -9,6 +9,10 @@ import { themeDeclarations } from "./styles.mjs";
 export const START = "/* design-assembly:tokens:start";
 export const END = "/* design-assembly:tokens:end */";
 const HEADER = `${START} - generated from design/blueprint.json. Do not edit: run the guide again. */`;
+// What the block says when the machine chose its values at setup and nobody reviewed them yet
+// (spec 0028, choice 2a): the owner's cards wait on the decision sheet, and the guide applies again.
+export const UNREVIEWED = "máy chọn, chưa ai duyệt";
+const UNREVIEWED_LINE = `/* ${UNREVIEWED}: the machine chose these values at setup; the owner's cards wait on /design-assembly:decide */`;
 
 // What each conformance level asks, from WCAG 2.2: the contrast ratio of text (1.4.3, 1.4.6) and
 // of non-text parts such as a focus ring (1.4.11), and the target size of a control in CSS pixels
@@ -293,6 +297,7 @@ export function buildTheme(inputs, css, context = {}) {
     radius: cornerRadius === undefined ? null : CORNER_RADII[cornerRadius],
     type: typeScale === "modular" ? modularScale(typeRatio) : null,
     fonts: fontValues(inputs, css, context),
+    unreviewed: inputs.unreviewed === true,
   };
 }
 
@@ -306,7 +311,7 @@ export const neutralValue = (value) =>
 
 // The block as it sits at the end of the stylesheet. Written the way Prettier leaves CSS.
 export function renderBlock(theme) {
-  const lines = [HEADER];
+  const lines = [HEADER, ...(theme.unreviewed ? [UNREVIEWED_LINE] : [])];
   theme.modes.forEach((mode, index) => {
     lines.push(`${mode.selector} {`);
     if (index === 0) {

@@ -6,9 +6,12 @@
 // repository and the plugin's files; it calls no model and no network, and it answers nothing for
 // anyone. What a session holds, the skill that runs it lists and passes in: the names of its skills
 // and servers, matched here to the names the plug files declare, and no other.
+// With --declare (a setup in one sitting, spec 0028) nothing is asked: each socket that would be
+// asked takes its recommendation, written as a row that says it was declared, with a line on the
+// setup's list (`chosen:setup`) that says how to choose again.
 // With --out it writes the overview page of every socket, on the frame every document shares.
 // Usage: node plugs.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]...
-//                       [--session] [--reask SOCKET]...
+//                       [--session] [--reask SOCKET]... [--declare]
 //                       [--on DATE] [--dry-run] [--short] [--json] [--out DIR [--format html|pdf]]
 // Exit: 0 no question waits; 1 a question waits on the owner; 2 a wrong call, a waiting list or a
 // plug file that cannot be read, or a question that recommends what may not be recommended. On 2
@@ -25,6 +28,7 @@ import {
   sourceOfPlug,
 } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import {
+  DECLARED_NOTE,
   isDay,
   questionFile,
   readWaiting,
@@ -33,6 +37,7 @@ import {
 import { RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
 import { builderPlugs, withPlugSection } from "./builder-plugs.mjs";
 import { today } from "./asking.mjs";
+import { setupLine, setupListFile } from "./setup-declared.mjs";
 import {
   fallbackOf,
   NO_SESSION,
@@ -364,6 +369,48 @@ function goneOf(board, caps, listed) {
   };
 }
 
+// Writes rows into the decision ledger among `files`, and the rules page's plug section with them;
+// gives the rows the ledger then holds.
+function writeRows(root, files, rows, added, dropped, caps) {
+  // Read as text, so that every byte of the rows already there is kept.
+  const full = path.join(root, DECISIONS);
+  const ledger = existsSync(full) ? readFileSync(full, "utf8") : null;
+  files[DECISIONS] = mergeLedger(ledger, added, dropped);
+  const now = [...rows, ...added].filter((row) => !dropped.includes(String(row.id)));
+  // The rules page says the plugs a builder meets as soon as their rows are written (spec 0027):
+  // its plug section only, where the repository has the page.
+  const rules = path.join(root, RULES_PAGE);
+  if (existsSync(rules)) {
+    const page = readFileSync(rules, "utf8");
+    const said = withPlugSection(page, builderPlugs(now, caps));
+    if (said === page) delete files[RULES_PAGE];
+    else files[RULES_PAGE] = said;
+  }
+  return now;
+}
+
+// The row a socket takes at a setup nobody reviews: its recommendation, declared, not asked; and
+// its line on the setup's list.
+function declaredOf(socket, asked) {
+  const plug = asked.candidates[0].name;
+  const id = plugRowId(socket.id);
+  return {
+    row: {
+      id,
+      layer: "governance",
+      kind: "judgment",
+      source: plugSource(plug),
+      note: DECLARED_NOTE,
+    },
+    line: setupLine({
+      what: `${plug} works the ${socket.name} socket`,
+      where: `decision:${id}`,
+      basis: asked.basis,
+      change: `node plugs.mjs --reask ${socket.id}`,
+    }),
+  };
+}
+
 // What a run does: the answered questions become rows and leave the waiting list; the sockets that
 // can be asked and are not are asked, up to the round. `files` holds the text of every file to
 // write, `removed` the questions to take away.
@@ -371,7 +418,7 @@ function goneOf(board, caps, listed) {
 // chosen plug is then not said to be missing from a session nobody looked at.
 export function plan(
   root,
-  { caps = readCapabilities(), on = today(), session = null, reask = [] } = {},
+  { caps = readCapabilities(), on = today(), session = null, reask = [], declare = false } = {},
 ) {
   const listed = session !== null;
   // How many names of each kind the call gave: said back, so a list read wrongly shows at once.
@@ -409,23 +456,18 @@ export function plan(
     .map((id) => ({ id, chose: before.find((socket) => plugRowId(socket.id) === id)?.chosen }))
     .filter((item) => item.chose)
     .map(({ id, chose }) => ({ id, plug: chose.plug, by: chose.by, on: chose.on }));
+  const ledgerRows = rows;
   if (written.length > 0 || dropped.length > 0) {
-    // Read as text, so that every byte of the rows already there is kept.
-    const full = path.join(root, DECISIONS);
-    const ledger = existsSync(full) ? readFileSync(full, "utf8") : null;
-    const added = written.map((entry) => entry.row);
-    files[DECISIONS] = mergeLedger(ledger, added, dropped);
-    rows = [...rows, ...added].filter((row) => !dropped.includes(String(row.id)));
-    // The rules page says the plugs a builder meets as soon as their rows are written (spec 0027):
-    // its plug section only, where the repository has the page.
-    const rules = path.join(root, RULES_PAGE);
-    if (existsSync(rules)) {
-      const page = readFileSync(rules, "utf8");
-      const said = withPlugSection(page, builderPlugs(rows, caps));
-      if (said !== page) files[RULES_PAGE] = said;
-    }
+    rows = writeRows(
+      root,
+      files,
+      ledgerRows,
+      written.map((entry) => entry.row),
+      dropped,
+      caps,
+    );
   }
-  const board = boardOf(root, caps, rows, session);
+  let board = boardOf(root, caps, rows, session);
   const gone = goneOf(board, caps, listed);
   const waiting = questions.filter((question) => question.answer === undefined);
   const onLadder = onLadderOf(board);
@@ -450,7 +492,21 @@ export function plan(
     .filter((socket) => !settled.has(plugRowId(socket.id)))
     .map((socket) => ({ socket, asked: recommendationOf(socket) }))
     .filter((entry) => entry.asked !== null);
-  const room = Math.max(0, ROUND - open.length);
+  // A setup in one sitting asks none of these: each socket takes its recommendation, which is
+  // declared on the setup's list with how to choose again (spec 0028, mechanism 2).
+  const declared = declare ? toAsk.map(({ socket, asked: one }) => declaredOf(socket, one)) : [];
+  if (declared.length > 0) {
+    const added = [...written.map((entry) => entry.row), ...declared.map((entry) => entry.row)];
+    rows = writeRows(root, files, ledgerRows, added, dropped, caps);
+    const listed = setupListFile(
+      root,
+      declared.map((entry) => entry.line),
+      { on, files },
+    );
+    if (listed) files[listed.file] = listed.content;
+    board = boardOf(root, caps, rows, session);
+  }
+  const room = declare ? 0 : Math.max(0, ROUND - open.length);
   const asked = toAsk.slice(0, room).map(({ socket, asked: one }) => questionOf(socket, one, on));
   if (shared && (asked.length > 0 || answered.length > 0)) {
     throw new Refusal(
@@ -465,7 +521,8 @@ export function plan(
     session_listed: listed,
     session_read: read,
     questions: [...open, ...asked],
-    later: toAsk.slice(room).map(({ socket }) => plugRowId(socket.id)),
+    later: declare ? [] : toAsk.slice(room).map(({ socket }) => plugRowId(socket.id)),
+    declared: declared.map((entry) => entry.line),
     withdrawn,
     reasked,
     rows: written.map((entry) => entry.chose),
@@ -491,6 +548,7 @@ export function carryOut(root, planned, dryRun) {
     withdrawn: planned.withdrawn,
     reasked: planned.reasked,
     rows: planned.rows,
+    declared: planned.declared,
     files: [...writtenFiles(lines), ...removed.map((file) => fileChange(file, "delete"))],
     dry_run: dryRun,
   };
@@ -666,7 +724,7 @@ export function report(result, { short = false } = {}) {
 }
 
 const USAGE =
-  "usage: node plugs.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]... [--session] [--reask SOCKET]...\n" +
+  "usage: node plugs.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]... [--session] [--reask SOCKET]... [--declare]\n" +
   "                      [--on DATE] [--dry-run] [--short] [--json] [--out DIR [--format html|pdf]]\n";
 const FLAGS = {
   ...DOCUMENT_FLAGS,
@@ -678,6 +736,7 @@ const FLAGS = {
   "--short": "switch",
   "--session": "switch",
   "--reask": "list",
+  "--declare": "switch",
 };
 
 // What the session holds, as the call lists it, or null when the call lists no session: --session
@@ -704,6 +763,7 @@ async function main(args) {
     on,
     session: sessionOf(call.flags),
     reask: call.flags["--reask"] ?? [],
+    declare: call.flags["--declare"] === true,
   });
   const result = carryOut(call.target, planned, call.flags["--dry-run"] === true);
   const handed = await handOver(asked, call.target, (origin) => documentOf(result, origin));
@@ -718,6 +778,7 @@ async function main(args) {
       withdrawn: result.withdrawn,
       reasked: result.reasked,
       rows: result.rows,
+      declared: result.declared,
       files: [...result.files, ...(handed.data.files ?? [])],
       dry_run: result.dry_run,
       ...(handed.data.not_written ? { not_written: handed.data.not_written } : {}),

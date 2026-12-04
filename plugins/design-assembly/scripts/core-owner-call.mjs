@@ -1,8 +1,8 @@
 // How the moves of slice 3 of item 7.2 are called and what they print (spec 0016, criteria 21, 23
 // and 24). The core command reads its flags and hands each of these moves here.
 //   --promote NEED   the family's owner promotes a block of a repository's own store into the core:
-//                    0 once written (or it would be); 1 when the block came from an outside source
-//                    whose licence line a person reads first (--licence-allows is their word)
+//                    0 once written (or it would be); the licence line of an outside source is
+//                    recorded as the source states it, or «không nêu», and nobody is asked
 //   --retire ID      the family's owner retires an answer, or a block (--block), from the core: 0
 //   --propose ID     a member proposes upward what it holds otherwise, an answer or a block it
 //                    took from the core and changed (--block): 0 once written, or when the same
@@ -53,27 +53,26 @@ export const OWNER_FLAGS = {
   "--refuse": "value",
   "--replace": "switch",
   "--adapter": "names",
-  "--licence-allows": "switch",
   "--block": "switch",
   "--graduate": "switch",
   "--choose": "value",
 };
 export const OWNER_USAGE =
-  "       node core.mjs --promote NEED|FILE --core DIR --by NAME --why TEXT [--replace] [--adapter KIND]... [--licence-allows] [--on DATE] [--dry-run] [--target DIR] [--json]\n" +
+  "       node core.mjs --promote NEED|FILE --core DIR --by NAME --why TEXT [--replace] [--adapter KIND]... [--on DATE] [--dry-run] [--target DIR] [--json]\n" +
   "       node core.mjs --retire ID [--block] --core DIR --by NAME --why TEXT [--on DATE] [--dry-run] [--json]\n" +
   "       node core.mjs --propose ID [--block] --by NAME --why TEXT [--core DIR] [--on DATE] [--dry-run] [--target DIR] [--json]\n" +
   "       node core.mjs --propose NEED --graduate --by NAME --why TEXT [--core DIR] [--on DATE] [--dry-run] [--target DIR] [--json]\n" +
   "       node core.mjs --proposals --core DIR [--json]\n" +
   "       node core.mjs --grant ID | --refuse ID --core DIR --by NAME --why TEXT [--on DATE] [--dry-run] [--json]\n" +
-  "       node core.mjs --grant ID --core DIR --by NAME --why TEXT [--choose REPOSITORY] [--from DIR [--adapter KIND]... [--licence-allows]]   (a graduation)\n";
+  "       node core.mjs --grant ID --core DIR --by NAME --why TEXT [--choose REPOSITORY] [--from DIR [--adapter KIND]...]   (a graduation)\n";
 
 const WRITES = ["--core", "--by", "--why", "--on", "--dry-run"];
 const TAKES = {
-  "--promote": [...WRITES, "--replace", "--adapter", "--licence-allows"],
+  "--promote": [...WRITES, "--replace", "--adapter"],
   "--retire": [...WRITES, "--block"],
   "--propose": [...WRITES, "--block", "--graduate"],
   "--proposals": ["--core"],
-  "--grant": [...WRITES, "--choose", "--from", "--adapter", "--licence-allows"],
+  "--grant": [...WRITES, "--choose", "--from", "--adapter"],
   "--refuse": WRITES,
 };
 const NEED = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -143,10 +142,9 @@ export function ownerMain(move, call, usage) {
       why,
       replace: flags["--replace"] === true,
       adapters: flags["--adapter"] ?? [],
-      licenceAllows: flags["--licence-allows"] === true,
       dryRun,
     });
-    return done(result, promoteReport(result), Boolean(result.waits));
+    return done(result, promoteReport(result), false);
   }
   if (move === "--retire") {
     const result = retireFromCore(core, { id: named, asBlock, by, on, why, dryRun });
@@ -181,7 +179,6 @@ export function ownerMain(move, call, usage) {
     choose: blank(flags["--choose"]) ? null : flags["--choose"].trim(),
     from: blank(flags["--from"]) ? null : path.resolve(flags["--from"]),
     adapters: flags["--adapter"] ?? [],
-    licenceAllows: flags["--licence-allows"] === true,
     dryRun,
   });
   return done(result, decideReport(result), Boolean(result.waits));

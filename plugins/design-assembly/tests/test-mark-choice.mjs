@@ -567,7 +567,8 @@ test("the decision sheet, as text and as data, reads every other question exactl
   const dir = everyOtherQuestion();
   for (const args of [[], ["--json"]]) {
     const was = run(script("decide.mjs", old), "--target", dir, ...args);
-    const now = decide(dir, ...args);
+    // The codes of the limits are said by count since spec 0028; --limits names them, as 0.74.0 did.
+    const now = decide(dir, ...args, "--limits");
     assert.equal(now.stdout, was.stdout, args.join(" "));
     assert.equal(now.status, was.status);
   }

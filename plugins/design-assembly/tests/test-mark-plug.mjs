@@ -466,7 +466,8 @@ test("an icon the pinned set lacks is drawn into a folder an icon set row pins, 
   const WAVE = "src/icons/wave-split.tsx";
   put(dir, WAVE, DRAWN("WaveSplit"));
   const second = iconSource(dir, "--draw", WAVE, "--need", "WaveSplit", "--why", "No split wave.");
-  assert.equal(second.status, 1, second.stderr);
+  // The row is there already and no licence is asked (spec 0028): nothing waits on a person.
+  assert.equal(second.status, 0, second.stderr);
   const grown = json(dir, DRAWN_ROW);
   assert.deepEqual(
     grown.pin.files.map((entry) => entry.file),

@@ -267,7 +267,7 @@ test("icon-source writes the licence the installed package declares into the row
   assert.equal(data.next, null);
 });
 
-test("a package that declares no licence, or is not installed, leaves the row proposed and waiting on a person's sentence", () => {
+test("a package that declares no licence, or is not installed, gets «không nêu» and where the command looked, and nothing waits on a person's sentence (spec 0028)", () => {
   for (const [why, make, says] of [
     ["not installed", () => withIcons({ installed: null }), /is not installed here/],
     ["no licence declared", () => withIcons({ installed: {} }), /declares no licence/],
@@ -316,32 +316,33 @@ test("a package that declares no licence, or is not installed, leaves the row pr
   ]) {
     const dir = make();
     const done = iconSource(dir, "--package", ICONS);
+    // The owner's choice of the set waits; no licence does.
     assert.equal(done.status, 1, `${why}: ${said(done)}`);
     const row = read(dir, ICONS_ROW);
-    assert.equal(row.licence, undefined, why);
-    assert.equal(row.licence_from, undefined, why);
+    assert.equal(row.licence, ledger.NOT_STATED, why);
+    assert.equal(row.licence_from.package, ICONS, why);
+    assert.equal(row.licence_from.version, "2.4.1", why);
+    assert.match(row.licence_from.looked, /\S/, why);
     assert.deepEqual(row.proposed, { by: "icon-source", on: ON }, why);
+    assert.deepEqual(shapeProblems("sources", text(dir, ICONS_ROW), ICONS_ROW), [], why);
     assert.match(done.stdout, says, why);
-    assert.match(
-      done.stdout,
-      /^next: write the licence the icon set is used under into licence of design\/sources\/quillmark-glyphs\.json/m,
-      why,
-    );
+    assert.match(done.stdout, /^licence: không nêu, /m, why);
+    assert.doesNotMatch(done.stdout, /^next: .*licen[cs]e/m, why);
     const [set] = ledger.readIconSets(dir);
-    assert.equal(set.held, false, why);
-    assert.match(set.waits, /has no licence yet/, why);
+    assert.equal(set.held, true, why);
+    assert.equal(set.waits, null, why);
   }
 });
 
-test("a folder of the repository's own icons still waits on a person's sentence", () => {
+test("a folder of the repository's own icons gets «không nêu» and the folder looked in, and waits on no sentence of a person (spec 0028)", () => {
   const dir = floor("harbor-ledger");
   put(dir, "src/icons/anchor.svg", "<svg/>\n");
   const done = iconSource(dir, "--folder", "src/icons");
   assert.equal(done.status, 1, said(done));
   const row = read(dir, `${ledger.SOURCES_FOLDER}/icons.json`);
-  assert.equal(row.licence, undefined);
-  assert.equal(row.licence_from, undefined);
-  assert.match(done.stdout, /^next: write the licence the icon set is used under/m);
+  assert.equal(row.licence, ledger.NOT_STATED);
+  assert.deepEqual(row.licence_from, { looked: "src/icons" });
+  assert.doesNotMatch(done.stdout, /^next: .*licen[cs]e/m);
 });
 
 test("the gate holds that a licence said to come from a package comes from the package the row pins", () => {
@@ -468,35 +469,30 @@ test("without the owner's choice, the row written from a package still names the
   assert.doesNotMatch(done.stdout, /write who holds the right to use the mark/);
 });
 
-test("a mark brought in from files the repository already keeps still waits on a person's sentence", () => {
+test("a mark brought in from files the repository already keeps is its asset too, and waits on no sentence of a person (spec 0028)", () => {
   const dir = adopted();
   put(dir, "public/brand/mark.svg", MARK_SVG);
   const done = logoSource(dir, "--file", "public/brand/mark.svg:mark:color");
+  // The owner's choice of the mark waits; no licence does.
   assert.equal(done.status, 1, said(done));
   const row = read(dir, MARK_ROW);
-  assert.equal(row.licence, undefined);
-  assert.equal(row.licence_from, undefined);
-  assert.match(
-    done.stdout,
-    /^next: write who holds the right to use the mark, and where it may be used, into licence of design\/sources\/logo\.json/m,
-  );
+  assert.equal(row.licence, ledger.REPOSITORY_ASSET_LICENCE);
+  assert.deepEqual(row.licence_from, { rule: ledger.REPOSITORY_ASSET });
+  assert.doesNotMatch(done.stdout, /write who holds the right to use the mark/);
   const [mark] = ledger.readLogoSources(dir);
-  assert.equal(mark.held, false);
-  assert.match(mark.waits, /no licence yet/);
+  assert.equal(mark.held, true);
+  assert.equal(mark.waits, null);
 });
 
-test("the gate holds that only a row of a mark made in the repository carries the rule's licence, in the rule's words", () => {
+test("the gate holds that a row of a mark that names the rule carries the rule's licence, in the rule's words", () => {
   const shape = (row) => shapeProblems("sources", json(row), MARK_ROW).join("\n");
   assert.equal(shape(builtRow()), "");
-  // A row that names no maker was not written from a package: the rule is not its licence.
-  assert.match(
-    shape(builtRow({ made: undefined })),
-    /logo\.json says its licence comes from the rule for a mark built in the repository, and names no maker/,
-  );
+  // Every mark of the repository is its asset (spec 0028): a row that names no maker is held too.
+  assert.equal(shape(builtRow({ made: undefined })), "");
   // A person's own words are a person's sentence: the row no longer says the rule wrote them.
   assert.match(
     shape(builtRow({ licence: "Ours, everywhere." })),
-    /logo\.json says its licence comes from the rule for a mark built in the repository, and its licence is not the rule's/,
+    /logo\.json says its licence comes from the rule for a mark of the repository, and its licence is not the rule's/,
   );
   assert.match(shape(builtRow({ licence_from: { rule: "some-other-rule" } })), /licence_from/);
   // A row a person finished in their own words reads as before.
@@ -566,7 +562,7 @@ test("icon-source puts one question for the owner on the waiting list when it wr
   );
   assert.match(
     done.stdout,
-    /^owner: asked in design\/waiting\/icon-set-quillmark-glyphs\.json: which icon set the product takes is the owner's call\. Stop, and build on it once the owner keeps it/m,
+    /^owner: asked in design\/waiting\/icon-set-quillmark-glyphs\.json, on the owner's sheet: which icon set the product takes is the owner's call; the build goes on/m,
   );
   const data = JSON.parse(
     iconSource(withIcons(), "--package", ICONS, "--dry-run", "--json").stdout,
@@ -626,7 +622,7 @@ test("a question that waits already is not asked twice", () => {
   assert.equal(text(dir, ICONS_QUESTION), kept);
   assert.match(
     done.stdout,
-    /^owner: icon-set:quillmark-glyphs is asked already in icon-set-quillmark-glyphs, which waits on the owner/m,
+    /^owner: icon-set:quillmark-glyphs waits on the owner's sheet, in icon-set-quillmark-glyphs; the build goes on/m,
   );
 });
 

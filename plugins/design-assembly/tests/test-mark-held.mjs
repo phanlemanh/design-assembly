@@ -140,10 +140,11 @@ function viteApp(head = `<link rel="icon" type="image/svg+xml" href="/favicon.sv
   put(dir, MONO, MONO_SVG);
   return dir;
 }
-// The licence of the row, written as a person writes it.
+// The licence of the row, written as a person writes it: a person's words carry no licence_from.
 function licensed(dir) {
   const row = json(dir, ROW);
   row.licence = `${PRODUCT} is ours; used in the product and on its pages.`;
+  delete row.licence_from;
   put(dir, ROW, pretty(row));
 }
 const hasCheck = (dir, kind) =>

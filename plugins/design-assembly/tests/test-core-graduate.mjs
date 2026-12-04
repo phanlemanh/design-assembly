@@ -704,7 +704,7 @@ test("from a separate working folder of git, find and the question are the main 
 
 // ---- the block of an outside source, the shape of the question, wrong calls --------------------
 
-test("a block that came from an outside source graduates only once a person read its licence line: the grant waits, answers nothing and promotes nothing until then", () => {
+test("a block that came from an outside source graduates with the licence line its source states, and nobody is asked whether it allows passing it on (spec 0028, 3a)", () => {
   const LINE = "MIT: the code may be copied and passed on with its notice";
   const { first, place, list } = family();
   put(first, "design/sources/kit.json", json({ ...source(), licence: LINE }));
@@ -713,27 +713,23 @@ test("a block that came from an outside source graduates only once a person read
   joined(dir, place, list);
   const id = "graduation-many-rows-1";
   assert.equal(propose(dir, list, "many-rows").status, 0);
-  const before = snapshot(place);
-  const waits = answer("--grant", place, list, ["--choose", "first-app", "--from", first], id);
-  assert.equal(waits.status, 1, waits.stderr);
-  assert.ok(waits.stdout.includes(LINE));
-  assert.match(
-    waits.stdout,
-    new RegExp(`${id} was not answered: run the grant again with --licence-allows`),
-  );
-  assert.deepEqual(snapshot(place), before);
-  const given = answer(
+  const given = answer("--grant", place, list, ["--choose", "first-app", "--from", first], id);
+  assert.equal(given.status, 0, given.stdout + given.stderr);
+  assert.ok(given.stdout.includes(LINE));
+  assert.doesNotMatch(given.stdout, /--licence-allows/);
+  const [entry] = read(place, "blocks/index.json").blocks;
+  assert.deepEqual(entry.licence, { source: "kit", words: LINE });
+  assert.equal(read(place, `proposals/${id}.json`).decided.outcome, "granted");
+  assert.equal(check(place, list).status, 0);
+  // The switch that said so is gone: a call that still gives it is a wrong call.
+  const old = answer(
     "--grant",
     place,
     list,
     ["--choose", "first-app", "--from", first, "--licence-allows"],
     id,
   );
-  assert.equal(given.status, 0, given.stdout + given.stderr);
-  const [entry] = read(place, "blocks/index.json").blocks;
-  assert.deepEqual(entry.licence, { source: "kit", words: LINE, allowed: { by: OWNER, on: ON } });
-  assert.equal(read(place, `proposals/${id}.json`).decided.outcome, "granted");
-  assert.equal(check(place, list).status, 0);
+  assert.equal(old.status, 2, old.stdout + old.stderr);
 });
 
 test("core --check holds the shape of a graduation: its blocks answer the need it is about, it carries no value and no file, and one granted names the block chosen", () => {

@@ -22,13 +22,7 @@ import {
 } from "../templates/tools/design-assembly/contract.mjs";
 import { SLIPS_FILE } from "../templates/tools/design-assembly/governance.mjs";
 import { readLedger } from "../templates/tools/design-assembly/ledger.mjs";
-import { pinnedPackage } from "../templates/tools/design-assembly/adapters/lockfile.mjs";
-import {
-  readFontSources,
-  readLogoSources,
-  readIconSets,
-  sourceChecksLacking,
-} from "../templates/tools/design-assembly/sources-ledger.mjs";
+import { sourceChecksLacking } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import { markChoices, readWaiting } from "../templates/tools/design-assembly/waiting.mjs";
 import {
   darkScopes,
@@ -51,7 +45,8 @@ import {
   wordsFromListed,
   wordsOf,
 } from "./color-roles.mjs";
-import { finish, readCall, refuse, start } from "./command.mjs";
+import { finish as finishText, readCall, refuse, start } from "./command.mjs";
+import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
 import { heldLines, heldRoles } from "./roles-held.mjs";
 import { principleCall } from "./principles.mjs";
 import { sheet, WAITING_FOLDER, WAITING_LIST } from "./decide.mjs";
@@ -87,6 +82,9 @@ import {
   treeHash,
   VERSION,
 } from "./stamp.mjs";
+
+// What this command says to a person keeps the codes of the plugin's limits with the machine.
+const finish = speaking(finishText);
 
 export { STAMP, treeHash };
 
@@ -162,105 +160,8 @@ function listedRows(root, rows) {
   }
 }
 
-// The id of the question that asks the licence of a font of the sources ledger, here and on the
-// waiting list.
-export const licenceAskId = (font) => `font-licence-${font.id}`;
-
-// The licence of each font row a command wrote and no person finished: the row has its pin and no
-// licence, so it is not held and the font cannot be chosen. No tool writes a licence; the question
-// waits here until a person does. A question of the same id that waits on the waiting list is the
-// list's to show; one the owner answered there still waits here, until the answer is in the row.
-export function fontLicenceAsks(root, rows, audited) {
-  const fonts = readFontSources(root).filter((font) => font.waits);
-  if (fonts.length === 0) return [];
-  const listed = listedRows(root, rows);
-  const answer = audited.values === "generated" ? "/design-assembly:new" : "/design-assembly:adopt";
-  return fonts.flatMap((font) => {
-    const asked = listed.findLast((row) => row.id === licenceAskId(font));
-    if (asked && !asked.answer) return [];
-    const stated = font.pin?.package ? pinnedPackage(root, font.pin.package).license : null;
-    const written = `${font.file} was written by ${font.proposed.by} on ${font.proposed.on} from ${font.from}, and has no licence, so the row is not held and the font cannot be chosen`;
-    return [
-      {
-        id: licenceAskId(font),
-        source: "sources",
-        question: `Which licence is the font ${font.title} used under?`,
-        recommendation: asked
-          ? `Write the owner's answer into licence of ${font.file}, in their words: the decision sheet recorded it and changed no row of the sources ledger.`
-          : `Write the licence the font is used under into licence of ${font.file}, in the owner's words: no tool writes one.${stated ? ` The lockfile says its package states ${stated}: read it first.` : ""}`,
-        basis: asked
-          ? `${MEASURED}the owner answered ${asked.id} of the waiting list by ${asked.by} on ${asked.on}, and ${font.file} still has no licence`
-          : `${MEASURED}${written}`,
-        answer,
-      },
-    ];
-  });
-}
-
-// The id of the question that asks the licence of an icon set of the sources ledger.
-export const iconLicenceAskId = (set) => `icon-set-licence-${set.id}`;
-
-// The licence of each icon set row a command wrote and no person finished (spec 0017, criterion
-// 5): the row has its pin and no licence, so it is not held. No tool writes a licence; the question
-// waits here until a person does, as the licence of a font does.
-export function iconSetLicenceAsks(root, rows, audited) {
-  const sets = readIconSets(root).filter((set) => set.waits);
-  if (sets.length === 0) return [];
-  const listed = listedRows(root, rows);
-  const answer = audited.values === "generated" ? "/design-assembly:new" : "/design-assembly:adopt";
-  return sets.flatMap((set) => {
-    const asked = listed.findLast((row) => row.id === iconLicenceAskId(set));
-    if (asked && !asked.answer) return [];
-    const stated = set.pin?.package ? pinnedPackage(root, set.pin.package).license : null;
-    const by = set.proposed ? ` was written by ${set.proposed.by} on ${set.proposed.on}` : "";
-    return [
-      {
-        id: iconLicenceAskId(set),
-        source: "sources",
-        question: `Which licence is the icon set ${set.title} used under?`,
-        recommendation: asked
-          ? `Write the owner's answer into licence of ${set.file}, in their words: the decision sheet recorded it and changed no row of the sources ledger.`
-          : `Write the licence the icon set is used under into licence of ${set.file}, in the owner's words: no tool writes one.${stated ? ` The lockfile says its package states ${stated}: read it first.` : ""}`,
-        basis: asked
-          ? `${MEASURED}the owner answered ${asked.id} of the waiting list by ${asked.by} on ${asked.on}, and ${set.file} still has no licence`
-          : `${MEASURED}${set.file}${by} from ${set.from}, and has no licence, so the row is not held`,
-        answer,
-      },
-    ];
-  });
-}
-
-// The licence of each logo row a command wrote and no person finished: who holds the right to use
-// the mark, and where it may be used. The row has its pin and no licence, so it is not held and the
-// mark cannot be chosen; no tool writes a licence, and the question waits here until a person does.
-// One that waits on the waiting list is the list's to show; one the owner answered there still
-// waits here, until the answer is in the row.
-export function logoLicenceAsks(root, rows, audited) {
-  const marks = readLogoSources(root).filter((mark) => mark.waits);
-  if (marks.length === 0) return [];
-  const listed = listedRows(root, rows);
-  const answer = audited.values === "generated" ? "/design-assembly:new" : "/design-assembly:adopt";
-  return marks.flatMap((mark) => {
-    const id = `logo-licence-${mark.id}`;
-    const asked = listed.findLast((row) => row.id === id);
-    if (asked && !asked.answer) return [];
-    const files = mark.pin.files.map((entry) => entry.file).join(", ");
-    return [
-      {
-        id,
-        source: "sources",
-        question: `Who holds the right to use the mark ${mark.title}, and where may it be used?`,
-        recommendation: asked
-          ? `Write the owner's answer into licence of ${mark.file}, in their words: the decision sheet recorded it and changed no row of the sources ledger.`
-          : `Write who holds the right to use the mark, and where, into licence of ${mark.file}, in the owner's words: no tool writes one.`,
-        basis: asked
-          ? `${MEASURED}the owner answered ${asked.id} of the waiting list by ${asked.by} on ${asked.on}, and ${mark.file} still has no licence`
-          : `${MEASURED}${mark.file} was written by ${mark.proposed?.by ?? "a person"}${mark.proposed?.on ? ` on ${mark.proposed.on}` : ""} from ${files}, and has no licence, so the row is not held and the mark cannot be chosen`,
-        answer,
-      },
-    ];
-  });
-}
+// No licence is asked here, nor anywhere (spec 0028, mechanism 4): a row of the sources ledger
+// records the one its package declares, or «không nêu», with where it was read.
 
 // The typeface, asked of a repository the guide wrote before the choice existed: its ledger has no
 // row for it, and no question of the waiting list asks it. Its stylesheet keeps the floor's
@@ -728,9 +629,6 @@ function readLedgers(root) {
     waiting: [
       ...waitingOf(audited, rows, readBlueprint(root), answeredByCore(root)),
       ...(typeface ? [typeface] : []),
-      ...fontLicenceAsks(root, rows, audited),
-      ...logoLicenceAsks(root, rows, audited),
-      ...iconSetLicenceAsks(root, rows, audited),
       ...colorRoleAsks(root, rows, audited),
     ],
     tool: toolOf(root),
@@ -1081,7 +979,12 @@ export function report(result) {
   // Where this report is blind, so that "nothing waits" does not read as more than it is.
   const blind = LIMITS.filter((limit) => limit.area === "status" && limit.status === "open");
   lines.push(
-    `status does not see: ${blind.map((limit) => limit.id).join(", ")} (${LIMITS_FILE})`,
+    blindLine(
+      "status does not see",
+      blind.map((limit) => limit.id),
+      LIMITS_FILE,
+      limitsShown(),
+    ),
     "",
   );
   if (next.length === 0 && !result.missing) lines.push("next: nothing to run now");
@@ -1304,7 +1207,7 @@ export const leavesWork = (result) =>
   result.next.some((step) => step.command === AUDIT);
 
 async function main(args) {
-  const call = readCall(args, { ...DOCUMENT_FLAGS, "--roles": "switch" });
+  const call = readCall(args, { ...DOCUMENT_FLAGS, "--roles": "switch", [LIMITS_FLAG]: "switch" });
   if (call.problem) return refuse(call.problem, USAGE);
   if (call.help) return void stdout.write(USAGE);
   // The table of colour roles as words: each role, its source and its pairs, with the owner's word

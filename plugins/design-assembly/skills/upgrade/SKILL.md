@@ -77,6 +77,9 @@ It ends with:
 When the preview ended with `0`, say in two lines what changes, then run the same command without
 `--dry-run`. It writes exactly the files the preview listed under `files`, and the stamp then says
 the installed version. Then run the repository's own gate (`make check`) and say what it says.
+The upgrade is one change (spec 0028): where `init` ran first, end with
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target <repo> --finish`, one commit of what the
+setup wrote, on a branch of its own when the repository stands on its default branch, never pushed.
 
 When the preview ended with `1`, follow the rule above. On a yes, run it again without `--dry-run`
 and with the flag the `stopped:` line names. On a no, write nothing and say the repository keeps

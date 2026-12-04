@@ -4,9 +4,11 @@
 // of a person. Nothing is fetched and no registry is asked: a package that is not installed, is
 // installed at another version than the lockfile pins, declares no licence, points at a file for
 // it, or declares another than the lockfile says it states, gives none, and the row then waits on a
-// person's sentence as before.
+// person's sentence as before. Since spec 0028 no row waits: recordedLicence writes «không nêu».
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+
+import { NOT_STATED } from "../templates/tools/design-assembly/sources-ledger.mjs";
 
 // Words a package writes where a licence would be, that are none: it grants none, or it keeps the
 // licence in a file a person reads.
@@ -67,3 +69,28 @@ export function declaredLicence(root, name, locked) {
 // A licence taken from a package, as the command that wrote the row says it.
 export const declaredLine = (licence, from) =>
   `${licence}, as the package ${from.package} declares it at ${from.version} (${from.file}): an outside package is used under the licence it declares, and no sentence of a person is waited for`;
+
+// The licence a row of the sources ledger records, read and never asked (spec 0028, mechanism 4):
+// the one the installed package declares, with where it was read; else «không nêu», with where the
+// command looked. `origin` is the pin of the row: a package and the version the lockfile pins, or
+// files of the repository, which state none a command can read.
+//   { licence, licence_from: { package, version, file } }     the package declares one
+//   { licence: «không nêu», licence_from: { package, version, looked } | { looked } }
+export function recordedLicence(root, pin, locked = null) {
+  if (pin?.package) {
+    const lock = locked ?? { version: pin.version, license: null, lockfile: "the lockfile" };
+    const declared = declaredLicence(root, pin.package, lock);
+    if (declared.licence) return { licence: declared.licence, licence_from: declared.from };
+    return {
+      licence: NOT_STATED,
+      licence_from: {
+        package: pin.package,
+        version: pin.version,
+        looked: installedFile(pin.package) ?? `node_modules/${pin.package}`,
+      },
+    };
+  }
+  const files = (pin?.files ?? []).map((entry) => entry.file).filter(Boolean);
+  const folders = [...new Set(files.map((file) => path.posix.dirname(file)))];
+  return { licence: NOT_STATED, licence_from: { looked: folders.join(", ") || "." } };
+}

@@ -732,24 +732,34 @@ test("who answered: named with --by, else the name git has for the repository, e
 
 test("a call the ledger has no row for is listed, counted, and sent to the command that records it", () => {
   const dir = repo();
-  edit(dir, LEDGER, (ledger) => ledger.replace(/ {2}- id: product-type\n(?: {4}.*\n)*/, ""));
+  edit(dir, LEDGER, (ledger) => ledger.replace(/ {2}- id: source-color\n(?: {4}.*\n)*/, ""));
   const result = sheet(dir);
   assert.deepEqual(ids(result.questions), [
+    "product-type",
     "conformance-level",
-    "source-color",
     "typeface",
     "Q1",
     "Q2",
   ]);
-  assert.deepEqual(ids(result.elsewhere), ["product-type"]);
-  assert.match(result.elsewhere[0].answer_with, /^\/design-assembly:adopt --product-type /);
+  assert.deepEqual(ids(result.elsewhere), ["source-color"]);
+  assert.match(result.elsewhere[0].answer_with, /^\/design-assembly:adopt --record source-color/);
   assert.ok(report(result).includes(result.elsewhere[0].answer_with));
   // It waits on the owner, so the run ends with 1 even when it alone is left.
-  assert.equal(cli("--target", dir, "--only", "product-type").status, 1);
+  assert.equal(cli("--target", dir, "--only", "source-color").status, 1);
   // The sheet cannot take its answer: a row for it is written while adopting.
-  const run = cli("--target", dir, ...WHO, "--answers", answersFile(["product-type application"]));
+  const run = cli("--target", dir, ...WHO, "--answers", answersFile(["source-color #0246ff"]));
   assert.equal(run.status, 2);
-  assert.match(run.stderr, /product-type.*\/design-assembly:adopt --product-type/);
+  assert.match(run.stderr, /source-color.*\/design-assembly:adopt --record source-color/);
+});
+
+test("the product type and the conformance level are no call only a person makes: with no row, nothing is sent to adopt (spec 0028)", () => {
+  const dir = repo();
+  edit(dir, LEDGER, (ledger) =>
+    ledger
+      .replace(/ {2}- id: product-type\n(?: {4}.*\n)*/, "")
+      .replace(/ {2}- id: conformance-level\n(?: {4}.*\n)*/, ""),
+  );
+  assert.deepEqual(ids(sheet(dir).elsewhere), []);
 });
 
 test("a repository with nothing waiting: no ledger and no waiting list, or a waiting list alone", () => {
@@ -775,7 +785,7 @@ test("a repository with nothing waiting: no ledger and no waiting list, or a wai
   assert.equal(existsSync(path.join(bare, LEDGER)), false);
 });
 
-test("every sheet says what decide cannot see, and names no command the plugin does not have", () => {
+test("every sheet says what decide cannot see, by count, names each limit with --limits, and names no command the plugin does not have", () => {
   const open = reference("limits.json").limits.filter(
     (limit) => limit.area === "decide" && limit.status === "open",
   );
@@ -783,7 +793,14 @@ test("every sheet says what decide cannot see, and names no command the plugin d
   for (const dir of [empty(), repo()]) {
     const result = sheet(dir);
     const printed = report(result);
-    for (const limit of open) assert.ok(printed.includes(limit.id), limit.id);
+    // The codes stay with the machine (spec 0028): a person reads how many.
+    for (const limit of open) assert.ok(!printed.includes(limit.id), limit.id);
+    assert.match(
+      printed,
+      /^decide does not see: \d+ known limit\(s\) of the plugin; --limits names them$/m,
+    );
+    const full = cli("--target", dir, "--limits").stdout;
+    for (const limit of open) assert.ok(full.includes(limit.id), limit.id);
     const named = `${printed}\n${JSON.stringify(result)}`.match(/\/design-assembly:[a-z-]+/g) ?? [];
     for (const command of new Set(named)) {
       const skill = path.join(PLUGIN, "skills", command.split(":")[1], "SKILL.md");

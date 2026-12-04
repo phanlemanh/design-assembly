@@ -56,6 +56,7 @@ import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.m
 import { regenerated as tokensNow } from "../templates/tools/design-assembly/tokens.mjs";
 import { floatingTest, sameContent } from "./apply.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
+import { noteWritten } from "./setup-journal.mjs";
 import { workspaceLines, workspaceOf } from "./workspace.mjs";
 import { DOCUMENT_FLAGS, handOver, plural, requested } from "./document.mjs";
 import {
@@ -540,6 +541,11 @@ function write(root, plan) {
       );
     } else writeFileSync(full, plan.written[file.path]);
   }
+  // A setup in one sitting is one commit: what is written while one is open is noted for it.
+  noteWritten(
+    root,
+    plan.files.map((file) => file.path),
+  );
 }
 
 // ---- for a person -------------------------------------------------------------------------------

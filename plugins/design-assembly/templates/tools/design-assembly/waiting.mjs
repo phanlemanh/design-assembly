@@ -110,14 +110,17 @@ export const hardToUndo = (item) =>
 
 // What a choice a builder makes alone is about: a slot of the screen brief outside the closed list
 // above, the reading of the owner's words into a row, or anything else. A closed list.
+// A choice the setup made alone is of its own kind (spec 0028, mechanism 2).
 export const CHOICE_KINDS = [
   ...SCREEN_SLOTS.filter((slot) => slot !== "layout"),
   "reading",
   "other",
+  "setup",
 ];
 // A choice also keeps whether it was kept off the owner's sheet as quiet, and what the owner's
-// verdict on the screen made of it (spec 0024, mechanism 3).
-export const CHOICE_KEYS = ["kind", "what", "where", "basis", "quiet", "verdict"];
+// verdict on the screen made of it (spec 0024, mechanism 3); a choice of the setup says the
+// command that changes it (spec 0028).
+export const CHOICE_KEYS = ["kind", "what", "where", "basis", "change", "quiet", "verdict"];
 // A list keeps the owner's verdict on its screen once it is given: taken or not taken, with the
 // owner's words as said (needed where it is not taken), who gave it and the day.
 const CHOSEN_KEYS = ["id", "kind", "item", "choices", "chosen_on", "verdict", "said", "by", "on"];
@@ -128,10 +131,26 @@ export const CHOICE_VERDICTS = ["agreed", "changed", "no-verdict"];
 // A kind the owner agreed with this many times running is kept off the sheet as quiet; one change
 // brings it back. A choice of `other` is never quiet (spec 0024, answer 3a).
 export const QUIET_AFTER = 5;
-const NEVER_QUIET = ["other"];
+const NEVER_QUIET = ["other", "setup"];
 // The item of a list of what a builder chose alone for one screen, and the id of its nth list.
 export const chosenItem = (screen) => `chosen:${screen}`;
 export const chosenId = (screen, n) => `chosen-${screen}-${n}`;
+// The list of what the setup chose alone takes the place of a screen's name (spec 0028, choice 4a):
+// `chosen-setup-<n>.json`, item `chosen:setup`, beside the lists of the screens.
+export const SETUP = "setup";
+export const SETUP_ITEM = chosenItem(SETUP);
+// The note of a row of the decision ledger the setup chose alone and declared: no question asks
+// it, and the list of the setup has a line for it, whose `where` is `decision:<id>`.
+export const DECLARED_NOTE = `chosen by the machine at setup and declared in ${SETUP_ITEM}; nobody reviewed it`;
+export const DECLARED = new RegExp(`declared in ${SETUP_ITEM}`);
+// The lines of the lists of the setup, every list together.
+export const setupChoices = (lists = []) =>
+  lists.filter((list) => list?.item === SETUP_ITEM).flatMap((list) => list.choices ?? []);
+// Whether a row of the decision ledger is one the setup declared: its note says so, and a line of
+// the setup's lists names it.
+export const isDeclared = (row, lists = []) =>
+  DECLARED.test(String(row?.note ?? "")) &&
+  setupChoices(lists).some((choice) => choice.where === `decision:${row.id}`);
 
 // The keys of the values the bridge in compares with what a repository holds, as a hold names them.
 export const HOLD_KEYS = [
@@ -429,6 +448,9 @@ export function choiceProblem(entry) {
     (key) => typeof entry[key] !== "string" || entry[key].trim() === "",
   );
   if (unwritten !== undefined) return `${unwritten} is not a written text`;
+  if (entry.change !== undefined && (typeof entry.change !== "string" || !entry.change.trim())) {
+    return "change is the command that changes the choice, written out, or left out";
+  }
   if (entry.quiet !== undefined && entry.quiet !== true) return "quiet is true, or left out";
   if (entry.verdict !== undefined && !CHOICE_VERDICTS.includes(entry.verdict)) {
     return `verdict is one of ${CHOICE_VERDICTS.join(", ")}`;

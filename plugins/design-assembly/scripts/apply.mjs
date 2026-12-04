@@ -98,7 +98,14 @@ import {
   readMakefile,
 } from "../templates/tools/design-assembly/host-make.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
-import { isDay, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
+import { today } from "./asking.mjs";
+import { setupLine, setupListFile } from "./setup-declared.mjs";
+import { noteWritten } from "./setup-journal.mjs";
+import {
+  DECLARED_NOTE,
+  isDay,
+  WAITING_FOLDER,
+} from "../templates/tools/design-assembly/waiting.mjs";
 import {
   declaredFonts,
   fontProblems,
@@ -429,6 +436,11 @@ function contrastNote(checks) {
   return `every pair of the plugin's table of colour roles (${ROLES_FILE}) in light and dark mode, ${checks.length} in all: text at the threshold for text, a ring at the threshold for parts that are not text${waiting.length > 0 ? `; ${waiting.length} below the threshold wait on the owner and are named on every run` : ""}`;
 }
 
+// The statuses of a blueprint the guide applies: approved by a person, or written by the setup with
+// nobody there to review it (spec 0028, choice 2a).
+export const UNREVIEWED_STATUS = "unreviewed";
+const APPLIED_STATUSES = ["approved", UNREVIEWED_STATUS];
+
 export function themeInputs(blueprint) {
   const decided = blueprint.layers?.foundations?.choice ?? {};
   const choice = { ...FOUNDATIONS_DEFAULTS, ...decided };
@@ -445,6 +457,9 @@ export function themeInputs(blueprint) {
       // The mark, where the blueprint names one: it writes no value of the theme, and the gate
       // compares it with the blueprint as it compares every answer.
       ...(choice.mark !== undefined ? { mark: choice.mark } : {}),
+      // A blueprint the machine wrote at setup, which nobody reviewed (spec 0028, choice 2a): the
+      // block says so until a person approves it and the guide applies again.
+      ...(blueprint.status === UNREVIEWED_STATUS ? { unreviewed: true } : {}),
       // The owner's word for each question of the table of colour roles, and the roles it makes
       // follow another. A blueprint without words leaves the floor's roles as they are.
       ...colorRoleInputs(blueprint),
@@ -461,9 +476,9 @@ export function themeInputs(blueprint) {
 // logo rows, as `readLogoSources` gives them, which a mark that names one is held against.
 export function blueprintProblems(blueprint, { preview = false, sources, logos } = {}) {
   const found = [];
-  if (!preview && blueprint.status !== "approved") {
+  if (!preview && !APPLIED_STATUSES.includes(blueprint.status)) {
     found.push(
-      'status must be "approved" before applying (a preview with --dry-run does not need it)',
+      `status must be "approved" before applying, or "${UNREVIEWED_STATUS}" where the setup wrote it with nobody there (a preview with --dry-run does not need it)`,
     );
   }
   found.push(...principleProblems(blueprint, { preview }));
@@ -2292,6 +2307,8 @@ function decisions(blueprint, theme, foundations, styles, before = []) {
     if ((entry.confirmed ?? []).includes(key)) return {};
     // An answer the family core gave is a person's: the owner of the family settled it.
     if (entry.inherited?.[key]) return {};
+    // A choice easy to change again, which the setup chose alone and declares (spec 0028).
+    if ((entry.declared ?? []).includes(key)) return { note: DECLARED_NOTE };
     if (entry.source === "proposed") {
       return { note: "proposed by the guide; a person has not confirmed it" };
     }
@@ -2407,6 +2424,38 @@ function decisions(blueprint, theme, foundations, styles, before = []) {
   );
   rows.push(...markRows(blueprint, checks));
   return { rows, inputs: foundations.inputs, checks };
+}
+
+// The row of the ledger a choice key of the blueprint is written as, where it is not its own name.
+const ROW_OF_KEY = { text_font: "typeface", heading_font: "typeface" };
+// A row whose note begins with what the setup declared, and goes on to say what its check holds.
+const declaredRow = (row) => String(row.note ?? "").startsWith(DECLARED_NOTE);
+// How a choice the setup declared is changed again: product type and conformance level by adopting
+// with the flag, every other choice in the blueprint, then the guide applies again.
+const CHANGE_OF_KEY = {
+  product_type:
+    "adopt.mjs --product-type TYPE, or context.product_type in design/blueprint.json and apply.mjs again",
+  conformance_level:
+    "adopt.mjs --conformance-level LEVEL, or context.conformance_level in design/blueprint.json and apply.mjs again",
+};
+
+// The lines of the setup's list for each choice the blueprint declares (spec 0028): only those
+// written as a row of the ledger that says it was declared.
+function declaredLines(blueprint, rows) {
+  const noted = new Set(rows.filter(declaredRow).map((row) => row.id));
+  return Object.entries(blueprint.layers ?? {}).flatMap(([layer, entry]) =>
+    (entry.declared ?? [])
+      .map((key) => ({ key, id: ROW_OF_KEY[key] ?? key.replaceAll("_", "-") }))
+      .filter(({ id }) => noted.has(id))
+      .map(({ key, id }) =>
+        setupLine({
+          what: `${id}: ${layer}.${key} is ${JSON.stringify(entry.choice?.[key] ?? null)}`,
+          where: `decision:${id}`,
+          basis: `the recommendation of the plugin, which ${BLUEPRINT} records: ${String(entry.why ?? "").trim() || "no reason written"}`,
+          change: CHANGE_OF_KEY[key] ?? `${layer}.${key} in ${BLUEPRINT}, then apply.mjs again`,
+        }),
+      ),
+  );
 }
 
 // The motion variables a repository that keeps the floor's motion declares none of: the
@@ -2738,11 +2787,14 @@ export function plan(target, blueprint) {
   rows.push(...templates.rows);
   // How a record opens: a person's call, held where the record panel is installed.
   if (templates.recordPanel) {
+    const declaredHere = (blueprint.layers?.patterns?.declared ?? []).includes("record_panel");
     const unconfirmed = opening.confirmed
       ? ""
-      : opening.source === "repo"
-        ? "read from the repository; a person has not confirmed it. The check: "
-        : "proposed by the guide; a person has not confirmed it. The check: ";
+      : declaredHere
+        ? `${DECLARED_NOTE}. The check: `
+        : opening.source === "repo"
+          ? "read from the repository; a person has not confirmed it. The check: "
+          : "proposed by the guide; a person has not confirmed it. The check: ";
     rows.push({
       id: "record-panel",
       layer: "patterns",
@@ -2904,6 +2956,11 @@ export function plan(target, blueprint) {
   // A repository that left a family: a row written again keeps saying where its answer once came
   // from.
   files[FILES.ledger] = keepLeftMarks(ledgerBefore, files[FILES.ledger]);
+  // What the blueprint declares, chosen alone at setup: one line each in the setup's list.
+  const declared = setupListFile(target, declaredLines(blueprint, rows), {
+    on: blueprint.declared_on ?? today(),
+  });
+  if (declared) files[declared.file] = declared.content;
   for (const layer of LAYERS.filter((l) => l.built)) {
     const entry = blueprint.layers[layer.id];
     if (entry.status !== "decided") continue;
@@ -2929,7 +2986,7 @@ export function plan(target, blueprint) {
 
 // Writes the files that differ, or only says what it would do. One line per file.
 export function writeFiles(target, files, dryRun) {
-  return Object.entries(files).map(([file, content]) => {
+  const lines = Object.entries(files).map(([file, content]) => {
     const full = path.join(target, file);
     const before = existsSync(full) ? readFileSync(full, "utf8") : null;
     const state =
@@ -2940,6 +2997,13 @@ export function writeFiles(target, files, dryRun) {
     }
     return `${state.padEnd(9)} ${file}`;
   });
+  // A setup in one sitting is one commit: what is written while one is open is noted for it.
+  if (!dryRun)
+    noteWritten(
+      target,
+      writtenFiles(lines).map((entry) => entry.path),
+    );
+  return lines;
 }
 
 // The lines of writeFiles as a machine reads them: only the files written, or that would be.

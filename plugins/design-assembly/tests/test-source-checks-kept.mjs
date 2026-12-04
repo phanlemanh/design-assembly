@@ -82,7 +82,10 @@ function withIconSet(base) {
   put(dir, "package-lock.json", LOCKFILE());
   const done = command("icon-source.mjs", dir, "--on", "2026-11-26", "--package", PACKAGE);
   assert.ok([0, 1].includes(done.status), said(done));
-  put(dir, ICON_ROW, json({ ...read(dir, ICON_ROW), licence: "ISC, read by the owner." }));
+  // A person's words carry no licence_from (spec 0028: the command wrote «không nêu» and where).
+  const { licence_from: iconRead, ...iconRow } = read(dir, ICON_ROW);
+  assert.ok(iconRead);
+  put(dir, ICON_ROW, json({ ...iconRow, licence: "ISC, read by the owner." }));
   return dir;
 }
 // The same with a mark and the exports: every check a command lays beside the guide's own.
@@ -98,7 +101,9 @@ function dressed(base) {
     `${MARK}:mark:color`,
   );
   assert.ok([0, 1].includes(mark.status), said(mark));
-  put(dir, LOGO_ROW, json({ ...read(dir, LOGO_ROW), licence: "Ours, drawn for this product." }));
+  const { licence_from: logoRule, ...logoRow } = read(dir, LOGO_ROW);
+  assert.ok(logoRule);
+  put(dir, LOGO_ROW, json({ ...logoRow, licence: "Ours, drawn for this product." }));
   const out = command("bring-out.mjs", dir);
   assert.equal(out.status, 0, said(out));
   return dir;

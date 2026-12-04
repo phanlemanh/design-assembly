@@ -39,7 +39,8 @@ import { readBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { libraryTest } from "../templates/tools/design-assembly/components.mjs";
 import { bypasses as sourceBypasses } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { UNCONFIRMED } from "../templates/tools/design-assembly/waiting.mjs";
-import { finish, readCall, refuse, start } from "./command.mjs";
+import { finish as finishText, readCall, refuse, start } from "./command.mjs";
+import { LIMITS_FLAG, speaking } from "./limit-words.mjs";
 import { DOCUMENT_FLAGS, handOver, plural, requested } from "./document.mjs";
 import { findProofs } from "./proofs.mjs";
 import { partsText, releaseParts } from "./release-parts.mjs";
@@ -61,6 +62,9 @@ import {
   readStructure,
   SCREEN_LEDGER,
 } from "../templates/tools/design-assembly/screen-ledger.mjs";
+
+// What this command says to a person keeps the codes of the plugin's limits with the machine.
+const finish = speaking(finishText);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const reference = (name) =>
@@ -88,10 +92,10 @@ export { UNCONFIRMED };
 // The command that lists each decision's state, and the one that takes a person's answers.
 export const AUDIT = "/design-assembly:audit";
 export const DECIDE = "/design-assembly:decide";
-// The calls only a person can make, each with the flag that states the answer when adopting.
+// The calls only a person can make, each with the flag that states the answer when adopting. The
+// product type and the conformance level are easy to change again: the setup chooses and declares
+// them, and nobody is asked (spec 0028, choice 1a).
 export const PERSON_CALLS = {
-  "product-type": "--product-type TYPE",
-  "conformance-level": "--conformance-level LEVEL",
   "source-color": "--record source-color",
 };
 
@@ -1097,7 +1101,7 @@ const CALL =
 
 // The seven parts are asked alone: they are a measure of their own, not a part of the report.
 function partsCall(call) {
-  const beside = Object.keys(call.flags).filter((flag) => flag !== "--parts");
+  const beside = Object.keys(call.flags).filter((flag) => !["--parts", LIMITS_FLAG].includes(flag));
   if (beside.length > 0) {
     return refuse(`--parts is asked alone: ${beside.join(", ")} cannot be given with it`, CALL);
   }
@@ -1106,7 +1110,12 @@ function partsCall(call) {
 }
 
 async function main(args) {
-  const call = readCall(args, { "--all": "switch", "--parts": "switch", ...DOCUMENT_FLAGS });
+  const call = readCall(args, {
+    "--all": "switch",
+    "--parts": "switch",
+    [LIMITS_FLAG]: "switch",
+    ...DOCUMENT_FLAGS,
+  });
   if (call.problem) return refuse(call.problem, CALL);
   if (call.help) return void stdout.write(CALL);
   if (call.flags["--parts"] === true) return partsCall(call);

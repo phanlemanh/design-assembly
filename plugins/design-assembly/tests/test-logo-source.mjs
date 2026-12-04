@@ -32,6 +32,7 @@ import { fullStatus } from "../scripts/status.mjs";
 import { readState, runChecks } from "../templates/tools/design-assembly/check.mjs";
 import { LEDGERS, shapeProblems } from "../templates/tools/design-assembly/contract.mjs";
 import { parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
+import * as ledger from "../templates/tools/design-assembly/sources-ledger.mjs";
 import {
   readLogoSources,
   readPinnedSources,
@@ -149,7 +150,7 @@ test("a row of the kind logo has its shape in the contract, and the sources ledg
   );
 });
 
-test("a logo row with no pin, a file with no role or variant, or no licence and no command's word, is red and names the row", () => {
+test("a logo row with no pin, or a file with no role or variant, is red and names the row; no licence is not (spec 0028)", () => {
   const file = ROW;
   const noPin = held();
   delete noPin.pin;
@@ -171,13 +172,10 @@ test("a logo row with no pin, a file with no role or variant, or no licence and 
       line.includes(`${file}.pin.files[0].variant`),
     ),
   );
+  // Nobody is asked a licence: a mark is the repository's asset, as its code is.
   const noLicence = held();
   delete noLicence.licence;
-  assert.ok(
-    shapeProblems("sources", pretty(noLicence), file).some(
-      (line) => line.includes(file) && /licence/.test(line),
-    ),
-  );
+  assert.deepEqual(shapeProblems("sources", pretty(noLicence), file), []);
   // A file named twice in one row is one file with two roles: red.
   const twice = held([
     [MARK, "mark", "color"],
@@ -242,6 +240,9 @@ test("logo-source writes the row from files of the repository, each with one rol
         { file: MONO, sha256: sha(MONO_SVG), role: "mark", variant: "mono" },
       ],
     },
+    // A mark is the repository's asset, as its code is (spec 0028): the rule writes its licence.
+    licence: ledger.REPOSITORY_ASSET_LICENCE,
+    licence_from: { rule: ledger.REPOSITORY_ASSET },
     proposed: { by: "logo-source", on: "2026-11-26" },
   });
   // The files of the mark are as they were: only the row is new.
@@ -249,7 +250,8 @@ test("logo-source writes the row from files of the repository, each with one rol
     snapshot(dir).filter((line) => !line.startsWith(ROW)),
     before,
   );
-  assert.match(done.stdout, new RegExp(`next: .*licence of ${ROW}`));
+  // What waits is the owner's choice of the mark, never a licence.
+  assert.doesNotMatch(done.stdout, /next: .*licence/);
 });
 
 test("logo-source refuses a file that is not there, a file without a role or variant, a role it does not know, and a row that is there", () => {
@@ -290,34 +292,27 @@ test("logo-source refuses a file that is not there, a file without a role or var
 
 // The package path, a package with its manifest, is held by tests/test-mark-plug.mjs (item 12.3).
 
-// ---- criterion 5: a row a command wrote is not held until a person writes its licence -----------
+// ---- criterion 5 (spec 0028): a row a command wrote is held, and nobody is asked a licence --------
 
-test("a row the command wrote is not held until a person writes who holds the right to use the mark, and status names that step and writes nothing", () => {
+test("a row the command wrote is held by the rule for a mark of the repository, and status asks no licence and writes nothing", () => {
   const dir = adopted();
   put(dir, MARK, MARK_SVG);
   const done = logoSource(dir, "--file", `${MARK}:mark:color`, "--on", "2026-11-26");
+  // The owner's choice of the mark still waits; no licence does.
   assert.equal(done.status, 1, done.stderr);
   const [mark] = readLogoSources(dir);
-  assert.equal(mark.held, false);
-  assert.match(mark.waits, /no licence yet/);
+  assert.equal(mark.held, true);
+  assert.equal(mark.waits, null);
   const row = text(dir, ROW);
   const status = fullStatus(dir);
-  const ask = status.waiting.find((item) => item.id === "logo-licence-logo");
-  assert.ok(ask, status.waiting.map((item) => item.id).join(", "));
-  assert.match(ask.question, /right to use the mark/);
-  assert.match(ask.recommendation, new RegExp(`licence of ${ROW}`));
-  assert.match(ask.recommendation, /no tool writes one/);
-  const said = run(script("status.mjs"), "--target", dir);
-  assert.match(said.stdout, /right to use the mark/);
-  // Status never writes the licence.
-  assert.equal(text(dir, ROW), row);
-  // Once a person writes it, the row is held and the question is gone.
-  put(dir, ROW, pretty({ ...json(dir, ROW), licence: "Ours; used in the product." }));
-  assert.equal(readLogoSources(dir)[0].held, true);
   assert.equal(
-    fullStatus(dir).waiting.some((item) => item.id === "logo-licence-logo"),
+    status.waiting.some((item) => /licen[cs]e/i.test(item.id)),
     false,
   );
+  const said = run(script("status.mjs"), "--target", dir);
+  assert.doesNotMatch(said.stdout, /right to use the mark/);
+  // Status writes nothing.
+  assert.equal(text(dir, ROW), row);
 });
 
 // ---- criterion 6: adopt proposes the row from the page icons, and writes over nothing -----------
@@ -367,7 +362,7 @@ test("adopt proposes a logo row from the page icons the page declares, hashed in
   assert.equal(row.kind, "logo");
   assert.equal(row.own, true);
   assert.equal(row.proposed.by, "adopt");
-  assert.equal(row.licence, undefined);
+  assert.equal(row.licence, ledger.REPOSITORY_ASSET_LICENCE);
   assert.deepEqual(
     row.pin.files.map((entry) => [entry.file, entry.role, entry.sha256]),
     [
@@ -377,10 +372,7 @@ test("adopt proposes a logo row from the page icons the page declares, hashed in
   );
   // The variant is the plain one, said as a guess a person checks.
   assert.ok(row.pin.files.every((entry) => entry.variant === "color"));
-  assert.match(
-    done.stdout,
-    /needs a person:[\s\S]*logo-licence: write who holds the right to use the mark/,
-  );
+  assert.doesNotMatch(done.stdout, /logo-licence|right to use the mark/);
   assert.match(done.stdout, /variant/);
   // The mark files are as they were.
   assert.equal(text(dir, FAVICON), MARK_SVG);
@@ -514,8 +506,8 @@ test("the mark of the foundations layer takes the floor's text or source:<id>, a
   assert.deepEqual(said("drawn", []), [
     "foundations: mark must be one of text, or source:<id> for a logo of the sources ledger",
   ]);
-  // A row that is not there, that waits on its licence, or whose pin no longer holds, is refused
-  // in one sentence.
+  // A row that is not there, or whose pin no longer holds, is refused in one sentence; a row with
+  // no licence is not (spec 0028).
   const missing = said("source:logo", []);
   assert.equal(missing.length, 1);
   assert.match(
@@ -526,9 +518,7 @@ test("the mark of the foundations layer takes the floor's text or source:<id>, a
   const waiting = held();
   delete waiting.licence;
   put(dir, ROW, pretty({ ...waiting, proposed: { by: "logo-source", on: "2026-11-26" } }));
-  const unlicensed = said("source:logo", readLogoSources(dir));
-  assert.equal(unlicensed.length, 1);
-  assert.match(unlicensed[0], /no licence yet/);
+  assert.deepEqual(said("source:logo", readLogoSources(dir)), []);
   put(dir, ROW, pretty(held()));
   assert.deepEqual(said("source:logo", readLogoSources(dir)), []);
   put(dir, MARK, MONO_SVG);
@@ -582,13 +572,17 @@ test("the guide makes no file for the floor's text, and holds a chosen row with 
   assert.equal(green.status, 0, green.stdout + green.stderr);
   const mark = runChecks(readState(sourced)).find((result) => result.id === "mark");
   assert.equal(mark.held, true);
-  // The licence taken out: the chosen mark cannot be chosen, and the gate says so under its row.
+  // The licence taken out: nobody is asked one (spec 0028), and the gate stays green.
   const row2 = json(sourced, ROW);
   delete row2.licence;
   put(sourced, ROW, pretty(row2));
+  assert.equal(gate(sourced).status, 0);
+  // The pin taken out: the chosen mark cannot be chosen, and the gate says so under its row.
+  delete row2.pin;
+  put(sourced, ROW, pretty(row2));
   const red = gate(sourced);
   assert.notEqual(red.status, 0);
-  assert.match(red.stdout + red.stderr, /mark: .*has no licence/);
+  assert.match(red.stdout + red.stderr, /mark: .*no pin/);
 });
 
 // ---- a repository whose installed tool predates the kind ----------------------------------------

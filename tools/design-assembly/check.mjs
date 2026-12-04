@@ -230,6 +230,8 @@ const KINDS = {
         textFont: foundations.text_font,
         headingFont: foundations.heading_font,
         mark: foundations.mark,
+        // A blueprint the machine wrote at setup, nobody reviewed yet (spec 0028).
+        unreviewed: decided.status === "unreviewed" ? true : undefined,
       };
       const applied = state.theme?.inputs ?? {};
       // The owner's word for each question of the table of colour roles, as the guide applies it.
@@ -268,6 +270,7 @@ const KINDS = {
       // The typeface and the colour roles came later: an answer the blueprint gives and nothing
       // applied is not in force. `follows` is what the guide derives from the words, not an answer.
       const later = [
+        "unreviewed",
         "textFont",
         "headingFont",
         "mark",

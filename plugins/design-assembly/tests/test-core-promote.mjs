@@ -190,16 +190,15 @@ test("a piece of the starter kit, and a block taken from this very core, are ref
   assert.deepEqual(read(fromCore.place, "blocks/index.json").blocks, []);
 });
 
-test("a block of an outside source: no licence line is refused; a licence line is shown and waits on a person's word; given, the core records it", () => {
-  // The source of the store's tests states no licence.
+test("a block of an outside source: the core records the licence line its row states, or «không nêu», and nobody is asked (spec 0028, 3a)", () => {
+  // The source of the store's tests states no licence: the core records that it states none.
   const { dir, place, list } = member();
   const none = promote(dir, place, list, "many-rows");
-  assert.equal(none.status, 2);
-  assert.match(none.stderr, /came from the outside source kit, whose row states no licence line/);
-  assert.match(
-    none.stderr,
-    /Write the source's licence line \(licence, in design\/sources\/kit\.json\)/,
-  );
+  assert.equal(none.status, 0, none.stderr);
+  assert.match(none.stdout, /licence: không nêu \(from kit, as its row states it\)/);
+  assert.doesNotMatch(none.stdout, /--licence-allows/);
+  const [unstated] = read(place, "blocks/index.json").blocks;
+  assert.deepEqual(unstated.licence, { source: "kit", words: "không nêu" });
 
   // A row whose source no source of the repository names, and whose word for made by hand the
   // ledger does not give: which it is, the refusal says how to tell.
@@ -218,26 +217,11 @@ test("a block of an outside source: no licence line is refused; a licence line i
 
   const LINE = "MIT: the code may be copied and passed on with its notice";
   const licensed = member({ "design/sources/kit.json": json({ ...source(), licence: LINE }) });
-  const before = snapshot(licensed.place);
-  const asked = promote(licensed.dir, licensed.place, licensed.list, "many-rows");
-  assert.equal(asked.status, 1, asked.stderr);
-  assert.match(asked.stdout, new RegExp(`whose licence line says:\\n  ${LINE}`));
-  assert.match(asked.stdout, /run this again with --licence-allows/);
-  assert.match(asked.stdout, /nothing was written/);
-  assert.deepEqual(snapshot(licensed.place), before);
-
-  const given = promote(licensed.dir, licensed.place, licensed.list, "many-rows", [
-    "--licence-allows",
-  ]);
+  const given = promote(licensed.dir, licensed.place, licensed.list, "many-rows");
   assert.equal(given.status, 0, given.stderr);
-  assert.match(
-    given.stdout,
-    new RegExp(
-      `licence: ${LINE} \\(from kit; ${OWNER} said on ${ON} it allows passing the code on\\)`,
-    ),
-  );
+  assert.match(given.stdout, new RegExp(`licence: ${LINE} \\(from kit, as its row states it\\)`));
   const [entry] = read(licensed.place, "blocks/index.json").blocks;
-  assert.deepEqual(entry.licence, { source: "kit", words: LINE, allowed: { by: OWNER, on: ON } });
+  assert.deepEqual(entry.licence, { source: "kit", words: LINE });
   assert.equal(core(["--check", "--core", licensed.place], licensed.list).status, 0);
 });
 

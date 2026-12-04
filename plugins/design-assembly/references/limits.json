@@ -2979,9 +2979,10 @@
       "plan": "fix",
       "opened": "2026-11-16",
       "where": ["trials"],
-      "status": "open",
+      "status": "closed",
       "note": "For the product type and the conformance level, status and decide recommend only that a person answer, though the guide has its own default for the conformance level, so the sheet asks without saying what the machine would choose.",
-      "slice": "answers-kept-in-the-ledger"
+      "closed": "2026-12-04",
+      "closed_by": "spec 0028, built in item 26.6 (plugin 0.121.0), choice 1a: the product type and the conformance level are no longer calls only a person makes. The setup chooses them by the plugin's recommendation (application, AA) and declares them, a line each in chosen:setup with the command that changes them; status and decide ask neither. Held by tests/test-one-sitting.mjs (criterion 3), tests/test-status.mjs and tests/test-decide.mjs"
     },
     {
       "id": "out-of-git-manifest-only",
@@ -4570,14 +4571,16 @@
     },
     {
       "opened": "2026-11-21",
-      "status": "open",
+      "status": "closed",
       "id": "font-licence-is-words",
       "area": "checks",
       "kind": "partial-check",
       "severity": "low",
       "plan": "keep",
       "where": ["d0081", "spec"],
-      "note": "The licence of a font row is a person's sentence, never a key: the gate holds that it is written, not that it allows the use, and the licence the lockfile says a package states is shown to the person and never written for them."
+      "note": "The licence of a font row is a person's sentence, never a key: the gate holds that it is written, not that it allows the use, and the licence the lockfile says a package states is shown to the person and never written for them.",
+      "closed": "2026-12-04",
+      "closed_by": "spec 0028, built in item 26.6 (plugin 0.121.0): nobody is asked a licence. font-source and adopt write the licence the installed package states, with where it was read (licence_from), or «không nêu» and where they looked; the gate holds the pin of a font row, not a licence a person wrote, and a row with none is held. Held by tests/test-one-sitting.mjs (criterion 4) and tests/test-font-source.mjs, seen red before the code (docs/trials/item-26-6-one-sitting-tests-red-run.txt). What the words allow is still not judged: limit icon-set-licence-words-not-read-again-by-the-gate"
     },
     {
       "opened": "2026-11-21",
@@ -6684,7 +6687,7 @@
       "opened": "2026-11-25",
       "where": ["d0119"],
       "status": "open",
-      "note": "Whether a block of an outside source may be passed on rests on the source's licence line, which a person writes in its row, and on a person's word that the line allows it (--licence-allows): the plugin reads no licence file of the source and judges no licence. A source whose row states no line is refused; a line that is wrong is recorded as it is."
+      "note": "Whether a block of an outside source may be passed on to the family's other repositories rests on the source's licence line as its row states it, or «không nêu» where it states none: since spec 0028 (answer 3a) nobody is asked whether the line allows it, and the core records the line with the block. The plugin reads no licence file of the source and judges no licence; a source that is not pinned is refused, and a line that is wrong is recorded as it is."
     },
     {
       "id": "core-second-use-not-counted",
@@ -7420,9 +7423,10 @@
       "plan": "fix",
       "opened": "2026-11-27",
       "where": ["d0131", "trials"],
-      "status": "open",
+      "status": "closed",
       "note": "When the only answer that waits is the licence of a row a command wrote, status names /design-assembly:new as the next step, while the row says the licence is written by hand into the row's file.",
-      "slice": "reports-say-what-is-true"
+      "closed": "2026-12-04",
+      "closed_by": "spec 0028, built in item 26.6 (plugin 0.121.0): no licence waits on a person, so status asks none and names no command for one; the questions of the licence of a font, an icon set and a mark are gone from status. Held by tests/test-one-sitting.mjs (criterion 4)"
     },
     {
       "id": "plug-machine-needs-unchecked",
@@ -7841,8 +7845,10 @@
       "plan": "keep",
       "opened": "2026-11-28",
       "where": ["spec", "d0134"],
-      "status": "open",
-      "note": "The command logo-source --into adds files to a logo row and changes nothing the row says: on a row licensed by the rule for a mark built in the repository, a file brought in from outside is added under that licence. The command says so in one line and tells the person to write the licence in their own words and take licence_from out; no check holds it."
+      "status": "closed",
+      "note": "The command logo-source --into adds files to a logo row and changes nothing the row says: on a row licensed by the rule for a mark built in the repository, a file brought in from outside is added under that licence. The command says so in one line and tells the person to write the licence in their own words and take licence_from out; no check holds it.",
+      "closed": "2026-12-04",
+      "closed_by": "spec 0028, built in item 26.6 (plugin 0.121.0): every mark of the repository is held by the rule for a mark of the repository, whether its files were kept, brought in or built from a plug's package, so a file added with logo-source --into is held by the same rule; the command says the rule's line and no longer tells a person to write a licence"
     },
     {
       "id": "logo-package-row-written-before-the-rule-keeps-waiting",
@@ -7863,8 +7869,10 @@
       "plan": "keep",
       "opened": "2026-11-28",
       "where": ["spec", "d0134"],
-      "status": "open",
-      "note": "A mark brought in from files the repository already keeps (logo-source --file, or the row adopt proposes from the page icons) is held only once a person writes who holds the right to use it and where, by hand, into the row. The measured runs showed an owner asked for such a sentence several times without writing it; they asked it of a mark a plug built, which no longer waits on one, and how the sentence is best asked for a mark brought in from files was never tried."
+      "status": "closed",
+      "note": "A mark brought in from files the repository already keeps (logo-source --file, or the row adopt proposes from the page icons) is held only once a person writes who holds the right to use it and where, by hand, into the row. The measured runs showed an owner asked for such a sentence several times without writing it; they asked it of a mark a plug built, which no longer waits on one, and how the sentence is best asked for a mark brought in from files was never tried.",
+      "closed": "2026-12-04",
+      "closed_by": "spec 0028, built in item 26.6 (plugin 0.121.0): a mark the repository keeps is its asset, as its code is (the owner, 2026-11-28): logo-source --file and adopt write the licence of that rule with licence_from, and nobody is asked who holds the right to use it. Held by tests/test-logo-source.mjs and tests/test-owner-rules.mjs"
     },
     {
       "id": "repository-asset-licence-is-one-fixed-sentence",
@@ -8933,6 +8941,39 @@
       "status": "open",
       "note": "The contract part of audit --parts reads the front matter of the rules page with its own narrow reader, which takes a list written in brackets across several lines for a front matter that does not read.",
       "slice": "reports-say-what-is-true"
+    },
+    {
+      "id": "setup-foundation-reads-only-a-design-file",
+      "area": "init",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-04",
+      "where": ["spec 0028", "scripts/setup-foundation.mjs"],
+      "status": "open",
+      "note": "With nobody there, the setup lays the foundation from a source the owner put in the repository, and reads only a saved design file (.fig) as such a source: a theme of a registry the repository declares, which spec 0028 names too, is not read, so the first recommended direction is applied there instead, marked «máy chọn, chưa ai duyệt»."
+    },
+    {
+      "id": "setup-cards-drawn-in-words",
+      "area": "decide",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-04",
+      "where": ["spec 0028", "scripts/decide.mjs"],
+      "status": "open",
+      "note": "Spec 0028 puts every card of the owner's closed list on one sheet, each drawn by specimen on the repository's own screen. The sheet lists the cards in words: the direction is drawn by specimen as before, and the principles, the icon set, the words of a mark and the two colour-role questions are not drawn on it."
+    },
+    {
+      "id": "adopt-and-upgrade-choose-no-principles",
+      "area": "adopt",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-04",
+      "where": ["spec 0028", "scripts/setup-foundation.mjs"],
+      "status": "open",
+      "note": "Only the route new with nobody there chooses three principles by the product type and declares them, as spec 0025's fallback says; the setup by adopt or upgrade lays no principles, so part one of the seven stays where it was on those routes."
     }
   ]
 }

@@ -199,15 +199,17 @@ test("the guide refuses who gave a source colour that is a proposal", () => {
   assert.match(done.stderr, /answered\.source_color says who gave/);
 });
 
-test("the guide asks the sidebar, the chart and the font's licence before its final review", () => {
+test("the guide puts the sidebar and the chart on the one sheet before its final review, and asks no font licence", () => {
   const page = text(PLUGIN, "skills/new/SKILL.md");
   const review = page.indexOf("## 5. Final review");
-  const section = page.indexOf("### The sidebar, the chart roles and the font's licence");
+  const section = page.indexOf("### The sidebar and the chart roles");
   assert.ok(section > 0 && section < review, "the section stands before the final review");
   const asked = page.slice(section, review);
-  for (const said of ["color-roles-sidebar", "color-roles-chart", "licence"]) {
+  for (const said of ["color-roles-sidebar", "color-roles-chart", "/design-assembly:decide"]) {
     assert.ok(asked.includes(said), said);
   }
+  // Nobody is asked a licence (spec 0028): the build writes what the package states.
+  assert.match(asked, /«không nêu»\. Nobody is asked\./);
   assert.match(page, /status\.mjs --target <repo> --roles/);
 });
 

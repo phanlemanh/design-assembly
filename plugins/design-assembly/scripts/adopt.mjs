@@ -4,7 +4,7 @@
 // that check passes on the repository as it is and was seen failing on a changed copy.
 // Usage: node adopt.mjs [--target DIR] [--dry-run] [--conformance-level AA|AAA]
 //                       [--product-type TYPE] [--record ID[,ID]] [--hold ID[,ID]] [--starter]
-//                       [--json]
+//                       [--declare] [--on DATE] [--json]
 // Exit: 0 done; 1 something still needs a person's answer; 2 a wrong call, or a repository that
 // cannot be read.
 import {
@@ -90,7 +90,8 @@ import {
   resolve,
 } from "../templates/tools/design-assembly/styles.mjs";
 import { readBlock, THRESHOLDS, withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
-import { readWaiting } from "../templates/tools/design-assembly/waiting.mjs";
+import { DECLARED_NOTE, readWaiting } from "../templates/tools/design-assembly/waiting.mjs";
+import { setupLine, setupListFile } from "./setup-declared.mjs";
 import {
   PAIRS as TABLE_PAIRS,
   pairChecks,
@@ -140,16 +141,11 @@ import {
 import { decidedRecordLayout, declaredRegistries, foundationPlan } from "./foundation.mjs";
 import { FOUNDATION_KEY } from "../templates/tools/design-assembly/template-sources.mjs";
 import { SOURCE_KEY } from "../templates/tools/design-assembly/source-folders.mjs";
-import { licenceStep, ownFonts, today } from "./font-source.mjs";
-import {
-  licenceStep as markLicenceStep,
-  ownMark,
-  themeWithLogoPins,
-  logoToolPredates,
-} from "./logo-source.mjs";
+import { ownFonts, today } from "./font-source.mjs";
+import { ownMark, themeWithLogoPins, logoToolPredates } from "./logo-source.mjs";
 import { TOOL_COPY } from "./stamp.mjs";
 import { readLogoSources } from "../templates/tools/design-assembly/sources-ledger.mjs";
-import { iconLicenceStep, ownIconSet } from "./icon-source.mjs";
+import { ownIconSet } from "./icon-source.mjs";
 import { ICONS_ROW, iconsCheck, iconsDecision, proposedIconSet } from "./icon-use.mjs";
 import { readSources } from "../templates/tools/design-assembly/governance.mjs";
 import { findProofs } from "./proofs.mjs";
@@ -384,6 +380,26 @@ function foundationOf(theme, foundation) {
   };
 }
 
+// What the setup chooses where nobody stated it (spec 0028, choice 1a): the recommendations the
+// guide already makes, each a line of the list of the setup with the command that changes it.
+const DECLARED_TYPE = "application";
+const DECLARED_LEVEL = "AA";
+const DECLARED_CHANGE = {
+  "product-type": `adopt.mjs --product-type ${PRODUCT_TYPES.join("|")} (the guide's context layer once it runs)`,
+  "conformance-level":
+    "adopt.mjs --conformance-level AA|AAA (the guide's context layer once it runs)",
+};
+const declaredLine = (id, value) =>
+  setupLine({
+    what: `${id}: ${value}`,
+    where: `decision:${id}`,
+    basis:
+      id === "product-type"
+        ? "the plugin's recommendation where nobody says: an application people work in, the kind most repositories it sets up are"
+        : "the plugin's recommendation: WCAG 2.2 level AA, the level most products commit to and most laws ask for",
+    change: DECLARED_CHANGE[id],
+  });
+
 // What adopting would add to the repository at `root`, and what it leaves for a person.
 export function adoption(
   root,
@@ -394,6 +410,8 @@ export function adoption(
     hold = [],
     starter = false,
     named = null,
+    declare = false,
+    on = today(),
   } = {},
 ) {
   if (productType !== null && !PRODUCT_TYPES.includes(productType)) {
@@ -457,6 +475,8 @@ export function adoption(
     // The fonts the repository loads today, each proposed as a row of the sources ledger.
     fonts: [],
     person: [],
+    // What the setup chose alone and declares (spec 0028): lines of the list of the setup.
+    declared: [],
     in_ledger: have.size,
     files: {},
   };
@@ -508,7 +528,10 @@ export function adoption(
       `this repository already records conformance level ${recorded}; changing it is a decision for the guide, not for adopting`,
     );
   }
-  const level = conformanceLevel ?? recorded;
+  // At setup, the level nobody stated is the plugin's recommendation, chosen and declared.
+  const declaredLevel =
+    declare && !conformanceLevel && !recorded && open("conformance-level") ? DECLARED_LEVEL : null;
+  const level = conformanceLevel ?? recorded ?? declaredLevel;
   const checks = {};
 
   if (styles === null) {
@@ -704,7 +727,7 @@ export function adoption(
     }
     // The font the repository loads today is its own: its row of the sources ledger is proposed
     // from what the repository holds, a package its lockfile pins or files hashed in place. A row
-    // that is there is left as it is; the licence is a person's, so the row waits on it.
+    // that is there is left as it is; the licence is the package's, or «không nêu» (spec 0028).
     for (const font of ownFonts(root, styles, result.stylesheet, { on: today(), by: "adopt" })) {
       const own = `${font.shown} is the repository's own font, loaded by ${font.by}`;
       if (font.exists) {
@@ -725,15 +748,11 @@ export function adoption(
           loaded_by: font.by,
           stated: font.stated,
         });
-        result.person.push({
-          id: "font-licence",
-          why: `${licenceStep(font.row)}${font.stated ? `. ${font.stated}` : ""}`,
-        });
       }
     }
     // The icon set the component library's settings name is the repository's own: its row of the
     // sources ledger is proposed from the package the lockfile pins (spec 0017, criterion 6). A row
-    // that pins it is left as it is; the licence is a person's, so the row waits on it.
+    // that pins it is left as it is; the licence is the package's, or «không nêu» (spec 0028).
     const icons = ownIconSet(root, { on: today(), by: "adopt" });
     if (icons?.exists) {
       result.kept.push({ id: "icon-set-source", why: icons.exists });
@@ -753,14 +772,6 @@ export function adoption(
           ...(icons.licence ? { licence: icons.licence, licence_from: icons.licence_from } : {}),
         },
       ];
-      // An outside package is used under the licence it declares, read from the installed
-      // package: a person is asked only where it gave none.
-      if (!icons.licence) {
-        result.person.push({
-          id: "icon-set-licence",
-          why: `${iconLicenceStep(icons.row)}${icons.stated ? `. ${icons.stated}` : ""}`,
-        });
-      }
     }
     // Once the repository has a row of an icon set, or gets one now, its pin is held.
     const iconRows = readIconSets(root).length > 0 || Boolean(icons?.row);
@@ -998,6 +1009,13 @@ export function adoption(
   if (open("conformance-level")) {
     if (conformanceLevel) {
       add("conformance-level", { kind: "judgment", source: FILES.theme }, "recorded");
+    } else if (declaredLevel) {
+      add(
+        "conformance-level",
+        { kind: "judgment", source: FILES.theme, note: DECLARED_NOTE },
+        "declared",
+      );
+      result.declared.push(declaredLine("conformance-level", declaredLevel));
     } else if (!recorded) {
       result.person.push({
         id: "conformance-level",
@@ -1041,9 +1059,19 @@ export function adoption(
   }
 
   const knownType = theme?.inputs?.productType ?? null;
+  // At setup, the product type nobody stated is the plugin's recommendation, chosen and declared.
+  const declaredType =
+    declare && !productType && !knownType && open("product-type") ? DECLARED_TYPE : null;
   if (open("product-type")) {
     if (productType) add("product-type", { kind: "judgment", source: FILES.theme }, "recorded");
-    else if (!knownType) {
+    else if (declaredType) {
+      add(
+        "product-type",
+        { kind: "judgment", source: FILES.theme, note: DECLARED_NOTE },
+        "declared",
+      );
+      result.declared.push(declaredLine("product-type", declaredType));
+    } else if (!knownType) {
       result.person.push({
         id: "product-type",
         why: `say what kind of product this is with --product-type ${PRODUCT_TYPES.join(" or ")}`,
@@ -1072,8 +1100,13 @@ export function adoption(
   const tooled = Object.keys(checks);
   const said =
     (conformanceLevel && conformanceLevel !== recorded) ||
-    (productType && productType !== knownType);
+    (productType && productType !== knownType) ||
+    Boolean(declaredLevel) ||
+    Boolean(declaredType);
   Object.assign(result.files, starting);
+  // What the setup chose alone, in a list of its own on the waiting list (spec 0028, choice 4a).
+  const setupList = setupListFile(root, result.declared, { on, files: result.files });
+  if (setupList) result.files[setupList.file] = setupList.content;
   if (tooled.length > 0 || said || starter) {
     const adopted = [
       ...new Set([...(theme?.adopted ?? []), ...tooled.filter((id) => VALUES.includes(id))]),
@@ -1085,7 +1118,7 @@ export function adoption(
       inputs: {
         ...theme?.inputs,
         ...(level ? { conformanceLevel: level } : {}),
-        ...(productType ? { productType } : {}),
+        ...(productType ? { productType } : declaredType ? { productType: declaredType } : {}),
       },
       ...(adopted.length > 0 ? { adopted } : {}),
       // Laid on a floor, the values adopted are the floor's, named one by one, and the guide may
@@ -1196,8 +1229,8 @@ export function adoption(
 }
 
 // The repository's own mark, from the icons its pages declare: its row of the sources ledger is
-// proposed from the files the repository keeps, hashed in place, and the licence is a person's, so
-// the row waits on it. A row that is there is left as it is; what cannot be read is a person's to
+// proposed from the files the repository keeps, hashed in place, and its licence is the rule that a
+// mark of the repository is its asset (spec 0028). A row that is there is left as it is; what cannot be read is a person's to
 // write. A repository whose pages declare no icon hears nothing of a mark.
 function proposeMark(root, result, knows) {
   const mark = ownMark(root, { on: today(), by: "adopt" });
@@ -1228,13 +1261,10 @@ function proposeMark(root, result, knows) {
       files: mark.proposed.files,
     },
   ];
-  result.person.push(
-    { id: "logo-licence", why: markLicenceStep(mark.proposed.row) },
-    {
-      id: "logo-variant",
-      why: `each file of ${mark.proposed.row} is written as the variant color: write mono for a file in one colour, or inverse for one drawn for a dark ground, and give the other files of the mark with logo-source`,
-    },
-  );
+  result.person.push({
+    id: "logo-variant",
+    why: `each file of ${mark.proposed.row} is written as the variant color: write mono for a file in one colour, or inverse for one drawn for a dark ground, and give the other files of the mark with logo-source`,
+  });
 }
 
 // A question held back until the family question is answered: which cores answer it, and what
@@ -1339,6 +1369,7 @@ const HOW = {
   held: "held      checked by this plugin's tool, seen failing on a changed copy",
   claimed: "claimed   named and wired in, not run here",
   recorded: "recorded  a person's call, no check",
+  declared: "declared  chosen by the machine at setup, in the list of the setup",
 };
 
 export function report(result) {
@@ -1394,23 +1425,21 @@ export function report(result) {
     reason,
   );
   section(
-    "the repository's own font, proposed as a row of the sources ledger (a person writes its licence):",
+    "the repository's own font, proposed as a row of the sources ledger (its licence is the one its package declares, or «không nêu»):",
     result.fonts,
     (font) => `${font.shown}: ${font.row}, from ${font.from}; loaded by ${font.loaded_by}`,
   );
   section(
-    "the repository's own mark, proposed as a row of the sources ledger (a person writes its licence):",
+    "the repository's own mark, proposed as a row of the sources ledger (its licence is the rule for a mark of the repository):",
     result.marks ?? [],
     (mark) =>
       `${mark.row}, from ${mark.from}: ${mark.files.map((entry) => `${entry.file} (${entry.role})`).join(", ")}`,
   );
   section(
-    (result.icon_sets ?? []).some((set) => set.licence)
-      ? "the repository's own icon set, proposed as a row of the sources ledger (its licence is the one its installed package declares):"
-      : "the repository's own icon set, proposed as a row of the sources ledger (a person writes its licence):",
+    "the repository's own icon set, proposed as a row of the sources ledger (its licence is the one its installed package declares, or «không nêu»):",
     result.icon_sets ?? [],
     (set) =>
-      `${set.module}: ${set.row}, from ${set.from}; named by ${set.named_by}${set.licence ? `; licence ${set.licence}, declared in ${set.licence_from.file}` : ""}`,
+      `${set.module}: ${set.row}, from ${set.from}; named by ${set.named_by}${set.licence ? `; licence ${set.licence}${set.licence_from?.file ? `, declared in ${set.licence_from.file}` : ""}` : ""}`,
   );
   section("would fail today, so nothing was added:", result.failing, reason);
   section("cannot be read here:", result.unreadable, reason);
@@ -1428,7 +1457,8 @@ export function report(result) {
 
 const USAGE = `usage: node adopt.mjs [--target DIR] [--dry-run] [--conformance-level AA|AAA]
                       [--product-type ${PRODUCT_TYPES.join("|")}] [--record ID[,ID]]
-                      [--hold ID[,ID]] [--starter] [--named REGISTRY] [--json]
+                      [--hold ID[,ID]] [--starter] [--named REGISTRY] [--declare]
+                      [--on DATE] [--json]
 
   --target             The repository to adopt. The folder this is run from when not given.
   --dry-run            Show what would be added. Nothing is written.
@@ -1450,6 +1480,12 @@ const USAGE = `usage: node adopt.mjs [--target DIR] [--dry-run] [--conformance-l
   --named              The registry the owner names as the source of the frame and the
                        templates, one the library's settings declare: kept in design/theme.json,
                        and its installed blocks answer the frame and the record sheet.
+  --declare            The call of the setup (spec 0028): the product type and the conformance
+                       level nobody stated are chosen by the plugin's recommendation (application,
+                       AA) and declared, a line each in the list of the setup on the waiting list,
+                       with the command that changes them; neither is asked.
+  --on                 The day the lines of the setup's list carry, written YYYY-MM-DD. Today
+                       when not given.
   --json               One JSON document: the rows added and how each is held, what the lint
                        re-run shows, what needs a person, and the files written or that would be.
 
@@ -1468,6 +1504,8 @@ const FLAGS = {
   "--hold": "value",
   "--starter": "switch",
   "--named": "value",
+  "--declare": "switch",
+  "--on": "value",
 };
 
 // The members of a workspace as the root declares them, in words.
@@ -1539,6 +1577,8 @@ function main(args) {
       hold: list("--hold"),
       starter: call.flags["--starter"] === true,
       named: call.flags["--named"] ?? null,
+      declare: call.flags["--declare"] === true,
+      ...(call.flags["--on"] ? { on: call.flags["--on"] } : {}),
     });
   } catch (error) {
     if (members) undeclareWorkspace(root, members.undo);
