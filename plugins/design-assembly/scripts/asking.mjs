@@ -14,6 +14,7 @@ import { readYaml } from "../templates/tools/design-assembly/yaml.mjs";
 import { Refusal } from "./command.mjs";
 import { readStamp } from "./stamp.mjs";
 import { readIntake, readTheme, text } from "./store.mjs";
+import { filed } from "./filed.mjs";
 
 // The day, as the waiting list writes it.
 export const today = () => {
@@ -96,5 +97,5 @@ export function questionFiles(state, row) {
   }
   const problems = rowProblems(row, row.id);
   if (problems.length > 0) throw new Refusal(`${problems.join("; ")}. Nothing was written`);
-  return { [questionFile(row.id)]: renderJson(row, lineWidth(state.root)) };
+  return { [questionFile(row.id)]: renderJson(filed(state.root, row), lineWidth(state.root)) };
 }

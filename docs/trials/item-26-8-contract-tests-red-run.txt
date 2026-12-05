@@ -1,0 +1,382 @@
+✖ 26.8, 1: the rules page says a question decide refuses as easy to undo is declared, never written by hand (252.625417ms)
+✖ 26.8, 1: decide's refusal of an easy question and its skill say never to write the question by hand (1009.245042ms)
+✖ 26.8, 1: the gate fails on a question a branch adds by hand, naming the file and the call to use (977.326166ms)
+✖ 26.8, 1: a question decide filed carries its mark, the gate takes it, and still takes it once the owner answers (1028.411958ms)
+✖ 26.8, 1: a mark copied onto a question changed by hand does not pass; a question the base had already is not judged (2541.948917ms)
+✖ 26.8, 2: --chosen refuses a choice that asks the owner, and points to --ask (1038.002542ms)
+✔ 26.8, 2: --chosen takes a choice that only cites what the owner decided (1029.408584ms)
+✖ 26.8, 3: the rules page says how to settle the main action and a locked action where nothing settles them (252.115541ms)
+✖ 26.8, 3: the repository's own rule is recorded with --convention, the rules page quotes it, and the gate takes the row (323.534083ms)
+✖ 26.8, 3: with no rule of its own, the owner is asked once through decide, and his words reach the rules page (1042.50675ms)
+✖ 26.8, 4: the owner's words of 2026-12-05 are a source of the plugin, and the rules page carries them (0.333875ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9712.310666
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:158:1
+✖ 26.8, 1: the rules page says a question decide refuses as easy to undo is declared, never written by hand (252.625417ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /refuses as easy to undo is your own choice/. Input:
+  
+  '---\n' +
+    'paths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n' +
+    '---\n' +
+    '\n' +
+    '# Design rules the gate holds\n' +
+    '\n' +
+    '`bun run design:check` checks what this page lists. Run it before every\n' +
+    'commit: a change whose build and tests pass is not done while it is red. A failure names\n' +
+    'the decision and what is wrong. `design/decisions.yaml` lists every design decision of this\n' +
+    'repository and what holds it. This page is written by the design-assembly scripts: do not edit\n' +
+    'it.\n' +
+    '\n' +
+    'The `/design-assembly:<name>` commands this page names are those of the plugin this\n' +
+    'repository adopted, the version `design/tool-stamp.json` names: run them through the skills of the\n' +
+    'plugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy\n' +
+    'from 0.123.0 on that is older than that version says so and stops; an older copy does not\n' +
+    'know to, and runs.\n' +
+    '\n' +
+    'The ledgers of this repository are in `design/`, at the root of the workspace, beside the\n' +
+    '`.claude/` folder of this page: one for every member (apps/web, packages/ui).\n' +
+    'Open your session here, at the root, to build a screen of any member.\n' +
+    '\n' +
+    '## Type\n' +
+    '\n' +
+    '- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n' +
+    "- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner's answer in the guide, never a class.\n" +
+    '\n' +
+    '## Questions only the owner answers\n' +
+    '\n' +
+    '- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n' +
+    '- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n' +
+    "- A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n" +
+    '\n' +
+    '## No check holds these: a person reviews them\n' +
+    '\n' +
+    '- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n' +
+    '\n' +
+    '## After a change\n' +
+    '\n' +
+    '- A value in the stylesheet changed: run `node tools/design-assembly/tokens.mjs --write`.\n' +
+    '- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/`.\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:161:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`bun run design:check` checks what this page lists. Run it before every\ncommit: a change whose build and tests pass is not done while it is red. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\nThe `/design-assembly:<name>` commands this page names are those of the plugin this\nrepository adopted, the version `design/tool-stamp.json` names: run them through the skills of the\nplugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy\nfrom 0.123.0 on that is older than that version says so and stops; an older copy does not\nknow to, and runs.\n\nThe ledgers of this repository are in `design/`, at the root of the workspace, beside the\n`.claude/` folder of this page: one for every member (apps/web, packages/ui).\nOpen your session here, at the root, to build a screen of any member.\n\n## Type\n\n- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner\'s answer in the guide, never a class.\n\n## Questions only the owner answers\n\n- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n- A new kind of screen and the brand colour are the owner\'s alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n\n## No check holds these: a person reviews them\n\n- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n\n## After a change\n\n- A value in the stylesheet changed: run `node tools/design-assembly/tokens.mjs --write`.\n- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/`.\n',
+    expected: /refuses as easy to undo is your own choice/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:166:1
+✖ 26.8, 1: decide's refusal of an easy question and its skill say never to write the question by hand (1009.245042ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /never write the question in design\/waiting by hand/. Input:
+  
+  `design-assembly: a choice that is easy to undo is not asked before it is built: choose it yourself, build on it, and declare it once the screen is built, with decide --chosen --screen SCREEN --choice '{"kind":"KIND","what":"WHAT YOU CHOSE","where":"FILE:LINE","basis":"WHAT IT RESTS ON"}'; a question waits on the owner only where the answer is hard to undo, by a closed list (--item screens:layout:…, pattern:…, source-color:…, logo:…, icon-set:…, screens:model-changes:…), or where two decided sources say two things (--conflict SOURCE, twice). Nothing was written\n`
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:180:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `design-assembly: a choice that is easy to undo is not asked before it is built: choose it yourself, build on it, and declare it once the screen is built, with decide --chosen --screen SCREEN --choice '{"kind":"KIND","what":"WHAT YOU CHOSE","where":"FILE:LINE","basis":"WHAT IT RESTS ON"}'; a question waits on the owner only where the answer is hard to undo, by a closed list (--item screens:layout:…, pattern:…, source-color:…, logo:…, icon-set:…, screens:model-changes:…), or where two decided sources say two things (--conflict SOURCE, twice). Nothing was written\n`,
+    expected: /never write the question in design\/waiting by hand/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:186:1
+✖ 26.8, 1: the gate fails on a question a branch adds by hand, naming the file and the call to use (977.326166ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:190:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:194:1
+✖ 26.8, 1: a question decide filed carries its mark, the gate takes it, and still takes it once the owner answers (1028.411958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'string'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:199:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'string',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:211:1
+✖ 26.8, 1: a mark copied onto a question changed by hand does not pass; a question the base had already is not judged (2541.948917ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /q-old-task-done\.json: .*decide did not file/. Input:
+  
+  'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:222:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n',
+    expected: /q-old-task-done\.json: .*decide did not file/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:227:1
+✖ 26.8, 2: --chosen refuses a choice that asks the owner, and points to --ask (1038.002542ms)
+  AssertionError [ERR_ASSERTION]: Old tasks are marked done by copying them. CẦN CHỦ KHO XÁC NHẬN: row DA1b says they are read only
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:242:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:273:1
+✖ 26.8, 3: the rules page says how to settle the main action and a locked action where nothing settles them (252.115541ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^## The same on every screen$/m. Input:
+  
+  '---\n' +
+    'paths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n' +
+    '---\n' +
+    '\n' +
+    '# Design rules the gate holds\n' +
+    '\n' +
+    '`bun run design:check` checks what this page lists. Run it before every\n' +
+    'commit: a change whose build and tests pass is not done while it is red. A failure names\n' +
+    'the decision and what is wrong. `design/decisions.yaml` lists every design decision of this\n' +
+    'repository and what holds it. This page is written by the design-assembly scripts: do not edit\n' +
+    'it.\n' +
+    '\n' +
+    'The `/design-assembly:<name>` commands this page names are those of the plugin this\n' +
+    'repository adopted, the version `design/tool-stamp.json` names: run them through the skills of the\n' +
+    'plugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy\n' +
+    'from 0.123.0 on that is older than that version says so and stops; an older copy does not\n' +
+    'know to, and runs.\n' +
+    '\n' +
+    'The ledgers of this repository are in `design/`, at the root of the workspace, beside the\n' +
+    '`.claude/` folder of this page: one for every member (apps/web, packages/ui).\n' +
+    'Open your session here, at the root, to build a screen of any member.\n' +
+    '\n' +
+    '## Type\n' +
+    '\n' +
+    '- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n' +
+    "- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner's answer in the guide, never a class.\n" +
+    '\n' +
+    '## Questions only the owner answers\n' +
+    '\n' +
+    '- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n' +
+    '- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n' +
+    "- A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n" +
+    '\n' +
+    '## No check holds these: a person reviews them\n' +
+    '\n' +
+    '- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n' +
+    '\n' +
+    '## After a change\n' +
+    '\n' +
+    '- A value in the stylesheet changed: run `node tools/design-assembly/tokens.mjs --write`.\n' +
+    '- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/`.\n'
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:276:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`bun run design:check` checks what this page lists. Run it before every\ncommit: a change whose build and tests pass is not done while it is red. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\nThe `/design-assembly:<name>` commands this page names are those of the plugin this\nrepository adopted, the version `design/tool-stamp.json` names: run them through the skills of the\nplugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy\nfrom 0.123.0 on that is older than that version says so and stops; an older copy does not\nknow to, and runs.\n\nThe ledgers of this repository are in `design/`, at the root of the workspace, beside the\n`.claude/` folder of this page: one for every member (apps/web, packages/ui).\nOpen your session here, at the root, to build a screen of any member.\n\n## Type\n\n- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner\'s answer in the guide, never a class.\n\n## Questions only the owner answers\n\n- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n- A new kind of screen and the brand colour are the owner\'s alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n\n## No check holds these: a person reviews them\n\n- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n\n## After a change\n\n- A value in the stylesheet changed: run `node tools/design-assembly/tokens.mjs --write`.\n- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/`.\n',
+    expected: /^## The same on every screen$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:284:1
+✖ 26.8, 3: the repository's own rule is recorded with --convention, the rules page quotes it, and the gate takes the row (323.534083ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --convention is not a flag of this command
+  usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers FILE [--by NAME] [--on DATE]]
+                        [--ask QUESTION --recommend TEXT --because TEXT (--hard-to-undo | --easy-to-undo)
+                         [--item KIND:WHICH [--candidate NAME ...]] [--conflict SOURCE ...] [--id ID]
+                         [--on DATE]]
+                        [--chosen --screen ID [--choice JSON ...] [--on DATE]]
+                        [--propose --rule RULE --to CHANGE --why SENTENCE --screen ID
+                         [--shot FILE --shot FILE] [--on DATE]]
+                        [--split] [--dry-run] [--json]
+  
+    --only     Narrow the sheet, the data and the exit code to these questions.
+    --answers  A file a person's answers were written to, one line per answer:
+                 ID giữ            keep it as it is recommended (or: keep)
+                 ID bác SENTENCE   refuse it; the sentence says what to change (or: refuse)
+                 ID VALUE          the person's own answer, in their words
+               Empty lines and lines that start with # are skipped. One answer that cannot be
+               taken refuses the whole file.
+    --by       Who answered. Without it, the name git has for the repository.
+    --on       The day they answered, as YYYY-MM-DD. Without it, today.
+    --ask      Queue a question nobody has answered, as one new file of design/waiting; no other
+               file is touched. Give what the agent recommends (--recommend), what it rests on
+               (--because) and whether it is hard to undo. A question waits on the owner only where
+               the answer is hard to undo, by a closed list: --hard-to-undo with --item
+               screens:layout:…, pattern:…, source-color:…, logo:…, icon-set:…,
+               or screens:model-changes:NAMES where the branch changes or drops what the data model of
+               the main branch has (adding is declared); or where two decided sources say two
+               things (--conflict). Anything else is refused: choose it, and declare it (--chosen).
+    --conflict A decided source that says one of two things: decision:ID (a row of the ledger),
+               answer:ID (an answered question of the waiting list), or FILE:LINE (a line of a
+               file of the repository, such as the rules page or another ledger). Twice or more,
+               with --ask, easy or hard to undo; the agent builds on neither until the answer.
+    --chosen   Declare what the agent chose alone for one screen (--screen ID), once the screen is
+               built: one new list, design/waiting/chosen-<screen>-<n>.json, never over one that
+               is there. It is no question and stops nothing: the owner reads it with the screen.
+               ID is the screen's id in the ledger of screens; where the repository keeps none
+               yet, the id you give the screen, the same on every list of it.
+               --screen setup declares what the setup or an upgrade chose alone on the setup's
+               list instead, each choice with "change", the command that changes it; no ledger of
+               screens is needed.
+    --choice   With --chosen, one choice, as JSON: {"kind": KIND, "what": what was chosen, "where":
+               FILE:LINE, "basis": what it rests on}; KIND one of kind, shows, actions, states, components, words, rules, principles, widths-and-checks, model-changes, navigation, touched-screens, reading, other, setup.
+               Once per choice; with none, the list is empty and says nothing was chosen alone.
+    --propose  Propose a change of a decided rule, once the screen is built by the rule as it
+               stands: one new file, design/waiting/propose-<rule>-<n>.json. It is no question
+               and stops nothing; the owner answers it at the next verdict: «nhận» changes the rule
+               for every screen it reaches, «bác» and the owner's words become a judgment of the
+               ledger, and the same change is not proposed again.
+    --rule     With --propose, the rule: decision:ID (a row of the ledger), structure:ENTITY/TASK (a
+               row of the structure ledger, * for every entity) or choice:KEY (a choice of the
+               blueprint).
+    --to       With --propose, what the rule becomes: for structure:, cell=value pairs, a comma
+               between them (surface=panel,mode=read); for choice:, the value; for decision:, a
+               sentence.
+    --why      With --propose, why the rule no longer serves what it serves.
+    --shot     With --propose, twice: the screen by the rule, then the trial, side by side. Without
+               them, the file says why there is no trial.
+    --item     What the question is about, when it is one item: decision:ID (a row of the ledger),
+               pattern:NAME (a new page of a kind of screen), source-color:VALUE (the root colour),
+               screen:ID:SLOT (one slot of the brief of one screen, which the ledger of
+               screens must have), screens:principles, screens:model-changes:NAMES or
+               screens:layout:PAIRS, each pair Entity.task (one slot asked once for every
+               screen it concerns), logo:ID (a new logo row of the sources
+               ledger, or a changed file of one), icon-set:ID (a new icon set row there, or one
+               that names another set), hold:KEY:VALUE (a value the repository keeps against
+               outside sources, KEY one bring-in compares, such as dark-source-color; once kept,
+               bring-in asks about that value no more). A new kind of screen, the brand colour,
+               the mark and the icon set are the owner's calls: the agent stops, and the gate
+               stays red until the owner keeps it.
+    --candidate With --item logo:ID, a mark the owner chooses from, by its name; once per mark, the
+               recommended one first. Keeping takes the first; the owner answers with the name of
+               another to choose it, and the gate reads either as the owner's choice.
+    --id       The question's id, and the name of its file. Without it, made from the item, or
+               from the words of the question.
+    --replaces The ids of questions that wait and that this one asks the same about more, a comma
+               between them: they wait no longer, and their files stay as they are.
+    --split    Turn a waiting list kept as one shared file, design/waiting-list.json, into one file per
+               question; stops, and writes nothing, if a question could be lost.
+    --dry-run  With --answers, --ask or --split: say which files would be written and what would
+               change in each, and write nothing.
+    --json     The sheet as data: questions, answered, elsewhere, permissions, replaced, and the files
+               written.
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:287:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:304:1
+✖ 26.8, 3: with no rule of its own, the owner is asked once through decide, and his words reach the rules page (1042.50675ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: decision:action-not-allowed is not on the closed list of what is hard to undo: choose it yourself, build on it, and declare it once the screen is built, with decide --chosen --screen SCREEN --choice '{"kind":"KIND","what":"WHAT YOU CHOSE","where":"FILE:LINE","basis":"WHAT IT RESTS ON"}'; a question waits on the owner only where the answer is hard to undo, by a closed list (--item screens:layout:…, pattern:…, source-color:…, logo:…, icon-set:…, screens:model-changes:…), or where two decided sources say two things (--conflict SOURCE, twice). Nothing was written
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:322:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8.mjs:340:1
+✖ 26.8, 4: the owner's words of 2026-12-05 are a source of the plugin, and the rules page carries them (0.333875ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-8-contract/plugins/design-assembly/tests/test-builder-contract-26-8.mjs:345:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /khó phân biệt giữa filer và search/,
+    operator: 'match',
+    diff: 'simple'
+  }

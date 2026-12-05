@@ -9042,6 +9042,39 @@
       "where": ["d0174", "scripts/decide.mjs"],
       "status": "open",
       "note": "Where the repository keeps no ledger of screens, decide --chosen takes the screen id the builder gives and checks it against nothing: two spellings of one screen make two lists, and nothing joins them to a screen until the ledger is there."
+    },
+    {
+      "id": "filed-mark-is-no-signature",
+      "area": "decide",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-05",
+      "where": ["d0177", "templates/tools/design-assembly/waiting.mjs"],
+      "status": "open",
+      "note": "The mark decide puts on a question it files is a hash anyone can compute from the words of the question: the gate catches a question written by hand, never one forged by a builder who reads the code and computes the mark."
+    },
+    {
+      "id": "chosen-question-words-closed-list",
+      "area": "decide",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-05",
+      "where": ["d0177", "scripts/decide.mjs"],
+      "status": "open",
+      "note": "The decide command refuses a declared choice that asks the owner by a closed list of ways to say it (a trailing question mark, words such as «cần chủ kho xác nhận» or «needs the owner to confirm»); a question said another way still passes as a declared choice. The list of the setup (--screen setup) does not go through it yet."
+    },
+    {
+      "id": "same-on-every-screen-not-checked",
+      "area": "rules",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-05",
+      "where": ["d0177", "scripts/action-rules.mjs"],
+      "status": "open",
+      "note": "The rules page says where the main action sits and what a control does for an action a person may not take, by the repository's own rule or the owner's word; no check reads a screen to see that it follows them, and the gate takes a row of the repository's own rule by its note and source without reading the line again."
     }
   ]
 }

@@ -54,8 +54,10 @@ import {
   ID,
   isDay,
   itemProblem,
+  conventionNote,
   MODEL_CHANGES,
   mustAsk,
+  OWNER_RULES,
   questionFile,
   readWaiting,
   replacedBy,
@@ -69,8 +71,10 @@ import {
   WAITING_FOLDER,
   WAITING_LIST,
 } from "../templates/tools/design-assembly/waiting.mjs";
-import { ROW_CHOICES, writeFiles, writtenFiles } from "./apply.mjs";
+import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
+import { actionRulesOf, withSameSection } from "./action-rules.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
+import { filed } from "./filed.mjs";
 import { branchOf } from "./brief-branch.mjs";
 import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
 import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
@@ -958,6 +962,7 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
                       [--chosen --screen ID [--choice JSON ...] [--on DATE]]
                       [--propose --rule RULE --to CHANGE --why SENTENCE --screen ID
                        [--shot FILE --shot FILE] [--on DATE]]
+                      [--convention ID --where FILE:LINE]
                       [--split] [--dry-run] [--json]
 
   --only     Narrow the sheet, the data and the exit code to these questions.
@@ -1025,6 +1030,11 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
              from the words of the question.
   --replaces The ids of questions that wait and that this one asks the same about more, a comma
              between them: they wait no longer, and their files stay as they are.
+  --convention Record that the repository's own written rule settles one of the rules every
+             screen follows, by its id (${OWNER_RULES.join(", ")}), at the line it is written
+             (--where FILE:LINE): a row of the decision ledger that names it, and the rules page
+             says it. Nobody is asked what the repository already wrote. Where it writes none,
+             ask the owner once instead: --ask … --hard-to-undo --item decision:ID.
   --split    Turn a waiting list kept as one shared file, ${WAITING_LIST}, into one file per
              question; stops, and writes nothing, if a question could be lost.
   --dry-run  With --answers, --ask or --split: say which files would be written and what would
@@ -1057,6 +1067,8 @@ const FLAGS = {
   "--screen": "value",
   "--choice": "list",
   "--split": "switch",
+  "--convention": "value",
+  "--where": "value",
   "--dry-run": "switch",
   [LIMITS_FLAG]: "switch",
 };
@@ -1096,7 +1108,10 @@ const hash = (words) => createHash("sha256").update(words).digest("hex").slice(0
 
 // The call that declares a choice, as a refusal names it.
 const CHOSEN_CALL = `decide --chosen --screen SCREEN --choice '{"kind":"KIND","what":"WHAT YOU CHOSE","where":"FILE:LINE","basis":"WHAT IT RESTS ON"}'`;
-const CLOSED_LIST = [...HARD_TO_UNDO, MODEL_CHANGES].map((start) => `${start}…`).join(", ");
+const CLOSED_LIST = [
+  ...[...HARD_TO_UNDO, MODEL_CHANGES].map((start) => `${start}…`),
+  ...OWNER_RULES.map((id) => `decision:${id}`),
+].join(", ");
 
 // The names the data model of the main branch has: its actions, its entities, and each field as
 // Entity.field.
@@ -1115,12 +1130,14 @@ const namesOf = (model) =>
 // and where no main branch can be read the question is let through. Anything else the builder
 // chooses, and declares. Two decided sources that conflict are asked whatever this says.
 export function notAskedFirst(root, { item, hard }) {
-  const instead = `choose it yourself, build on it, and declare it once the screen is built, with ${CHOSEN_CALL}; a question waits on the owner only where the answer is hard to undo, by a closed list (--item ${CLOSED_LIST}), or where two decided sources say two things (--conflict SOURCE, twice)`;
+  const instead = `choose it yourself, build on it, and declare it once the screen is built, with ${CHOSEN_CALL}; never write the question in ${WAITING_FOLDER} by hand, nor inside a list of what you chose: the gate fails on a question decide did not file. A question waits on the owner only where the answer is hard to undo, by a closed list (--item ${CLOSED_LIST}), or where two decided sources say two things (--conflict SOURCE, twice)`;
   if (!hard) return `a choice that is easy to undo is not asked before it is built: ${instead}`;
   if (item === undefined) {
     return `--hard-to-undo names what is hard to undo with --item, one of ${CLOSED_LIST}; anything else is easy to undo: ${instead}`;
   }
   if (hardToUndo(item)) return null;
+  // A rule every screen follows, which the owner settles once where the repository writes none.
+  if (OWNER_RULES.some((id) => item === `decision:${id}`)) return null;
   if (String(item).startsWith(MODEL_CHANGES)) {
     const names = String(item).slice(MODEL_CHANGES.length).split("+");
     const branch = branchOf(root);
@@ -1187,6 +1204,15 @@ function askCall(root, state, call) {
   if (flags["--conflict"] === undefined && hard !== easy) {
     const why = notAskedFirst(root, { item, hard });
     if (why) throw new Refusal(`${why}. Nothing was written`);
+  }
+  // A rule every screen follows that the ledger settles already is never asked (item 26.8).
+  const settled = state.rows.find(
+    (row) => OWNER_RULES.includes(String(row.id)) && item === `decision:${row.id}`,
+  );
+  if (settled) {
+    throw new Refusal(
+      `${settled.id} is settled already by its row of ${LEDGER} (${settled.source ?? "no source"}${settled.note ? `: ${settled.note}` : ""}); follow it, as the rules page says. Nothing was written`,
+    );
   }
   return askOf(root, state, {
     conflict: flags["--conflict"]?.map((source) => String(source).trim()),
@@ -1379,7 +1405,7 @@ export function askOf(root, state, ask) {
       throw refused(`--replaces: ${other} was replaced by ${newer.get(other)} already`);
     }
   }
-  const row = {
+  const row = filed(root, {
     id,
     question: ask.question.trim(),
     recommendation: ask.recommend.trim(),
@@ -1392,7 +1418,7 @@ export function askOf(root, state, ask) {
     ...(replaces ? { replaces } : {}),
     ...(ask.conflict !== undefined ? { conflict: ask.conflict } : {}),
     asked_on: on,
-  };
+  });
   const problems = rowProblems(row, id);
   if (problems.length > 0) throw refused(problems.join("; "));
   const file = questionFile(id);
@@ -1466,6 +1492,48 @@ function askReport(asked, written, dryRun) {
   return `${lines.join("\n")}\n\n`;
 }
 
+// Words that put a question to the owner, as they read once accents are taken away and letters are
+// small: a choice made alone stops nothing and nobody answers it, so a question inside one is never
+// put (item 26.8; in the 26.7 re-run a builder wrote «CẦN CHỦ KHO XÁC NHẬN» into its list). A
+// choice that only cites what the owner decided («chủ kho chốt 20/10») asks nothing.
+const OWNER = String.raw`(?:chu\s+(?:kho|repo|du\s+an|san\s+pham)|(?:the\s+)?owner|nguoi\s+duyet)`;
+const ASKS_OWNER = [
+  new RegExp(
+    String.raw`\b(?:can|cho|doi)\s+${OWNER}\s+(?:xac\s+nhan|quyet|tra\s+loi|duyet|chot|chon)`,
+  ),
+  new RegExp(String.raw`\bhoi\s+(?:lai\s+)?${OWNER}`),
+  new RegExp(String.raw`\b(?:needs?|awaits?|waiting\s+(?:on|for)|pending|asks?|asking)\s+${OWNER}`),
+  new RegExp(
+    String.raw`\bowner\s+(?:must|should|has\s+to|needs?\s+to|to)\s+(?:confirm|decide|answer|approve|choose)`,
+  ),
+  new RegExp(String.raw`\bconfirm\s+with\s+${OWNER}`),
+  /\b(?:to\s+be\s+confirmed|tbc)\b/,
+];
+const plainWords = (text) =>
+  String(text)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
+// The words of a choice that put a question to the owner, or null: what was chosen said as a
+// question, or words that ask the owner to confirm, decide or answer.
+export function asksOwner(entry) {
+  if (
+    String(entry?.what ?? "")
+      .trim()
+      .endsWith("?")
+  )
+    return String(entry.what).trim();
+  for (const key of ["what", "basis"]) {
+    const plain = plainWords(entry?.[key] ?? "");
+    const found = ASKS_OWNER.map((rule) => rule.exec(plain)).find(Boolean);
+    if (found) return found[0];
+  }
+  return null;
+}
+
 // The list of what a builder chose alone for one screen, as one new file of the waiting list, made
 // in memory: `chosen-<screen>-<n>`, n the first no list and no file has. Refused, and nothing
 // written, where the screen is not one of the ledger of screens, a choice is not whole or its kind
@@ -1512,6 +1580,12 @@ function chosenCall(root, state, call) {
     }
     const why = choiceProblem(entry);
     if (why) throw refused(`--choice ${index + 1}: ${why}`);
+    const asking = asksOwner(entry);
+    if (asking) {
+      throw refused(
+        `--choice ${index + 1} asks the owner («${asking}»): a list of what you chose alone stops nothing and nobody answers it. Where the answer is hard to undo, ask it with decide --ask QUESTION --recommend TEXT --because TEXT --hard-to-undo --item ITEM (one of ${CLOSED_LIST}); where two decided sources say two things, with decide --ask … --conflict SOURCE --conflict SOURCE; else choose it yourself and declare the choice, saying what you chose, with no question in it`,
+      );
+    }
     return {
       kind: entry.kind,
       what: entry.what.trim(),
@@ -1612,6 +1686,65 @@ function setupChosenCall(root, state, call, refused) {
   };
 }
 
+// The row of the decision ledger that says the repository's own written rule settles one of the
+// rules every screen follows (item 26.8), made in memory. Refused, and nothing written, for a rule
+// the plugin does not hold, a line that says nothing, a rule the ledger or the owner settled
+// already, a question about it that waits, or a repository whose tool would not take the row.
+function conventionCall(root, state, call) {
+  const refused = (why) => new Refusal(`${why}. Nothing was written`);
+  const id = call.flags["--convention"];
+  if (!OWNER_RULES.includes(id)) {
+    throw refused(
+      `--convention takes one of the rules every screen follows: ${OWNER_RULES.join(", ")}`,
+    );
+  }
+  const where = call.flags["--where"];
+  if (typeof where !== "string" || !/^.+:\d+$/.test(where)) {
+    throw refused("--where names the line the repository writes its rule at: FILE:LINE");
+  }
+  const unreal = sourceProblem(root, state, where);
+  if (unreal) throw refused(`--where: ${unreal}`);
+  if (read(root, LEDGER) === null) {
+    throw refused(`this repository keeps no decision ledger, ${LEDGER}: adopt it first`);
+  }
+  const row = state.rows.find((item) => String(item.id) === id);
+  if (row) {
+    throw refused(
+      `${id} has a row of ${LEDGER} already (source ${row.source ?? "none"}): what it says stands`,
+    );
+  }
+  const asked = (state.list?.rows ?? []).find((item) => item.item === `decision:${id}`);
+  if (asked) {
+    throw refused(
+      `${id} is asked already in ${questionFile(asked.id)}${asked.answer ? `, and the owner answered it on ${asked.on}: his word stands` : ", which waits on the owner: he answers it on the sheet"}`,
+    );
+  }
+  const predates = toolPredates(root, {
+    file: "waiting.mjs",
+    word: "isConvention",
+    part: "a rule the repository's own writing settles",
+  });
+  if (predates) throw refused(`${predates}, then record it again`);
+  const made = {
+    id,
+    layer: "patterns",
+    kind: "judgment",
+    source: where,
+    note: conventionNote(where),
+  };
+  return { row: made, content: mergeLedger(read(root, LEDGER), [made]) };
+}
+
+// The rules page brought along once a rule every screen follows is settled or asked: its section of
+// those rules as the ledgers say it now, the rest of the page kept. Nothing where the repository has
+// no rules page.
+function sameRulesWritten(root) {
+  const page = read(root, RULES_PAGE);
+  if (page === null) return [];
+  const next = withSameSection(page, actionRulesOf(root));
+  return next === page ? [] : writeFiles(root, { [RULES_PAGE]: next }, false);
+}
+
 // What a declared list tells the agent that declared it.
 function chosenReport(chosen, dryRun) {
   const lines = [
@@ -1636,8 +1769,10 @@ function splitCall(root, state, dryRun) {
     throw refused(`the waiting list is one file per question already, in ${WAITING_FOLDER}`);
   }
   const width = lineWidth(root);
+  // Each question is filed again by the split: the gate takes the folder's files as decide's.
+  const rows = state.list.rows.map((row) => (row.filed === undefined ? filed(root, row) : row));
   const files = Object.fromEntries(
-    state.list.rows.map((row) => [questionFile(row.id), renderJson(row, width)]),
+    rows.map((row) => [questionFile(row.id), renderJson(row, width)]),
   );
   const lower = new Set();
   for (const row of state.list.rows) {
@@ -1656,7 +1791,7 @@ function splitCall(root, state, dryRun) {
       `${unnamed.join(", ")} cannot name a file of ${WAITING_FOLDER} (a space, a comma, a slash, or a dot first): give each another id in ${WAITING_LIST} first`,
     );
   }
-  const lost = state.list.rows.filter(
+  const lost = rows.filter(
     (row) => JSON.stringify(JSON.parse(files[questionFile(row.id)])) !== JSON.stringify(row),
   );
   if (lost.length > 0)
@@ -1667,8 +1802,8 @@ function splitCall(root, state, dryRun) {
     const back = folderRows(root);
     const same =
       back.problems.length === 0 &&
-      back.rows.length === state.list.rows.length &&
-      state.list.rows.every((row) => {
+      back.rows.length === rows.length &&
+      rows.every((row) => {
         const found = back.rows.find((item) => item.id === row.id);
         return found && JSON.stringify(found) === JSON.stringify(row);
       });
@@ -1733,11 +1868,15 @@ function main(args) {
   const splitting = call.flags["--split"] === true;
   const choosing = call.flags["--chosen"] === true;
   const proposing = call.flags["--propose"] === true;
-  if ([answering, asking, splitting, choosing, proposing].filter(Boolean).length > 1) {
+  const recording = call.flags["--convention"] !== undefined;
+  if ([answering, asking, splitting, choosing, proposing, recording].filter(Boolean).length > 1) {
     return refuse(
-      "answering, asking, declaring, proposing and splitting are five calls: give one of --answers, --ask, --chosen, --propose, --split",
+      "answering, asking, declaring, proposing, recording a rule and splitting are six calls: give one of --answers, --ask, --chosen, --propose, --convention, --split",
       USAGE,
     );
+  }
+  if (!recording && call.flags["--where"] !== undefined) {
+    return refuse("--where goes with --convention", USAGE);
   }
   if (!proposing && PROPOSING.some((flag) => call.flags[flag] !== undefined)) {
     return refuse(
@@ -1788,6 +1927,24 @@ function main(args) {
   } catch (error) {
     throw new Refusal(error.message);
   }
+  if (recording) {
+    const newer = newerLedgers(root);
+    if (newer.length > 0) throw new Refusal(`${newer.join("; ")}. Nothing was written`);
+    const made = conventionCall(root, state, call);
+    const written = writeFiles(root, { [LEDGER]: made.content }, dryRun);
+    const page = dryRun ? [] : sameRulesWritten(root);
+    return finish({
+      json: call.json,
+      result: {
+        dry_run: dryRun,
+        ...now,
+        convention: made.row,
+        files: writtenFiles([...written, ...page]),
+      },
+      text: `${dryRun ? "would record" : "recorded"}: ${made.row.id} is the repository's own rule at ${made.row.source}, a row of ${LEDGER}; nobody is asked what it writes, and the rules page says it\n${dryRun ? `${PREVIEW}\n` : ""}\n${report(now)}`,
+      work: leavesWork(now),
+    });
+  }
   if (splitting) {
     const split = splitCall(root, state, dryRun);
     return finish({
@@ -1802,6 +1959,10 @@ function main(args) {
     if (newer.length > 0) throw new Refusal(`${newer.join("; ")}. Nothing was written`);
     const asked = askCall(root, state, call);
     const written = writeFiles(root, { [asked.file]: asked.content }, dryRun);
+    // A question about a rule every screen follows: the rules page says it waits.
+    if (!dryRun && OWNER_RULES.some((id) => asked.asked.item === `decision:${id}`)) {
+      written.push(...sameRulesWritten(root));
+    }
     const after = narrow(asked.after, only);
     return finish({
       json: call.json,
@@ -1853,6 +2014,13 @@ function main(args) {
   }
   const recorded = recordCall(root, state, call, only);
   const written = writeFiles(root, recorded.files, dryRun);
+  // The owner's word on a rule every screen follows reaches the rules page at once.
+  const rules = (recorded.moved ?? []).some((item) =>
+    (state.list?.rows ?? []).some(
+      (row) => row.id === item.id && OWNER_RULES.some((id) => row.item === `decision:${id}`),
+    ),
+  );
+  if (rules && !dryRun) written.push(...sameRulesWritten(root));
   // The owner's words for the colour roles reach the stylesheet through the guide.
   const roles = (recorded.moved ?? []).some((item) => COLOR_ROLES.questions[item.id]);
   const refusedApply = roles && !dryRun ? applyRoleWords(root) : null;

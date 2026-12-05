@@ -47,7 +47,9 @@ import {
   chosenItem,
   colourItem,
   iconSetItem,
+  isConvention,
   isDeclared,
+  isFiled,
   logoItem,
   markChoices,
   STAMP,
@@ -632,6 +634,9 @@ function unanswered(row, { waiting, blueprint }) {
   const note = String(row.note ?? "");
   if (STAMP.test(note) || UNCONFIRMED.test(note)) return null;
   if ((waiting?.rows ?? []).some((item) => item.item === `decision:${id}`)) return null;
+  // A rule every screen follows that the repository's own written rule settles (item 26.8): the
+  // row names the file and line it is written at, and no person is asked what is written there.
+  if (isConvention(row)) return null;
   // The setup chose it alone and declared it, in the list of the setup (spec 0028).
   if (isDeclared(row, waiting?.chosen ?? [])) return null;
   // The guide writes the row from the blueprint, where a person's answer is the layer's own, or a
@@ -725,6 +730,21 @@ function unusedPlugs(rows, touched, lists) {
 const waitingProblem = (waiting) =>
   waiting?.problem ? `the waiting list cannot be read: ${waiting.problem}` : null;
 
+// The questions this branch adds to the waiting list that no writer of the plugin filed (item
+// 26.8): written by hand, or changed by hand after they were filed. A question waits on the owner
+// only through decide; one decide refuses as easy to undo is the builder's own choice, declared.
+// What the base had is not judged again, and nothing is where the branch cannot be compared.
+function unfiled(branch, waiting) {
+  if (!branch || branch.problem || branch.born || waiting?.shape !== "folder") return [];
+  const before = new Set(branch.lists_before ?? []);
+  return (waiting.rows ?? [])
+    .filter((row) => row.kind !== "permission" && !before.has(row.id) && !isFiled(row))
+    .map(
+      (row) =>
+        `${WAITING_FOLDER}/${row.id}.json: a question this branch adds that decide did not file (it has no mark of decide, or its words changed after it was filed): ask the owner only with decide --ask, and a question decide refuses as easy to undo is your own choice, declared with decide --chosen --screen ID; never write a file of ${WAITING_FOLDER} by hand`,
+    );
+}
+
 // Why the total comparison fails, or null. `ledger` is the rows of the decision ledger, `branch`
 // what this branch adds (null outside git), `waiting` the waiting list as { rows } or { problem },
 // `blueprint` the blueprint as data, `sources` the repository's source by file, `tagged` its
@@ -753,6 +773,7 @@ export function sheetProblem({
   if (unread) problems.push(unread);
   if (branch?.problem)
     problems.push(`what this branch writes cannot be compared: ${branch.problem}`);
+  problems.push(...unfiled(branch, waiting));
   for (const id of branch?.judgments ?? []) {
     const row = rows.find((item) => String(item.id) === id);
     const why = row ? unanswered(row, { waiting, blueprint }) : null;

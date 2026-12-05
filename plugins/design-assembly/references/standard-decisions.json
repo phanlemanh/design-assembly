@@ -6,6 +6,7 @@
     "repo-standards-floor": "What the design floor of repo-setup decides, generates or checks.",
     "design-assembly": "What this plugin decides and checks today.",
     "owner-verdicts-2026-12-04": "The owner's blind verdicts on the screens of the 26.6 re-run, 2026-12-04, as said: «Tôi đổi a-customers: nhận A, nhưng phần màu chữ tên khách hàng nên màu trung tính đen.» (a-customers), «b-customers: nhận A nhưng màu tên nên trung tính màu đen» (b-customers), and «a-orders: nhận B, bổ sung chiều cao từng hàng rõ ràng hơn của A» (a-orders). The plugin reads them as its taste: a record's name in a list reads in the neutral foreground, and a dense table keeps its rows as tall as a clear row.",
+    "owner-verdicts-2026-12-05": "The owner's blind verdicts on the screens of the 26.7 re-run, 2026-12-05, as said: «Tôi chọn A, nhưng hệ thống filter nên bố trí lại ví dụ như hiện tại màn A khó phân biệt giữa filer và search» (a-orders), and «Tôi nhận cả 2 về cơ bản tôi thấy chỉ khác biệt là CTA nút và quyền phân nên nằm trong luật để đảm bảo có plugin hay không plugin thì như nhau.» (c-campaign-sheet). The plugin reads them as its taste: a list's search and its filters are clearly apart; and where the main action sits, and what a control does for an action the person may not take, are rules of each repository, its own written rule or the owner's word asked once, never the plugin's choice.",
     "sap-fiori": {
       "name": "SAP Fiori design guidelines",
       "outside": true,
@@ -708,7 +709,23 @@
       "kind": "closed",
       "question": "How do search, filters and paging behave on a list?",
       "serves": "A person finds records the same way on every list.",
-      "sources": ["component-audit", "cloudscape"]
+      "sources": ["component-audit", "cloudscape", "owner-verdicts-2026-12-05"]
+    },
+    {
+      "id": "primary-action",
+      "layer": "patterns",
+      "kind": "judgment",
+      "question": "Where does the main action of a screen, a sheet or a dialog sit, and is it a button or a link?",
+      "serves": "A person finds the main thing to do in the same place on every screen.",
+      "sources": ["owner-verdicts-2026-12-05"]
+    },
+    {
+      "id": "action-not-allowed",
+      "layer": "patterns",
+      "kind": "judgment",
+      "question": "What does a control do for an action the person may not take, by their rights or by the state of the record: hidden, or shown locked with why?",
+      "serves": "A person is never offered an action that fails, and knows why one is not there for them.",
+      "sources": ["owner-verdicts-2026-12-05"]
     },
     {
       "id": "labels",

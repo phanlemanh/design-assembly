@@ -54,8 +54,12 @@ test("a standard read only through someone else's summary holds no decision", ()
 });
 
 test("the core rule stands; the outside sources make the core grow from 40, each newly core decision named", () => {
+  // The core of 40 was counted on the plugin's own sources before any outside page was read; the
+  // owner's verdicts of the re-runs (2026-12-04 on) came long after, so they do not move it.
   const internal = (decision) =>
-    decision.sources.filter((id) => typeof STANDARD.sources[id] === "string");
+    decision.sources.filter(
+      (id) => typeof STANDARD.sources[id] === "string" && !id.startsWith("owner-verdicts-"),
+    );
   const before = STANDARD.decisions.filter((d) => internal(d).length >= 2).map((d) => d.id);
   const after = STANDARD.decisions.filter((d) => d.sources.length >= 2).map((d) => d.id);
   assert.equal(before.length, 40);

@@ -6,6 +6,7 @@
 //   design/waiting/<id>.json   one file per question: two branches that each ask add two files
 //   design/waiting-list.json   one shared file of rows, the shape before 0.7.0
 // Both at once is two sources, and the list cannot be read.
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -46,9 +47,41 @@ export const ROW_KEYS = [
   "said",
   "by",
   "on",
+  // The mark the plugin's writers put on a question they file: see filedMark.
+  "filed",
 ];
 const ROW_TEXTS = ["group", "question", "recommendation", "basis", "where", "if_refused", "said"];
 export const ANSWERS = ["keep", "refuse", "value"];
+
+// The mark a writer of the plugin puts on a question it files (item 26.8): decide, and every
+// command that asks through it. It is made from the words of the question as filed, so a question
+// written by hand has none, and one whose words were changed after, or that took another's mark,
+// does not match it. What the owner's answer adds (answer, said, by, on) is not in it, nor the day
+// it was asked, so the same question asked on another day carries the same mark. The gate
+// reads it on the questions a branch adds: the 26.7 re-run's builders wrote their questions by hand.
+export const FILED_KEYS = ["id", "question", "recommendation", "basis", "hard_to_undo", "item"];
+export const filedMark = (row) =>
+  createHash("sha256")
+    .update(JSON.stringify(FILED_KEYS.map((key) => row?.[key] ?? null)))
+    .digest("hex")
+    .slice(0, 16);
+// Whether a question carries the mark of the plugin's writers, for its own words.
+export const isFiled = (row) => typeof row?.filed === "string" && row.filed === filedMark(row);
+
+// The rules every screen of a repository follows that the owner, or the repository's own written
+// rule, settles once (item 26.8, the owner's words on the campaign sheet of 2026-12-05): where the
+// main action sits, and what a control does for an action the person may not take. Each is a row of
+// the decision ledger with this id, or a question about `decision:<id>`, asked once.
+export const OWNER_RULES = ["primary-action", "action-not-allowed"];
+// The note of a row the repository's own written rule settles: the file and line it is written at,
+// which the row's source names too. No person is asked what the repository already wrote.
+export const CONVENTION = /^the repository's own rule at (\S+:\d+)(?:$|; )/;
+export const conventionNote = (where) => `the repository's own rule at ${where}`;
+// Whether a row of the decision ledger is one of those rules, settled by the repository's own rule.
+export const isConvention = (row) => {
+  const at = CONVENTION.exec(String(row?.note ?? ""));
+  return OWNER_RULES.includes(String(row?.id)) && at !== null && String(row?.source) === at[1];
+};
 
 // A row of the decision ledger whose note says this is an answer nobody has made theirs yet: the
 // guide proposed it, or it was read off the repository. The decision sheet asks it.
@@ -423,6 +456,9 @@ export function rowProblems(row, at) {
   }
   if (row.asked_on !== undefined && !isDay(row.asked_on)) {
     found.push(`${at}: asked_on is a day written YYYY-MM-DD`);
+  }
+  if (row.filed !== undefined && !/^[0-9a-f]{16}$/.test(String(row.filed))) {
+    found.push(`${at}: filed is the mark a writer of the plugin puts on a question it files`);
   }
   const named = row.by !== undefined || row.on !== undefined;
   if (row.kind === "permission") {

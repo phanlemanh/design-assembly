@@ -53,6 +53,7 @@ import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.
 import { DOCUMENT_FLAGS, handOver, requested } from "./document.mjs";
 import { sourcesByPlace, STORES } from "./find.mjs";
 import { documentOf } from "./plugs-page.mjs";
+import { filed } from "./filed.mjs";
 
 // At most this many questions about plugs wait at once; the rest are asked in a later round.
 export const ROUND = 4;
@@ -514,7 +515,7 @@ export function plan(
     );
   }
   for (const question of asked) {
-    files[questionFile(question.id)] = renderJson(question, lineWidth(root));
+    files[questionFile(question.id)] = renderJson(filed(root, question), lineWidth(root));
   }
   return {
     sockets: board,

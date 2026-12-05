@@ -151,6 +151,7 @@ import { ICONS_ROW, iconsCheck, iconsDecision, proposedIconSet } from "./icon-us
 import { readSources } from "../templates/tools/design-assembly/governance.mjs";
 import { findProofs } from "./proofs.mjs";
 import { toolPredates } from "./tool-knows.mjs";
+import { actionRulesOf } from "./action-rules.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const reference = (name) =>
@@ -1168,6 +1169,8 @@ export function adoption(
       fixed.blueprint,
       {
         buttons: ledgerButtons(root),
+        // The rules every screen follows that the repository settles once (item 26.8).
+        actions: actionRulesOf(root),
         // A ledger of screens the repository keeps itself, which the brief reads all the same.
         screens: screensText(root, SCREEN_LEDGER) !== null,
         stylesheet: result.stylesheet,

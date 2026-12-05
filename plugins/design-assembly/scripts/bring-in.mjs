@@ -57,6 +57,7 @@ import { finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { KINDS, readOutside } from "./outside-tokens.mjs";
 import { variablesLines } from "./outside-variables.mjs";
 import { toolPredates } from "./tool-knows.mjs";
+import { filed } from "./filed.mjs";
 
 const BLUEPRINT = LEDGERS.blueprint.file;
 // The tool data adopting writes: which values it holds, and the check that holds each.
@@ -894,7 +895,10 @@ export function bringIn(
     );
   }
   const files = Object.fromEntries(
-    fresh.map((question) => [questionFile(question.id), renderJson(question, lineWidth(root))]),
+    fresh.map((question) => [
+      questionFile(question.id),
+      renderJson(filed(root, question), lineWidth(root)),
+    ]),
   );
   const waits = asked.filter((question) => rowOf(question.id)?.answer === undefined);
   return {
