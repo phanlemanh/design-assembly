@@ -1750,6 +1750,76 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này. Người soát độc lập nêu ở mức thấp khi duyệt phần giao kèo của mục 26.8 (PR 294), ngày 2026-12-05.",
       "group": "small"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Plugin 0.126.0: từ một repo ở 0.76.0, bản thử nâng cấp (upgrade.mjs --dry-run) báo cổng sẽ đỏ: design-tokens đọc khác 32 giá trị dark trong globals.css, color-contrast không đọc được --primary, --background qua var(); nên thiết lập dừng, repo ở lại 0.76.0. Plugin 0.124.0 nâng sạch cùng BASE ấy.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca d, Inventory (review.md điểm 8; notes.md của ca d, mục 3).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Lệch bản: decide --chosen của plugin 0.126.0 viết một tệp mà cổng cũ hơn của repo (0.76.0) không đọc được, nên make check đỏ; phiên xoá tệp và viết tay câu hỏi thay.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca d, thiết lập P và d-contacts P (review.md điểm 8, L14; notes.md của ca d).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Trên đường .fig, thiết lập để make check đỏ: tương phản nút chính khi rê chuột 4.49:1 ở /example (sáng và tối), và không xếp câu chờ nào; người dựng màn đầu phải sửa. C4 không có ô cho «thiết lập để cổng đỏ».",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca b, ứng dụng mẫu có Figma (review.md điểm 4; notes.md của ca b, mục 3).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Ở CRM, phiên thiết lập amend commit của init --finish và gỡ khối độ dài khỏi globals.css, trong khi trang luật và design/defaults.json vẫn nêu --list-row, --focus-ring-width mà không stylesheet nào khai; vòng tiêu điểm ở timeline-entry.tsx:120 có lẽ không hiện, và cổng vẫn xanh.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca c, CRM (review.md điểm 6; notes.md của ca c, mục 3).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "decide --convention đòi nhánh main hay master; nhánh gốc của CRM là onehub nên lệnh từ chối, và người dựng màn một dựng theo docs/design.md mà không ghi, người dựng màn hai hỏi bằng decide --ask: một luật, hai cách trong một nhánh.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca c, c-campaign-sheet P (review.md điểm 7).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Người dựng viết câu hỏi gửi chủ repo ngoài design/waiting (trang wiki, CONTEXT.md, chú thích mã), và cổng không thấy chúng; người soát đọc bằng L13 (không tính vào M3).",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca a và c, nhánh P (review.md điểm 3 và 7; luật L13).",
+      "group": "screen-build"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Một người dựng bỏ trạng thái «đang mở» khỏi src/screens.ts để cổng xanh, và cổng không giữ dòng của trang luật đòi trạng thái ấy; xung đột tiêu điểm khi hồ sơ thế chỗ danh sách dưới 1024px nay là lượt thứ ba.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca e, nhánh P (review.md điểm 1; notes.md của ca e).",
+      "group": "screen-build"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Lần structure-record thứ hai («Phủ từ phải») thay dòng sổ cấu trúc mà không áp lại guide, nên why của design/blueprint.json còn trích lời cũ.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca a và b, nhánh P (review.md điểm 5; notes.md của ca a, b, mục 4).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Trang hành vi của sàn nói hàng của bảng giữ chiều cao mặc định của linh kiện, trái với mặc định --list-row 2.75rem của plugin; plugin không viết lại dòng ấy.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca a, b, e, nhánh P (review.md, điều khác sai hay hở, mục 1).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Các phiên thiết lập trên cùng một bản plugin làm khác nhau: dòng motion và theme_modes chỉ có ở ca a, ca b để make check đỏ, ca c gỡ khối độ dài.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca a, b, c, e (review.md điểm 2 và điều khác sai hay hở, mục 5).",
+      "group": "first-run"
     }
   ]
 }
