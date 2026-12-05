@@ -81,8 +81,11 @@ none for, the axes of modes it did not carry and the mode it took, and colours b
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/specimen.mjs --target <repo> --section direction --from <path>`
 draws the candidate as the last direction of the sheet, on the repository's own screen, light and
 dark, with the contrast it reaches. Dark is derived from its source colour, as for every direction;
-a dark colour of the source's own is said beside it, not drawn. Picking it writes its values as
-the owner's answer, as for any direction, through the guide.
+a dark colour of the source's own is said beside it, not drawn. When the owner picks it, record it
+with `node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --read-from <path>`: its values
+go into the blueprint's foundations as read from the file (`read_from`, `read`), and the guide
+applies them. They are read, not chosen: never write them by hand, and never as anyone's answer
+(no `answered`, no `confirmed`, no `source: user`). The decision sheet does not ask them again.
 
 ## 5. The questions
 

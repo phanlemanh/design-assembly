@@ -5,7 +5,8 @@
 // green or red afterwards. It writes the tool folder, the tool stamp, the gate step beside them and
 // those machine-written ledgers, and nothing else: never a ledger row a person wrote, the
 // stylesheet (but for the plugin's own block of lengths, with its defaults and its section of the
-// rules page, decision 0176), the Makefile, or a tool of the repository's own. When upgrading would lose an entry from a ledger, or leave the gate red, it
+// rules page, and the row rule plugin 0.124.0 left in the generated block, decision 0176), the
+// Makefile, or a tool of the repository's own. When upgrading would lose an entry from a ledger, or leave the gate red, it
 // writes nothing and ends with 1, unless the person said they accept exactly that.
 // Usage: node upgrade.mjs [--target DIR] [--dry-run] [--json] [--accept-lost-entries]
 //                         [--accept-red-gate] [--out DIR [--format html|pdf]]
@@ -64,7 +65,7 @@ import { ICONS_ROW, iconsDecision } from "./icon-use.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { regenerated as tokensNow } from "../templates/tools/design-assembly/tokens.mjs";
 import { floatingTest, RULES_PAGE, sameContent, stylesheetOf } from "./apply.mjs";
-import { lengthsFiles } from "./lengths.mjs";
+import { lengthsFiles, listRowIn, withoutOldRowRule } from "./lengths.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { noteWritten } from "./setup-journal.mjs";
 import { workspaceLines, workspaceOf } from "./workspace.mjs";
@@ -251,6 +252,13 @@ function after(root, written) {
   state.files = { ...state.files, ...written };
   if (THEME in written) state.theme = JSON.parse(written[THEME]);
   if (LEDGER in written) state.ledger = parseLedger(written[LEDGER]);
+  // The stylesheet upgrade writes (its lengths, decision 0176) is the one the gate reads after: in
+  // the text the gate holds, with its imports in place, its own part is put in place of the old.
+  if (state.stylesheet in written) {
+    const was = read(root, state.stylesheet);
+    const next = written[state.stylesheet];
+    state.css = was !== null && state.css.includes(was) ? state.css.replace(was, () => next) : next;
+  }
   // A check the theme written now adds reads its folder of source, which the state on disk did not.
   for (const check of Object.values(state.theme?.checks ?? {}).flat()) {
     if (check?.sources && !(check.sources in (state.sources ?? {}))) {
@@ -428,10 +436,26 @@ export async function upgradePlan(root, accept = {}) {
   if (gateChange) written[GATE_STEP] = installedStep;
   // The plugin's lengths and the owner's defaults (decision 0176): a repository set up before them
   // gets them, each a token the rules page names; the rest of its stylesheet and of its rules page
-  // is kept byte for byte.
+  // is kept byte for byte. A repository plugin 0.124.0 set up kept its row height as a rule inside
+  // the generated block, which the installed tool no longer writes: the rule leaves the block and
+  // its height goes into the lengths block, so the gate stays green. The row height is the one the
+  // repository chose (the guide's data, else its lengths block, else the old rule), never reset.
+  // Each file is read as this upgrade has written it so far, so a later step builds on it.
+  const soFar = (file) => written[file] ?? read(root, file);
+  const stylesheet = stylesheetOf(root);
+  const sheet = soFar(stylesheet);
+  const old = sheet === null ? { css: null, listRow: null } : withoutOldRowRule(sheet);
+  const chosenRow =
+    (themeText === null ? null : (JSON.parse(themeText).inputs?.listRow ?? null)) ??
+    (sheet === null ? null : listRowIn(sheet)) ??
+    old.listRow;
   const lengths = Object.entries(
-    lengthsFiles((file) => read(root, file), { stylesheet: stylesheetOf(root), rules: RULES_PAGE }),
-  ).filter(([file, content]) => read(root, file) !== content);
+    lengthsFiles((file) => (file === stylesheet ? old.css : soFar(file)), {
+      stylesheet,
+      rules: RULES_PAGE,
+      ...(chosenRow ? { listRow: chosenRow } : {}),
+    }),
+  ).filter(([file, content]) => soFar(file) !== content);
   for (const [file, content] of lengths) written[file] = content;
   // A check a newer tool holds under a row the repository already has, and the tool data lacks:
   // under ledger-shapes, the check of items taken down and the check that holds the choice, which

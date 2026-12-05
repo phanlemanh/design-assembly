@@ -140,3 +140,24 @@ export function withoutLengths(css) {
   const rest = css.slice(end + LENGTHS_END.length).replace(/^\n+/, "");
   return rest === "" ? `${head}\n` : `${head}\n\n${rest}`;
 }
+
+// The height a row of a list is in the stylesheet's lengths block, or null where there is none.
+export function listRowIn(css) {
+  const at = css.indexOf(LENGTHS_START);
+  const end = css.indexOf(LENGTHS_END);
+  if (at === -1 || end < at) return null;
+  return /--list-row:\s*([^;]+);/.exec(css.slice(at, end))?.[1].trim() ?? null;
+}
+
+// The rule plugin 0.124.0 wrote inside the generated block for the rows of the library's table,
+// with the height it gave: its place is the lengths block now (decision 0176).
+const OLD_ROW_RULE = new RegExp(
+  `\\n\\n@layer base \\{\\n {2}${LIBRARY_ROWS.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{\\n {4}height: ([^;]+);\\n {2}\\}\\n\\}(?=\\n/\\* design-assembly:tokens:end)`,
+);
+
+// The stylesheet without that rule, and the height it gave (null where it was not there).
+export function withoutOldRowRule(css) {
+  const found = OLD_ROW_RULE.exec(css);
+  if (!found) return { css, listRow: null };
+  return { css: css.replace(OLD_ROW_RULE, ""), listRow: found[1].trim() };
+}

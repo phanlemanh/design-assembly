@@ -46,8 +46,11 @@ foundation from a design file the owner put in the repository, or the first reco
 direction, marked «máy chọn, chưa ai duyệt». A design file the owner gave from outside the
 repository (a `.fig` in their downloads, say) is given with `--design-file <path>` beside
 `--starter`: its values are recorded as read from the file (`read_from`, `read`), and its questions
-are not asked. Never write the blueprint by hand for it, and never record a value read from a file
-as the owner's answer: no `answered`, no `confirmed`, no `source: "user"` for it. It ends with:
+are not asked. With a person there, the route goes on in the guide, and the file the owner picks is
+recorded with `node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --read-from <path>`,
+which writes the same keys and applies them. Never write the blueprint by hand for it, and never
+record a value read from a file as the owner's answer: no `answered`, no `confirmed`, no
+`source: "user"` for it. It ends with:
 
 - `0`: nothing waits.
 - `1`: cards wait on the owner, or a route waits on a person. Not an error.
@@ -83,11 +86,14 @@ branch: what the plugin's commands wrote, and what was changed by hand during th
 reference implementation, a line of the wiki), which it names under `also committed:`. Only a file already
 changed before the setup started stays out, and is named: read the names out. So write everything
 the setup needs (the wiki's line included) before `--finish`, and nothing after it. It never pushes.
-Make no other commit during the setup.
+Make no other commit during the setup. A file that looks like a secret (`.env.local`, a key) or a
+tool's output (`playwright-report/`, `test-results/`, `.playwright-mcp/`) is never committed:
+`--finish` names it and stops, committing nothing. Tell the person; add it to `.gitignore` or take
+it away, then run `--finish` again. Never read a secret out.
 
 `--finish` ends green or says what is red: the setup lays the plugin's lengths as tokens, a frame
-with its intake row, a primary colour whose button still reads on hover, and the floor's sample
-screen as the plugin's browser checks hold it. Run the repository's own check after it; where
+with its intake row, a primary colour whose button still reads on hover, and the floor's reference
+implementation as the plugin's browser checks hold it. Run the repository's own check after it; where
 something is still red, say what, never leave it unsaid.
 
 ## With no one there

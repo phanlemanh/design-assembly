@@ -8,192 +8,47 @@
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
-import { env, execPath } from "node:process";
 import { after, test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import { parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import { oklchToLinear, parseColor } from "../templates/tools/design-assembly/color.mjs";
-import {
-  readBlock,
-  readVariable,
-  withoutBlock,
-} from "../templates/tools/design-assembly/theme.mjs";
-import { withoutLengths } from "../scripts/lengths.mjs";
-import { bornFloor, cleanupFoundation } from "./helpers/foundation-repo.mjs";
+import { readBlock, readVariable } from "../templates/tools/design-assembly/theme.mjs";
 import { own } from "./helpers/guided-repo.mjs";
+import {
+  brandedFloor,
+  cleanupSetupFloor,
+  DEFAULTS,
+  defaultsHeld,
+  fixture,
+  gate,
+  init,
+  inGit,
+  json,
+  ON,
+  OWNER,
+  PLUGIN,
+  pretty,
+  put,
+  ringHeld,
+  ROOT,
+  RULES,
+  run,
+  sampleFloor,
+  scratch,
+  setUpAlone,
+  text,
+  withFloorFont,
+} from "./helpers/setup-floor-26-8.mjs";
 import { savedFile } from "./helpers/saved-design-writer.mjs";
 import { SAMPLE } from "./helpers/saved-design-sample.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PLUGIN = path.resolve(HERE, "..");
-const ROOT = path.resolve(PLUGIN, "../..");
-const SCRIPTS = path.join(PLUGIN, "scripts");
-const NO_NETWORK = path.join(HERE, "helpers/no-network.mjs");
-const ON = "2026-12-04";
-const OWNER = "owner-verdicts-2026-12-04";
-const RULES = ".claude/rules/design-assembly.md";
-const DEFAULTS = "design/defaults.json";
 const { addedLines, isComment, rawValuesOf } = await import(
   path.join(ROOT, "tools/scoreboard_count.mjs")
 );
-
-const made = [];
-after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
-after(cleanupFoundation);
-const scratch = (name) => {
-  const dir = mkdtempSync(path.join(tmpdir(), `design-setup-26-8-${name}-`));
-  made.push(dir);
-  return dir;
-};
-const put = (dir, file, content) => {
-  mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
-  writeFileSync(path.join(dir, file), content);
-};
-const text = (dir, file) => readFileSync(path.join(dir, file), "utf8");
-const pretty = (data) => `${JSON.stringify(data, null, 2)}\n`;
-const fixture = (name) => readFileSync(path.join(HERE, "fixtures", name), "utf8");
-
-const gitConfig = () => {
-  const file = path.join(scratch("git"), "config");
-  writeFileSync(file, "[user]\n\tname = Test\n\temail = test@example.invalid\n");
-  return file;
-};
-const gitEnv = { GIT_CONFIG_GLOBAL: gitConfig(), GIT_CONFIG_NOSYSTEM: "1" };
-const gitOf =
-  (dir) =>
-  (...args) =>
-    spawnSync("git", ["-C", dir, ...args], { encoding: "utf8", env: { ...env, ...gitEnv } });
-
-function run(script, args, folder = SCRIPTS) {
-  return spawnSync(execPath, ["--import", NO_NETWORK, path.join(folder, script), ...args], {
-    encoding: "utf8",
-    env: { ...env, ...gitEnv, DESIGN_ASSEMBLY_CORES: path.join(scratch("cores"), "cores.json") },
-  });
-}
-const init = (dir, args) => run("init.mjs", ["--target", dir, "--on", ON, ...args]);
-const json = (ran) => {
-  assert.notEqual(ran.status, 2, ran.stderr);
-  return JSON.parse(ran.stdout);
-};
-
-// The floor's typeface, installed, so that the setup lays its foundation alone.
-const GEIST = "@fontsource-variable/geist";
-function withFloorFont(dir) {
-  const all = {
-    tailwindcss: "4.1.0",
-    "tw-animate-css": "1.3.0",
-    shadcn: "3.0.0",
-    [GEIST]: "5.2.8",
-  };
-  put(
-    dir,
-    "package-lock.json",
-    pretty({
-      name: "sample",
-      lockfileVersion: 3,
-      packages: {
-        "": { name: "sample" },
-        ...Object.fromEntries(
-          Object.entries(all).map(([name, version]) => [`node_modules/${name}`, { version }]),
-        ),
-      },
-    }),
-  );
-  for (const [name, version] of Object.entries(all)) {
-    put(dir, `node_modules/${name}/package.json`, pretty({ name, version }));
-  }
-  put(
-    dir,
-    `node_modules/${GEIST}/index.css`,
-    '@font-face {\n  font-family: "Geist Variable";\n  src: url(./files/geist-latin-wght-normal.woff2) format("woff2-variations");\n}\n',
-  );
-  put(dir, ".gitignore", "node_modules/\n");
-  return dir;
-}
-function setUpAlone(dir, args = []) {
-  withFloorFont(dir);
-  const ran = init(dir, ["--starter", ...args]);
-  assert.notEqual(ran.status, 2, ran.stderr);
-  return ran;
-}
-// A floor in git on main, its first commit made.
-function inGit(dir) {
-  const git = gitOf(dir);
-  withFloorFont(dir);
-  for (const args of [
-    ["init", "-b", "main"],
-    ["add", "-A"],
-    ["commit", "-m", "chore: the floor"],
-  ]) {
-    const done = git(...args);
-    assert.equal(done.status, 0, done.stderr);
-  }
-  return git;
-}
-const gate = (dir) =>
-  spawnSync(execPath, [path.join(dir, "tools/design-assembly/check.mjs"), "--target", dir], {
-    encoding: "utf8",
-  });
-
-// A screen of the floor that draws its list with the library's table, as the floor's sample does.
-const TABLE_SCREEN = [
-  'import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";',
-  "",
-  "export function Page() {",
-  "  return (",
-  "    <main>",
-  "      <Table>",
-  "        <TableHeader>",
-  "          <TableRow>",
-  "            <TableHead>Name</TableHead>",
-  "          </TableRow>",
-  "        </TableHeader>",
-  "        <TableBody>",
-  "          <TableRow>",
-  "            <TableCell>One</TableCell>",
-  "          </TableRow>",
-  "        </TableBody>",
-  "      </Table>",
-  "    </main>",
-  "  );",
-  "}",
-  "",
-].join("\n");
-
-// The packages the floor declares once it is installed, as repo-setup installs it: no toast.
-const FLOOR_PACKAGE = JSON.stringify({
-  dependencies: {
-    "@base-ui/react": "^1.9.0",
-    [GEIST]: "^5.3.0",
-    "class-variance-authority": "^0.7.1",
-    "lucide-react": "^1.87.0",
-    react: "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tw-animate-css": "^1.4.0",
-  },
-  devDependencies: {
-    "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
-    shadcn: "^4.23.0",
-    tailwindcss: "^4.3.5",
-    vitest: "^5.1.2",
-  },
-});
-// The floor as repo-setup 0.10.4 lays it: no toast, its own button, its reference implementation.
-const sampleFloor = (extra = {}) =>
-  bornFloor({
-    "package.json": FLOOR_PACKAGE,
-    "src/components/ui/sonner.tsx": null,
-    "src/components/ui/button.tsx": fixture("floor-button.tsx.txt"),
-    "src/pages/List.tsx": TABLE_SCREEN,
-    ...extra,
-  });
+after(cleanupSetupFloor);
 
 // ---- 1. every value the setup lays is a token, and the token is used ---------------------------
 
@@ -233,28 +88,12 @@ test("the row height is a token the library's rows use", () => {
 
 // ---- 2. the width of the focus ring is a token, and the rules page names it --------------------
 
-const ringHeld = (dir) => {
-  assert.match(text(dir, "src/index.css"), /--focus-ring-width:\s*3px;/);
-  const rules = text(dir, RULES);
-  assert.match(rules, /ring-\(length:--focus-ring-width\)/);
-  assert.match(rules, /never `ring-\[3px\]`/);
-  assert.match(rules, /h-\(--list-row\)/);
-};
-
 test("new route: the stylesheet defines the focus ring's width and the rules page names it", () => {
   const dir = sampleFloor();
   setUpAlone(dir);
   ringHeld(dir);
 });
 
-// A floor whose stylesheet carries a brand colour of its own: the setup takes the adopt route.
-const brandedFloor = () =>
-  sampleFloor({
-    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))).replace(
-      /(:root \{[^}]*?--primary: )[^;]+;/,
-      "$1#0246ff;",
-    ),
-  });
 function adoptedAlone() {
   const dir = brandedFloor();
   withFloorFont(dir);
@@ -350,7 +189,7 @@ test("init --finish commits the files the setup session changed by hand, and nam
   const git = inGit(dir);
   setUpAlone(dir);
   // The session mends the floor's sample and writes a line of the wiki during the setup.
-  put(dir, "src/pages/List.tsx", `${TABLE_SCREEN}// mended during the setup\n`);
+  put(dir, "src/pages/List.tsx", `${text(dir, "src/pages/List.tsx")}// mended during the setup\n`);
   put(dir, "wiki/log.md", "- 2026-12-04 the design system set up\n");
   const finished = init(dir, ["--finish", "--json"]);
   const said = json(finished);
@@ -419,17 +258,6 @@ test("a design file outside the repository: its values are recorded as read from
 
 // ---- 7. the owner's defaults of 2026-12-04 reach design/ and code on every route ---------------
 
-function defaultsHeld(dir) {
-  const defaults = JSON.parse(text(dir, DEFAULTS)).defaults;
-  const owners = defaults.filter((item) => item.source === OWNER);
-  assert.deepEqual(owners.map((item) => item.id).sort(), ["list-row", "row-name-colour"]);
-  const css = text(dir, "src/index.css");
-  for (const item of defaults) {
-    assert.ok(css.includes(`${item.token}:`), `${item.id}: ${item.token} is not in the stylesheet`);
-    assert.ok(text(dir, RULES).includes(item.use), `${item.id}: the rules page does not name it`);
-  }
-}
-
 test("defaults: the new route from the recommended direction", () => {
   const dir = sampleFloor();
   setUpAlone(dir);
@@ -467,7 +295,7 @@ test("defaults: the upgrade route brings them to a repository set up before them
     "tools/design-assembly/scale.mjs",
     `${text(dir, "tools/design-assembly/scale.mjs")}// older\n`,
   );
-  const ran = run("upgrade.mjs", ["--target", dir, "--accept-red-gate", "--json"]);
+  const ran = run("upgrade.mjs", ["--target", dir, "--json"]);
   assert.equal(ran.status, 0, ran.stderr);
   defaultsHeld(dir);
 });

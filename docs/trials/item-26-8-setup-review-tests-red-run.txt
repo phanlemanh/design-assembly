@@ -1,0 +1,967 @@
+# Item 26.8, the review's tests, red before the fix (node --test plugins/design-assembly/tests/test-setup-review-26-8.mjs)
+
+✖ adopt with a person there: init, adopt, init again, and the lengths, defaults and rules section stand (2598.733792ms)
+✖ adopt with a person there: init --finish commits the lengths, the defaults and the rules section (1552.687333ms)
+✖ new route with a person there: the guide lays the floor's reference implementation again (1908.311458ms)
+✔ the guide keeps a reference implementation a person changed (1954.624084ms)
+✖ a design file brought in is recorded as read from it by decide --read-from, and not asked (1818.339333ms)
+✔ decide --read-from needs a blueprint and writes nothing without one (75.425834ms)
+✖ the skills say one way to record a design file's values, and never as the owner's answer (1.884917ms)
+✖ init --finish stops on a secret or a tool's output changed during the setup, and commits nothing (5418.934833ms)
+✖ a repository built with 0.124.0 that holds a row height upgrades green, its height kept (2245.926834ms)
+✖ upgrade keeps the row height of a repository's lengths block (2282.729292ms)
+✖ every release since 0.116.0 says what it brings (0.312125ms)
+✖ the recordings' allowance takes out only the stylesheet and the rules page the lengths change (0.336541ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 2
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20024.177834
+
+✖ failing tests:
+
+test at tests/test-setup-review-26-8.mjs:65:1
+✖ adopt with a person there: init, adopt, init again, and the lengths, defaults and rules section stand (2598.733792ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /--focus-ring-width:\s*3px;/. Input:
+  
+  '@import "tailwindcss";\n' +
+    '@import "tw-animate-css";\n' +
+    '@import "shadcn/tailwind.css";\n' +
+    '@import "@fontsource-variable/geist";\n' +
+    '\n' +
+    '@custom-variant dark (&:is(.dark *));\n' +
+    '\n' +
+    '@theme inline {\n' +
+    '  --font-heading: var(--font-sans);\n' +
+    '  --font-sans: "Geist Variable", sans-serif;\n' +
+    '  --color-sidebar-ring: var(--sidebar-ring);\n' +
+    '  --color-sidebar-border: var(--sidebar-border);\n' +
+    '  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n' +
+    '  --color-sidebar-accent: var(--sidebar-accent);\n' +
+    '  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n' +
+    '  --color-sidebar-primary: var(--sidebar-primary);\n' +
+    '  --color-sidebar-foreground: var(--sidebar-foreground);\n' +
+    '  --color-sidebar: var(--sidebar);\n' +
+    '  --color-chart-5: var(--chart-5);\n' +
+    '  --color-chart-4: var(--chart-4);\n' +
+    '  --color-chart-3: var(--chart-3);\n' +
+    '  --color-chart-2: var(--chart-2);\n' +
+    '  --color-chart-1: var(--chart-1);\n' +
+    '  --color-ring: var(--ring);\n' +
+    '  --color-input: var(--input);\n' +
+    '  --color-border: var(--border);\n' +
+    '  --color-destructive: var(--destructive);\n' +
+    '  --color-accent-foreground: var(--accent-foreground);\n' +
+    '  --color-accent: var(--accent);\n' +
+    '  --color-muted-foreground: var(--muted-foreground);\n' +
+    '  --color-muted: var(--muted);\n' +
+    '  --color-secondary-foreground: var(--secondary-foreground);\n' +
+    '  --color-secondary: var(--secondary);\n' +
+    '  --color-primary-foreground: var(--primary-foreground);\n' +
+    '  --color-primary: var(--primary);\n' +
+    '  --color-popover-foreground: var(--popover-foreground);\n' +
+    '  --color-popover: var(--popover);\n' +
+    '  --color-card-foreground: var(--card-foreground);\n' +
+    '  --color-card: var(--card);\n' +
+    '  --color-foreground: var(--foreground);\n' +
+    '  --color-background: var(--background);\n' +
+    '  --radius-sm: calc(var(--radius) * 0.6);\n' +
+    '  --radius-md: calc(var(--radius) * 0.8);\n' +
+    '  --radius-lg: var(--radius);\n' +
+    '  --radius-xl: calc(var(--radius) * 1.4);\n' +
+    '  --radius-2xl: calc(var(--radius) * 1.8);\n' +
+    '  --radius-3xl: calc(var(--radius) * 2.2);\n' +
+    '  --radius-4xl: calc(var(--radius) * 2.6);\n' +
+    '}\n' +
+    '\n' +
+    ':root {\n' +
+    '  --background: oklch(1 0 0);\n' +
+    '  --foreground: oklch(0.145 0 0);\n' +
+    '  --card: oklch(1 0 0);\n' +
+    '  --card-foreground: oklch(0.145 0 0);\n' +
+    '  --popover: oklch(1 0 0);\n' +
+    '  --popover-foreground: oklch(0.145 0 0);\n' +
+    '  --primary: #0246ff;\n' +
+    '  --primary-foreground: oklch(0.985 0 0);\n' +
+    '  --secondary: oklch(0.97 0 0);\n' +
+    '  --secondary-foreground: oklch(0.205 0 0);\n' +
+    '  --muted: oklch(0.97 0 0);\n' +
+    '  --muted-foreground: oklch(0.556 0 0);\n' +
+    '  --accent: oklch(0.97 0 0);\n' +
+    '  --accent-foreground: oklch(0.205 0 0);\n' +
+    '  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n' +
+    '  --destructive: oklch(0.48 0.2 27.325);\n' +
+    '  --border: oklch(0.922 0 0);\n' +
+    '  --input: oklch(0.922 0 0);\n' +
+    '  --ring: oklch(0.708 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --radius: 0.625rem;\n' +
+    '  --sidebar: oklch(0.985 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.145 0 0);\n' +
+    '  --sidebar-primary: oklch(0.205 0 0);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.97 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.205 0 0);\n' +
+    '  --sidebar-border: oklch(0.922 0 0);\n' +
+    '  --sidebar-ring: oklch(0.708 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '.dark {\n' +
+    '  --background: oklch(0.145 0 0);\n' +
+    '  --foreground: oklch(0.985 0 0);\n' +
+    '  --card: oklch(0.205 0 0);\n' +
+    '  --card-foreground: oklch(0.985 0 0);\n' +
+    '  --popover: oklch(0.205 0 0);\n' +
+    '  --popover-foreground: oklch(0.985 0 0);\n' +
+    '  --primary: oklch(0.922 0 0);\n' +
+    '  --primary-foreground: oklch(0.205 0 0);\n' +
+    '  --secondary: oklch(0.269 0 0);\n' +
+    '  --secondary-foreground: oklch(0.985 0 0);\n' +
+    '  --muted: oklch(0.269 0 0);\n' +
+    '  --muted-foreground: oklch(0.708 0 0);\n' +
+    '  --accent: oklch(0.269 0 0);\n' +
+    '  --accent-foreground: oklch(0.985 0 0);\n' +
+    '  --destructive: oklch(0.704 0.191 22.216);\n' +
+    '  --border: oklch(1 0 0 / 10%);\n' +
+    '  --input: oklch(1 0 0 / 15%);\n' +
+    '  --ring: oklch(0.556 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --sidebar: oklch(0.205 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-primary: oklch(0.488 0.243 264.376);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.269 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-border: oklch(1 0 0 / 10%);\n' +
+    '  --sidebar-ring: oklch(0.556 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '@layer base {\n' +
+    '  * {\n' +
+    '    @apply border-border outline-ring/50;\n' +
+    '  }\n' +
+    '  body {\n' +
+    '    @apply bg-background text-foreground;\n' +
+    '  }\n' +
+    '  html {\n' +
+    '    @apply font-sans;\n' +
+    '  }\n' +
+    '}\n'
+  
+      at ringHeld (file://plugins/design-assembly/tests/helpers/setup-floor-26-8.mjs:194:10)
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:69:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n@import "@fontsource-variable/geist";\n\n@custom-variant dark (&:is(.dark *));\n\n@theme inline {\n  --font-heading: var(--font-sans);\n  --font-sans: "Geist Variable", sans-serif;\n  --color-sidebar-ring: var(--sidebar-ring);\n  --color-sidebar-border: var(--sidebar-border);\n  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n  --color-sidebar-accent: var(--sidebar-accent);\n  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n  --color-sidebar-primary: var(--sidebar-primary);\n  --color-sidebar-foreground: var(--sidebar-foreground);\n  --color-sidebar: var(--sidebar);\n  --color-chart-5: var(--chart-5);\n  --color-chart-4: var(--chart-4);\n  --color-chart-3: var(--chart-3);\n  --color-chart-2: var(--chart-2);\n  --color-chart-1: var(--chart-1);\n  --color-ring: var(--ring);\n  --color-input: var(--input);\n  --color-border: var(--border);\n  --color-destructive: var(--destructive);\n  --color-accent-foreground: var(--accent-foreground);\n  --color-accent: var(--accent);\n  --color-muted-foreground: var(--muted-foreground);\n  --color-muted: var(--muted);\n  --color-secondary-foreground: var(--secondary-foreground);\n  --color-secondary: var(--secondary);\n  --color-primary-foreground: var(--primary-foreground);\n  --color-primary: var(--primary);\n  --color-popover-foreground: var(--popover-foreground);\n  --color-popover: var(--popover);\n  --color-card-foreground: var(--card-foreground);\n  --color-card: var(--card);\n  --color-foreground: var(--foreground);\n  --color-background: var(--background);\n  --radius-sm: calc(var(--radius) * 0.6);\n  --radius-md: calc(var(--radius) * 0.8);\n  --radius-lg: var(--radius);\n  --radius-xl: calc(var(--radius) * 1.4);\n  --radius-2xl: calc(var(--radius) * 1.8);\n  --radius-3xl: calc(var(--radius) * 2.2);\n  --radius-4xl: calc(var(--radius) * 2.6);\n}\n\n:root {\n  --background: oklch(1 0 0);\n  --foreground: oklch(0.145 0 0);\n  --card: oklch(1 0 0);\n  --card-foreground: oklch(0.145 0 0);\n  --popover: oklch(1 0 0);\n  --popover-foreground: oklch(0.145 0 0);\n  --primary: #0246ff;\n  --primary-foreground: oklch(0.985 0 0);\n  --secondary: oklch(0.97 0 0);\n  --secondary-foreground: oklch(0.205 0 0);\n  --muted: oklch(0.97 0 0);\n  --muted-foreground: oklch(0.556 0 0);\n  --accent: oklch(0.97 0 0);\n  --accent-foreground: oklch(0.205 0 0);\n  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n  --destructive: oklch(0.48 0.2 27.325);\n  --border: oklch(0.922 0 0);\n  --input: oklch(0.922 0 0);\n  --ring: oklch(0.708 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --radius: 0.625rem;\n  --sidebar: oklch(0.985 0 0);\n  --sidebar-foreground: oklch(0.145 0 0);\n  --sidebar-primary: oklch(0.205 0 0);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.97 0 0);\n  --sidebar-accent-foreground: oklch(0.205 0 0);\n  --sidebar-border: oklch(0.922 0 0);\n  --sidebar-ring: oklch(0.708 0 0);\n}\n\n.dark {\n  --background: oklch(0.145 0 0);\n  --foreground: oklch(0.985 0 0);\n  --card: oklch(0.205 0 0);\n  --card-foreground: oklch(0.985 0 0);\n  --popover: oklch(0.205 0 0);\n  --popover-foreground: oklch(0.985 0 0);\n  --primary: oklch(0.922 0 0);\n  --primary-foreground: oklch(0.205 0 0);\n  --secondary: oklch(0.269 0 0);\n  --secondary-foreground: oklch(0.985 0 0);\n  --muted: oklch(0.269 0 0);\n  --muted-foreground: oklch(0.708 0 0);\n  --accent: oklch(0.269 0 0);\n  --accent-foreground: oklch(0.985 0 0);\n  --destructive: oklch(0.704 0.191 22.216);\n  --border: oklch(1 0 0 / 10%);\n  --input: oklch(1 0 0 / 15%);\n  --ring: oklch(0.556 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --sidebar: oklch(0.205 0 0);\n  --sidebar-foreground: oklch(0.985 0 0);\n  --sidebar-primary: oklch(0.488 0.243 264.376);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.269 0 0);\n  --sidebar-accent-foreground: oklch(0.985 0 0);\n  --sidebar-border: oklch(1 0 0 / 10%);\n  --sidebar-ring: oklch(0.556 0 0);\n}\n\n@layer base {\n  * {\n    @apply border-border outline-ring/50;\n  }\n  body {\n    @apply bg-background text-foreground;\n  }\n  html {\n    @apply font-sans;\n  }\n}\n',
+    expected: /--focus-ring-width:\s*3px;/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-review-26-8.mjs:73:1
+✖ adopt with a person there: init --finish commits the lengths, the defaults and the rules section (1552.687333ms)
+  AssertionError [ERR_ASSERTION]: src/index.css
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:82:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '.claude/rules/design-assembly.md\n.claude/settings.json\ndesign/component-registry.json\ndesign/decisions.yaml\ndesign/intake.yaml\ndesign/patterns/list.md\ndesign/release-notes.md\ndesign/sources/geist-variable.json\ndesign/theme.json\ndesign/tokens.json\ndesign/tool-stamp.json\ndesign/waiting/chosen-setup-1.json\nmk/design-assembly.mk\ntests/e2e/floating-parts.spec.ts\ntools/design-assembly/adapters/css-fonts.mjs\ntools/design-assembly/adapters/eslint.mjs\ntools/design-assembly/adapters/index.mjs\ntools/design-assembly/adapters/lockfile.mjs\ntools/design-assembly/adapters/nextjs-build.mjs\ntools/design-assembly/adapters/nextjs.mjs\ntools/design-assembly/adapters/playwright-contrast-states.d.mts\ntools/design-assembly/adapters/playwright-contrast-states.mjs\ntools/design-assembly/adapters/playwright-floating-parts.d.mts\ntools/design-assembly/adapters/playwright-floating-parts.mjs\ntools/design-assembly/adapters/playwright-focus.d.mts\ntools/design-assembly/adapters/playwright-focus.mjs\ntools/design-assembly/adapters/playwright-steps.d.mts\ntools/design-assembly/adapters/playwright-steps.mjs\ntools/design-assembly/adapters/playwright-structure-rules.d.mts\ntools/design-assembly/adapters/playwright-structure-rules.mjs\ntools/design-assembly/adapters/playwright-targets.d.mts\ntools/design-assembly/adapters/playwright-targets.mjs\ntools/design-assembly/adapters/playwright.mjs\ntools/design-assembly/adapters/react.mjs\ntools/design-assembly/adapters/shadcn.mjs\ntools/design-assembly/adapters/tailwind.mjs\ntools/design-assembly/adapters/vite.mjs\ntools/design-assembly/affected.mjs\ntools/design-assembly/check.mjs\ntools/design-assembly/choose-first.mjs\ntools/design-assembly/color-formulas.mjs\ntools/design-assembly/color.mjs\ntools/design-assembly/columns.mjs\ntools/design-assembly/components.mjs\ntools/design-assembly/contract.mjs\ntools/design-assembly/derived.mjs\ntools/design-assembly/exports.mjs\ntools/design-assembly/floating-parts.mjs\ntools/design-assembly/fonts.mjs\ntools/design-assembly/governance.mjs\ntools/design-assembly/host-make.mjs\ntools/design-assembly/intake-ledger.mjs\ntools/design-assembly/item-text.mjs\ntools/design-assembly/json.mjs\ntools/design-assembly/ledger.mjs\ntools/design-assembly/lint.mjs\ntools/design-assembly/owner-calls.mjs\ntools/design-assembly/patterns.mjs\ntools/design-assembly/probes.mjs\ntools/design-assembly/record-states.mjs\ntools/design-assembly/release-notes.mjs\ntools/design-assembly/scale.mjs\ntools/design-assembly/screen-actions-seen.d.mts\ntools/design-assembly/screen-actions-seen.mjs\ntools/design-assembly/screen-actions.mjs\ntools/design-assembly/screen-facts.mjs\ntools/design-assembly/screen-fragments.mjs\ntools/design-assembly/screen-ledger.d.mts\ntools/design-assembly/screen-ledger.mjs\ntools/design-assembly/screens.mjs\ntools/design-assembly/source-folders.mjs\ntools/design-assembly/sources-ledger.mjs\ntools/design-assembly/structure-facts.mjs\ntools/design-assembly/structure-first.mjs\ntools/design-assembly/structure-record.mjs\ntools/design-assembly/structure-rules.mjs\ntools/design-assembly/styles.mjs\ntools/design-assembly/template-sources.mjs\ntools/design-assembly/theme.mjs\ntools/design-assembly/tokens.mjs\ntools/design-assembly/waiting.mjs\ntools/design-assembly/yaml.mjs\n',
+    expected: /^src\/index\.css$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-review-26-8.mjs:100:1
+✖ new route with a person there: the guide lays the floor's reference implementation again (1908.311458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  ... Skipped lines
+  
+  + 'import { useEffect, useState, type ReactNode } from "react";\n' +
+  - 'import { useEffect, useRef, useState, type ReactNode } from "react";\n' +
+      '\n' +
+      'import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";\n' +
+      'import { Badge } from "@/components/ui/badge";\n' +
+      'import { Button } from "@/components/ui/button";\n' +
+      'import {\n' +
+  ...
+      '} from "@/components/ui/table";\n' +
+  -   'import { TableActions, TableActionsHead } from "@/components/ui/table-actions";\n' +
+  -   'import { HeldLabel } from "@/components/held-label";\n' +
+      'import { createItem, deleteItem, listItems, type Item } from "@/example/data";\n' +
+      'import { formatDate, formatMoney } from "@/lib/format";\n' +
+      'import { LABELS } from "@/lib/labels";\n' +
+      '\n' +
+      'const STATUS = {\n' +
+  ...
+      '  const [target, setTarget] = useState<Item | null>(null);\n' +
+  +   '  const [saving, setSaving] = useState(false);\n' +
+  +   '  const [deleteFailed, setDeleteFailed] = useState(false);\n' +
+  -   '  const [pendingIds, setPendingIds] = useState<ReadonlySet<number>>(new Set());\n' +
+  -   '  const [failedName, setFailedName] = useState<string | null>(null);\n' +
+  -   '  const rowButtons = useRef(new Map<number, HTMLButtonElement>());\n' +
+  -   '  const heading = useRef<HTMLHeadingElement>(null);\n' +
+      '  useEffect(() => {\n' +
+      '    let current = true;\n' +
+      '    listItems().then(\n' +
+      '      (found) => current && setItems(found),\n' +
+      '      () => current && setFailed(true),\n' +
+  ...
+      '  function askDelete(item: Item) {\n' +
+  -   '    if (pendingIds.has(item.id)) return;\n' +
+      '    setTarget(item);\n' +
+  +   '    setDeleteFailed(false);\n' +
+  -   '    setFailedName(null);\n' +
+      '    setAsking(true);\n' +
+      '  }\n' +
+      '\n' +
+  -   '  // After a row leaves, focus goes to the same button on the row after it, else the row before,\n' +
+  -   "  // else the screen's heading (the empty state replaces the table).\n" +
+  -   '  function focusAfterRemoval(removedId: number, before: Item[]) {\n' +
+  -   '    const index = before.findIndex((item) => item.id === removedId);\n' +
+  -   '    const next = before[index + 1] ?? before[index - 1];\n' +
+  -   '    requestAnimationFrame(() => {\n' +
+  -   '      const button = next ? rowButtons.current.get(next.id) : undefined;\n' +
+  -   '      (button ?? heading.current)?.focus();\n' +
+  -   '    });\n' +
+  -   '  }\n' +
+  -   '\n' +
+  -   "  // The dialog closes on the answer; the row's own button waits and keeps focus.\n" +
+      '  async function confirmDelete() {\n' +
+      '    if (!target) return;\n' +
+  +   '    setSaving(true);\n' +
+  +   '    setDeleteFailed(false);\n' +
+  -   '    const removed = target;\n' +
+  -   '    setAsking(false);\n' +
+  -   '    setPendingIds((current) => new Set([...current, removed.id]));\n' +
+  -   '    setFailedName(null);\n' +
+      '    try {\n' +
+  +   '      await deleteItem(target.id);\n' +
+  +   '      setItems((current) => current?.filter((item) => item.id !== target.id) ?? null);\n' +
+  +   '      setAsking(false);\n' +
+  -   '      await deleteItem(removed.id);\n' +
+  -   '      const before = shown;\n' +
+  -   '      setItems((current) => current?.filter((item) => item.id !== removed.id) ?? null);\n' +
+  -   '      focusAfterRemoval(removed.id, before);\n' +
+      '    } catch {\n' +
+  +   '      setDeleteFailed(true);\n' +
+  -   '      setFailedName(removed.name);\n' +
+  -   '    } finally {\n' +
+  -   '      setPendingIds((current) => new Set([...current].filter((id) => id !== removed.id)));\n' +
+      '    }\n' +
+  +   '    setSaving(false);\n' +
+      '  }\n' +
+      '\n' +
+      '  const shown = (items ?? []).filter((item) =>\n' +
+      '    item.name.toLowerCase().includes(query.toLowerCase()),\n' +
+      '  );\n' +
+  ...
+      '            <TableHead>{LABELS.columnTotal}</TableHead>\n' +
+  +   '            <TableHead>{LABELS.columnActions}</TableHead>\n' +
+  -   '            <TableActionsHead>{LABELS.columnActions}</TableActionsHead>\n' +
+      '          </TableRow>\n' +
+      '        </TableHeader>\n' +
+      '        <TableBody>\n' +
+      '          {shown.map((item) => (\n' +
+      '            <TableRow key={item.id}>\n' +
+  ...
+      '              <TableCell>{formatMoney(item.total)}</TableCell>\n' +
+  +   '              <TableCell>\n' +
+  -   '              <TableActions>\n' +
+      '                <Button\n' +
+  -   '                  ref={(node) => {\n' +
+  -   '                    if (node) rowButtons.current.set(item.id, node);\n' +
+  -   '                    else rowButtons.current.delete(item.id);\n' +
+  -   '                  }}\n' +
+      '                  variant="outline"\n' +
+      '                  size="sm"\n' +
+  +   '                  aria-label={LABELS.deleteItem(item.name)}\n' +
+  -   '                  aria-label={\n' +
+  -   '                    pendingIds.has(item.id)\n' +
+  -   '                      ? `${LABELS.saving} ${item.name}`\n' +
+  -   '                      : LABELS.deleteItem(item.name)\n' +
+  -   '                  }\n' +
+  -   '                  aria-disabled={pendingIds.has(item.id)}\n' +
+      '                  onClick={() => askDelete(item)}\n' +
+      '                >\n' +
+  +   '                  {LABELS.deleteAction}\n' +
+  -   '                  <HeldLabel\n' +
+  -   '                    label={LABELS.deleteAction}\n' +
+  -   '                    busyLabel={LABELS.saving}\n' +
+  -   '                    busy={pendingIds.has(item.id)}\n' +
+  -   '                  />\n' +
+      '                </Button>\n' +
+  +   '              </TableCell>\n' +
+  -   '              </TableActions>\n' +
+      '            </TableRow>\n' +
+      '          ))}\n' +
+      '        </TableBody>\n' +
+      '      </Table>\n' +
+      '    );\n' +
+  ...
+      '    <main className="mx-auto flex max-w-5xl flex-col gap-4 p-6 text-sm">\n' +
+  +   '      <h1 className="text-lg font-semibold">{LABELS.screenTitle}</h1>\n' +
+  -   '      <h1\n' +
+  -   '        ref={heading}\n' +
+  -   '        tabIndex={-1}\n' +
+  -   '        className="rounded-sm text-lg font-semibold outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring/50"\n' +
+  -   '      >\n' +
+  -   '        {LABELS.screenTitle}\n' +
+  -   '      </h1>\n' +
+      '      {items && items.length > 0 && (\n' +
+      '        <div className="flex flex-col gap-2">\n' +
+      '          <Label htmlFor="filter">{LABELS.filter}</Label>\n' +
+      '          <Input\n' +
+      '            id="filter"\n' +
+  ...
+      '      )}\n' +
+  -   '      {failedName && (\n' +
+  -   '        <Alert variant="destructive">\n' +
+  -   '          <AlertTitle>{LABELS.deleteFailed(failedName)}</AlertTitle>\n' +
+  -   '          <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n' +
+  -   '        </Alert>\n' +
+  -   '      )}\n' +
+      '      {body}\n' +
+      '      <Dialog\n' +
+      '        open={asking}\n' +
+      '        onOpenChange={(open) => {\n' +
+  +   '          if (!open && !saving) setAsking(false);\n' +
+  -   '          if (!open) setAsking(false);\n' +
+      '        }}\n' +
+      '      >\n' +
+      '        <DialogContent showCloseButton={false}>\n' +
+      '          <DialogHeader>\n' +
+      '            <DialogTitle>{target ? LABELS.deleteItem(target.name) : ""}</DialogTitle>\n' +
+      '            <DialogDescription>{LABELS.deleteDetail}</DialogDescription>\n' +
+      '          </DialogHeader>\n' +
+  +   '          {deleteFailed && target && (\n' +
+  +   '            <Alert variant="destructive">\n' +
+  +   '              <AlertTitle>{LABELS.deleteFailed(target.name)}</AlertTitle>\n' +
+  +   '              <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n' +
+  +   '            </Alert>\n' +
+  +   '          )}\n' +
+      '          <DialogFooter>\n' +
+  +   '            <DialogClose render={<Button variant="outline" disabled={saving} />}>\n' +
+  +   '              {LABELS.cancel}\n' +
+  +   '            </DialogClose>\n' +
+  +   '            <Button variant="destructive" disabled={saving} onClick={confirmDelete}>\n' +
+  +   '              {saving ? LABELS.saving : LABELS.deleteAction}\n' +
+  -   '            <DialogClose render={<Button variant="outline" />}>{LABELS.cancel}</DialogClose>\n' +
+  -   '            <Button variant="destructive" onClick={confirmDelete}>\n' +
+  -   '              {LABELS.deleteAction}\n' +
+      '            </Button>\n' +
+      '          </DialogFooter>\n' +
+      '        </DialogContent>\n' +
+      '      </Dialog>\n' +
+      '    </main>\n' +
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:111:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { useEffect, useState, type ReactNode } from "react";\n\nimport { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";\nimport { Badge } from "@/components/ui/badge";\nimport { Button } from "@/components/ui/button";\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n} from "@/components/ui/dialog";\nimport {\n  Empty,\n  EmptyContent,\n  EmptyDescription,\n  EmptyHeader,\n  EmptyTitle,\n} from "@/components/ui/empty";\nimport { Input } from "@/components/ui/input";\nimport { Label } from "@/components/ui/label";\nimport { Skeleton } from "@/components/ui/skeleton";\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from "@/components/ui/table";\nimport { createItem, deleteItem, listItems, type Item } from "@/example/data";\nimport { formatDate, formatMoney } from "@/lib/format";\nimport { LABELS } from "@/lib/labels";\n\nconst STATUS = {\n  active: { label: LABELS.statusActive, variant: "default" },\n  pending: { label: LABELS.statusPending, variant: "outline" },\n  overdue: { label: LABELS.statusOverdue, variant: "destructive" },\n} as const;\n\nfunction Notice(props: { title: string; detail: string; action: string; onAction: () => void }) {\n  return (\n    <Empty>\n      <EmptyHeader>\n        <EmptyTitle>{props.title}</EmptyTitle>\n        <EmptyDescription>{props.detail}</EmptyDescription>\n      </EmptyHeader>\n      <EmptyContent>\n        <Button onClick={props.onAction}>{props.action}</Button>\n      </EmptyContent>\n    </Empty>\n  );\n}\n\nexport function ReferenceScreen() {\n  const [items, setItems] = useState<Item[] | null>(null);\n  const [failed, setFailed] = useState(false);\n  const [attempt, setAttempt] = useState(0);\n  const [query, setQuery] = useState("");\n  const [asking, setAsking] = useState(false);\n  const [target, setTarget] = useState<Item | null>(null);\n  const [saving, setSaving] = useState(false);\n  const [deleteFailed, setDeleteFailed] = useState(false);\n  useEffect(() => {\n    let current = true;\n    listItems().then(\n      (found) => current && setItems(found),\n      () => current && setFailed(true),\n    );\n    return () => {\n      current = false;\n    };\n  }, [attempt]);\n\n  function reload() {\n    setItems(null);\n    setFailed(false);\n    setAttempt((n) => n + 1);\n  }\n\n  function addFirst() {\n    setItems(null);\n    void createItem().then(reload, reload);\n  }\n\n  function askDelete(item: Item) {\n    setTarget(item);\n    setDeleteFailed(false);\n    setAsking(true);\n  }\n\n  async function confirmDelete() {\n    if (!target) return;\n    setSaving(true);\n    setDeleteFailed(false);\n    try {\n      await deleteItem(target.id);\n      setItems((current) => current?.filter((item) => item.id !== target.id) ?? null);\n      setAsking(false);\n    } catch {\n      setDeleteFailed(true);\n    }\n    setSaving(false);\n  }\n\n  const shown = (items ?? []).filter((item) =>\n    item.name.toLowerCase().includes(query.toLowerCase()),\n  );\n\n  let body: ReactNode;\n  if (failed) {\n    body = (\n      <Alert variant="destructive">\n        <AlertTitle>{LABELS.errorTitle}</AlertTitle>\n        <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n        <AlertAction>\n          <Button variant="outline" size="sm" onClick={reload}>\n            {LABELS.retry}\n          </Button>\n        </AlertAction>\n      </Alert>\n    );\n  } else if (items === null) {\n    body = (\n      <div role="status" className="flex flex-col gap-2">\n        <span className="sr-only">{LABELS.loading}</span>\n        <Skeleton className="h-8 w-full" />\n        <Skeleton className="h-8 w-full" />\n      </div>\n    );\n  } else if (items.length === 0) {\n    body = (\n      <Notice\n        title={LABELS.emptyTitle}\n        detail={LABELS.emptyDetail}\n        action={LABELS.emptyAction}\n        onAction={addFirst}\n      />\n    );\n  } else if (shown.length === 0) {\n    body = (\n      <Notice\n        title={LABELS.noResultsTitle}\n        detail={LABELS.noResultsDetail}\n        action={LABELS.noResultsAction}\n        onAction={() => setQuery("")}\n      />\n    );\n  } else {\n    body = (\n      <Table aria-label={LABELS.tableName}>\n        <TableHeader>\n          <TableRow>\n            <TableHead>{LABELS.columnName}</TableHead>\n            <TableHead>{LABELS.columnStatus}</TableHead>\n            <TableHead>{LABELS.columnDate}</TableHead>\n            <TableHead>{LABELS.columnTotal}</TableHead>\n            <TableHead>{LABELS.columnActions}</TableHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {shown.map((item) => (\n            <TableRow key={item.id}>\n              <TableCell>{item.name}</TableCell>\n              <TableCell>\n                <Badge variant={STATUS[item.status].variant}>{STATUS[item.status].label}</Badge>\n              </TableCell>\n              <TableCell>{formatDate(item.date)}</TableCell>\n              <TableCell>{formatMoney(item.total)}</TableCell>\n              <TableCell>\n                <Button\n                  variant="outline"\n                  size="sm"\n                  aria-label={LABELS.deleteItem(item.name)}\n                  onClick={() => askDelete(item)}\n                >\n                  {LABELS.deleteAction}\n                </Button>\n              </TableCell>\n            </TableRow>\n          ))}\n        </TableBody>\n      </Table>\n    );\n  }\n\n  return (\n    <main className="mx-auto flex max-w-5xl flex-col gap-4 p-6 text-sm">\n      <h1 className="text-lg font-semibold">{LABELS.screenTitle}</h1>\n      {items && items.length > 0 && (\n        <div className="flex flex-col gap-2">\n          <Label htmlFor="filter">{LABELS.filter}</Label>\n          <Input\n            id="filter"\n            type="search"\n            value={query}\n            onChange={(e) => setQuery(e.target.value)}\n          />\n        </div>\n      )}\n      {body}\n      <Dialog\n        open={asking}\n        onOpenChange={(open) => {\n          if (!open && !saving) setAsking(false);\n        }}\n      >\n        <DialogContent showCloseButton={false}>\n          <DialogHeader>\n            <DialogTitle>{target ? LABELS.deleteItem(target.name) : ""}</DialogTitle>\n            <DialogDescription>{LABELS.deleteDetail}</DialogDescription>\n          </DialogHeader>\n          {deleteFailed && target && (\n            <Alert variant="destructive">\n              <AlertTitle>{LABELS.deleteFailed(target.name)}</AlertTitle>\n              <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n            </Alert>\n          )}\n          <DialogFooter>\n            <DialogClose render={<Button variant="outline" disabled={saving} />}>\n              {LABELS.cancel}\n            </DialogClose>\n            <Button variant="destructive" disabled={saving} onClick={confirmDelete}>\n              {saving ? LABELS.saving : LABELS.deleteAction}\n            </Button>\n          </DialogFooter>\n        </DialogContent>\n      </Dialog>\n    </main>\n  );\n}\n',
+    expected: 'import { useEffect, useRef, useState, type ReactNode } from "react";\n\nimport { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";\nimport { Badge } from "@/components/ui/badge";\nimport { Button } from "@/components/ui/button";\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n} from "@/components/ui/dialog";\nimport {\n  Empty,\n  EmptyContent,\n  EmptyDescription,\n  EmptyHeader,\n  EmptyTitle,\n} from "@/components/ui/empty";\nimport { Input } from "@/components/ui/input";\nimport { Label } from "@/components/ui/label";\nimport { Skeleton } from "@/components/ui/skeleton";\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from "@/components/ui/table";\nimport { TableActions, TableActionsHead } from "@/components/ui/table-actions";\nimport { HeldLabel } from "@/components/held-label";\nimport { createItem, deleteItem, listItems, type Item } from "@/example/data";\nimport { formatDate, formatMoney } from "@/lib/format";\nimport { LABELS } from "@/lib/labels";\n\nconst STATUS = {\n  active: { label: LABELS.statusActive, variant: "default" },\n  pending: { label: LABELS.statusPending, variant: "outline" },\n  overdue: { label: LABELS.statusOverdue, variant: "destructive" },\n} as const;\n\nfunction Notice(props: { title: string; detail: string; action: string; onAction: () => void }) {\n  return (\n    <Empty>\n      <EmptyHeader>\n        <EmptyTitle>{props.title}</EmptyTitle>\n        <EmptyDescription>{props.detail}</EmptyDescription>\n      </EmptyHeader>\n      <EmptyContent>\n        <Button onClick={props.onAction}>{props.action}</Button>\n      </EmptyContent>\n    </Empty>\n  );\n}\n\nexport function ReferenceScreen() {\n  const [items, setItems] = useState<Item[] | null>(null);\n  const [failed, setFailed] = useState(false);\n  const [attempt, setAttempt] = useState(0);\n  const [query, setQuery] = useState("");\n  const [asking, setAsking] = useState(false);\n  const [target, setTarget] = useState<Item | null>(null);\n  const [pendingIds, setPendingIds] = useState<ReadonlySet<number>>(new Set());\n  const [failedName, setFailedName] = useState<string | null>(null);\n  const rowButtons = useRef(new Map<number, HTMLButtonElement>());\n  const heading = useRef<HTMLHeadingElement>(null);\n  useEffect(() => {\n    let current = true;\n    listItems().then(\n      (found) => current && setItems(found),\n      () => current && setFailed(true),\n    );\n    return () => {\n      current = false;\n    };\n  }, [attempt]);\n\n  function reload() {\n    setItems(null);\n    setFailed(false);\n    setAttempt((n) => n + 1);\n  }\n\n  function addFirst() {\n    setItems(null);\n    void createItem().then(reload, reload);\n  }\n\n  function askDelete(item: Item) {\n    if (pendingIds.has(item.id)) return;\n    setTarget(item);\n    setFailedName(null);\n    setAsking(true);\n  }\n\n  // After a row leaves, focus goes to the same button on the row after it, else the row before,\n  // else the screen\'s heading (the empty state replaces the table).\n  function focusAfterRemoval(removedId: number, before: Item[]) {\n    const index = before.findIndex((item) => item.id === removedId);\n    const next = before[index + 1] ?? before[index - 1];\n    requestAnimationFrame(() => {\n      const button = next ? rowButtons.current.get(next.id) : undefined;\n      (button ?? heading.current)?.focus();\n    });\n  }\n\n  // The dialog closes on the answer; the row\'s own button waits and keeps focus.\n  async function confirmDelete() {\n    if (!target) return;\n    const removed = target;\n    setAsking(false);\n    setPendingIds((current) => new Set([...current, removed.id]));\n    setFailedName(null);\n    try {\n      await deleteItem(removed.id);\n      const before = shown;\n      setItems((current) => current?.filter((item) => item.id !== removed.id) ?? null);\n      focusAfterRemoval(removed.id, before);\n    } catch {\n      setFailedName(removed.name);\n    } finally {\n      setPendingIds((current) => new Set([...current].filter((id) => id !== removed.id)));\n    }\n  }\n\n  const shown = (items ?? []).filter((item) =>\n    item.name.toLowerCase().includes(query.toLowerCase()),\n  );\n\n  let body: ReactNode;\n  if (failed) {\n    body = (\n      <Alert variant="destructive">\n        <AlertTitle>{LABELS.errorTitle}</AlertTitle>\n        <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n        <AlertAction>\n          <Button variant="outline" size="sm" onClick={reload}>\n            {LABELS.retry}\n          </Button>\n        </AlertAction>\n      </Alert>\n    );\n  } else if (items === null) {\n    body = (\n      <div role="status" className="flex flex-col gap-2">\n        <span className="sr-only">{LABELS.loading}</span>\n        <Skeleton className="h-8 w-full" />\n        <Skeleton className="h-8 w-full" />\n      </div>\n    );\n  } else if (items.length === 0) {\n    body = (\n      <Notice\n        title={LABELS.emptyTitle}\n        detail={LABELS.emptyDetail}\n        action={LABELS.emptyAction}\n        onAction={addFirst}\n      />\n    );\n  } else if (shown.length === 0) {\n    body = (\n      <Notice\n        title={LABELS.noResultsTitle}\n        detail={LABELS.noResultsDetail}\n        action={LABELS.noResultsAction}\n        onAction={() => setQuery("")}\n      />\n    );\n  } else {\n    body = (\n      <Table aria-label={LABELS.tableName}>\n        <TableHeader>\n          <TableRow>\n            <TableHead>{LABELS.columnName}</TableHead>\n            <TableHead>{LABELS.columnStatus}</TableHead>\n            <TableHead>{LABELS.columnDate}</TableHead>\n            <TableHead>{LABELS.columnTotal}</TableHead>\n            <TableActionsHead>{LABELS.columnActions}</TableActionsHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {shown.map((item) => (\n            <TableRow key={item.id}>\n              <TableCell>{item.name}</TableCell>\n              <TableCell>\n                <Badge variant={STATUS[item.status].variant}>{STATUS[item.status].label}</Badge>\n              </TableCell>\n              <TableCell>{formatDate(item.date)}</TableCell>\n              <TableCell>{formatMoney(item.total)}</TableCell>\n              <TableActions>\n                <Button\n                  ref={(node) => {\n                    if (node) rowButtons.current.set(item.id, node);\n                    else rowButtons.current.delete(item.id);\n                  }}\n                  variant="outline"\n                  size="sm"\n                  aria-label={\n                    pendingIds.has(item.id)\n                      ? `${LABELS.saving} ${item.name}`\n                      : LABELS.deleteItem(item.name)\n                  }\n                  aria-disabled={pendingIds.has(item.id)}\n                  onClick={() => askDelete(item)}\n                >\n                  <HeldLabel\n                    label={LABELS.deleteAction}\n                    busyLabel={LABELS.saving}\n                    busy={pendingIds.has(item.id)}\n                  />\n                </Button>\n              </TableActions>\n            </TableRow>\n          ))}\n        </TableBody>\n      </Table>\n    );\n  }\n\n  return (\n    <main className="mx-auto flex max-w-5xl flex-col gap-4 p-6 text-sm">\n      <h1\n        ref={heading}\n        tabIndex={-1}\n        className="rounded-sm text-lg font-semibold outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring/50"\n      >\n        {LABELS.screenTitle}\n      </h1>\n      {items && items.length > 0 && (\n        <div className="flex flex-col gap-2">\n          <Label htmlFor="filter">{LABELS.filter}</Label>\n          <Input\n            id="filter"\n            type="search"\n            value={query}\n            onChange={(e) => setQuery(e.target.value)}\n          />\n        </div>\n      )}\n      {failedName && (\n        <Alert variant="destructive">\n          <AlertTitle>{LABELS.deleteFailed(failedName)}</AlertTitle>\n          <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n        </Alert>\n      )}\n      {body}\n      <Dialog\n        open={asking}\n        onOpenChange={(open) => {\n          if (!open) setAsking(false);\n        }}\n      >\n        <DialogContent showCloseButton={false}>\n          <DialogHeader>\n            <DialogTitle>{target ? LABELS.deleteItem(target.name) : ""}</DialogTitle>\n            <DialogDescription>{LABELS.deleteDetail}</DialogDescription>\n          </DialogHeader>\n          <DialogFooter>\n            <DialogClose render={<Button variant="outline" />}>{LABELS.cancel}</DialogClose>\n            <Button variant="destructive" onClick={confirmDelete}>\n              {LABELS.deleteAction}\n            </Button>\n          </DialogFooter>\n        </DialogContent>\n      </Dialog>\n    </main>\n  );\n}\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-review-26-8.mjs:130:1
+✖ a design file brought in is recorded as read from it by decide --read-from, and not asked (1818.339333ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --read-from is not a flag of this command
+  usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers FILE [--by NAME] [--on DATE]]
+                        [--ask QUESTION --recommend TEXT --because TEXT (--hard-to-undo | --easy-to-undo)
+                         [--item KIND:WHICH [--candidate NAME ...]] [--conflict SOURCE ...] [--id ID]
+                         [--on DATE]]
+                        [--chosen --screen ID [--choice JSON ...] [--on DATE]]
+                        [--propose --rule RULE --to CHANGE --why SENTENCE --screen ID
+                         [--shot FILE --shot FILE] [--on DATE]]
+                        [--split] [--dry-run] [--json]
+  
+    --only     Narrow the sheet, the data and the exit code to these questions.
+    --answers  A file a person's answers were written to, one line per answer:
+                 ID giữ            keep it as it is recommended (or: keep)
+                 ID bác SENTENCE   refuse it; the sentence says what to change (or: refuse)
+                 ID VALUE          the person's own answer, in their words
+               Empty lines and lines that start with # are skipped. One answer that cannot be
+               taken refuses the whole file.
+    --by       Who answered. Without it, the name git has for the repository.
+    --on       The day they answered, as YYYY-MM-DD. Without it, today.
+    --ask      Queue a question nobody has answered, as one new file of design/waiting; no other
+               file is touched. Give what the agent recommends (--recommend), what it rests on
+               (--because) and whether it is hard to undo. A question waits on the owner only where
+               the answer is hard to undo, by a closed list: --hard-to-undo with --item
+               screens:layout:…, pattern:…, source-color:…, logo:…, icon-set:…,
+               or screens:model-changes:NAMES where the branch changes or drops what the data model of
+               the main branch has (adding is declared); or where two decided sources say two
+               things (--conflict). Anything else is refused: choose it, and declare it (--chosen).
+    --conflict A decided source that says one of two things: decision:ID (a row of the ledger),
+               answer:ID (an answered question of the waiting list), or FILE:LINE (a line of a
+               file of the repository, such as the rules page or another ledger). Twice or more,
+               with --ask, easy or hard to undo; the agent builds on neither until the answer.
+    --chosen   Declare what the agent chose alone for one screen (--screen ID), once the screen is
+               built: one new list, design/waiting/chosen-<screen>-<n>.json, never over one that
+               is there. It is no question and stops nothing: the owner reads it with the screen.
+               ID is the screen's id in the ledger of screens; where the repository keeps none
+               yet, the id you give the screen, the same on every list of it.
+               --screen setup declares what the setup or an upgrade chose alone on the setup's
+               list instead, each choice with "change", the command that changes it; no ledger of
+               screens is needed.
+    --choice   With --chosen, one choice, as JSON: {"kind": KIND, "what": what was chosen, "where":
+               FILE:LINE, "basis": what it rests on}; KIND one of kind, shows, actions, states, components, words, rules, principles, widths-and-checks, model-changes, navigation, touched-screens, reading, other, setup.
+               Once per choice; with none, the list is empty and says nothing was chosen alone.
+    --propose  Propose a change of a decided rule, once the screen is built by the rule as it
+               stands: one new file, design/waiting/propose-<rule>-<n>.json. It is no question
+               and stops nothing; the owner answers it at the next verdict: «nhận» changes the rule
+               for every screen it reaches, «bác» and the owner's words become a judgment of the
+               ledger, and the same change is not proposed again.
+    --rule     With --propose, the rule: decision:ID (a row of the ledger), structure:ENTITY/TASK (a
+               row of the structure ledger, * for every entity) or choice:KEY (a choice of the
+               blueprint).
+    --to       With --propose, what the rule becomes: for structure:, cell=value pairs, a comma
+               between them (surface=panel,mode=read); for choice:, the value; for decision:, a
+               sentence.
+    --why      With --propose, why the rule no longer serves what it serves.
+    --shot     With --propose, twice: the screen by the rule, then the trial, side by side. Without
+               them, the file says why there is no trial.
+    --item     What the question is about, when it is one item: decision:ID (a row of the ledger),
+               pattern:NAME (a new page of a kind of screen), source-color:VALUE (the root colour),
+               screen:ID:SLOT (one slot of the brief of one screen, which the ledger of
+               screens must have), screens:principles, screens:model-changes:NAMES or
+               screens:layout:PAIRS, each pair Entity.task (one slot asked once for every
+               screen it concerns), logo:ID (a new logo row of the sources
+               ledger, or a changed file of one), icon-set:ID (a new icon set row there, or one
+               that names another set), hold:KEY:VALUE (a value the repository keeps against
+               outside sources, KEY one bring-in compares, such as dark-source-color; once kept,
+               bring-in asks about that value no more). A new kind of screen, the brand colour,
+               the mark and the icon set are the owner's calls: the agent stops, and the gate
+               stays red until the owner keeps it.
+    --candidate With --item logo:ID, a mark the owner chooses from, by its name; once per mark, the
+               recommended one first. Keeping takes the first; the owner answers with the name of
+               another to choose it, and the gate reads either as the owner's choice.
+    --id       The question's id, and the name of its file. Without it, made from the item, or
+               from the words of the question.
+    --replaces The ids of questions that wait and that this one asks the same about more, a comma
+               between them: they wait no longer, and their files stay as they are.
+    --split    Turn a waiting list kept as one shared file, design/waiting-list.json, into one file per
+               question; stops, and writes nothing, if a question could be lost.
+    --dry-run  With --answers, --ask or --split: say which files would be written and what would
+               change in each, and write nothing.
+    --json     The sheet as data: questions, answered, elsewhere, permissions, replaced, and the files
+               written.
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:139:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-review-26-8.mjs:166:1
+✖ the skills say one way to record a design file's values, and never as the owner's answer (1.884917ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /as\s+the\s+owner's\s+answer/. Input:
+  
+  '---\n' +
+    'name: bring-in\n' +
+    `description: Read what a tool from outside made — a token file, a DESIGN.md, an export of variables, or a design system folder of tokens and a README — into one candidate direction that stands beside the plugin's directions on the sheet, with every expression and reference computed to its final value, and put each value that goes against one the owner settled to the owner as a question, the ledger winning until they answer. Says how a person gets a file from a design tool that has a plug file, the first way first, and keeps an export of variables that was brought in under the sources ledger with a pin, so a later change of the file is seen. Use when the user brings a design system or a token file from another tool ("use the tokens from this tool", "here is our DESIGN.md", "take the system we made elsewhere", "compare this export with what we have"). Not for taking a component into the store (that is intake), and never to write the values in directly.\n` +
+    '---\n' +
+    '\n' +
+    '# Bring a direction in from outside\n' +
+    '\n' +
+    'What a tool from outside made is a candidate, never an answer: this command writes nothing to a\n' +
+    'ledger or a stylesheet. It writes only questions to the waiting list, for the values that go\n' +
+    'against values the owner settled. It calls no model and no network, and answers nothing for anyone.\n' +
+    'Keeping the export it read (step 6) is a command of its own, which writes one row of the sources\n' +
+    'ledger and nothing else.\n' +
+    '\n' +
+    'Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts/` (if the variable is not expanded, use the `scripts/`\n' +
+    'folder two levels above this file).\n' +
+    '\n' +
+    '## 1. Get the file\n' +
+    '\n' +
+    'Ask the user for the file or folder the tool made, or read it where they point. Read only what the\n' +
+    'user names.\n' +
+    '\n' +
+    'When the system still lives in a design tool and the user has no file yet, run\n' +
+    '`node ${CLAUDE_PLUGIN_ROOT}/scripts/bring-in.mjs --ways`. For each plug file that lists them, it\n' +
+    'prints the ways a person gets a file this command reads. Tell the user each way as it is printed,\n' +
+    'in the order it prints them, the first first: the first is the way to lead with, the others come\n' +
+    'after it. A way marked `not read yet` is one this command cannot read today: say so, with the\n' +
+    'reason printed beside it. Do not say the bridge reads it, and do not turn its files by hand into a\n' +
+    'shape the command reads.\n' +
+    '\n' +
+    'A way that starts from the design file saved to the machine needs nothing but the plugin: the\n' +
+    'plugin reads the saved design file itself, in memory, with its own reader, and takes its variables\n' +
+    'as it takes an export of them. Hand the path of the saved file to this command as it is; never\n' +
+    'download, install or build another reader for it. The line `on the machine:` under the ways says\n' +
+    'what must be there. The design file itself stays where the user saved it: it should not be in the\n' +
+    'repository, and the command refuses one that is. When the reader refuses a file, repeat its\n' +
+    'sentence: the format may have changed, and nothing is guessed.\n' +
+    '\n' +
+    "A tool's server in the session is not a way to bring a system in: it tells the setup step\n" +
+    '(`/design-assembly:plugs`) that the tool is there, and this command asks nothing more of it. If the\n' +
+    'user still asks for something to be looked up through it, the user starts it. Before each call to a\n' +
+    "tool's service, say what is sent and where, as the line `sends:` under the ways says it, and that\n" +
+    "the call costs one call of the account's quota. Call only its tools that read; never one that\n" +
+    'writes to the design file or changes anything in the tool.\n' +
+    '\n' +
+    '## 2. Run it\n' +
+    '\n' +
+    '`node ${CLAUDE_PLUGIN_ROOT}/scripts/bring-in.mjs --from <path> --target <repo>`. The kind is read\n' +
+    'from the path: a saved design file is known by its first bytes, whatever its name, and read as an\n' +
+    "export of variables; a folder of `.tokens.json` files, the tool's own export of its variables with\n" +
+    "one file for each collection and mode, is read as one export of variables, each file's collection\n" +
+    "from its name (or its folder's) and its mode from the name the export writes in it, and a folder\n" +
+    'where a collection has a light file and no dark one (or the other way) while another collection has\n' +
+    'both is refused with the file it lacks, as is one where some files name no mode; any\n' +
+    'other folder is a system of `tokens.json` and `README.md`, a `.md` file is a DESIGN.md,\n' +
+    'a JSON file of variables by collection is an export of variables, any other JSON file is a token\n' +
+    'file; `--kind tokens|design-md|variables|system` says it when that guess is wrong. Add `--json` for\n' +
+    'the data, `--dry-run` to write no question. When an export of variables holds its source colour in\n' +
+    'two collections with two values, the command refuses and names both: ask the user which, and run it\n' +
+    "again with `--collection <name>` (or the collection's id, where two share a name); never choose one\n" +
+    'for them.\n' +
+    '\n' +
+    'It ends with:\n' +
+    '\n' +
+    '- `0`: no value goes against a value the owner settled.\n' +
+    '- `1`: questions wait on the owner. Not an error.\n' +
+    '- `2`: a wrong call, or a source or a repository that cannot be read, or a source with no primary\n' +
+    '  colour. The reason is on the error stream and nothing is written. Repeat the reason.\n' +
+    '\n' +
+    '## 3. Say what it read\n' +
+    '\n' +
+    "Tell the user the candidate's colour (and the token it was taken from), type scale and corner\n" +
+    "radius, then each line under it as it is: what an expression or a reference was computed to, what the source does not say (the floor's\n" +
+    "value is drawn), what was taken to the plugin's nearest value, what could not be read, and the\n" +
+    'fonts it names (a typeface is chosen with its source, not here). For an export of variables, also\n' +
+    'say each line of what it counted: the values read, the collections set aside as copies of a library\n' +
+    'or hidden from publishing, the variables the foundations do not use, the values the export holds\n' +
+    'none for, the axes of modes it did not carry and the mode it took, and colours below full alpha.\n' +
+    '\n' +
+    "## 4. Draw it beside the plugin's directions\n" +
+    '\n' +
+    '`node ${CLAUDE_PLUGIN_ROOT}/scripts/specimen.mjs --target <repo> --section direction --from <path>`\n' +
+    "draws the candidate as the last direction of the sheet, on the repository's own screen, light and\n" +
+    'dark, with the contrast it reaches. Dark is derived from its source colour, as for every direction;\n' +
+    "a dark colour of the source's own is said beside it, not drawn. Picking it writes its values as\n" +
+    "the owner's answer, as for any direction, through the guide.\n" +
+    '\n' +
+    '## 5. The questions\n' +
+    '\n' +
+    'Each value against a settled one is a question on the decision sheet (`/design-assembly:decide`),\n' +
+    'recommending the settled value: the ledger wins over an outside source.\n' +
+    '\n' +
+    'A repository that adopted its values and never ran the guide has no decided foundations in its\n' +
+    'blueprint. There the values it holds stand for the settled ones: the corner radius and the type\n' +
+    'scale adopting holds with a check (`design/theme.json`), the primary colour role in light and in\n' +
+    'dark where a person recorded it as the brand colour (the row `source-color`, with no note that\n' +
+    'nobody confirmed it), and, for an export of variables, the typefaces the stylesheet declares. A\n' +
+    'dark primary written as a mix in oklch is computed. A typeface the stylesheet takes from a variable\n' +
+    "the build's font loader sets is the family the loader's call names; a loader of local font files\n" +
+    `names none, so the family is read from the font file's name. A question says "the repository\n` +
+    'holds", and where the value lives. Refusing it changes nothing either: the guide does not write over\n' +
+    'adopted values, so taking the outside value is a change of the stylesheet the owner makes. A value\n' +
+    'the repository does not hold is not asked about. A value it holds that cannot be read here (a mix in\n' +
+    'another colour space, a variable nothing read sets, no dark mode at all) is never taken as agreeing:\n' +
+    'the report says it on a `not compared:` line with why, and `--json` lists it under `not_compared`.\n' +
+    'Pass those lines on to the person as they are. A refusal changes nothing by itself; the outside\n' +
+    'value is taken only when the guide runs again and the owner picks it.\n' +
+    '\n' +
+    'Each question names the hold its answer makes, as its item: `hold:<key>:<value>`, the value the\n' +
+    'repository holds (for example `hold:dark-source-color:#6a9cff`). Once the owner keeps a question\n' +
+    'that names a hold, that difference is asked about no more, from this source or any other, as long as\n' +
+    'the repository holds that same value: the report says it on a `kept by the owner:` line with the\n' +
+    'question and who kept it, and `--json` lists it under `kept`. A hold the owner kept in a question of\n' +
+    'their own counts the same, when that question was asked with `decide --ask --item hold:<key>:<value>`;\n' +
+    'a question written by hand with no such item names no hold, and bring-in cannot read one from its\n' +
+    'words. A repository whose copy of the tool predates the hold item gets its questions without it.\n' +
+    '\n' +
+    '## 6. Keep the export\n' +
+    '\n' +
+    'An export of variables that was brought in is kept in the repository with a pin, so that a later\n' +
+    "change of it is seen. The export holds the values of the user's design system: it enters the\n" +
+    'repository only when the user puts it there. The user puts the JSON file in the repository, in a\n' +
+    'folder other than `design/sources/` (such as `design/outside/`); never the design file it was read\n' +
+    'from. When the variables were read from a saved design file, the JSON is written with\n' +
+    '`node ${CLAUDE_PLUGIN_ROOT}/scripts/saved-design-file.mjs <saved file> > design/outside/<name>.json`,\n' +
+    "once the user says to keep it: its line `read_by` names the plugin's reader and version that read\n" +
+    'it, and is pinned with the rest. Then run\n' +
+    '`node ${CLAUDE_PLUGIN_ROOT}/scripts/variables-source.mjs --target <repo> --file <path> --plug <id>`,\n' +
+    'with the id of the plug the export came through, as `--ways` printed it (leave `--plug` out when it\n' +
+    'came through none), and `--on <day>` when it was taken on another day than today. It writes one row\n' +
+    "of the sources ledger, `design/sources/<id>.json`, with the day, the file's `sha256` and the plug,\n" +
+    'and copies or changes no other file. It refuses a file that is not the JSON of variables, a file\n' +
+    'outside the repository, and a row'... 882 more characters
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:167:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\nname: bring-in\ndescription: Read what a tool from outside made — a token file, a DESIGN.md, an export of variables, or a design system folder of tokens and a README — into one candidate direction that stands beside the plugin\'s directions on the sheet, with every expression and reference computed to its final value, and put each value that goes against one the owner settled to the owner as a question, the ledger winning until they answer. Says how a person gets a file from a design tool that has a plug file, the first way first, and keeps an export of variables that was brought in under the sources ledger with a pin, so a later change of the file is seen. Use when the user brings a design system or a token file from another tool ("use the tokens from this tool", "here is our DESIGN.md", "take the system we made elsewhere", "compare this export with what we have"). Not for taking a component into the store (that is intake), and never to write the values in directly.\n---\n\n# Bring a direction in from outside\n\nWhat a tool from outside made is a candidate, never an answer: this command writes nothing to a\nledger or a stylesheet. It writes only questions to the waiting list, for the values that go\nagainst values the owner settled. It calls no model and no network, and answers nothing for anyone.\nKeeping the export it read (step 6) is a command of its own, which writes one row of the sources\nledger and nothing else.\n\nScripts are in `${CLAUDE_PLUGIN_ROOT}/scripts/` (if the variable is not expanded, use the `scripts/`\nfolder two levels above this file).\n\n## 1. Get the file\n\nAsk the user for the file or folder the tool made, or read it where they point. Read only what the\nuser names.\n\nWhen the system still lives in a design tool and the user has no file yet, run\n`node ${CLAUDE_PLUGIN_ROOT}/scripts/bring-in.mjs --ways`. For each plug file that lists them, it\nprints the ways a person gets a file this command reads. Tell the user each way as it is printed,\nin the order it prints them, the first first: the first is the way to lead with, the others come\nafter it. A way marked `not read yet` is one this command cannot read today: say so, with the\nreason printed beside it. Do not say the bridge reads it, and do not turn its files by hand into a\nshape the command reads.\n\nA way that starts from the design file saved to the machine needs nothing but the plugin: the\nplugin reads the saved design file itself, in memory, with its own reader, and takes its variables\nas it takes an export of them. Hand the path of the saved file to this command as it is; never\ndownload, install or build another reader for it. The line `on the machine:` under the ways says\nwhat must be there. The design file itself stays where the user saved it: it should not be in the\nrepository, and the command refuses one that is. When the reader refuses a file, repeat its\nsentence: the format may have changed, and nothing is guessed.\n\nA tool\'s server in the session is not a way to bring a system in: it tells the setup step\n(`/design-assembly:plugs`) that the tool is there, and this command asks nothing more of it. If the\nuser still asks for something to be looked up through it, the user starts it. Before each call to a\ntool\'s service, say what is sent and where, as the line `sends:` under the ways says it, and that\nthe call costs one call of the account\'s quota. Call only its tools that read; never one that\nwrites to the design file or changes anything in the tool.\n\n## 2. Run it\n\n`node ${CLAUDE_PLUGIN_ROOT}/scripts/bring-in.mjs --from <path> --target <repo>`. The kind is read\nfrom the path: a saved design file is known by its first bytes, whatever its name, and read as an\nexport of variables; a folder of `.tokens.json` files, the tool\'s own export of its variables with\none file for each collection and mode, is read as one export of variables, each file\'s collection\nfrom its name (or its folder\'s) and its mode from the name the export writes in it, and a folder\nwhere a collection has a light file and no dark one (or the other way) while another collection has\nboth is refused with the file it lacks, as is one where some files name no mode; any\nother folder is a system of `tokens.json` and `README.md`, a `.md` file is a DESIGN.md,\na JSON file of variables by collection is an export of variables, any other JSON file is a token\nfile; `--kind tokens|design-md|variables|system` says it when that guess is wrong. Add `--json` for\nthe data, `--dry-run` to write no question. When an export of variables holds its source colour in\ntwo collections with two values, the command refuses and names both: ask the user which, and run it\nagain with `--collection <name>` (or the collection\'s id, where two share a name); never choose one\nfor them.\n\nIt ends with:\n\n- `0`: no value goes against a value the owner settled.\n- `1`: questions wait on the owner. Not an error.\n- `2`: a wrong call, or a source or a repository that cannot be read, or a source with no primary\n  colour. The reason is on the error stream and nothing is written. Repeat the reason.\n\n## 3. Say what it read\n\nTell the user the candidate\'s colour (and the token it was taken from), type scale and corner\nradius, then each line under it as it is: what an expression or a reference was computed to, what the source does not say (the floor\'s\nvalue is drawn), what was taken to the plugin\'s nearest value, what could not be read, and the\nfonts it names (a typeface is chosen with its source, not here). For an export of variables, also\nsay each line of what it counted: the values read, the collections set aside as copies of a library\nor hidden from publishing, the variables the foundations do not use, the values the export holds\nnone for, the axes of modes it did not carry and the mode it took, and colours below full alpha.\n\n## 4. Draw it beside the plugin\'s directions\n\n`node ${CLAUDE_PLUGIN_ROOT}/scripts/specimen.mjs --target <repo> --section direction --from <path>`\ndraws the candidate as the last direction of the sheet, on the repository\'s own screen, light and\ndark, with the contrast it reaches. Dark is derived from its source colour, as for every direction;\na dark colour of the source\'s own is said beside it, not drawn. Picking it writes its values as\nthe owner\'s answer, as for any direction, through the guide.\n\n## 5. The questions\n\nEach value against a settled one is a question on the decision sheet (`/design-assembly:decide`),\nrecommending the settled value: the ledger wins over an outside source.\n\nA repository that adopted its values and never ran the guide has no decided foundations in its\nblueprint. There the values it holds stand for the settled ones: the corner radius and the type\nscale adopting holds with a check (`design/theme.json`), the primary colour role in light and in\ndark where a person recorded it as the brand colour (the row `source-color`, with no note that\nnobody confirmed it), and, for an export of variables, the typefaces the stylesheet declares. A\ndark primary written as a mix in oklch is computed. A typeface the stylesheet takes from a variable\nthe build\'s font loader sets is the family the loader\'s call names; a loader of local font files\nnames none, so the family is read from the font file\'s name. A question says "the repository\nholds", and where the value lives. Refusing it changes nothing either: the guide does not write over\nadopted values, so taking the outside value is a change of the stylesheet the owner makes. A value\nthe repository does not hold is not asked about. A value it holds that cannot be read here (a mix in\nanother colour space, a variable nothing read sets, no dark mode at all) is never taken as agreeing:\nthe report says it on a `not compared:` line with why, and `--json` lists it under `not_compared`.\nPass those lines on to the person as they are. A refusal changes nothing by itself; the outside\nvalue is taken only when the guide runs again and the owner picks it.\n\nEach question names the hold its answer makes, as its item: `hold:<key>:<value>`, the value the\nrepository holds (for example `hold:dark-source-color:#6a9cff`). Once the owner keeps a question\nthat names a hold, that difference is asked about no more, from this source or any other, as long as\nthe repository holds that same value: the report says it on a `kept by the owner:` line with the\nquestion and who kept it, and `--json` lists it under `kept`. A hold the owner kept in a question of\ntheir own counts the same, when that question was asked with `decide --ask --item hold:<key>:<value>`;\na question written by hand with no such item names no hold, and bring-in cannot read one from its\nwords. A repository whose copy of the tool predates the hold item gets its questions without it.\n\n## 6. Keep the export\n\nAn export of variables that was brought in is kept in the repository with a pin, so that a later\nchange of it is seen. The export holds the values of the user\'s design system: it enters the\nrepository only when the user puts it there. The user puts the JSON file in the repository, in a\nfolder other than `design/sources/` (such as `design/outside/`); never the design file it was read\nfrom. When the variables were read from a saved design file, the JSON is written with\n`node ${CLAUDE_PLUGIN_ROOT}/scripts/saved-design-file.mjs <saved file> > design/outside/<name>.json`,\nonce the user says to keep it: its line `read_by` names the plugin\'s reader and version that read\nit, and is pinned with the rest. Then run\n`node ${CLAUDE_PLUGIN_ROOT}/scripts/variables-source.mjs --target <repo> --file <path> --plug <id>`,\nwith the id of the plug the export came through, as `--ways` printed it (leave `--plug` out when it\ncame through none), and `--on <day>` when it was taken on another day than today. It writes one row\nof the sources ledger, `design/sources/<id>.json`, with the day, the file\'s `sha256` and the plug,\nand copies or changes no other file. It refuses a file that is not the JSON of variables, a file\noutside the repository, and a row'... 882 more characters,
+    expected: /as\s+the\s+owner's\s+answer/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-review-26-8.mjs:177:1
+✖ init --finish stops on a secret or a tool's output changed during the setup, and commits nothing (5418.934833ms)
+  AssertionError [ERR_ASSERTION]: committed: 19f5d11 on design-assembly/setup, 115 file(s) the setup wrote, with the first entry of design/release-notes.md; not pushed
+  also committed: .env.local, .playwright-mcp/page.yml, playwright-report/index.html: changed during the setup by no command of the plugin, so the setup's own
+  
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:185:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-review-26-8.mjs:231:1
+✖ a repository built with 0.124.0 that holds a row height upgrades green, its height kept (2245.926834ms)
+  AssertionError [ERR_ASSERTION]: from: version 0.124.0, as stamped; the copy was changed after it was stamped
+  to: version 0.125.0
+  
+  tool files: 1
+    update    tools/design-assembly/scale.mjs
+  
+  ledgers the tool writes, written again by the installed tool:
+    none would differ
+  
+  decisions that change state:
+    none
+  
+  gate after upgrading: red (the design-assembly step of the repository's gate), 1 problem:
+    tonal-palette: the generated block is not what the source color gives: run the guide again instead of editing it
+  floating parts: tests/e2e/floating-parts.spec.ts is the repository's, and is not written over
+    it holds no item yet: the repository has no conform record
+    upgrade runs no browser: whether the screens that use those items pass is said by the repository's browser tests, on their next run, not here
+  
+  files:
+    nothing to write
+  upgrade does not see: upgrade-has-no-remove, upgrade-gate-is-the-tool-step-only, upgrade-before-runs-the-copy, upgrade-blames-ledger-for-missing-dependencies, version-counts-templates-and-scripts, screen-fragments-not-brought-by-upgrade, action-mark-not-in-earlier-owned-parts, upgrade-stops-on-an-icon-set-row-added-before-the-rule, upgrade-writes-no-serves (references/limits.json of this plugin)
+  stopped: the gate would be red after upgrading: tonal-palette: the generated block is not what the source color gives: run the guide again instead of editing it. Read what is listed above; if you accept it, run again with --accept-red-gate
+  nothing was written
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:234:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-review-26-8.mjs:249:1
+✖ upgrade keeps the row height of a repository's lengths block (2282.729292ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /--list-row: 3rem;/. Input:
+  
+  '@import "tailwindcss";\n' +
+    '@import "tw-animate-css";\n' +
+    '@import "shadcn/tailwind.css";\n' +
+    '@import "@fontsource-variable/geist";\n' +
+    '\n' +
+    '@custom-variant dark (&:is(.dark *));\n' +
+    '\n' +
+    '@theme inline {\n' +
+    '  --font-heading: var(--font-sans);\n' +
+    '  --font-sans: "Geist Variable", sans-serif;\n' +
+    '  --color-sidebar-ring: var(--sidebar-ring);\n' +
+    '  --color-sidebar-border: var(--sidebar-border);\n' +
+    '  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n' +
+    '  --color-sidebar-accent: var(--sidebar-accent);\n' +
+    '  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n' +
+    '  --color-sidebar-primary: var(--sidebar-primary);\n' +
+    '  --color-sidebar-foreground: var(--sidebar-foreground);\n' +
+    '  --color-sidebar: var(--sidebar);\n' +
+    '  --color-chart-5: var(--chart-5);\n' +
+    '  --color-chart-4: var(--chart-4);\n' +
+    '  --color-chart-3: var(--chart-3);\n' +
+    '  --color-chart-2: var(--chart-2);\n' +
+    '  --color-chart-1: var(--chart-1);\n' +
+    '  --color-ring: var(--ring);\n' +
+    '  --color-input: var(--input);\n' +
+    '  --color-border: var(--border);\n' +
+    '  --color-destructive: var(--destructive);\n' +
+    '  --color-accent-foreground: var(--accent-foreground);\n' +
+    '  --color-accent: var(--accent);\n' +
+    '  --color-muted-foreground: var(--muted-foreground);\n' +
+    '  --color-muted: var(--muted);\n' +
+    '  --color-secondary-foreground: var(--secondary-foreground);\n' +
+    '  --color-secondary: var(--secondary);\n' +
+    '  --color-primary-foreground: var(--primary-foreground);\n' +
+    '  --color-primary: var(--primary);\n' +
+    '  --color-popover-foreground: var(--popover-foreground);\n' +
+    '  --color-popover: var(--popover);\n' +
+    '  --color-card-foreground: var(--card-foreground);\n' +
+    '  --color-card: var(--card);\n' +
+    '  --color-foreground: var(--foreground);\n' +
+    '  --color-background: var(--background);\n' +
+    '  --radius-sm: calc(var(--radius) * 0.6);\n' +
+    '  --radius-md: calc(var(--radius) * 0.8);\n' +
+    '  --radius-lg: var(--radius);\n' +
+    '  --radius-xl: calc(var(--radius) * 1.4);\n' +
+    '  --radius-2xl: calc(var(--radius) * 1.8);\n' +
+    '  --radius-3xl: calc(var(--radius) * 2.2);\n' +
+    '  --radius-4xl: calc(var(--radius) * 2.6);\n' +
+    '}\n' +
+    '\n' +
+    ':root {\n' +
+    '  --background: oklch(1 0 0);\n' +
+    '  --foreground: oklch(0.145 0 0);\n' +
+    '  --card: oklch(1 0 0);\n' +
+    '  --card-foreground: oklch(0.145 0 0);\n' +
+    '  --popover: oklch(1 0 0);\n' +
+    '  --popover-foreground: oklch(0.145 0 0);\n' +
+    '  --primary: oklch(0.205 0 0);\n' +
+    '  --primary-foreground: oklch(0.985 0 0);\n' +
+    '  --secondary: oklch(0.97 0 0);\n' +
+    '  --secondary-foreground: oklch(0.205 0 0);\n' +
+    '  --muted: oklch(0.97 0 0);\n' +
+    '  --muted-foreground: oklch(0.556 0 0);\n' +
+    '  --accent: oklch(0.97 0 0);\n' +
+    '  --accent-foreground: oklch(0.205 0 0);\n' +
+    '  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n' +
+    '  --destructive: oklch(0.48 0.2 27.325);\n' +
+    '  --border: oklch(0.922 0 0);\n' +
+    '  --input: oklch(0.922 0 0);\n' +
+    '  --ring: oklch(0.708 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --radius: 0.625rem;\n' +
+    '  --sidebar: oklch(0.985 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.145 0 0);\n' +
+    '  --sidebar-primary: oklch(0.205 0 0);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.97 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.205 0 0);\n' +
+    '  --sidebar-border: oklch(0.922 0 0);\n' +
+    '  --sidebar-ring: oklch(0.708 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '.dark {\n' +
+    '  --background: oklch(0.145 0 0);\n' +
+    '  --foreground: oklch(0.985 0 0);\n' +
+    '  --card: oklch(0.205 0 0);\n' +
+    '  --card-foreground: oklch(0.985 0 0);\n' +
+    '  --popover: oklch(0.205 0 0);\n' +
+    '  --popover-foreground: oklch(0.985 0 0);\n' +
+    '  --primary: oklch(0.922 0 0);\n' +
+    '  --primary-foreground: oklch(0.205 0 0);\n' +
+    '  --secondary: oklch(0.269 0 0);\n' +
+    '  --secondary-foreground: oklch(0.985 0 0);\n' +
+    '  --muted: oklch(0.269 0 0);\n' +
+    '  --muted-foreground: oklch(0.708 0 0);\n' +
+    '  --accent: oklch(0.269 0 0);\n' +
+    '  --accent-foreground: oklch(0.985 0 0);\n' +
+    '  --destructive: oklch(0.704 0.191 22.216);\n' +
+    '  --border: oklch(1 0 0 / 10%);\n' +
+    '  --input: oklch(1 0 0 / 15%);\n' +
+    '  --ring: oklch(0.556 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --sidebar: oklch(0.205 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-primary: oklch(0.488 0.243 264.376);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.269 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-border: oklch(1 0 0 / 10%);\n' +
+    '  --sidebar-ring: oklch(0.556 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '@layer base {\n' +
+    '  * {\n' +
+    '    @apply border-border outline-ring/50;\n' +
+    '  }\n' +
+    '  body {\n' +
+    '    @apply bg-background text-foreground;\n' +
+    '  }\n' +
+    '  html {\n' +
+    '    @apply font-sans;\n' +
+    '  }\n' +
+    '}\n' +
+    '\n' +
+    "/* design-assembly:lengths - the plugin's lengths; design/defaults.json says where each comes from. */\n" +
+    ':root {\n' +
+    '  --focus-ring-width: 3px;\n' +
+    '  --list-row: 2.75rem;\n' +
+    '}\n' +
+    '\n' +
+    '@layer base {\n' +
+    '  [data-slot="table-body"] [data-slot="table-row"] {\n' +
+    '    height: var(--list-row);\n' +
+    '  }\n' +
+    '}\n' +
+    '/* end design-assembly:lengths */\n' +
+    '\n' +
+    '/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n' +
+    "/* máy chọn, chưa ai duyệt: the machine chose these values at setup; the owner's cards wait on /design-assembly:decide */\n" +
+    ':root {\n' +
+    '  --palette-primary-0: oklch(0 0.089 262);\n' +
+    '  --palette-primary-10: oklch(0.231 0.116 262);\n' +
+    '  --palette-primary-20: oklch(0.32 0.152 262);\n' +
+    '  --palette-primary-30: oklch(0.408 0.191 262);\n' +
+    '  --palette-primary-40: oklch(0.493 0.2 262);\n' +
+    '  --palette-primary-50: oklch(0.577 0.2 262);\n' +
+    '  --palette-primary-60: oklch(0.661 0.179 262);\n' +
+    '  --palette-primary-70: oklch(0.744 0.131 262);\n' +
+    '  --palette-primary-80: oklch(0.828 0.085 262);\n' +
+    '  --palette-primary-90: oklch(0.914 0.041 262);\n' +
+    '  --palette-primary-95: oklch(0.957 0.02 262);\n' +
+    '  --palette-primary-98: oklch(0.983 0.008 262);\n' +
+    '  --palette-primary-99: oklch(0.991 0.004 262);\n' +
+    '  --palette-primary-100: oklch(1 0 262);\n' +
+    '  --radius: 0.5rem;\n' +
+    '  --text-xs: 0.8125rem;\n' +
+    '  --text-xs--line-height: calc(20 / 13);\n' +
+    '  --text-sm: 0.875rem;\n' +
+    '  --text-sm--line-height: calc(24 / 14);\n' +
+    '  --text-base: 1rem;\n' +
+    '  --text-base--line-height: calc(24 / 16);\n' +
+    '  --text-lg: 1.125rem;\n' +
+    '  --text-lg--line-height: calc(24 / 18);\n' +
+    '  --text-xl: 1.25rem;\n' +
+    '  --text-xl--line-height: calc(28 / 20);\n' +
+    '  --text-2xl: 1.4375rem;\n' +
+    '  --text-2xl--line-height: calc(32 / 23);\n' +
+    '  --text-3xl: 1.625rem;\n' +
+    '  --text-3xl--line-height: calc(36 / 26);\n' +
+    '  --text-4xl: 1.8125rem;\n' +
+    '  --text-4xl--line-height: calc(40 / 29);\n' +
+    '  --text-5xl: 2rem;\n' +
+    '  --text-5xl--line-height: calc(40 / 32);\n' +
+    '  --primary: oklch(0.466 0.2 262);\n' +
+    '  --primary-foreground: oklch(0.985 0 0);\n' +
+    '  --ring: oklch(0.466 0.2 262);\n' +
+    '}\n' +
+    '\n' +
+    '.dark {\n' +
+    '  --primary: oklch(0.7 0.156 262);\n' +
+    '  --primary-foreground: oklch(0.205 0 0);\n' +
+    '  --ring: oklch(0.7 0.156 262);\n' +
+    '}\n' +
+    '\n' +
+    '@theme inline {\n' +
+    '  --font-sans: "Geist Variable", sans-serif;\n' +
+    '  --font-heading: var(--font-sans);\n' +
+    '}\n' +
+    '/* design-assembly:tokens:end */\n'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:260:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n@import "@fontsource-variable/geist";\n\n@custom-variant dark (&:is(.dark *));\n\n@theme inline {\n  --font-heading: var(--font-sans);\n  --font-sans: "Geist Variable", sans-serif;\n  --color-sidebar-ring: var(--sidebar-ring);\n  --color-sidebar-border: var(--sidebar-border);\n  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n  --color-sidebar-accent: var(--sidebar-accent);\n  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n  --color-sidebar-primary: var(--sidebar-primary);\n  --color-sidebar-foreground: var(--sidebar-foreground);\n  --color-sidebar: var(--sidebar);\n  --color-chart-5: var(--chart-5);\n  --color-chart-4: var(--chart-4);\n  --color-chart-3: var(--chart-3);\n  --color-chart-2: var(--chart-2);\n  --color-chart-1: var(--chart-1);\n  --color-ring: var(--ring);\n  --color-input: var(--input);\n  --color-border: var(--border);\n  --color-destructive: var(--destructive);\n  --color-accent-foreground: var(--accent-foreground);\n  --color-accent: var(--accent);\n  --color-muted-foreground: var(--muted-foreground);\n  --color-muted: var(--muted);\n  --color-secondary-foreground: var(--secondary-foreground);\n  --color-secondary: var(--secondary);\n  --color-primary-foreground: var(--primary-foreground);\n  --color-primary: var(--primary);\n  --color-popover-foreground: var(--popover-foreground);\n  --color-popover: var(--popover);\n  --color-card-foreground: var(--card-foreground);\n  --color-card: var(--card);\n  --color-foreground: var(--foreground);\n  --color-background: var(--background);\n  --radius-sm: calc(var(--radius) * 0.6);\n  --radius-md: calc(var(--radius) * 0.8);\n  --radius-lg: var(--radius);\n  --radius-xl: calc(var(--radius) * 1.4);\n  --radius-2xl: calc(var(--radius) * 1.8);\n  --radius-3xl: calc(var(--radius) * 2.2);\n  --radius-4xl: calc(var(--radius) * 2.6);\n}\n\n:root {\n  --background: oklch(1 0 0);\n  --foreground: oklch(0.145 0 0);\n  --card: oklch(1 0 0);\n  --card-foreground: oklch(0.145 0 0);\n  --popover: oklch(1 0 0);\n  --popover-foreground: oklch(0.145 0 0);\n  --primary: oklch(0.205 0 0);\n  --primary-foreground: oklch(0.985 0 0);\n  --secondary: oklch(0.97 0 0);\n  --secondary-foreground: oklch(0.205 0 0);\n  --muted: oklch(0.97 0 0);\n  --muted-foreground: oklch(0.556 0 0);\n  --accent: oklch(0.97 0 0);\n  --accent-foreground: oklch(0.205 0 0);\n  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n  --destructive: oklch(0.48 0.2 27.325);\n  --border: oklch(0.922 0 0);\n  --input: oklch(0.922 0 0);\n  --ring: oklch(0.708 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --radius: 0.625rem;\n  --sidebar: oklch(0.985 0 0);\n  --sidebar-foreground: oklch(0.145 0 0);\n  --sidebar-primary: oklch(0.205 0 0);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.97 0 0);\n  --sidebar-accent-foreground: oklch(0.205 0 0);\n  --sidebar-border: oklch(0.922 0 0);\n  --sidebar-ring: oklch(0.708 0 0);\n}\n\n.dark {\n  --background: oklch(0.145 0 0);\n  --foreground: oklch(0.985 0 0);\n  --card: oklch(0.205 0 0);\n  --card-foreground: oklch(0.985 0 0);\n  --popover: oklch(0.205 0 0);\n  --popover-foreground: oklch(0.985 0 0);\n  --primary: oklch(0.922 0 0);\n  --primary-foreground: oklch(0.205 0 0);\n  --secondary: oklch(0.269 0 0);\n  --secondary-foreground: oklch(0.985 0 0);\n  --muted: oklch(0.269 0 0);\n  --muted-foreground: oklch(0.708 0 0);\n  --accent: oklch(0.269 0 0);\n  --accent-foreground: oklch(0.985 0 0);\n  --destructive: oklch(0.704 0.191 22.216);\n  --border: oklch(1 0 0 / 10%);\n  --input: oklch(1 0 0 / 15%);\n  --ring: oklch(0.556 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --sidebar: oklch(0.205 0 0);\n  --sidebar-foreground: oklch(0.985 0 0);\n  --sidebar-primary: oklch(0.488 0.243 264.376);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.269 0 0);\n  --sidebar-accent-foreground: oklch(0.985 0 0);\n  --sidebar-border: oklch(1 0 0 / 10%);\n  --sidebar-ring: oklch(0.556 0 0);\n}\n\n@layer base {\n  * {\n    @apply border-border outline-ring/50;\n  }\n  body {\n    @apply bg-background text-foreground;\n  }\n  html {\n    @apply font-sans;\n  }\n}\n\n/* design-assembly:lengths - the plugin's lengths; design/defaults.json says where each comes from. */\n:root {\n  --focus-ring-width: 3px;\n  --list-row: 2.75rem;\n}\n\n@layer base {\n  [data-slot="table-body"] [data-slot="table-row"] {\n    height: var(--list-row);\n  }\n}\n/* end design-assembly:lengths */\n\n/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n/* máy chọn, chưa ai duyệt: the machine chose these values at setup; the owner's cards wait on /design-assembly:decide */\n:root {\n  --palette-primary-0: oklch(0 0.089 262);\n  --palette-primary-10: oklch(0.231 0.116 262);\n  --palette-primary-20: oklch(0.32 0.152 262);\n  --palette-primary-30: oklch(0.408 0.191 262);\n  --palette-primary-40: oklch(0.493 0.2 262);\n  --palette-primary-50: oklch(0.577 0.2 262);\n  --palette-primary-60: oklch(0.661 0.179 262);\n  --palette-primary-70: oklch(0.744 0.131 262);\n  --palette-primary-80: oklch(0.828 0.085 262);\n  --palette-primary-90: oklch(0.914 0.041 262);\n  --palette-primary-95: oklch(0.957 0.02 262);\n  --palette-primary-98: oklch(0.983 0.008 262);\n  --palette-primary-99: oklch(0.991 0.004 262);\n  --palette-primary-100: oklch(1 0 262);\n  --radius: 0.5rem;\n  --text-xs: 0.8125rem;\n  --text-xs--line-height: calc(20 / 13);\n  --text-sm: 0.875rem;\n  --text-sm--line-height: calc(24 / 14);\n  --text-base: 1rem;\n  --text-base--line-height: calc(24 / 16);\n  --text-lg: 1.125rem;\n  --text-lg--line-height: calc(24 / 18);\n  --text-xl: 1.25rem;\n  --text-xl--line-height: calc(28 / 20);\n  --text-2xl: 1.4375rem;\n  --text-2xl--line-height: calc(32 / 23);\n  --text-3xl: 1.625rem;\n  --text-3xl--line-height: calc(36 / 26);\n  --text-4xl: 1.8125rem;\n  --text-4xl--line-height: calc(40 / 29);\n  --text-5xl: 2rem;\n  --text-5xl--line-height: calc(40 / 32);\n  --primary: oklch(0.466 0.2 262);\n  --primary-foreground: oklch(0.985 0 0);\n  --ring: oklch(0.466 0.2 262);\n}\n\n.dark {\n  --primary: oklch(0.7 0.156 262);\n  --primary-foreground: oklch(0.205 0 0);\n  --ring: oklch(0.7 0.156 262);\n}\n\n@theme inline {\n  --font-sans: "Geist Variable", sans-serif;\n  --font-heading: var(--font-sans);\n}\n/* design-assembly:tokens:end */\n`,
+    expected: /--list-row: 3rem;/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-review-26-8.mjs:265:1
+✖ every release since 0.116.0 says what it brings (0.312125ms)
+  AssertionError [ERR_ASSERTION]: 0.125.0 has no note
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:272:35)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-review-26-8.mjs:275:1
+✖ the recordings' allowance takes out only the stylesheet and the rules page the lengths change (0.336541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'files:\n  nothing to write\nupgrade does not see: <list>'
+  - 'files:\n  update    src/other.css\nupgrade does not see: <list>'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-setup-review-26-8.mjs:284:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'files:\n  nothing to write\nupgrade does not see: <list>',
+    expected: 'files:\n  update    src/other.css\nupgrade does not see: <list>',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

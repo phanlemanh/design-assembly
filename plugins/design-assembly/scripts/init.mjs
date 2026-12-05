@@ -39,7 +39,7 @@ import {
   isDay,
   questionFile,
 } from "../templates/tools/design-assembly/waiting.mjs";
-import { RULES_PAGE, stylesheetOf, writeFiles, writtenFiles } from "./apply.mjs";
+import { ownedFileOf, writeFiles, writtenFiles } from "./apply.mjs";
 import { today } from "./asking.mjs";
 import { readCapabilities, wayProblems, wordHolds } from "./capabilities.mjs";
 import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
@@ -57,7 +57,7 @@ import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { draftCopy, dropCopy } from "./setup-draft.mjs";
 import { commitPlan, finishSetup, recordSetup, setupEmpty, setupStart } from "./setup-finish.mjs";
 import { floorSamplePlan } from "./floor-sample.mjs";
-import { lengthsFiles } from "./lengths.mjs";
+import { lengthsPlan } from "./setup-lengths.mjs";
 import { setupBlueprint } from "./setup-foundation.mjs";
 import { status } from "./status.mjs";
 import { toolPredates } from "./tool-knows.mjs";
@@ -381,22 +381,6 @@ export function plan(root, { on = today(), flags = {} } = {}) {
   };
 }
 
-// The files of the plugin's lengths that differ from what the repository has: none where the
-// stylesheet is not there, or they stand already.
-function lengthsPlan(target) {
-  const read = (file) =>
-    existsSync(path.join(target, file)) ? readFileSync(path.join(target, file), "utf8") : null;
-  const blueprint = JSON.parse(read(BLUEPRINT) ?? "{}");
-  const listRow = blueprint.layers?.foundations?.choice?.list_row;
-  const files = lengthsFiles(read, {
-    stylesheet: stylesheetOf(target),
-    rules: RULES_PAGE,
-    ...(listRow ? { listRow } : {}),
-  });
-  if (read(stylesheetOf(target)) === null) return {};
-  return Object.fromEntries(Object.entries(files).filter(([file, text]) => read(file) !== text));
-}
-
 // Lays the foundation nobody reviewed: the blueprint of the setup, applied. Nothing where the
 // repository has a blueprint already.
 function layFoundation(target, on, designFile = null) {
@@ -475,15 +459,24 @@ function setUp(planned, target) {
   const route = planned.routeArgs ? ran(planned.routeArgs) : null;
   const laid = planned.lays ? layFoundation(target, planned.on, planned.designFile) : null;
   const plugs = ran(planned.plugsArgs);
-  // The plugin's lengths and the owner's defaults on every route the setup runs (decision 0176):
-  // the guide writes them where it lays the foundation; on the adopt route, which changes no value
-  // of the stylesheet, the setup writes them here. And the floor's reference implementation, laid again so
-  // the browser checks the setup laid pass on it.
-  const sample = planned.routeArgs
-    ? writtenFiles(
-        writeFiles(target, { ...lengthsPlan(target), ...floorSamplePlan(target) }, false),
-      )
-    : [];
+  // The plugin's lengths and the owner's defaults whoever is there (decision 0176 and its review):
+  // wherever a stylesheet is, the setup writes them, as the guide does; adopt.mjs itself changes no
+  // value of the stylesheet. And the floor's reference implementation, laid again so the browser
+  // checks the setup laid pass on it. Not on the upgrade route: the repository is not brought up
+  // behind the person's back, and upgrade, run by them, writes the lengths itself.
+  const sample =
+    planned.route.name === "upgrade"
+      ? []
+      : writtenFiles(
+          writeFiles(
+            target,
+            {
+              ...lengthsPlan(target),
+              ...floorSamplePlan(target, { partsAt: (template) => ownedFileOf(target, template) }),
+            },
+            false,
+          ),
+        );
   const icon = planned.asksIconSet ? iconSetCard(target, planned.on) : null;
   const listed = ownList(target, planned);
   const files = [
@@ -661,7 +654,7 @@ function main(args) {
   // does: given elsewhere, it would be passed over in silence.
   if (planned.designFile && !planned.lays) {
     return refuse(
-      `--design-file lays the foundation of a new repository with no one there: give it with --starter, where the route is new (here it is ${planned.route.name})`,
+      `--design-file lays the foundation of a new repository with no one there: give it with --starter, where the route is new (here it is ${planned.route.name}). With a person there, the guide goes on, and the file the owner picks is recorded with decide.mjs --read-from FILE`,
       USAGE,
     );
   }

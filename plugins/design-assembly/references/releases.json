@@ -817,8 +817,9 @@
     {
       "version": "0.125.0",
       "templates": "576c9a3241b0288d714d7d553ff292f2097cbb3b",
-      "scripts": "0de8b769f497321b14cf0ed1ccf2ac707f0cf541",
-      "tool": "0f41e984bd07c445432d8f4942261dc64adfa0c8"
+      "scripts": "18a7d442fab79aedc6c119389d27a01dcff764ae",
+      "tool": "0f41e984bd07c445432d8f4942261dc64adfa0c8",
+      "note": "The setup's faults of the 26.7 re-run (item 26.8, decision 0176). Every value the setup lays is a token: the stylesheet carries the plugin's lengths block (--focus-ring-width 3px and --list-row, which sizes the library's body rows), design/defaults.json keeps the owner's defaults with their day, and the rules page has a section Lengths and defaults that names the tokens and forbids ring-[3px]. init lays them on every route but upgrade wherever a stylesheet is, with or without --starter; init --finish fills in what is missing before it commits and stops, committing nothing, on files that look like a secret or a tool's output; the guide lays the floor's reference implementation on the new route with a person there. decide --read-from FILE records the values of a design file the owner picked as read from it (read_from, read), never as anyone's answer, and applies the guide. upgrade adds the block, the defaults and the rules section to a repository built before 0.125.0, takes the row rule 0.124.0 wrote out of the generated block so the gate stays green, and keeps the row height the repository had. The setup ends with make check green."
     }
   ]
 }

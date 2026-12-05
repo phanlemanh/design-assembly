@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { builderPlugsOf, PLUGS_SECTION } from "./builder-plugs.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { directionOf, directionProblem, directionsFor } from "./directions.mjs";
+import { floorSamplePlan } from "./floor-sample.mjs";
 import {
   FIXED_SECTION,
   principleLines,
@@ -3112,6 +3113,15 @@ export function plan(target, blueprint) {
   // default comes from (decision 0176).
   files[RULES_PAGE] = withLengthsSection(files[RULES_PAGE], listRow);
   files[DEFAULTS_FILE] = defaultsText(listRow);
+  // The floor's reference implementation, laid again where the floor laid it as it is: on the
+  // route with a person there the guide lays the parts it draws on, here or before (decision 0176).
+  Object.assign(
+    files,
+    floorSamplePlan(target, {
+      partsAt: (template) => ownedFileOf(target, template),
+      planned: files,
+    }),
+  );
   // The ledger may hold rows this plugin did not write: they are kept exactly as they are.
   // A principle the blueprint no longer lists leaves the ledger with it; a row another hand wrote
   // under the same prefix names another source and stays.

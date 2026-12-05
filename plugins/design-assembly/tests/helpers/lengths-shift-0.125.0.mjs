@@ -3,12 +3,15 @@
 // and upgrade brings the plugin's lengths to a repository set up before them: the stylesheet's
 // lengths block, that file and the rules page's section (decision 0176). `beforeLengths` takes what
 // a command prints now and gives back what it printed before: the guide's preview line of that one
-// file is taken out; in an upgrade's list of files that creates it, so are the lines of the
-// stylesheet and the rules page, and a list left empty says «nothing to write» again. Anything else
-// that moved stays, so a recording still turns red on it.
+// file is taken out; in an upgrade's list of files that creates it, so are the updates of the
+// stylesheet (src/index.css, the one the recorded kinds keep) and of the rules page, and a list
+// left empty says «nothing to write» again. Anything else that moved stays, so a recording still
+// turns red on it.
 const DEFAULTS_LINE = /^\s*(create|unchanged|update)\s+design\/defaults\.json$/;
 const DEFAULTS_CREATED = /^\s*create\s+design\/defaults\.json$/;
-const LENGTHS_LINE = /^\s*(create|update)\s+(\S+\.css|\.claude\/rules\/design-assembly\.md)$/;
+// The stylesheet the recorded kinds keep (stylesheetOf gives it for each of them) and the rules page
+// the scripts write: only an update of them, beside the defaults file created, is the lengths step.
+const LENGTHS_LINE = /^\s*update\s+(src\/index\.css|\.claude\/rules\/design-assembly\.md)$/;
 const LISTED = /^\s{2}\S/;
 const NOTHING = "  nothing to write";
 

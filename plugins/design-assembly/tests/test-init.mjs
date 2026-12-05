@@ -107,11 +107,19 @@ test("criterion 9: the draft lists every file it will write, and the real run wr
   const dir = answered("latest", { answer: "value", said: "design-assembly, mobbin" });
   const before = snapshot(dir);
   const planned = data(init(dir, ["--dry-run", "--json", "--on", ON]));
-  assert.deepEqual(paths(planned.files), [MCP, SETTINGS, "design/decisions.yaml", QUESTION].sort());
+  // The fixture predates the lengths: the setup lays them, as on every route but upgrade.
+  const lengths = [".claude/rules/design-assembly.md", "design/defaults.json", "src/index.css"];
+  assert.deepEqual(
+    paths(planned.files),
+    [MCP, SETTINGS, "design/decisions.yaml", QUESTION, ...lengths].sort(),
+  );
   assert.equal(planned.files.find((file) => file.path === QUESTION).change, "delete");
   init(dir, ["--json", "--on", ON]);
   const after = snapshot(dir);
-  assert.deepEqual(changed(before, after), [MCP, SETTINGS, "design/decisions.yaml"].sort());
+  assert.deepEqual(
+    changed(before, after),
+    [MCP, SETTINGS, "design/decisions.yaml", ...lengths].sort(),
+  );
   assert.ok(!after.some((line) => line.startsWith(QUESTION)), "the answered question stays");
 });
 

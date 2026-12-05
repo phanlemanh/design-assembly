@@ -12,8 +12,6 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { ownedFileOf } from "./apply.mjs";
-
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const FLOOR_SAMPLE = "src/example/ReferenceScreen.tsx";
 const TEMPLATE = path.join(PLUGIN, "templates/floor/reference-screen.tsx.template");
@@ -30,12 +28,15 @@ export const blobOf = (content) =>
     .digest("hex");
 
 // The sample to write, as a file and its text, where the floor laid it as it is and the parts it
-// draws on are there; none elsewhere.
-export function floorSamplePlan(target) {
+// draws on are there, or about to be: `partsAt(template)` says where the repository keeps a part,
+// and `planned` holds the files the same run is writing. None elsewhere. The setup and the guide
+// both call it, so the sample is laid again whoever is there.
+export function floorSamplePlan(target, { partsAt, planned = {} }) {
   const full = path.join(target, FLOOR_SAMPLE);
   if (!existsSync(full)) return {};
   if (!AS_LAID.has(blobOf(readFileSync(full)))) return {};
-  const parts = PARTS.map((template) => ownedFileOf(target, template));
-  if (parts.some((file) => !file || !existsSync(path.join(target, file)))) return {};
+  const parts = PARTS.map((template) => partsAt(template));
+  const there = (file) => file in planned || existsSync(path.join(target, file));
+  if (parts.some((file) => !file || !there(file))) return {};
   return { [FLOOR_SAMPLE]: readFileSync(TEMPLATE, "utf8") };
 }
