@@ -1729,6 +1729,27 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: ca e (review.md, mục 7).",
       "group": "small"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "decide --convention nhận một dòng có sẵn ở nhánh gốc mà không xét nghĩa của dòng: trỏ vào một dòng import cũng định được luật nút hành động chính; giới hạn same-on-every-screen-not-checked chưa nói điều ấy.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này. Người soát độc lập nêu ở mức thấp khi duyệt phần giao kèo của mục 26.8 (PR 294), ngày 2026-12-05.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Câu hỏi viết tay được commit trước commit nâng lên 0.126.0 không bị cổng xét (owner-calls waitingBefore); giới hạn filed-before-an-uncommitted-upgrade chỉ nói trường hợp chưa commit.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này. Người soát độc lập nêu ở mức thấp khi duyệt phần giao kèo của mục 26.8 (PR 294), ngày 2026-12-05.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Lời dùng của upgrade.mjs chưa nói nó ghi mục «The same on every screen» lên trang luật; design/ bị coi cả là tệp plugin viết nên không trích được design/principles.md của nhóm làm quy ước.",
+      "stage": 26,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này. Người soát độc lập nêu ở mức thấp khi duyệt phần giao kèo của mục 26.8 (PR 294), ngày 2026-12-05.",
+      "group": "small"
     }
   ]
 }
