@@ -9052,7 +9052,7 @@
       "opened": "2026-12-05",
       "where": ["d0177", "templates/tools/design-assembly/waiting.mjs"],
       "status": "open",
-      "note": "The mark decide puts on a question it files is a hash anyone can compute from the words of the question: the gate catches a question written by hand, never one forged by a builder who reads the code and computes the mark."
+      "note": "The mark the plugin puts on what it files to the waiting list is a hash anyone can compute from the words filed: the gate catches a question, a permission, a list or a proposal written by hand, never one forged by a builder who reads the code and computes the mark."
     },
     {
       "id": "chosen-question-words-closed-list",
@@ -9063,7 +9063,7 @@
       "opened": "2026-12-05",
       "where": ["d0177", "scripts/decide.mjs"],
       "status": "open",
-      "note": "The decide command refuses a declared choice that asks the owner by a closed list of ways to say it (a trailing question mark, words such as «cần chủ kho xác nhận» or «needs the owner to confirm»); a question said another way still passes as a declared choice. The list of the setup (--screen setup) does not go through it yet."
+      "note": "The decide command, and the gate on every list a branch adds, refuse a declared choice that asks the owner of the repository by a closed list of ways to say it (a trailing question mark, words such as «cần chủ kho xác nhận» or «needs the repository owner to confirm»); a question said another way still passes as a declared choice, and decide --chosen --screen setup does not read it before it writes, so only the gate catches one there."
     },
     {
       "id": "same-on-every-screen-not-checked",
@@ -9074,7 +9074,18 @@
       "opened": "2026-12-05",
       "where": ["d0177", "scripts/action-rules.mjs"],
       "status": "open",
-      "note": "The rules page says where the main action sits and what a control does for an action a person may not take, by the repository's own rule or the owner's word; no check reads a screen to see that it follows them, and the gate takes a row of the repository's own rule by its note and source without reading the line again."
+      "note": "The rules page says where the main action sits and what a control does for an action a person may not take, by the repository's own rule or the owner's word; no check reads a screen to see that it follows them. The gate reads the line a row of the repository's own rule names only on the branch that writes the row, and takes the line where its text stands anywhere in the file on the main branch: a short line the file has twice, or a line changed later on the main branch, is not read again."
+    },
+    {
+      "id": "filed-before-an-uncommitted-upgrade",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-05",
+      "where": ["d0177", "templates/tools/design-assembly/owner-calls.mjs"],
+      "status": "open",
+      "note": "On a branch whose main branch predates the mark, what an earlier plugin filed is not judged up to the commit that brings the tool that marks; where that tool is brought and not committed yet, only what the last commit holds is spared, so a question an earlier plugin filed and nobody committed before the upgrade is judged as written by hand: commit it before upgrading, or ask it again through decide."
     }
   ]
 }

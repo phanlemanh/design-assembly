@@ -54,7 +54,9 @@ import {
   ID,
   isDay,
   itemProblem,
+  asksOwner,
   conventionNote,
+  conventionProblem,
   MODEL_CHANGES,
   mustAsk,
   OWNER_RULES,
@@ -72,7 +74,8 @@ import {
   WAITING_LIST,
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
-import { actionRulesOf, withSameSection } from "./action-rules.mjs";
+import { actionRulesOf, ruleLine, withSameSection } from "./action-rules.mjs";
+import { branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { filed } from "./filed.mjs";
 import { branchOf } from "./brief-branch.mjs";
@@ -1205,14 +1208,12 @@ function askCall(root, state, call) {
     const why = notAskedFirst(root, { item, hard });
     if (why) throw new Refusal(`${why}. Nothing was written`);
   }
-  // A rule every screen follows that the ledger settles already is never asked (item 26.8).
-  const settled = state.rows.find(
-    (row) => OWNER_RULES.includes(String(row.id)) && item === `decision:${row.id}`,
-  );
-  if (settled) {
-    throw new Refusal(
-      `${settled.id} is settled already by its row of ${LEDGER} (${settled.source ?? "no source"}${settled.note ? `: ${settled.note}` : ""}); follow it, as the rules page says. Nothing was written`,
-    );
+  // A rule every screen follows is asked once, and never where the ledger settles it or the owner
+  // was asked already (item 26.8): decide says what the rules page says about it.
+  const rule = OWNER_RULES.find((id) => item === `decision:${id}`);
+  const standing = rule ? actionRulesOf(root)[rule] : null;
+  if (standing) {
+    throw new Refusal(`${ruleLine(rule, standing)} Nothing was written`);
   }
   return askOf(root, state, {
     conflict: flags["--conflict"]?.map((source) => String(source).trim()),
@@ -1492,48 +1493,6 @@ function askReport(asked, written, dryRun) {
   return `${lines.join("\n")}\n\n`;
 }
 
-// Words that put a question to the owner, as they read once accents are taken away and letters are
-// small: a choice made alone stops nothing and nobody answers it, so a question inside one is never
-// put (item 26.8; in the 26.7 re-run a builder wrote «CẦN CHỦ KHO XÁC NHẬN» into its list). A
-// choice that only cites what the owner decided («chủ kho chốt 20/10») asks nothing.
-const OWNER = String.raw`(?:chu\s+(?:kho|repo|du\s+an|san\s+pham)|(?:the\s+)?owner|nguoi\s+duyet)`;
-const ASKS_OWNER = [
-  new RegExp(
-    String.raw`\b(?:can|cho|doi)\s+${OWNER}\s+(?:xac\s+nhan|quyet|tra\s+loi|duyet|chot|chon)`,
-  ),
-  new RegExp(String.raw`\bhoi\s+(?:lai\s+)?${OWNER}`),
-  new RegExp(String.raw`\b(?:needs?|awaits?|waiting\s+(?:on|for)|pending|asks?|asking)\s+${OWNER}`),
-  new RegExp(
-    String.raw`\bowner\s+(?:must|should|has\s+to|needs?\s+to|to)\s+(?:confirm|decide|answer|approve|choose)`,
-  ),
-  new RegExp(String.raw`\bconfirm\s+with\s+${OWNER}`),
-  /\b(?:to\s+be\s+confirmed|tbc)\b/,
-];
-const plainWords = (text) =>
-  String(text)
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[đĐ]/g, "d")
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-
-// The words of a choice that put a question to the owner, or null: what was chosen said as a
-// question, or words that ask the owner to confirm, decide or answer.
-export function asksOwner(entry) {
-  if (
-    String(entry?.what ?? "")
-      .trim()
-      .endsWith("?")
-  )
-    return String(entry.what).trim();
-  for (const key of ["what", "basis"]) {
-    const plain = plainWords(entry?.[key] ?? "");
-    const found = ASKS_OWNER.map((rule) => rule.exec(plain)).find(Boolean);
-    if (found) return found[0];
-  }
-  return null;
-}
-
 // The list of what a builder chose alone for one screen, as one new file of the waiting list, made
 // in memory: `chosen-<screen>-<n>`, n the first no list and no file has. Refused, and nothing
 // written, where the screen is not one of the ledger of screens, a choice is not whole or its kind
@@ -1613,7 +1572,13 @@ function chosenCall(root, state, call) {
   const id = chosenId(screen, n);
   // A choice of a kind the owner agreed with five times running is still declared, marked quiet.
   const marked = markQuiet(choices, state.list?.chosen ?? []);
-  const row = { id, kind: "chosen", item: chosenItem(screen), choices: marked, chosen_on: on };
+  const row = filed(root, {
+    id,
+    kind: "chosen",
+    item: chosenItem(screen),
+    choices: marked,
+    chosen_on: on,
+  });
   const problems = rowProblems(row, id);
   if (problems.length > 0) throw refused(problems.join("; "));
   const file = questionFile(id);
@@ -1686,6 +1651,22 @@ function setupChosenCall(root, state, call, refused) {
   };
 }
 
+// The texts of the file a row of the repository's own rule names, now and where this branch left
+// the main one, as the gate reads them: the base undefined where nothing can be compared (outside
+// git, or no commit yet), null where the main branch has no such file.
+function conventionTexts(root, where) {
+  const file = String(where).slice(0, String(where).lastIndexOf(":"));
+  const now = fileInside(root, file);
+  const found = branchBase(root, { fetch: false });
+  if (found === null || found.unborn) return { now, base: undefined };
+  if (found.problem)
+    throw new Refusal(
+      `what this branch adds cannot be compared: ${found.problem}. Nothing was written`,
+    );
+  const shown = found.git("show", `${found.base}:./${path.posix.normalize(file)}`);
+  return { now, base: shown.status === 0 ? shown.stdout : null };
+}
+
 // The row of the decision ledger that says the repository's own written rule settles one of the
 // rules every screen follows (item 26.8), made in memory. Refused, and nothing written, for a rule
 // the plugin does not hold, a line that says nothing, a rule the ledger or the owner settled
@@ -1702,23 +1683,14 @@ function conventionCall(root, state, call) {
   if (typeof where !== "string" || !/^.+:\d+$/.test(where)) {
     throw refused("--where names the line the repository writes its rule at: FILE:LINE");
   }
-  const unreal = sourceProblem(root, state, where);
+  const unreal = conventionProblem(where, conventionTexts(root, where));
   if (unreal) throw refused(`--where: ${unreal}`);
   if (read(root, LEDGER) === null) {
     throw refused(`this repository keeps no decision ledger, ${LEDGER}: adopt it first`);
   }
-  const row = state.rows.find((item) => String(item.id) === id);
-  if (row) {
-    throw refused(
-      `${id} has a row of ${LEDGER} already (source ${row.source ?? "none"}): what it says stands`,
-    );
-  }
-  const asked = (state.list?.rows ?? []).find((item) => item.item === `decision:${id}`);
-  if (asked) {
-    throw refused(
-      `${id} is asked already in ${questionFile(asked.id)}${asked.answer ? `, and the owner answered it on ${asked.on}: his word stands` : ", which waits on the owner: he answers it on the sheet"}`,
-    );
-  }
+  // Settled, asked or answered already: decide says what the rules page says about it.
+  const standing = actionRulesOf(root)[id];
+  if (standing) throw refused(ruleLine(id, standing).replace(/\.$/, ""));
   const predates = toolPredates(root, {
     file: "waiting.mjs",
     word: "isConvention",
@@ -1769,8 +1741,9 @@ function splitCall(root, state, dryRun) {
     throw refused(`the waiting list is one file per question already, in ${WAITING_FOLDER}`);
   }
   const width = lineWidth(root);
-  // Each question is filed again by the split: the gate takes the folder's files as decide's.
-  const rows = state.list.rows.map((row) => (row.filed === undefined ? filed(root, row) : row));
+  // Each row goes to its file as the shared file holds it, mark and all: the gate takes a row the
+  // main branch's shared file had, and judges one a branch added there as it judges any other.
+  const rows = state.list.rows;
   const files = Object.fromEntries(
     rows.map((row) => [questionFile(row.id), renderJson(row, width)]),
   );

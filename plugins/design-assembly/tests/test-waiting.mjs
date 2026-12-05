@@ -24,7 +24,6 @@ import { fileURLToPath } from "node:url";
 
 import { sheet } from "../scripts/decide.mjs";
 import {
-  filedMark,
   itemProblem,
   mustAsk,
   readWaiting,
@@ -278,12 +277,7 @@ test("--split turns the shared file into one file per question, and loses none",
     "A2.json",
     "D1.json",
   ]);
-  // Each question the shared file held was filed by the plugin: split puts on it the mark a writer
-  // of the plugin puts (item 26.8), so the gate takes it; a permission is no question, and has none.
-  for (const row of LIST.rows) {
-    const marked = row.kind === "permission" ? row : { ...row, filed: filedMark(row) };
-    assert.deepEqual(data(dir, `${WAITING_FOLDER}/${row.id}.json`), marked);
-  }
+  for (const row of LIST.rows) assert.deepEqual(data(dir, `${WAITING_FOLDER}/${row.id}.json`), row);
   assert.deepEqual(sheet(dir), sheetBefore);
   // Nothing left to split.
   assert.equal(cli("--target", dir, "--split").status, 2);

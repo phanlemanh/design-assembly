@@ -4,6 +4,7 @@ What changed in this repository's design system, newest first.
 
 ## 2026-12-05: upgraded to design-assembly 0.126.0
 
+<!-- design-assembly: upgrade 0.123.0 -> 0.126.0 -->
 <!-- design-assembly: upgrade 0.124.0 -> 0.126.0 -->
 
 - changed: the tool copy from 0.124.0 to 0.126.0

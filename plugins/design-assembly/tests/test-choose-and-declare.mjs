@@ -18,7 +18,11 @@ import { rulesPage } from "../scripts/apply.mjs";
 import { askAll } from "../scripts/queue.mjs";
 import { readState, runChecks } from "../templates/tools/design-assembly/check.mjs";
 import { sheetProblem, wallProblem } from "../templates/tools/design-assembly/owner-calls.mjs";
-import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
+import {
+  filedMark,
+  readWaiting,
+  WAITING_FOLDER,
+} from "../templates/tools/design-assembly/waiting.mjs";
 import {
   branchRepository,
   briefRepository,
@@ -368,13 +372,17 @@ const branch = (more = {}) => ({
   judgments: [],
   ...more,
 });
-const list = (screen, n = 1) => ({
-  id: `chosen-${screen}-${n}`,
-  kind: "chosen",
-  item: `chosen:${screen}`,
-  choices: [],
-  chosen_on: DAY,
-});
+// A list as decide files it, with the mark of the plugin (item 26.8).
+const list = (screen, n = 1, choices = []) => {
+  const row = {
+    id: `chosen-${screen}-${n}`,
+    kind: "chosen",
+    item: `chosen:${screen}`,
+    choices,
+    chosen_on: DAY,
+  };
+  return { ...row, filed: filedMark(row) };
+};
 
 test("criterion 7: a branch that adds or changes a screen with no list of its own is red, naming the screen and --chosen", () => {
   const given = (waiting, more) =>
@@ -641,7 +649,7 @@ const plugSheet = (ledger, choices) =>
   sheetProblem({
     ledger,
     branch: branch({ screens_touched: ["returns"], lists_before: [] }),
-    waiting: { rows: [], chosen: [{ ...list("returns"), choices }] },
+    waiting: { rows: [], chosen: [list("returns", 1, choices)] },
     blueprint: null,
     sources: {},
     tagged: [],

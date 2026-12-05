@@ -196,9 +196,10 @@ each thing chosen alone:
   it `quiet: true`, and the sheet does not show it. Declare it as any other.
 - Where the brief of the screen gives a reading to declare (a row an owner's verdict wrote), add it
   as a `--choice` of kind `reading`, saying how you read the owner's words into this screen.
-- A choice says what you chose. One that asks the owner something («cần chủ kho xác nhận», «needs
-  the owner to confirm», a `what` that ends in a question mark) is refused, and the list is not
-  written: nobody answers a list. Ask it with `--ask` where it is on the closed list below or two
+- A choice says what you chose. One that asks the owner of the repository something («cần chủ kho
+  xác nhận», «needs the repository owner to confirm», a `what` that ends in a question mark) is
+  refused, and the list is not written: nobody answers a list. The gate fails the same way on a
+  list a branch adds with such a choice in it. Ask it with `--ask` where it is on the closed list below or two
   decided sources conflict; else decide it yourself and declare what you decided.
 
 **Ask first, what is hard to undo.**
@@ -215,10 +216,12 @@ each thing chosen alone:
   the `--chosen` call to use instead. Do not build the part a question of this list is about until
   the owner answers.
 - A question the script refuses as easy to undo is your own choice: choose it, build on it, and
-  declare it with `--chosen`; never write it as a file of `design/waiting/` by hand. Every
-  question the plugin files carries a mark (`filed`) made from its words; the gate
-  (`decision-sheet`) fails on a question a branch adds with no mark, or whose words were changed by
-  hand after it was filed.
+  declare it with `--chosen`; never write it as a file of `design/waiting/` by hand. Everything the
+  plugin files there (a question, a permission, a list of what you chose, a proposal) carries a
+  mark (`filed`) made from its words; the gate (`decision-sheet`) fails on a file a branch adds
+  there with no mark, or whose words were changed by hand after it was filed, in the folder and in
+  the older shared file alike. What an earlier plugin filed on a branch before the upgrade that
+  brought the mark is not judged.
 - A judgment the agent writes into `design/decisions.yaml` says in its note that a person has not
   confirmed it, and the sheet asks it from the ledger; the gate fails otherwise.
 
@@ -272,8 +275,10 @@ choose one for the owner:
 - The repository writes its own rule (a design page, a rules file): record where, once, with
   `node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --convention primary-action --where FILE:LINE`.
   It writes a row of `design/decisions.yaml` that names the line, the rules page quotes it, and
-  nobody is asked. A line that says nothing, a rule the ledger or the owner settled, or one asked
-  already, is refused.
+  nobody is asked. The line must be the repository's: one the main branch has as it reads now, in
+  a file the plugin does not write (not under `design/`, not the rules page). A line this branch
+  adds or changes, a line that says nothing, a rule the ledger or the owner settled, or one asked
+  already, is refused, and the gate checks every such row a branch adds the same way.
 - It writes none: ask the owner once, `--ask "QUESTION" --recommend TEXT --because TEXT
 --hard-to-undo --item decision:primary-action`. Until he answers, build as recommended and
   declare it; his answer on the sheet reaches the rules page at once. A second question about it

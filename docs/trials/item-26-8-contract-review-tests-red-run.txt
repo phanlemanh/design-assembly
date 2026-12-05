@@ -1,0 +1,321 @@
+# Lượt đỏ của các phép thử sửa theo bài soát độc lập mục 26.8 (giao kèo người dựng).
+# Chạy tests/test-builder-contract-26-8-review.mjs trên mã của 7b54ca9 (trước phần sửa), lấy bằng git archive.
+# Ghi thật: phần sửa được viết trước phép thử trong lượt này; lượt đỏ này cho thấy cả 12 phép thử đỏ trên mã cũ.
+
+✖ 26.8 review, 1: a list of what was chosen alone written by hand fails the gate, and one that asks the owner fails it twice (2040.730834ms)
+✖ 26.8 review, 1: a list decide filed carries its mark and passes; changed by hand after, it fails (2056.501542ms)
+✖ 26.8 review, 1 and 4: a permission or a proposal a branch adds by hand fails the gate; one with the plugin's mark passes (1987.915333ms)
+✖ 26.8 review, 1: the rules page says only what the gate holds (532.676041ms)
+✖ 26.8 review, 2: --convention refuses a line this branch adds or changes, and a file the plugin writes (2103.723541ms)
+✖ 26.8 review, 2: the gate reads again every row of the repository's own rule a branch writes (1974.658583ms)
+✖ 26.8 review, 3: upgrade writes the section «The same on every screen» into a rules page that lacks it (2257.561542ms)
+✖ 26.8 review, 5: in the shared file, a row the branch adds by hand fails, the main branch's rows do not, and a split keeps it so (3662.048709ms)
+✖ 26.8 review, 6: a choice about an owner of the product's records is a choice, not a question (0.30725ms)
+✖ 26.8 review, 7: the mark of a question covers where, if refused, candidates and the conflict (0.227792ms)
+✖ 26.8 review, 8: what an earlier plugin filed on a branch before the upgrade is not judged; what came after is (4105.671ms)
+✖ 26.8 review, 9: on a row of the main action nobody confirmed, --ask, --convention and the rules page say one thing (526.129333ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 0
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21770.660875
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:63:1
+✖ 26.8 review, 1: a list of what was chosen alone written by hand fails the gate, and one that asks the owner fails it twice (2040.730834ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /chosen-activity-sheet-1\.json: a list of what was chosen alone this branch adds that decide did not file/. Input:
+  
+  'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:67:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n',
+    expected: /chosen-activity-sheet-1\.json: a list of what was chosen alone this branch adds that decide did not file/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:77:1
+✖ 26.8 review, 1: a list decide filed carries its mark and passes; changed by hand after, it fails (2056.501542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '1677231b03566bd2'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:82:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '1677231b03566bd2',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:97:1
+✖ 26.8 review, 1 and 4: a permission or a proposal a branch adds by hand fails the gate; one with the plugin's mark passes (1987.915333ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /allow-paid-measure\.json: a permission this branch adds that decide did not file/. Input:
+  
+  'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:106:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n',
+    expected: /allow-paid-measure\.json: a permission this branch adds that decide did not file/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:137:1
+✖ 26.8 review, 1: the rules page says only what the gate holds (532.676041ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /on a permission, a list of what was chosen alone or a proposal a branch adds that the plugin did not file/. Input:
+  
+  '---\n' +
+    'paths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n' +
+    '---\n' +
+    '\n' +
+    '# Design rules the gate holds\n' +
+    '\n' +
+    '`bun run design:check` checks what this page lists. Run it before every\n' +
+    'commit: a change whose build and tests pass is not done while it is red. A failure names\n' +
+    'the decision and what is wrong. `design/decisions.yaml` lists every design decision of this\n' +
+    'repository and what holds it. This page is written by the design-assembly scripts: do not edit\n' +
+    'it.\n' +
+    '\n' +
+    'The `/design-assembly:<name>` commands this page names are those of the plugin this\n' +
+    'repository adopted, the version `design/tool-stamp.json` names: run them through the skills of the\n' +
+    'plugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy\n' +
+    'from 0.123.0 on that is older than that version says so and stops; an older copy does not\n' +
+    'know to, and runs.\n' +
+    '\n' +
+    'The ledgers of this repository are in `design/`, at the root of the workspace, beside the\n' +
+    '`.claude/` folder of this page: one for every member (apps/web, packages/ui).\n' +
+    'Open your session here, at the root, to build a screen of any member.\n' +
+    '\n' +
+    '## Type\n' +
+    '\n' +
+    '- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n' +
+    "- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner's answer in the guide, never a class.\n" +
+    '\n' +
+    '## Questions only the owner answers\n' +
+    '\n' +
+    '- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, `decision:primary-action` or `decision:action-not-allowed` where the repository writes no rule of its own for them (section «The same on every screen»), or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n' +
+    '- A question `decide --ask` refuses as easy to undo is your own choice: choose it, build on it, and declare it with `--chosen`; never write it in `design/waiting/` by hand, nor as a question inside a list of what you chose: `--chosen` refuses a choice that asks the owner. The gate fails on a question a branch adds that decide did not file.\n' +
+    '- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n' +
+    "- A new kind of screen and the brand colour are the owner's alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n" +
+    '\n' +
+    '## No check holds these: a person reviews them\n' +
+    '\n' +
+    '- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n' +
+    '\n' +
+    '## The same on every screen\n' +
+    '\n' +
+    "- A list's search and its filters are clearly apart, so a person tells at a glance which narrows by words and which by values: the search is one field of its own, named as a search; the filters stand together as their own group, never drawn like the search, and say which are on (the owner's words, 2026-12-05).\n" +
+    '- The main action of a screen, a sheet or a dialog (where it sits, and whether it is a button or a link) is not decided for this repository yet. First look for the repository\'s own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention primary-action --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:primary-action`. Never choose it for the owner.\n' +
+    '- An action a person may not take by their rights or by the state of the record (whether its control is hidden, or shown locked with why) is not decided for this repository yet. First look for the repository\'s own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention action-not-allowed --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:action-not-allowed`. Never choose it for the owner.\n' +
+    '\n' +
+    '## After a change\n' +
+    '\n' +
+    '- A value in the stylesheet changed: run `node tools/design-assembly/tokens.mjs --write`.\n' +
+    '- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/`.\n'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:140:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '---\npaths: ["apps/web/**/*.tsx","packages/ui/**/*.tsx"]\n---\n\n# Design rules the gate holds\n\n`bun run design:check` checks what this page lists. Run it before every\ncommit: a change whose build and tests pass is not done while it is red. A failure names\nthe decision and what is wrong. `design/decisions.yaml` lists every design decision of this\nrepository and what holds it. This page is written by the design-assembly scripts: do not edit\nit.\n\nThe `/design-assembly:<name>` commands this page names are those of the plugin this\nrepository adopted, the version `design/tool-stamp.json` names: run them through the skills of the\nplugin this session loaded, never a copy of the plugin found elsewhere on the machine. A copy\nfrom 0.123.0 on that is older than that version says so and stops; an older copy does not\nknow to, and runs.\n\nThe ledgers of this repository are in `design/`, at the root of the workspace, beside the\n`.claude/` folder of this page: one for every member (apps/web, packages/ui).\nOpen your session here, at the root, to build a screen of any member.\n\n## Type\n\n- Running text is set in `"Geist Variable", sans-serif` and headings in `var(--font-sans)`, as `packages/ui/src/styles/globals.css` sets them today, adopted as found: the gate holds both.\n- Never name a typeface in a screen or a component: text takes `--font-sans` from the page, and a heading takes `--font-heading`. Another typeface is the owner\'s answer in the guide, never a class.\n\n## Questions only the owner answers\n\n- The one rule of asking. A choice that `design/decisions.yaml`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with `/design-assembly:decide --chosen --screen ID --choice \'{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}\'`, one `--choice` for each; with none, the list says you chose nothing alone. It writes one new file, `design/waiting/chosen-<screen>-<n>.json`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM`, the item one of `screens:layout:…`, `pattern:NAME`, `source-color:VALUE`, `logo:ID`, `icon-set:ID`, `decision:primary-action` or `decision:action-not-allowed` where the repository writes no rule of its own for them (section «The same on every screen»), or `screens:model-changes:NAMES` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with `--conflict SOURCE` twice (`decision:ID`, `answer:ID` or `FILE:LINE`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.\n- A question `decide --ask` refuses as easy to undo is your own choice: choose it, build on it, and declare it with `--chosen`; never write it in `design/waiting/` by hand, nor as a question inside a list of what you chose: `--chosen` refuses a choice that asks the owner. The gate fails on a question a branch adds that decide did not file.\n- A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with `/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID`, RULE one of `decision:ID`, `structure:ENTITY/TASK` or `choice:KEY`, and `--shot` twice (the compliant screen, then a trial) where a trial touches only that screen\'s files. It writes one file, `design/waiting/propose-<rule>-<n>.json`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner\'s words become a row of the ledger, and the same change is not proposed again.\n- A new kind of screen and the brand colour are the owner\'s alone. Before you add a page of a new kind of screen, `design/patterns/<kind>.md`, or change the `--primary` line of `:root`, ask with `--item pattern:NAME` or `--item source-color:VALUE`, and stop there: the gate fails on the branch until the owner keeps that very item.\n\n## No check holds these: a person reviews them\n\n- A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.\n\n## The same on every screen\n\n- A list\'s search and its filters are clearly apart, so a person tells at a glance which narrows by words and which by values: the search is one field of its own, named as a search; the filters stand together as their own group, never drawn like the search, and say which are on (the owner\'s words, 2026-12-05).\n- The main action of a screen, a sheet or a dialog (where it sits, and whether it is a button or a link) is not decided for this repository yet. First look for the repository\'s own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention primary-action --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:primary-action`. Never choose it for the owner.\n- An action a person may not take by their rights or by the state of the record (whether its control is hidden, or shown locked with why) is not decided for this repository yet. First look for the repository\'s own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention action-not-allowed --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:action-not-allowed`. Never choose it for the owner.\n\n## After a change\n\n- A value in the stylesheet changed: run `node tools/design-assembly/tokens.mjs --write`.\n- Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/`.\n',
+    expected: /on a permission, a list of what was chosen alone or a proposal a branch adds that the plugin did not file/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:146:1
+✖ 26.8 review, 2: --convention refuses a line this branch adds or changes, and a file the plugin writes (2103.723541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:150:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:169:1
+✖ 26.8 review, 2: the gate reads again every row of the repository's own rule a branch writes (1974.658583ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /primary-action: a row of the repository's own rule this branch writes, at docs\/ui\.md:1, and it cannot be that rule: docs\/ui\.md is not on the main branch/. Input:
+  
+  'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:179:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n',
+    expected: /primary-action: a row of the repository's own rule this branch writes, at docs\/ui\.md:1, and it cannot be that rule: docs\/ui\.md is not on the main branch/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:187:1
+✖ 26.8 review, 3: upgrade writes the section «The same on every screen» into a rules page that lacks it (2257.561542ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /update +\.claude\/rules\/design-assembly\.md/. Input:
+  
+  'from: version 0.124.0, as stamped\n' +
+    'to: version 0.126.0\n' +
+    '\n' +
+    "tool: the repository's copy is already the installed plugin's tool\n" +
+    '\n' +
+    "gate after upgrading: green (the design-assembly step of the repository's gate)\n" +
+    'floating parts: the repository lists no test browser (@playwright/test), so the browser test that opens the floating parts of items of outside sources is not added\n' +
+    '\n' +
+    'files:\n' +
+    '  create    design/release-notes.md\n' +
+    '  update    design/tool-stamp.json\n' +
+    'upgrade does not see: upgrade-has-no-remove, upgrade-gate-is-the-tool-step-only, upgrade-before-runs-the-copy, upgrade-blames-ledger-for-missing-dependencies, version-counts-templates-and-scripts, screen-fragments-not-brought-by-upgrade, action-mark-not-in-earlier-owned-parts, upgrade-stops-on-an-icon-set-row-added-before-the-rule, upgrade-writes-no-serves (references/limits.json of this plugin)\n' +
+    'done: 2 files written, the stamp says version 0.126.0\n'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:202:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "from: version 0.124.0, as stamped\nto: version 0.126.0\n\ntool: the repository's copy is already the installed plugin's tool\n\ngate after upgrading: green (the design-assembly step of the repository's gate)\nfloating parts: the repository lists no test browser (@playwright/test), so the browser test that opens the floating parts of items of outside sources is not added\n\nfiles:\n  create    design/release-notes.md\n  update    design/tool-stamp.json\nupgrade does not see: upgrade-has-no-remove, upgrade-gate-is-the-tool-step-only, upgrade-before-runs-the-copy, upgrade-blames-ledger-for-missing-dependencies, version-counts-templates-and-scripts, screen-fragments-not-brought-by-upgrade, action-mark-not-in-earlier-owned-parts, upgrade-stops-on-an-icon-set-row-added-before-the-rule, upgrade-writes-no-serves (references/limits.json of this plugin)\ndone: 2 files written, the stamp says version 0.126.0\n",
+    expected: /update +\.claude\/rules\/design-assembly\.md/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:212:1
+✖ 26.8 review, 5: in the shared file, a row the branch adds by hand fails, the main branch's rows do not, and a split keeps it so (3662.048709ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /design\/waiting-list\.json \(q-hand\): a question this branch adds that decide did not file/. Input:
+  
+  'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:223:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'design-assembly: 9 decisions held by 13 checks, each seen failing on a changed copy\n',
+    expected: /design\/waiting-list\.json \(q-hand\): a question this branch adds that decide did not file/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:237:1
+✖ 26.8 review, 6: a choice about an owner of the product's records is a choice, not a question (0.30725ms)
+  TypeError: waiting.asksOwner is not a function
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:243:26)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:259:1
+✖ 26.8 review, 7: the mark of a question covers where, if refused, candidates and the conflict (0.227792ms)
+  AssertionError [ERR_ASSERTION]: where
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:277:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '0c5e091e45bc5f3b',
+    expected: '0c5e091e45bc5f3b',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:285:1
+✖ 26.8 review, 8: what an earlier plugin filed on a branch before the upgrade is not judged; what came after is (4105.671ms)
+  AssertionError [ERR_ASSERTION]: filed before the upgrade: not judged
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:297:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:305:1
+✖ 26.8 review, 9: on a row of the main action nobody confirmed, --ask, --convention and the rules page say one thing (526.129333ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /which the owner has not confirmed yet: the decision sheet asks him/. Input:
+  
+  'The main action of a screen, a sheet or a dialog (where it sits, and whether it is a button or a link) is not decided for this repository yet. First look for the repository\'s own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention primary-action --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:primary-action`. Never choose it for the owner.'
+  
+      at TestContext.<anonymous> (file://plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs:314:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'The main action of a screen, a sheet or a dialog (where it sits, and whether it is a button or a link) is not decided for this repository yet. First look for the repository\'s own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention primary-action --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:primary-action`. Never choose it for the owner.',
+    expected: /which the owner has not confirmed yet: the decision sheet asks him/,
+    operator: 'match',
+    diff: 'simple'
+  }

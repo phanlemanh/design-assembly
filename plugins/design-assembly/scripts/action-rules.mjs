@@ -18,6 +18,7 @@ import {
   questionFile,
   readWaiting,
   STAMP,
+  UNCONFIRMED,
 } from "../templates/tools/design-assembly/waiting.mjs";
 
 export const SAME_SECTION = "The same on every screen";
@@ -44,16 +45,22 @@ const lineAt = (root, where) => {
   return readFileSync(file, "utf8").split("\n")[Number(at[2]) - 1]?.trim() || null;
 };
 
-// Where one rule stands in a repository: settled by its own written rule, by the owner's word,
-// asked and waiting, refused, or nothing yet (null).
+// Where one rule stands in a repository: settled by its own written rule, by the owner's word, by
+// a row of the ledger the owner has not confirmed yet (on the decision sheet), by another row of
+// the ledger, asked and waiting, refused, or nothing yet (null). decide's --ask and --convention
+// read the same, so the page and the two commands never say two things.
 function ruleOf(root, id, rows, list) {
   const row = rows.find((item) => String(item.id) === id);
   if (row && isConvention(row)) {
     const where = CONVENTION.exec(String(row.note))[1];
     return { from: "convention", where, says: lineAt(root, where) };
   }
-  const stamped = row ? STAMP.exec(String(row.note ?? "")) : null;
-  if (stamped && stamped[1] !== "refused") {
+  const note = String(row?.note ?? "");
+  const stamped = row ? STAMP.exec(note) : null;
+  if (stamped && stamped[1] === "refused") {
+    return { from: "refused", said: stamped[4] ?? null, file: LEDGER };
+  }
+  if (stamped) {
     return {
       from: "owner",
       said: stamped[4] ?? null,
@@ -62,6 +69,8 @@ function ruleOf(root, id, rows, list) {
       file: LEDGER,
     };
   }
+  if (row && UNCONFIRMED.test(note)) return { from: "unconfirmed", source: row.source ?? null };
+  if (row) return { from: "ledger", source: row.source ?? null };
   const asked = (list?.rows ?? []).filter((item) => item.item === `decision:${id}`).at(-1);
   if (!asked) return null;
   const file = questionFile(asked.id);
@@ -93,14 +102,20 @@ export function actionRulesOf(root) {
   return Object.fromEntries(OWNER_RULES.map((id) => [id, ruleOf(root, id, rows, list)]));
 }
 
-// The line of the page for one rule.
-function ruleLine(id, rule) {
+// The line of the page for one rule: what decide says too where it refuses to record or ask it.
+export function ruleLine(id, rule) {
   const subject = SUBJECT[id];
   if (rule?.from === "convention") {
     return `${subject}: this repository's own rule, \`${rule.where}\`${rule.says ? `: «${rule.says}»` : ""}. Follow it on every screen, as it is written there.`;
   }
   if (rule?.from === "owner") {
     return `${subject}: the owner's word (${rule.by}, ${rule.on})${rule.said ? `: «${rule.said}»` : ""}, in \`${rule.file}\`. Follow it on every screen.`;
+  }
+  if (rule?.from === "unconfirmed") {
+    return `${subject}: a row of \`${LEDGER}\` says it (source ${rule.source ?? "none"}), which the owner has not confirmed yet: the decision sheet asks him. Until he answers, build it as the row says; never record it or ask it again, and never choose it for the owner otherwise.`;
+  }
+  if (rule?.from === "ledger") {
+    return `${subject}: decided by its row of \`${LEDGER}\` (source ${rule.source ?? "none"}). Follow it on every screen.`;
   }
   if (rule?.from === "waiting") {
     return `${subject}: asked in \`${rule.file}\`, which waits on the owner. Until he answers, build it as its recommendation says («${rule.recommendation}») and declare that with \`--chosen\`; never ask it again, and never choose it for the owner otherwise.`;

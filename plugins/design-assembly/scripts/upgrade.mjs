@@ -62,7 +62,8 @@ import { isForward, notedSteps, stampVersions, uncoveredSteps } from "./release-
 import { ICONS_ROW, iconsDecision } from "./icon-use.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { regenerated as tokensNow } from "../templates/tools/design-assembly/tokens.mjs";
-import { floatingTest, sameContent } from "./apply.mjs";
+import { actionRulesOf, withSameSection } from "./action-rules.mjs";
+import { floatingTest, RULES_PAGE, sameContent } from "./apply.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { noteWritten } from "./setup-journal.mjs";
 import { workspaceLines, workspaceOf } from "./workspace.mjs";
@@ -477,6 +478,18 @@ export async function upgradePlan(root, accept = {}) {
     written[LEDGER] = icons.ledger;
     checksAdded.push({ row: ICONS_ROW, kind: ICON_USE_CHECK.kind });
     rowsAdded.push({ id: ICONS_ROW, source: iconSet.file });
+  }
+  // The rules page brought along (item 26.8): its section of what every screen does the same way,
+  // as the ledgers say it now, with the owner's taste the version carries, where the gate holds the
+  // decision sheet the section is settled through. The rest of the page is kept as it is.
+  const page = read(root, RULES_PAGE);
+  const sheetHeld = Object.hasOwn(
+    JSON.parse(written[THEME] ?? themeText ?? "{}")?.checks ?? {},
+    "decision-sheet",
+  );
+  if (from.version !== to.version && page !== null && sheetHeld) {
+    const next = withSameSection(page, actionRulesOf(root));
+    if (next !== page) written[RULES_PAGE] = next;
   }
   const was = tool.length > 0 ? await before(root) : { view: null };
   const now = after(root, written);
