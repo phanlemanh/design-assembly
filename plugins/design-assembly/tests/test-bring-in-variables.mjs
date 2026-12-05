@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { bringIn, candidateFrom, conflictsOf, report } from "../scripts/bring-in.mjs";
 import { readOutside } from "../scripts/outside-tokens.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { observe, readRecord } from "./helpers/bring-in-kinds.mjs";
 import {
   COPY_PRIMARY,
@@ -55,7 +56,11 @@ const shown = (data, options) =>
 // A repository whose owner settled the colour, the type scale, the corner radius and the typeface.
 function settledRepo(typeface = { text_font: "floor", heading_font: "text" }) {
   const dir = empty();
-  put(dir, "src/index.css", withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")));
+  put(
+    dir,
+    "src/index.css",
+    withoutLengths(withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"))),
+  );
   const choice = {
     source_color: "#0246ff",
     type_scale: "standard",

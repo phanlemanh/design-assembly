@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 import { BORN, LEDGERS, missingAtBirth } from "../templates/tools/design-assembly/contract.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { readIntakeLedger } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { frontMatter } from "../templates/tools/design-assembly/screens.mjs";
 import {
@@ -60,7 +61,7 @@ const BUTTON = [
 // floor's browser test with the routes it opens.
 function born(extra = {}) {
   return folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "eslint.config.js": own("eslint.config.js"),
     "tools/design_guards.mjs": own("tools/design_guards.mjs"),
@@ -176,7 +177,10 @@ test("status names each ledger a repository should have from birth and has not",
 // colour as its primary color role.
 const BRAND = "#0246ff";
 const branded = () =>
-  withoutBlock(own("src/index.css")).replace(/(:root \{[^}]*?--primary: )[^;]+;/, `$1${BRAND};`);
+  withoutLengths(withoutBlock(own("src/index.css"))).replace(
+    /(:root \{[^}]*?--primary: )[^;]+;/,
+    `$1${BRAND};`,
+  );
 
 test("a repository born with a brand colour gets every ledger from birth, and nothing of it is the floor's", () => {
   const css = branded();

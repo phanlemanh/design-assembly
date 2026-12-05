@@ -24,6 +24,7 @@ import {
   wordsProblem,
 } from "../templates/tools/design-assembly/patterns.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { bornFloor, cleanupFoundation, starterOn } from "./helpers/foundation-repo.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -95,7 +96,7 @@ const SCREEN = [
 const own = (file) => readFileSync(path.join(ROOT, file), "utf8");
 const floor = (extra = {}) =>
   folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "src/screens.ts": registry(["/", ALL]),
     "src/pages/List.tsx": SCREEN,

@@ -11,6 +11,7 @@ import { execPath } from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { withoutBlock } from "../../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../../scripts/lengths.mjs";
 import { own, REGISTRY, SOURCE } from "./guided-repo.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -30,7 +31,7 @@ export function bornFloor(extra = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "design-assembly-foundation-"));
   made.push(dir);
   const files = {
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "eslint.config.js": own("eslint.config.js"),
     "tools/design_guards.mjs": own("tools/design_guards.mjs"),

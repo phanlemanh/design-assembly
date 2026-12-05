@@ -31,6 +31,7 @@ import {
   typeDeclarations,
 } from "../templates/tools/design-assembly/scale.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { runFolder } from "./helpers/run-folder.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -67,7 +68,7 @@ function repository(blueprint) {
   mkdirSync(path.join(dir, "design"));
   writeFileSync(
     path.join(dir, "src/index.css"),
-    withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")),
+    withoutLengths(withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"))),
   );
   writeFileSync(path.join(dir, "design/blueprint.json"), JSON.stringify(blueprint));
   return dir;

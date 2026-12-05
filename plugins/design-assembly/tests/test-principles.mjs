@@ -26,6 +26,7 @@ import { status } from "../scripts/status.mjs";
 import { parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import { sheetProblem } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -73,7 +74,7 @@ const text = (dir, file) => readFileSync(path.join(dir, file), "utf8");
 function floor(content) {
   const dir = mkdtempSync(path.join(tmpdir(), "design-principles-"));
   made.push(dir);
-  put(dir, "src/index.css", withoutBlock(text(ROOT, "src/index.css")));
+  put(dir, "src/index.css", withoutLengths(withoutBlock(text(ROOT, "src/index.css"))));
   put(dir, "Makefile", text(ROOT, "Makefile"));
   put(dir, "design/blueprint.json", JSON.stringify(content, null, 2));
   return dir;

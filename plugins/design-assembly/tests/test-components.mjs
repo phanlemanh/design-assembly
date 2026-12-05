@@ -32,6 +32,7 @@ import { shapeProblems } from "../templates/tools/design-assembly/contract.mjs";
 import { renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { kitFile } from "./helpers/kit.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -73,7 +74,7 @@ const own = (file) => readFileSync(path.join(ROOT, file), "utf8");
 // The floor with two of its real components: one that declares variant sets, one that types a
 // prop as a closed list.
 const floorFiles = (extra = {}) => ({
-  "src/index.css": withoutBlock(own("src/index.css")),
+  "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
   Makefile: own("Makefile"),
   "components.json": own("components.json"),
   "src/components/ui/button.tsx": own("src/components/ui/button.tsx"),
@@ -315,7 +316,7 @@ test("adopting writes the manifest and changes no source; no components means no
   assert.equal(check(dir).status, 0, check(dir).stderr);
 
   const bare = folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
   });
   assert.equal(run(ADOPT, "--target", bare).status, 1);
@@ -488,7 +489,7 @@ test(
 
 test("a repository this tool keeps no manifest for can run the command, and its gate stays green", () => {
   const dir = folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "design/blueprint.json": blueprint(),
   });
@@ -940,7 +941,7 @@ test("outside a git repository a manifest kept out of git has nothing to answer 
 
 test("a repository with no manifest of this tool is told so when asked to keep it out of git", () => {
   const dir = folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "design/blueprint.json": blueprint(),
   });

@@ -130,6 +130,19 @@
   }
 }
 
+/* design-assembly:lengths - the plugin's lengths; design/defaults.json says where each comes from. */
+:root {
+  --focus-ring-width: 3px;
+  --list-row: 2.75rem;
+}
+
+@layer base {
+  [data-slot="table-body"] [data-slot="table-row"] {
+    height: var(--list-row);
+  }
+}
+/* end design-assembly:lengths */
+
 /* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */
 :root {
   --palette-primary-0: oklch(0 0.088 263.68);

@@ -23,6 +23,7 @@ import { env, execPath } from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { withoutBlock } from "../../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../../scripts/lengths.mjs";
 import { passingFloor } from "./answered-roles.mjs";
 
 export const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -112,7 +113,11 @@ export const holding = (dir, word) =>
 // A repository with its design floor, the folder named so its name says what it is.
 export function floor(name = "member-app") {
   const dir = path.join(empty(), name);
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   put(dir, "Makefile", text(ROOT, "Makefile"));
   return dir;
 }
@@ -177,7 +182,11 @@ export const guided = () =>
 // No Makefile: only a stylesheet.
 export function noMakefile() {
   const dir = path.join(empty(), "member-app");
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   return dir;
 }
 

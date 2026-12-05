@@ -24,6 +24,7 @@ import {
 } from "../scripts/book.mjs";
 import { audit } from "../scripts/audit.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { runFolder } from "./helpers/run-folder.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -56,7 +57,10 @@ function guided() {
       ? { status: "decided", source: "proposed", choice: choices[layer.id], why: "For the test." }
       : { status: "planned" };
   }
-  writeFileSync(path.join(dir, "src/index.css"), withoutBlock(own("src/index.css")));
+  writeFileSync(
+    path.join(dir, "src/index.css"),
+    withoutLengths(withoutBlock(own("src/index.css"))),
+  );
   writeFileSync(path.join(dir, "Makefile"), own("Makefile"));
   writeFileSync(
     path.join(dir, "src/screens.ts"),

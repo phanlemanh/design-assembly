@@ -37,12 +37,15 @@ import {
   SYSTEM_FONT,
   withoutBlock,
 } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { queueQuestion } from "./helpers/queue-question.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
 const LAYERS = JSON.parse(readFileSync(path.join(PLUGIN, "references/layers.json"), "utf8")).layers;
-const FLOOR_CSS = withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"));
+const FLOOR_CSS = withoutLengths(
+  withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")),
+);
 const NO_NETWORK = path.join(PLUGIN, "tests/helpers/no-network.mjs");
 
 const made = [];
@@ -486,7 +489,8 @@ test("first stack, a font kept as files: the guide writes the block with what lo
     /@font-face \{\n {2}font-family: "Brand Sans";\n {2}src: url\("\.\/fonts\/brand-sans\.woff2"\) format\("woff2"\);\n {2}font-weight: 100 900;\n {2}font-display: swap;\n\}/,
   );
   // The floor's own part of the stylesheet is as it was.
-  assert.equal(withoutBlock(text(dir, "src/index.css")), FLOOR_CSS);
+  // The lengths block of the plugin (decision 0176) stands apart from the floor's own part.
+  assert.equal(withoutLengths(withoutBlock(text(dir, "src/index.css"))), FLOOR_CSS);
   const tokens = json(dir, "design/tokens.json");
   assert.equal(tokens.font.sans.$value, "Brand Sans");
   assert.equal(tokens.font.heading.$value, "Brand Sans");

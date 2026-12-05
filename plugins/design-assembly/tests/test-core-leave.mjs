@@ -36,6 +36,7 @@ import {
   withCoreMark,
 } from "../templates/tools/design-assembly/contract.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 import { passingFloor } from "./helpers/answered-roles.mjs";
 
@@ -128,7 +129,11 @@ const changedSince = (dir, before) => {
 
 function floor(name = "member-app") {
   const dir = path.join(empty(), name);
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   put(dir, "Makefile", text(ROOT, "Makefile"));
   return dir;
 }

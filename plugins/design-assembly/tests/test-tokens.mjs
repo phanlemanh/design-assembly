@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
 import { loadStyles } from "../templates/tools/design-assembly/styles.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { readTokens, renderTokens, tokenCss } from "../templates/tools/design-assembly/tokens.mjs";
 import { kitFile } from "./helpers/kit.mjs";
 
@@ -67,7 +68,7 @@ function blueprint() {
 const own = (file) => readFileSync(path.join(ROOT, file), "utf8");
 const floor = (extra = {}) =>
   folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "design/blueprint.json": blueprint(),
     ...extra,

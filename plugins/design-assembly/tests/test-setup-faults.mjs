@@ -30,6 +30,7 @@ import { channelsProblem } from "../templates/tools/design-assembly/patterns.mjs
 import { KINDS_FOR_TEST } from "../templates/tools/design-assembly/check.mjs";
 import { withRecordLayout, RECORD_LINE } from "../templates/tools/design-assembly/patterns.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { bornFloor, cleanupFoundation, questionsOf } from "./helpers/foundation-repo.mjs";
 import { own } from "./helpers/guided-repo.mjs";
 import { beforeRoleCards } from "./helpers/role-cards-shift-0.124.0.mjs";
@@ -382,7 +383,7 @@ const workspaceRoot = () => {
       tailwind: { css: "src/styles/globals.css" },
       aliases: { components: "@/components", ui: "@/components/ui" },
     }),
-    "packages/ui/src/styles/globals.css": withoutBlock(own("src/index.css")),
+    "packages/ui/src/styles/globals.css": withoutLengths(withoutBlock(own("src/index.css"))),
     "packages/ui/src/components/ui/button.tsx": own("src/components/ui/button.tsx"),
   };
   for (const [file, content] of Object.entries(files)) put(dir, file, content);
@@ -564,9 +565,11 @@ test("review: on a floor with a Table screen the owner's row height reaches the 
   const blueprint = JSON.parse(text(dir, "design/blueprint.json"));
   assert.equal(blueprint.layers.foundations.choice.list_row, "2.75rem");
   const css = text(dir, "src/index.css");
+  // The height is a token of the plugin's lengths, which the library's rows take (decision 0176).
+  assert.match(css, /--list-row: 2\.75rem;/);
   assert.match(
     css,
-    /\[data-slot="table-body"\] \[data-slot="table-row"\] \{\n\s+height: 2\.75rem;/,
+    /\[data-slot="table-body"\] \[data-slot="table-row"\] \{\n\s+height: var\(--list-row\);/,
     "the stylesheet gives the library's rows no height",
   );
   // The block is the guide's, and the gate reads it again from the blueprint.
@@ -582,7 +585,7 @@ test("review: on a floor with a Table screen the owner's row height reaches the 
   assert.match(page, /text-foreground/);
 });
 
-test("review: a fresh floor with no Table screen still gets the typed table, and no row height", () => {
+test("review: a fresh floor with no Table screen still gets the typed table, and the default row height", () => {
   const dir = bornFloor();
   setUpAlone(dir);
   const page = text(dir, "design/patterns/list.md");
@@ -591,7 +594,8 @@ test("review: a fresh floor with no Table screen still gets the typed table, and
   assert.ok(existsSync(path.join(dir, "src/components/ui/typed-table.tsx")));
   const blueprint = JSON.parse(text(dir, "design/blueprint.json"));
   assert.equal(blueprint.layers.foundations.choice.list_row, undefined);
-  assert.doesNotMatch(text(dir, "src/index.css"), /data-slot="table-row"/);
+  // The owner's default height stands in the plugin's lengths all the same (decision 0176).
+  assert.match(text(dir, "src/index.css"), /--list-row: 2\.75rem;/);
 });
 
 test("review: the gate holds the name of a row in the neutral colour, on any table", () => {

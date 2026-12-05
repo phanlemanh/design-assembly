@@ -21,6 +21,7 @@ import {
 import { readIntakeLedger } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { ledgerText } from "../templates/tools/design-assembly/screen-fragments.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { folderRulesOff, namesFolder } from "../scripts/conform-rules.mjs";
 import { blockPinOf } from "../scripts/core-blocks.mjs";
 
@@ -498,7 +499,11 @@ test("criterion 10, broken: a block that needs an adapter the repository lacks i
 // block needs, in git on its main branch.
 function adopted() {
   const dir = path.join(empty(), "member-app");
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   put(dir, "Makefile", text(ROOT, "Makefile"));
   put(dir, "package.json", json({ dependencies: { react: "19.0.0" } }));
   put(dir, "components.json", json({ aliases: { ui: "@/components/ui" } }));
@@ -1295,7 +1300,11 @@ test("after leaving, the gate of a repository that took a block in is green, the
 
 const floor = () => {
   const dir = path.join(empty(), "lone-app");
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   put(dir, "Makefile", text(ROOT, "Makefile"));
   return dir;
 };
@@ -1329,7 +1338,11 @@ const KINDS = {
     }),
   "no Makefile": () => {
     const dir = path.join(empty(), "lone-app");
-    put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+    put(
+      dir,
+      "src/index.css",
+      passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+    );
     return dir;
   },
 };

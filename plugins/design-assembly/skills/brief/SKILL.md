@@ -70,7 +70,11 @@ has. Right after queueing it, run `structure-record --waiting <its id>`: the row
 written as waiting on it, so every later screen reads them and asks nothing more about its layout.
 Go on with the proposal and name the question, as for any question that waits. Never queue a
 layout question for one pair while `screens:layout:*` waits or is answered: the queue refuses it.
-Once the owner answers, write their words for each task with `structure-record --entity "*"`.
+Once the owner answers, write their words for each task with the plugin's door,
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/structure-record.mjs --target <repo> --entity "*" …`: it writes
+the row, and where the words change how a record opens it applies the guide at once, so the rules
+page, the decision ledger and the record sheet's page follow. Never tell the owner to run the guide
+again for it.
 
 The rules, the principles and the direction on the sheet are the ones the review reads for the
 same screen: one reader gives both.

@@ -43,7 +43,14 @@ already keeps, which stays as the team wrote it. The codes of the plugin's limit
 Run it again without `--dry-run` (with `--starter` where no one is there). It writes the files it
 listed, runs the route that lays the ledgers, the plugs step, and, with no one there, lays the
 foundation from a design file the owner put in the repository, or the first recommended
-direction, marked «máy chọn, chưa ai duyệt». It ends with:
+direction, marked «máy chọn, chưa ai duyệt». A design file the owner gave from outside the
+repository (a `.fig` in their downloads, say) is given with `--design-file <path>` beside
+`--starter`: its values are recorded as read from the file (`read_from`, `read`), and its questions
+are not asked. With a person there, the route goes on in the guide, and the file the owner picks is
+recorded with `node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --read-from <path>`,
+which writes the same keys and applies them. Never write the blueprint by hand for it, and never
+record a value read from a file as the owner's answer: no `answered`, no `confirmed`, no
+`source: "user"` for it. It ends with:
 
 - `0`: nothing waits.
 - `1`: cards wait on the owner, or a route waits on a person. Not an error.
@@ -73,10 +80,23 @@ or a commit message: the owner reads one queue, `design/waiting/`.
 ## 4. One commit
 
 When the route is done, `node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target <repo> --finish`.
-It makes one commit of every file the setup wrote, with the first entry of
+It makes one commit of every file changed since the setup started, with the first entry of
 `design/release-notes.md`, on `design-assembly/setup` when the repository stands on its default
-branch. A file someone else changed meanwhile stays out of the commit and is named: read the names
-out. It never pushes. Make no other commit during the setup.
+branch: what the plugin's commands wrote, and what was changed by hand during the setup (a mended
+reference implementation, a line of the wiki), which it names under `also committed:`. Only a file already
+changed before the setup started stays out, and is named: read the names out. So write everything
+the setup needs (the wiki's line included) before `--finish`, and nothing after it. It never pushes.
+Make no other commit during the setup. A file that looks like a secret (`.env.local`, a key) or a
+tool's output (`playwright-report/`, `test-results/`, `.playwright-mcp/`) is never committed:
+`--finish` names it and stops, committing nothing. Tell the person; add it to `.gitignore` or take
+it away, then run `--finish` again. Never read a secret out.
+
+`--finish` ends green or says what is red: the setup lays the plugin's lengths as tokens, a frame
+with its intake row, a primary colour whose button still reads on hover, and the floor's reference
+implementation as the plugin's browser checks hold it. Run the repository's own check after it; where
+something is still red, say what, never leave it unsaid. Where a line says `stylesheet changed:`,
+read it out: in a workspace that stylesheet can be the library's, shared by every application, and
+every body row of the library's table on the screens that exist grows to the row height it names.
 
 ## With no one there
 
