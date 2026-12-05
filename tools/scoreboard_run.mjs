@@ -732,10 +732,18 @@ const main = (args) => {
     const tasksAsked = () => readTasks(Number(option(args, "--version", "1")));
     if (
       args.includes("--case") &&
-      ["--prepare", "--snapshot", "--builder", "--remove"].includes(flag)
+      [
+        "--prepare",
+        "--snapshot",
+        "--builder",
+        "--m1",
+        "--deviation",
+        "--case-file",
+        "--remove",
+      ].includes(flag)
     ) {
       // One case of task set 2: its two copies, the ledgers of its copy P, the builders' commands for
-      // a screen, its copies gone.
+      // a screen, the counts of a build from the copy's base, its case file read, its copies gone.
       console.log(caseCommand(flag, args, { lab: ROOT, tasks: readTasks(2), home: homedir() }));
     } else if (flag === "--prompt") {
       // The words, and on the error stream their fingerprint, so both sessions show the same text.
@@ -785,7 +793,7 @@ const main = (args) => {
       return found.length === 0 ? 0 : 1;
     } else {
       throw new Error(
-        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] [--case ID] | --labels SCREEN,...|judged [--run FILE] [--version N] | --question SCREEN [--version N] | --prepare [--case ID] --tag TAG --notes DIR [--root DIR] [--repo-setup DIR] | --snapshot (--from DIR --into DIR | --case ID --notes DIR --screen SCREEN) | --builder --case ID --notes DIR --screen SCREEN | --remove [--case ID] --notes DIR --into FILE | --trend | --check",
+        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] [--case ID] | --labels SCREEN,...|judged [--run FILE] [--version N] | --question SCREEN [--version N] | --prepare [--case ID] --tag TAG --notes DIR [--root DIR] [--repo-setup DIR] | --snapshot (--from DIR --into DIR | --case ID --notes DIR --screen SCREEN) | --builder --case ID --notes DIR --screen SCREEN | (--m1|--deviation) --case ID --notes DIR --screen SCREEN --branch P|C --range BASE..HEAD [--since REV] | --case-file --case ID --notes DIR | --remove [--case ID] --notes DIR --into FILE | --trend | --check",
       );
     }
     return 0;

@@ -53,6 +53,26 @@ bản sao: tin một thư mục là câu chủ repo trả lời hộp hỏi tin 
 không trả lời thay. Người dựng không cần điều ấy: `--allowedTools` cho đủ công cụ, danh sách cấm đến từ `--settings`.
 `--snapshot` chụp thêm các nguồn ghim (`design/sources/*.json`) và sổ quyết định, để `m1` gạch được luật L3 trên bản chụp.
 
+Bản plugin cũ (mục 26.8): tệp settings của người dựng cấm mọi bản plugin design-assembly trên máy trừ bản của lượt —
+kho plugin của Claude Code (`cache`, bản clone ở `marketplaces`, `data`), các bản check-out của lab (bản chính, chứa mọi
+worktree), plugin của lượt khác nằm cạnh ghi chú của chúng (`<ghi chú khác>-plugin/<tag>`) và tag khác cạnh plugin của
+lượt; `--prepare` từ chối khi plugin của chính lượt nằm dưới một thư mục bị cấm. Theo trang permissions của Claude Code:
+`Read(...)` giữ Read, Grep, Glob và lệnh Bash đọc tệp (`cat`, `head`, `tail`, `sed`, liệt kê thư mục), không giữ `find`,
+`grep -r` chạy trong thư mục hay script tự mở tệp (`node`, `python`); `Bash(*<thư mục>*)` từ chối mọi lệnh có tên thư
+mục trong chữ (`find ~/.claude/plugins …`, `node <thư mục>/scripts/decide.mjs`), kể cả sau `&&`, `;`, `|` và trong
+`$(…)`, nhưng không mở `bash -c '…'`. Không luật nào chặn lệnh tới thư mục mà không gọi tên nó (`find` từ `~` hay `/`, `cd`
+từng bước, đường dẫn tương đối, biến, script viết ra tệp trước); chỉ sandbox của Claude Code chặn ở mức hệ thống, mà nó
+cắt mạng bản dựng cần để cài, nên lượt đo không bật; ghi chú người chạy nói người dựng có tới đó không.
+
+Đếm một bản dựng của ca (mục 26.8): `--m1` (sổ của chính bản sao) và `--deviation` (bản chụp `ledgers-<màn>` của nhánh
+P) với `--case <ca> --notes <ghi chú> --screen <màn> --branch P|C --range <BASE>..<HEAD>` đếm từ `base` của bản sao
+trong `copies.json`, nên linh kiện màn một của chính lượt làm không bị gạch là của repo ở màn hai (lượt 26.7 đếm độ lệch
+C a-orders 8, b-orders 6, gốc bản sao cho 9, 7). `--since` chỉ nhận gốc ấy hay commit trước nó; commit sau gốc bị từ
+chối. `--case-file --case <ca> --notes <ghi chú>` đọc `case-<ca>/case.json` và từ chối cả tệp khi một ô không viết một
+cách: ô là số, hay `{"not_measured": "<lý do>"}` một mình như tệp lượt đo giữ; không `null`, không thiếu ô máy
+(`M1-machine`, `deviation-counted`, `M3`, `new-tokens` ở hai nhánh; D1–D3 `-counted`/`-repo`; thiết lập của P), không
+đối tượng `{value, …}` — điều khác ghi ở khoá riêng cạnh ô.
+
 ## Lệnh đếm
 
 `tools/scoreboard_count.mjs` (bài kiểm `tools/scoreboard_count_test.mjs`) đọc một bản dựng như một dải commit
