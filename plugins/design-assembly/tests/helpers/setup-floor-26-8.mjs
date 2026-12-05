@@ -22,6 +22,7 @@ const SCRIPTS = path.join(PLUGIN, "scripts");
 const NO_NETWORK = path.join(HERE, "no-network.mjs");
 export const ON = "2026-12-04";
 export const OWNER = "owner-verdicts-2026-12-04";
+export const LATER_OWNER = "owner-verdicts-2026-12-05";
 export const RULES = ".claude/rules/design-assembly.md";
 export const DEFAULTS = "design/defaults.json";
 
@@ -203,9 +204,21 @@ export function defaultsHeld(dir) {
   const defaults = JSON.parse(text(dir, DEFAULTS)).defaults;
   const owners = defaults.filter((item) => item.source === OWNER);
   assert.deepEqual(owners.map((item) => item.id).sort(), ["list-row", "row-name-colour"]);
+  // The owner's verdict of 2026-12-05 (item 26.8, the builder's contract): a list's search and its
+  // filters clearly apart. It has no length of its own, so no token; the rules page says it.
+  const later = defaults.filter((item) => item.source === LATER_OWNER);
+  assert.deepEqual(
+    later.map((item) => item.id),
+    ["search-and-filters"],
+  );
   const css = text(dir, "src/index.css");
   for (const item of defaults) {
-    assert.ok(css.includes(`${item.token}:`), `${item.id}: ${item.token} is not in the stylesheet`);
+    if (item.token !== undefined) {
+      assert.ok(
+        css.includes(`${item.token}:`),
+        `${item.id}: ${item.token} is not in the stylesheet`,
+      );
+    }
     assert.ok(text(dir, RULES).includes(item.use), `${item.id}: the rules page does not name it`);
   }
 }

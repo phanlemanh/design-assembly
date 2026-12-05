@@ -1747,7 +1747,12 @@ function waitingOf(root, rows) {
       root,
       (rows ?? []).map((row) => String(row.id)),
     );
-    return { rows: list?.rows ?? [], chosen: list?.chosen ?? [] };
+    return {
+      rows: list?.rows ?? [],
+      chosen: list?.chosen ?? [],
+      proposals: list?.proposals ?? [],
+      shape: list?.shape ?? null,
+    };
   } catch (error) {
     return { problem: error.message };
   }

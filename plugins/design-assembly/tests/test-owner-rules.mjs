@@ -162,15 +162,20 @@ function leavePackage(dir) {
   return dir;
 }
 // The owner's answer that keeps the mark, as the decision sheet writes it back.
+// The question as decide filed it, with its mark (item 26.8), and the owner's answer on it.
+const MARK_ASKED = {
+  id: "mark-heron",
+  question: "Which mark does the product take?",
+  item: "logo:logo",
+  asked_on: "2026-11-27",
+};
 const markKept = (dir) =>
   put(
     dir,
     `${waiting.WAITING_FOLDER}/mark-heron.json`,
     json({
-      id: "mark-heron",
-      question: "Which mark does the product take?",
-      item: "logo:logo",
-      asked_on: "2026-11-27",
+      ...MARK_ASKED,
+      filed: waiting.filedMark(MARK_ASKED),
       answer: "keep",
       by: OWNER,
       on: ON,

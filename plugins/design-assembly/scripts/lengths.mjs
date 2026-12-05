@@ -12,7 +12,7 @@ const LENGTHS_HEADER = `${LENGTHS_START} - the plugin's lengths; design/defaults
 const TOKENS_START = "/* design-assembly:tokens:start";
 export const DEFAULTS_FILE = "design/defaults.json";
 export const LENGTHS_SECTION = "Lengths and defaults";
-const RULES_TITLE = "# Design rules the gate holds";
+export const RULES_TITLE = "# Design rules the gate holds";
 
 // The height of a clear row, as the owner chose it on a phone (2026-12-04), and the width of the
 // floor library's focus ring (its `ring-3`).
@@ -20,6 +20,13 @@ export const LIST_ROW = "2.75rem";
 export const FOCUS_RING = "3px";
 const OWNER = "owner-verdicts-2026-12-04";
 const OWNER_DAY = "2026-12-04";
+// The owner's taste of 2026-12-05 on the orders list of the sample application (item 26.8): a
+// list's search and its filters are clearly apart. No token holds it: the rules page says it, in
+// its section of what every screen does the same way, in these words.
+const LATER_OWNER = "owner-verdicts-2026-12-05";
+const LATER_DAY = "2026-12-05";
+export const SEARCH_AND_FILTERS =
+  "A list's search and its filters are clearly apart, so a person tells at a glance which narrows by words and which by values: the search is one field of its own, named as a search; the filters stand together as their own group, never drawn like the search, and say which are on";
 // The rows of the library's table, by the parts its components mark: only the body's rows, and in
 // the base layer, so a component of the repository's own that sets a row's height still wins.
 const LIBRARY_ROWS = '[data-slot="table-body"] [data-slot="table-row"]';
@@ -45,6 +52,14 @@ export function defaultsOf(listRow = LIST_ROW) {
       source: OWNER,
       said: "Tôi đổi a-customers: nhận A, nhưng phần màu chữ tên khách hàng nên màu trung tính đen.",
       on: OWNER_DAY,
+    },
+    {
+      id: "search-and-filters",
+      use: SEARCH_AND_FILTERS,
+      where: "the rules page, its section «The same on every screen»",
+      source: LATER_OWNER,
+      said: "Tôi chọn A, nhưng hệ thống filter nên bố trí lại ví dụ như hiện tại màn A khó phân biệt giữa filer và search",
+      on: LATER_DAY,
     },
     {
       id: "focus-ring-width",

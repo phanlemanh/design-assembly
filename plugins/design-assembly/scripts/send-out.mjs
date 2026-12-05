@@ -29,6 +29,7 @@ import {
 import { writeFiles, writtenFiles } from "./apply.mjs";
 import { readCapabilities, wordHolds } from "./capabilities.mjs";
 import { fileChange, Refusal } from "./command.mjs";
+import { filed } from "./filed.mjs";
 
 // Where a repository keeps the record of what it sent, plug by plug.
 export const PUSHED = "design/export/pushed.json";
@@ -300,7 +301,7 @@ function reasked(root, plug, on, files) {
   waitingOf(root, readLedger(root) ?? [], plug);
   const question = leaveQuestion(plug, on);
   files[DECISIONS] = mergeLedger(read(root, DECISIONS), [], [leaveId(plug.id)]);
-  files[questionFile(question.id)] = renderJson(question, lineWidth(root));
+  files[questionFile(question.id)] = renderJson(filed(root, question), lineWidth(root));
   return {
     waits: [question.id],
     says: "the leave is asked again; the owner answers on the decision sheet",
@@ -351,7 +352,9 @@ export function sendOut(root, plugId, options = {}) {
   const stamp = freshExports(root);
   const leave = leaveState(root, plug, on);
   if (leave.drop) files[DECISIONS] = mergeLedger(read(root, DECISIONS), [], [leaveId(plug.id)]);
-  if (leave.ask) files[questionFile(leave.ask.id)] = renderJson(leave.ask, lineWidth(root));
+  if (leave.ask) {
+    files[questionFile(leave.ask.id)] = renderJson(filed(root, leave.ask), lineWidth(root));
+  }
   if (leave.remove) removed.push(leave.remove);
   if (!leave.given)
     return done({ waits: leave.ask || leave.waits ? [leaveId(plug.id)] : [], says: leave.says });
@@ -371,7 +374,7 @@ export function sendOut(root, plugId, options = {}) {
   const asked = existsSync(path.join(root, questionFile(defaultId(plug.id))));
   if (!asked) {
     const question = defaultQuestion(plug, accountHasDefault, on);
-    files[questionFile(question.id)] = renderJson(question, lineWidth(root));
+    files[questionFile(question.id)] = renderJson(filed(root, question), lineWidth(root));
   }
   return done({
     send,

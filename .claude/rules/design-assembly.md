@@ -144,6 +144,12 @@ your recommendation.
 
 - A control is at least 24px high. Do not add a smaller size to a component, and do not shrink one in a screen.
 
+## The same on every screen
+
+- A list's search and its filters are clearly apart, so a person tells at a glance which narrows by words and which by values: the search is one field of its own, named as a search; the filters stand together as their own group, never drawn like the search, and say which are on (the owner's words, 2026-12-05; `design/defaults.json`).
+- The main action of a screen, a sheet or a dialog (where it sits, and whether it is a button or a link) is not decided for this repository yet. First look for the repository's own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention primary-action --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:primary-action`. Never choose it for the owner.
+- An action a person may not take by their rights or by the state of the record (whether its control is hidden, or shown locked with why) is not decided for this repository yet. First look for the repository's own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention action-not-allowed --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:action-not-allowed`. Never choose it for the owner.
+
 ## After a change
 
 - A value in the stylesheet changed: run `make design-tokens`.

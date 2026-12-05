@@ -1,0 +1,151 @@
+# Lượt đỏ — hợp nhất hợp đồng người dựng (26.8) với độ dài của bước dựng (0176)
+# Chạy: các tệp kiểm thử mới/đổi của nhánh, đặt lên mã của origin/main (93e0b59, chưa có hợp đồng),
+# node --test test-builder-contract-26-8-merge.mjs test-setup-faults-26-8.mjs
+# Ghi chú thật: mã của nhánh đã viết trước tệp kiểm thử; lượt đỏ này chạy trên mã chính để thấy
+# kiểm thử bắt được chỗ thiếu (không có search-and-filters trong design/defaults.json, không có SEARCH_AND_FILTERS).
+
+file://<scratch>/plugins/design-assembly/tests/test-builder-contract-26-8-merge.mjs:12
+import { SEARCH_AND_FILTERS } from "../scripts/lengths.mjs";
+         ^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../scripts/lengths.mjs' does not provide an export named 'SEARCH_AND_FILTERS'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:463:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:561:5)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v26.7.0
+✖ test-builder-contract-26-8-merge.mjs (40.246541ms)
+✔ the setup's own lines hold no raw value: D3 of the setup on the sample floor is 0 (5081.722584ms)
+✔ the row height is a token the library's rows use (1848.689458ms)
+✔ new route: the stylesheet defines the focus ring's width and the rules page names it (1829.585375ms)
+✔ adopt route: the stylesheet defines the focus ring's width and the rules page names it (3078.275917ms)
+✔ a toastless floor in git: the frame the setup lays has its intake row, and the gate says nothing of it (5478.619084ms)
+✔ hover: the primary button the floor draws at 80% still reads 4.5:1, from the direction (1897.196084ms)
+✔ hover: the primary button the floor draws at 80% still reads 4.5:1, from a design file (1841.618375ms)
+✔ the floor's reference implementation, as repo-setup lays it, is laid again so the plugin's checks pass (3773.868417ms)
+✔ init --finish commits the files the setup session changed by hand, and names them (5134.223583ms)
+✔ structure-record of the plugin applies the guide right after it records the owner's words (2028.206209ms)
+✔ a design file outside the repository: its values are recorded as read from it, and not asked (2063.696042ms)
+✖ defaults: the new route from the recommended direction (1814.65175ms)
+✖ defaults: the new route from a design file (1827.483084ms)
+✖ defaults: the adopt route (3127.623917ms)
+✖ defaults: the upgrade route brings them to a repository set up before them (2191.262667ms)
+✔ the defaults name the owner's words they rest on (1841.076375ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 12
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45073.015292
+
+✖ failing tests:
+
+test at test-builder-contract-26-8-merge.mjs:1:1
+✖ test-builder-contract-26-8-merge.mjs (40.246541ms)
+  'test failed'
+
+test at test-setup-faults-26-8.mjs:262:1
+✖ defaults: the new route from the recommended direction (1814.65175ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'search-and-filters'
+  - ]
+  
+      at defaultsHeld (file://<scratch>/plugins/design-assembly/tests/helpers/setup-floor-26-8.mjs:210:10)
+      at TestContext.<anonymous> (file://<scratch>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:265:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'search-and-filters' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test-setup-faults-26-8.mjs:268:1
+✖ defaults: the new route from a design file (1827.483084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'search-and-filters'
+  - ]
+  
+      at defaultsHeld (file://<scratch>/plugins/design-assembly/tests/helpers/setup-floor-26-8.mjs:210:10)
+      at TestContext.<anonymous> (file://<scratch>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:273:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'search-and-filters' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test-setup-faults-26-8.mjs:276:1
+✖ defaults: the adopt route (3127.623917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'search-and-filters'
+  - ]
+  
+      at defaultsHeld (file://<scratch>/plugins/design-assembly/tests/helpers/setup-floor-26-8.mjs:210:10)
+      at TestContext.<anonymous> (file://<scratch>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:277:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'search-and-filters' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test-setup-faults-26-8.mjs:280:1
+✖ defaults: the upgrade route brings them to a repository set up before them (2191.262667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'search-and-filters'
+  - ]
+  
+      at defaultsHeld (file://<scratch>/plugins/design-assembly/tests/helpers/setup-floor-26-8.mjs:210:10)
+      at TestContext.<anonymous> (file://<scratch>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:301:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'search-and-filters' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -21,7 +21,11 @@ import {
   wallProblem,
 } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
-import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
+import {
+  filedMark,
+  readWaiting,
+  WAITING_FOLDER,
+} from "../templates/tools/design-assembly/waiting.mjs";
 
 const made = [];
 after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
@@ -86,7 +90,9 @@ const waitingOf = (dir) => {
     return { problem: error.message };
   }
 };
-const ask = (dir, row) => put(dir, `${WAITING_FOLDER}/${row.id}.json`, JSON.stringify(row));
+// A question as decide files it, with the mark of the plugin (item 26.8).
+const ask = (dir, row) =>
+  put(dir, `${WAITING_FOLDER}/${row.id}.json`, JSON.stringify({ ...row, filed: filedMark(row) }));
 const kept = (id, item) => ({
   id,
   question: "?",

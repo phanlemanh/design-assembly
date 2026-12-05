@@ -22,6 +22,7 @@ import {
   cleanupSetupFloor,
   DEFAULTS,
   defaultsHeld,
+  LATER_OWNER,
   fixture,
   gate,
   init,
@@ -305,8 +306,9 @@ test("the defaults name the owner's words they rest on", () => {
   const dir = sampleFloor();
   setUpAlone(dir);
   const standard = JSON.parse(own("plugins/design-assembly/references/standard-decisions.json"));
-  for (const item of JSON.parse(text(dir, DEFAULTS)).defaults.filter((d) => d.source === OWNER)) {
-    assert.ok(standard.sources[OWNER].includes(item.said), `${item.id}: ${item.said}`);
+  const owned = (d) => d.source === OWNER || d.source === LATER_OWNER;
+  for (const item of JSON.parse(text(dir, DEFAULTS)).defaults.filter(owned)) {
+    assert.ok(standard.sources[item.source].includes(item.said), `${item.id}: ${item.said}`);
   }
   assert.ok(existsSync(path.join(dir, RULES)));
 });

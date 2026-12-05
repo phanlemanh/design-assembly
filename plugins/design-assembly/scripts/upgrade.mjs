@@ -64,8 +64,9 @@ import { isForward, notedSteps, stampVersions, uncoveredSteps } from "./release-
 import { ICONS_ROW, iconsDecision } from "./icon-use.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { regenerated as tokensNow } from "../templates/tools/design-assembly/tokens.mjs";
+import { actionRulesOf, withSameSection } from "./action-rules.mjs";
 import { floatingTest, RULES_PAGE, sameContent, stylesheetOf } from "./apply.mjs";
-import { lengthsFiles, listRowIn, withoutOldRowRule } from "./lengths.mjs";
+import { lengthsFiles, listRowIn, RULES_TITLE, withoutOldRowRule } from "./lengths.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { noteWritten } from "./setup-journal.mjs";
 import { workspaceLines, workspaceOf } from "./workspace.mjs";
@@ -510,6 +511,19 @@ export async function upgradePlan(root, accept = {}) {
     written[LEDGER] = icons.ledger;
     checksAdded.push({ row: ICONS_ROW, kind: ICON_USE_CHECK.kind });
     rowsAdded.push({ id: ICONS_ROW, source: iconSet.file });
+  }
+  // The rules page brought along (item 26.8): its section of what every screen does the same way —
+  // the owner's taste for a list always, the two rules where the gate holds the decision sheet they
+  // are settled through. A page the scripts did not write is left alone; the rest of the page is
+  // kept as this upgrade has written it so far, so the lengths section above stays.
+  const page = soFar(RULES_PAGE);
+  const sheetHeld = Object.hasOwn(
+    JSON.parse(written[THEME] ?? themeText ?? "{}")?.checks ?? {},
+    "decision-sheet",
+  );
+  if (from.version !== to.version && page?.includes(RULES_TITLE)) {
+    const next = withSameSection(page, actionRulesOf(root), { asking: sheetHeld });
+    if (next !== page) written[RULES_PAGE] = next;
   }
   const was = tool.length > 0 ? await before(root) : { view: null };
   const now = after(root, written);

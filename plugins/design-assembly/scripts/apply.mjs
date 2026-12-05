@@ -248,6 +248,7 @@ import {
   sourceFontId,
   THRESHOLDS,
 } from "../templates/tools/design-assembly/theme.mjs";
+import { actionRulesOf, SAME_SECTION, sameItems } from "./action-rules.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -2368,7 +2369,9 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
   ]);
   section("Questions only the owner answers", [
     held("decision-sheet") &&
-      `The one rule of asking. A choice that \`design/decisions.yaml\`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with \`/design-assembly:decide --chosen --screen ID --choice '{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}'\`, one \`--choice\` for each; with none, the list says you chose nothing alone. It writes one new file, \`${WAITING_FOLDER}/chosen-<screen>-<n>.json\`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, \`/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM\`, the item one of \`screens:layout:…\`, \`pattern:NAME\`, \`source-color:VALUE\`, \`logo:ID\`, \`icon-set:ID\`, or \`screens:model-changes:NAMES\` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with \`--conflict SOURCE\` twice (\`decision:ID\`, \`answer:ID\` or \`FILE:LINE\`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.`,
+      `The one rule of asking. A choice that \`design/decisions.yaml\`, the components and the pages of kinds do not settle is yours where it is easy to undo: choose it, build on it, and declare it once the screen is built, with \`/design-assembly:decide --chosen --screen ID --choice '{"kind":"KIND","what":"TEXT","where":"FILE:LINE","basis":"TEXT"}'\`, one \`--choice\` for each; with none, the list says you chose nothing alone. It writes one new file, \`${WAITING_FOLDER}/chosen-<screen>-<n>.json\`, which is no question and stops nothing: the owner reads it with the screen, and the gate asks for it on a branch that adds or changes a screen. Ask before you build only what is hard to undo, \`/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item ITEM\`, the item one of \`screens:layout:…\`, \`pattern:NAME\`, \`source-color:VALUE\`, \`logo:ID\`, \`icon-set:ID\`, \`decision:primary-action\` or \`decision:action-not-allowed\` where the repository writes no rule of its own for them (section «${SAME_SECTION}»), or \`screens:model-changes:NAMES\` where you change or drop what the data model of the main branch has; and where two decided sources say two things, with \`--conflict SOURCE\` twice (\`decision:ID\`, \`answer:ID\` or \`FILE:LINE\`), and build on neither until the owner answers. Never write an answer for the owner. A judgment you write into the ledger says in its note that a person has not confirmed it, or a question names it: the gate fails otherwise.`,
+    held("decision-sheet") &&
+      `A question \`decide --ask\` refuses as easy to undo is your own choice: choose it, build on it, and declare it with \`--chosen\`; never write it in \`${WAITING_FOLDER}/\` by hand, nor as a question inside a list of what you chose: \`--chosen\` refuses a choice that asks the owner of the repository. The gate fails on a question a branch adds that decide did not file, and on a permission, a list of what was chosen alone or a proposal a branch adds that the plugin did not file, or whose words were changed after; and on a list a branch adds with a choice that asks the owner of the repository.`,
     held("decision-sheet") &&
       `A decided rule you find outdated is never bent quietly. Build the screen by the rule as it stands first, the compliant screen, with the gate green; then propose the change with \`/design-assembly:decide --propose --rule RULE --to "WHAT IT BECOMES" --why "WHY THE RULE NO LONGER SERVES WHAT IT SERVES" --screen ID\`, RULE one of \`decision:ID\`, \`structure:ENTITY/TASK\` or \`choice:KEY\`, and \`--shot\` twice (the compliant screen, then a trial) where a trial touches only that screen's files. It writes one file, \`${WAITING_FOLDER}/propose-<rule>-<n>.json\`, which stops nothing: the owner answers it at the next verdict. Taken, the rule changes once for every screen it reaches; refused, the owner's words become a row of the ledger, and the same change is not proposed again.`,
     held("owner-calls") &&
@@ -2394,6 +2397,10 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
       "A screen does not link to other screens from beside its heading: moving between screens belongs to the application's frame, in the same place and order on every screen. The place beside the heading is for the screen's main action.",
   ]);
   const target = checks["target-size"]?.[0]?.min;
+  // What every screen does the same way, with the plugin or without (item 26.8): the owner's taste
+  // for a list on every page, as design/defaults.json keeps it; the two rules where they are
+  // settled through decide's waiting list, which the decision sheet holds.
+  section(SAME_SECTION, sameItems(facts.actions ?? {}, { asking: held("decision-sheet") }));
   section("Controls", [
     target &&
       `A control is at least ${target}px high. Do not add a smaller size to a component, and do not shrink one in a screen.`,
@@ -3102,6 +3109,8 @@ export function plan(target, blueprint) {
   files[FILES.theme] = renderJson(data, lineWidth(target));
   files[RULES_PAGE] = rulesPage(checks, (file) => file in files || read(file) !== null, blueprint, {
     buttons: ledgerButtons(target),
+    // The rules every screen follows that the repository settles once (item 26.8).
+    actions: actionRulesOf(target),
     // A ledger of screens the repository keeps itself, which the brief reads all the same.
     screens: screensText(target, SCREEN_LEDGER) !== null,
     // The plugs from outside the owner chose at a builder's sockets (spec 0027).

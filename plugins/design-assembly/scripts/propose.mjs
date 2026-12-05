@@ -49,6 +49,7 @@ import {
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { blueprintWithChoice, settledChoice } from "./change-decision.mjs";
 import { Refusal } from "./command.mjs";
+import { filed } from "./filed.mjs";
 import { VERSION } from "./stamp.mjs";
 import { toolPredates } from "./tool-knows.mjs";
 
@@ -343,7 +344,7 @@ export function proposeOf(root, state, call) {
     n += 1;
   }
   const id = proposalId(address, n);
-  const row = {
+  const row = filed(root, {
     id,
     kind: "proposal",
     rule: address,
@@ -363,7 +364,7 @@ export function proposeOf(root, state, call) {
               : "no trial was built: the card shows the reason and the screen",
         }),
     proposed_on: on,
-  };
+  });
   const problems = rowProblems(row, id);
   if (problems.length > 0) throw refused(problems.join("; "));
   return {

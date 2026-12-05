@@ -6,6 +6,7 @@
 //   design/waiting/<id>.json   one file per question: two branches that each ask add two files
 //   design/waiting-list.json   one shared file of rows, the shape before 0.7.0
 // Both at once is two sources, and the list cannot be read.
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -46,9 +47,141 @@ export const ROW_KEYS = [
   "said",
   "by",
   "on",
+  // The mark the plugin's writers put on a question they file: see filedMark.
+  "filed",
 ];
 const ROW_TEXTS = ["group", "question", "recommendation", "basis", "where", "if_refused", "said"];
 export const ANSWERS = ["keep", "refuse", "value"];
+
+// The mark a writer of the plugin puts on what it files to the waiting list (item 26.8): a question
+// or a permission, a list of what a builder chose alone, a proposal. decide, and every command that
+// asks through it, put it. It is made from the words as filed, so a file written by hand has none,
+// and one whose words were changed after, or that took another's mark, does not match it. What is
+// added later is not in it: the owner's answer (answer, said, by, on, row), the verdict on a list
+// and on each of its choices, whether a choice is quiet, and the day it was filed, so the same
+// words filed on another day carry the same mark. The gate reads it on what a branch adds: the
+// 26.7 re-run's builders wrote their questions by hand, and one a list of what it chose.
+const LATER = [
+  "asked_on",
+  "chosen_on",
+  "proposed_on",
+  "answer",
+  "said",
+  "by",
+  "on",
+  "row",
+  "filed",
+];
+const CHOICE_WORDS = ["kind", "what", "where", "basis", "change"];
+const markedWords = (row) => {
+  if (row?.kind === "chosen") {
+    const choices = Array.isArray(row.choices)
+      ? row.choices.map((choice) => CHOICE_WORDS.map((key) => choice?.[key] ?? null))
+      : (row.choices ?? null);
+    return [row.id ?? null, row.kind, row.item ?? null, choices];
+  }
+  const keys = row?.kind === "proposal" ? PROPOSAL_KEYS : ROW_KEYS;
+  return keys.filter((key) => !LATER.includes(key)).map((key) => row?.[key] ?? null);
+};
+export const filedMark = (row) =>
+  createHash("sha256")
+    .update(JSON.stringify(markedWords(row)))
+    .digest("hex")
+    .slice(0, 16);
+// Whether a file of the waiting list carries the mark of the plugin's writers, for its own words.
+export const isFiled = (row) => typeof row?.filed === "string" && row.filed === filedMark(row);
+const MARK = /^[0-9a-f]{16}$/;
+const markProblem = (row, at) =>
+  row.filed !== undefined && !MARK.test(String(row.filed))
+    ? `${at}: filed is the mark a writer of the plugin puts on what it files`
+    : null;
+
+// Words that put a question to the owner of the repository, as they read once accents are taken
+// away and letters are small: a list of what a builder chose alone stops nothing and nobody answers
+// it, so a question inside one is never put (item 26.8; in the 26.7 re-run a builder wrote «CẦN
+// CHỦ KHO XÁC NHẬN» into its list). The owner is named as the owner of the repository, the project
+// or the product: an owner alone is a word of many products («the deal owner should approve»). A
+// choice that only cites what the owner decided («chủ kho chốt 20/10») asks nothing. decide
+// refuses such a choice, and the gate fails on a list a branch adds that has one.
+const OWNER = String.raw`(?:chu\s+(?:kho|repo|du\s+an|san\s+pham)|(?:the\s+)?(?:repo(?:sitory)?|project|product)\s+owner|(?:the\s+)?owner\s+of\s+(?:the\s+|this\s+)?(?:repo(?:sitory)?|project|product))`;
+const ASKS_OWNER = [
+  new RegExp(
+    String.raw`\b(?:can|cho|doi)\s+${OWNER}\s+(?:xac\s+nhan|quyet|tra\s+loi|duyet|chot|chon)`,
+  ),
+  new RegExp(String.raw`\bhoi\s+(?:lai\s+)?${OWNER}`),
+  new RegExp(String.raw`\b(?:needs?|awaits?|waiting\s+(?:on|for)|pending|asks?|asking)\s+${OWNER}`),
+  new RegExp(
+    String.raw`${OWNER}\s+(?:must|should|has\s+to|needs?\s+to|to)\s+(?:confirm|decide|answer|approve|choose)`,
+  ),
+  new RegExp(String.raw`\bconfirm\s+with\s+${OWNER}`),
+  /\b(?:to\s+be\s+confirmed|tbc)\b/,
+];
+const plainWords = (text) =>
+  String(text)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+// The words of a choice that put a question to the owner, or null: what was chosen said as a
+// question, or words that ask the owner of the repository to confirm, decide or answer.
+export function asksOwner(entry) {
+  const what = String(entry?.what ?? "").trim();
+  if (what.endsWith("?")) return what;
+  for (const key of ["what", "basis"]) {
+    const plain = plainWords(entry?.[key] ?? "");
+    const found = ASKS_OWNER.map((rule) => rule.exec(plain)).find(Boolean);
+    if (found) return found[0];
+  }
+  return null;
+}
+
+// The rules every screen of a repository follows that the owner, or the repository's own written
+// rule, settles once (item 26.8, the owner's words on the campaign sheet of 2026-12-05): where the
+// main action sits, and what a control does for an action the person may not take. Each is a row of
+// the decision ledger with this id, or a question about `decision:<id>`, asked once.
+export const OWNER_RULES = ["primary-action", "action-not-allowed"];
+// The note of a row the repository's own written rule settles: the file and line it is written at,
+// which the row's source names too. No person is asked what the repository already wrote.
+export const CONVENTION = /^the repository's own rule at (\S+:\d+)(?:$|; )/;
+export const conventionNote = (where) => `the repository's own rule at ${where}`;
+// Whether a row of the decision ledger is one of those rules, settled by the repository's own rule.
+export const isConvention = (row) => {
+  const at = CONVENTION.exec(String(row?.note ?? ""));
+  return OWNER_RULES.includes(String(row?.id)) && at !== null && String(row?.source) === at[1];
+};
+
+// A file the plugin writes, which is never the repository's own rule: its ledgers under design/, its
+// rules page, its tool and its gate step.
+export const pluginWritten = (file) =>
+  file.startsWith("design/") || /(?:^|\/)design-assembly(?:\.[a-z]+)?(?:\/|$)/.test(file);
+
+// Why the line a row of the repository's own rule names cannot be that rule, or null. `now` is the
+// file's text now, null where it is not there; `base` its text where the branch left the main one,
+// null where the main branch has no such file, undefined where nothing can be compared (outside
+// git). A line the branch adds or changes is the builder's own taste, never the repository's rule
+// (item 26.8): the line must read the same on the main branch, wherever it stands there.
+export function conventionProblem(where, { now, base }) {
+  const at = /^(.+):(\d+)$/.exec(String(where ?? ""));
+  if (!at) return "the line is named FILE:LINE";
+  const file = path.posix.normalize(at[1].replaceAll("\\", "/"));
+  if (file.startsWith("../") || path.posix.isAbsolute(file)) {
+    return `${at[1]} is not a file of this repository`;
+  }
+  if (pluginWritten(file)) {
+    return `${file} is written by the plugin, and what the plugin writes is never the repository's own rule`;
+  }
+  if (now === null || now === undefined) return `${file} is not a file of this repository`;
+  const line = now.split("\n")[Number(at[2]) - 1]?.trim() ?? "";
+  if (line === "") return `${file} says nothing at line ${at[2]}`;
+  if (base === undefined) return null;
+  if (base === null) {
+    return `${file} is not on the main branch: this branch adds it, and a rule a branch writes itself is no rule of the repository`;
+  }
+  return base.split("\n").some((other) => other.trim() === line)
+    ? null
+    : `line ${at[2]} of ${file} is not on the main branch as it reads now: this branch adds or changes it, and a rule a branch writes itself is no rule of the repository`;
+}
 
 // A row of the decision ledger whose note says this is an answer nobody has made theirs yet: the
 // guide proposed it, or it was read off the repository. The decision sheet asks it.
@@ -137,6 +270,8 @@ const CHOSEN_KEYS = [
   "by",
   "on",
   "repeats",
+  // The mark the plugin's writers put on what they file: see filedMark.
+  "filed",
 ];
 export const VERDICTS = ["taken", "not-taken"];
 // What a verdict makes of each choice: agreed where the screen was taken and the owner saw it,
@@ -424,6 +559,8 @@ export function rowProblems(row, at) {
   if (row.asked_on !== undefined && !isDay(row.asked_on)) {
     found.push(`${at}: asked_on is a day written YYYY-MM-DD`);
   }
+  const mark = markProblem(row, at);
+  if (mark) found.push(mark);
   const named = row.by !== undefined || row.on !== undefined;
   if (row.kind === "permission") {
     if (row.answer !== undefined || named || row.said !== undefined) {
@@ -548,6 +685,8 @@ export function choiceKinds(lists) {
 // Every way a list of what a builder chose alone cannot be read, one line each.
 function chosenProblems(row, at) {
   const found = [];
+  const mark = markProblem(row, at);
+  if (mark) found.push(mark);
   for (const key of Object.keys(row)) {
     if (!CHOSEN_KEYS.includes(key)) found.push(`${at}: unknown key '${key}'`);
   }
@@ -606,6 +745,8 @@ export const PROPOSAL_KEYS = [
   "by",
   "on",
   "row",
+  // The mark the plugin's writers put on what they file: see filedMark.
+  "filed",
 ];
 export const PROPOSAL_ANSWERS = ["taken", "refused"];
 // Who says what a rule serves: its row of the ledger, the plugin's standard decisions, or the
@@ -630,6 +771,8 @@ export const proposalId = (rule, n) => `${PROPOSAL_PREFIX}${ruleSlug(rule)}-${n}
 // Every way a proposal cannot be read, one line each.
 function proposalProblems(row, at) {
   const found = [];
+  const mark = markProblem(row, at);
+  if (mark) found.push(mark);
   for (const key of Object.keys(row)) {
     if (!PROPOSAL_KEYS.includes(key)) found.push(`${at}: unknown key '${key}'`);
   }

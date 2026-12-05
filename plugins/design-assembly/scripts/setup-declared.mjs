@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
+import { filed, refiled } from "./filed.mjs";
 import {
   chosenId,
   questionFile,
@@ -71,7 +72,7 @@ export function setupListFile(root, lines, { on, files = {} } = {}) {
     .sort(([a], [b]) => Number(SETUP_FILE.exec(b)[1]) - Number(SETUP_FILE.exec(a)[1]))[0];
   if (open) {
     const [file, list] = open;
-    const row = { ...list, choices: [...(list.choices ?? []), ...fresh] };
+    const row = refiled(root, list, { ...list, choices: [...(list.choices ?? []), ...fresh] });
     return { file, content: renderJson(row, width), lines: fresh };
   }
   let n = 1;
@@ -82,6 +83,6 @@ export function setupListFile(root, lines, { on, files = {} } = {}) {
     n += 1;
   }
   const id = chosenId(SETUP, n);
-  const row = { id, kind: "chosen", item: SETUP_ITEM, choices: fresh, chosen_on: on };
+  const row = filed(root, { id, kind: "chosen", item: SETUP_ITEM, choices: fresh, chosen_on: on });
   return { file: questionFile(id), content: renderJson(row, width), lines: fresh };
 }

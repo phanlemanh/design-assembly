@@ -21,6 +21,14 @@
       "on": "2026-12-04"
     },
     {
+      "id": "search-and-filters",
+      "use": "A list's search and its filters are clearly apart, so a person tells at a glance which narrows by words and which by values: the search is one field of its own, named as a search; the filters stand together as their own group, never drawn like the search, and say which are on",
+      "where": "the rules page, its section «The same on every screen»",
+      "source": "owner-verdicts-2026-12-05",
+      "said": "Tôi chọn A, nhưng hệ thống filter nên bố trí lại ví dụ như hiện tại màn A khó phân biệt giữa filer và search",
+      "on": "2026-12-05"
+    },
+    {
       "id": "focus-ring-width",
       "token": "--focus-ring-width",
       "value": "3px",

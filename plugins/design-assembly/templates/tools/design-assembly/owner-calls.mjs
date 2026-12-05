@@ -45,14 +45,20 @@ import {
   choiceSaid,
   chosenCandidate,
   chosenItem,
+  asksOwner,
   colourItem,
+  CONVENTION,
+  conventionProblem,
   iconSetItem,
+  isConvention,
   isDeclared,
+  isFiled,
   logoItem,
   markChoices,
   STAMP,
   UNCONFIRMED,
   WAITING_FOLDER,
+  WAITING_LIST,
 } from "./waiting.mjs";
 
 // How source goes around a decision about using a scale: a raw value where a role or a step of
@@ -453,6 +459,21 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
     .filter((row) => !was.has(String(row.id)) || shape(was.get(String(row.id))) !== shape(row))
     .map((row) => String(row.id));
 
+  // The rows of the repository's own rule this branch writes, each read again against the line it
+  // names, now and on the main branch (item 26.8): a line the branch adds is its own taste.
+  const conventions = {};
+  for (const row of rowsAt(read(ledger))) {
+    if (!judgments.includes(String(row.id)) || !isConvention(row)) continue;
+    const where = CONVENTION.exec(String(row.note))[1];
+    const file = path.posix.normalize(where.slice(0, where.lastIndexOf(":")));
+    const inside = !file.startsWith("../") && !path.posix.isAbsolute(file);
+    const why = conventionProblem(where, {
+      now: inside ? read(file) : null,
+      base: inside ? atBase(file) : null,
+    });
+    if (why) conventions[String(row.id)] = why;
+  }
+
   // The files each logo row pins, at the base and now, by the row's id.
   const listedSources = git("ls-tree", "-r", "--name-only", "-z", base, "--", `${SOURCES_FOLDER}/`);
   if (listedSources.status !== 0)
@@ -469,6 +490,7 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
 
   const screens = screensTouched({ root, git, base });
   if (screens.problem) return { problem: screens.problem };
+  const waitedBefore = waitingBefore({ root, git, base, atBase });
   // The files this branch writes, committed or not, new ones included.
   const diffed = git("diff", "--name-only", "-z", base);
   const untracked = git("ls-files", "--others", "--exclude-standard", "-z");
@@ -484,6 +506,11 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
     // what a builder chose alone that the base had already, by their ids.
     screens_touched: screens.ids,
     lists_before: screens.lists,
+    // What the waiting list held before this branch, by id, in either shape, with what an earlier
+    // plugin filed on this branch before it brought the tool that marks (item 26.8).
+    waiting_before: waitedBefore,
+    // The rows of the repository's own rule this branch writes that cannot be that rule, by id.
+    conventions,
     sources_changed: sourcesChanged,
     pages_added: pagesAdded,
     pages_renamed: pagesRenamed,
@@ -501,6 +528,70 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
       now: iconSetsNamed(sourcesNow.map((file) => [file, read(file)])),
     },
   };
+}
+
+// The tool stamp, and the first version whose writers mark what they file to the waiting list.
+const TOOL_STAMP = "design/tool-stamp.json";
+export const MARKED_SINCE = "0.126.0";
+const versionOf = (text) => {
+  try {
+    return JSON.parse(text)?.version ?? null;
+  } catch {
+    return null;
+  }
+};
+const atLeast = (version, least) => {
+  if (typeof version !== "string") return false;
+  const [one, other] = [version, least].map((value) => value.split(".").map(Number));
+  for (let at = 0; at < 3; at += 1) {
+    if ((one[at] ?? 0) !== (other[at] ?? 0)) return (one[at] ?? 0) > (other[at] ?? 0);
+  }
+  return true;
+};
+
+// The ids of the waiting list at a commit: its files in the folder and the rows of the shared file.
+function waitingIdsAt(git, commit) {
+  const listed = git("ls-tree", "-r", "--name-only", "-z", commit, "--", `${WAITING_FOLDER}/`);
+  if (listed.status !== 0) throw new Error(`git could not list ${WAITING_FOLDER} at ${commit}`);
+  const ids = listed.stdout
+    .split("\0")
+    .filter((name) => name.startsWith(`${WAITING_FOLDER}/`) && name.endsWith(".json"))
+    .map((name) => path.posix.basename(name, ".json"));
+  const shared = git("show", `${commit}:./${WAITING_LIST}`);
+  if (shared.status === 0) {
+    try {
+      for (const row of JSON.parse(shared.stdout)?.rows ?? []) {
+        if (typeof row?.id === "string") ids.push(row.id);
+      }
+    } catch {
+      // A shared file that is not JSON is another check's to say.
+    }
+  }
+  return ids;
+}
+
+// What the waiting list held before this branch, by id: never judged again. Where the base's tool
+// predates the mark and this branch brings the tool that knows it, what the list held when the
+// tool came is not judged either: a plugin before 0.126.0 filed it, with no mark (item 26.8). The
+// tool brought and not committed yet: what the last commit holds.
+function waitingBefore({ root, git, base, atBase }) {
+  const ids = new Set(waitingIdsAt(git, base));
+  if (atLeast(versionOf(atBase(TOOL_STAMP)), MARKED_SINCE)) return [...ids];
+  const stamped = git("log", "--reverse", "--format=%H", `${base}..HEAD`, "--", TOOL_STAMP);
+  const upgrade = (stamped.status === 0 ? stamped.stdout.split("\n") : [])
+    .filter(Boolean)
+    .find((commit) => {
+      const shown = git("show", `${commit}:./${TOOL_STAMP}`);
+      return shown.status === 0 && atLeast(versionOf(shown.stdout), MARKED_SINCE);
+    });
+  const now = path.join(root, TOOL_STAMP);
+  const at =
+    upgrade ??
+    (existsSync(now) && atLeast(versionOf(readFileSync(now, "utf8")), MARKED_SINCE)
+      ? "HEAD"
+      : null);
+  if (at !== null) for (const id of waitingIdsAt(git, at)) ids.add(id);
+  return [...ids];
 }
 
 // The rows of the ledger of screens this branch adds or changes, by the screens' ids, and the files
@@ -632,6 +723,9 @@ function unanswered(row, { waiting, blueprint }) {
   const note = String(row.note ?? "");
   if (STAMP.test(note) || UNCONFIRMED.test(note)) return null;
   if ((waiting?.rows ?? []).some((item) => item.item === `decision:${id}`)) return null;
+  // A rule every screen follows that the repository's own written rule settles (item 26.8): the
+  // row names the file and line it is written at, and no person is asked what is written there.
+  if (isConvention(row)) return null;
   // The setup chose it alone and declared it, in the list of the setup (spec 0028).
   if (isDeclared(row, waiting?.chosen ?? [])) return null;
   // The guide writes the row from the blueprint, where a person's answer is the layer's own, or a
@@ -725,6 +819,46 @@ function unusedPlugs(rows, touched, lists) {
 const waitingProblem = (waiting) =>
   waiting?.problem ? `the waiting list cannot be read: ${waiting.problem}` : null;
 
+// What this branch adds to the waiting list that no writer of the plugin filed (item 26.8): a
+// question, a permission, a list of what a builder chose alone or a proposal written by hand, or
+// changed by hand after it was filed; and a list that puts a question to the owner, which nobody
+// answers. A question waits on the owner only through decide; one decide refuses as easy to undo is
+// the builder's own choice, declared. What the list held before the branch is not judged again, nor
+// what an earlier plugin filed on it before the tool that marks came; nothing is where the branch
+// cannot be compared.
+const ADDED_KIND = {
+  permission: "a permission",
+  chosen: "a list of what was chosen alone",
+  proposal: "a proposal",
+};
+function unfiled(branch, waiting) {
+  if (!branch || branch.problem || branch.born || !waiting || waiting.problem) return [];
+  const before = new Set(branch.waiting_before ?? branch.lists_before ?? []);
+  const fileOf = (row) =>
+    waiting.shape === "file" ? WAITING_LIST : `${WAITING_FOLDER}/${row.id}.json`;
+  const added = [
+    ...(waiting.rows ?? []),
+    ...(waiting.chosen ?? []),
+    ...(waiting.proposals ?? []),
+  ].filter((row) => !before.has(row.id));
+  const problems = added
+    .filter((row) => !isFiled(row))
+    .map(
+      (row) =>
+        `${fileOf(row)}${waiting.shape === "file" ? ` (${row.id})` : ""}: ${ADDED_KIND[row.kind] ?? "a question"} this branch adds that decide did not file (it has no mark of decide, or its words changed after it was filed): ask the owner only with decide --ask, and a question decide refuses as easy to undo is your own choice, declared with decide --chosen --screen ID; never write a file of ${WAITING_FOLDER} by hand`,
+    );
+  for (const list of added.filter((row) => row.kind === "chosen")) {
+    for (const [index, choice] of (Array.isArray(list.choices) ? list.choices : []).entries()) {
+      const asking = asksOwner(choice);
+      if (!asking) continue;
+      problems.push(
+        `${fileOf(list)}: choice ${index + 1} asks the owner («${asking}»), and a list of what was chosen alone stops nothing and nobody answers it: ask it with decide --ask … --hard-to-undo --item ITEM, or choose it yourself and declare what you chose, with no question in it`,
+      );
+    }
+  }
+  return problems;
+}
+
 // Why the total comparison fails, or null. `ledger` is the rows of the decision ledger, `branch`
 // what this branch adds (null outside git), `waiting` the waiting list as { rows } or { problem },
 // `blueprint` the blueprint as data, `sources` the repository's source by file, `tagged` its
@@ -753,9 +887,15 @@ export function sheetProblem({
   if (unread) problems.push(unread);
   if (branch?.problem)
     problems.push(`what this branch writes cannot be compared: ${branch.problem}`);
+  problems.push(...unfiled(branch, waiting));
   for (const id of branch?.judgments ?? []) {
     const row = rows.find((item) => String(item.id) === id);
-    const why = row ? unanswered(row, { waiting, blueprint }) : null;
+    const wrong = branch?.conventions?.[id];
+    const why = !row
+      ? null
+      : wrong
+        ? `${id}: a row of the repository's own rule this branch writes, at ${row.source}, and it cannot be that rule: ${wrong}. Record the rule from a line the main branch has with decide --convention ${id} --where FILE:LINE, or ask the owner once with decide --ask … --hard-to-undo --item decision:${id}`
+        : unanswered(row, { waiting, blueprint });
     if (why) problems.push(why);
   }
   // A screen this branch adds or changes was built on choices its builder made alone: the branch
