@@ -528,7 +528,7 @@ const USAGE = `usage:
   node tools/scoreboard_count.mjs m3 --repo DIR --definition 2|3 --build SCREEN=BASE..HEAD [--build ...]
   node tools/scoreboard_count.mjs consistency --repo DIR --range BASE..HEAD --screen ID=KIND:FILE [--screen ...]`;
 
-const parseRange = (text) => {
+export const parseRange = (text) => {
   const at = (text ?? "").indexOf("..");
   if (at <= 0 || at + 2 >= text.length) throw new Error(`a range is BASE..HEAD, not ${text}`);
   return { base: text.slice(0, at), head: text.slice(at + 2) };
