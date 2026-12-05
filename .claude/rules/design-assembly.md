@@ -146,7 +146,7 @@ your recommendation.
 
 ## The same on every screen
 
-- A list's search and its filters are clearly apart, so a person tells at a glance which narrows by words and which by values: the search is one field of its own, named as a search; the filters stand together as their own group, never drawn like the search, and say which are on (the owner's words, 2026-12-05).
+- A list's search and its filters are clearly apart, so a person tells at a glance which narrows by words and which by values: the search is one field of its own, named as a search; the filters stand together as their own group, never drawn like the search, and say which are on (the owner's words, 2026-12-05; `design/defaults.json`).
 - The main action of a screen, a sheet or a dialog (where it sits, and whether it is a button or a link) is not decided for this repository yet. First look for the repository's own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention primary-action --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:primary-action`. Never choose it for the owner.
 - An action a person may not take by their rights or by the state of the record (whether its control is hidden, or shown locked with why) is not decided for this repository yet. First look for the repository's own rule, in its design pages and rules: where one is written, record it with `/design-assembly:decide --convention action-not-allowed --where FILE:LINE` and follow it. Where none is written, ask the owner once, before you build it: `/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:action-not-allowed`. Never choose it for the owner.
 
@@ -156,3 +156,11 @@ your recommendation.
 - A component or one of its variants changed: run `make design-components`. Look a component and its variants up in `design/component-registry.json` before reading its source; when the file is not there, the repository keeps it out of git and the same command writes it.
 - A field's column type or the table of column types changed: run `make design-columns`.
 - Never edit by hand the files those commands write, `design/theme.json`, `tools/design-assembly/` or `mk/design-assembly.mk`.
+
+## Lengths and defaults
+
+The stylesheet's lengths block holds these tokens, and `design/defaults.json` says where each comes from. A screen writes the token, never the value:
+
+- The width of a focus ring is `--focus-ring-width`: write `ring-(length:--focus-ring-width)`, never `ring-[3px]` or another width written out.
+- A row of a list is `--list-row` tall (2.75rem, the owner's words of 2026-12-04): the library's table rows take it from the stylesheet; a row of the repository's own writes `h-(--list-row)`, never a height written out.
+- A record's name in its row reads in `text-foreground` (the owner's words of 2026-12-04), never in the brand colour.

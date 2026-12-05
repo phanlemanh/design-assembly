@@ -38,12 +38,15 @@ import {
   SYSTEM_FONT,
   withoutBlock,
 } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { briefRepository, BUILT } from "./helpers/brief-repo.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
 const LAYERS = JSON.parse(readFileSync(path.join(PLUGIN, "references/layers.json"), "utf8")).layers;
-const FLOOR_CSS = withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"));
+const FLOOR_CSS = withoutLengths(
+  withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")),
+);
 const FLOOR_TEXT = '"Geist Variable", sans-serif';
 
 const made = [];

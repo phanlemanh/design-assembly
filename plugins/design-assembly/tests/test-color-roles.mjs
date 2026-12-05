@@ -29,13 +29,16 @@ import {
   readVariable,
   withoutBlock,
 } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { briefRepository, BUILT } from "./helpers/brief-repo.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
 const LAYERS = JSON.parse(readFileSync(path.join(PLUGIN, "references/layers.json"), "utf8")).layers;
 // The floor this plugin serves, as the sample application has it before any guide ran.
-const FLOOR_CSS = withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"));
+const FLOOR_CSS = withoutLengths(
+  withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")),
+);
 
 const made = [];
 after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
@@ -222,7 +225,8 @@ test("the roles that follow the primary colour change with the source colour, in
   assert.notEqual(darkAfter, darkBefore);
   assert.equal(darkAfter, readVariable(block(dir), ".dark", "--primary"));
   // The floor's own part is not touched.
-  assert.equal(withoutBlock(text(dir, "src/index.css")), FLOOR_CSS);
+  // The lengths block of the plugin (decision 0176) stands apart from the floor's own part.
+  assert.equal(withoutLengths(withoutBlock(text(dir, "src/index.css"))), FLOOR_CSS);
   assert.equal(gate(dir).status, 0, gate(dir).stderr);
 });
 
@@ -485,7 +489,8 @@ test("upgrade and adopt on a repository adopted before change no value, leave th
   assert.equal(upgraded.status, 0, upgraded.stderr || upgraded.stdout);
   const adopted = run(script("adopt.mjs"), "--target", dir);
   assert.ok([0, 1].includes(adopted.status), adopted.stderr);
-  assert.equal(text(dir, "src/index.css"), stylesheet);
+  // Upgrade adds the plugin's lengths block (decision 0176); no other byte of the stylesheet moves.
+  assert.equal(withoutLengths(text(dir, "src/index.css")), stylesheet);
   assert.equal(gate(dir).status, 0, gate(dir).stderr);
   const asked = roleQuestions(dir);
   assert.ok(asked.length >= 3, asked.map((item) => item.id).join(", "));

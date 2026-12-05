@@ -32,6 +32,7 @@ import {
   spelled,
 } from "../scripts/document.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { passingFloor, roleWords } from "./helpers/answered-roles.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -147,7 +148,11 @@ const empty = () => {
 // every person's call as a proposal nobody confirmed, "user" records them as a person's.
 function build(source) {
   const dir = empty();
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   put(dir, "Makefile", text(ROOT, "Makefile"));
   put(dir, "package.json", `${JSON.stringify({ name: "throwaway-shop", private: true })}\n`);
   const choices = {

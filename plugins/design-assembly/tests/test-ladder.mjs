@@ -11,6 +11,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -39,7 +40,7 @@ function repository(extra = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "design-assembly-ladder-test-"));
   made.push(dir);
   const files = {
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     "components.json": own("components.json"),
     "src/components/ui/button.tsx": own("src/components/ui/button.tsx"),
     "src/components/ui/card.tsx": own("src/components/ui/card.tsx"),

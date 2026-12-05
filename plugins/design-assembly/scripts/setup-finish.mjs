@@ -1,10 +1,16 @@
 // The setup is one change (spec 0028, mechanism 6): the first run of init opens a journal in the
 // repository's git folder with the files changed before it started, and every command of the plugin
 // that writes while it is open adds what it wrote (setup-journal.mjs); `init --finish` then makes
-// one commit of those files and the first entry of the release
-// notes, on a branch of its own when the repository stands on its default branch. A file someone
-// else changed meanwhile stays out of the commit and is named. Nothing is ever pushed, no hook is
-// skipped, and nothing of git's settings is changed.
+// one commit of every file changed since it opened and the first entry of the release notes, on a
+// branch of its own when the repository stands on its default branch. A file changed by hand
+// during the setup (the session mending the floor's sample, a line of the wiki) is the setup's too:
+// it goes in the commit and is named, so nothing the setup did is left out (the 26.7 re-run,
+// decision 0176). Only a file already changed before the setup started stays out, and is named.
+// The plugin's lengths are laid first where a step left them out (the adopt route with a person
+// there). A file that looks like a secret (.env and its kin, keys) or like a tool's output (the
+// browser's reports) is never committed: the setup names it and stops, and commits nothing, so
+// that the person ignores it or takes it away (the review of 26.8).
+// Nothing is ever pushed, no hook is skipped, and nothing of git's settings is changed.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -16,7 +22,9 @@ import {
   RELEASE_NOTES,
 } from "../templates/tools/design-assembly/release-notes.mjs";
 import { adapterOf } from "../templates/tools/design-assembly/adapters/index.mjs";
+import { writeFiles, writtenFiles } from "./apply.mjs";
 import { Refusal } from "./command.mjs";
+import { lengthsPlan, lengthsSet } from "./setup-lengths.mjs";
 import { closeJournal, noteWritten, openJournal, openSetup } from "./setup-journal.mjs";
 import { VERSION } from "./stamp.mjs";
 import { workspaceDeclaration, workspaceOf } from "./workspace.mjs";
@@ -114,6 +122,30 @@ function firstNotes(root, on) {
   );
 }
 
+// A file no setup commits: a secret, or what a tool writes as it runs. Examples kept beside a
+// secret (.env.example) are the repository's own and go in.
+const SECRET_NAMES = [
+  /^\.env(\..+)?$/,
+  /\.(pem|key|p12|pfx|jks|keystore)$/i,
+  /^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$/,
+  /^\.?(credentials|secrets?)(\.[^/]+)?$/i,
+  /^\.npmrc$/,
+];
+const KEPT_EXAMPLES = /^\.env\.(example|sample|template)$/;
+const TOOL_OUTPUT = [
+  "playwright-report/",
+  "test-results/",
+  ".playwright-mcp/",
+  "blob-report/",
+  "coverage/",
+  "node_modules/",
+];
+export function notToCommit(file) {
+  const name = path.posix.basename(file);
+  if (!KEPT_EXAMPLES.test(name) && SECRET_NAMES.some((pattern) => pattern.test(name))) return true;
+  return TOOL_OUTPUT.some((folder) => file.startsWith(folder) || file.includes(`/${folder}`));
+}
+
 // The library's settings, at the root and in each package a workspace declares: the setup changes
 // them by hand where it declares a registry of blocks, so a change to them made during the setup
 // is the setup's own (the 26.6 re-run, case b).
@@ -153,26 +185,41 @@ export function finishSetup(root, { on }) {
       branch: current,
       commit: null,
       files: [],
+      by_hand: [],
       left_out: [],
       release_notes: null,
       pushed: false,
       closed: true,
     };
   }
+  // A secret or a tool's output among the files changed since the setup opened: named, and nothing
+  // is written or committed.
+  const unexpected = changedNow(root).filter((file) => !before.has(file) && notToCommit(file));
+  if (unexpected.length > 0) {
+    throw new Refusal(
+      `these files changed during the setup and look like a secret or a tool's output, so the setup does not commit them: ${unexpected.join(", ")}. Add them to .gitignore or take them away, then run this again. Nothing was committed`,
+    );
+  }
+  // The plugin's lengths, where a step of the setup left them out: written now, as the setup's own.
+  const lengths = writtenFiles(writeFiles(root, lengthsPlan(root), false)).map((file) => file.path);
   const notes = path.join(root, RELEASE_NOTES);
   const wroteNotes = !existsSync(notes);
   if (wroteNotes) {
     mkdirSync(path.dirname(notes), { recursive: true });
     writeFileSync(notes, firstNotes(root, on));
   }
+  // What a command of the plugin wrote; every other file changed since the setup opened was
+  // changed by hand during it, and is named.
   const ours = new Set([
     ...known.files,
     ...librarySettings(root),
+    ...lengths,
     ...(wroteNotes ? [RELEASE_NOTES] : []),
   ]);
   const changed = changedNow(root);
-  const taken = changed.filter((file) => ours.has(file) && !before.has(file));
-  const left = changed.filter((file) => !taken.includes(file));
+  const taken = changed.filter((file) => !before.has(file));
+  const left = changed.filter((file) => before.has(file));
+  const byHand = taken.filter((file) => !ours.has(file));
   let branch = current;
   if (current === null || isDefault(root, current)) {
     if (
@@ -200,7 +247,9 @@ export function finishSetup(root, { on }) {
     branch,
     commit: git(root, ["rev-parse", "--short", "HEAD"]).stdout.trim(),
     files: taken,
+    by_hand: byHand,
     left_out: left,
+    lengths: lengthsSet(root, taken),
     release_notes: wroteNotes ? RELEASE_NOTES : null,
     pushed: false,
   };

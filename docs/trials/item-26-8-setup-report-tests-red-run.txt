@@ -1,0 +1,24 @@
+# Item 26.8, the closing report's tests, red before the fix (node --test --test-name-pattern="names the|says nothing of the lengths" plugins/design-assembly/tests/test-setup-review-26-8.mjs)
+
+✖ init names the shared stylesheet of a workspace it changed and the lengths it set, in its draft and its run (1750.058042ms)
+✖ init --finish names the stylesheet it committed and the lengths it set (1502.022167ms)
+✖ init --finish says nothing of the lengths where the setup did not change the stylesheet (1298.68225ms)
+
+ℹ tests 3
+ℹ pass 0
+ℹ fail 3
+
+## Why each is red
+
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^stylesheet would change: packages\/ui\/src\/styles\/globals\.css: its lengths block sets --focus-ring-width 3px and --list-row 2\.75rem; every body row of the library's table drawn with it is 2\.75rem tall, on the screens that exist too$/m. Input:
+  
+  'destination:\n' +
+    '  P1 decisions and principles: chưa tới → chưa tới\n' +
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^stylesheet changed: src\/index\.css: its lengths block sets --focus-ring-width 3px and --list-row 2\.75rem; every body row of the library's table drawn with it is 2\.75rem tall, on the screens that exist too$/m. Input:
+  
+  'committed: e79d90d on design-assembly/setup, 84 file(s) the setup wrote, with the first entry of design/release-notes.md; not pushed\n'
+  
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined

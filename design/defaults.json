@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "defaults": [
+    {
+      "id": "list-row",
+      "token": "--list-row",
+      "value": "2.75rem",
+      "use": "h-(--list-row)",
+      "where": "the stylesheet's lengths block; the library's table rows take it there",
+      "source": "owner-verdicts-2026-12-04",
+      "said": "a-orders: nhận B, bổ sung chiều cao từng hàng rõ ràng hơn của A",
+      "on": "2026-12-04"
+    },
+    {
+      "id": "row-name-colour",
+      "token": "--foreground",
+      "use": "text-foreground",
+      "where": "the floor's own colour of text; the gate holds the name of a row in it",
+      "source": "owner-verdicts-2026-12-04",
+      "said": "Tôi đổi a-customers: nhận A, nhưng phần màu chữ tên khách hàng nên màu trung tính đen.",
+      "on": "2026-12-04"
+    },
+    {
+      "id": "search-and-filters",
+      "use": "A list's search and its filters are clearly apart, so a person tells at a glance which narrows by words and which by values: the search is one field of its own, named as a search; the filters stand together as their own group, never drawn like the search, and say which are on",
+      "where": "the rules page, its section «The same on every screen»",
+      "source": "owner-verdicts-2026-12-05",
+      "said": "Tôi chọn A, nhưng hệ thống filter nên bố trí lại ví dụ như hiện tại màn A khó phân biệt giữa filer và search",
+      "on": "2026-12-05"
+    },
+    {
+      "id": "focus-ring-width",
+      "token": "--focus-ring-width",
+      "value": "3px",
+      "use": "ring-(length:--focus-ring-width)",
+      "where": "the stylesheet's lengths block",
+      "source": "library",
+      "said": "the width of the floor library's own focus ring (ring-3)"
+    }
+  ]
+}

@@ -21,6 +21,7 @@ import {
 import { parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
 import { withRecordLayout } from "../templates/tools/design-assembly/patterns.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -96,7 +97,7 @@ const SCREEN = [
 const own = (file) => readFileSync(path.join(ROOT, file), "utf8");
 const floor = (extra = {}) =>
   folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "components.json": own("components.json"),
     "src/components/ui/table.tsx": own("src/components/ui/table.tsx"),

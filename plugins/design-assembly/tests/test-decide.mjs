@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import { parseAnswers, report, sheet, WAITING_LIST } from "../scripts/decide.mjs";
 import { status } from "../scripts/status.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -60,7 +61,11 @@ const empty = () => {
 let proposed = null;
 function build() {
   const dir = empty();
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   put(dir, "Makefile", text(ROOT, "Makefile"));
   const choices = {
     context: { product_type: "application", conformance_level: "AA" },

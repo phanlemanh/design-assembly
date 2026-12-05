@@ -466,7 +466,7 @@ function main(args) {
   stdout.write(
     call.json
       ? `${JSON.stringify(result, null, 2)}\n`
-      : `structure: ${result.replaced > 0 ? "replaced" : "wrote"} ${result.row.entity} × ${result.row.task} (${result.row.surface}, ${result.row.mode}) in ${result.file}\n${result.follows ? `how a record opens follows the owner's words: wrote ${result.follows.join(", ")}; run the guide again to write the rules page and the record sheet's page\n` : ""}`,
+      : `structure: ${result.replaced > 0 ? "replaced" : "wrote"} ${result.row.entity} × ${result.row.task} (${result.row.surface}, ${result.row.mode}) in ${result.file}\n${result.follows ? `how a record opens follows the owner's words: wrote ${result.follows.join(", ")}; the plugin's scripts/structure-record.mjs applies the guide at once; called here, run the guide (/design-assembly:new) to write the rules page and the record sheet's page\n` : ""}`,
   );
   return 0;
 }

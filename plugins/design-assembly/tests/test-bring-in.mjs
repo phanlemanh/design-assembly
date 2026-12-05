@@ -42,6 +42,7 @@ import { specimenPlan } from "../scripts/specimen.mjs";
 import { TOOL_COPY } from "../scripts/stamp.mjs";
 import { readWaiting, rowProblems } from "../templates/tools/design-assembly/waiting.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { DESIGN_MD, TOKENS, VARIABLES } from "./helpers/bring-in-samples.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -66,7 +67,11 @@ const cli = (...args) => spawnSync(execPath, [BRING_IN, ...args], { encoding: "u
 // A repository whose owner settled the colour, the type scale and the corner radius.
 function settledRepo() {
   const dir = empty();
-  put(dir, "src/index.css", withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")));
+  put(
+    dir,
+    "src/index.css",
+    withoutLengths(withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"))),
+  );
   put(
     dir,
     "design/blueprint.json",

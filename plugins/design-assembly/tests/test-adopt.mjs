@@ -16,6 +16,7 @@ import { parseColor } from "../templates/tools/design-assembly/color.mjs";
 import { parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
 import { loadStyles, resolve } from "../templates/tools/design-assembly/styles.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -43,7 +44,7 @@ const own = (file) => readFileSync(path.join(ROOT, file), "utf8");
 // guard tool and its browser test.
 function floor(extra = {}) {
   return folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "eslint.config.js": own("eslint.config.js"),
     "tools/design_guards.mjs": own("tools/design_guards.mjs"),
@@ -398,7 +399,7 @@ test("the guide does not write over adopted values unless a person says to repla
 });
 
 test("the guide does not write over a primary color role that has a hue of its own", () => {
-  const css = withoutBlock(own("src/index.css")).replace(
+  const css = withoutLengths(withoutBlock(own("src/index.css"))).replace(
     /(:root \{[^}]*?--primary: )[^;]+;/,
     "$1#0246ff;",
   );
@@ -695,7 +696,7 @@ test("spec 0026: at the root of a workspace adopting writes one design folder, i
       tailwind: { css: "src/styles/globals.css" },
       aliases: { components: "@/components", ui: "@/components/ui" },
     }),
-    "packages/ui/src/styles/globals.css": withoutBlock(own("src/index.css")),
+    "packages/ui/src/styles/globals.css": withoutLengths(withoutBlock(own("src/index.css"))),
     "packages/ui/src/components/ui/card.tsx": CARD,
     "design/patterns/ngan-ban-ghi.md": RECORD_PAGE,
   });

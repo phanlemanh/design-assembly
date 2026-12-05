@@ -100,8 +100,10 @@ When the preview ended with `1`, follow the rule above. On a yes, run it again w
 and with the flag the `stopped:` line names. On a no, write nothing and say the repository keeps
 its copy.
 
-It never writes a ledger row a person wrote, the stylesheet, the Makefile, or a tool of the
-repository's own. It does not remove the plugin from a repository (limit `upgrade-has-no-remove`).
+It never writes a ledger row a person wrote, the stylesheet (but for the plugin's own block of
+lengths, which it adds where the repository lacks it, with `design/defaults.json` and the section of
+the rules page that names those tokens: decision 0176), the Makefile, or a tool of the repository's
+own. It does not remove the plugin from a repository (limit `upgrade-has-no-remove`).
 
 ## 4. With `--json`
 

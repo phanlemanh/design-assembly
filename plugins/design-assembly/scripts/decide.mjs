@@ -14,6 +14,7 @@
 //                        --easy-to-undo) [--item KIND:WHICH] [--conflict SOURCE ...] [--id ID]
 //                        [--on DATE]]
 //                        [--chosen --screen ID [--choice JSON ...] [--on DATE]]
+//                        [--read-from FILE [--on DATE]]
 //                        [--split] [--dry-run] [--json]
 // Exit: 0 no question waits; 1 questions wait on the owner; 2 a wrong call, answers that cannot be
 // taken, or a repository that cannot be read. On 2 nothing is written. The call is read and ended
@@ -75,12 +76,14 @@ import {
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
 import { actionRulesOf, ruleLine, withSameSection } from "./action-rules.mjs";
+import { RULES_TITLE } from "./lengths.mjs";
 import { branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { filed } from "./filed.mjs";
 import { branchOf } from "./brief-branch.mjs";
 import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
 import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
+import { readFromReport, recordReadFrom } from "./read-from.mjs";
 import { DECIDE, PERSON_CALLS } from "./audit.mjs";
 import { choiceOf, COLOR_ROLES, listedSource, valuesOf } from "./color-roles.mjs";
 import { principleOfRow } from "./principles.mjs";
@@ -966,9 +969,14 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
                       [--propose --rule RULE --to CHANGE --why SENTENCE --screen ID
                        [--shot FILE --shot FILE] [--on DATE]]
                       [--convention ID --where FILE:LINE]
+                      [--read-from FILE [--on DATE]]
                       [--split] [--dry-run] [--json]
 
   --only     Narrow the sheet, the data and the exit code to these questions.
+  --read-from  The design file the owner picked (a saved .fig, an export of variables, a token
+             file, read as bring-in reads it): its values go into the blueprint's foundations as
+             read from it (read_from, read), never as anyone's answer, and the guide applies them.
+             The decision sheet does not ask them again.
   --answers  A file a person's answers were written to, one line per answer:
                ID giữ            keep it as it is recommended (or: keep)
                ID bác SENTENCE   refuse it; the sentence says what to change (or: refuse)
@@ -1072,6 +1080,7 @@ const FLAGS = {
   "--split": "switch",
   "--convention": "value",
   "--where": "value",
+  "--read-from": "value",
   "--dry-run": "switch",
   [LIMITS_FLAG]: "switch",
 };
@@ -1712,8 +1721,11 @@ function conventionCall(root, state, call) {
 // no rules page.
 function sameRulesWritten(root) {
   const page = read(root, RULES_PAGE);
-  if (page === null) return [];
-  const next = withSameSection(page, actionRulesOf(root));
+  if (page === null || !page.includes(RULES_TITLE)) return [];
+  const checks = JSON.parse(read(root, THEME_FILE) ?? "{}")?.checks ?? {};
+  const next = withSameSection(page, actionRulesOf(root), {
+    asking: Object.hasOwn(checks, "decision-sheet"),
+  });
   return next === page ? [] : writeFiles(root, { [RULES_PAGE]: next }, false);
 }
 
@@ -1841,7 +1853,29 @@ function main(args) {
   const splitting = call.flags["--split"] === true;
   const choosing = call.flags["--chosen"] === true;
   const proposing = call.flags["--propose"] === true;
+  // The owner picked a design file: its values are recorded as read from it, then applied.
+  const readingFrom = call.flags["--read-from"];
   const recording = call.flags["--convention"] !== undefined;
+  if (readingFrom !== undefined) {
+    if ([answering, asking, splitting, choosing, proposing, recording].some(Boolean)) {
+      return refuse("--read-from records a design file's values: give it alone", USAGE);
+    }
+    if (call.flags["--by"] !== undefined) {
+      return refuse("--by says who answered; values read from a file are nobody's answer", USAGE);
+    }
+    const on = call.flags["--on"] ?? today();
+    if (!isDay(on)) return refuse(`--on ${on} is not a day written YYYY-MM-DD`, USAGE);
+    const result = recordReadFrom(call.target, readingFrom, {
+      on,
+      dryRun: call.flags["--dry-run"] === true,
+    });
+    return finish({
+      json: call.json,
+      result,
+      text: readFromReport(result),
+      work: result.applied === false,
+    });
+  }
   if ([answering, asking, splitting, choosing, proposing, recording].filter(Boolean).length > 1) {
     return refuse(
       "answering, asking, declaring, proposing, recording a rule and splitting are six calls: give one of --answers, --ask, --chosen, --propose, --convention, --split",

@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { specimenPlan } from "../../scripts/specimen.mjs";
 import { withoutBlock } from "../../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../../scripts/lengths.mjs";
 import { DESIGN_MD, TOKENS, VARIABLES } from "./bring-in-samples.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -39,7 +40,11 @@ const put = (dir, file, text) => {
 function repository(made, settled) {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "design-bring-in-kinds-")));
   made.push(dir);
-  put(dir, "src/index.css", withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")));
+  put(
+    dir,
+    "src/index.css",
+    withoutLengths(withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"))),
+  );
   if (settled) {
     const foundations = {
       status: "decided",

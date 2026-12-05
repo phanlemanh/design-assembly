@@ -22,6 +22,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { beforeLengths } from "./lengths-shift-0.125.0.mjs";
 import { beforeRoleCards } from "./role-cards-shift-0.124.0.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -128,8 +129,9 @@ function beyondLine(line, answered) {
 // `answered` is the sample kind the text was printed for, or the answered gained decisions with
 // their states; without it, only the gained decisions with no row are taken back.
 export function beforeCoreShift(given, answered = []) {
-  // The guided repository's colour roles, answered on the sheet since 0.124.0, are put back first.
-  const text = beforeRoleCards(given, answered);
+  // The guide's line of design/defaults.json (0.125.0) and the guided repository's colour roles,
+  // answered on the sheet since 0.124.0, are put back first.
+  const text = beforeRoleCards(beforeLengths(given), answered);
   if (typeof text !== "string" || coreCount() !== CORE_SHIFT.to) return text;
   const back = typeof answered === "string" ? (ANSWERED_BY_KIND[answered] ?? []) : answered;
   const t = tally(back);

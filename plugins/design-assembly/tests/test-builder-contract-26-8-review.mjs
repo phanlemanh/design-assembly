@@ -227,9 +227,13 @@ test("26.8 review, 3: upgrade writes the section «The same on every screen» in
   const after = rulesOf(dir);
   assert.match(after, /^## The same on every screen$/m);
   assert.match(after, /search and its filters are clearly apart/);
-  // The rest of the page is kept as it was.
+  // The rest of the page is kept as it was; from 0.124.0 the upgrade also adds the setup's
+  // «Lengths and defaults» (decision 0176) at the end, which the section is written beside.
+  assert.match(after, /\n## Lengths and defaults\n[\s\S]*$/);
   assert.equal(
-    after.replace(/\n## The same on every screen\n[\s\S]*?\n\n(?=## )/, "\n"),
+    after
+      .replace(/\n## The same on every screen\n[\s\S]*?\n\n(?=## )/, "\n")
+      .replace(/\n## Lengths and defaults\n[\s\S]*$/, ""),
     `${page.slice(0, start)}${page.slice(end + 1)}`,
   );
 });

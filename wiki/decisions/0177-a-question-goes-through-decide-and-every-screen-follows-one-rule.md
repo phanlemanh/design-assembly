@@ -72,6 +72,12 @@ Lượt đo lại 26.7 (ghi chép ca c, ca d và bài soát độc lập ở `~/
 - **Gu chủ repo 2026-12-05.** Nguồn `owner-verdicts-2026-12-05` trong `references/standard-decisions.json` giữ nguyên văn
   hai lời; `search-filter-pagination` nhận nguồn ấy; trang luật mọi repo nói ô tìm và nhóm lọc tách rõ, kèm «(the owner's
   words, 2026-12-05)».
+- **Một chỗ cho mặc định của chủ repo (gặp 0176).** Lời ấy cũng là một dòng `search-and-filters` trong
+  `design/defaults.json`, cạnh hai mặc định 2026-12-04 của bước thiết lập, cùng một câu với trang luật
+  (`scripts/lengths.mjs`); nó không có độ dài nên không có token. Mục «The same on every screen» có ở mọi repo, kể cả repo
+  mà cổng không giữ phiếu quyết định: ở đó mục chỉ có lời lọc và tìm, hai luật thì không (chúng quyết qua phiếu ấy).
+  `upgrade` viết mục ấy lên trang luật như chính lần nâng cấp đã viết tới đó, nên mục «Lengths and defaults» của 0176 còn
+  nguyên; trang luật không do plugin viết thì để yên.
 
 ## Consequences
 
@@ -86,5 +92,8 @@ Lượt đo lại 26.7 (ghi chép ca c, ca d và bài soát độc lập ở `~/
 - Bài soát độc lập của nhánh (duyệt kèm sửa) tìm ra chín điểm trên; phép thử ở
   `plugins/design-assembly/tests/test-builder-contract-26-8-review.mjs`, lượt đỏ ở
   `docs/trials/item-26-8-contract-review-tests-red-run.txt`.
+- Hợp nhất với 0176: phép thử một lần nâng cấp viết cả hai mục và mặc định có ở tuyến mới, adopt và upgrade ở
+  `plugins/design-assembly/tests/test-builder-contract-26-8-merge.mjs` và `test-setup-faults-26-8.mjs`, lượt đỏ ở
+  `docs/trials/item-26-8-contract-merge-tests-red-run.txt`.
 - Thiết lập chưa tự tìm luật của repo: người dựng đầu tiên gặp nút chính hay việc bị cấm tìm và ghi. Đo lại 26.8 nên
   xem bản P ở ca c có ghi `--convention` từ `docs/design.md` không.

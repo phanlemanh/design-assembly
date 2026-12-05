@@ -46,6 +46,7 @@ import {
   THRESHOLDS,
   withoutBlock,
 } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { briefRepository, BUILT } from "./helpers/brief-repo.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -55,7 +56,9 @@ const LAYERS = reference("layers.json").layers;
 const STARTERS = reference("source-colors.json").starters.map((item) => item.color);
 const TONES = reference("status-tones.json").tones;
 // The floor this plugin serves, as the sample application has it before any guide ran.
-const FLOOR_CSS = withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"));
+const FLOOR_CSS = withoutLengths(
+  withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")),
+);
 const MODES = [
   { name: "light", scope: ":root", dark: false },
   { name: "dark", scope: ".dark", dark: true },
@@ -329,7 +332,8 @@ test("pure grey: every neutral role is written in both modes without a hue, ever
   const done = green(dir);
   assert.doesNotMatch(done.stdout, /not checked until the owner answers/);
   // The floor's own part is not touched.
-  assert.equal(withoutBlock(text(dir, "src/index.css")), FLOOR_CSS);
+  // The lengths block of the plugin (decision 0176) stands apart from the floor's own part.
+  assert.equal(withoutLengths(withoutBlock(text(dir, "src/index.css"))), FLOOR_CSS);
 });
 
 test("grey leaning to the source colour: every neutral role takes the source's hue, and follows it when it changes", () => {
@@ -694,7 +698,8 @@ test("adopt on a repository adopted before changes no value, leaves the gate gre
   assert.equal(upgraded.status, 0, upgraded.stderr || upgraded.stdout);
   const again = run(script("adopt.mjs"), "--target", dir);
   assert.ok([0, 1].includes(again.status), again.stderr);
-  assert.equal(text(dir, "src/index.css"), stylesheet);
+  // Upgrade adds the plugin's lengths block (decision 0176); no other byte of the stylesheet moves.
+  assert.equal(withoutLengths(text(dir, "src/index.css")), stylesheet);
   green(dir);
   const asked = fullStatus(dir).waiting.filter((item) => item.id.startsWith("color-roles-"));
   for (const id of ["color-roles-neutral", "color-roles-status"]) {

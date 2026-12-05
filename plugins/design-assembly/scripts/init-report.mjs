@@ -4,6 +4,8 @@
 // every file it writes, each plug from outside with where it stands and its next step, what the
 // machine said, what the repository declares, what the setup chose alone, what was kept as a team
 // wrote it, what whoever opens the repository next does, and the commands to run next.
+import { lengthsLine } from "./setup-lengths.mjs";
+
 const PAD = 22;
 
 const plugLine = (plug) => {
@@ -107,6 +109,9 @@ export function report(result) {
     ...(result.files.length > 0
       ? [`${verb}:`, ...result.files.map((file) => `  ${file.change} ${file.path}`)]
       : [`${verb}: nothing`]),
+    ...(result.lengths
+      ? [lengthsLine(result.lengths, result.dry_run ? "would change" : "changed")]
+      : []),
     "plugs:",
     ...result.plugs.map(plugLine),
     "on this machine:",
@@ -138,9 +143,15 @@ export function finishReport(committed) {
   const lines = [
     `committed: ${committed.commit} on ${committed.branch}, ${committed.files.length} file(s) the setup wrote${committed.release_notes ? `, with the first entry of ${committed.release_notes}` : ""}; not pushed`,
   ];
+  if (committed.lengths) lines.push(lengthsLine(committed.lengths, "changed"));
+  if ((committed.by_hand ?? []).length > 0) {
+    lines.push(
+      `also committed: ${committed.by_hand.join(", ")}: changed during the setup by no command of the plugin, so the setup's own`,
+    );
+  }
   if (committed.left_out.length > 0) {
     lines.push(
-      `left out: ${committed.left_out.join(", ")}: changed outside the setup, so not in its commit`,
+      `left out: ${committed.left_out.join(", ")}: changed before the setup started, so not in its commit`,
     );
   }
   return `${lines.join("\n")}\n`;

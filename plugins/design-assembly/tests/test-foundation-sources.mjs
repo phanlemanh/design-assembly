@@ -21,6 +21,7 @@ import {
   sourceProblems,
 } from "../templates/tools/design-assembly/template-sources.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { ownFrameOf } from "../scripts/foundation.mjs";
 import {
   ADOPT,
@@ -90,7 +91,7 @@ const workspace = (extra = {}) =>
       tailwind: { css: "src/styles/globals.css" },
       aliases: { components: "@/components", ui: "@/components/ui" },
     }),
-    "packages/ui/src/styles/globals.css": withoutBlock(own("src/index.css")),
+    "packages/ui/src/styles/globals.css": withoutLengths(withoutBlock(own("src/index.css"))),
     "packages/ui/src/components/ui/button.tsx": own("src/components/ui/button.tsx"),
     ...extra,
   });

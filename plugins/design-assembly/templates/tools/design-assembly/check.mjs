@@ -272,7 +272,8 @@ const KINDS = {
           : {}),
       };
       // The typeface and the colour roles came later: an answer the blueprint gives and nothing
-      // applied is not in force. `follows` is what the guide derives from the words, not an answer.
+      // applied is not in force. `follows` is what the guide derives from the words, not an answer;
+      // `primaryHover` is what the library's button paints on hover, the repository's, not an answer.
       const later = [
         "unreviewed",
         "textFont",
@@ -289,7 +290,7 @@ const KINDS = {
           ? JSON.stringify(Object.entries(value).sort())
           : String(value);
       const differs = [...new Set([...Object.keys(applied), ...later])]
-        .filter((key) => key !== "follows")
+        .filter((key) => !["follows", "primaryHover"].includes(key))
         .filter((key) => said(answers[key]) !== said(appliedSaid[key]));
       if (differs.length === 0) return null;
       const shown = (value) =>

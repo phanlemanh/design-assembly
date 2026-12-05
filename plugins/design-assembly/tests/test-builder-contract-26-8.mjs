@@ -245,5 +245,5 @@ test("26.8, 4: the owner's words of 2026-12-05 are a source of the plugin, and t
   }
   const page = rulesOf(workspace());
   assert.match(page, /search and its filters are clearly apart/);
-  assert.match(page, /\(the owner's words, 2026-12-05\)/);
+  assert.match(page, /\(the owner's words, 2026-12-05; `design\/defaults\.json`\)/);
 });

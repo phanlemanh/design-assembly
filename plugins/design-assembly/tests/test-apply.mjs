@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -44,7 +45,7 @@ function repository(content = blueprint()) {
   made.push(dir);
   mkdirSync(path.join(dir, "src"));
   mkdirSync(path.join(dir, "design"));
-  const css = withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"));
+  const css = withoutLengths(withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")));
   writeFileSync(path.join(dir, "src/index.css"), css);
   writeFileSync(path.join(dir, "Makefile"), readFileSync(path.join(ROOT, "Makefile"), "utf8"));
   writeFileSync(path.join(dir, "design/blueprint.json"), JSON.stringify(content, null, 2));

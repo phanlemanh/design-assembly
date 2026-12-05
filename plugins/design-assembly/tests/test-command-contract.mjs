@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { EXIT, readCall } from "../scripts/command.mjs";
 import { treeHash } from "../scripts/stamp.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 import { passingFloor, roleWords } from "./helpers/answered-roles.mjs";
 import { fakePath } from "./helpers/init-repo.mjs";
@@ -203,7 +204,7 @@ const BUILD = {
   // The real floor of this repository: its stylesheet without the generated block.
   floor() {
     const dir = empty();
-    put(dir, "src/index.css", withoutBlock(text(ROOT, "src/index.css")));
+    put(dir, "src/index.css", withoutLengths(withoutBlock(text(ROOT, "src/index.css"))));
     put(dir, "Makefile", text(ROOT, "Makefile"));
     return dir;
   },

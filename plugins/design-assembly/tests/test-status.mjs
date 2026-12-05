@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { readCapabilities, socketsOf } from "../scripts/capabilities.mjs";
 import { fullStatus, report, STAMP, status, treeHash } from "../scripts/status.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 import { passingFloor, roleWords } from "./helpers/answered-roles.mjs";
 
@@ -57,7 +58,11 @@ const empty = () => {
 // The floor of the sample application, kept with a muted text that reaches the threshold.
 function floor() {
   const dir = empty();
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   put(dir, "Makefile", text(ROOT, "Makefile"));
   return dir;
 }

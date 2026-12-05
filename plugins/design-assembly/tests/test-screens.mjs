@@ -26,6 +26,7 @@ import {
   STARTER_WIDTHS,
 } from "../templates/tools/design-assembly/screens.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -109,7 +110,7 @@ const STATES = JSON.stringify({ version: 1, required: CORE_STATES, exempt: {} })
 const own = (file) => readFileSync(path.join(ROOT, file), "utf8");
 const floor = (extra = {}) =>
   folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "src/screens.ts": REGISTRY,
     "src/pages/List.tsx": SOURCE,

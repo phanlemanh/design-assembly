@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { find, wordsOf } from "../scripts/find.mjs";
 import { ADAPTER_KINDS, adapterOf } from "../templates/tools/design-assembly/adapters/index.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -397,7 +398,9 @@ function olderTool() {
   assert.equal(archive.status, 0, String(archive.stderr));
   assert.equal(spawnSync("tar", ["-x", "-C", old], { input: archive.stdout }).status, 0);
   const dir = repo({
-    "src/index.css": withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")),
+    "src/index.css": withoutLengths(
+      withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")),
+    ),
     Makefile: readFileSync(path.join(ROOT, "Makefile"), "utf8"),
   });
   const choices = {

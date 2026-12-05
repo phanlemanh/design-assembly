@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { LEDGER, readLedger } from "../templates/tools/design-assembly/ledger.mjs";
+import { DEFAULTS_FILE, SEARCH_AND_FILTERS } from "./lengths.mjs";
 import {
   CONVENTION,
   isConvention,
@@ -34,9 +35,9 @@ const SUBJECT = {
 };
 
 // The owner's taste of 2026-12-05 on the orders list of the sample application: «khó phân biệt
-// giữa filer và search» (standard-decisions.json, owner-verdicts-2026-12-05).
-const FILTER_AND_SEARCH =
-  "A list's search and its filters are clearly apart, so a person tells at a glance which narrows by words and which by values: the search is one field of its own, named as a search; the filters stand together as their own group, never drawn like the search, and say which are on (the owner's words, 2026-12-05).";
+// giữa filer và search» (standard-decisions.json, owner-verdicts-2026-12-05). Its words are kept
+// once, among the owner's defaults of design/defaults.json, and said here as they are there.
+const FILTER_AND_SEARCH = `${SEARCH_AND_FILTERS} (the owner's words, 2026-12-05; \`${DEFAULTS_FILE}\`).`;
 
 const lineAt = (root, where) => {
   const at = /^(.+):(\d+)$/.exec(where);
@@ -126,21 +127,23 @@ export function ruleLine(id, rule) {
   return `${subject} is not decided for this repository yet. First look for the repository's own rule, in its design pages and rules: where one is written, record it with \`/design-assembly:decide --convention ${id} --where FILE:LINE\` and follow it. Where none is written, ask the owner once, before you build it: \`/design-assembly:decide --ask "QUESTION" --recommend TEXT --because TEXT --hard-to-undo --item decision:${id}\`. Never choose it for the owner.`;
 }
 
-// The items of the section, in order: the owner's taste for a list, then the two rules.
-export const sameItems = (rules = {}) => [
+// The items of the section, in order: the owner's taste for a list, then the two rules. Where the
+// repository's gate holds no decision sheet, the two rules are not settled through it, and the
+// section says the owner's taste alone.
+export const sameItems = (rules = {}, { asking = true } = {}) => [
   FILTER_AND_SEARCH,
-  ...OWNER_RULES.map((id) => ruleLine(id, rules[id] ?? null)),
+  ...(asking ? OWNER_RULES.map((id) => ruleLine(id, rules[id] ?? null)) : []),
 ];
 
 // The section as the rules page writes it.
-const sectionText = (rules) =>
-  [`## ${SAME_SECTION}`, "", ...sameItems(rules).map((item) => `- ${item}`)].join("\n");
+const sectionText = (rules, how) =>
+  [`## ${SAME_SECTION}`, "", ...sameItems(rules, how).map((item) => `- ${item}`)].join("\n");
 
 // The rules page with the section as the ledgers say it now: the section replaced where the page
 // has it, else put where the page writes it, before what to do after a change. The rest of the page
 // is kept as it is, so a command that settles a rule brings the page along without the guide.
-export function withSameSection(page, rules) {
-  const text = sectionText(rules);
+export function withSameSection(page, rules, how = {}) {
+  const text = sectionText(rules, how);
   const at = page.indexOf(`\n## ${SAME_SECTION}\n`);
   if (at !== -1) {
     const end = page.indexOf("\n\n## ", at + 1);
