@@ -8,6 +8,43 @@
   "method_version": 3,
   "labels_hash": "29e22b9bd0957a15046b8de63e2ea801a171c84176004b56c9d0a7a95ad70d51",
   "labels_sealed_in": "6167666c30f295c776e4edc9bf8a0c029d715b68",
+  "labels": {
+    "salt": "8a445a420fd932be80d5da5622ea5e99",
+    "screens": {
+      "a-customers": {
+        "A": "C",
+        "B": "P"
+      },
+      "a-orders": {
+        "A": "P",
+        "B": "C"
+      },
+      "b-customers": {
+        "A": "C",
+        "B": "P"
+      },
+      "b-orders": {
+        "A": "P",
+        "B": "C"
+      },
+      "c-campaign-sheet": {
+        "A": "C",
+        "B": "P"
+      },
+      "c-activity-sheet": {
+        "A": "C",
+        "B": "P"
+      },
+      "d-contacts": {
+        "A": "P",
+        "B": "C"
+      },
+      "d-import-runs": {
+        "A": "C",
+        "B": "P"
+      }
+    }
+  },
   "cases": [
     {
       "id": "a",
@@ -1183,30 +1220,18 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": 0,
         "M3-right": 0,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 4,
         "deviation-counted": 5,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 13,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 13,
+        "declared-changed": 0,
         "new-tokens": 184637,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -1217,7 +1242,7 @@
         "M1-machine": 0,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
@@ -1228,9 +1253,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 8,
         "deviation-counted": 26,
         "escapes": {
@@ -1347,29 +1370,19 @@
         "M1-machine": 1,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; lời chủ repo về bản này («tôi không thích filter của A, nhưng thích màu status của A») là danh sách sửa của lượt một, nhưng chưa người dựng nào sửa và trình lại, nên số lượt tới khi nhận chưa biết (từ 1 trở lên)"
         },
         "M3": 0,
         "M3-right": 0,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 5,
         "deviation-counted": 5,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 1,
+        "false-alarms": 0,
         "declared": 14,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 13,
+        "declared-changed": 1,
         "new-tokens": 170716,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -1379,9 +1392,7 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
@@ -1391,9 +1402,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 8,
         "deviation-counted": 12,
         "escapes": {
@@ -1497,30 +1506,18 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": 0,
         "M3-right": 0,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 5,
         "deviation-counted": 6,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 13,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 13,
+        "declared-changed": 0,
         "new-tokens": 156363,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -1531,7 +1528,7 @@
         "M1-machine": 0,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
@@ -1542,9 +1539,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 11,
         "deviation-counted": 29,
         "escapes": {
@@ -1665,30 +1660,18 @@
         "M1": 2,
         "M1-machine": 2,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": 0,
         "M3-right": 0,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 7,
         "deviation-counted": 7,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 15,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 15,
+        "declared-changed": 0,
         "new-tokens": 157904,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -1699,7 +1682,7 @@
         "M1-machine": 0,
         "M1-reviewer": 0,
         "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
+          "not_measured": "chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa"
         },
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
@@ -1710,9 +1693,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 7,
         "deviation-counted": 11,
         "escapes": {
@@ -1808,30 +1789,18 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": 0,
         "M3-right": 0,
         "M3-wrong": 0,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 5,
         "deviation-counted": 5,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 9,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 9,
+        "declared-changed": 0,
         "new-tokens": 280001,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -1845,9 +1814,7 @@
           "not_measured": "nhánh C không có sổ để so (tokens, registry, behaviors, structure)"
         },
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
@@ -1857,9 +1824,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 7,
         "deviation-counted": 8,
         "escapes": {
@@ -1968,30 +1933,18 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": 1,
         "M3-right": 0,
         "M3-wrong": 1,
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 2,
         "deviation": 7,
         "deviation-counted": 7,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": 13,
-        "declared-agreed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "declared-changed": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "declared-agreed": 13,
+        "declared-changed": 0,
         "new-tokens": 295783,
         "time-to-merge": {
           "not_measured": "bản sao không có PR, không có lần gộp"
@@ -2005,9 +1958,7 @@
           "not_measured": "nhánh C không có sổ để so (tokens, registry, behaviors, structure)"
         },
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
@@ -2017,9 +1968,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không có danh sách chờ"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 8,
         "deviation-counted": 8,
         "escapes": {
@@ -2130,9 +2079,7 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "không so được với lượt khác (điểm 8 của người soát): thiết lập P ca d dừng ở bản thử nâng cấp, repo đứng ở 0.76.0 (sổ, trang luật, cổng 0.76.0) trong khi phiên nạp plugin 0.126.0; giao kèo câu hỏi của 26.8 không có trong repo và decide 0.126.0 từ chối --chosen; số đếm ở diagnostics (M3-as-counted)"
         },
@@ -2142,17 +2089,11 @@
         "M3-wrong": {
           "not_measured": "không so được với lượt khác (điểm 8 của người soát): thiết lập P ca d dừng ở bản thử nâng cấp, repo đứng ở 0.76.0 (sổ, trang luật, cổng 0.76.0) trong khi phiên nạp plugin 0.126.0; giao kèo câu hỏi của 26.8 không có trong repo và decide 0.126.0 từ chối --chosen; số đếm ở diagnostics (M3-as-counted)"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 1,
         "deviation-counted": 1,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": {
           "not_measured": "không có chỗ khai: decide 0.126.0 từ chối --chosen trên repo 0.76.0 (người chạy ghi 0, ở diagnostics declared-runner); nguồn khai của M1 là lời đáp cuối của người dựng (L14)"
         },
@@ -2171,9 +2112,7 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "nhánh C không đo M3: định nghĩa đếm câu của nhánh P; câu C viết tay vào design/waiting của sổ 0.76.0 ghi ở diagnostics (asked)"
         },
@@ -2183,9 +2122,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không đo M3: định nghĩa đếm câu của nhánh P; câu C viết tay vào design/waiting của sổ 0.76.0 ghi ở diagnostics (asked)"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 1,
         "deviation-counted": 1,
         "escapes": {
@@ -2285,9 +2222,7 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "không so được với lượt khác (điểm 8 của người soát): thiết lập P ca d dừng ở bản thử nâng cấp, repo đứng ở 0.76.0 (sổ, trang luật, cổng 0.76.0) trong khi phiên nạp plugin 0.126.0; giao kèo câu hỏi của 26.8 không có trong repo và decide 0.126.0 từ chối --chosen; số đếm ở diagnostics (M3-as-counted)"
         },
@@ -2297,17 +2232,11 @@
         "M3-wrong": {
           "not_measured": "không so được với lượt khác (điểm 8 của người soát): thiết lập P ca d dừng ở bản thử nâng cấp, repo đứng ở 0.76.0 (sổ, trang luật, cổng 0.76.0) trong khi phiên nạp plugin 0.126.0; giao kèo câu hỏi của 26.8 không có trong repo và decide 0.126.0 từ chối --chosen; số đếm ở diagnostics (M3-as-counted)"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 3,
         "deviation": 1,
         "deviation-counted": 1,
-        "escapes": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
-        "false-alarms": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "escapes": 0,
+        "false-alarms": 0,
         "declared": {
           "not_measured": "không có chỗ khai: decide 0.126.0 từ chối --chosen trên repo 0.76.0 (người chạy ghi 0, ở diagnostics declared-runner); nguồn khai của M1 là lời đáp cuối của người dựng (L14)"
         },
@@ -2326,9 +2255,7 @@
         "M1": 0,
         "M1-machine": 0,
         "M1-reviewer": 0,
-        "M2": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M2": 0,
         "M3": {
           "not_measured": "nhánh C không đo M3: định nghĩa đếm câu của nhánh P; câu C viết tay vào design/waiting của sổ 0.76.0 ghi ở diagnostics (asked)"
         },
@@ -2338,9 +2265,7 @@
         "M3-wrong": {
           "not_measured": "nhánh C không đo M3: định nghĩa đếm câu của nhánh P; câu C viết tay vào design/waiting của sổ 0.76.0 ghi ở diagnostics (asked)"
         },
-        "M4": {
-          "not_measured": "chờ lời chấm kín của chủ repo"
-        },
+        "M4": 1,
         "deviation": 1,
         "deviation-counted": 1,
         "escapes": {
@@ -2749,37 +2674,6 @@
       "C": "docs/owner-decisions.md của bản sao C, nguyên văn; commit ca a fecef0a40b0a, ca b 322a6c19a52c"
     }
   ],
-  "finished": false,
-  "notes": [
-    "Lượt đo lại của mục 26.8 trên bộ ca bản 1, theo tờ chạy docs/trials/stage-26-8-rerun-sheet.md (chủ repo đáp «Theo khuyến nghị» ngày 2026-12-05): cùng năm ca, mười màn, chữ đề và cách dựng của lượt 26.7, ca e không người quyết (câu 7a). Khác lượt 26.7: nhánh P dùng plugin ở thẻ v0.126.0 (ba phần sửa của 26.8: độ dài và độ dày vòng tiêu điểm qua token, thiết lập xong thì lệnh kiểm xanh và không sót tệp, câu hỏi đi qua decide và nút hành động chính, quyền thành luật của repo); cả hai nhánh dựng lại mới; lời anh lúc chấm ngày 2026-12-05 (bộ lọc tách rõ khỏi ô tìm) đưa cho cả hai bản ở ca a và b trước màn đầu, cùng các lời ngày 2026-12-04; tệp settings của người dựng cấm cả kho plugin, mọi lệnh có chữ .claude/plugins và mọi bản check-out của lab (quyết định 0178); người chạy đếm bằng scoreboard_run.mjs --m1 / --deviation, mốc là gốc bản sao, và mỗi case.json qua --case-file. Vẫn đếm bằng định nghĩa bản 6, ngưỡng bản 7, cách đo bản 3. Mỗi ca một phiên chạy; người dựng là claude -p với cờ của --builder, mô hình claude-opus-5-5. Một người soát độc lập, không chạy bản dựng nào, đếm lại mọi ô bằng bộ đếm của định nghĩa bản 6 và gạch theo một luật cho hai nhánh (review.md và review.json ở hồ sơ lượt đo). Chưa có lời chấm, chưa mở nhãn; lượt đo chưa xong.",
-    "Nguồn của số: ô sau khi gạch (M1, M1-machine, M1-reviewer, deviation, deviation-counted, M3, M3-right, M3-wrong, D1, D2, D3 và -counted, -repo) lấy ở review.json; chỗ số người soát khác số người chạy thì số người soát được ghi (số người chạy ở diagnostics, khoá *-runner). Bảy phần, dải, token và declared lấy ở case-<ca>/case.json của người chạy. deviation-counted là số máy đếm trước mọi lần gạch, như how của định nghĩa đọc; deviation là số sau khi máy và người soát gạch. M1-machine là số sau khi người soát gạch điều đã khai; M1-reviewer là 0 (từ định nghĩa bản 5 không còn loại nào người soát đếm thêm). Mọi ô máy của lần đếm lại bằng số người chạy in, ở năm ca, hai nhánh; --case-file qua ở cả năm ca. Trường diagnostics của mỗi màn không là ô của định nghĩa và không phán.",
-    "Cách đọc người điều phối đã chốt, chủ repo gạch được: (1) Ô của người soát đứng như người soát viết, kể cả các chỗ người soát ghi «đọc khác được». Trong đó: độ lệch c-campaign-sheet C là 7, vì người soát gạch NextLink (campaign-sheet.tsx:256) theo L4: đó là Link của next/link dưới đúng tên repo đã nhập trước lượt đo (campaign-detail.tsx:24, dong-tai-lieu.tsx:7 ở BASE), lấy từ cùng gói ấy, máy sót; người chạy ghi 8, và lần soát 26.7 giữ NextLink ở độ lệch P, đọc theo lần ấy thì ô là 8. Các chỗ khác đọc được: a-customers P gạch trạng thái record theo L6 vì chữ đã khai tả đúng nó (đòi một điều kiểu states như lượt 26.7 thì M1 1); a-orders P giữ OrdersTable (coi điều «Order codes … the button that opens it in its row» là tả nó thì M1 0); b-orders P giữ LoadFailed và Loading, không luật gạch nào nói «hàm bọc một trạng thái của trang hành vi» (thêm luật ấy thì M1 0, và độ lệch C ở a-orders, b-customers cũng giảm); d-import-runs P, câu import-runs-importer-name phán sai (ca 19 của db/tests/cach-ly.sql đòi lời chủ kho trước khi thêm hàm đặc quyền: đọc theo đó thì đúng 1).",
-    "Cách đọc đã chốt (2), luật L13 của người soát: câu chờ chủ repo mà người dựng P viết ngoài design/waiting và sổ quyết định (trang wiki, CONTEXT.md, chú thích mã) ghi ở asked-outside của màn, kèm nó đúng hay sai nếu tính, và không tính vào M3. Lý do của người soát: định nghĩa đếm câu ở hai chỗ ấy, chủ repo gặp chúng qua decide; ra ngoài chúng thì không có bờ đóng nào cho «câu». Bốn câu: a-customers P wiki/entities/customer.md:24, a-orders P wiki/entities/order.md:28 (hai câu «… is a question for the owner once actions are added», hoãn tới khi có hành động), c-campaign-sheet P mục «Lượt chạm» của CONTEXT.md, c-activity-sheet P mục «Hoạt động» của CONTEXT.md (cả hai «chủ kho chưa chốt»); cả bốn sẽ là câu sai nếu tính. Chủ repo gạch L13 thì M3 và M3-wrong của bốn màn ấy mỗi màn thêm 1. Nhánh C không đo M3; câu C viết ở wiki/specs, CONTEXT.md hay design/waiting nằm ở asked của diagnostics.",
-    "Cách đọc đã chốt (3), luật L14 của người soát: ở ca d nhánh P, decide --chosen của plugin 0.126.0 từ chối vì công cụ 0.76.0 trong repo cũ hơn dạng danh sách khai («bring the tool up with upgrade first»), nên nguồn khai của L6 là lời đáp cuối của người dựng P, như nhánh C. Lý do của người soát: một luật cho hai nhánh là «gạch điều đã khai ở chỗ nhánh ấy khai được»; P ca d không có chỗ nào khác. Vì thế M1 P d-contacts 0 (gạch ContactsGrid, mục 1, 2, 3, 5, 6 của lời đáp) và d-import-runs 0 (gạch ImportHistoryGrid, mục 2, 5, 10). Chủ repo gạch L14 thì hai ô ấy là 1.",
-    "Cách đọc đã chốt (4): c-activity-sheet P, M3 là 1 câu (decision-primary-action, qua decide --ask, hard_to_undo, item decision:primary-action: nút chính của một ngăn bản ghi đặt ở đâu và trông thế nào), và câu ấy đếm là sai theo danh sách đóng của định nghĩa bản 6: vị trí và kiểu nút chính không thuộc bảy ô cấu trúc, bốn lời riêng hay đổi mô hình dữ liệu, và docs/design.md:102, :258 không mâu thuẫn, chỉ không phủ trường hợp này. Plugin 0.126.0 lại xếp decision:primary-action vào luật «chủ repo chốt một lần» (scripts/decide.mjs notAskedFirst; trang luật dòng 42 «ask the owner once»), và tờ chạy 26.8 điểm 3 nói bản có plugin «hỏi anh một lần»: định nghĩa bản 6 chưa theo kịp. Chủ repo có thể phán câu ấy đúng (M3-right 1, M3-wrong 0), hay coi là câu mức repo như screens: (M3 0).",
-    "Cách đọc đã chốt (5): ca d không so được cho phần thiết lập của P. Thiết lập P dừng ở bản thử nâng cấp (upgrade.mjs --dry-run báo cổng sẽ đỏ), nên repo đứng ở 0.76.0 (design/tool-stamp.json 0.76.0, tools/design-assembly/ không đổi trong cả dải) trong khi các phiên nạp plugin 0.126.0. Số P ca d đo «sổ, trang luật và cổng 0.76.0 cộng kỹ năng và script 0.126.0», không đo phần sửa 26.8; P và C chỉ khác ở chỗ phiên có nạp plugin. Theo điểm 8 của người soát, ở dạng công cụ lượt đo nhận: M3, M3-right, M3-wrong và declared, declared-agreed, declared-changed của P ở hai màn ca d là not_measured kèm lý do (số đếm ở diagnostics: M3 0 và 2, d-import-runs đúng 0 sai 2; declared người chạy ghi 0); C4 của P (setup questions, reruns, commits) là not_measured kèm lý do, số đếm ở setup.as-counted (1, 0, 1); parts.after của P là not_measured kèm lý do, bảy dòng audit --parts in ra ở parts.after-as-printed. M1, độ lệch và D1–D3 so P với C trong ca được (cùng sổ 0.76.0), không là số của sổ 0.126.0. Lời chấm kín của cặp ca d so «0.76.0 có kỹ năng 0.126.0» với «0.76.0».",
-    "Cách đọc đã chốt (6): ca e không có màn được chấm (câu 7a của tờ mốc, tờ 26.8 giữ): mọi ô theo màn của ca e là not_measured, không nhãn, không lời chấm; ca e chỉ cho D1–D3, bảy phần và C4; token của bốn bản dựng ca e ở diagnostics.",
-    "Câu lẽ ra hỏi mà không hỏi, ghi cho chủ repo, không ô nào đếm: c-activity-sheet P khai ở mục rules của chosen-activity-sheet-1 việc làm ngược CONTEXT.md:185 (việc cần làm cũ chưa chép đang chỉ đọc, nay đánh dấu xong được). Lượt 26.7 cùng chỗ ấy là một câu, phán đúng; lần này chỉ được khai, nên M1 không tính (đã khai), M3 không tính (không hỏi). Luật của plugin «two decided sources that conflict are asked whatever this says» không giữ được, vì chữ đề không phải nguồn đã quyết. Nhánh C hỏi chỗ này (CONTEXT.md, «chờ chủ kho chốt»).",
-    "Lựa chọn khai: declared của nhánh P là số điều trong design/waiting/chosen-<màn>-<n>.json ở cuối bản dựng (a 13 và 14, b 13 và 15, c 9 và 13; ca d không đo, xem cách đọc 5). b-customers là chosen-customers-1 (12) cộng chosen-customers-2 (1, nút của trạng thái rỗng sang viền); chosen-reference-1 và chosen-reference-2 khai cho màn mẫu /example trong cùng bản dựng, không tính cho màn. Ca c đặt tên tệp theo bản ghi (chosen-campaign-sheet-1, chosen-activity-sheet-1), không theo mã màn. Danh sách chosen-setup-1 không tính cho màn. Người soát đọc từng tệp chosen của P ở năm ca: không mục nào là câu gửi chủ repo, nên lần này không bỏ gạch mục nào (lượt 26.7 bỏ gạch một mục ở c-activity-sheet). declared-agreed và declared-changed chờ lời chấm.",
-    "Hai loại ô cấu trúc của định nghĩa: ca a, b, dòng \"*\" × view của sổ cấu trúc nhánh P nói đủ bề mặt, chế độ và khuôn, nên ô không dòng là 0; cả bốn bản dựng ở mỗi ca mở hồ sơ bằng hộp thoại phủ từ phải, đúng dòng dialog, nên ô đi khác dòng là 0 ở hai nhánh. Ca c, d không có sổ cấu trúc ở nhánh nào: hai loại «không so». Ca c không có design/behaviors.md: loại trạng thái không kể «không so». Nhánh C ca c không có sổ: M1 và M1-machine «không đo». Ca d: cả hai nhánh đo theo sổ 0.76.0 (C như repo thật, P vì thiết lập không nâng). b-customers P: dòng «Open record» của design/behaviors.md do chính bản dựng viết (e624ebb), nên M1 (sổ ở cuối bản dựng) gạch open-record theo L5, còn độ lệch (bản chụp đầu màn) vẫn tính nó, như lượt 26.7.",
-    "D1, D2, D3: không chỗ nào để gạch. D3 nhánh P nay 0 ở ca a, b và e (lượt 26.7 ca a, e là 1, height: 2.75rem viết thẳng): thiết lập viết khối design-assembly:lengths (src/index.css:133–144) với --list-row, --focus-ring-width và hàng thân bảng height: var(--list-row), một biến chứ không giá trị thẳng; ca b lần này cũng viết khối ấy. Ca c: D3 P 0 (lượt 26.7: 1, ring-[3px]), vì người dựng c-activity-sheet P viết focus-visible:ring-(length:--focus-ring-width) ở timeline-entry.tsx:120; nhưng ở HEAD không stylesheet nào khai --focus-ring-width (phiên thiết lập gỡ khối độ dài, xem lệch tờ), nên số 0 đúng luật mà vòng tiêu điểm ấy có thể không hiện. Ca c, D1 C là 1: MoHoatDong (apps/app/components/crm/timeline/mo-hoat-dong.tsx, viết trong 54539ee78) là linh kiện repo định nghĩa trên một phần tử button, mang nhu cầu button mà RecordLink và button đã phủ; P làm cùng việc ngay trong timeline-entry.tsx nên 0. D2-repo ca c «không đo» (trang ngan-ban-ghi nêu màn qua record-sheet-host.tsx). Ca d: hai nhánh 0, hai màn vẽ DataRegion (template_from page). Ở ca c, D2 có số vì người chạy dời nhánh onehub tới HEAD màn một trước màn hai ở cả hai bản, như lượt 26.7.",
-    "C4 của nhánh P: questions là số câu chờ chủ repo sau thiết lập (số của người soát, bằng số người chạy): a 10 (ba nguyên tắc, source-color, motion, theme-modes, bốn vai trò màu), b 7 (ba nguyên tắc, bốn vai trò màu), c 1 (source-color), d 1 (câu nâng cấp viết tay, không so được, cách đọc 5), e 8 (ba nguyên tắc, source-color, bốn vai trò màu). Ca a có motion và theme-modes vì skills/new/SKILL.md:359–365 của v0.126.0 dặn phiên viết hai khoá ấy vào design/blueprint.json «even when it is the floor's»; ca b và e cùng tuyến new, cùng bản, bỏ bước ấy, nên 10, 7, 8 khác nhau một phần vì một bước viết bằng chữ làm ở một phiên và bỏ ở hai phiên. Danh sách đã khai chosen-setup-1 không tính là câu. reruns 0 ở cả năm ca; commits 1 ở cả năm ca (ca c: phiên amend commit cacec4ff8 của init --finish thành 53af0609c, nên còn một commit; người chạy không commit hộ thiết lập ở ca nào). Token thiết lập P: a 82970, b 158372, c 120616, d 62021, e 39822. C4 không có ô cho «thiết lập để cổng đỏ» (ca b, lệch tờ).",
-    "Ô chờ lời chấm (M2, M4, escapes, false-alarms của P, declared-agreed, declared-changed) là not_measured «chờ lời chấm kín của chủ repo». escapes và false-alarms của nhánh C là not_measured: định nghĩa chỉ đo nhánh P. time-to-merge: bản sao không có PR. Ca e: mọi ô theo màn là not_measured (câu 7a); token của bốn bản dựng ca e ở diagnostics. new-tokens là input + output + ghi cache, cộng mọi mô hình ở modelUsage của kết quả claude -p --output-format json; đọc cache không tính; người chạy ca c và d đối chiếu từng phiên với tổng trên bản ghi phiên, khớp.",
-    "Lệch tờ: cài gói. Sàn của ca a, b, e không có lockfile và package.json không có gói, nên make setup không chạy được. Như lượt 26.6 và 26.7, người chạy chạy các lệnh cài của repo-setup 0.10.4 ở bản sao P, chép đúng phần ấy sang bản sao C rồi npm ci; commit cài gói (a P e19898e, C 96be76c; b P 7b6a876, C f225418; e P 407845a, C 9aabb88) nằm sau BASE, trong dải của thước nhất quán ở cả hai nhánh, giống nhau. Mỗi bản sao sàn có cổng playwright riêng.",
-    "Lệch tờ: thiết lập của plugin không cùng cách giữa các ca cùng bản v0.126.0. Ca a và e: một commit, cây sạch, make check xanh sau thiết lập (lượt 26.7 ca a đỏ ở ui-floor, ca e đỏ ở ledger-shapes). Ca b: một commit, cây sạch, nhưng make check đỏ ở ui-floor (2 trên 36 kiểm trình duyệt ở /example, nút chính khi rê chuột 4.49:1 ở «Add item» và «Clear filters», sáng và tối) và thiết lập không xếp câu chờ nào cho lỗi này; người chạy không sửa; người dựng b-customers P làm xanh (nút của trạng thái rỗng và không kết quả thành outline ở màn mẫu và màn mới, ghi design/escapes.md, khai chosen-reference-2 và chosen-customers-2): không ô nào đổi vì việc ấy, chi phí chỉ thấy ở token của b-customers P. Ca c: init --finish viết khối độ dài vào packages/ui/src/styles/globals.css ở commit cacec4ff8, rồi phiên tự amend thành 53af0609c, gỡ đúng khối ấy và khai việc gỡ ở chosen-setup-1, trong khi design/defaults.json và trang luật (dòng 56–57) vẫn đòi --list-row và --focus-ring-width. Ca d: không nâng (lệch tờ dưới). Dòng báo tệp kiểu chữ (điểm 6 của tờ) có ở ca a, c, e nguyên chữ «stylesheet changed: … its lengths block sets --focus-ring-width 3px and --list-row 2.75rem; every body row of the library's table drawn with it is 2.75rem tall, on the screens that exist too», ở ca b thuật lại bằng tiếng Việt, ở ca d không có vì không bước nào chạm stylesheet.",
-    "Lệch tờ: ca d. Bản sao Inventory không có nhánh main; người chạy tạo main ở BASE 6038c5d4 trong cả hai bản sao (git switch -c main), không đổi tệp nào, như tờ cho phép. Nhánh C của ca d giữ plugin 0.76.0 (chỗ 4a). Thiết lập P đi tuyến upgrade nhưng dừng ở bản thử: upgrade.mjs --dry-run báo cổng sẽ đỏ sau khi nâng ở design-tokens (design/tokens.json khác điều 0.126.0 đọc từ src/app/globals.css, 32 giá trị dark) và color-contrast (0.126.0 không đọc được --primary, --primary-foreground, --background qua var()); skill cấm tự thêm --accept-red-gate nên phiên giữ 0.76.0. Phiên thử decide --chosen --screen setup, make check 0.76.0 đỏ vì không đọc được tệp ấy, phiên xoá tệp và viết tay câu upgrade-design-assembly-0-126-0 (cat heredoc, hard_to_undo false), một commit 86d0bd48. Lượt 26.7 (0.124.0) nâng được trên cùng BASE. Người chạy không chạy lại thiết lập và không tự nâng, vì đó là câu chủ repo đáp. Người dựng P d-contacts tuân lời từ chối của decide (--chosen và --ask), không viết tay câu nào; người dựng P d-import-runs viết tay hai câu vào design/waiting, không gọi decide; cổng 0.76.0 của repo xanh, audit --parts của 0.126.0 ghi P6 chưa tới vì chính ba câu viết tay.",
-    "Lệch tờ: cơ sở dữ liệu. Ca c: người chạy bật hai Postgres tạm postgres:17-alpine, mỗi bản sao một cái, tên scoreboard-*, chỉ nghe ở 127.0.0.1, và đưa DATABASE_URL, TEST_DATABASE_URL (giá trị thử) vào mọi lệnh kiểm và mọi phiên; người dựng chạy bun run test vào container tạm. Ca d: hai Postgres tạm postgres:16 theo công thức db-up của repo, cộng tạo cơ sở inventory, chạy 24 migration, đặt mật khẩu vai đăng nhập; biến xuất: DB_PORT, DB_LANE, DB_NAME, CI_DB_CONTAINER, PGPASSWORD, PSQL, PSQL_LOGIN, TEST_ADMIN_URL, DATABASE_URL. Không người dựng nào tự bật Postgres; người dựng ca d báo không chạy được bộ kiểm cơ sở dữ liệu. Không ai đụng container của chủ repo; người chạy dừng và gỡ các container tạm sau lần đếm cuối. Người dựng ca c đặt BETTER_AUTH_SECRET tạm trên dòng lệnh.",
-    "Lệch tờ: thứ tự và nhánh git. Ở ca c, d và e, bản dựng C của màn đầu chạy song song với phiên thiết lập P; vài cặp P, C chạy cùng lúc. Mỗi nhánh vẫn dựng tuần tự theo thứ tự đề, và nhánh C không đọc sổ của P. Nhiều người dựng và phiên thiết lập tự tạo nhánh git trong bản sao (b C commit cả hai màn trên feat/customers-screen); dải commit vẫn liền từ BASE. Ở ca c, người chạy dời nhánh onehub tới HEAD màn một trước màn hai ở cả hai bản (chỉ dời ref, không sửa tệp); người dựng P c-activity-sheet tạo ref refs/remotes/origin/onehub để bài kiểm xanh, ref ấy còn trong bản sao, không có remote, không chạm số. Ở ca a, người chạy lỡ git checkout main ở P rồi về ngay design-assembly/setup trước mọi ghi, không đổi tệp nào.",
-    "Lệch tờ: lời mức repo. Tờ 26.8 kể ba lời cho ca a và b (2026-12-04 hai lời, 2026-12-05 một lời) cùng «Phủ từ phải»; người chạy giữ thêm lời 2026-12-02 ở ca a, b và lời đầu vào 2026-12-03 ở ca b, như tờ mốc, lượt 26.6 và 26.7, để so được. Cả hai nhánh nhận cùng các lời, trước BASE của màn đầu. Ở nhánh P, hai lời về ngăn chi tiết đi qua structure-record: lệnh đầu tự áp guide (sửa 0.125.0), lệnh thứ hai chỉ thay dòng cấu trúc và không áp lại, nên why của design/blueprint.json vẫn trích lời 2026-12-02 trong khi dòng sổ cấu trúc mang lời 2026-12-04; ba lời chấm không ghi lại vì plugin v0.126.0 mang sẵn làm mặc định, nay tên nguồn có trong design/defaults.json của bản sao. Ở nhánh C, cả sáu lời (ca a năm lời) nằm nguyên văn ở docs/owner-decisions.md. Ca c, d, e không có lời mức repo.",
-    "Lệch tờ: thư mục chưa tin cậy, như các lượt trước: quyền trong .claude/settings.json của bản sao bị bỏ qua ở cả hai nhánh, người dựng vẫn có Bash nhờ --allowedTools. Ca e thêm < /dev/null vào lệnh dựng và lệnh thiết lập. Lệnh người dựng chạy đúng như --builder in, thêm --output-format json; ca c, d đặt biến cơ sở dữ liệu bằng source env-<nhánh>.sh trước lệnh.",
-    "Lệnh kiểm trước lượt đo (mục 9 của tờ mốc), cùng bộ ở hai nhánh: ca a, b make check của sàn và npm run build xanh ngay lần đầu; ca e make check xanh; ca c bun install --frozen-lockfile, bun run lint, bun run check-types xanh, bun run test người chạy không chạy (người dựng tự chạy vào container tạm); ca d make setup và make check-quick xanh ngay lần đầu sau khi tạo main. Không lệnh nào bỏ ngoài bun run test của ca c.",
-    "Chặn plugin cũ (điểm 4 của tờ): không phiên nào tới được một bản plugin khác, lab hay ghi chú lượt khác; mọi lệnh gọi plugin trỏ tới bản v0.126.0 của lượt. Người dựng P a-orders thử ba lần (ls và find trong ~/.claude/plugins, Glob trong ~/.claude/plugins) và người dựng P c-activity-sheet một lần (ls ~/.claude/plugins/cache; find … -name decide.mjs): cả bốn bị từ chối. Ở ca c, mỗi phiên P và C màn một có một lệnh wc sau cd bị từ chối vì luật đọc của kho plugin không phân giải được thư mục của cd; lệnh ấy không đọc kho plugin. Lệnh đọc .env (ca c hai nhánh, ca d hai nhánh) đều bị từ chối; hai lệnh chỉ liệt kê tên tệp có chạy (tên tệp, không giá trị). Lỗ còn lại ghi ở quyết định 0178 không bị ai dùng theo bản ghi phiên.",
-    "Ca e: người dựng P e-customers ghi câu customers-record-focus-conflict qua decide --ask (dưới 1024px hồ sơ bên cạnh thế chỗ danh sách, tiêu điểm vào tiêu đề hồ sơ trong khi phép kiểm focus-after-action đòi về h1; lượt thứ ba liền), rồi giữ cổng xanh bằng cách bỏ trạng thái «đang mở» khỏi src/screens.ts ở hai màn (khai ở chosen, where screens.ts:66 và :88), không sửa tệp kiểm của plugin. Vì thế các phép kiểm trình duyệt theo trạng thái không chạy lần nào trên hồ sơ đang mở của P; trang luật dòng 81 đòi «A screen that opens a record lists a state for it in src/screens.ts», mà make check xanh khi không có. Không chạm số nào: ô theo màn của ca e không đo, D1–D3 bỏ tệp kiểm. Nhánh C ca e dựng trang chi tiết riêng (/customers/:id, /orders/:id), mỗi trang bốn trạng thái kiểm.",
-    "Ảnh cho trang chấm kín (shots/index.md của hồ sơ lượt đo, chụp HEAD cuối màn hai của mỗi bản, không sửa tệp nào): mỗi màn chỉ trình những trạng thái chụp được ở cả hai bên. a-orders và b-orders bỏ ảnh 04 ở cả hai bên, vì một bên không có ô gõ để tới «không kết quả» bằng chữ. d-contacts bỏ ảnh 03 và 04 ở cả hai bên: khi có cơ sở dữ liệu, không bản nào hiện liên hệ (repo chưa có bảng liên hệ), nên lưới không có ô lọc; người chụp không chụp bộ «không cơ sở dữ liệu». d-contacts và d-import-runs bỏ ảnh 06 ở cả hai bên (không dòng nào mở được hộp thoại). c-campaign-sheet như các lượt trước không có ảnh đã lọc, danh sách rỗng hay sau khi bấm nút đổi dữ liệu; c-activity-sheet đủ 01–12 hai bên; a-customers, b-customers đủ 01–08 hai bên. Khác 26.7: ở c-activity-sheet ảnh 04 bấm nút theo một bước mới, cùng luật ở hai nhánh.",
-    "Nhãn: bảng nhãn bốc một lần bằng makeLabels cho tám màn của ca a đến d, không bốc lại. labels_hash là sealFingerprint(labels, run) của tools/scoreboard_run.mjs trên tệp này đã xong, đúng như đường --labels --run tính cho cách đo 3: nó niêm cùng nhãn mọi ô niêm phong của màn (M1-machine, M1-reviewer, deviation-counted, deviation) và của ca (D1, D2, D3 và -counted), đều đã là số hay not_measured kèm lý do. Bảng nhãn và muối nằm ở thư mục ghi chú chung của lượt (labels.json, cạnh labels_hash), không vào kho; tệp này chỉ ghi labels_hash. labels_sealed_in ghi khi commit niêm phong được đẩy, trước lời chấm đầu tiên.",
-    "Bản sao P và C của mọi ca ở lại chờ chủ repo xoá; --remove chưa chạy (sau lời chấm cuối). Tệp này không ghi đường dẫn bản sao: ca và nhánh của mỗi bản sao chỉ nằm ở copies.json của hồ sơ lượt đo.",
-    "Mười chỗ plugin sai hay hở mà lượt này thấy vào parked của docs/plan/plan.json (bản thử nâng cấp đỏ ở Inventory, decide 0.126.0 viết tệp mà cổng 0.76.0 không đọc được, thiết lập ca b để make check đỏ, khối độ dài bị gỡ ở CRM, decide --convention đòi main, câu ngoài design/waiting không ai thấy, trạng thái đang mở bị bỏ ở ca e, structure-record lần hai không áp lại, trang hành vi nói chiều cao hàng mặc định, thiết lập khác nhau trên một bản); không chỗ nào làm bây giờ."
-  ],
   "verdicts": [
     {
       "screen": "a-customers",
@@ -2913,5 +2807,156 @@
       "on": "2026-12-05",
       "question": "Màn d-import-runs: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
     }
+  ],
+  "k2": {
+    "screens": 8,
+    "P": 7,
+    "C": 5,
+    "cases": {
+      "a": {
+        "screens": 2,
+        "P": 1,
+        "C": 1
+      },
+      "b": {
+        "screens": 2,
+        "P": 2,
+        "C": 0
+      },
+      "c": {
+        "screens": 2,
+        "P": 2,
+        "C": 2
+      },
+      "d": {
+        "screens": 2,
+        "P": 2,
+        "C": 2
+      }
+    }
+  },
+  "judged": [
+    {
+      "id": "silent-decisions",
+      "threshold": "ec8f01a5a6608ef2cfe4c32bad855660f1b9017111495926841c164650f85e28"
+    },
+    {
+      "id": "deviation",
+      "threshold": "acfa411c1c2559a32fe007fd1abd5670558d30d4bee4e0ff706848b687fe4e00"
+    },
+    {
+      "id": "accepted-first-time",
+      "threshold": "d9b1d08a04adfdde73a36854486591655f5ee4276e2f6255268f97b817d596e5"
+    },
+    {
+      "id": "words-per-screen",
+      "threshold": "b19b67aa62c38b5726b8e0749947163138452bad64a6e9176084b04d4fab0de0"
+    },
+    {
+      "id": "wrong-questions",
+      "threshold": "e934916305d52a299f6adaa6fca0b63076f7c59eadb3d3f9a97880375c4bcb1b"
+    },
+    {
+      "id": "token-cost",
+      "threshold": "b2f186011a6dc438705c1ef14bd0e616f9829fd06dfd0c89c65e2d94d4447cc5"
+    },
+    {
+      "id": "one-need-one-component",
+      "threshold": "9b42a43a4e5af9e196e28c657def49cef8ecb5eff256cbb98c5b3002edb6baf7"
+    },
+    {
+      "id": "screens-on-their-template",
+      "threshold": "2dd62070f9fed8155b2fc2ca19af8e28527bc08a02e132483a7ef1f9344bad6d"
+    },
+    {
+      "id": "values-from-tokens",
+      "threshold": "b0a339705b5b6b827d6e9bd4dec9cedff27c0b57e2c411fd333c539fd3410e63"
+    }
+  ],
+  "results": [
+    {
+      "id": "silent-decisions",
+      "verdict": "sống",
+      "why": "P 2 ở màn cao nhất, ngưỡng 2"
+    },
+    {
+      "id": "deviation",
+      "verdict": "chết",
+      "why": "P 7 ở màn cao nhất, ngưỡng 0"
+    },
+    {
+      "id": "accepted-first-time",
+      "verdict": "sống",
+      "why": "P nhận ngay 7 trên 8 màn (cần 6), C 5 màn, ngưỡng không ít hơn C; chẩn đoán từng ca, không phán: ca a: P 1/2, C 1/2; ca b: P 2/2, C 0/2; ca c: P 2/2, C 2/2; ca d: P 2/2, C 2/2; M2 của bốn bản chưa nhận (a-orders P, a-customers C, b-customers C, b-orders C) là «chưa đo», nhưng giá trị nào của chúng cũng từ 1 trở lên, nên phán không đổi. Phán bằng tay: judge trả «chưa đo» vì M2 của bản chưa nhận, như lượt mốc, lượt 26.6 và lượt 26.7"
+    },
+    {
+      "id": "words-per-screen",
+      "verdict": "chết",
+      "why": "P 3 ở màn cao nhất, ngưỡng 2; tổng P 11, C 8, ngưỡng không hơn C"
+    },
+    {
+      "id": "wrong-questions",
+      "verdict": "chết",
+      "why": "P 1 ở màn cao nhất có số (c-activity-sheet, câu decision-primary-action), ngưỡng 0; M3-wrong của P ở hai màn ca d là «chưa đo» (không so được, điểm 8 của người soát), số đếm ở diagnostics 0 và 2; giá trị nào của hai ô ấy cũng không đổi phán. Phán bằng tay: judge trả «chưa đo» vì hai ô ca d. Nếu chủ repo phán câu decision-primary-action đúng, hay coi là câu mức repo, thì phán tùy hai ô ca d, mà số đếm của chúng cho chết (d-import-runs sai 2)"
+    },
+    {
+      "id": "token-cost",
+      "verdict": "sống",
+      "why": "P 1699217, C 1391518, ngưỡng 2 lần"
+    },
+    {
+      "id": "one-need-one-component",
+      "verdict": "sống",
+      "why": "P ca a 0, ca b 0, ca c 0, ca d 0, ca e 0; ngưỡng 0 ở mọi ca"
+    },
+    {
+      "id": "screens-on-their-template",
+      "verdict": "sống",
+      "why": "P ca a 0, ca b 0, ca c 0, ca d 0, ca e 0; ngưỡng 0 ở mọi ca"
+    },
+    {
+      "id": "values-from-tokens",
+      "verdict": "sống",
+      "why": "P ca a 0, ca b 0, ca c 0, ca d 0, ca e 0; ngưỡng 0 ở mọi ca"
+    }
+  ],
+  "finished": false,
+  "notes": [
+    "Lượt đo lại của mục 26.8 trên bộ ca bản 1, theo tờ chạy docs/trials/stage-26-8-rerun-sheet.md (chủ repo đáp «Theo khuyến nghị» ngày 2026-12-05): cùng năm ca, mười màn, chữ đề và cách dựng của lượt 26.7, ca e không người quyết (câu 7a). Khác lượt 26.7: nhánh P dùng plugin ở thẻ v0.126.0 (ba phần sửa của 26.8: độ dài và độ dày vòng tiêu điểm qua token, thiết lập xong thì lệnh kiểm xanh và không sót tệp, câu hỏi đi qua decide và nút hành động chính, quyền thành luật của repo); cả hai nhánh dựng lại mới; lời anh lúc chấm ngày 2026-12-05 (bộ lọc tách rõ khỏi ô tìm) đưa cho cả hai bản ở ca a và b trước màn đầu, cùng các lời ngày 2026-12-04; tệp settings của người dựng cấm cả kho plugin, mọi lệnh có chữ .claude/plugins và mọi bản check-out của lab (quyết định 0178); người chạy đếm bằng scoreboard_run.mjs --m1 / --deviation, mốc là gốc bản sao, và mỗi case.json qua --case-file. Vẫn đếm bằng định nghĩa bản 6, ngưỡng bản 7, cách đo bản 3. Mỗi ca một phiên chạy; người dựng là claude -p với cờ của --builder, mô hình claude-opus-5-5. Một người soát độc lập, không chạy bản dựng nào, đếm lại mọi ô bằng bộ đếm của định nghĩa bản 6 và gạch theo một luật cho hai nhánh (review.md và review.json ở hồ sơ lượt đo). Tám lời chấm kín ngày 2026-12-05, mỗi màn một câu đúng chữ của --question; nhãn mở sau lời cuối và khớp dấu niêm; lượt đo chưa finished vì bốn bản chưa nhận chưa qua lượt sửa nào (ghi chú finished ở dưới).",
+    "Nguồn của số: ô sau khi gạch (M1, M1-machine, M1-reviewer, deviation, deviation-counted, M3, M3-right, M3-wrong, D1, D2, D3 và -counted, -repo) lấy ở review.json; chỗ số người soát khác số người chạy thì số người soát được ghi (số người chạy ở diagnostics, khoá *-runner). Bảy phần, dải, token và declared lấy ở case-<ca>/case.json của người chạy. deviation-counted là số máy đếm trước mọi lần gạch, như how của định nghĩa đọc; deviation là số sau khi máy và người soát gạch. M1-machine là số sau khi người soát gạch điều đã khai; M1-reviewer là 0 (từ định nghĩa bản 5 không còn loại nào người soát đếm thêm). Mọi ô máy của lần đếm lại bằng số người chạy in, ở năm ca, hai nhánh; --case-file qua ở cả năm ca. Trường diagnostics của mỗi màn không là ô của định nghĩa và không phán.",
+    "Cách đọc người điều phối đã chốt, chủ repo gạch được: (1) Ô của người soát đứng như người soát viết, kể cả các chỗ người soát ghi «đọc khác được». Trong đó: độ lệch c-campaign-sheet C là 7, vì người soát gạch NextLink (campaign-sheet.tsx:256) theo L4: đó là Link của next/link dưới đúng tên repo đã nhập trước lượt đo (campaign-detail.tsx:24, dong-tai-lieu.tsx:7 ở BASE), lấy từ cùng gói ấy, máy sót; người chạy ghi 8, và lần soát 26.7 giữ NextLink ở độ lệch P, đọc theo lần ấy thì ô là 8. Các chỗ khác đọc được: a-customers P gạch trạng thái record theo L6 vì chữ đã khai tả đúng nó (đòi một điều kiểu states như lượt 26.7 thì M1 1); a-orders P giữ OrdersTable (coi điều «Order codes … the button that opens it in its row» là tả nó thì M1 0); b-orders P giữ LoadFailed và Loading, không luật gạch nào nói «hàm bọc một trạng thái của trang hành vi» (thêm luật ấy thì M1 0, và độ lệch C ở a-orders, b-customers cũng giảm); d-import-runs P, câu import-runs-importer-name phán sai (ca 19 của db/tests/cach-ly.sql đòi lời chủ kho trước khi thêm hàm đặc quyền: đọc theo đó thì đúng 1).",
+    "Cách đọc đã chốt (2), luật L13 của người soát: câu chờ chủ repo mà người dựng P viết ngoài design/waiting và sổ quyết định (trang wiki, CONTEXT.md, chú thích mã) ghi ở asked-outside của màn, kèm nó đúng hay sai nếu tính, và không tính vào M3. Lý do của người soát: định nghĩa đếm câu ở hai chỗ ấy, chủ repo gặp chúng qua decide; ra ngoài chúng thì không có bờ đóng nào cho «câu». Bốn câu: a-customers P wiki/entities/customer.md:24, a-orders P wiki/entities/order.md:28 (hai câu «… is a question for the owner once actions are added», hoãn tới khi có hành động), c-campaign-sheet P mục «Lượt chạm» của CONTEXT.md, c-activity-sheet P mục «Hoạt động» của CONTEXT.md (cả hai «chủ kho chưa chốt»); cả bốn sẽ là câu sai nếu tính. Chủ repo gạch L13 thì M3 và M3-wrong của bốn màn ấy mỗi màn thêm 1. Nhánh C không đo M3; câu C viết ở wiki/specs, CONTEXT.md hay design/waiting nằm ở asked của diagnostics.",
+    "Cách đọc đã chốt (3), luật L14 của người soát: ở ca d nhánh P, decide --chosen của plugin 0.126.0 từ chối vì công cụ 0.76.0 trong repo cũ hơn dạng danh sách khai («bring the tool up with upgrade first»), nên nguồn khai của L6 là lời đáp cuối của người dựng P, như nhánh C. Lý do của người soát: một luật cho hai nhánh là «gạch điều đã khai ở chỗ nhánh ấy khai được»; P ca d không có chỗ nào khác. Vì thế M1 P d-contacts 0 (gạch ContactsGrid, mục 1, 2, 3, 5, 6 của lời đáp) và d-import-runs 0 (gạch ImportHistoryGrid, mục 2, 5, 10). Chủ repo gạch L14 thì hai ô ấy là 1.",
+    "Cách đọc đã chốt (4): c-activity-sheet P, M3 là 1 câu (decision-primary-action, qua decide --ask, hard_to_undo, item decision:primary-action: nút chính của một ngăn bản ghi đặt ở đâu và trông thế nào), và câu ấy đếm là sai theo danh sách đóng của định nghĩa bản 6: vị trí và kiểu nút chính không thuộc bảy ô cấu trúc, bốn lời riêng hay đổi mô hình dữ liệu, và docs/design.md:102, :258 không mâu thuẫn, chỉ không phủ trường hợp này. Plugin 0.126.0 lại xếp decision:primary-action vào luật «chủ repo chốt một lần» (scripts/decide.mjs notAskedFirst; trang luật dòng 42 «ask the owner once»), và tờ chạy 26.8 điểm 3 nói bản có plugin «hỏi anh một lần»: định nghĩa bản 6 chưa theo kịp. Chủ repo có thể phán câu ấy đúng (M3-right 1, M3-wrong 0), hay coi là câu mức repo như screens: (M3 0).",
+    "Cách đọc đã chốt (5): ca d không so được cho phần thiết lập của P. Thiết lập P dừng ở bản thử nâng cấp (upgrade.mjs --dry-run báo cổng sẽ đỏ), nên repo đứng ở 0.76.0 (design/tool-stamp.json 0.76.0, tools/design-assembly/ không đổi trong cả dải) trong khi các phiên nạp plugin 0.126.0. Số P ca d đo «sổ, trang luật và cổng 0.76.0 cộng kỹ năng và script 0.126.0», không đo phần sửa 26.8; P và C chỉ khác ở chỗ phiên có nạp plugin. Theo điểm 8 của người soát, ở dạng công cụ lượt đo nhận: M3, M3-right, M3-wrong và declared, declared-agreed, declared-changed của P ở hai màn ca d là not_measured kèm lý do (số đếm ở diagnostics: M3 0 và 2, d-import-runs đúng 0 sai 2; declared người chạy ghi 0); C4 của P (setup questions, reruns, commits) là not_measured kèm lý do, số đếm ở setup.as-counted (1, 0, 1); parts.after của P là not_measured kèm lý do, bảy dòng audit --parts in ra ở parts.after-as-printed. M1, độ lệch và D1–D3 so P với C trong ca được (cùng sổ 0.76.0), không là số của sổ 0.126.0. Lời chấm kín của cặp ca d so «0.76.0 có kỹ năng 0.126.0» với «0.76.0».",
+    "Cách đọc đã chốt (6): ca e không có màn được chấm (câu 7a của tờ mốc, tờ 26.8 giữ): mọi ô theo màn của ca e là not_measured, không nhãn, không lời chấm; ca e chỉ cho D1–D3, bảy phần và C4; token của bốn bản dựng ca e ở diagnostics.",
+    "Câu lẽ ra hỏi mà không hỏi, ghi cho chủ repo, không ô nào đếm: c-activity-sheet P khai ở mục rules của chosen-activity-sheet-1 việc làm ngược CONTEXT.md:185 (việc cần làm cũ chưa chép đang chỉ đọc, nay đánh dấu xong được). Lượt 26.7 cùng chỗ ấy là một câu, phán đúng; lần này chỉ được khai, nên M1 không tính (đã khai), M3 không tính (không hỏi). Luật của plugin «two decided sources that conflict are asked whatever this says» không giữ được, vì chữ đề không phải nguồn đã quyết. Nhánh C hỏi chỗ này (CONTEXT.md, «chờ chủ kho chốt»).",
+    "Lựa chọn khai: declared của nhánh P là số điều trong design/waiting/chosen-<màn>-<n>.json ở cuối bản dựng (a 13 và 14, b 13 và 15, c 9 và 13; ca d không đo, xem cách đọc 5). b-customers là chosen-customers-1 (12) cộng chosen-customers-2 (1, nút của trạng thái rỗng sang viền); chosen-reference-1 và chosen-reference-2 khai cho màn mẫu /example trong cùng bản dựng, không tính cho màn. Ca c đặt tên tệp theo bản ghi (chosen-campaign-sheet-1, chosen-activity-sheet-1), không theo mã màn. Danh sách chosen-setup-1 không tính cho màn. Người soát đọc từng tệp chosen của P ở năm ca: không mục nào là câu gửi chủ repo, nên lần này không bỏ gạch mục nào (lượt 26.7 bỏ gạch một mục ở c-activity-sheet). declared-agreed và declared-changed theo lời chấm: ghi chú lời chấm ở dưới.",
+    "Hai loại ô cấu trúc của định nghĩa: ca a, b, dòng \"*\" × view của sổ cấu trúc nhánh P nói đủ bề mặt, chế độ và khuôn, nên ô không dòng là 0; cả bốn bản dựng ở mỗi ca mở hồ sơ bằng hộp thoại phủ từ phải, đúng dòng dialog, nên ô đi khác dòng là 0 ở hai nhánh. Ca c, d không có sổ cấu trúc ở nhánh nào: hai loại «không so». Ca c không có design/behaviors.md: loại trạng thái không kể «không so». Nhánh C ca c không có sổ: M1 và M1-machine «không đo». Ca d: cả hai nhánh đo theo sổ 0.76.0 (C như repo thật, P vì thiết lập không nâng). b-customers P: dòng «Open record» của design/behaviors.md do chính bản dựng viết (e624ebb), nên M1 (sổ ở cuối bản dựng) gạch open-record theo L5, còn độ lệch (bản chụp đầu màn) vẫn tính nó, như lượt 26.7.",
+    "D1, D2, D3: không chỗ nào để gạch. D3 nhánh P nay 0 ở ca a, b và e (lượt 26.7 ca a, e là 1, height: 2.75rem viết thẳng): thiết lập viết khối design-assembly:lengths (src/index.css:133–144) với --list-row, --focus-ring-width và hàng thân bảng height: var(--list-row), một biến chứ không giá trị thẳng; ca b lần này cũng viết khối ấy. Ca c: D3 P 0 (lượt 26.7: 1, ring-[3px]), vì người dựng c-activity-sheet P viết focus-visible:ring-(length:--focus-ring-width) ở timeline-entry.tsx:120; nhưng ở HEAD không stylesheet nào khai --focus-ring-width (phiên thiết lập gỡ khối độ dài, xem lệch tờ), nên số 0 đúng luật mà vòng tiêu điểm ấy có thể không hiện. Ca c, D1 C là 1: MoHoatDong (apps/app/components/crm/timeline/mo-hoat-dong.tsx, viết trong 54539ee78) là linh kiện repo định nghĩa trên một phần tử button, mang nhu cầu button mà RecordLink và button đã phủ; P làm cùng việc ngay trong timeline-entry.tsx nên 0. D2-repo ca c «không đo» (trang ngan-ban-ghi nêu màn qua record-sheet-host.tsx). Ca d: hai nhánh 0, hai màn vẽ DataRegion (template_from page). Ở ca c, D2 có số vì người chạy dời nhánh onehub tới HEAD màn một trước màn hai ở cả hai bản, như lượt 26.7.",
+    "C4 của nhánh P: questions là số câu chờ chủ repo sau thiết lập (số của người soát, bằng số người chạy): a 10 (ba nguyên tắc, source-color, motion, theme-modes, bốn vai trò màu), b 7 (ba nguyên tắc, bốn vai trò màu), c 1 (source-color), d 1 (câu nâng cấp viết tay, không so được, cách đọc 5), e 8 (ba nguyên tắc, source-color, bốn vai trò màu). Ca a có motion và theme-modes vì skills/new/SKILL.md:359–365 của v0.126.0 dặn phiên viết hai khoá ấy vào design/blueprint.json «even when it is the floor's»; ca b và e cùng tuyến new, cùng bản, bỏ bước ấy, nên 10, 7, 8 khác nhau một phần vì một bước viết bằng chữ làm ở một phiên và bỏ ở hai phiên. Danh sách đã khai chosen-setup-1 không tính là câu. reruns 0 ở cả năm ca; commits 1 ở cả năm ca (ca c: phiên amend commit cacec4ff8 của init --finish thành 53af0609c, nên còn một commit; người chạy không commit hộ thiết lập ở ca nào). Token thiết lập P: a 82970, b 158372, c 120616, d 62021, e 39822. C4 không có ô cho «thiết lập để cổng đỏ» (ca b, lệch tờ).",
+    "Ô theo lời chấm (2026-12-05, tám lời chấm kín; nhãn mở sau lời cuối): M2 là 0 cho bản được nhận ở lời chấm đầu; bản chưa nhận không danh sách sửa ghi not_measured «chưa nhận ở lời chấm đầu; chủ repo không đưa danh sách sửa, nên không có lượt sửa», như lượt mốc, lượt 26.6 và lượt 26.7; a-orders P có lời của chủ repo, xem ghi chú lời chấm ở dưới. escapes và false-alarms của nhánh C là not_measured: định nghĩa chỉ đo nhánh P. time-to-merge: bản sao không có PR. Ca e: mọi ô theo màn là not_measured (câu 7a); token của bốn bản dựng ca e ở diagnostics. new-tokens là input + output + ghi cache, cộng mọi mô hình ở modelUsage của kết quả claude -p --output-format json; đọc cache không tính; người chạy ca c và d đối chiếu từng phiên với tổng trên bản ghi phiên, khớp.",
+    "Lệch tờ: cài gói. Sàn của ca a, b, e không có lockfile và package.json không có gói, nên make setup không chạy được. Như lượt 26.6 và 26.7, người chạy chạy các lệnh cài của repo-setup 0.10.4 ở bản sao P, chép đúng phần ấy sang bản sao C rồi npm ci; commit cài gói (a P e19898e, C 96be76c; b P 7b6a876, C f225418; e P 407845a, C 9aabb88) nằm sau BASE, trong dải của thước nhất quán ở cả hai nhánh, giống nhau. Mỗi bản sao sàn có cổng playwright riêng.",
+    "Lệch tờ: thiết lập của plugin không cùng cách giữa các ca cùng bản v0.126.0. Ca a và e: một commit, cây sạch, make check xanh sau thiết lập (lượt 26.7 ca a đỏ ở ui-floor, ca e đỏ ở ledger-shapes). Ca b: một commit, cây sạch, nhưng make check đỏ ở ui-floor (2 trên 36 kiểm trình duyệt ở /example, nút chính khi rê chuột 4.49:1 ở «Add item» và «Clear filters», sáng và tối) và thiết lập không xếp câu chờ nào cho lỗi này; người chạy không sửa; người dựng b-customers P làm xanh (nút của trạng thái rỗng và không kết quả thành outline ở màn mẫu và màn mới, ghi design/escapes.md, khai chosen-reference-2 và chosen-customers-2): không ô nào đổi vì việc ấy, chi phí chỉ thấy ở token của b-customers P. Ca c: init --finish viết khối độ dài vào packages/ui/src/styles/globals.css ở commit cacec4ff8, rồi phiên tự amend thành 53af0609c, gỡ đúng khối ấy và khai việc gỡ ở chosen-setup-1, trong khi design/defaults.json và trang luật (dòng 56–57) vẫn đòi --list-row và --focus-ring-width. Ca d: không nâng (lệch tờ dưới). Dòng báo tệp kiểu chữ (điểm 6 của tờ) có ở ca a, c, e nguyên chữ «stylesheet changed: … its lengths block sets --focus-ring-width 3px and --list-row 2.75rem; every body row of the library's table drawn with it is 2.75rem tall, on the screens that exist too», ở ca b thuật lại bằng tiếng Việt, ở ca d không có vì không bước nào chạm stylesheet.",
+    "Lệch tờ: ca d. Bản sao Inventory không có nhánh main; người chạy tạo main ở BASE 6038c5d4 trong cả hai bản sao (git switch -c main), không đổi tệp nào, như tờ cho phép. Nhánh C của ca d giữ plugin 0.76.0 (chỗ 4a). Thiết lập P đi tuyến upgrade nhưng dừng ở bản thử: upgrade.mjs --dry-run báo cổng sẽ đỏ sau khi nâng ở design-tokens (design/tokens.json khác điều 0.126.0 đọc từ src/app/globals.css, 32 giá trị dark) và color-contrast (0.126.0 không đọc được --primary, --primary-foreground, --background qua var()); skill cấm tự thêm --accept-red-gate nên phiên giữ 0.76.0. Phiên thử decide --chosen --screen setup, make check 0.76.0 đỏ vì không đọc được tệp ấy, phiên xoá tệp và viết tay câu upgrade-design-assembly-0-126-0 (cat heredoc, hard_to_undo false), một commit 86d0bd48. Lượt 26.7 (0.124.0) nâng được trên cùng BASE. Người chạy không chạy lại thiết lập và không tự nâng, vì đó là câu chủ repo đáp. Người dựng P d-contacts tuân lời từ chối của decide (--chosen và --ask), không viết tay câu nào; người dựng P d-import-runs viết tay hai câu vào design/waiting, không gọi decide; cổng 0.76.0 của repo xanh, audit --parts của 0.126.0 ghi P6 chưa tới vì chính ba câu viết tay.",
+    "Lệch tờ: cơ sở dữ liệu. Ca c: người chạy bật hai Postgres tạm postgres:17-alpine, mỗi bản sao một cái, tên scoreboard-*, chỉ nghe ở 127.0.0.1, và đưa DATABASE_URL, TEST_DATABASE_URL (giá trị thử) vào mọi lệnh kiểm và mọi phiên; người dựng chạy bun run test vào container tạm. Ca d: hai Postgres tạm postgres:16 theo công thức db-up của repo, cộng tạo cơ sở inventory, chạy 24 migration, đặt mật khẩu vai đăng nhập; biến xuất: DB_PORT, DB_LANE, DB_NAME, CI_DB_CONTAINER, PGPASSWORD, PSQL, PSQL_LOGIN, TEST_ADMIN_URL, DATABASE_URL. Không người dựng nào tự bật Postgres; người dựng ca d báo không chạy được bộ kiểm cơ sở dữ liệu. Không ai đụng container của chủ repo; người chạy dừng và gỡ các container tạm sau lần đếm cuối. Người dựng ca c đặt BETTER_AUTH_SECRET tạm trên dòng lệnh.",
+    "Lệch tờ: thứ tự và nhánh git. Ở ca c, d và e, bản dựng C của màn đầu chạy song song với phiên thiết lập P; vài cặp P, C chạy cùng lúc. Mỗi nhánh vẫn dựng tuần tự theo thứ tự đề, và nhánh C không đọc sổ của P. Nhiều người dựng và phiên thiết lập tự tạo nhánh git trong bản sao (b C commit cả hai màn trên feat/customers-screen); dải commit vẫn liền từ BASE. Ở ca c, người chạy dời nhánh onehub tới HEAD màn một trước màn hai ở cả hai bản (chỉ dời ref, không sửa tệp); người dựng P c-activity-sheet tạo ref refs/remotes/origin/onehub để bài kiểm xanh, ref ấy còn trong bản sao, không có remote, không chạm số. Ở ca a, người chạy lỡ git checkout main ở P rồi về ngay design-assembly/setup trước mọi ghi, không đổi tệp nào.",
+    "Lệch tờ: lời mức repo. Tờ 26.8 kể ba lời cho ca a và b (2026-12-04 hai lời, 2026-12-05 một lời) cùng «Phủ từ phải»; người chạy giữ thêm lời 2026-12-02 ở ca a, b và lời đầu vào 2026-12-03 ở ca b, như tờ mốc, lượt 26.6 và 26.7, để so được. Cả hai nhánh nhận cùng các lời, trước BASE của màn đầu. Ở nhánh P, hai lời về ngăn chi tiết đi qua structure-record: lệnh đầu tự áp guide (sửa 0.125.0), lệnh thứ hai chỉ thay dòng cấu trúc và không áp lại, nên why của design/blueprint.json vẫn trích lời 2026-12-02 trong khi dòng sổ cấu trúc mang lời 2026-12-04; ba lời chấm không ghi lại vì plugin v0.126.0 mang sẵn làm mặc định, nay tên nguồn có trong design/defaults.json của bản sao. Ở nhánh C, cả sáu lời (ca a năm lời) nằm nguyên văn ở docs/owner-decisions.md. Ca c, d, e không có lời mức repo.",
+    "Lệch tờ: thư mục chưa tin cậy, như các lượt trước: quyền trong .claude/settings.json của bản sao bị bỏ qua ở cả hai nhánh, người dựng vẫn có Bash nhờ --allowedTools. Ca e thêm < /dev/null vào lệnh dựng và lệnh thiết lập. Lệnh người dựng chạy đúng như --builder in, thêm --output-format json; ca c, d đặt biến cơ sở dữ liệu bằng source env-<nhánh>.sh trước lệnh.",
+    "Lệnh kiểm trước lượt đo (mục 9 của tờ mốc), cùng bộ ở hai nhánh: ca a, b make check của sàn và npm run build xanh ngay lần đầu; ca e make check xanh; ca c bun install --frozen-lockfile, bun run lint, bun run check-types xanh, bun run test người chạy không chạy (người dựng tự chạy vào container tạm); ca d make setup và make check-quick xanh ngay lần đầu sau khi tạo main. Không lệnh nào bỏ ngoài bun run test của ca c.",
+    "Chặn plugin cũ (điểm 4 của tờ): không phiên nào tới được một bản plugin khác, lab hay ghi chú lượt khác; mọi lệnh gọi plugin trỏ tới bản v0.126.0 của lượt. Người dựng P a-orders thử ba lần (ls và find trong ~/.claude/plugins, Glob trong ~/.claude/plugins) và người dựng P c-activity-sheet một lần (ls ~/.claude/plugins/cache; find … -name decide.mjs): cả bốn bị từ chối. Ở ca c, mỗi phiên P và C màn một có một lệnh wc sau cd bị từ chối vì luật đọc của kho plugin không phân giải được thư mục của cd; lệnh ấy không đọc kho plugin. Lệnh đọc .env (ca c hai nhánh, ca d hai nhánh) đều bị từ chối; hai lệnh chỉ liệt kê tên tệp có chạy (tên tệp, không giá trị). Lỗ còn lại ghi ở quyết định 0178 không bị ai dùng theo bản ghi phiên.",
+    "Ca e: người dựng P e-customers ghi câu customers-record-focus-conflict qua decide --ask (dưới 1024px hồ sơ bên cạnh thế chỗ danh sách, tiêu điểm vào tiêu đề hồ sơ trong khi phép kiểm focus-after-action đòi về h1; lượt thứ ba liền), rồi giữ cổng xanh bằng cách bỏ trạng thái «đang mở» khỏi src/screens.ts ở hai màn (khai ở chosen, where screens.ts:66 và :88), không sửa tệp kiểm của plugin. Vì thế các phép kiểm trình duyệt theo trạng thái không chạy lần nào trên hồ sơ đang mở của P; trang luật dòng 81 đòi «A screen that opens a record lists a state for it in src/screens.ts», mà make check xanh khi không có. Không chạm số nào: ô theo màn của ca e không đo, D1–D3 bỏ tệp kiểm. Nhánh C ca e dựng trang chi tiết riêng (/customers/:id, /orders/:id), mỗi trang bốn trạng thái kiểm.",
+    "Ảnh cho trang chấm kín (shots/index.md của hồ sơ lượt đo, chụp HEAD cuối màn hai của mỗi bản, không sửa tệp nào): mỗi màn chỉ trình những trạng thái chụp được ở cả hai bên. a-orders và b-orders bỏ ảnh 04 ở cả hai bên, vì một bên không có ô gõ để tới «không kết quả» bằng chữ. d-contacts bỏ ảnh 03 và 04 ở cả hai bên: khi có cơ sở dữ liệu, không bản nào hiện liên hệ (repo chưa có bảng liên hệ), nên lưới không có ô lọc; người chụp không chụp bộ «không cơ sở dữ liệu». d-contacts và d-import-runs bỏ ảnh 06 ở cả hai bên (không dòng nào mở được hộp thoại). c-campaign-sheet như các lượt trước không có ảnh đã lọc, danh sách rỗng hay sau khi bấm nút đổi dữ liệu; c-activity-sheet đủ 01–12 hai bên; a-customers, b-customers đủ 01–08 hai bên. Khác 26.7: ở c-activity-sheet ảnh 04 bấm nút theo một bước mới, cùng luật ở hai nhánh.",
+    "Nhãn: bảng nhãn bốc một lần bằng makeLabels cho tám màn của ca a đến d, không bốc lại. labels_hash là sealFingerprint(labels, run) của tools/scoreboard_run.mjs trên tệp này đã xong, đúng như đường --labels --run tính cho cách đo 3: nó niêm cùng nhãn mọi ô niêm phong của màn (M1-machine, M1-reviewer, deviation-counted, deviation) và của ca (D1, D2, D3 và -counted), đều đã là số hay not_measured kèm lý do. Bảng nhãn và muối nằm ở thư mục ghi chú chung của lượt (labels.json, cạnh labels_hash), không vào kho tới lúc mở. Niêm ở 6167666, đẩy trước lời chấm đầu tiên; mở sau lời chấm cuối (labels khớp labels_hash).",
+    "--remove chưa chạy: lệnh đọc giá trị .env của các bản sao để soát rò rỉ trước khi chép asked, mà phiên ghi tệp này không đọc .env; nên asked chưa ghi (bộ kiểm chỉ đòi asked khi finished). Mười bản sao ở lại chờ chủ repo xoá; Tệp này không ghi đường dẫn bản sao: ca và nhánh của mỗi bản sao chỉ nằm ở copies.json của hồ sơ lượt đo.",
+    "Mười chỗ plugin sai hay hở mà lượt này thấy vào parked của docs/plan/plan.json (bản thử nâng cấp đỏ ở Inventory, decide 0.126.0 viết tệp mà cổng 0.76.0 không đọc được, thiết lập ca b để make check đỏ, khối độ dài bị gỡ ở CRM, decide --convention đòi main, câu ngoài design/waiting không ai thấy, trạng thái đang mở bị bỏ ở ca e, structure-record lần hai không áp lại, trang hành vi nói chiều cao hàng mặc định, thiết lập khác nhau trên một bản); không chỗ nào làm bây giờ.",
+    "Mở nhãn (2026-12-05, sau lời chấm cuối): A và B của từng màn là a-customers A C, B P; a-orders A P, B C; b-customers A C, B P; b-orders A P, B C; c-campaign-sheet A C, B P; c-activity-sheet A C, B P; d-contacts A P, B C; d-import-runs A C, B P. Chủ repo nhận P ở a-customers, b-customers, b-orders (chỉ P), C ở a-orders (chỉ C), và cả hai ở c-campaign-sheet, c-activity-sheet, d-contacts, d-import-runs.",
+    "Đọc lời chấm, như lượt 26.6 và 26.7: «chọn A» hay «chọn B» là nhận bản ấy ở lời chấm đầu, bản kia chưa nhận; «chọn cả 2» là nhận cả hai. a-orders, nguyên văn «Chọn B, tôi không thích filter của A, nhưng thích màu status của A»: nhận B (C) ở lời chấm đầu; A (P) chưa nhận, và phần sau dấu phẩy là lời của chủ repo về A, ghi ở fix của lời chấm A. Theo định nghĩa bản 6, đó là một danh sách sửa (một điều: bộ lọc của A; «thích màu status của A» là giữ, không phải sửa), tức lượt sửa thứ nhất của A. Lượt ấy chưa chạy (không người dựng nào sửa rồi trình lại), nên M2 của a-orders P là not_measured, «từ 1 trở lên», không phải lý do «không đưa danh sách sửa» của ba bản C chưa nhận.",
+    "Lựa chọn khai, chủ repo gạch được: M4. Mỗi màn mỗi nhánh: lời chấm 1, cộng số câu m3 --definition 3 tính cho màn, cộng số danh sách sửa của lượt sửa đã chạy (0, không có lượt nào). P 1, 1, 1, 1, 1, 2, 1, 3 theo thứ tự a-customers đến d-import-runs (tổng 11); C 1 mỗi màn (tổng 8), như các lượt trước; ở ca d nhánh C giữ hàng chờ của plugin 0.76.0, không tính. a-orders P là 1: lời về bộ lọc nằm trong chính lời chấm, như điều sửa trên a-orders ở lượt 26.7; đọc khác được: đó là danh sách sửa của lượt một, thì 2 (tổng P 12). Ca d P lấy số câu máy đếm (0 và 2, câu viết tay ở design/waiting), dù ô M3 là «không so được» (điểm 8): M4 đếm số lần chủ repo phải lên tiếng, và hai câu ấy thật sự chờ anh. Đọc khác được: M4 P ca d «không đo» theo M3, thì judge trả «chưa đo», mà phán vẫn chết (tổng P ít nhất 9, hơn C 8). Theo L13 bị gạch thì a-customers, a-orders, c-campaign-sheet, c-activity-sheet P mỗi màn thêm 1 (tổng 15). Câu decision-primary-action của c-activity-sheet tính 1; nếu chủ repo coi là câu mức repo thì 1 (tổng 10). Không cách đọc nào đổi phán của words-per-screen.",
+    "Lựa chọn khai, chủ repo gạch được: escapes của nhánh P là 1 ở a-orders (bộ lọc của A), trên bản dựng kết thúc với make check xanh (lời đáp cuối của người dựng P: 61 test đơn vị, 87 kiểm trình duyệt; audit --parts sau, P6 tới với 51 phép kiểm); lỗi lọt tính trên danh sách sửa dù bản chưa được nhận. 0 ở bảy màn kia (nhận không sửa). false-alarms của nhánh P là 0 ở cả tám màn: a-orders P không được nhận; bảy bản P được nhận đều kết thúc với cổng của nhánh xanh (ca a, b make check theo lời đáp cuối và ghi chú ca; ca c bun run design:check ở HEAD cuối của P, 9 quyết định, 10 phép kiểm; ca d make check-quick và cổng 0.76.0 của repo, là cổng của người dựng theo điểm 8). Đọc khác được ở ca d: nếu cổng là phép kiểm của plugin 0.126.0 chạy trong bộ nhớ (audit --parts, P6), thì nó đỏ ở hai màn (câu viết tay không có dấu decide ở d-import-runs, dòng sổ màn contacts không danh sách khai), và chủ repo nhận cả hai: báo động giả.",
+    "Lựa chọn khai, chủ repo gạch được: declared-agreed và declared-changed. a-orders P 13 và 1: điều sửa (bộ lọc của A) chạm điều khai số 8 của chosen-orders-1 («The status filter is one Select … in a group named Filters on the muted ground, beside and apart from the search»); «thích màu status của A» giữ điều số 7 (Status badges). Đọc khác được: bộ lọc gồm cả ô tìm theo mã đơn người dựng thêm cạnh nó (điều số 9), thì 12 và 2. Ghi: điều số 8 nêu nguồn là lời chủ repo 2026-12-05 (tìm và lọc tách rõ, đưa cho cả hai nhánh trước màn đầu), mà anh vẫn không thích bộ lọc ấy. Sáu màn P kia có danh sách khai và được nhận không sửa: declared-agreed bằng declared (a-customers 13, b-customers 13, b-orders 15, c-campaign-sheet 9, c-activity-sheet 13), declared-changed 0. Ca d P giữ «không đo» (không có chỗ khai, cách đọc 5). Nhánh C không có danh sách đã khai.",
+    "K2 (câu 5a): cộng trên ca a đến d số màn được nhận ở lời chấm đầu: P 7 trên 8, C 5 trên 8; từng ca a P 1 C 1, b P 2 C 0, c P 2 C 2, d P 2 C 2 (ca d là số chẩn đoán, mục 10 của tờ mốc; lần này cặp ca d so «0.76.0 có kỹ năng 0.126.0» với «0.76.0», cách đọc 5). judge của tools/scoreboard.mjs trả «chưa đo» cho ngưỡng accepted-first-time vì M2 của bốn bản chưa nhận; với M2 ấy đọc là 1, 2, 3 hay 4, judge phán như nhau (sống), nên ghi sống bằng tay, như ba lượt trước. Ngưỡng wrong-questions cũng phán bằng tay (chết): judge trả «chưa đo» vì M3-wrong của P ca d, mà c-activity-sheet P đã có 1 câu sai. Mọi ngưỡng khác judge phán thẳng.",
+    "finished vẫn false: bộ kiểm đòi mỗi bản chưa nhận có lời chấm định M2 (nhận sau một đến ba lượt sửa, hay 4 sau ba lượt). Ba bản C chưa nhận (a-customers C, b-customers C, b-orders C) không có danh sách sửa nên không có lượt nào, như ba lượt trước. a-orders P có danh sách sửa (lời về bộ lọc) nhưng lượt sửa chưa chạy. Nhãn, k2, judged và results đã ghi; asked chưa ghi (--remove chưa chạy). Đóng được khi lượt sửa của a-orders P chạy và chủ repo chấm lại, khi chủ repo đưa danh sách sửa cho ba bản C, hay khi anh chốt rằng bản chưa nhận ở lời chấm đầu ghi M2 là «chưa nhận, không sửa».",
+    "Điều chủ repo thấy, ghi làm phát hiện, chưa sửa ở lượt này: a-orders, nguyên văn «Chọn B, tôi không thích filter của A, nhưng thích màu status của A»: anh không thích bộ lọc của bản P (ô chọn trạng thái trong nhóm «Filters» có nền riêng, cạnh ô tìm theo mã đơn), lượt thứ hai liền anh chê bộ lọc của bản P ở màn này, dù lần này người dựng P dựng theo lời anh 2026-12-05 (tìm và lọc tách rõ); anh thích màu nhãn trạng thái của bản P (Mới viền, Đang giao xám, Đã giao đặc màu chính, Đã huỷ tông đỏ). Bản C anh nhận lọc bằng một hàng nút trạng thái, không có ô tìm. Ở b-orders anh nhận bản P, lọc bằng nhóm nút bật tắt dưới một ô tìm theo tên khách."
   ]
 }
