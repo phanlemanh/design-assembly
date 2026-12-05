@@ -140,7 +140,7 @@ Lượt mốc sống 4, chết 5; lượt 26.6 sống 5, chết 4; lượt 26.7 
 D3 từ sống sang chết.
 
 **Dòng «xong khi» cuối của giai đoạn 26** (mỗi ca tới bảy phần hay nêu phần chưa tới, và thước nhất quán cùng K2 qua
-ngưỡng): mỗi ca tới hay nêu phần chưa tới, D1, D2 và K2 qua, nhưng D3 chết ở ca a, c, e. Dòng ấy chưa đứng bằng lượt này.
+ngưỡng): mỗi ca tới hay nêu phần chưa tới, D1, D2 và K2 qua, nhưng D3 chết ở ca a, c, e. Dòng ấy chưa đứng bằng lượt này. Anh đáp «Thêm 26.8, sửa rồi đo lại đủ (Khuyến nghị)», ngày 2026-12-05.
 
 **Chi phí** (token mới: input + output + ghi cache, theo `modelUsage`): bản dựng ca a đến d P 1 555 049, C 1 363 383; ca e
 P 349 742, C 209 026; năm phiên thiết lập P 540 335; tổng 4 017 535 (lượt 26.6 4 665 798, lượt mốc 5 110 881).
