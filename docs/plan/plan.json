@@ -1245,7 +1245,7 @@
     {
       "id": 26,
       "name": "Rà theo đường hướng",
-      "state": "current",
+      "state": "done",
       "serves": ["G1", "G2", "G3", "G4"],
       "parallel": [],
       "items": [
@@ -1293,9 +1293,9 @@
         },
         {
           "id": "26.8",
-          "state": "todo",
+          "state": "done",
           "what": "Sửa các lỗi plugin lộ ra ở lượt đo lại 26.7, rồi đo lại đủ năm ca, chủ repo chấm kín như 26.7: thiết lập viết chiều cao hàng 44px là giá trị viết thẳng thay vì token; độ dày vòng tiêu điểm không có token; bản plugin 0.82.0 cũ vẫn với tới được ở ~/.claude/plugins/marketplaces/design-assembly/ (cấm trong settings của người dựng); người dựng viết câu hỏi bằng tay thay vì qua decide, và một câu thật nằm trong danh sách đã khai; thiết lập để make check đỏ và để tệp ngoài commit; sau structure-record plugin bảo chạy lại apply thay vì tự áp; ca b: nền từ tệp .fig ghi là chủ repo chọn, và mặc định từ lời chấm của chủ repo thiếu trong design/ của bản sao; lời chủ repo ở c-campaign-sheet: nút hành động chính và phân quyền vào luật; lời chủ repo ở a-orders: lọc và tìm phải tách rõ",
-          "ref": "Chủ repo ngày 2026-12-05 đáp «Thêm 26.8, sửa rồi đo lại đủ (Khuyến nghị)» sau lượt đo lại 26.7, khi dòng «xong khi» cuối của giai đoạn 26 chưa đứng vì thước giá trị lấy từ token (D3) chết. Đầu vào: các mục gác lại và mục «Kết quả» của docs/trials/stage-26-7-rerun-sheet.md. Bài kiểm đỏ trước khi có mã; một người soát độc lập mỗi PR."
+          "ref": "Chủ repo ngày 2026-12-05 đáp «Thêm 26.8, sửa rồi đo lại đủ (Khuyến nghị)» sau lượt đo lại 26.7, khi dòng «xong khi» cuối của giai đoạn 26 chưa đứng vì thước giá trị lấy từ token (D3) chết. Đầu vào: các mục gác lại và mục «Kết quả» của docs/trials/stage-26-7-rerun-sheet.md. Bài kiểm đỏ trước khi có mã; một người soát độc lập mỗi PR. Xong ngày 2026-12-05: ba phần sửa vào main (PR 292 công cụ chạy lượt đo, 293 thiết lập, 294 giao kèo với người dựng; thẻ v0.126.0); tờ chạy lượt đo lại docs/trials/stage-26-8-rerun-sheet.md (PR 295), chủ repo đáp «Theo khuyến nghị»; lượt đo docs/scoreboard/runs/2026-12-05-rerun-268.json (PR 296), nhãn niêm ở 6167666, tám lời chấm kín ngày 2026-12-05; kết quả ở mục «Kết quả» của tờ chạy: chủ repo nhận P ở a-customers, b-customers, b-orders, C ở a-orders, cả hai ở bốn màn của CRM và Inventory; K2 P 7 trên 8, C 5; ngưỡng bản 7 sống 6, chết 3; D3 sống lại (P 0 ở cả năm ca). Token mới cả lượt khoảng 4,08 triệu."
         }
       ],
       "done_when": [
@@ -1310,76 +1310,11 @@
         "Chốt ngưỡng của thước nhất quán trước khi có số; đáp các câu ở mức repo mà lượt đo đưa cho người dựng; chấm kín ở 26.4",
         "Ca b: tự cấu hình máy chủ của registry bằng tài khoản của mình, và đưa đường dẫn tệp .fig",
         "Không đặt trần token. Chủ repo ngày 2026-12-03: «Tôi muốn bạn bám kế hoạch và nhanh chóng đi tới, tôi không quan trọng trần token nên việc này đối với tôi không ý nghĩa, Tôi duyệt theo khuyến nghị và Lưu nếp lại để chạy.» Trần token không còn là cổng dừng hay câu hỏi cho chủ repo; máy chỉ ghi số token vào ref như một dữ kiện."
-      ]
-    },
-    {
-      "id": 24,
-      "name": "Kênh lời đáp không giả được",
-      "state": "later",
-      "parallel": [],
-      "items": [
-        {
-          "id": "24.1",
-          "what": "Đề bài: một kênh mang lời của chủ repo mà tác tử không viết được",
-          "state": "todo",
-          "ref": "Năm dòng mức nặng đang giữ vì cổng tin chữ viết: decide-cannot-tell-who-wrote-the-answers, owner-calls-trusts-a-written-answer, decision-sheet-trusts-the-note, escapes-acceptance-trusts-written-words, new-kind-decided-at-gate-trusts-written-words. Phiên của tác tử dùng chính quyền của chủ repo trên dịch vụ lưu mã, nên một lượt duyệt ở đó không đủ."
-        },
-        {
-          "id": "24.2",
-          "what": "Dựng kênh ấy; decide, owner-calls, tờ quyết, sổ lỗi lọt và họ màn mới đọc lời qua nó; tờ điểm nhận lời chấm M2 qua nó",
-          "state": "todo",
-          "ref": "Có thể đổi hợp đồng sổ: mỗi dòng của contract.md đổi là lời chủ repo."
-        },
-        {
-          "id": "24.3",
-          "what": "Lát answers-kept-in-the-ledger: 23 dòng, 12 dòng báo sai",
-          "state": "todo",
-          "ref": "docs/trials/stage-19-limits-triage.md."
-        }
       ],
-      "done_when": [
-        "Năm dòng mức nặng «cổng tin chữ viết» đóng, mỗi dòng có bài kiểm cho thấy một lời do tác tử viết bị từ chối",
-        "Lời chấm M2 của tờ điểm đi qua kênh mới",
-        "Lát answers-kept-in-the-ledger không còn dòng báo sai nào mở"
-      ],
-      "needs_owner": [
-        "Quyết lại theo số của lượt đo ba (tờ quyết docs/trials/stage-22-direction-sheet.md, câu 1a; quyết định 0160), trước khi làm mục nào",
-        "Chọn kênh ở mục 24.1",
-        "Duyệt mỗi thay đổi hợp đồng sổ"
-      ]
-    },
-    {
-      "id": 25,
-      "name": "Ngừng báo sai",
-      "state": "later",
-      "parallel": [],
-      "items": [
-        {
-          "id": "25.1",
-          "what": "Lát reports-say-what-is-true: 32 dòng báo sai trong 48 dòng",
-          "state": "todo",
-          "ref": "docs/trials/stage-19-limits-triage.md. Các dòng còn lại của lát (không báo sai) theo sau nếu còn trần."
-        },
-        {
-          "id": "25.2",
-          "what": "Lát thứ hai, chọn theo tờ điểm: lát chứa nhiều lỗi lọt hay nhiều loại M1 nhất",
-          "state": "todo",
-          "ref": "Chọn khi giai đoạn 20 và 21 có số."
-        },
-        {
-          "id": "25.3",
-          "what": "Bước cài trình duyệt của CI có thử lại",
-          "state": "todo",
-          "ref": "Mục gác lại «Bước cài trình duyệt của bài kiểm trên CI», chủ repo chọn «Để sau» ngày 2026-12-01; điều kiện mở lại của nó là một kế hoạch có việc này."
-        }
-      ],
-      "done_when": [
-        "Hai lát đã chọn không còn dòng báo sai nào mở",
-        "Bước cài trình duyệt của CI có thử lại"
-      ],
-      "needs_owner": [
-        "Quyết lại theo số của lượt đo ba (tờ quyết docs/trials/stage-22-direction-sheet.md, câu 1a; quyết định 0160), trước khi làm mục nào"
-      ]
+      "closed": {
+        "on": "2026-12-05",
+        "evidence": "Chủ repo ngày 2026-12-05: «Đóng giai đoạn 26», sau khi đọc báo cáo tổng kết docs/trials/stage-26-report.md; rồi chọn «Kế hoạch mới (Khuyến nghị)» cho câu «Đóng giai đoạn 26 xong thì mở gì?»: kết thúc kế hoạch này, máy soạn kế hoạch mới từ báo cáo, chủ repo duyệt rồi mới làm (quyết định 0179). Tám mục, 26.1 đến 26.8; plugin 0.126.0, thẻ v0.126.0. Dòng một: bộ ca docs/scoreboard/cases/v1.json, chủ repo «Giữ cả năm ca» (26.1); đề bài wiki/specs/0025-the-design-system-release-in-seven-parts.md, «Theo khuyến nghị» 1a–5a (26.2); bảng rà docs/trials/stage-26-capability-review.md, «Tôi duyệt theo khuyến nghị» (26.3); make cases-check báo «5 cases in order; 62 of 115 value pairs reached». Dòng hai: đề bài 0026 đến 0029, mỗi đề bài có mục «Charter fit», bài kiểm đỏ trước khi có mã, chủ repo đáp 1a–5a ngày 2026-12-04 (docs/trials/stage-26-5-spec-sheet.md); make charter-check xanh. Dòng ba: lượt đo docs/scoreboard/runs/2026-12-05-rerun-268.json trên năm ca, nhãn niêm ở 6167666 trước lời chấm đầu, nhãn mở khớp dấu; node tools/scoreboard_run.mjs --check báo «task sets and runs in order», node tools/scoreboard.mjs --check báo «definition and thresholds in order»; audit --parts in bảy phần cho mỗi ca (ứng dụng mẫu và ca không người tới đủ, ca có Figma thiếu khung, CRM thiếu sổ quyết định, nền, khung, Inventory nêu sáu phần chưa tới vì repo ở lại 0.76.0); judge của tools/scoreboard.mjs phán ngưỡng bản 7: D1, D2, D3 sống (P 0 ở cả năm ca), K2 sống (P 7 trên 8, cần 6, C 5; phán bằng tay vì judge trả «chưa đo» do M2 của bốn bản chưa nhận, giá trị nào cũng sống). Cả lượt sống 6, chết 3 (độ lệch, lời cho một màn, câu hỏi sai); lượt mốc sống 4, chết 5. Bốn điều chủ repo được báo trước khi đóng, ở mục 8 của báo cáo: K2 phán bằng tay; Inventory không được nâng lên 0.126.0; ở CRM vòng tiêu điểm có thể không hiện; câu về nút hành động chính. Token mới cả lượt: lượt mốc 5,11 triệu, 26.6 4,67 triệu, 26.7 4,02 triệu, 26.8 4,08 triệu."
+      }
     }
   ],
   "parked_groups": [
@@ -1527,8 +1462,8 @@
     {
       "on": "2026-12-01",
       "what": "Bước cài trình duyệt của bài kiểm trên CI (make ui-floor, mk/design.mk, lệnh playwright install --with-deps) không có thử lại. Ngày 2026-12-01 nó làm đỏ năm lượt chạy trên bốn commit, lần nào cũng vì máy chạy CI không tải được gói phông chữ từ máy chủ gói của Ubuntu, không lần nào vì mã: lượt đầu của PR 234, lượt đầu của PR 235, hai lượt đầu của PR 236, và lượt của main ở 4f079e9 (lượt ấy chưa được chạy lại). Mỗi lần mất một lượt chạy lại, và PR 236 chạm cờ dừng «đỏ hai lần liền». Việc sửa là thêm vài lần thử lại cho riêng bước ấy ở mk/design.mk, không chạm .github/workflows/.",
-      "stage": 25,
-      "why_not_now": "Không dòng «xong khi» nào cần; là việc ngoài kế hoạch và đổi một tệp mà CI chạy, nên không chen vào PR đang chờ của giai đoạn 19.",
+      "stage": 26,
+      "why_not_now": "Không dòng «xong khi» nào cần; là việc ngoài kế hoạch và đổi một tệp mà CI chạy, nên không chen vào PR đang chờ của giai đoạn 19. Gác cho giai đoạn 25 cũ; giai đoạn ấy rời kế hoạch ngày 2026-12-05 (quyết định 0179), nên dòng này chờ kế hoạch mới.",
       "group": "small",
       "outcome": "waits-on-owner",
       "outcome_note": "chủ repo chọn để sau ngày 2026-12-01: «Để sau», đáp câu «Thêm thử lại cho bước cài trình duyệt trong mk/design.mk, làm ngoài kế hoạch?»; lối kia là «Có, sửa ngay», một PR riêng ngoài kế hoạch",
@@ -1820,6 +1755,18 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca a, b, c, e (review.md điểm 2 và điều khác sai hay hở, mục 5).",
       "group": "first-run"
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Giai đoạn 24 «Kênh lời đáp không giả được» của kế hoạch cũ, chưa mở: 24.1 Đề bài: một kênh mang lời của chủ repo mà tác tử không viết được; 24.2 Dựng kênh ấy; decide, owner-calls, tờ quyết, sổ lỗi lọt và họ màn mới đọc lời qua nó; tờ điểm nhận lời chấm M2 qua nó; 24.3 Lát answers-kept-in-the-ledger: 23 dòng, 12 dòng báo sai. Xong khi: Năm dòng mức nặng «cổng tin chữ viết» đóng, mỗi dòng có bài kiểm cho thấy một lời do tác tử viết bị từ chối | Lời chấm M2 của tờ điểm đi qua kênh mới | Lát answers-kept-in-the-ledger không còn dòng báo sai nào mở.",
+      "stage": 26,
+      "why_not_now": "Chủ repo ngày 2026-12-05 chọn «Kế hoạch mới (Khuyến nghị)» khi đóng giai đoạn 26: kế hoạch này kết thúc, giai đoạn 24 và 25 (soạn trước đường hướng, chưa nêu mục tiêu nào) rời danh sách giai đoạn và chờ kế hoạch mới xếp lại theo đường hướng (quyết định 0179)."
+    },
+    {
+      "on": "2026-12-05",
+      "what": "Giai đoạn 25 «Ngừng báo sai» của kế hoạch cũ, chưa mở: 25.1 Lát reports-say-what-is-true: 32 dòng báo sai trong 48 dòng; 25.2 Lát thứ hai, chọn theo tờ điểm: lát chứa nhiều lỗi lọt hay nhiều loại M1 nhất; 25.3 Bước cài trình duyệt của CI có thử lại. Xong khi: Hai lát đã chọn không còn dòng báo sai nào mở | Bước cài trình duyệt của CI có thử lại.",
+      "stage": 26,
+      "why_not_now": "Chủ repo ngày 2026-12-05 chọn «Kế hoạch mới (Khuyến nghị)» khi đóng giai đoạn 26: kế hoạch này kết thúc, giai đoạn 24 và 25 (soạn trước đường hướng, chưa nêu mục tiêu nào) rời danh sách giai đoạn và chờ kế hoạch mới xếp lại theo đường hướng (quyết định 0179)."
     }
   ]
 }
