@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-05 — Kế hoạch bản 2 được chủ repo duyệt «Theo khuyến nghị»: giai đoạn 27 đến 31, giai đoạn 27 «Thiết lập chắc» mở — [0180](decisions/0180-plan-v2-stages-27-to-31.md), [tờ duyệt](../docs/trials/plan-v2-sheet.md).
 - 2026-12-05 — Giai đoạn 26 đóng theo lời chủ repo; kế hoạch này kết thúc, giai đoạn 24 và 25 rời kế hoạch, kế hoạch mới soạn từ báo cáo — [0179](decisions/0179-stage-26-closed-and-the-plan-ends.md), PR 296.
 - 2026-12-05 — Báo cáo tổng kết giai đoạn 26 trước khi xin lời đóng: mục tiêu, tám mục, bốn lượt đo cạnh nhau, điều học được, điều cần biết trước khi đóng — [stage-26-report](../docs/trials/stage-26-report.md) (PR 296).
 - 2026-12-05 — Lượt đo lại 26.8: tám lời chấm kín, nhãn mở khớp dấu niêm ở 6167666; chủ repo nhận P ở a-customers, b-customers, b-orders, C ở a-orders, cả hai ở ca c và d; K2 P 7/8, C 5/8 (lượt 26.7 8/8 và 4/8); ngưỡng bản 7: M1, K2 (bằng tay), token, D1, D2, D3 sống, độ lệch, M4, M3-wrong (bằng tay) chết; D3 từ chết sang sống (P 0 ở cả năm ca); dòng «xong khi» cuối của giai đoạn 26 đứng theo số, kèm ba điều: K2 bằng tay, P ca d đứng ở repo 0.76.0, ca c vòng tiêu điểm dùng token không khai; giai đoạn chưa đóng, chờ chủ repo; lời anh về bản P ở a-orders (không thích bộ lọc, thích màu trạng thái) là danh sách sửa chưa chạy, đếm một lỗi lọt và một lựa chọn đã khai bị đổi; chưa finished — [docs/trials/stage-26-8-rerun-sheet.md](../docs/trials/stage-26-8-rerun-sheet.md)
