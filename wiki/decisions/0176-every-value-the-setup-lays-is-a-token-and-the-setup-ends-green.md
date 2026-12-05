@@ -65,6 +65,10 @@ Lượt đo lại 26.7 cho thấy bảy chỗ thiết lập của plugin làm sa
   plugin viết (`also committed:`). Skill `init` bảo viết hết (cả dòng wiki) trước `--finish`. Tệp trông như bí mật
   (`.env*` trừ `.env.example`, khoá, `credentials`) hay đầu ra công cụ (`playwright-report/`, `test-results/`,
   `.playwright-mcp/`, `coverage/`) thì `--finish` nêu tên, dừng và không commit gì.
+- **Báo cáo nói stylesheet nào đã đổi**: khi thiết lập đổi stylesheet, bản nháp, lượt chạy của `init` và `--finish`
+  đều có dòng `stylesheet changed:` nêu tệp và hai độ dài khối đặt (`--focus-ring-width`, `--list-row`). Ở monorepo
+  như CRM, tệp đó có thể là stylesheet chung của `packages/ui`, nên mọi hàng bảng của thư viện trên màn sẵn có cao
+  lên theo; lượt 26.7 im lặng điều này. Skill `init` bảo đọc dòng đó cho người (`scripts/setup-lengths.mjs`).
 - **Cửa `structure-record` của plugin** (`scripts/structure-record.mjs`): cùng cờ với công cụ của repo; ghi dòng, rồi khi
   lời đổi cách mở bản ghi và repo có bản thiết kế thì chạy guide ngay. Guide giờ viết lại dòng «trông thế nào» của trang
   `record-sheet` do plugin đặt theo `record_panel`. Trang luật, skill `brief` và lời của công cụ repo chỉ sang cửa này.
@@ -78,7 +82,7 @@ Lượt đo lại 26.7 cho thấy bảy chỗ thiết lập của plugin làm sa
 ## Consequences
 
 - Người soát độc lập chặn bản đầu (lỗi 3, 6, 7 chỉ sửa trên tuyến `init --starter`); các điểm trên là phần sửa, lượt đỏ ở
-  `docs/trials/item-26-8-setup-review-tests-red-run.txt`.
+  `docs/trials/item-26-8-setup-review-tests-red-run.txt`, `docs/trials/item-26-8-setup-report-tests-red-run.txt`.
 - Màn mẫu chỉ được nhận theo blob đã biết; một phiên bản repo-setup khác của màn mẫu cần thêm blob của nó vào
   `scripts/floor-sample.mjs`.
 - Màu chính có thể tối hơn nguồn một chút ở sàn có nút tô 80% khi rê; dòng «adjusted» của guide nói điều đó như trước.

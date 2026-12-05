@@ -94,7 +94,9 @@ it away, then run `--finish` again. Never read a secret out.
 `--finish` ends green or says what is red: the setup lays the plugin's lengths as tokens, a frame
 with its intake row, a primary colour whose button still reads on hover, and the floor's reference
 implementation as the plugin's browser checks hold it. Run the repository's own check after it; where
-something is still red, say what, never leave it unsaid.
+something is still red, say what, never leave it unsaid. Where a line says `stylesheet changed:`,
+read it out: in a workspace that stylesheet can be the library's, shared by every application, and
+every body row of the library's table on the screens that exist grows to the row height it names.
 
 ## With no one there
 

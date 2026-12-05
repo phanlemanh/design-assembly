@@ -12,11 +12,13 @@ import path from "node:path";
 import { after, test } from "node:test";
 
 import { parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
-import { END, readBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { END, readBlock, withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withLengths, withoutLengths } from "../scripts/lengths.mjs";
 import { ownedFileOf } from "../scripts/apply.mjs";
 import { candidateFrom } from "../scripts/bring-in.mjs";
 import { blobOf, FLOOR_SAMPLE } from "../scripts/floor-sample.mjs";
 import { setupBlueprint } from "../scripts/setup-foundation.mjs";
+import { own } from "./helpers/guided-repo.mjs";
 import { beforeLengths } from "./helpers/lengths-shift-0.125.0.mjs";
 import { savedFile } from "./helpers/saved-design-writer.mjs";
 import { SAMPLE } from "./helpers/saved-design-sample.mjs";
@@ -302,4 +304,77 @@ test("the recordings' allowance takes out only the stylesheet and the rules page
     "  update    .claude/rules/design-assembly.md",
   ];
   assert.equal(beforeLengths(other.join("\n")), other.join("\n"));
+});
+
+// ---- 6. the closing report names the stylesheet the lengths changed ------------------------------
+
+// A workspace whose library keeps the one stylesheet every application draws with, as the CRM does.
+const SHARED = "packages/ui/src/styles/globals.css";
+function sharedStylesheet() {
+  const dir = scratch("shared-sheet");
+  const files = {
+    "package.json": pretty({ name: "suite", private: true, workspaces: ["apps/*", "packages/*"] }),
+    "apps/app/package.json": pretty({ name: "app", private: true }),
+    "apps/app/components.json": pretty({
+      tailwind: { css: "../../packages/ui/src/styles/globals.css" },
+      aliases: { components: "@/components", ui: "@suite/ui/components" },
+    }),
+    "apps/app/src/routes/index.tsx": "export function Home() {\n  return <main />;\n}\n",
+    "packages/ui/package.json": pretty({ name: "@suite/ui", private: true }),
+    "packages/ui/components.json": pretty({
+      tailwind: { css: "src/styles/globals.css" },
+      aliases: { components: "@/components", ui: "@/components/ui" },
+    }),
+    [SHARED]: withoutLengths(withoutBlock(own("src/index.css"))),
+    "packages/ui/src/components/ui/button.tsx": own("src/components/ui/button.tsx"),
+  };
+  for (const [file, content] of Object.entries(files)) put(dir, file, content);
+  return dir;
+}
+
+// The line that says which stylesheet changed and what its lengths block sets.
+const SAID = (file, verb) =>
+  new RegExp(
+    `^${verb} ${file.replaceAll(".", "\\.")}: its lengths block sets --focus-ring-width 3px and --list-row 2\\.75rem; every body row of the library's table drawn with it is 2\\.75rem tall, on the screens that exist too$`,
+    "m",
+  );
+
+test("init names the shared stylesheet of a workspace it changed and the lengths it set, in its draft and its run", () => {
+  const dir = sharedStylesheet();
+  const draft = init(dir, ["--dry-run"]);
+  assert.notEqual(draft.status, 2, draft.stderr);
+  assert.match(draft.stdout, SAID(SHARED, "stylesheet would change:"));
+  const ran = init(dir, ["--json"]);
+  const result = json(ran);
+  assert.notEqual(result.route.name, "upgrade");
+  assert.deepEqual(result.lengths, {
+    stylesheet: SHARED,
+    focus_ring_width: "3px",
+    list_row: "2.75rem",
+  });
+  assert.match(text(dir, SHARED), /--list-row: 2\.75rem;/);
+  // Run again, nothing changes: nothing is said.
+  const again = json(init(dir, ["--json"]));
+  assert.equal(again.lengths, null);
+});
+
+test("init --finish names the stylesheet it committed and the lengths it set", () => {
+  const dir = brandedFloor();
+  inGit(dir);
+  adoptedWithPerson(dir);
+  const finished = init(dir, ["--finish"]);
+  assert.equal(finished.status, 0, finished.stderr || finished.stdout);
+  assert.match(finished.stdout, SAID("src/index.css", "stylesheet changed:"));
+});
+
+test("init --finish says nothing of the lengths where the setup did not change the stylesheet", () => {
+  const dir = brandedFloor();
+  put(dir, "src/index.css", withLengths(text(dir, "src/index.css")));
+  const git = inGit(dir);
+  const opened = init(dir, ["--json"]);
+  assert.notEqual(opened.status, 2, opened.stderr);
+  assert.ok(!git("status", "--porcelain").stdout.includes("src/index.css"));
+  const finished = init(dir, ["--finish", "--json"]);
+  assert.equal(finished.status, 0, finished.stderr || finished.stdout);
+  assert.equal(JSON.parse(finished.stdout).lengths, null);
 });

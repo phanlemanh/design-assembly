@@ -24,7 +24,7 @@ import {
 import { adapterOf } from "../templates/tools/design-assembly/adapters/index.mjs";
 import { writeFiles, writtenFiles } from "./apply.mjs";
 import { Refusal } from "./command.mjs";
-import { lengthsPlan } from "./setup-lengths.mjs";
+import { lengthsPlan, lengthsSet } from "./setup-lengths.mjs";
 import { closeJournal, noteWritten, openJournal, openSetup } from "./setup-journal.mjs";
 import { VERSION } from "./stamp.mjs";
 import { workspaceDeclaration, workspaceOf } from "./workspace.mjs";
@@ -249,6 +249,7 @@ export function finishSetup(root, { on }) {
     files: taken,
     by_hand: byHand,
     left_out: left,
+    lengths: lengthsSet(root, taken),
     release_notes: wroteNotes ? RELEASE_NOTES : null,
     pushed: false,
   };

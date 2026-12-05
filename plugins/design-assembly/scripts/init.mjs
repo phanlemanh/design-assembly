@@ -57,7 +57,7 @@ import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { draftCopy, dropCopy } from "./setup-draft.mjs";
 import { commitPlan, finishSetup, recordSetup, setupEmpty, setupStart } from "./setup-finish.mjs";
 import { floorSamplePlan } from "./floor-sample.mjs";
-import { lengthsPlan } from "./setup-lengths.mjs";
+import { lengthsPlan, lengthsSet } from "./setup-lengths.mjs";
 import { setupBlueprint } from "./setup-foundation.mjs";
 import { status } from "./status.mjs";
 import { toolPredates } from "./tool-knows.mjs";
@@ -558,6 +558,10 @@ export function carryOut(planned, dryRun) {
       route: { name: planned.route.name, why: planned.route.why },
       missing: planned.route.missing,
       files: done.files,
+      lengths: lengthsSet(
+        target,
+        done.files.map((file) => file.path),
+      ),
       foundation: done.laid
         ? { from: done.laid.from, passed: done.laid.passed, refused: done.laid.refused }
         : null,
