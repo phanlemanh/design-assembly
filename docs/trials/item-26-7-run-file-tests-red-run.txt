@@ -1,0 +1,21 @@
+✖ the cells of a run are those its definition version names: definition 6's from definition.json (0.706292ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.150083
+
+✖ failing tests:
+
+test at tools/scoreboard_run_test.mjs:614:1
+✖ the cells of a run are those its definition version names: definition 6's from definition.json (0.706292ms)
+  Error: the cells of definition version 6 are not known
+      at cellsFor (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-run/tools/scoreboard_run.mjs:99:21)
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/stage-26-7-run/tools/scoreboard_run_test.mjs:616:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
