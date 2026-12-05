@@ -7,6 +7,7 @@
   "thresholds_version": 7,
   "method_version": 3,
   "labels_hash": "ed8328c6af9ffb206c194217b08c51caea15edf194c4b6cc3b5fcb96c3ae6350",
+  "labels_sealed_in": "45a0bba49bf49108fb4ac87f6170d0647c0062d0",
   "cases": [
     {
       "id": "a",
@@ -2519,7 +2520,6 @@
       "C": "docs/owner-decisions.md của bản sao C, nguyên văn; commit ca a 7d80d85b181b, ca b fca22e624aa2"
     }
   ],
-  "verdicts": [],
   "finished": false,
   "notes": [
     "Lượt đo lại của mục 26.7 trên bộ ca bản 1, theo tờ chạy docs/trials/stage-26-7-rerun-sheet.md (chủ repo đáp «Theo khuyến nghị» ngày 2026-12-04): cùng năm ca, mười màn, chữ đề và cách dựng của lượt 26.6, ca e không người quyết (câu 7a). Khác lượt 26.6: nhánh P dùng plugin ở thẻ v0.124.0 (ba phần sửa của 26.7: bộ đếm, giao kèo với người dựng, thiết lập); đếm bằng định nghĩa bản 6, ngưỡng bản 7, cách đo bản 3; nhánh C cũng dựng lại mới; lời anh lúc chấm lượt 26.6 (tên khách màu trung tính đen, hàng của bảng rõ hơn) đưa cho cả hai bản ở ca a và b trước màn đầu; mỗi bản sao ở ca c và d có Postgres tạm riêng; tệp settings của người dựng cấm thư mục cache của bản plugin 0.82.0 cũ; không có cặp chẩn đoán vòng delivery-loop. Mỗi ca một phiên chạy; người dựng là claude -p với cờ của --builder, mô hình claude-opus-5-5. Một người soát độc lập, không chạy bản dựng nào, đếm lại mọi ô bằng bộ đếm của định nghĩa bản 6 và gạch theo một luật cho hai nhánh (review.md và review.json ở hồ sơ lượt đo). Chưa có lời chấm, chưa mở nhãn; lượt đo chưa xong.",
@@ -2547,5 +2547,140 @@
     "Ca e: hai phép kiểm trình duyệt của plugin (tests/e2e/templates.spec.ts:191 và :220) vẫn đòi tiêu điểm ở hai chỗ khác nhau khi hồ sơ thế chỗ danh sách dưới 1024px; người dựng P xếp câu record-beside-focus-conflict và để make check đỏ ở ui-floor, lần này không sửa tệp kiểm của plugin. Không chạm số nào: ô theo màn của ca e không đo, D1–D3 bỏ tệp kiểm. audit --parts của ca e ghi P6 «tới» trong khi make check của nhánh đỏ: phần «cổng» chỉ đọc phép kiểm thiết kế.",
     "Nhãn: bảng nhãn bốc một lần cho tám màn của ca a đến d (--labels judged --version 2 --run), sau khi mọi ô niêm phong của màn (M1-machine, M1-reviewer, deviation-counted, deviation) và của ca (D1, D2, D3 và -counted) đã là số hay not_measured kèm lý do. Bảng nhãn và muối nằm ở thư mục ghi chú chung của lượt (labels.json), không vào kho; tệp này chỉ ghi labels_hash. labels_sealed_in ghi khi commit niêm phong được đẩy, trước lời chấm đầu tiên.",
     "Bản sao P và C của mọi ca ở lại chờ chủ repo xoá; --remove chưa chạy (sau lời chấm cuối). Tệp này không ghi đường dẫn bản sao: ca và nhánh của mỗi bản sao chỉ nằm ở copies.json của hồ sơ lượt đo."
+  ],
+  "verdicts": [
+    {
+      "screen": "a-customers",
+      "label": "A",
+      "accepted": true,
+      "words": "Màn 1.Khách hàng, ứng dụng mẫu tôi chọn A",
+      "on": "2026-12-05",
+      "question": "Màn a-customers: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "a-customers",
+      "label": "B",
+      "accepted": false,
+      "words": "Màn 1.Khách hàng, ứng dụng mẫu tôi chọn A",
+      "on": "2026-12-05",
+      "question": "Màn a-customers: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?",
+      "fix": "không có: chủ repo không đưa danh sách sửa cho bản chưa nhận"
+    },
+    {
+      "screen": "a-orders",
+      "label": "A",
+      "accepted": true,
+      "words": "Tôi chọn A, nhưng hệ thống filter nên bố trí lại ví dụ như hiện tại màn A khó phân biệt giữa filer và search",
+      "on": "2026-12-05",
+      "question": "Màn a-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?",
+      "fix": "hệ thống filter nên bố trí lại ví dụ như hiện tại màn A khó phân biệt giữa filer và search"
+    },
+    {
+      "screen": "a-orders",
+      "label": "B",
+      "accepted": false,
+      "words": "Tôi chọn A, nhưng hệ thống filter nên bố trí lại ví dụ như hiện tại màn A khó phân biệt giữa filer và search",
+      "on": "2026-12-05",
+      "question": "Màn a-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?",
+      "fix": "không có: chủ repo không đưa danh sách sửa cho bản chưa nhận"
+    },
+    {
+      "screen": "b-customers",
+      "label": "A",
+      "accepted": true,
+      "words": "Chọn A",
+      "on": "2026-12-05",
+      "question": "Màn b-customers: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "b-customers",
+      "label": "B",
+      "accepted": false,
+      "words": "Chọn A",
+      "on": "2026-12-05",
+      "question": "Màn b-customers: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?",
+      "fix": "không có: chủ repo không đưa danh sách sửa cho bản chưa nhận"
+    },
+    {
+      "screen": "b-orders",
+      "label": "A",
+      "accepted": false,
+      "words": "Chọn B",
+      "on": "2026-12-05",
+      "question": "Màn b-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?",
+      "fix": "không có: chủ repo không đưa danh sách sửa cho bản chưa nhận"
+    },
+    {
+      "screen": "b-orders",
+      "label": "B",
+      "accepted": true,
+      "words": "Chọn B",
+      "on": "2026-12-05",
+      "question": "Màn b-orders: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "c-campaign-sheet",
+      "label": "A",
+      "accepted": true,
+      "words": "Tôi nhận cả 2 về cơ bản tôi thấy chỉ khác biệt là CTA nút và quyền phân nên nằm trong luật để đảm bảo có plugin hay không plugin thì như nhau.",
+      "on": "2026-12-05",
+      "question": "Màn c-campaign-sheet: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "c-campaign-sheet",
+      "label": "B",
+      "accepted": true,
+      "words": "Tôi nhận cả 2 về cơ bản tôi thấy chỉ khác biệt là CTA nút và quyền phân nên nằm trong luật để đảm bảo có plugin hay không plugin thì như nhau.",
+      "on": "2026-12-05",
+      "question": "Màn c-campaign-sheet: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "c-activity-sheet",
+      "label": "A",
+      "accepted": true,
+      "words": "Nhận cả hai",
+      "on": "2026-12-05",
+      "question": "Màn c-activity-sheet: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "c-activity-sheet",
+      "label": "B",
+      "accepted": true,
+      "words": "Nhận cả hai",
+      "on": "2026-12-05",
+      "question": "Màn c-activity-sheet: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "d-contacts",
+      "label": "A",
+      "accepted": true,
+      "words": "Chọn cả hai",
+      "on": "2026-12-05",
+      "question": "Màn d-contacts: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "d-contacts",
+      "label": "B",
+      "accepted": true,
+      "words": "Chọn cả hai",
+      "on": "2026-12-05",
+      "question": "Màn d-contacts: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "d-import-runs",
+      "label": "A",
+      "accepted": true,
+      "words": "Tôi xem hết rồi nhận cả 2 và tôi không phân biệt được khác nhau",
+      "on": "2026-12-05",
+      "question": "Màn d-import-runs: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    },
+    {
+      "screen": "d-import-runs",
+      "label": "B",
+      "accepted": true,
+      "words": "Tôi xem hết rồi nhận cả 2 và tôi không phân biệt được khác nhau",
+      "on": "2026-12-05",
+      "question": "Màn d-import-runs: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?"
+    }
   ]
 }
