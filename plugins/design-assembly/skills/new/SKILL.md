@@ -224,6 +224,16 @@ value rests on.
 In **hand it to Claude**, take direction A, record `source: proposed` with `direction`, and show
 the direction sheet at the final review.
 
+### Values read from a design file
+
+A design file the owner gave (a saved `.fig`, inside the repository or outside it) answers what it
+holds: its values are **read**, not chosen, and nobody answered them here. Write them as the setup
+does: `source: repo`, `read_from: "<the file's name>"` and `read: [<the keys it gave>]` under
+`layers.foundations`. The guide's row then says it was read from that file, and the decision sheet
+does not ask it again. Never write `answered`, `confirmed` or `source: user` for a value read from
+a file: only a person's own word is an answer. With no one there, `init.mjs --starter
+--design-file <path>` writes it so; never write that blueprint by hand.
+
 ### Show, then ask
 
 The choices of foundations are things a person sees, so they are shown, not described. To refine

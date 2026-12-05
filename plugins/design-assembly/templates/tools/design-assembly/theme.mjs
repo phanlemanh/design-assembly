@@ -1,5 +1,13 @@
 // From a source color to a tonal palette and color roles. Pure: the same input gives the same text.
-import { asWritten, clipChroma, contrast, formatOklch, luminance, parseColor } from "./color.mjs";
+import {
+  asWritten,
+  clipChroma,
+  contrast,
+  formatOklch,
+  luminance,
+  oklchToLinear,
+  parseColor,
+} from "./color.mjs";
 import { adapterOf } from "./adapters/index.mjs";
 import { neutralRoles, toneColor } from "./color-formulas.mjs";
 import { CORNER_RADII, modularScale, typeDeclarations } from "./scale.mjs";
@@ -62,13 +70,36 @@ function bestOn(primary) {
 
 // The source color itself when it meets the threshold; otherwise the nearest lightness of the same
 // hue that does, moving away from the background. Solved, not nudged.
-function solvePrimary(source, background, min) {
+// The luminance WCAG reads of a share `alpha` of `color` painted over `ground`, mixed as a browser
+// mixes it: in gamma-encoded sRGB.
+const encode = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+const decode = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const encoded = (color) => oklchToLinear(color).map((v) => encode(Math.min(1, Math.max(0, v))));
+function luminanceOver(color, ground, alpha) {
+  const [top, bottom] = [encoded(color), encoded(ground)];
+  const [r, g, b] = top.map((v, i) => decode(alpha * v + (1 - alpha) * bottom[i]));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+// The contrast of text in `on` over a share `alpha` of `primary` on the background: the library's
+// button on hover, which paints the primary at a share (`hover:bg-primary/80`). One share is the
+// primary at rest.
+export function hoverContrast(on, primary, background, alpha) {
+  const [high, low] = [luminance(on), luminanceOver(primary, background, alpha)].sort(
+    (x, y) => y - x,
+  );
+  return (high + 0.05) / (low + 0.05);
+}
+
+// `hover` is the share of the primary the library's button paints on hover, where it paints one:
+// the text on it must read on hover too, so the primary moves until it does.
+function solvePrimary(source, background, min, hover = null) {
   const away = background.l > 0.5 ? -1 : 1;
   const start = Math.min(0.98, Math.max(0.03, source.l));
   for (let l = start; l > 0.02 && l < 0.99; l += away * 0.002) {
     const primary = asWritten({ ...source, l });
     const on = bestOn(primary);
-    if (contrast(primary, background) >= min && on.ratio >= min) {
+    const hovered = hover === null || hoverContrast(on.color, primary, background, hover) >= min;
+    if (contrast(primary, background) >= min && on.ratio >= min && hovered) {
       return { primary, onPrimary: on.color, adjusted: Math.abs(l - source.l) > 1e-9 };
     }
   }
@@ -253,6 +284,21 @@ function tonesOf(inputs, background, min, dark) {
   });
 }
 
+// The share of the primary the library's button paints on hover, in a mode: none where the input
+// names none (a repository applied before it, or a button that paints no share).
+const hoverShare = (hover, dark) => {
+  const share = hover?.[dark ? "dark" : "light"];
+  return typeof share === "number" && share < 1 ? share : null;
+};
+const hoverProblem = (hover) =>
+  hover === null ||
+  typeof hover !== "object" ||
+  Object.entries(hover).some(
+    ([mode, share]) => !["light", "dark"].includes(mode) || !(share > 0 && share <= 1),
+  )
+    ? "the share of the primary on hover must be { light, dark }, each above 0 and at most 1"
+    : null;
+
 // Builds the theme from the decided inputs and the backgrounds the repository's own CSS declares.
 // `typeScale` and `cornerRadius` are optional: a ledger written before they existed renders as it
 // did then, so its generated check still holds. `context` is what a font of the sources ledger is
@@ -281,7 +327,7 @@ export function buildTheme(inputs, css, context = {}) {
       background,
       neutrals: Object.entries(neutrals ?? {}).map(([role, value]) => ({ role, value })),
       tones: tonesOf(inputs, background, thresholds.text, dark),
-      ...solvePrimary(source, background, thresholds.text),
+      ...solvePrimary(source, background, thresholds.text, hoverShare(inputs.primaryHover, dark)),
     };
   });
   if (cornerRadius !== undefined && !(cornerRadius in CORNER_RADII)) {
@@ -289,6 +335,9 @@ export function buildTheme(inputs, css, context = {}) {
   }
   if (typeScale !== undefined && !["standard", "modular"].includes(typeScale)) {
     throw new Error("type scale must be standard or modular");
+  }
+  if (inputs.primaryHover !== undefined && hoverProblem(inputs.primaryHover)) {
+    throw new Error(hoverProblem(inputs.primaryHover));
   }
   if (inputs.listRow !== undefined && !LENGTH.test(String(inputs.listRow))) {
     throw new Error("the height of a row of the list must be written in rem or px");
@@ -307,9 +356,6 @@ export function buildTheme(inputs, css, context = {}) {
 
 // A length the stylesheet takes as it is.
 const LENGTH = /^\d+(\.\d+)?(rem|px)$/;
-// The rows of the library's table, by the parts its components mark: only the body's rows, and in
-// the base layer, so a component of the repository's own that sets a row's height still wins.
-const LIBRARY_ROWS = '[data-slot="table-body"] [data-slot="table-row"]';
 
 // The status roles the floor's own stylesheet already gives the framework's classes.
 const FLOOR_TONE_ROLES = ["--destructive"];
@@ -372,17 +418,8 @@ export function renderBlock(theme) {
       "}",
     );
   }
-  // The height of a row of the library's table, where the list draws with it.
-  if (theme.listRow) {
-    lines.push(
-      "",
-      "@layer base {",
-      `  ${LIBRARY_ROWS} {`,
-      `    height: ${theme.listRow};`,
-      "  }",
-      "}",
-    );
-  }
+  // The height of a row of the library's table is no value of this block: it is a token of the
+  // plugin's lengths block, which the library's rows take (decision 0176).
   lines.push(END);
   return lines.join("\n");
 }

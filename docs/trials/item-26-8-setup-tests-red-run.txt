@@ -1,0 +1,991 @@
+# item 26.8 (setup): the red run of plugins/design-assembly/tests/test-setup-faults-26-8.mjs before any code, 2026-12-05
+# command: node --test plugins/design-assembly/tests/test-setup-faults-26-8.mjs (temporary folder paths shortened to <tmp>)
+✖ the setup's own lines hold no raw value: D3 of the setup on the sample floor is 0 (12203.861875ms)
+✖ the row height is a token the library's rows use (3732.780791ms)
+✖ new route: the stylesheet defines the focus ring's width and the rules page names it (3403.559875ms)
+✖ adopt route: the stylesheet defines the focus ring's width and the rules page names it (430.314208ms)
+✖ a toastless floor in git: the frame the setup lays has its intake row, and the gate says nothing of it (11636.038791ms)
+✖ hover: the primary button the floor draws at 80% still reads 4.5:1, from the direction (3810.565167ms)
+✖ hover: the primary button the floor draws at 80% still reads 4.5:1, from a design file (3327.976541ms)
+✖ the floor's sample screen, as repo-setup lays it, is laid again so the plugin's checks pass (3282.137042ms)
+✖ init --finish commits the files the setup session changed by hand, and names them (12481.347125ms)
+✖ structure-record of the plugin applies the guide right after it records the owner's words (3230.327125ms)
+✖ a design file outside the repository: its values are recorded as read from it, and not asked (120.141541ms)
+✖ defaults: the new route from the recommended direction (3191.440708ms)
+✖ defaults: the new route from a design file (110.39125ms)
+✖ defaults: the adopt route (349.364792ms)
+✖ defaults: the upgrade route brings them to a repository set up before them (3211.674333ms)
+✖ the defaults name the owner's words they rest on (3124.16875ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 0
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68074.990666
+
+✖ failing tests:
+
+test at tests/test-setup-faults-26-8.mjs:195:1
+✖ the setup's own lines hold no raw value: D3 of the setup on the sample floor is 0 (12203.861875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     file: 'src/index.css',
+  +     line: 187,
+  +     value: '2.75rem',
+  +     what: 'length in css'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:205:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { file: 'src/index.css', line: 187, what: 'length in css', value: '2.75rem' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:208:1
+✖ the row height is a token the library's rows use (3732.780791ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /--list-row:\s*2\.75rem;/. Input:
+  
+  '@import "tailwindcss";\n' +
+    '@import "tw-animate-css";\n' +
+    '@import "shadcn/tailwind.css";\n' +
+    '@import "@fontsource-variable/geist";\n' +
+    '\n' +
+    '@custom-variant dark (&:is(.dark *));\n' +
+    '\n' +
+    '@theme inline {\n' +
+    '  --font-heading: var(--font-sans);\n' +
+    '  --font-sans: "Geist Variable", sans-serif;\n' +
+    '  --color-sidebar-ring: var(--sidebar-ring);\n' +
+    '  --color-sidebar-border: var(--sidebar-border);\n' +
+    '  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n' +
+    '  --color-sidebar-accent: var(--sidebar-accent);\n' +
+    '  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n' +
+    '  --color-sidebar-primary: var(--sidebar-primary);\n' +
+    '  --color-sidebar-foreground: var(--sidebar-foreground);\n' +
+    '  --color-sidebar: var(--sidebar);\n' +
+    '  --color-chart-5: var(--chart-5);\n' +
+    '  --color-chart-4: var(--chart-4);\n' +
+    '  --color-chart-3: var(--chart-3);\n' +
+    '  --color-chart-2: var(--chart-2);\n' +
+    '  --color-chart-1: var(--chart-1);\n' +
+    '  --color-ring: var(--ring);\n' +
+    '  --color-input: var(--input);\n' +
+    '  --color-border: var(--border);\n' +
+    '  --color-destructive: var(--destructive);\n' +
+    '  --color-accent-foreground: var(--accent-foreground);\n' +
+    '  --color-accent: var(--accent);\n' +
+    '  --color-muted-foreground: var(--muted-foreground);\n' +
+    '  --color-muted: var(--muted);\n' +
+    '  --color-secondary-foreground: var(--secondary-foreground);\n' +
+    '  --color-secondary: var(--secondary);\n' +
+    '  --color-primary-foreground: var(--primary-foreground);\n' +
+    '  --color-primary: var(--primary);\n' +
+    '  --color-popover-foreground: var(--popover-foreground);\n' +
+    '  --color-popover: var(--popover);\n' +
+    '  --color-card-foreground: var(--card-foreground);\n' +
+    '  --color-card: var(--card);\n' +
+    '  --color-foreground: var(--foreground);\n' +
+    '  --color-background: var(--background);\n' +
+    '  --radius-sm: calc(var(--radius) * 0.6);\n' +
+    '  --radius-md: calc(var(--radius) * 0.8);\n' +
+    '  --radius-lg: var(--radius);\n' +
+    '  --radius-xl: calc(var(--radius) * 1.4);\n' +
+    '  --radius-2xl: calc(var(--radius) * 1.8);\n' +
+    '  --radius-3xl: calc(var(--radius) * 2.2);\n' +
+    '  --radius-4xl: calc(var(--radius) * 2.6);\n' +
+    '}\n' +
+    '\n' +
+    ':root {\n' +
+    '  --background: oklch(1 0 0);\n' +
+    '  --foreground: oklch(0.145 0 0);\n' +
+    '  --card: oklch(1 0 0);\n' +
+    '  --card-foreground: oklch(0.145 0 0);\n' +
+    '  --popover: oklch(1 0 0);\n' +
+    '  --popover-foreground: oklch(0.145 0 0);\n' +
+    '  --primary: oklch(0.205 0 0);\n' +
+    '  --primary-foreground: oklch(0.985 0 0);\n' +
+    '  --secondary: oklch(0.97 0 0);\n' +
+    '  --secondary-foreground: oklch(0.205 0 0);\n' +
+    '  --muted: oklch(0.97 0 0);\n' +
+    '  --muted-foreground: oklch(0.556 0 0);\n' +
+    '  --accent: oklch(0.97 0 0);\n' +
+    '  --accent-foreground: oklch(0.205 0 0);\n' +
+    '  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n' +
+    '  --destructive: oklch(0.48 0.2 27.325);\n' +
+    '  --border: oklch(0.922 0 0);\n' +
+    '  --input: oklch(0.922 0 0);\n' +
+    '  --ring: oklch(0.708 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --radius: 0.625rem;\n' +
+    '  --sidebar: oklch(0.985 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.145 0 0);\n' +
+    '  --sidebar-primary: oklch(0.205 0 0);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.97 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.205 0 0);\n' +
+    '  --sidebar-border: oklch(0.922 0 0);\n' +
+    '  --sidebar-ring: oklch(0.708 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '.dark {\n' +
+    '  --background: oklch(0.145 0 0);\n' +
+    '  --foreground: oklch(0.985 0 0);\n' +
+    '  --card: oklch(0.205 0 0);\n' +
+    '  --card-foreground: oklch(0.985 0 0);\n' +
+    '  --popover: oklch(0.205 0 0);\n' +
+    '  --popover-foreground: oklch(0.985 0 0);\n' +
+    '  --primary: oklch(0.922 0 0);\n' +
+    '  --primary-foreground: oklch(0.205 0 0);\n' +
+    '  --secondary: oklch(0.269 0 0);\n' +
+    '  --secondary-foreground: oklch(0.985 0 0);\n' +
+    '  --muted: oklch(0.269 0 0);\n' +
+    '  --muted-foreground: oklch(0.708 0 0);\n' +
+    '  --accent: oklch(0.269 0 0);\n' +
+    '  --accent-foreground: oklch(0.985 0 0);\n' +
+    '  --destructive: oklch(0.704 0.191 22.216);\n' +
+    '  --border: oklch(1 0 0 / 10%);\n' +
+    '  --input: oklch(1 0 0 / 15%);\n' +
+    '  --ring: oklch(0.556 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --sidebar: oklch(0.205 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-primary: oklch(0.488 0.243 264.376);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.269 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-border: oklch(1 0 0 / 10%);\n' +
+    '  --sidebar-ring: oklch(0.556 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '@layer base {\n' +
+    '  * {\n' +
+    '    @apply border-border outline-ring/50;\n' +
+    '  }\n' +
+    '  body {\n' +
+    '    @apply bg-background text-foreground;\n' +
+    '  }\n' +
+    '  html {\n' +
+    '    @apply font-sans;\n' +
+    '  }\n' +
+    '}\n' +
+    '\n' +
+    '/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n' +
+    "/* máy chọn, chưa ai duyệt: the machine chose these values at setup; the owner's cards wait on /design-assembly:decide */\n" +
+    ':root {\n' +
+    '  --palette-primary-0: oklch(0 0.089 262);\n' +
+    '  --palette-primary-10: oklch(0.231 0.116 262);\n' +
+    '  --palette-primary-20: oklch(0.32 0.152 262);\n' +
+    '  --palette-primary-30: oklch(0.408 0.191 262);\n' +
+    '  --palette-primary-40: oklch(0.493 0.2 262);\n' +
+    '  --palette-primary-50: oklch(0.577 0.2 262);\n' +
+    '  --palette-primary-60: oklch(0.661 0.179 262);\n' +
+    '  --palette-primary-70: oklch(0.744 0.131 262);\n' +
+    '  --palette-primary-80: oklch(0.828 0.085 262);\n' +
+    '  --palette-primary-90: oklch(0.914 0.041 262);\n' +
+    '  --palette-primary-95: oklch(0.957 0.02 262);\n' +
+    '  --palette-primary-98: oklch(0.983 0.008 262);\n' +
+    '  --palette-primary-99: oklch(0.991 0.004 262);\n' +
+    '  --palette-primary-100: oklch(1 0 262);\n' +
+    '  --radius: 0.5rem;\n' +
+    '  --text-xs: 0.8125rem;\n' +
+    '  --text-xs--line-height: calc(20 / 13);\n' +
+    '  --text-sm: 0.875rem;\n' +
+    '  --text-sm--line-height: calc(24 / 14);\n' +
+    '  --text-base: 1rem;\n' +
+    '  --text-base--line-height: calc(24 / 16);\n' +
+    '  --text-lg: 1.125rem;\n' +
+    '  --text-lg--line-height: calc(24 / 18);\n' +
+    '  --text-xl: 1.25rem;\n' +
+    '  --text-xl--line-height: calc(28 / 20);\n' +
+    '  --text-2xl: 1.4375rem;\n' +
+    '  --text-2xl--line-height: calc(32 / 23);\n' +
+    '  --text-3xl: 1.625rem;\n' +
+    '  --text-3xl--line-height: calc(36 / 26);\n' +
+    '  --text-4xl: 1.8125rem;\n' +
+    '  --text-4xl--line-height: calc(40 / 29);\n' +
+    '  --text-5xl: 2rem;\n' +
+    '  --text-5xl--line-height: calc(40 / 32);\n' +
+    '  --primary: oklch(0.52 0.2 262);\n' +
+    '  --primary-foreground: oklch(0.985 0 0);\n' +
+    '  --ring: oklch(0.52 0.2 262);\n' +
+    '}\n' +
+    '\n' +
+    '.dark {\n' +
+    '  --primary: oklch(0.606 0.2 262);\n' +
+    '  --primary-foreground: oklch(0.205 0 0);\n' +
+    '  --ring: oklch(0.606 0.2 262);\n' +
+    '}\n' +
+    '\n' +
+    '@theme inline {\n' +
+    '  --font-sans: "Geist Variable", sans-serif;\n' +
+    '  --font-heading: var(--font-sans);\n' +
+    '}\n' +
+    '\n' +
+    '@layer base {\n' +
+    '  [data-slot="table-body"] [data-slot="table-row"] {\n' +
+    '    height: 2.75rem;\n' +
+    '  }\n' +
+    '}\n' +
+    '/* design-assembly:tokens:end */\n'
+  
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:212:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n@import "@fontsource-variable/geist";\n\n@custom-variant dark (&:is(.dark *));\n\n@theme inline {\n  --font-heading: var(--font-sans);\n  --font-sans: "Geist Variable", sans-serif;\n  --color-sidebar-ring: var(--sidebar-ring);\n  --color-sidebar-border: var(--sidebar-border);\n  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n  --color-sidebar-accent: var(--sidebar-accent);\n  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n  --color-sidebar-primary: var(--sidebar-primary);\n  --color-sidebar-foreground: var(--sidebar-foreground);\n  --color-sidebar: var(--sidebar);\n  --color-chart-5: var(--chart-5);\n  --color-chart-4: var(--chart-4);\n  --color-chart-3: var(--chart-3);\n  --color-chart-2: var(--chart-2);\n  --color-chart-1: var(--chart-1);\n  --color-ring: var(--ring);\n  --color-input: var(--input);\n  --color-border: var(--border);\n  --color-destructive: var(--destructive);\n  --color-accent-foreground: var(--accent-foreground);\n  --color-accent: var(--accent);\n  --color-muted-foreground: var(--muted-foreground);\n  --color-muted: var(--muted);\n  --color-secondary-foreground: var(--secondary-foreground);\n  --color-secondary: var(--secondary);\n  --color-primary-foreground: var(--primary-foreground);\n  --color-primary: var(--primary);\n  --color-popover-foreground: var(--popover-foreground);\n  --color-popover: var(--popover);\n  --color-card-foreground: var(--card-foreground);\n  --color-card: var(--card);\n  --color-foreground: var(--foreground);\n  --color-background: var(--background);\n  --radius-sm: calc(var(--radius) * 0.6);\n  --radius-md: calc(var(--radius) * 0.8);\n  --radius-lg: var(--radius);\n  --radius-xl: calc(var(--radius) * 1.4);\n  --radius-2xl: calc(var(--radius) * 1.8);\n  --radius-3xl: calc(var(--radius) * 2.2);\n  --radius-4xl: calc(var(--radius) * 2.6);\n}\n\n:root {\n  --background: oklch(1 0 0);\n  --foreground: oklch(0.145 0 0);\n  --card: oklch(1 0 0);\n  --card-foreground: oklch(0.145 0 0);\n  --popover: oklch(1 0 0);\n  --popover-foreground: oklch(0.145 0 0);\n  --primary: oklch(0.205 0 0);\n  --primary-foreground: oklch(0.985 0 0);\n  --secondary: oklch(0.97 0 0);\n  --secondary-foreground: oklch(0.205 0 0);\n  --muted: oklch(0.97 0 0);\n  --muted-foreground: oklch(0.556 0 0);\n  --accent: oklch(0.97 0 0);\n  --accent-foreground: oklch(0.205 0 0);\n  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n  --destructive: oklch(0.48 0.2 27.325);\n  --border: oklch(0.922 0 0);\n  --input: oklch(0.922 0 0);\n  --ring: oklch(0.708 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --radius: 0.625rem;\n  --sidebar: oklch(0.985 0 0);\n  --sidebar-foreground: oklch(0.145 0 0);\n  --sidebar-primary: oklch(0.205 0 0);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.97 0 0);\n  --sidebar-accent-foreground: oklch(0.205 0 0);\n  --sidebar-border: oklch(0.922 0 0);\n  --sidebar-ring: oklch(0.708 0 0);\n}\n\n.dark {\n  --background: oklch(0.145 0 0);\n  --foreground: oklch(0.985 0 0);\n  --card: oklch(0.205 0 0);\n  --card-foreground: oklch(0.985 0 0);\n  --popover: oklch(0.205 0 0);\n  --popover-foreground: oklch(0.985 0 0);\n  --primary: oklch(0.922 0 0);\n  --primary-foreground: oklch(0.205 0 0);\n  --secondary: oklch(0.269 0 0);\n  --secondary-foreground: oklch(0.985 0 0);\n  --muted: oklch(0.269 0 0);\n  --muted-foreground: oklch(0.708 0 0);\n  --accent: oklch(0.269 0 0);\n  --accent-foreground: oklch(0.985 0 0);\n  --destructive: oklch(0.704 0.191 22.216);\n  --border: oklch(1 0 0 / 10%);\n  --input: oklch(1 0 0 / 15%);\n  --ring: oklch(0.556 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --sidebar: oklch(0.205 0 0);\n  --sidebar-foreground: oklch(0.985 0 0);\n  --sidebar-primary: oklch(0.488 0.243 264.376);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.269 0 0);\n  --sidebar-accent-foreground: oklch(0.985 0 0);\n  --sidebar-border: oklch(1 0 0 / 10%);\n  --sidebar-ring: oklch(0.556 0 0);\n}\n\n@layer base {\n  * {\n    @apply border-border outline-ring/50;\n  }\n  body {\n    @apply bg-background text-foreground;\n  }\n  html {\n    @apply font-sans;\n  }\n}\n\n/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n/* máy chọn, chưa ai duyệt: the machine chose these values at setup; the owner's cards wait on /design-assembly:decide */\n:root {\n  --palette-primary-0: oklch(0 0.089 262);\n  --palette-primary-10: oklch(0.231 0.116 262);\n  --palette-primary-20: oklch(0.32 0.152 262);\n  --palette-primary-30: oklch(0.408 0.191 262);\n  --palette-primary-40: oklch(0.493 0.2 262);\n  --palette-primary-50: oklch(0.577 0.2 262);\n  --palette-primary-60: oklch(0.661 0.179 262);\n  --palette-primary-70: oklch(0.744 0.131 262);\n  --palette-primary-80: oklch(0.828 0.085 262);\n  --palette-primary-90: oklch(0.914 0.041 262);\n  --palette-primary-95: oklch(0.957 0.02 262);\n  --palette-primary-98: oklch(0.983 0.008 262);\n  --palette-primary-99: oklch(0.991 0.004 262);\n  --palette-primary-100: oklch(1 0 262);\n  --radius: 0.5rem;\n  --text-xs: 0.8125rem;\n  --text-xs--line-height: calc(20 / 13);\n  --text-sm: 0.875rem;\n  --text-sm--line-height: calc(24 / 14);\n  --text-base: 1rem;\n  --text-base--line-height: calc(24 / 16);\n  --text-lg: 1.125rem;\n  --text-lg--line-height: calc(24 / 18);\n  --text-xl: 1.25rem;\n  --text-xl--line-height: calc(28 / 20);\n  --text-2xl: 1.4375rem;\n  --text-2xl--line-height: calc(32 / 23);\n  --text-3xl: 1.625rem;\n  --text-3xl--line-height: calc(36 / 26);\n  --text-4xl: 1.8125rem;\n  --text-4xl--line-height: calc(40 / 29);\n  --text-5xl: 2rem;\n  --text-5xl--line-height: calc(40 / 32);\n  --primary: oklch(0.52 0.2 262);\n  --primary-foreground: oklch(0.985 0 0);\n  --ring: oklch(0.52 0.2 262);\n}\n\n.dark {\n  --primary: oklch(0.606 0.2 262);\n  --primary-foreground: oklch(0.205 0 0);\n  --ring: oklch(0.606 0.2 262);\n}\n\n@theme inline {\n  --font-sans: "Geist Variable", sans-serif;\n  --font-heading: var(--font-sans);\n}\n\n@layer base {\n  [data-slot="table-body"] [data-slot="table-row"] {\n    height: 2.75rem;\n  }\n}\n/* design-assembly:tokens:end */\n`,
+    expected: /--list-row:\s*2\.75rem;/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:227:1
+✖ new route: the stylesheet defines the focus ring's width and the rules page names it (3403.559875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /--focus-ring-width:\s*3px;/. Input:
+  
+  '@import "tailwindcss";\n' +
+    '@import "tw-animate-css";\n' +
+    '@import "shadcn/tailwind.css";\n' +
+    '@import "@fontsource-variable/geist";\n' +
+    '\n' +
+    '@custom-variant dark (&:is(.dark *));\n' +
+    '\n' +
+    '@theme inline {\n' +
+    '  --font-heading: var(--font-sans);\n' +
+    '  --font-sans: "Geist Variable", sans-serif;\n' +
+    '  --color-sidebar-ring: var(--sidebar-ring);\n' +
+    '  --color-sidebar-border: var(--sidebar-border);\n' +
+    '  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n' +
+    '  --color-sidebar-accent: var(--sidebar-accent);\n' +
+    '  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n' +
+    '  --color-sidebar-primary: var(--sidebar-primary);\n' +
+    '  --color-sidebar-foreground: var(--sidebar-foreground);\n' +
+    '  --color-sidebar: var(--sidebar);\n' +
+    '  --color-chart-5: var(--chart-5);\n' +
+    '  --color-chart-4: var(--chart-4);\n' +
+    '  --color-chart-3: var(--chart-3);\n' +
+    '  --color-chart-2: var(--chart-2);\n' +
+    '  --color-chart-1: var(--chart-1);\n' +
+    '  --color-ring: var(--ring);\n' +
+    '  --color-input: var(--input);\n' +
+    '  --color-border: var(--border);\n' +
+    '  --color-destructive: var(--destructive);\n' +
+    '  --color-accent-foreground: var(--accent-foreground);\n' +
+    '  --color-accent: var(--accent);\n' +
+    '  --color-muted-foreground: var(--muted-foreground);\n' +
+    '  --color-muted: var(--muted);\n' +
+    '  --color-secondary-foreground: var(--secondary-foreground);\n' +
+    '  --color-secondary: var(--secondary);\n' +
+    '  --color-primary-foreground: var(--primary-foreground);\n' +
+    '  --color-primary: var(--primary);\n' +
+    '  --color-popover-foreground: var(--popover-foreground);\n' +
+    '  --color-popover: var(--popover);\n' +
+    '  --color-card-foreground: var(--card-foreground);\n' +
+    '  --color-card: var(--card);\n' +
+    '  --color-foreground: var(--foreground);\n' +
+    '  --color-background: var(--background);\n' +
+    '  --radius-sm: calc(var(--radius) * 0.6);\n' +
+    '  --radius-md: calc(var(--radius) * 0.8);\n' +
+    '  --radius-lg: var(--radius);\n' +
+    '  --radius-xl: calc(var(--radius) * 1.4);\n' +
+    '  --radius-2xl: calc(var(--radius) * 1.8);\n' +
+    '  --radius-3xl: calc(var(--radius) * 2.2);\n' +
+    '  --radius-4xl: calc(var(--radius) * 2.6);\n' +
+    '}\n' +
+    '\n' +
+    ':root {\n' +
+    '  --background: oklch(1 0 0);\n' +
+    '  --foreground: oklch(0.145 0 0);\n' +
+    '  --card: oklch(1 0 0);\n' +
+    '  --card-foreground: oklch(0.145 0 0);\n' +
+    '  --popover: oklch(1 0 0);\n' +
+    '  --popover-foreground: oklch(0.145 0 0);\n' +
+    '  --primary: oklch(0.205 0 0);\n' +
+    '  --primary-foreground: oklch(0.985 0 0);\n' +
+    '  --secondary: oklch(0.97 0 0);\n' +
+    '  --secondary-foreground: oklch(0.205 0 0);\n' +
+    '  --muted: oklch(0.97 0 0);\n' +
+    '  --muted-foreground: oklch(0.556 0 0);\n' +
+    '  --accent: oklch(0.97 0 0);\n' +
+    '  --accent-foreground: oklch(0.205 0 0);\n' +
+    '  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n' +
+    '  --destructive: oklch(0.48 0.2 27.325);\n' +
+    '  --border: oklch(0.922 0 0);\n' +
+    '  --input: oklch(0.922 0 0);\n' +
+    '  --ring: oklch(0.708 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --radius: 0.625rem;\n' +
+    '  --sidebar: oklch(0.985 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.145 0 0);\n' +
+    '  --sidebar-primary: oklch(0.205 0 0);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.97 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.205 0 0);\n' +
+    '  --sidebar-border: oklch(0.922 0 0);\n' +
+    '  --sidebar-ring: oklch(0.708 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '.dark {\n' +
+    '  --background: oklch(0.145 0 0);\n' +
+    '  --foreground: oklch(0.985 0 0);\n' +
+    '  --card: oklch(0.205 0 0);\n' +
+    '  --card-foreground: oklch(0.985 0 0);\n' +
+    '  --popover: oklch(0.205 0 0);\n' +
+    '  --popover-foreground: oklch(0.985 0 0);\n' +
+    '  --primary: oklch(0.922 0 0);\n' +
+    '  --primary-foreground: oklch(0.205 0 0);\n' +
+    '  --secondary: oklch(0.269 0 0);\n' +
+    '  --secondary-foreground: oklch(0.985 0 0);\n' +
+    '  --muted: oklch(0.269 0 0);\n' +
+    '  --muted-foreground: oklch(0.708 0 0);\n' +
+    '  --accent: oklch(0.269 0 0);\n' +
+    '  --accent-foreground: oklch(0.985 0 0);\n' +
+    '  --destructive: oklch(0.704 0.191 22.216);\n' +
+    '  --border: oklch(1 0 0 / 10%);\n' +
+    '  --input: oklch(1 0 0 / 15%);\n' +
+    '  --ring: oklch(0.556 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --sidebar: oklch(0.205 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-primary: oklch(0.488 0.243 264.376);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.269 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-border: oklch(1 0 0 / 10%);\n' +
+    '  --sidebar-ring: oklch(0.556 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '@layer base {\n' +
+    '  * {\n' +
+    '    @apply border-border outline-ring/50;\n' +
+    '  }\n' +
+    '  body {\n' +
+    '    @apply bg-background text-foreground;\n' +
+    '  }\n' +
+    '  html {\n' +
+    '    @apply font-sans;\n' +
+    '  }\n' +
+    '}\n' +
+    '\n' +
+    '/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n' +
+    "/* máy chọn, chưa ai duyệt: the machine chose these values at setup; the owner's cards wait on /design-assembly:decide */\n" +
+    ':root {\n' +
+    '  --palette-primary-0: oklch(0 0.089 262);\n' +
+    '  --palette-primary-10: oklch(0.231 0.116 262);\n' +
+    '  --palette-primary-20: oklch(0.32 0.152 262);\n' +
+    '  --palette-primary-30: oklch(0.408 0.191 262);\n' +
+    '  --palette-primary-40: oklch(0.493 0.2 262);\n' +
+    '  --palette-primary-50: oklch(0.577 0.2 262);\n' +
+    '  --palette-primary-60: oklch(0.661 0.179 262);\n' +
+    '  --palette-primary-70: oklch(0.744 0.131 262);\n' +
+    '  --palette-primary-80: oklch(0.828 0.085 262);\n' +
+    '  --palette-primary-90: oklch(0.914 0.041 262);\n' +
+    '  --palette-primary-95: oklch(0.957 0.02 262);\n' +
+    '  --palette-primary-98: oklch(0.983 0.008 262);\n' +
+    '  --palette-primary-99: oklch(0.991 0.004 262);\n' +
+    '  --palette-primary-100: oklch(1 0 262);\n' +
+    '  --radius: 0.5rem;\n' +
+    '  --text-xs: 0.8125rem;\n' +
+    '  --text-xs--line-height: calc(20 / 13);\n' +
+    '  --text-sm: 0.875rem;\n' +
+    '  --text-sm--line-height: calc(24 / 14);\n' +
+    '  --text-base: 1rem;\n' +
+    '  --text-base--line-height: calc(24 / 16);\n' +
+    '  --text-lg: 1.125rem;\n' +
+    '  --text-lg--line-height: calc(24 / 18);\n' +
+    '  --text-xl: 1.25rem;\n' +
+    '  --text-xl--line-height: calc(28 / 20);\n' +
+    '  --text-2xl: 1.4375rem;\n' +
+    '  --text-2xl--line-height: calc(32 / 23);\n' +
+    '  --text-3xl: 1.625rem;\n' +
+    '  --text-3xl--line-height: calc(36 / 26);\n' +
+    '  --text-4xl: 1.8125rem;\n' +
+    '  --text-4xl--line-height: calc(40 / 29);\n' +
+    '  --text-5xl: 2rem;\n' +
+    '  --text-5xl--line-height: calc(40 / 32);\n' +
+    '  --primary: oklch(0.52 0.2 262);\n' +
+    '  --primary-foreground: oklch(0.985 0 0);\n' +
+    '  --ring: oklch(0.52 0.2 262);\n' +
+    '}\n' +
+    '\n' +
+    '.dark {\n' +
+    '  --primary: oklch(0.606 0.2 262);\n' +
+    '  --primary-foreground: oklch(0.205 0 0);\n' +
+    '  --ring: oklch(0.606 0.2 262);\n' +
+    '}\n' +
+    '\n' +
+    '@theme inline {\n' +
+    '  --font-sans: "Geist Variable", sans-serif;\n' +
+    '  --font-heading: var(--font-sans);\n' +
+    '}\n' +
+    '\n' +
+    '@layer base {\n' +
+    '  [data-slot="table-body"] [data-slot="table-row"] {\n' +
+    '    height: 2.75rem;\n' +
+    '  }\n' +
+    '}\n' +
+    '/* design-assembly:tokens:end */\n'
+  
+      at ringHeld (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:220:10)
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:230:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n@import "@fontsource-variable/geist";\n\n@custom-variant dark (&:is(.dark *));\n\n@theme inline {\n  --font-heading: var(--font-sans);\n  --font-sans: "Geist Variable", sans-serif;\n  --color-sidebar-ring: var(--sidebar-ring);\n  --color-sidebar-border: var(--sidebar-border);\n  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n  --color-sidebar-accent: var(--sidebar-accent);\n  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n  --color-sidebar-primary: var(--sidebar-primary);\n  --color-sidebar-foreground: var(--sidebar-foreground);\n  --color-sidebar: var(--sidebar);\n  --color-chart-5: var(--chart-5);\n  --color-chart-4: var(--chart-4);\n  --color-chart-3: var(--chart-3);\n  --color-chart-2: var(--chart-2);\n  --color-chart-1: var(--chart-1);\n  --color-ring: var(--ring);\n  --color-input: var(--input);\n  --color-border: var(--border);\n  --color-destructive: var(--destructive);\n  --color-accent-foreground: var(--accent-foreground);\n  --color-accent: var(--accent);\n  --color-muted-foreground: var(--muted-foreground);\n  --color-muted: var(--muted);\n  --color-secondary-foreground: var(--secondary-foreground);\n  --color-secondary: var(--secondary);\n  --color-primary-foreground: var(--primary-foreground);\n  --color-primary: var(--primary);\n  --color-popover-foreground: var(--popover-foreground);\n  --color-popover: var(--popover);\n  --color-card-foreground: var(--card-foreground);\n  --color-card: var(--card);\n  --color-foreground: var(--foreground);\n  --color-background: var(--background);\n  --radius-sm: calc(var(--radius) * 0.6);\n  --radius-md: calc(var(--radius) * 0.8);\n  --radius-lg: var(--radius);\n  --radius-xl: calc(var(--radius) * 1.4);\n  --radius-2xl: calc(var(--radius) * 1.8);\n  --radius-3xl: calc(var(--radius) * 2.2);\n  --radius-4xl: calc(var(--radius) * 2.6);\n}\n\n:root {\n  --background: oklch(1 0 0);\n  --foreground: oklch(0.145 0 0);\n  --card: oklch(1 0 0);\n  --card-foreground: oklch(0.145 0 0);\n  --popover: oklch(1 0 0);\n  --popover-foreground: oklch(0.145 0 0);\n  --primary: oklch(0.205 0 0);\n  --primary-foreground: oklch(0.985 0 0);\n  --secondary: oklch(0.97 0 0);\n  --secondary-foreground: oklch(0.205 0 0);\n  --muted: oklch(0.97 0 0);\n  --muted-foreground: oklch(0.556 0 0);\n  --accent: oklch(0.97 0 0);\n  --accent-foreground: oklch(0.205 0 0);\n  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n  --destructive: oklch(0.48 0.2 27.325);\n  --border: oklch(0.922 0 0);\n  --input: oklch(0.922 0 0);\n  --ring: oklch(0.708 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --radius: 0.625rem;\n  --sidebar: oklch(0.985 0 0);\n  --sidebar-foreground: oklch(0.145 0 0);\n  --sidebar-primary: oklch(0.205 0 0);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.97 0 0);\n  --sidebar-accent-foreground: oklch(0.205 0 0);\n  --sidebar-border: oklch(0.922 0 0);\n  --sidebar-ring: oklch(0.708 0 0);\n}\n\n.dark {\n  --background: oklch(0.145 0 0);\n  --foreground: oklch(0.985 0 0);\n  --card: oklch(0.205 0 0);\n  --card-foreground: oklch(0.985 0 0);\n  --popover: oklch(0.205 0 0);\n  --popover-foreground: oklch(0.985 0 0);\n  --primary: oklch(0.922 0 0);\n  --primary-foreground: oklch(0.205 0 0);\n  --secondary: oklch(0.269 0 0);\n  --secondary-foreground: oklch(0.985 0 0);\n  --muted: oklch(0.269 0 0);\n  --muted-foreground: oklch(0.708 0 0);\n  --accent: oklch(0.269 0 0);\n  --accent-foreground: oklch(0.985 0 0);\n  --destructive: oklch(0.704 0.191 22.216);\n  --border: oklch(1 0 0 / 10%);\n  --input: oklch(1 0 0 / 15%);\n  --ring: oklch(0.556 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --sidebar: oklch(0.205 0 0);\n  --sidebar-foreground: oklch(0.985 0 0);\n  --sidebar-primary: oklch(0.488 0.243 264.376);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.269 0 0);\n  --sidebar-accent-foreground: oklch(0.985 0 0);\n  --sidebar-border: oklch(1 0 0 / 10%);\n  --sidebar-ring: oklch(0.556 0 0);\n}\n\n@layer base {\n  * {\n    @apply border-border outline-ring/50;\n  }\n  body {\n    @apply bg-background text-foreground;\n  }\n  html {\n    @apply font-sans;\n  }\n}\n\n/* design-assembly:tokens:start - generated from design/blueprint.json. Do not edit: run the guide again. */\n/* máy chọn, chưa ai duyệt: the machine chose these values at setup; the owner's cards wait on /design-assembly:decide */\n:root {\n  --palette-primary-0: oklch(0 0.089 262);\n  --palette-primary-10: oklch(0.231 0.116 262);\n  --palette-primary-20: oklch(0.32 0.152 262);\n  --palette-primary-30: oklch(0.408 0.191 262);\n  --palette-primary-40: oklch(0.493 0.2 262);\n  --palette-primary-50: oklch(0.577 0.2 262);\n  --palette-primary-60: oklch(0.661 0.179 262);\n  --palette-primary-70: oklch(0.744 0.131 262);\n  --palette-primary-80: oklch(0.828 0.085 262);\n  --palette-primary-90: oklch(0.914 0.041 262);\n  --palette-primary-95: oklch(0.957 0.02 262);\n  --palette-primary-98: oklch(0.983 0.008 262);\n  --palette-primary-99: oklch(0.991 0.004 262);\n  --palette-primary-100: oklch(1 0 262);\n  --radius: 0.5rem;\n  --text-xs: 0.8125rem;\n  --text-xs--line-height: calc(20 / 13);\n  --text-sm: 0.875rem;\n  --text-sm--line-height: calc(24 / 14);\n  --text-base: 1rem;\n  --text-base--line-height: calc(24 / 16);\n  --text-lg: 1.125rem;\n  --text-lg--line-height: calc(24 / 18);\n  --text-xl: 1.25rem;\n  --text-xl--line-height: calc(28 / 20);\n  --text-2xl: 1.4375rem;\n  --text-2xl--line-height: calc(32 / 23);\n  --text-3xl: 1.625rem;\n  --text-3xl--line-height: calc(36 / 26);\n  --text-4xl: 1.8125rem;\n  --text-4xl--line-height: calc(40 / 29);\n  --text-5xl: 2rem;\n  --text-5xl--line-height: calc(40 / 32);\n  --primary: oklch(0.52 0.2 262);\n  --primary-foreground: oklch(0.985 0 0);\n  --ring: oklch(0.52 0.2 262);\n}\n\n.dark {\n  --primary: oklch(0.606 0.2 262);\n  --primary-foreground: oklch(0.205 0 0);\n  --ring: oklch(0.606 0.2 262);\n}\n\n@theme inline {\n  --font-sans: "Geist Variable", sans-serif;\n  --font-heading: var(--font-sans);\n}\n\n@layer base {\n  [data-slot="table-body"] [data-slot="table-row"] {\n    height: 2.75rem;\n  }\n}\n/* design-assembly:tokens:end */\n`,
+    expected: /--focus-ring-width:\s*3px;/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:233:1
+✖ adopt route: the stylesheet defines the focus ring's width and the rules page names it (430.314208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /--focus-ring-width:\s*3px;/. Input:
+  
+  '@import "tailwindcss";\n' +
+    '@import "tw-animate-css";\n' +
+    '@import "shadcn/tailwind.css";\n' +
+    '@import "@fontsource-variable/geist";\n' +
+    '\n' +
+    '@custom-variant dark (&:is(.dark *));\n' +
+    '\n' +
+    '@theme inline {\n' +
+    '  --font-heading: var(--font-sans);\n' +
+    '  --font-sans: "Geist Variable", sans-serif;\n' +
+    '  --color-sidebar-ring: var(--sidebar-ring);\n' +
+    '  --color-sidebar-border: var(--sidebar-border);\n' +
+    '  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n' +
+    '  --color-sidebar-accent: var(--sidebar-accent);\n' +
+    '  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n' +
+    '  --color-sidebar-primary: var(--sidebar-primary);\n' +
+    '  --color-sidebar-foreground: var(--sidebar-foreground);\n' +
+    '  --color-sidebar: var(--sidebar);\n' +
+    '  --color-chart-5: var(--chart-5);\n' +
+    '  --color-chart-4: var(--chart-4);\n' +
+    '  --color-chart-3: var(--chart-3);\n' +
+    '  --color-chart-2: var(--chart-2);\n' +
+    '  --color-chart-1: var(--chart-1);\n' +
+    '  --color-ring: var(--ring);\n' +
+    '  --color-input: var(--input);\n' +
+    '  --color-border: var(--border);\n' +
+    '  --color-destructive: var(--destructive);\n' +
+    '  --color-accent-foreground: var(--accent-foreground);\n' +
+    '  --color-accent: var(--accent);\n' +
+    '  --color-muted-foreground: var(--muted-foreground);\n' +
+    '  --color-muted: var(--muted);\n' +
+    '  --color-secondary-foreground: var(--secondary-foreground);\n' +
+    '  --color-secondary: var(--secondary);\n' +
+    '  --color-primary-foreground: var(--primary-foreground);\n' +
+    '  --color-primary: var(--primary);\n' +
+    '  --color-popover-foreground: var(--popover-foreground);\n' +
+    '  --color-popover: var(--popover);\n' +
+    '  --color-card-foreground: var(--card-foreground);\n' +
+    '  --color-card: var(--card);\n' +
+    '  --color-foreground: var(--foreground);\n' +
+    '  --color-background: var(--background);\n' +
+    '  --radius-sm: calc(var(--radius) * 0.6);\n' +
+    '  --radius-md: calc(var(--radius) * 0.8);\n' +
+    '  --radius-lg: var(--radius);\n' +
+    '  --radius-xl: calc(var(--radius) * 1.4);\n' +
+    '  --radius-2xl: calc(var(--radius) * 1.8);\n' +
+    '  --radius-3xl: calc(var(--radius) * 2.2);\n' +
+    '  --radius-4xl: calc(var(--radius) * 2.6);\n' +
+    '}\n' +
+    '\n' +
+    ':root {\n' +
+    '  --background: oklch(1 0 0);\n' +
+    '  --foreground: oklch(0.145 0 0);\n' +
+    '  --card: oklch(1 0 0);\n' +
+    '  --card-foreground: oklch(0.145 0 0);\n' +
+    '  --popover: oklch(1 0 0);\n' +
+    '  --popover-foreground: oklch(0.145 0 0);\n' +
+    '  --primary: oklch(0.205 0 0);\n' +
+    '  --primary-foreground: oklch(0.985 0 0);\n' +
+    '  --secondary: oklch(0.97 0 0);\n' +
+    '  --secondary-foreground: oklch(0.205 0 0);\n' +
+    '  --muted: oklch(0.97 0 0);\n' +
+    '  --muted-foreground: oklch(0.556 0 0);\n' +
+    '  --accent: oklch(0.97 0 0);\n' +
+    '  --accent-foreground: oklch(0.205 0 0);\n' +
+    '  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n' +
+    '  --destructive: oklch(0.48 0.2 27.325);\n' +
+    '  --border: oklch(0.922 0 0);\n' +
+    '  --input: oklch(0.922 0 0);\n' +
+    '  --ring: oklch(0.708 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --radius: 0.625rem;\n' +
+    '  --sidebar: oklch(0.985 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.145 0 0);\n' +
+    '  --sidebar-primary: oklch(0.205 0 0);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.97 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.205 0 0);\n' +
+    '  --sidebar-border: oklch(0.922 0 0);\n' +
+    '  --sidebar-ring: oklch(0.708 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '.dark {\n' +
+    '  --background: oklch(0.145 0 0);\n' +
+    '  --foreground: oklch(0.985 0 0);\n' +
+    '  --card: oklch(0.205 0 0);\n' +
+    '  --card-foreground: oklch(0.985 0 0);\n' +
+    '  --popover: oklch(0.205 0 0);\n' +
+    '  --popover-foreground: oklch(0.985 0 0);\n' +
+    '  --primary: oklch(0.922 0 0);\n' +
+    '  --primary-foreground: oklch(0.205 0 0);\n' +
+    '  --secondary: oklch(0.269 0 0);\n' +
+    '  --secondary-foreground: oklch(0.985 0 0);\n' +
+    '  --muted: oklch(0.269 0 0);\n' +
+    '  --muted-foreground: oklch(0.708 0 0);\n' +
+    '  --accent: oklch(0.269 0 0);\n' +
+    '  --accent-foreground: oklch(0.985 0 0);\n' +
+    '  --destructive: oklch(0.704 0.191 22.216);\n' +
+    '  --border: oklch(1 0 0 / 10%);\n' +
+    '  --input: oklch(1 0 0 / 15%);\n' +
+    '  --ring: oklch(0.556 0 0);\n' +
+    '  --chart-1: oklch(0.87 0 0);\n' +
+    '  --chart-2: oklch(0.556 0 0);\n' +
+    '  --chart-3: oklch(0.439 0 0);\n' +
+    '  --chart-4: oklch(0.371 0 0);\n' +
+    '  --chart-5: oklch(0.269 0 0);\n' +
+    '  --sidebar: oklch(0.205 0 0);\n' +
+    '  --sidebar-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-primary: oklch(0.488 0.243 264.376);\n' +
+    '  --sidebar-primary-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-accent: oklch(0.269 0 0);\n' +
+    '  --sidebar-accent-foreground: oklch(0.985 0 0);\n' +
+    '  --sidebar-border: oklch(1 0 0 / 10%);\n' +
+    '  --sidebar-ring: oklch(0.556 0 0);\n' +
+    '}\n' +
+    '\n' +
+    '@layer base {\n' +
+    '  * {\n' +
+    '    @apply border-border outline-ring/50;\n' +
+    '  }\n' +
+    '  body {\n' +
+    '    @apply bg-background text-foreground;\n' +
+    '  }\n' +
+    '  html {\n' +
+    '    @apply font-sans;\n' +
+    '  }\n' +
+    '}\n'
+  
+      at ringHeld (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:220:10)
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:237:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n@import "@fontsource-variable/geist";\n\n@custom-variant dark (&:is(.dark *));\n\n@theme inline {\n  --font-heading: var(--font-sans);\n  --font-sans: "Geist Variable", sans-serif;\n  --color-sidebar-ring: var(--sidebar-ring);\n  --color-sidebar-border: var(--sidebar-border);\n  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n  --color-sidebar-accent: var(--sidebar-accent);\n  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n  --color-sidebar-primary: var(--sidebar-primary);\n  --color-sidebar-foreground: var(--sidebar-foreground);\n  --color-sidebar: var(--sidebar);\n  --color-chart-5: var(--chart-5);\n  --color-chart-4: var(--chart-4);\n  --color-chart-3: var(--chart-3);\n  --color-chart-2: var(--chart-2);\n  --color-chart-1: var(--chart-1);\n  --color-ring: var(--ring);\n  --color-input: var(--input);\n  --color-border: var(--border);\n  --color-destructive: var(--destructive);\n  --color-accent-foreground: var(--accent-foreground);\n  --color-accent: var(--accent);\n  --color-muted-foreground: var(--muted-foreground);\n  --color-muted: var(--muted);\n  --color-secondary-foreground: var(--secondary-foreground);\n  --color-secondary: var(--secondary);\n  --color-primary-foreground: var(--primary-foreground);\n  --color-primary: var(--primary);\n  --color-popover-foreground: var(--popover-foreground);\n  --color-popover: var(--popover);\n  --color-card-foreground: var(--card-foreground);\n  --color-card: var(--card);\n  --color-foreground: var(--foreground);\n  --color-background: var(--background);\n  --radius-sm: calc(var(--radius) * 0.6);\n  --radius-md: calc(var(--radius) * 0.8);\n  --radius-lg: var(--radius);\n  --radius-xl: calc(var(--radius) * 1.4);\n  --radius-2xl: calc(var(--radius) * 1.8);\n  --radius-3xl: calc(var(--radius) * 2.2);\n  --radius-4xl: calc(var(--radius) * 2.6);\n}\n\n:root {\n  --background: oklch(1 0 0);\n  --foreground: oklch(0.145 0 0);\n  --card: oklch(1 0 0);\n  --card-foreground: oklch(0.145 0 0);\n  --popover: oklch(1 0 0);\n  --popover-foreground: oklch(0.145 0 0);\n  --primary: oklch(0.205 0 0);\n  --primary-foreground: oklch(0.985 0 0);\n  --secondary: oklch(0.97 0 0);\n  --secondary-foreground: oklch(0.205 0 0);\n  --muted: oklch(0.97 0 0);\n  --muted-foreground: oklch(0.556 0 0);\n  --accent: oklch(0.97 0 0);\n  --accent-foreground: oklch(0.205 0 0);\n  /* Darker than the shadcn default: destructive text on its own 10% tint must reach 4.5:1. */\n  --destructive: oklch(0.48 0.2 27.325);\n  --border: oklch(0.922 0 0);\n  --input: oklch(0.922 0 0);\n  --ring: oklch(0.708 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --radius: 0.625rem;\n  --sidebar: oklch(0.985 0 0);\n  --sidebar-foreground: oklch(0.145 0 0);\n  --sidebar-primary: oklch(0.205 0 0);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.97 0 0);\n  --sidebar-accent-foreground: oklch(0.205 0 0);\n  --sidebar-border: oklch(0.922 0 0);\n  --sidebar-ring: oklch(0.708 0 0);\n}\n\n.dark {\n  --background: oklch(0.145 0 0);\n  --foreground: oklch(0.985 0 0);\n  --card: oklch(0.205 0 0);\n  --card-foreground: oklch(0.985 0 0);\n  --popover: oklch(0.205 0 0);\n  --popover-foreground: oklch(0.985 0 0);\n  --primary: oklch(0.922 0 0);\n  --primary-foreground: oklch(0.205 0 0);\n  --secondary: oklch(0.269 0 0);\n  --secondary-foreground: oklch(0.985 0 0);\n  --muted: oklch(0.269 0 0);\n  --muted-foreground: oklch(0.708 0 0);\n  --accent: oklch(0.269 0 0);\n  --accent-foreground: oklch(0.985 0 0);\n  --destructive: oklch(0.704 0.191 22.216);\n  --border: oklch(1 0 0 / 10%);\n  --input: oklch(1 0 0 / 15%);\n  --ring: oklch(0.556 0 0);\n  --chart-1: oklch(0.87 0 0);\n  --chart-2: oklch(0.556 0 0);\n  --chart-3: oklch(0.439 0 0);\n  --chart-4: oklch(0.371 0 0);\n  --chart-5: oklch(0.269 0 0);\n  --sidebar: oklch(0.205 0 0);\n  --sidebar-foreground: oklch(0.985 0 0);\n  --sidebar-primary: oklch(0.488 0.243 264.376);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.269 0 0);\n  --sidebar-accent-foreground: oklch(0.985 0 0);\n  --sidebar-border: oklch(1 0 0 / 10%);\n  --sidebar-ring: oklch(0.556 0 0);\n}\n\n@layer base {\n  * {\n    @apply border-border outline-ring/50;\n  }\n  body {\n    @apply bg-background text-foreground;\n  }\n  html {\n    @apply font-sans;\n  }\n}\n',
+    expected: /--focus-ring-width:\s*3px;/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:242:1
+✖ a toastless floor in git: the frame the setup lays has its intake row, and the gate says nothing of it (11636.038791ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /file: src\/components\/app-frame\.tsx/. Input:
+  
+  '# The intake ledger: one entry per block the repository took in, with the need it answers, where\n' +
+    '# it came from and at which pin, and who approved it on which day. intake writes an entry once the\n' +
+    '# owner answered for it.\n' +
+    'version: 1\n' +
+    'blocks:\n' +
+    '  - name: WithRecord\n' +
+    '    file: src/components/record-panel.tsx\n' +
+    '    source: starter\n' +
+    '    from: starter\n' +
+    '    pin: design-assembly 0.124.0\n' +
+    '    need: open-one-record\n' +
+    '    description: How one record of a list opens, beside the list or over it, with the open record kept in the address so a link opens it and Back closes it.\n' +
+    '    approved: 2026-12-05\n' +
+    '    taken: 779ba1977f948876b562836f449376a69af7e881b12b9e4ae70cb19f671a9666\n' +
+    '  - name: useList\n' +
+    '    file: src/lib/list.ts\n' +
+    '    source: starter\n' +
+    '    from: starter\n' +
+    '    pin: design-assembly 0.124.0\n' +
+    '    need: list-load-retry-filter\n' +
+    '    description: "What every list screen does the same way: load the items, try again after a failure, filter by name, and change one item in place."\n' +
+    '    approved: 2026-12-05\n' +
+    '    taken: c63c0993ed1064a522c3b4c9a07f7ee7160a95df648b23f715161016960181f2\n' +
+    '  - name: TableActions\n' +
+    '    file: src/components/ui/table-actions.tsx\n' +
+    '    source: starter\n' +
+    '    from: starter\n' +
+    '    pin: design-assembly 0.124.0\n' +
+    '    need: row-actions-column\n' +
+    "    description: The column that holds a row's actions and no data, and stays in view while a wide table scrolls sideways.\n" +
+    '    approved: 2026-12-05\n' +
+    '    taken: 6f855c1c5ae1d15c4d2825fd5bcd6297a055e05d195ee02ba980a0ed31478910\n' +
+    '  - name: RowActions\n' +
+    '    file: src/components/ui/row-actions.tsx\n' +
+    '    source: starter\n' +
+    '    from: starter\n' +
+    '    pin: design-assembly 0.124.0\n' +
+    '    need: several-row-actions\n' +
+    '    description: One button on a row that opens two or more of its actions as a list of buttons, the same at every width.\n' +
+    '    approved: 2026-12-05\n' +
+    '    taken: b0662c5651c55e322534df81e2eff19a7e9a3ce979bcc1626ac3529c10be28f4\n' +
+    '  - name: HeldLabel\n' +
+    '    file: src/components/held-label.tsx\n' +
+    '    source: starter\n' +
+    '    from: starter\n' +
+    '    pin: design-assembly 0.124.0\n' +
+    '    need: label-while-action-waits\n' +
+    "    description: The words on a control while its action waits, keeping the control's width so nothing beside it moves.\n" +
+    '    approved: 2026-12-05\n' +
+    '    taken: 68a8af62b85029a577575c8b8abe3f72e8060724b05db8cc5979f3ba441f4afe\n' +
+    'before:\n' +
+    '  - name: table\n' +
+    '    file: src/components/ui/table.tsx\n' +
+    '    need: table-by-column-type\n' +
+    `    why: "The repository's own table by column type, running before the foundation: read as its source."\n`
+  
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:247:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `# The intake ledger: one entry per block the repository took in, with the need it answers, where\n# it came from and at which pin, and who approved it on which day. intake writes an entry once the\n# owner answered for it.\nversion: 1\nblocks:\n  - name: WithRecord\n    file: src/components/record-panel.tsx\n    source: starter\n    from: starter\n    pin: design-assembly 0.124.0\n    need: open-one-record\n    description: How one record of a list opens, beside the list or over it, with the open record kept in the address so a link opens it and Back closes it.\n    approved: 2026-12-05\n    taken: 779ba1977f948876b562836f449376a69af7e881b12b9e4ae70cb19f671a9666\n  - name: useList\n    file: src/lib/list.ts\n    source: starter\n    from: starter\n    pin: design-assembly 0.124.0\n    need: list-load-retry-filter\n    description: "What every list screen does the same way: load the items, try again after a failure, filter by name, and change one item in place."\n    approved: 2026-12-05\n    taken: c63c0993ed1064a522c3b4c9a07f7ee7160a95df648b23f715161016960181f2\n  - name: TableActions\n    file: src/components/ui/table-actions.tsx\n    source: starter\n    from: starter\n    pin: design-assembly 0.124.0\n    need: row-actions-column\n    description: The column that holds a row's actions and no data, and stays in view while a wide table scrolls sideways.\n    approved: 2026-12-05\n    taken: 6f855c1c5ae1d15c4d2825fd5bcd6297a055e05d195ee02ba980a0ed31478910\n  - name: RowActions\n    file: src/components/ui/row-actions.tsx\n    source: starter\n    from: starter\n    pin: design-assembly 0.124.0\n    need: several-row-actions\n    description: One button on a row that opens two or more of its actions as a list of buttons, the same at every width.\n    approved: 2026-12-05\n    taken: b0662c5651c55e322534df81e2eff19a7e9a3ce979bcc1626ac3529c10be28f4\n  - name: HeldLabel\n    file: src/components/held-label.tsx\n    source: starter\n    from: starter\n    pin: design-assembly 0.124.0\n    need: label-while-action-waits\n    description: The words on a control while its action waits, keeping the control's width so nothing beside it moves.\n    approved: 2026-12-05\n    taken: 68a8af62b85029a577575c8b8abe3f72e8060724b05db8cc5979f3ba441f4afe\nbefore:\n  - name: table\n    file: src/components/ui/table.tsx\n    need: table-by-column-type\n    why: "The repository's own table by column type, running before the foundation: read as its source."\n`,
+    expected: /file: src\/components\/app-frame\.tsx/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:277:1
+✖ hover: the primary button the floor draws at 80% still reads 4.5:1, from the direction (3810.565167ms)
+  AssertionError [ERR_ASSERTION]: :root: the primary button on hover reads 3.74:1
+      at hoverHolds (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:273:12)
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:280:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:283:1
+✖ hover: the primary button the floor draws at 80% still reads 4.5:1, from a design file (3327.976541ms)
+  AssertionError [ERR_ASSERTION]: .dark: the primary button on hover reads 3.22:1
+      at hoverHolds (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:273:12)
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:286:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:296:1
+✖ the floor's sample screen, as repo-setup lays it, is laid again so the plugin's checks pass (3282.137042ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'import { useEffect, useState, type ReactNode } from "react";\n' +
+    '\n' +
+    'import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";\n' +
+    'import { Badge } from "@/components/ui/badge";\n' +
+    'import { Button } from "@/components/ui/button";\n' +
+    'import {\n' +
+    '  Dialog,\n' +
+    '  DialogClose,\n' +
+    '  DialogContent,\n' +
+    '  DialogDescription,\n' +
+    '  DialogFooter,\n' +
+    '  DialogHeader,\n' +
+    '  DialogTitle,\n' +
+    '} from "@/components/ui/dialog";\n' +
+    'import {\n' +
+    '  Empty,\n' +
+    '  EmptyContent,\n' +
+    '  EmptyDescription,\n' +
+    '  EmptyHeader,\n' +
+    '  EmptyTitle,\n' +
+    '} from "@/components/ui/empty";\n' +
+    'import { Input } from "@/components/ui/input";\n' +
+    'import { Label } from "@/components/ui/label";\n' +
+    'import { Skeleton } from "@/components/ui/skeleton";\n' +
+    'import {\n' +
+    '  Table,\n' +
+    '  TableBody,\n' +
+    '  TableCell,\n' +
+    '  TableHead,\n' +
+    '  TableHeader,\n' +
+    '  TableRow,\n' +
+    '} from "@/components/ui/table";\n' +
+    'import { createItem, deleteItem, listItems, type Item } from "@/example/data";\n' +
+    'import { formatDate, formatMoney } from "@/lib/format";\n' +
+    'import { LABELS } from "@/lib/labels";\n' +
+    '\n' +
+    'const STATUS = {\n' +
+    '  active: { label: LABELS.statusActive, variant: "default" },\n' +
+    '  pending: { label: LABELS.statusPending, variant: "outline" },\n' +
+    '  overdue: { label: LABELS.statusOverdue, variant: "destructive" },\n' +
+    '} as const;\n' +
+    '\n' +
+    'function Notice(props: { title: string; detail: string; action: string; onAction: () => void }) {\n' +
+    '  return (\n' +
+    '    <Empty>\n' +
+    '      <EmptyHeader>\n' +
+  ...
+  
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:302:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { useEffect, useState, type ReactNode } from "react";\n\nimport { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";\nimport { Badge } from "@/components/ui/badge";\nimport { Button } from "@/components/ui/button";\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n} from "@/components/ui/dialog";\nimport {\n  Empty,\n  EmptyContent,\n  EmptyDescription,\n  EmptyHeader,\n  EmptyTitle,\n} from "@/components/ui/empty";\nimport { Input } from "@/components/ui/input";\nimport { Label } from "@/components/ui/label";\nimport { Skeleton } from "@/components/ui/skeleton";\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from "@/components/ui/table";\nimport { createItem, deleteItem, listItems, type Item } from "@/example/data";\nimport { formatDate, formatMoney } from "@/lib/format";\nimport { LABELS } from "@/lib/labels";\n\nconst STATUS = {\n  active: { label: LABELS.statusActive, variant: "default" },\n  pending: { label: LABELS.statusPending, variant: "outline" },\n  overdue: { label: LABELS.statusOverdue, variant: "destructive" },\n} as const;\n\nfunction Notice(props: { title: string; detail: string; action: string; onAction: () => void }) {\n  return (\n    <Empty>\n      <EmptyHeader>\n        <EmptyTitle>{props.title}</EmptyTitle>\n        <EmptyDescription>{props.detail}</EmptyDescription>\n      </EmptyHeader>\n      <EmptyContent>\n        <Button onClick={props.onAction}>{props.action}</Button>\n      </EmptyContent>\n    </Empty>\n  );\n}\n\nexport function ReferenceScreen() {\n  const [items, setItems] = useState<Item[] | null>(null);\n  const [failed, setFailed] = useState(false);\n  const [attempt, setAttempt] = useState(0);\n  const [query, setQuery] = useState("");\n  const [asking, setAsking] = useState(false);\n  const [target, setTarget] = useState<Item | null>(null);\n  const [saving, setSaving] = useState(false);\n  const [deleteFailed, setDeleteFailed] = useState(false);\n  useEffect(() => {\n    let current = true;\n    listItems().then(\n      (found) => current && setItems(found),\n      () => current && setFailed(true),\n    );\n    return () => {\n      current = false;\n    };\n  }, [attempt]);\n\n  function reload() {\n    setItems(null);\n    setFailed(false);\n    setAttempt((n) => n + 1);\n  }\n\n  function addFirst() {\n    setItems(null);\n    void createItem().then(reload, reload);\n  }\n\n  function askDelete(item: Item) {\n    setTarget(item);\n    setDeleteFailed(false);\n    setAsking(true);\n  }\n\n  async function confirmDelete() {\n    if (!target) return;\n    setSaving(true);\n    setDeleteFailed(false);\n    try {\n      await deleteItem(target.id);\n      setItems((current) => current?.filter((item) => item.id !== target.id) ?? null);\n      setAsking(false);\n    } catch {\n      setDeleteFailed(true);\n    }\n    setSaving(false);\n  }\n\n  const shown = (items ?? []).filter((item) =>\n    item.name.toLowerCase().includes(query.toLowerCase()),\n  );\n\n  let body: ReactNode;\n  if (failed) {\n    body = (\n      <Alert variant="destructive">\n        <AlertTitle>{LABELS.errorTitle}</AlertTitle>\n        <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n        <AlertAction>\n          <Button variant="outline" size="sm" onClick={reload}>\n            {LABELS.retry}\n          </Button>\n        </AlertAction>\n      </Alert>\n    );\n  } else if (items === null) {\n    body = (\n      <div role="status" className="flex flex-col gap-2">\n        <span className="sr-only">{LABELS.loading}</span>\n        <Skeleton className="h-8 w-full" />\n        <Skeleton className="h-8 w-full" />\n      </div>\n    );\n  } else if (items.length === 0) {\n    body = (\n      <Notice\n        title={LABELS.emptyTitle}\n        detail={LABELS.emptyDetail}\n        action={LABELS.emptyAction}\n        onAction={addFirst}\n      />\n    );\n  } else if (shown.length === 0) {\n    body = (\n      <Notice\n        title={LABELS.noResultsTitle}\n        detail={LABELS.noResultsDetail}\n        action={LABELS.noResultsAction}\n        onAction={() => setQuery("")}\n      />\n    );\n  } else {\n    body = (\n      <Table aria-label={LABELS.tableName}>\n        <TableHeader>\n          <TableRow>\n            <TableHead>{LABELS.columnName}</TableHead>\n            <TableHead>{LABELS.columnStatus}</TableHead>\n            <TableHead>{LABELS.columnDate}</TableHead>\n            <TableHead>{LABELS.columnTotal}</TableHead>\n            <TableHead>{LABELS.columnActions}</TableHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {shown.map((item) => (\n            <TableRow key={item.id}>\n              <TableCell>{item.name}</TableCell>\n              <TableCell>\n                <Badge variant={STATUS[item.status].variant}>{STATUS[item.status].label}</Badge>\n              </TableCell>\n              <TableCell>{formatDate(item.date)}</TableCell>\n              <TableCell>{formatMoney(item.total)}</TableCell>\n              <TableCell>\n                <Button\n                  variant="outline"\n                  size="sm"\n                  aria-label={LABELS.deleteItem(item.name)}\n                  onClick={() => askDelete(item)}\n                >\n                  {LABELS.deleteAction}\n                </Button>\n              </TableCell>\n            </TableRow>\n          ))}\n        </TableBody>\n      </Table>\n    );\n  }\n\n  return (\n    <main className="mx-auto flex max-w-5xl flex-col gap-4 p-6 text-sm">\n      <h1 className="text-lg font-semibold">{LABELS.screenTitle}</h1>\n      {items && items.length > 0 && (\n        <div className="flex flex-col gap-2">\n          <Label htmlFor="filter">{LABELS.filter}</Label>\n          <Input\n            id="filter"\n            type="search"\n            value={query}\n            onChange={(e) => setQuery(e.target.value)}\n          />\n        </div>\n      )}\n      {body}\n      <Dialog\n        open={asking}\n        onOpenChange={(open) => {\n          if (!open && !saving) setAsking(false);\n        }}\n      >\n        <DialogContent showCloseButton={false}>\n          <DialogHeader>\n            <DialogTitle>{target ? LABELS.deleteItem(target.name) : ""}</DialogTitle>\n            <DialogDescription>{LABELS.deleteDetail}</DialogDescription>\n          </DialogHeader>\n          {deleteFailed && target && (\n            <Alert variant="destructive">\n              <AlertTitle>{LABELS.deleteFailed(target.name)}</AlertTitle>\n              <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n            </Alert>\n          )}\n          <DialogFooter>\n            <DialogClose render={<Button variant="outline" disabled={saving} />}>\n              {LABELS.cancel}\n            </DialogClose>\n            <Button variant="destructive" disabled={saving} onClick={confirmDelete}>\n              {saving ? LABELS.saving : LABELS.deleteAction}\n            </Button>\n          </DialogFooter>\n        </DialogContent>\n      </Dialog>\n    </main>\n  );\n}\n',
+    expected: 'import { useEffect, useState, type ReactNode } from "react";\n\nimport { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";\nimport { Badge } from "@/components/ui/badge";\nimport { Button } from "@/components/ui/button";\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n} from "@/components/ui/dialog";\nimport {\n  Empty,\n  EmptyContent,\n  EmptyDescription,\n  EmptyHeader,\n  EmptyTitle,\n} from "@/components/ui/empty";\nimport { Input } from "@/components/ui/input";\nimport { Label } from "@/components/ui/label";\nimport { Skeleton } from "@/components/ui/skeleton";\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from "@/components/ui/table";\nimport { createItem, deleteItem, listItems, type Item } from "@/example/data";\nimport { formatDate, formatMoney } from "@/lib/format";\nimport { LABELS } from "@/lib/labels";\n\nconst STATUS = {\n  active: { label: LABELS.statusActive, variant: "default" },\n  pending: { label: LABELS.statusPending, variant: "outline" },\n  overdue: { label: LABELS.statusOverdue, variant: "destructive" },\n} as const;\n\nfunction Notice(props: { title: string; detail: string; action: string; onAction: () => void }) {\n  return (\n    <Empty>\n      <EmptyHeader>\n        <EmptyTitle>{props.title}</EmptyTitle>\n        <EmptyDescription>{props.detail}</EmptyDescription>\n      </EmptyHeader>\n      <EmptyContent>\n        <Button onClick={props.onAction}>{props.action}</Button>\n      </EmptyContent>\n    </Empty>\n  );\n}\n\nexport function ReferenceScreen() {\n  const [items, setItems] = useState<Item[] | null>(null);\n  const [failed, setFailed] = useState(false);\n  const [attempt, setAttempt] = useState(0);\n  const [query, setQuery] = useState("");\n  const [asking, setAsking] = useState(false);\n  const [target, setTarget] = useState<Item | null>(null);\n  const [saving, setSaving] = useState(false);\n  const [deleteFailed, setDeleteFailed] = useState(false);\n  useEffect(() => {\n    let current = true;\n    listItems().then(\n      (found) => current && setItems(found),\n      () => current && setFailed(true),\n    );\n    return () => {\n      current = false;\n    };\n  }, [attempt]);\n\n  function reload() {\n    setItems(null);\n    setFailed(false);\n    setAttempt((n) => n + 1);\n  }\n\n  function addFirst() {\n    setItems(null);\n    void createItem().then(reload, reload);\n  }\n\n  function askDelete(item: Item) {\n    setTarget(item);\n    setDeleteFailed(false);\n    setAsking(true);\n  }\n\n  async function confirmDelete() {\n    if (!target) return;\n    setSaving(true);\n    setDeleteFailed(false);\n    try {\n      await deleteItem(target.id);\n      setItems((current) => current?.filter((item) => item.id !== target.id) ?? null);\n      setAsking(false);\n    } catch {\n      setDeleteFailed(true);\n    }\n    setSaving(false);\n  }\n\n  const shown = (items ?? []).filter((item) =>\n    item.name.toLowerCase().includes(query.toLowerCase()),\n  );\n\n  let body: ReactNode;\n  if (failed) {\n    body = (\n      <Alert variant="destructive">\n        <AlertTitle>{LABELS.errorTitle}</AlertTitle>\n        <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n        <AlertAction>\n          <Button variant="outline" size="sm" onClick={reload}>\n            {LABELS.retry}\n          </Button>\n        </AlertAction>\n      </Alert>\n    );\n  } else if (items === null) {\n    body = (\n      <div role="status" className="flex flex-col gap-2">\n        <span className="sr-only">{LABELS.loading}</span>\n        <Skeleton className="h-8 w-full" />\n        <Skeleton className="h-8 w-full" />\n      </div>\n    );\n  } else if (items.length === 0) {\n    body = (\n      <Notice\n        title={LABELS.emptyTitle}\n        detail={LABELS.emptyDetail}\n        action={LABELS.emptyAction}\n        onAction={addFirst}\n      />\n    );\n  } else if (shown.length === 0) {\n    body = (\n      <Notice\n        title={LABELS.noResultsTitle}\n        detail={LABELS.noResultsDetail}\n        action={LABELS.noResultsAction}\n        onAction={() => setQuery("")}\n      />\n    );\n  } else {\n    body = (\n      <Table aria-label={LABELS.tableName}>\n        <TableHeader>\n          <TableRow>\n            <TableHead>{LABELS.columnName}</TableHead>\n            <TableHead>{LABELS.columnStatus}</TableHead>\n            <TableHead>{LABELS.columnDate}</TableHead>\n            <TableHead>{LABELS.columnTotal}</TableHead>\n            <TableHead>{LABELS.columnActions}</TableHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {shown.map((item) => (\n            <TableRow key={item.id}>\n              <TableCell>{item.name}</TableCell>\n              <TableCell>\n                <Badge variant={STATUS[item.status].variant}>{STATUS[item.status].label}</Badge>\n              </TableCell>\n              <TableCell>{formatDate(item.date)}</TableCell>\n              <TableCell>{formatMoney(item.total)}</TableCell>\n              <TableCell>\n                <Button\n                  variant="outline"\n                  size="sm"\n                  aria-label={LABELS.deleteItem(item.name)}\n                  onClick={() => askDelete(item)}\n                >\n                  {LABELS.deleteAction}\n                </Button>\n              </TableCell>\n            </TableRow>\n          ))}\n        </TableBody>\n      </Table>\n    );\n  }\n\n  return (\n    <main className="mx-auto flex max-w-5xl flex-col gap-4 p-6 text-sm">\n      <h1 className="text-lg font-semibold">{LABELS.screenTitle}</h1>\n      {items && items.length > 0 && (\n        <div className="flex flex-col gap-2">\n          <Label htmlFor="filter">{LABELS.filter}</Label>\n          <Input\n            id="filter"\n            type="search"\n            value={query}\n            onChange={(e) => setQuery(e.target.value)}\n          />\n        </div>\n      )}\n      {body}\n      <Dialog\n        open={asking}\n        onOpenChange={(open) => {\n          if (!open && !saving) setAsking(false);\n        }}\n      >\n        <DialogContent showCloseButton={false}>\n          <DialogHeader>\n            <DialogTitle>{target ? LABELS.deleteItem(target.name) : ""}</DialogTitle>\n            <DialogDescription>{LABELS.deleteDetail}</DialogDescription>\n          </DialogHeader>\n          {deleteFailed && target && (\n            <Alert variant="destructive">\n              <AlertTitle>{LABELS.deleteFailed(target.name)}</AlertTitle>\n              <AlertDescription>{LABELS.errorDetail}</AlertDescription>\n            </Alert>\n          )}\n          <DialogFooter>\n            <DialogClose render={<Button variant="outline" disabled={saving} />}>\n              {LABELS.cancel}\n            </DialogClose>\n            <Button variant="destructive" disabled={saving} onClick={confirmDelete}>\n              {saving ? LABELS.saving : LABELS.deleteAction}\n            </Button>\n          </DialogFooter>\n        </DialogContent>\n      </Dialog>\n    </main>\n  );\n}\n',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:317:1
+✖ init --finish commits the files the setup session changed by hand, and names them (12481.347125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ' M src/pages/List.tsx\n?? wiki/\n'
+  - ''
+  
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:326:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ' M src/pages/List.tsx\n?? wiki/\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:339:1
+✖ structure-record of the plugin applies the guide right after it records the owner's words (3230.327125ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:272
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+  
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<repo>/plugins/design-assembly/scripts/structure-record.mjs' imported from <repo>/plugins/design-assembly/
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+      at #resolve (node:internal/modules/esm/loader:690:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+      at node:internal/modules/esm/loader:639:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:538:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file://<repo>/plugins/design-assembly/scripts/structure-record.mjs'
+  }
+  
+  Node.js v26.7.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:358:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:371:1
+✖ a design file outside the repository: its values are recorded as read from it, and not asked (120.141541ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --design-file is not a flag of this command
+  usage: node init.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]...
+                       [--session] [--starter] [--finish] [--on DATE] [--dry-run] [--limits] [--json]
+  
+      at setUpAlone (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:109:10)
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:375:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:402:1
+✖ defaults: the new route from the recommended direction (3191.440708ms)
+  Error: ENOENT: no such file or directory, open '<tmp>/design-assembly-foundation-3sVFud/design/defaults.json'
+      at readFileSync (node:fs:539:20)
+      at text (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:52:29)
+      at defaultsHeld (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:392:31)
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:405:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<tmp>/design-assembly-foundation-3sVFud/design/defaults.json'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:408:1
+✖ defaults: the new route from a design file (110.39125ms)
+  AssertionError [ERR_ASSERTION]: design-assembly: --design-file is not a flag of this command
+  usage: node init.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]...
+                       [--session] [--starter] [--finish] [--on DATE] [--dry-run] [--limits] [--json]
+  
+      at setUpAlone (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:109:10)
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:412:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 2,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:416:1
+✖ defaults: the adopt route (349.364792ms)
+  Error: ENOENT: no such file or directory, open '<tmp>/design-assembly-foundation-kDZMp8/design/defaults.json'
+      at readFileSync (node:fs:539:20)
+      at text (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:52:29)
+      at defaultsHeld (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:392:31)
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:420:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<tmp>/design-assembly-foundation-kDZMp8/design/defaults.json'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:423:1
+✖ defaults: the upgrade route brings them to a repository set up before them (3211.674333ms)
+  AssertionError [ERR_ASSERTION]: the setup wrote no lengths
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:430:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-faults-26-8.mjs:444:1
+✖ the defaults name the owner's words they rest on (3124.16875ms)
+  Error: ENOENT: no such file or directory, open '<tmp>/design-assembly-foundation-fpE0bB/design/defaults.json'
+      at readFileSync (node:fs:539:20)
+      at text (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:52:29)
+      at TestContext.<anonymous> (file://<repo>/plugins/design-assembly/tests/test-setup-faults-26-8.mjs:448:33)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<tmp>/design-assembly-foundation-fpE0bB/design/defaults.json'
+  }

@@ -30,6 +30,7 @@ import {
 import { contrast, parseColor } from "../templates/tools/design-assembly/color.mjs";
 import { CORNER_RADII, RATIOS } from "../templates/tools/design-assembly/scale.mjs";
 import { buildTheme, withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { runFolder } from "./helpers/run-folder.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -49,7 +50,10 @@ function repository(blueprint) {
   made.push(dir);
   mkdirSync(path.join(dir, "src"));
   mkdirSync(path.join(dir, "design"));
-  writeFileSync(path.join(dir, "src/index.css"), withoutBlock(own("src/index.css")));
+  writeFileSync(
+    path.join(dir, "src/index.css"),
+    withoutLengths(withoutBlock(own("src/index.css"))),
+  );
   if (blueprint) writeFileSync(path.join(dir, "design/blueprint.json"), JSON.stringify(blueprint));
   return dir;
 }

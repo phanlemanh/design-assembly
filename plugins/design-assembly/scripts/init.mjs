@@ -13,7 +13,11 @@
 // a permission or writes a secret, never installs anything and never pushes: on the machine it
 // runs only the read-only probes the plug files list.
 // Usage: node init.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]...
-//                      [--session] [--starter] [--finish] [--on DATE] [--dry-run] [--limits] [--json]
+//                      [--session] [--starter] [--design-file FILE] [--finish] [--on DATE]
+//                      [--dry-run] [--limits] [--json]
+// --design-file names a saved design file (.fig) the owner gave from outside the repository: with
+// --starter on a new repository the foundation is laid from it, its values recorded as read from
+// the file, never as the owner's answer (decision 0176).
 // --starter is the call with no one there, right after a floor is laid (spec 0013). --dry-run makes
 // the run on a copy of the repository in the temporary folder and says what it did there, so the
 // draft promises what the run does; the copy is taken away after. --finish alone commits what the
@@ -35,7 +39,7 @@ import {
   isDay,
   questionFile,
 } from "../templates/tools/design-assembly/waiting.mjs";
-import { writeFiles, writtenFiles } from "./apply.mjs";
+import { RULES_PAGE, stylesheetOf, writeFiles, writtenFiles } from "./apply.mjs";
 import { today } from "./asking.mjs";
 import { readCapabilities, wayProblems, wordHolds } from "./capabilities.mjs";
 import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
@@ -52,6 +56,8 @@ import { partWhere, releaseParts, STATES } from "./release-parts.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { draftCopy, dropCopy } from "./setup-draft.mjs";
 import { commitPlan, finishSetup, recordSetup, setupEmpty, setupStart } from "./setup-finish.mjs";
+import { floorSamplePlan } from "./floor-sample.mjs";
+import { lengthsFiles } from "./lengths.mjs";
 import { setupBlueprint } from "./setup-foundation.mjs";
 import { status } from "./status.mjs";
 import { toolPredates } from "./tool-knows.mjs";
@@ -368,17 +374,41 @@ export function plan(root, { on = today(), flags = {} } = {}) {
     routeArgs: runsRoute ? ["adopt.mjs", "--starter", "--declare", "--on", on] : null,
     // With no one there, a new repository's foundation is laid too (spec 0028, mechanism 5).
     lays: starter && route.name === "new",
+    designFile: flags["--design-file"] ?? null,
     // The owner chooses the icon set before anything is built: its card is on the one sheet.
     asksIconSet: route.name === "new",
     plugsArgs: ["plugs.mjs", "--declare", "--on", on, ...sessionArgs(flags)],
   };
 }
 
+// The files of the plugin's lengths that differ from what the repository has: none where the
+// stylesheet is not there, or they stand already.
+function lengthsPlan(target) {
+  const read = (file) =>
+    existsSync(path.join(target, file)) ? readFileSync(path.join(target, file), "utf8") : null;
+  const blueprint = JSON.parse(read(BLUEPRINT) ?? "{}");
+  const listRow = blueprint.layers?.foundations?.choice?.list_row;
+  const files = lengthsFiles(read, {
+    stylesheet: stylesheetOf(target),
+    rules: RULES_PAGE,
+    ...(listRow ? { listRow } : {}),
+  });
+  if (read(stylesheetOf(target)) === null) return {};
+  return Object.fromEntries(Object.entries(files).filter(([file, text]) => read(file) !== text));
+}
+
 // Lays the foundation nobody reviewed: the blueprint of the setup, applied. Nothing where the
 // repository has a blueprint already.
-function layFoundation(target, on) {
+function layFoundation(target, on, designFile = null) {
   if (existsSync(path.join(target, BLUEPRINT))) return null;
-  const { blueprint, from, passed } = setupBlueprint(target, { on });
+  let laid;
+  try {
+    laid = setupBlueprint(target, { on, designFile });
+  } catch (error) {
+    if (!designFile) throw error;
+    throw new Refusal(`--design-file ${designFile} cannot be read: ${error.message}`);
+  }
+  const { blueprint, from, passed } = laid;
   const written = writtenFiles(
     writeFiles(target, { [BLUEPRINT]: renderJson(blueprint, lineWidth(target)) }, false),
   );
@@ -443,8 +473,17 @@ function setUp(planned, target) {
   for (const file of gone) unlinkSync(path.join(target, file));
   const ran = (args) => handOver(args[0], [...args.slice(1), "--target", target]);
   const route = planned.routeArgs ? ran(planned.routeArgs) : null;
-  const laid = planned.lays ? layFoundation(target, planned.on) : null;
+  const laid = planned.lays ? layFoundation(target, planned.on, planned.designFile) : null;
   const plugs = ran(planned.plugsArgs);
+  // The plugin's lengths and the owner's defaults on every route the setup runs (decision 0176):
+  // the guide writes them where it lays the foundation; on the adopt route, which changes no value
+  // of the stylesheet, the setup writes them here. And the floor's reference implementation, laid again so
+  // the browser checks the setup laid pass on it.
+  const sample = planned.routeArgs
+    ? writtenFiles(
+        writeFiles(target, { ...lengthsPlan(target), ...floorSamplePlan(target) }, false),
+      )
+    : [];
   const icon = planned.asksIconSet ? iconSetCard(target, planned.on) : null;
   const listed = ownList(target, planned);
   const files = [
@@ -453,6 +492,7 @@ function setUp(planned, target) {
     ...list(route?.data.files),
     ...(laid?.files ?? []),
     ...list(plugs.data.files),
+    ...sample,
     ...(icon?.files ?? []),
     ...listed,
   ];
@@ -580,13 +620,15 @@ function forNextPerson(planned) {
 
 const USAGE =
   "usage: node init.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]...\n" +
-  "                     [--session] [--starter] [--finish] [--on DATE] [--dry-run] [--limits] [--json]\n";
+  "                     [--session] [--starter] [--design-file FILE] [--finish] [--on DATE]\n" +
+  "                     [--dry-run] [--limits] [--json]\n";
 const FLAGS = {
   "--skill": "names",
   "--server": "names",
   "--needs-sign-in": "names",
   "--session": "switch",
   "--starter": "switch",
+  "--design-file": "value",
   "--finish": "switch",
   "--on": "value",
   "--dry-run": "switch",
@@ -615,6 +657,14 @@ function main(args) {
     });
   }
   const planned = plan(call.target, { on, flags: call.flags });
+  // A design file lays a foundation, which only the call with no one there on a new repository
+  // does: given elsewhere, it would be passed over in silence.
+  if (planned.designFile && !planned.lays) {
+    return refuse(
+      `--design-file lays the foundation of a new repository with no one there: give it with --starter, where the route is new (here it is ${planned.route.name})`,
+      USAGE,
+    );
+  }
   const { work, answers, ...result } = carryOut(planned, dryRun);
   const next = nextSteps(result, answers, planned);
   // With the run, --finish commits only where the run left a record: a run that set nothing up

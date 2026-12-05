@@ -31,6 +31,7 @@ import { status } from "../scripts/status.mjs";
 import { RELEASES, STAMP, TOOL_COPY, treeHash, VERSION } from "../scripts/stamp.mjs";
 import { entriesOf, ledgerChanges } from "../scripts/upgrade.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import {
   addEntry,
   parseNotes,
@@ -66,7 +67,7 @@ const upgrade = (dir, ...args) => run(UPGRADE, "--target", dir, ...args);
 // component manifest.
 function floor() {
   const dir = empty();
-  put(dir, "src/index.css", withoutBlock(text(ROOT, "src/index.css")));
+  put(dir, "src/index.css", withoutLengths(withoutBlock(text(ROOT, "src/index.css"))));
   put(dir, "Makefile", text(ROOT, "Makefile"));
   for (const file of ["src/components/ui/button.tsx", "src/components/ui/card.tsx"]) {
     put(dir, file, text(ROOT, file));

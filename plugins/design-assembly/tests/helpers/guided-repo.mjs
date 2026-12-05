@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import { CORE_STATES } from "../../templates/tools/design-assembly/patterns.mjs";
 import { withoutBlock } from "../../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../../scripts/lengths.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "../..");
@@ -74,7 +75,7 @@ export const PAGE = [
 
 // Every file of the repository, with `extra` added or put in place of one.
 export const floorFiles = (extra = {}) => ({
-  "src/index.css": withoutBlock(own("src/index.css")),
+  "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
   Makefile: own("Makefile"),
   "src/screens.ts": REGISTRY,
   "src/pages/List.tsx": SOURCE,

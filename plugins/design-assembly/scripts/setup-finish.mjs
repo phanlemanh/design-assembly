@@ -1,10 +1,12 @@
 // The setup is one change (spec 0028, mechanism 6): the first run of init opens a journal in the
 // repository's git folder with the files changed before it started, and every command of the plugin
 // that writes while it is open adds what it wrote (setup-journal.mjs); `init --finish` then makes
-// one commit of those files and the first entry of the release
-// notes, on a branch of its own when the repository stands on its default branch. A file someone
-// else changed meanwhile stays out of the commit and is named. Nothing is ever pushed, no hook is
-// skipped, and nothing of git's settings is changed.
+// one commit of every file changed since it opened and the first entry of the release notes, on a
+// branch of its own when the repository stands on its default branch. A file changed by hand
+// during the setup (the session mending the floor's sample, a line of the wiki) is the setup's too:
+// it goes in the commit and is named, so nothing the setup did is left out (the 26.7 re-run,
+// decision 0176). Only a file already changed before the setup started stays out, and is named.
+// Nothing is ever pushed, no hook is skipped, and nothing of git's settings is changed.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -153,6 +155,7 @@ export function finishSetup(root, { on }) {
       branch: current,
       commit: null,
       files: [],
+      by_hand: [],
       left_out: [],
       release_notes: null,
       pushed: false,
@@ -165,14 +168,17 @@ export function finishSetup(root, { on }) {
     mkdirSync(path.dirname(notes), { recursive: true });
     writeFileSync(notes, firstNotes(root, on));
   }
+  // What a command of the plugin wrote; every other file changed since the setup opened was
+  // changed by hand during it, and is named.
   const ours = new Set([
     ...known.files,
     ...librarySettings(root),
     ...(wroteNotes ? [RELEASE_NOTES] : []),
   ]);
   const changed = changedNow(root);
-  const taken = changed.filter((file) => ours.has(file) && !before.has(file));
-  const left = changed.filter((file) => !taken.includes(file));
+  const taken = changed.filter((file) => !before.has(file));
+  const left = changed.filter((file) => before.has(file));
+  const byHand = taken.filter((file) => !ours.has(file));
   let branch = current;
   if (current === null || isDefault(root, current)) {
     if (
@@ -200,6 +206,7 @@ export function finishSetup(root, { on }) {
     branch,
     commit: git(root, ["rev-parse", "--short", "HEAD"]).stdout.trim(),
     files: taken,
+    by_hand: byHand,
     left_out: left,
     release_notes: wroteNotes ? RELEASE_NOTES : null,
     pushed: false,

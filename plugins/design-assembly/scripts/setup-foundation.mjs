@@ -6,7 +6,9 @@
 // says «máy chọn, chưa ai duyệt», three principles the machine chose by the product type are
 // proposed, and the choices easy to change again are declared, not asked. The owner's cards still
 // wait on the sheet; once they answer, the guide applies again. No model is called and nothing is
-// fetched: the same repository always gives the same blueprint.
+// fetched: the same repository always gives the same blueprint. A design file the owner gives from
+// outside the repository (init --design-file) is read the same way; what it answers is recorded as
+// read from it (`read_from`, `read`), never as the owner's answer.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,6 +83,15 @@ export function placedSource(root) {
   return passed.length > 0 ? { file: null, values: null, passed } : null;
 }
 
+// The source of a design file the owner gave from outside the repository (a path on this
+// machine): its values, under the file's name only, so no path of the machine is written. A file
+// that cannot be read stops the setup: the owner gave it, and laying another source in silence
+// would not be what they gave.
+export function givenSource(file) {
+  const candidate = candidateFrom(path.resolve(file));
+  return { file: path.basename(file), values: candidate.values, passed: [], outside: true };
+}
+
 // The principles the machine proposes: those the direction follows, then the catalog's order of
 // those that suit the product type, three in all.
 function principlesFor(type, follows = []) {
@@ -90,8 +101,8 @@ function principlesFor(type, follows = []) {
 }
 
 // The blueprint of the setup, and what its foundation rests on.
-export function setupBlueprint(root, { on }) {
-  const placed = placedSource(root);
+export function setupBlueprint(root, { on, designFile = null }) {
+  const placed = designFile ? givenSource(designFile) : placedSource(root);
   const context = {
     status: "decided",
     source: "proposed",
@@ -120,10 +131,13 @@ export function setupBlueprint(root, { on }) {
       ...values,
     },
     why: placed?.values
-      ? `The values of ${placed.file}, the design file the owner put in the repository; nobody reviewed them here.`
+      ? `The values of ${placed.file}, the design file the owner ${placed.outside ? "gave from outside the repository" : "put in the repository"}; read from it, nobody chose them here.`
       : `The first recommended direction, ${direction.name}: ${direction.character} Chosen by the machine at setup; nobody reviewed it.`,
     rejected: [],
     ...(direction ? { direction: direction.id } : {}),
+    // What the design file answers is recorded as read from it: never a person's answer, and not
+    // asked again (the 26.7 re-run, case b).
+    ...(placed?.values ? { read_from: placed.file, read: Object.keys(placed.values) } : {}),
     declared: DECLARED.foundations,
   };
   if (foundations.choice.type_scale !== "modular") delete foundations.choice.type_ratio;

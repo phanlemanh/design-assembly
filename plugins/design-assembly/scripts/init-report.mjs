@@ -138,9 +138,14 @@ export function finishReport(committed) {
   const lines = [
     `committed: ${committed.commit} on ${committed.branch}, ${committed.files.length} file(s) the setup wrote${committed.release_notes ? `, with the first entry of ${committed.release_notes}` : ""}; not pushed`,
   ];
+  if ((committed.by_hand ?? []).length > 0) {
+    lines.push(
+      `also committed: ${committed.by_hand.join(", ")}: changed during the setup by no command of the plugin, so the setup's own`,
+    );
+  }
   if (committed.left_out.length > 0) {
     lines.push(
-      `left out: ${committed.left_out.join(", ")}: changed outside the setup, so not in its commit`,
+      `left out: ${committed.left_out.join(", ")}: changed before the setup started, so not in its commit`,
     );
   }
   return `${lines.join("\n")}\n`;

@@ -9033,6 +9033,17 @@
       "note": "A command of the plugin stops on a repository whose tool stamp names a later version, but only from version 0.123.0 on: a copy older than that, such as one left in the machine's plugin cache, does not know the guard and still runs when a builder calls it by its path. Only the words of the rules page keep a builder on the plugin its session loaded until such a copy leaves the machine."
     },
     {
+      "id": "lengths-not-held-by-the-gate",
+      "area": "rules",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-05",
+      "where": ["d0176", "scripts/lengths.mjs"],
+      "status": "open",
+      "note": "The rules page names the tokens of the plugin's lengths (the width of a focus ring, the height of a list's row) and forbids writing them out, such as ring-[3px], but no check of the gate fails on a screen that does: the measure of raw values counts it after the build, and a reviewer reads the page."
+    },
+    {
       "id": "chosen-screen-unchecked-without-ledger",
       "area": "decide",
       "kind": "partial-check",

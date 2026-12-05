@@ -372,17 +372,20 @@ test("setup is one change", () => {
   }
   const ran = init(dir, ["--starter"], { fake });
   assert.notEqual(ran.status, 2, ran.stderr);
-  // Someone else changes two files while the setup is open.
-  put(dir, "notes.md", "a note of someone else\n");
+  // Two files are changed by hand while the setup is open: the setup's own (decision 0176), so they
+  // go in its one commit and are named; nothing is left out.
+  put(dir, "notes.md", "a note written during the setup\n");
   put(dir, "README.md", "# A product, renamed\n");
   const finished = init(dir, ["--finish"], { fake });
   assert.notEqual(finished.status, 2, finished.stderr);
   assert.notEqual(git("rev-parse", "--abbrev-ref", "HEAD").stdout.trim(), "main");
   assert.equal(git("rev-list", "--count", "main..HEAD").stdout.trim(), "1");
-  const left = git("status", "--porcelain").stdout.replace(/\n$/, "").split("\n").sort();
-  assert.deepEqual(left, [" M README.md", "?? notes.md"]);
-  for (const file of ["README.md", "notes.md"]) assert.match(finished.stdout, new RegExp(file));
+  assert.equal(git("status", "--porcelain").stdout, "");
+  assert.match(finished.stdout, /^also committed: .*README\.md/m);
+  assert.match(finished.stdout, /^also committed: .*notes\.md/m);
   const committed = git("show", "--name-only", "--format=", "HEAD").stdout;
+  for (const file of ["README.md", "notes.md"])
+    assert.match(committed, new RegExp(`^${file}$`, "m"));
   assert.match(committed, /^design\/release-notes\.md$/m);
   const notes = git("show", "HEAD:design/release-notes.md").stdout;
   assert.equal(notes.match(/^## /gm)?.length, 1, notes);

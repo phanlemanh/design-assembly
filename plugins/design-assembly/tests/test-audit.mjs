@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { audit, report } from "../scripts/audit.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -37,7 +38,7 @@ const empty = () => {
 // A repository with the real floor of this one: its stylesheet without the generated block.
 function floor() {
   const dir = empty();
-  put(dir, "src/index.css", withoutBlock(text(ROOT, "src/index.css")));
+  put(dir, "src/index.css", withoutLengths(withoutBlock(text(ROOT, "src/index.css"))));
   put(dir, "Makefile", text(ROOT, "Makefile"));
   return dir;
 }

@@ -28,6 +28,7 @@ import { readSavedDesign } from "../scripts/saved-design-file.mjs";
 import { specimenPlan } from "../scripts/specimen.mjs";
 import { kindOf } from "../scripts/outside-tokens.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { observe, readSamplesRecord, THREE_SAMPLES } from "./helpers/bring-in-kinds.mjs";
 import { SAMPLE } from "./helpers/saved-design-sample.mjs";
 import { designData, savedFile } from "./helpers/saved-design-writer.mjs";
@@ -56,7 +57,11 @@ const put = (dir, file, content) => {
 };
 const repository = () => {
   const dir = fresh("repo");
-  put(dir, "src/index.css", withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8")));
+  put(
+    dir,
+    "src/index.css",
+    withoutLengths(withoutBlock(readFileSync(path.join(ROOT, "src/index.css"), "utf8"))),
+  );
   return dir;
 };
 // A run that hangs, as a read of a named pipe would, is ended rather than waited on.

@@ -278,7 +278,11 @@
           "id": "decide",
           "kind": "core",
           "default": true,
-          "scripts": ["scripts/decide.mjs", "templates/tools/design-assembly/structure-record.mjs"]
+          "scripts": [
+            "scripts/decide.mjs",
+            "scripts/structure-record.mjs",
+            "templates/tools/design-assembly/structure-record.mjs"
+          ]
         },
         {
           "id": "plugs",

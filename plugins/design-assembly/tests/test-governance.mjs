@@ -26,6 +26,7 @@ import { parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs
 import { CORE_STATES } from "../templates/tools/design-assembly/patterns.mjs";
 import { kindsProblem } from "../templates/tools/design-assembly/screens.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..");
@@ -97,7 +98,7 @@ const PARTS = JSON.stringify(starterParts("src/components/ui"));
 const own = (file) => readFileSync(path.join(ROOT, file), "utf8");
 const floor = (extra = {}) =>
   folder({
-    "src/index.css": withoutBlock(own("src/index.css")),
+    "src/index.css": withoutLengths(withoutBlock(own("src/index.css"))),
     Makefile: own("Makefile"),
     "design/blueprint.json": blueprint(),
     "design/patterns/list.md": PAGE,

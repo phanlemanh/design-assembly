@@ -102,6 +102,13 @@ import { today } from "./asking.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { noteWritten } from "./setup-journal.mjs";
 import {
+  DEFAULTS_FILE,
+  defaultsText,
+  LIST_ROW,
+  withLengths,
+  withLengthsSection,
+} from "./lengths.mjs";
+import {
   DECLARED_NOTE,
   isDay,
   WAITING_FOLDER,
@@ -448,8 +455,32 @@ function contrastNote(checks) {
 export const UNREVIEWED_STATUS = "unreviewed";
 const APPLIED_STATUSES = ["approved", UNREVIEWED_STATUS];
 
-export function themeInputs(blueprint) {
+// The share of the primary the library's button paints on hover, in each mode, as the default of its
+// variants writes it (`hover:bg-primary/80`, `dark:hover:bg-primary`); null where the repository
+// has no such button, or it paints the whole primary in both modes. The theme solves the primary so
+// the text on it reads on hover too (the 26.7 re-run, cases a and b).
+export function primaryHoverOf(target) {
+  const file = path.join(target, componentsFolder(target), "button.tsx");
+  const source = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const variant = /\bdefault:\s*\n?\s*["'`]([^"'`]*\bbg-primary\b[^"'`]*)["'`]/.exec(source)?.[1];
+  if (!variant) return null;
+  const share = (prefix) => {
+    const found = new RegExp(`(?:^|\\s)${prefix}hover:bg-primary(?:/(\\d+))?(?=\\s|$)`).exec(
+      variant,
+    );
+    if (!found) return null;
+    return found[1] === undefined ? 1 : Number(found[1]) / 100;
+  };
+  const light = share("") ?? 1;
+  const dark = share("dark:") ?? light;
+  return light < 1 || dark < 1 ? { light, dark } : null;
+}
+
+// `target`, where given, is read for what the theme solves against besides the blueprint: the
+// share of the primary the library's button paints on hover.
+export function themeInputs(blueprint, target = null) {
   const decided = blueprint.layers?.foundations?.choice ?? {};
+  const hover = target === null ? null : primaryHoverOf(target);
   const choice = { ...FOUNDATIONS_DEFAULTS, ...decided };
   const defaulted = Object.keys(FOUNDATIONS_DEFAULTS).filter((key) => !(key in decided));
   return {
@@ -467,6 +498,9 @@ export function themeInputs(blueprint) {
       // The height of a row of the library's table, where the list draws its rows with it: the
       // stylesheet gives it, since the repository's own table component is not the plugin's.
       ...(choice.list_row !== undefined ? { listRow: choice.list_row } : {}),
+      // What the library's button paints on hover: the primary is solved to read there too. It is
+      // the repository's, not an answer, and the gate does not compare it with the blueprint.
+      ...(hover ? { primaryHover: hover } : {}),
       // A blueprint the machine wrote at setup, which nobody reviewed (spec 0028, choice 2a): the
       // block says so until a person approves it and the guide applies again.
       ...(blueprint.status === UNREVIEWED_STATUS ? { unreviewed: true } : {}),
@@ -1038,8 +1072,12 @@ export function intakeRowsPlan(target, rows, before = []) {
 // with the `extra` rows given beside them, and the `before` rows of what was made before.
 export function starterIntakePlan(target, files, layout, extra = [], before = []) {
   const file = intakeFileOf(target);
+  // Where the repository has no toast library, the frame is laid without it (TOASTLESS): its row
+  // compares the file with that text, as it is laid (the 26.7 re-run, case e).
+  const toast = toastInstalled(target);
   const asLaid = (template) => {
     const text = readFileSync(path.join(PLUGIN, "templates/owned", template), "utf8");
+    if (!toast && typeof TOASTLESS[template] === "function") return TOASTLESS[template](text);
     return template === RECORD_TEMPLATE && layout ? withRecordLayout(text, layout) : text;
   };
   // Whether the main branch has a file: outside git, or with no commit yet, it has none.
@@ -1901,6 +1939,8 @@ export const OWNER_CALLS = {
 // repository, and the command to run after each kind of change. Written from what is installed, so
 // it never names a rule that is not held or a file that is not there.
 export const RULES_PAGE = ".claude/rules/design-assembly.md";
+// The note of a value read from a design file the owner gave, before the file's name.
+export const READ_FROM_NOTE = "read from the design file";
 // The files the rules page is read for, where nothing says otherwise.
 export const RULES_PATHS = ["src/**/*.tsx"];
 export { PLUGS_SECTION };
@@ -2229,7 +2269,7 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     held("record-panel") &&
       "A screen that opens a record lists a state for it in `src/screens.ts`, reached by pressing that button, so the browser test measures it at every width.",
     held("record-panel") &&
-      "How a record opens is the owner's word in the structure ledger, the row of viewing a record for every entity (`*` × `view`): write it with `tools/design-assembly/structure-record.mjs`, which writes the answer of `design/blueprint.json` and the `RECORD_LAYOUT` line with it. Never edit that line or the answer by hand: the gate fails when the line, the answer and the structure ledger do not say the same.",
+      "How a record opens is the owner's word in the structure ledger, the row of viewing a record for every entity (`*` × `view`): write it with the plugin's `scripts/structure-record.mjs`, which writes the answer of `design/blueprint.json` and the `RECORD_LAYOUT` line with it, then applies the guide at once, so this page and the record sheet's page follow (`tools/design-assembly/structure-record.mjs` writes the same and leaves the guide to run after). Never edit that line or the answer by hand: the gate fails when the line, the answer and the structure ledger do not say the same.",
   ]);
   section("Words", [
     held("labels") &&
@@ -2406,6 +2446,11 @@ function decisions(blueprint, theme, foundations, styles, before = []) {
     if (entry.inherited?.[key]) return {};
     // A choice easy to change again, which the setup chose alone and declares (spec 0028).
     if ((entry.declared ?? []).includes(key)) return { note: DECLARED_NOTE };
+    // A value read from a design file the owner gave: the file answers it, so it is not asked, and
+    // it is never a person's answer here (the 26.7 re-run, case b).
+    if (entry.read_from && (entry.read ?? []).includes(key)) {
+      return { note: `${READ_FROM_NOTE} ${entry.read_from}; nobody chose it here` };
+    }
     if (entry.source === "proposed") {
       return { note: "proposed by the guide; a person has not confirmed it" };
     }
@@ -2801,6 +2846,24 @@ function record(layer, entry, rows, values, blueprint) {
   return `${lines.join("\n")}\n`;
 }
 
+// The record sheet's page the plugin laid, said again where it tells another look than the layout
+// the code now lays (the owner's words changed how a record opens, decision 0176): only its line of
+// how it looks changes. A page of the repository's own, or of another source, is never touched.
+export function recordSheetFollows(target, layout) {
+  const looks =
+    LAYERS.find((layer) => layer.id === "patterns")?.choices?.find(
+      (choice) => choice.key === "record_panel",
+    )?.options ?? {};
+  const want = looks[layout];
+  const file = `${KINDS_FOLDER}/record-sheet.md`;
+  const full = path.join(target, file);
+  if (!want || !existsSync(full)) return {};
+  const page = readFileSync(full, "utf8");
+  if (!/^\s+kind: "plugin"$/m.test(page) || page.includes(want)) return {};
+  const other = Object.values(looks).find((look) => look && page.includes(look));
+  return other ? { [file]: page.replace(other, want) } : {};
+}
+
 // Every file the guide owns in the target, with the content it should have.
 export function plan(target, blueprint) {
   const read = (file) =>
@@ -2815,9 +2878,12 @@ export function plan(target, blueprint) {
           `${FILES.css} still holds a generated block of an earlier run, and the block now goes to ${sheet}: take the one in ${FILES.css} away`,
         ]
       : [];
-  const foundations = themeInputs(blueprint);
+  const foundations = themeInputs(blueprint, target);
   const theme = buildTheme(foundations.inputs, css, fontsOf(target));
-  const files = { [sheet]: applyBlock(css, renderBlock(theme)) };
+  // The plugin's lengths stand beside the generated block: the height of a list's row and the
+  // width of a focus ring, each a token (decision 0176).
+  const listRow = blueprint.layers?.foundations?.choice?.list_row ?? LIST_ROW;
+  const files = { [sheet]: withLengths(applyBlock(css, renderBlock(theme)), listRow) };
   // Every pair of the table of colour roles is measured on the stylesheet as it is about to be.
   const { rows, inputs, checks } = decisions(
     blueprint,
@@ -2877,6 +2943,7 @@ export function plan(target, blueprint) {
     checks[id] = item.checks;
   }
   Object.assign(files, templates.files);
+  Object.assign(files, recordSheetFollows(target, opening.layout));
   for (const [id, item] of Object.entries(templates.held)) {
     rows.push({ id, ...item.row });
     checks[id] = item.checks;
@@ -3041,6 +3108,10 @@ export function plan(target, blueprint) {
     paths: rulesPaths({ workspace: before.workspace ?? null, folder: sourceFolder(target).folder }),
     workspace: before.workspace ?? null,
   });
+  // The tokens a builder writes for the plugin's lengths and the owner's defaults, and where each
+  // default comes from (decision 0176).
+  files[RULES_PAGE] = withLengthsSection(files[RULES_PAGE], listRow);
+  files[DEFAULTS_FILE] = defaultsText(listRow);
   // The ledger may hold rows this plugin did not write: they are kept exactly as they are.
   // A principle the blueprint no longer lists leaves the ledger with it; a row another hand wrote
   // under the same prefix names another source and stays.
@@ -3310,7 +3381,7 @@ function main(args) {
   const undecided = LAYERS.filter((l) => l.built && blueprint.layers[l.id].status !== "decided");
 
   const css = readFileSync(path.join(target, stylesheetOf(target)), "utf8");
-  const foundations = themeInputs(blueprint);
+  const foundations = themeInputs(blueprint, target);
   const theme = buildTheme(foundations.inputs, css, fontsOf(target));
   for (const line of themeSummary(theme)) say(line);
   for (const line of principleLines(blueprint)) say(line);

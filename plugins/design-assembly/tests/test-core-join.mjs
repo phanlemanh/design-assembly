@@ -36,6 +36,7 @@ import {
 import { pointRow } from "../templates/tools/design-assembly/ledger.mjs";
 import { readPinnedSources } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { withoutLengths } from "../scripts/lengths.mjs";
 import { guideQuestions } from "../scripts/core-marks.mjs";
 
 import { passingFloor } from "./helpers/answered-roles.mjs";
@@ -116,7 +117,11 @@ function snapshot(dir, at = "") {
 // A repository with its design floor, the folder named so its name says what it is.
 function floor(name = "member-app") {
   const dir = path.join(empty(), name);
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   put(dir, "Makefile", text(ROOT, "Makefile"));
   return dir;
 }
@@ -181,7 +186,11 @@ const guided = () =>
 // No Makefile: only a stylesheet.
 function noMakefile() {
   const dir = path.join(empty(), "member-app");
-  put(dir, "src/index.css", passingFloor(withoutBlock(text(ROOT, "src/index.css"))));
+  put(
+    dir,
+    "src/index.css",
+    passingFloor(withoutLengths(withoutBlock(text(ROOT, "src/index.css")))),
+  );
   return dir;
 }
 

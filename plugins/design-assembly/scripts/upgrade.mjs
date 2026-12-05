@@ -4,7 +4,8 @@
 // decisions change state; and whether the design-assembly step of the repository's gate would be
 // green or red afterwards. It writes the tool folder, the tool stamp, the gate step beside them and
 // those machine-written ledgers, and nothing else: never a ledger row a person wrote, the
-// stylesheet, the Makefile, or a tool of the repository's own. When upgrading would lose an entry from a ledger, or leave the gate red, it
+// stylesheet (but for the plugin's own block of lengths, with its defaults and its section of the
+// rules page, decision 0176), the Makefile, or a tool of the repository's own. When upgrading would lose an entry from a ledger, or leave the gate red, it
 // writes nothing and ends with 1, unless the person said they accept exactly that.
 // Usage: node upgrade.mjs [--target DIR] [--dry-run] [--json] [--accept-lost-entries]
 //                         [--accept-red-gate] [--out DIR [--format html|pdf]]
@@ -62,7 +63,8 @@ import { isForward, notedSteps, stampVersions, uncoveredSteps } from "./release-
 import { ICONS_ROW, iconsDecision } from "./icon-use.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { regenerated as tokensNow } from "../templates/tools/design-assembly/tokens.mjs";
-import { floatingTest, sameContent } from "./apply.mjs";
+import { floatingTest, RULES_PAGE, sameContent, stylesheetOf } from "./apply.mjs";
+import { lengthsFiles } from "./lengths.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { noteWritten } from "./setup-journal.mjs";
 import { workspaceLines, workspaceOf } from "./workspace.mjs";
@@ -424,6 +426,13 @@ export async function upgradePlan(root, accept = {}) {
     }
   }
   if (gateChange) written[GATE_STEP] = installedStep;
+  // The plugin's lengths and the owner's defaults (decision 0176): a repository set up before them
+  // gets them, each a token the rules page names; the rest of its stylesheet and of its rules page
+  // is kept byte for byte.
+  const lengths = Object.entries(
+    lengthsFiles((file) => read(root, file), { stylesheet: stylesheetOf(root), rules: RULES_PAGE }),
+  ).filter(([file, content]) => read(root, file) !== content);
+  for (const [file, content] of lengths) written[file] = content;
   // A check a newer tool holds under a row the repository already has, and the tool data lacks:
   // under ledger-shapes, the check of items taken down and the check that holds the choice, which
   // reads the intake ledger the row's other checks name. Said before it is written.
@@ -486,7 +495,12 @@ export async function upgradePlan(root, accept = {}) {
   const lost = ledgers.filter((ledger) => ledger.removed.length > 0);
   const losing = lost.reduce((sum, ledger) => sum + ledger.removed.length, 0);
   const changes =
-    tool.length > 0 || !stamped || gateChange !== null || checksAdded.length > 0 || floating.write;
+    tool.length > 0 ||
+    !stamped ||
+    gateChange !== null ||
+    checksAdded.length > 0 ||
+    floating.write ||
+    lengths.length > 0;
   const blocked = [];
   const accepted = [];
   if (changes && losing > 0) {
@@ -911,8 +925,9 @@ const USAGE = `usage: node upgrade.mjs [--target DIR] [--dry-run] [--json] [--ac
                          blocked, accepted, gate_step, files.
   --out                  Also write the release notes into that folder.
 
-  Writes the tool folder, the tool stamp, the gate step and the ledgers the tool writes. Never a
-  ledger row a person wrote, the stylesheet, the Makefile, or a tool of the repository's own.
+  Writes the tool folder, the tool stamp, the gate step and the ledgers the tool writes, and the
+  plugin's block of lengths where the stylesheet lacks it. Never a ledger row a person wrote, the
+  rest of the stylesheet, the Makefile, or a tool of the repository's own.
 
   Ends with 0 when there is nothing to upgrade or the upgrade is done (or, previewed, can be
   done), 1 when it stopped because an entry would be lost or the gate would be red, 2 on a wrong
