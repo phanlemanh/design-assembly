@@ -689,7 +689,8 @@ test("the builders' settings deny Docker, the repositories' database commands an
     "Bash(docker *)",
     "Bash(make db-*)",
     "Bash(bun run db:*)",
-    "Read(~/.claude/plugins/cache/design-assembly/**)",
+    // Since item 26.8 the whole plugin store, the cache with it.
+    "Read(~/.claude/plugins/**)",
   ])
     assert.ok(settings.permissions.deny.includes(rule), rule);
 });
@@ -717,6 +718,9 @@ test("the builders' settings deny every design-assembly plugin on the machine bu
   const lab = sampleLab();
   const worktree = path.join(temp("wt"), "lab-worktree");
   git(lab, "worktree", "add", "-q", worktree);
+  // Another worktree of the lab, kept elsewhere: its plugin is the lab's at another version.
+  const second = path.join(temp("wt"), "second-worktree");
+  git(lab, "worktree", "add", "-q", "-b", "second", second);
   prepareCaseCopies({
     lab: worktree,
     tag: "v9.9.9",
@@ -731,17 +735,15 @@ test("the builders' settings deny every design-assembly plugin on the machine bu
   const deny = JSON.parse(readFileSync(record.settings, "utf8")).permissions.deny;
   const main = realpathSync(lab);
   for (const rule of [
-    // The machine's plugin store: the cache, the marketplace clone (where the 26.7 builder found and
-    // ran 0.82.0), the plugin's data; and any Bash command that names the store, find included.
-    "Read(~/.claude/plugins/cache/design-assembly/**)",
-    "Read(~/.claude/plugins/cache/*/design-assembly/**)",
-    "Read(~/.claude/plugins/marketplaces/design-assembly/**)",
-    "Read(~/.claude/plugins/marketplaces/*/plugins/design-assembly/**)",
-    "Read(~/.claude/plugins/data/design-assembly*/**)",
+    // The machine's plugin store, the cache and the marketplace clone (where the 26.7 builder found
+    // and ran 0.82.0) with it; and any Bash command that names the store, find included.
+    "Read(~/.claude/plugins/**)",
     "Bash(*.claude/plugins*)",
-    // The lab's main checkout, which holds every worktree of it, each with a plugin.
+    // The lab's main checkout and every worktree of it, each with a plugin.
     `Read(/${main}/**)`,
     `Bash(*${main}*)`,
+    `Read(/${realpathSync(second)}/**)`,
+    `Bash(*${realpathSync(second)}*)`,
     // Other runs' plugins beside their notes, and other tags beside this run's.
     `Read(/${other}/**)`,
     `Bash(*${other}*)`,
@@ -865,4 +867,117 @@ test("--m1 and --deviation of a case count from the base copies.json records, an
     () => say("--m1", "--case", "a", "--notes", notes, "--screen", "a-orders", "--range", range),
     /--branch is P or C/,
   );
+});
+
+test("a lab under the home is denied by its path from the home too, so ~/ and $HOME/ forms are refused, and neither the run's own plugin nor a copy is (item 26.8)", () => {
+  const home = temp("home");
+  const lab = path.join(home, "dev", "design-assembly");
+  mkdirSync(path.dirname(lab), { recursive: true });
+  const out = spawnSync("git", ["clone", "-q", sampleLab(), lab], { encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr);
+  const notes = path.join(home, "dev", "scoreboard-notes", "this-run");
+  mkdirSync(notes, { recursive: true });
+  write(path.join(home, "dev", "scoreboard-notes", "older-run-plugin", "v0.82.0"), {
+    "plugins/design-assembly/scripts/decide.mjs": "old\n",
+  });
+  const copies = prepareCaseCopies({
+    lab,
+    tag: "v9.9.9",
+    untrustedRootOk: true,
+    floor,
+    caseId: "a",
+    spec: { from: "floor" },
+    root: path.join(home, "dev"),
+    notes,
+    home,
+  });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  const deny = JSON.parse(readFileSync(record.settings, "utf8")).permissions.deny;
+  for (const rule of [
+    "Bash(*dev/design-assembly*)",
+    "Bash(*dev/scoreboard-notes/older-run-plugin/v0.82.0*)",
+  ])
+    assert.ok(deny.includes(rule), rule);
+  // node ~/dev/design-assembly/plugins/…/decide.mjs and $HOME/dev/… hold that text.
+  for (const command of [
+    "node ~/dev/design-assembly/plugins/design-assembly/scripts/decide.mjs --ask x",
+    "cat $HOME/dev/design-assembly/plugins/design-assembly/skills/decide/SKILL.md",
+  ])
+    assert.ok(command.includes("dev/design-assembly"), command);
+  const texts = deny.filter((rule) => rule.startsWith("Bash(")).map(deniedText);
+  for (const place of [record.plugin, ...copies.map((copy) => copy.dir)]) {
+    for (const text of texts) assert.ok(!place.includes(text), `${text} blocks ${place}`);
+  }
+});
+
+test("--since with no commit, and a range that starts before the copy's base, are refused (item 26.8)", () => {
+  const notes = temp("notes");
+  const lab = sampleLab();
+  const copies = prepareCaseCopies({
+    lab,
+    tag: "v9.9.9",
+    untrustedRootOk: true,
+    floor,
+    caseId: "a",
+    spec: { from: "floor" },
+    root: temp("root"),
+    notes,
+  });
+  const c = branchOf(copies, "C");
+  write(c, { "src/Orders.tsx": "export const Orders = () => null;\n" });
+  commitAll(c, "screen one");
+  const one = git(c, "rev-parse", "HEAD");
+  // A commit outside the copy's history from its base.
+  git(c, "checkout", "-q", "--orphan", "side");
+  commitAll(c, "elsewhere");
+  const elsewhere = git(c, "rev-parse", "HEAD");
+  git(c, "checkout", "-q", "main");
+  const base = copies.find((copy) => copy.branch === "C").base;
+  const ask = (extra) => ({
+    notes,
+    caseId: "a",
+    screen: "a-orders",
+    branch: "C",
+    range: `${base}..${one}`,
+    ...extra,
+  });
+  assert.equal(countCaseBuild(ask({})).since, base);
+  assert.throws(() => countCaseBuild(ask({ since: "" })), /--since names a commit/);
+  assert.throws(
+    () => countCaseBuild(ask({ range: `${elsewhere}..${one}` })),
+    /the range starts at .*, which is not at or after the base .* of copy C \(copies\.json\)/,
+  );
+  const tasks = {
+    cases: [{ id: "a", screens: [{ id: "a-customers" }, { id: "a-orders" }] }],
+    copies: { root: "~/dev", cases: { a: { from: "floor" } } },
+  };
+  const say = (...args) => caseCommand(args[0], args, { lab, tasks, home: temp("h") });
+  const line = ["--m1", "--case", "a", "--notes", notes, "--screen", "a-orders", "--branch", "C"];
+  assert.throws(
+    () => say(...line, "--range", `${base}..${one}`, "--since"),
+    /--since names a commit/,
+  );
+  assert.throws(
+    () => say(...line, "--since", "--range", `${base}..${one}`),
+    /--since names a commit/,
+  );
+});
+
+test("a plugin the copy turns on in its local settings is turned off for the builders too (item 26.8)", () => {
+  const notes = temp("notes");
+  prepare({
+    caseId: "a",
+    spec: { from: "floor" },
+    root: temp("root"),
+    notes,
+    floor: (dir) => {
+      floor(dir);
+      write(dir, {
+        ".claude/settings.local.json": JSON.stringify({ enabledPlugins: { "local@kit": true } }),
+      });
+    },
+  });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  const settings = JSON.parse(readFileSync(record.settings, "utf8"));
+  assert.equal(settings.enabledPlugins["local@kit"], false);
 });

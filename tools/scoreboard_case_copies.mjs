@@ -21,6 +21,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 
 import { readCaseFile } from "./scoreboard_case_file.mjs";
@@ -78,22 +79,20 @@ const DENY = [
 // - Read(...) is a gitignore pattern (~/ the home, // the root of the disk). It holds the Read, Grep
 //   and Glob tools, and the Bash commands Claude Code reads as reading a file (cat, head, tail, sed;
 //   ls and Glob of the cache were refused in the 26.7 re-run). It does not hold find, grep -r run
-//   inside the folder, or a script (node, python) that opens the files itself.
+//   inside the folder, or a script (node, python) that opens the files itself. The whole plugin
+//   store is denied: a builder loads no plugin from it, since --setting-sources project,local skips
+//   the owner's settings and the copy's own plugins are turned off (builderSettings), so no skill
+//   of a builder reads a file there; branch P's plugin comes by --plugin-dir from beside the notes.
 // - Bash(...) with * matches any text, spaces included, so Bash(*<folder>*) refuses every command
 //   whose text names the folder: find ~/.claude/plugins …, node <folder>/scripts/decide.mjs. A
-//   command line is split at &&, ;, | and read inside $(…); bash -c '…' is not opened.
+//   command line is split at &&, ;, | and read inside $(…); bash -c '…' is not opened. ~ and $HOME
+//   are not said to be expanded before the match, so a folder under the home is named twice: by its
+//   whole path, and by its path from the home (dev/design-assembly), which ~/… and $HOME/… also hold.
 // - Neither refuses a command that reaches a folder without naming it: find from ~ or /, cd one step
 //   at a time, a relative path, a variable, a script written to a file first. Only Claude Code's
 //   sandbox closes that at the system level, and it cuts the network the builds install with, so
 //   the run does not turn it on; the runner's notes say whether a builder went there.
-const STALE_PLUGIN = [
-  "Read(~/.claude/plugins/cache/design-assembly/**)",
-  "Read(~/.claude/plugins/cache/*/design-assembly/**)",
-  "Read(~/.claude/plugins/marketplaces/design-assembly/**)",
-  "Read(~/.claude/plugins/marketplaces/*/plugins/design-assembly/**)",
-  "Read(~/.claude/plugins/data/design-assembly*/**)",
-  "Bash(*.claude/plugins*)",
-];
+const STALE_PLUGIN = ["Read(~/.claude/plugins/**)", "Bash(*.claude/plugins*)"];
 const PLUGIN_STORE = ".claude/plugins";
 // The port the floor's browser check serves the built app on (repo-setup's playwright.config.ts):
 // one per copy, so copies of several cases run their checks side by side (item 26.6). Ports are
@@ -273,16 +272,21 @@ const checkInputs = ({ tag, caseId, spec, notes, root, floor, untrustedRootOk, h
   return record;
 };
 
-// The lab's checkouts: its main one, which holds its worktrees, and the lab itself when it is a
-// worktree kept elsewhere. Each holds the plugin at another version.
+// The lab's checkouts: its main one and every worktree of it, wherever it is kept, and the lab
+// itself. Each holds the plugin at another version.
 const labCheckouts = (lab) => {
-  const common = spawnSync(
-    "git",
-    ["-C", lab, "rev-parse", "--path-format=absolute", "--git-common-dir"],
-    { encoding: "utf8" },
-  );
-  const main = common.status === 0 ? realpathSync(path.dirname(common.stdout.trim())) : null;
-  const all = [main, path.resolve(lab)].filter(Boolean);
+  const listed = spawnSync("git", ["-C", lab, "worktree", "list", "--porcelain"], {
+    encoding: "utf8",
+  });
+  const trees =
+    listed.status === 0
+      ? listed.stdout
+          .split("\n")
+          .filter((line) => line.startsWith("worktree "))
+          .map((line) => line.slice("worktree ".length))
+          .map((dir) => (existsSync(dir) ? realpathSync(dir) : dir))
+      : [];
+  const all = [...trees, path.resolve(lab)];
   const inside = (dir, other) => dir !== other && dir.startsWith(`${other}${path.sep}`);
   return [...new Set(all)].filter((dir) => !all.some((other) => inside(dir, other)));
 };
@@ -298,31 +302,45 @@ const otherRunPlugins = (notes, own) => {
     )
     .filter((dir) => existsSync(path.join(dir, PLUGIN)) && path.join(dir, PLUGIN) !== own);
 };
-const folderRules = (dir) => [`Read(/${dir}/**)`, `Bash(*${dir}*)`];
+// The texts a Bash rule looks for: the folder's whole path, and its path from the home when it lies
+// there (~/dev/design-assembly and $HOME/dev/design-assembly both hold dev/design-assembly).
+const folderTexts = (dir, home) => {
+  const fromHome = path.relative(home, dir);
+  const under = fromHome !== "" && !fromHome.startsWith("..") && !path.isAbsolute(fromHome);
+  return under ? [dir, fromHome] : [dir];
+};
+const folderRules = (dir, home) => [
+  `Read(/${dir}/**)`,
+  ...folderTexts(dir, home).map((text) => `Bash(*${text}*)`),
+];
 // The rules that keep a builder off every plugin but the run's own; refused when they would keep it
 // off its own too.
-const stalePluginRules = ({ lab, notes, tag }) => {
+const stalePluginRules = ({ lab, notes, tag, home }) => {
   const own = path.join(besideNotes(notes), tag, PLUGIN);
   const folders = [...labCheckouts(lab), ...otherRunPlugins(notes, own)];
-  for (const dir of [PLUGIN_STORE, ...folders]) {
+  const texts = folders.flatMap((dir) => folderTexts(dir, home));
+  for (const dir of [PLUGIN_STORE, ...texts]) {
     if (own.includes(dir)) {
       throw new Error(
         `the run's own plugin ${own} lies under ${dir}, which the builders' settings deny: keep the notes outside it`,
       );
     }
   }
-  return [...STALE_PLUGIN, ...folders.flatMap(folderRules)];
+  return [...STALE_PLUGIN, ...folders.flatMap((dir) => folderRules(dir, home))];
 };
 
 // The settings every builder of the case runs with, on both branches: no reading .env, and each
 // plugin the copies turn on turned off, so the branches differ by the plugin of branch P alone.
 export const builderSettings = (dirs, stale = STALE_PLUGIN) => {
-  const on = dirs.flatMap((dir) => {
-    const file = path.join(dir, ".claude/settings.json");
-    if (!existsSync(file)) return [];
-    const given = JSON.parse(readFileSync(file, "utf8")).enabledPlugins ?? {};
-    return Object.keys(given).filter((name) => given[name] === true);
-  });
+  // The copy's own settings and its local ones: both sources a builder reads.
+  const on = dirs.flatMap((dir) =>
+    [".claude/settings.json", ".claude/settings.local.json"].flatMap((name) => {
+      const file = path.join(dir, name);
+      if (!existsSync(file)) return [];
+      const given = JSON.parse(readFileSync(file, "utf8")).enabledPlugins ?? {};
+      return Object.keys(given).filter((plugin) => given[plugin] === true);
+    }),
+  );
   return {
     enabledPlugins: Object.fromEntries([...new Set(on)].sort().map((name) => [name, false])),
     permissions: { deny: [...DENY, ...stale] },
@@ -342,10 +360,10 @@ const writeBuilderFiles = (notes, caseId, dirs, stale) => {
 // Both copies of one case at once, in new neutral folders directly under `root`. The notes of the
 // case keep which is which, the base each starts from, and where the plugin of branch P is.
 export function prepareCaseCopies(options) {
-  const { lab, tag, caseId, spec, licence = null, root, notes, floor } = options;
+  const { lab, tag, caseId, spec, licence = null, root, notes, floor, home = homedir() } = options;
   const record = checkInputs(options);
   const line = spec.licence === true ? licenceLine(licence ?? {}) : null;
-  const stale = stalePluginRules({ lab, notes, tag });
+  const stale = stalePluginRules({ lab, notes, tag, home });
   const plugin = pluginAt(lab, tag, notes);
   const dirs = [];
   while (dirs.length < 2) {
@@ -415,7 +433,9 @@ const commitOf = (dir, rev) => {
 const isAncestor = (dir, older, newer) =>
   spawnSync("git", ["-C", dir, "merge-base", "--is-ancestor", older, newer]).status === 0;
 const sinceOf = (copy, given) => {
-  if (given === null || given === undefined || given === "") return copy.base;
+  if (given === null || given === undefined) return copy.base;
+  if (typeof given !== "string" || given === "" || given.startsWith("--"))
+    throw new Error("--since names a commit: leave it out to count from the copy's base");
   const at = commitOf(copy.dir, given);
   if (at === copy.base || isAncestor(copy.dir, at, copy.base)) return at;
   const base = copy.base.slice(0, 12);
@@ -440,6 +460,12 @@ export function countCaseBuild({ notes, caseId, screen, branch, range, since = n
   const copy = JSON.parse(readFileSync(record, "utf8")).made.find((one) => one.branch === branch);
   const { base, head } = parseRange(range ?? "");
   const from = sinceOf(copy, since);
+  const start = commitOf(copy.dir, base);
+  if (!isAncestor(copy.dir, copy.base, start)) {
+    throw new Error(
+      `the range starts at ${base}, which is not at or after the base ${copy.base.slice(0, 12)} of copy ${branch} (copies.json): a build of the run starts from the copy as the run took it`,
+    );
+  }
   const snapshot = path.join(caseNotes(notes, caseId), `ledgers-${screen}`);
   if (deviation && !existsSync(snapshot))
     throw new Error(`no snapshot ${snapshot}: take it with --snapshot before the build of P`);
@@ -566,7 +592,7 @@ export const caseCommand = (flag, args, { lab, tasks, home }) => {
       screen,
       branch: option(args, "--branch", ""),
       range: option(args, "--range", ""),
-      since: option(args, "--since", null),
+      since: args.includes("--since") ? (args[args.indexOf("--since") + 1] ?? "") : null,
       deviation: flag === "--deviation",
     });
     return JSON.stringify(counted, null, 2);
