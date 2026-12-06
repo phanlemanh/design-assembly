@@ -1351,9 +1351,9 @@
         },
         {
           "id": "27.4",
-          "state": "todo",
+          "state": "doing",
           "what": "Lượt thử thiết lập trên năm ca, chỉ thiết lập, không dựng màn: hai bản sao mỗi ca, so kết quả",
-          "ref": "Bằng chứng cho ba dòng «xong khi». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Bằng chứng cho ba dòng «xong khi». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Lượt chạy ngày 2026-12-06 (docs/trials/stage-27-4-setup-run.md): dòng 1 đứng ở cả năm ca; dòng 2 và 3 chưa đứng vì CRM và Inventory không có commit: ở CRM khối độ dài plugin chèn vào packages/ui/src/styles/globals.css thụt lề bằng dấu cách nên bun run lint đỏ, và bun run check-types đỏ từ BASE khi DATABASE_URL trống (bảng lệnh kiểm của đề bài 0030 sai cho ca c); ở Inventory công cụ 0.129.0 đã lên và cổng plugin xanh, nhưng bài tests/ci-ban-sao-nong.test.ts (luật AC-7) đỏ vì structure-first.mjs đọc lịch sử git."
         }
       ]
     },
@@ -1782,7 +1782,7 @@
       "on": "2026-12-06",
       "what": "Khi không có người và bản thử nâng cấp của init bị chặn (scripts/init.mjs, upgradePreview, dòng 376), decide --ask và decide --chosen nay từ chối với «bring the tool up first with init», tức chỉ về chính lệnh vừa từ chối; lượt chạy không người vì thế không gửi được câu hỏi cho chủ repo về chỗ bị chặn. Cần định: khi init bị chặn thì câu hỏi đi đường nào (một lời gọi decide được phép trên công cụ cũ, hay init tự ghi câu hỏi bằng mã của decide).",
       "stage": 27,
-      "why_not_now": "Không chặn mục 27.2: từ 0.76.0 và 0.112.0 bản thử nay xanh, nên init không bị chặn ở hai bản repo thật đang đứng. Lượt thử 27.4 chạy thiết lập không người trên năm ca, nên để lượt ấy định. Thấy ở lượt soát độc lập của PR 301 (mục 27.2), ngày 2026-12-06.",
+      "why_not_now": "Không chặn mục 27.2: từ 0.76.0 và 0.112.0 bản thử nay xanh, nên init không bị chặn ở hai bản repo thật đang đứng. Lượt thử 27.4 chạy thiết lập không người trên năm ca, nên để lượt ấy định. Thấy ở lượt soát độc lập của PR 301 (mục 27.2), ngày 2026-12-06. Lượt thử 27.4 ngày 2026-12-06: trường hợp này không xảy ra; ở Inventory (0.76.0) bản thử nâng cấp không bị chặn ở cả hai bản sao, init nâng công cụ lên 0.129.0 rồi đi tiếp (docs/trials/stage-27-4-setup-run.md).",
       "group": "first-run"
     },
     {
@@ -1790,6 +1790,27 @@
       "what": "waitingIdsAt (templates/tools/design-assembly/owner-calls.mjs) coi danh sách chờ dùng chung (design/waiting.json) ở gốc nhánh mà git không đọc được là không có: git show hỏng thì bỏ qua, nên ở bản sao thiếu phần các câu đã chờ từ trước bị xét lại như câu nhánh này thêm. Hướng sửa: đọc qua fileAtBase như sổ khối và ghi chú phát hành, và báo khi cây có tệp mà không đọc được.",
       "stage": 27,
       "why_not_now": "Không chặn mục 27.3: các tệp ở gốc nhánh mà mục này đọc (sổ khối, ghi chú phát hành, tệp của branchFacts) đã qua fileAtBase; danh sách chờ dùng chung là chỗ thứ tư cùng kiểu, chỉ hỏng ở bản sao thiếu phần mà nhánh gốc có tệp ấy. Thấy ở lượt soát độc lập của PR 302 (mục 27.3), ngày 2026-12-06.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-06",
+      "what": "M8 (giữ chiều cao hàng của bảng đã có) không tới gốc workspace: phép dò màn vẽ bảng (runningTableOf, scripts/foundation.mjs) chỉ đọc design/screens.yaml và src/, nên ở CRM (màn ở apps/app, chưa có sổ màn) khối độ dài đặt --list-row 2.75rem cho mọi hàng thân bảng của thư viện, cả ở màn đã có.",
+      "stage": 27,
+      "why_not_now": "Không chặn dòng «xong khi» nào: commit ở CRM không có vì hai chỗ đỏ khác (thụt lề, DATABASE_URL), và lệnh tự nói ra hàng nào đổi (dòng stylesheet changed). Thấy ở lượt thử 27.4 ngày 2026-12-06, ca c, hai bản như nhau (docs/trials/stage-27-4-setup-run.md).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-06",
+      "what": "Ở sàn (ứng dụng mẫu), M8 giữ hàng bảng «auto» vì màn mẫu vẽ bảng của thư viện, nên 2.75rem mà chủ repo chọn ngày 2026-12-04 cho ứng dụng mẫu không còn tới sàn khi chạy không người. Cần định: lời ấy là cho ứng dụng mẫu hay cho mọi sàn.",
+      "stage": 27,
+      "why_not_now": "Không chặn: đúng chữ của M8, khai trên chosen:setup và đổi bằng một lệnh; ca a, b, e xanh. Thấy ở lượt thử 27.4 ngày 2026-12-06 (docs/trials/stage-27-4-setup-run.md).",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-06",
+      "what": "Bản sao không có remote thì git không biết nhánh gốc; bản nháp của init kết 2 và phiên hỏi GitHub (gh repo view trên repo thật) để có --default-branch, thay vì đọc từ chính kho (CRM chỉ có một nhánh, onehub). Hướng sửa: khi kho chỉ có một nhánh cục bộ thì init nêu nhánh ấy trong lời kết 2.",
+      "stage": 27,
+      "why_not_now": "Không chặn: kết quả đúng và lệnh chỉ đọc; hai bản như nhau. Phiên chạm tới repo thật vì không gì chặn; sau lượt soát PR 303 danh sách cấm của công cụ bản sao (tools/scoreboard_case_copies.mjs) cấm gh, git push, git remote add và git remote set-url, nên lượt sau không chạm được nữa. Phần còn gác lại là việc của init: tự nêu nhánh gốc khi bản sao không có remote. Thấy ở lượt thử 27.4 ngày 2026-12-06, ca c (docs/trials/stage-27-4-setup-run.md).",
       "group": "small"
     }
   ]

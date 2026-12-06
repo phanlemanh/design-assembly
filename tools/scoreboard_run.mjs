@@ -19,6 +19,10 @@
 //   node tools/scoreboard_run.mjs --remove --case ID --notes DIR --into FILE
 //     the same for one case of task set 2, and the command each branch's builder runs for a screen
 //     (tools/scoreboard_case_copies.mjs)
+//   node tools/scoreboard_run.mjs --prepare --case ID --twin --tag TAG --notes DIR
+//   node tools/scoreboard_run.mjs --setup --case ID --notes DIR --words FILE
+//     a setup trial (item 27.4): two copies with the plugin from one base commit, and the command each
+//     copy's setup session runs, with the same words
 //   node tools/scoreboard_run.mjs --trend              one line per run, in the order of their days
 //   node tools/scoreboard_run.mjs --check              the task sets and the runs are in order
 import { spawnSync } from "node:child_process";
@@ -734,6 +738,7 @@ const main = (args) => {
       args.includes("--case") &&
       [
         "--prepare",
+        "--setup",
         "--snapshot",
         "--builder",
         "--m1",
@@ -793,7 +798,7 @@ const main = (args) => {
       return found.length === 0 ? 0 : 1;
     } else {
       throw new Error(
-        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] [--case ID] | --labels SCREEN,...|judged [--run FILE] [--version N] | --question SCREEN [--version N] | --prepare [--case ID] --tag TAG --notes DIR [--root DIR] [--repo-setup DIR] | --snapshot (--from DIR --into DIR | --case ID --notes DIR --screen SCREEN) | --builder --case ID --notes DIR --screen SCREEN | (--m1|--deviation) --case ID --notes DIR --screen SCREEN --branch P|C --range BASE..HEAD [--since REV] | --case-file --case ID --notes DIR | --remove [--case ID] --notes DIR --into FILE | --trend | --check",
+        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] [--case ID] | --labels SCREEN,...|judged [--run FILE] [--version N] | --question SCREEN [--version N] | --prepare [--case ID [--twin]] --tag TAG --notes DIR [--root DIR] [--repo-setup DIR] | --setup --case ID --notes DIR --words FILE | --snapshot (--from DIR --into DIR | --case ID --notes DIR --screen SCREEN) | --builder --case ID --notes DIR --screen SCREEN | (--m1|--deviation) --case ID --notes DIR --screen SCREEN --branch P|C --range BASE..HEAD [--since REV] | --case-file --case ID --notes DIR | --remove [--case ID] --notes DIR --into FILE | --trend | --check",
       );
     }
     return 0;
