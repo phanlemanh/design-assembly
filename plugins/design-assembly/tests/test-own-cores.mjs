@@ -11,6 +11,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { env, execPath } from "node:process";
 import { after, test } from "node:test";
+import { pathToFileURL } from "node:url";
 
 import { OWN_CORES } from "./helpers/own-cores.mjs";
 import { BUILT_ON, cleanup, coreFolder, empty, json, PLUGIN } from "./helpers/core-family.mjs";
@@ -81,4 +82,40 @@ test("the adopt tests pass whatever list of cores the environment names, and rea
       .join("\n"),
   );
   assert.match(done.stdout, /^ℹ fail 0$/m);
+});
+
+test("a test file leaves nothing in the temporary folder, even when it never removes what it made", () => {
+  // A test file that makes a folder in the temporary folder and forgets it, and starts a process
+  // that does the same. Run in a temporary folder of its own, it must leave that folder empty: the
+  // runs of the plugin's tests once left tens of thousands of such folders behind.
+  const outer = empty();
+  const file = path.join(empty(), "test-forgets.mjs");
+  const helper = pathToFileURL(path.join(TESTS, "helpers/own-cores.mjs")).href;
+  writeFileSync(
+    file,
+    [
+      `import ${JSON.stringify(helper)};`,
+      'import { spawnSync } from "node:child_process";',
+      'import { mkdtempSync, writeFileSync } from "node:fs";',
+      'import { tmpdir } from "node:os";',
+      'import path from "node:path";',
+      'import { execPath } from "node:process";',
+      'import { test } from "node:test";',
+      'test("forgets", () => {',
+      '  writeFileSync(path.join(mkdtempSync(path.join(tmpdir(), "forgot-")), "a.txt"), "a");',
+      '  const child = \'const fs = require("node:fs"); const os = require("node:os"); fs.mkdtempSync(require("node:path").join(os.tmpdir(), "child-forgot-"));\';',
+      '  spawnSync(execPath, ["-e", child]);',
+      "});",
+      "",
+    ].join("\n"),
+  );
+  const outside = Object.fromEntries(
+    Object.entries(env).filter(([name]) => name !== "NODE_TEST_CONTEXT"),
+  );
+  const done = spawnSync(execPath, ["--test", "--test-reporter=spec", file], {
+    encoding: "utf8",
+    env: { ...outside, TMPDIR: outer },
+  });
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.deepEqual(readdirSync(outer), []);
 });

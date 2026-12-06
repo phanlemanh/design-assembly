@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-06 — Bài kiểm của plugin không còn bỏ lại thư mục tạm: mỗi tiến trình kiểm và tiến trình con của nó dùng một thư mục tạm riêng, xoá khi tiến trình dừng (30 trên 161 tệp kiểm đã bỏ lại 54 nghìn thư mục) — [own-cores.mjs](../plugins/design-assembly/tests/helpers/own-cores.mjs), [test-own-cores.mjs](../plugins/design-assembly/tests/test-own-cores.mjs).
 - 2026-12-05 — Kế hoạch bản 2 được chủ repo duyệt «Theo khuyến nghị»: giai đoạn 27 đến 31, giai đoạn 27 «Thiết lập chắc» mở — [0180](decisions/0180-plan-v2-stages-27-to-31.md), [tờ duyệt](../docs/trials/plan-v2-sheet.md).
 - 2026-12-05 — Giai đoạn 26 đóng theo lời chủ repo; kế hoạch này kết thúc, giai đoạn 24 và 25 rời kế hoạch, kế hoạch mới soạn từ báo cáo — [0179](decisions/0179-stage-26-closed-and-the-plan-ends.md), PR 296.
 - 2026-12-05 — Báo cáo tổng kết giai đoạn 26 trước khi xin lời đóng: mục tiêu, tám mục, bốn lượt đo cạnh nhau, điều học được, điều cần biết trước khi đóng — [stage-26-report](../docs/trials/stage-26-report.md) (PR 296).
