@@ -22,9 +22,10 @@ export function findStylesheet(root) {
   return read(root, DEFAULT_STYLESHEET) === null ? null : DEFAULT_STYLESHEET;
 }
 
-// `css` is the repository's own text in cascade order; `base` is the framework's theme, read only
-// when a value points into it. `files` lists what was read. `instead` gives the text of files as
-// they are about to be written, for a caller that has not written them yet.
+// `css` is the repository's own text in cascade order; `sheet` is the entry file alone, whose own
+// lines say how it is indented (an imported file may say otherwise); `base` is the framework's
+// theme, read only when a value points into it. `files` lists what was read. `instead` gives the
+// text of files as they are about to be written, for a caller that has not written them yet.
 export function loadStyles(root, entry, instead = {}) {
   const files = [];
   const inline = (file) => {
@@ -35,7 +36,8 @@ export function loadStyles(root, entry, instead = {}) {
       inline(path.posix.join(path.posix.dirname(file), relative)),
     );
   };
-  return { css: inline(entry), base: read(root, FRAMEWORK_THEME) ?? "", files };
+  const sheet = instead[entry] ?? read(root, entry) ?? "";
+  return { css: inline(entry), sheet, base: read(root, FRAMEWORK_THEME) ?? "", files };
 }
 
 // The selectors a repository may write its dark mode under, the one that wins the cascade first:

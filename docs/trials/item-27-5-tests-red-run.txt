@@ -1,0 +1,54 @@
+# Plan item 27.5 (the red points of the setup trial 27.4): the red run of its new test file, on plugin 0.129.0 before any code
+# git 72937b0 (origin/main) and the test file alone; command: node --test plugins/design-assembly/tests/test-setup-red-points-27-4.mjs
+# Each test, then for each failing one the first thing it said. Two are green already and stay as guards: a stylesheet with
+# no indented line of its own keeps the block in two spaces as before, and a part of the check that sets an environment
+# variable for itself (point 2: case c's check with a placeholder DATABASE_URL) already runs with it, through `sh -c`, and
+# the commit already keeps the command as given; point 2 needs no code, only the spec's table.
+# Point 3 (the tool files that read git history) waited on the owner; its red run is at the end.
+
+✖ the lengths block follows a stylesheet indented with tabs or four spaces, and the same file gives the same text
+✖ a lengths block plugin 0.129.0 wrote with spaces into a stylesheet of tabs is written again in tabs
+✔ a stylesheet with no indented line of its own takes the block in two spaces, as before
+✖ the generated block follows a stylesheet indented with tabs
+✖ the CRM's shape, a library stylesheet in tabs: the setup ends green with one commit, and the formatter finds nothing
+✖ a floor whose stylesheet is in tabs: the guide writes both blocks in tabs, the gate is green, and the formatter finds nothing
+✔ a part of the check that sets an environment variable for itself runs with it, and the commit keeps the command as given
+
+tests 7, pass 2, fail 5
+
+✖ the lengths block follows a stylesheet indented with tabs or four spaces, and the same file gives the same text
+  no line of the lengths block starts with a tab: the block is written in two spaces whatever the file uses
+
+✖ a lengths block plugin 0.129.0 wrote with spaces into a stylesheet of tabs is written again in tabs
+  written again, the block's five indented lines are still in two spaces
+
+✖ the generated block follows a stylesheet indented with tabs
+  applyBlock leaves «  --primary: red;» in two spaces in a stylesheet of tabs
+
+✖ the CRM's shape, a library stylesheet in tabs: the setup ends green with one commit, and the formatter finds nothing
+  init --finish, exit 2: red: node tabs-check.mjs. The repository's check (node tabs-check.mjs) was green at BASE in this
+  part and is red after the setup, run twice: a fault of the plugin, not the repository's. Nothing was committed
+  node tabs-check.mjs: indented with spaces: line 135
+  (the same red as case c of the trial, where Biome of @crm/ui wanted tabs in packages/ui/src/styles/globals.css)
+
+✖ a floor whose stylesheet is in tabs: the guide writes both blocks in tabs, the gate is green, and the formatter finds nothing
+  init --finish, exit 2: red: node tabs-check.mjs, the same words, line 135; the generated block and the lengths block both in two
+  spaces
+
+# Point 3, after the owner's word of 2026-12-06 («Theo bản đang đứng», option B): the two tests added to the same file,
+# red on the tool files of 0.129.0 with point 1's code in (git c86d9ce and the tests alone); command:
+# node --test --test-name-pattern="classifier|exactly those" plugins/design-assembly/tests/test-setup-red-points-27-4.mjs
+# The classifier is green from the start and stays as a guard that it reads lines as Inventory's readsHistory does.
+
+✔ the classifier reads a line as Inventory's rule does
+✖ the shipped tool files that read git history are exactly those releases 0.109.0 to 0.128.0 had
+
+tests 2, pass 1, fail 1
+
+✖ the shipped tool files that read git history are exactly those releases 0.109.0 to 0.128.0 had
+  the reading files are owner-calls.mjs and structure-first.mjs; choose-first.mjs is missing: 0.129.0 moved its read
+  into fileAtBase of owner-calls.mjs (the same red as Inventory's own rule at 850d9037, «danh sach khong cu»)
+
+# After the review of PR 304 the test above is named «the shipped tool files that read git history are exactly the set
+# Inventory's rule at 0.112.0 pins»: 0.122.0 to 0.128.0 also had release-notes.mjs reading, so «those 0.109.0 to 0.128.0
+# had» was not exact. Its body is unchanged. The review's own red run is in item-27-5-review-tests-red-run.txt.

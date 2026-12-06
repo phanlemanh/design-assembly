@@ -848,6 +848,13 @@
       "scripts": "b20dfbf0144d7c15279ac00137cdeb9ca201835a",
       "tool": "c727d623f4bae7b6172ab4a45acc03574aae5b70",
       "note": "The setup on repositories of other shapes (item 27.3). On a workspace root with several packages init takes the adopt route and writes the registries into the components.json of the library package; where there is none, --registry is refused before anything is written, on every route. A default branch not named main is read from origin/HEAD, else init asks for --default-branch NAME before it writes, and refuses a name git does not know; the setup writes it as main on every gate check that compares a branch, and decide --convention compares against it. Where the remote names no default branch and none is given, the draft says which branch the gate will compare with (compares with:) and how to name another. decide --ask and decide --chosen write on a repository with no design/screens.yaml, and decide aimed at one package of a workspace works at the root where the tool's stamp is. In a shallow or partial clone, audit --parts says whether the gate passes cannot be told instead of counting failed checks, naming the first such check with its own reason. A block ledger or release notes that git cannot read at the base is red with the reason, never taken as missing. Both version guards of decide read the tool where its stamp lives."
+    },
+    {
+      "version": "0.130.0",
+      "templates": "4cf4bee2fd012bdfdbdf31983026278aca314d9d",
+      "scripts": "7b536ea41db9b31565ba2a676c9e535cf1f071db",
+      "tool": "a391d33b59aad0f7a376db0201dafae3e523a6af",
+      "note": "The red points of the setup trial 27.4 (item 27.5). The lengths block and the generated block are written into a stylesheet in its own indentation, tabs or its width of spaces, read from its own lines with the plugin's blocks and comments left out (two spaces where no line is indented), so the repository's formatter finds nothing to change; a block 0.129.0 wrote in spaces into a stylesheet of tabs is written again in tabs, and the gate compares the generated block in the same indentation. The gate reads the indentation from the stylesheet file alone, not from the files it imports, as the guide does; an upgrade says a generated block an earlier release wrote in two spaces again in the stylesheet's own indentation, whitespace only; a stray line of one space does not set the width. choose-first.mjs reads the intake ledger at the base itself again, so the tool files that read git history are owner-calls.mjs, choose-first.mjs and structure-first.mjs, the set Inventory's rule at 0.112.0 pins (shipped 0.109.0 to 0.121.x; 0.122.0 to 0.128.0 also had release-notes.mjs); a test holds that set."
     }
   ]
 }

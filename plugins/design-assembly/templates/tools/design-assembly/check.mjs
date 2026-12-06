@@ -121,6 +121,7 @@ import { DEFAULT_STYLESHEET, findStylesheet, loadStyles, resolve } from "./style
 import { lintProbes } from "./lint.mjs";
 import { noProbeFor, probesFor, ruleOf } from "./probes.mjs";
 import {
+  asIndentedIn,
   buildTheme,
   END,
   readBlock,
@@ -356,7 +357,12 @@ const KINDS = {
       if (block === null) return `the generated block is missing from ${state.stylesheet}`;
       let expected;
       try {
-        expected = renderBlock(buildTheme(state.theme.inputs, state.css, fontContext(state)));
+        // In the stylesheet's own indentation, as the guide wrote it there (item 27.5): read from
+        // the stylesheet file alone, not from the files it imports.
+        expected = asIndentedIn(
+          state.sheet ?? state.css,
+          renderBlock(buildTheme(state.theme.inputs, state.css, fontContext(state))),
+        );
       } catch (error) {
         // A chosen font whose row is gone, waits on its licence or no longer pins what the
         // repository holds is the typeface's fault, said under its row where the row checks it:
@@ -367,7 +373,10 @@ const KINDS = {
               ([key]) => !["textFont", "headingFont"].includes(key),
             ),
           );
-          const prefix = renderBlock(buildTheme(rest, state.css)).slice(0, -END.length);
+          const prefix = asIndentedIn(
+            state.sheet ?? state.css,
+            renderBlock(buildTheme(rest, state.css)),
+          ).slice(0, -END.length);
           if (block.startsWith(prefix)) return null;
           return "the generated block is not what the source color gives: run the guide again instead of editing it";
         }
@@ -2026,8 +2035,8 @@ export function readState(root, { fetch = true } = {}) {
     // What the repository's own lint rejects, for the decisions it holds.
     lint: lintResults(root, data?.checks, rows),
     stylesheet,
-    // `css` is the repository's own text with its relative imports put in place; `base` is the
-    // framework's theme, read only when a value points into it.
+    // `css` is the repository's own text with its relative imports put in place; `sheet` is the
+    // stylesheet file alone; `base` is the framework's theme, read only when a value points into it.
     ...styles,
     // What loads a typeface, as the adapter of the repository's build reads it.
     fonts: checks.some((check) => check.kind === "font-loaded")

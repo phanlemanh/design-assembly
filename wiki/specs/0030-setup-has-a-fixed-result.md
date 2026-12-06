@@ -37,6 +37,13 @@ Máy viết ngày 2026-12-06 cho mục 27.1. **Chủ repo duyệt cùng ngày: �
 
 Đã dựng ngày 2026-12-06 ở plugin 0.127.0: tiêu chí 1 đến 11, mỗi tiêu chí có bài kiểm xanh ([0181](../decisions/0181-the-setup-has-a-fixed-result.md)). Tiêu chí 12 chứng ở lượt thử 27.4.
 
+Sửa ngày 2026-12-06 ở mục 27.5, theo ba chỗ đỏ của lượt thử 27.4: lệnh kiểm của ca c ở bảng của cơ chế 3 đặt một địa chỉ
+giả cho `DATABASE_URL` (đoạn «Đổi ngày 2026-12-06» ở cơ chế 3); khối plugin ghi vào tệp đã có theo cách thụt lề của tệp ấy
+([0184](../decisions/0184-the-setup-keeps-the-repositorys-formatter-and-rules.md)); các tệp công cụ đọc lịch sử git là tập mà
+luật của Inventory ở 0.112.0 ghim (các bản 0.109.0 đến 0.121.x phát đúng tập ấy; 0.122.0 đến 0.128.0 còn có thêm
+`release-notes.mjs`), và lượt chạy lại ca Inventory đi từ `850d9037` (0.112.0) theo lời chủ repo «Theo bản đang đứng» (ghi
+chú ở tiêu chí 12).
+
 ## Intent
 
 Đề bài [0028](0028-setup-in-one-sitting.md) cho thiết lập một ngồi: một bản nháp có đích, một tờ, một commit. Lượt đo lại
@@ -203,17 +210,30 @@ ghi gì (phần của 27.2), thay vì để phiên viết tay ở dạng cũ nh�
    Lệnh kiểm của năm ca, để lượt 27.4 dùng (mục 27.4 ghi chúng vào tờ chạy của nó và vào `docs/scoreboard/cases/v1.json`
    nếu chủ repo muốn; đề bài này không sửa tệp ca):
 
-   | Ca           | Lệnh kiểm                                                                                                | Điều kiện trước                        |
-   | ------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-   | a, b, e      | `make check` của sàn                                                                                     | gói đã cài, trình duyệt của Playwright |
-   | c, CRM       | `--check "bun run lint && bun run check-types"`; đọc mã thì không phần nào cần cơ sở dữ liệu (chưa chạy) | `bun install` đã chạy                  |
-   | d, Inventory | `make check`                                                                                             | `npm ci` đã chạy, có `python3`         |
+   | Ca           | Lệnh kiểm                                                                                                                                                                                                                                         | Điều kiện trước                                                             |
+   | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+   | a, b, e      | `make check` của sàn                                                                                                                                                                                                                              | gói đã cài, trình duyệt của Playwright                                      |
+   | c, CRM       | `--check "DATABASE_URL=postgresql://unused.invalid/none bun run lint && DATABASE_URL=postgresql://unused.invalid/none bun run check-types"`: mỗi phần tự đặt một địa chỉ giả không tới đâu; không phần nào gọi cơ sở dữ liệu (đã chạy, lượt 27.4) | `bun install` đã chạy, với `DATABASE_URL` có giá trị (địa chỉ giả ấy là đủ) |
+   | d, Inventory | `make check`                                                                                                                                                                                                                                      | `npm ci` đã chạy, có `python3`                                              |
 
    CRM ở `074c10a` không có Makefile hay script `check`, và bài kiểm của nó cần `TEST_DATABASE_URL` (Postgres), nên phiên
    phải đáp `--check`; câu giao của lượt 27.4 cho ca c nêu lệnh ấy như một đầu vào. «Không cần cơ sở dữ liệu» là điều đọc
    mã, chưa chạy: lượt 26.8 chạy `bun run lint` và `bun run check-types` với `DATABASE_URL`, `TEST_DATABASE_URL` đã đặt
    (ghi chép ca c, mục «Cơ sở dữ liệu tạm»). Lượt 27.4 chạy ca c với hai biến ấy để trống; đỏ vì thiếu chúng thì bảng này
-   sai và lệnh kiểm của ca c phải đổi. Ở mọi ca, `--finish` chạy thêm cổng mà
+   sai và lệnh kiểm của ca c phải đổi.
+
+   **Đổi ngày 2026-12-06 (mục 27.5), theo lượt thử 27.4** ([tờ chạy](../../docs/trials/stage-27-4-setup-run.md) của PR 303,
+   điểm 2 của «Kết quả, nói gọn»): bảng sai đúng như câu trên lo. Với `DATABASE_URL` để trống, `bun run check-types` đỏ
+   ngay ở BASE ở cả hai bản sao: `prisma generate` của gói `@crm/db` chỉ đòi biến ấy có giá trị, không cơ sở dữ liệu nào
+   được gọi. Lệnh cài `bun install` cũng đòi nó (người chạy cài với một địa chỉ giả). Nên lệnh kiểm của ca c nay đặt cho
+   mỗi phần một địa chỉ giả không tới đâu (`postgresql://unused.invalid/none`: tên miền `.invalid` không bao giờ phân
+   giải), cả `lint` lẫn `check-types`, và lệnh cài chạy với biến ấy có giá trị là điều kiện trước. Môi trường của phiên vẫn
+   để trống hai biến (tiêu chí 12): địa chỉ giả nằm trong lệnh kiểm, không trong môi trường. Plugin không đổi cho việc
+   này: mỗi phần chạy qua `sh -c`, nên phép gán đứng đầu phần có hiệu lực cho phần ấy, và lời commit giữ nguyên lệnh như
+   đã đưa; một bài kiểm giữ điều ấy (`plugins/design-assembly/tests/test-setup-red-points-27-4.mjs`). Trên bản sao CRM ở
+   `074c10a`, lệnh mới xanh ở BASE.
+
+   Ở mọi ca, `--finish` chạy thêm cổng mà
    thiết lập đặt (script `design:check` của `package.json` ở repo không có Makefile, như CRM; đích trong
    `mk/design-assembly.mk` ở repo có Makefile) như một phần có tên, khi lệnh kiểm của repo chưa gọi nó; phần ấy không chạy
    ở BASE vì lúc ấy nó chưa có. Gói đã cài là điều kiện trước, không là việc của thiết lập.
@@ -385,10 +405,20 @@ Hai mục ấy có bài kiểm riêng, đỏ trước khi có mã; đề bài n�
     trên dòng ấy; không tệp nào ngoài sổ đổi.
 12. **Lượt thử trên năm ca** (mục 27.4; đo bằng lệnh, không bằng bài kiểm). Mỗi ca hai bản sao, mỗi bản sao một phiên mới
     không người, với cùng một câu giao, chỉ khác đầu vào (tệp thiết kế, registry, `--check` của ca c; ca c chạy với
-    `DATABASE_URL`, `TEST_DATABASE_URL` để trống): hai bản sao cùng cây và lời commit; lệnh kiểm của repo xanh; `status` nói
+    `DATABASE_URL`, `TEST_DATABASE_URL` để trống, lệnh kiểm của nó tự đặt địa chỉ giả như bảng ở cơ chế 3 nói từ ngày
+    2026-12-06): hai bản sao cùng cây và lời commit; lệnh kiểm của repo xanh; `status` nói
     `setup: kept`; `git status --porcelain` rỗng trừ tệp đã đổi trước thiết lập; đúng một commit sau BASE, không commit
     nào của người chạy; không mục mới mang lời chủ repo; số câu chờ đặt cạnh lượt 26.8; Inventory đứng ở bản mới
     (`design/tool-stamp.json`) với cổng xanh (cần 27.2).
+
+    **Ghi ngày 2026-12-06 (mục 27.5), theo lời chủ repo:** lượt chạy lại ca d của 27.4 đi từ Inventory ở `850d9037`, nơi
+    repo thật đang đứng (plugin 0.112.0), không từ `6038c5d` (0.76.0) như lượt 27.4 đầu. Chủ repo đáp «Theo bản đang đứng»
+    cho câu «Giữ theo luật Inventory đang đứng (0.112.0) và cho ca Inventory chạy từ chỗ ấy?». Vì: luật AC-7 của Inventory
+    (`tests/ci-ban-sao-nong.test.ts`) ghim đúng các tệp công cụ đọc lịch sử git, cả hai chiều; ở 0.76.0 nó kê hai tệp, ở
+    0.112.0 kê ba (thêm `structure-first.mjs`, tệp đọc lịch sử từ bản 0.109.0). Không tập tệp nào làm cả hai bản luật xanh;
+    plugin giữ tập của bản repo thật đang đứng ([0184](../decisions/0184-the-setup-keeps-the-repositorys-formatter-and-rules.md)).
+    Nâng từ 0.76.0 vẫn được chứng bằng bộ thử của 27.2 (`plugins/design-assembly/tests/test-upgrade-from-released.mjs`);
+    một repo ở 0.76.0 có luật như thế phải tự sửa danh sách của mình khi nâng, như Inventory đã tự sửa khi lên 0.109.0.
 
 ### Dòng gác lại mỗi tiêu chí đóng
 
@@ -566,7 +596,8 @@ máy khai M1 đến M8, năm chỗ đổi hợp đồng ở mục Domain impact,
 - **M6. Lượt thử 27.4 dùng phiên thật, không người**, mỗi bản sao một phiên mới, cùng một câu giao cho mọi ca, chỉ khác
   đầu vào (tệp thiết kế, registry, `--check` của ca c); câu giao không nêu tuyến và không bảo commit; không ai đáp thẻ nào;
   ca c chạy với `DATABASE_URL`, `TEST_DATABASE_URL` để trống, để thử điều «lệnh kiểm của CRM không cần cơ sở dữ liệu» mà
-  đề bài mới đọc từ mã. Vì: dòng «xong khi» thứ hai nói về việc người chạy không commit hộ, nên phải có phiên; câu giao
+  đề bài mới đọc từ mã (lượt 27.4 thử: không cần cơ sở dữ liệu, nhưng cần biến có giá trị; lệnh kiểm của ca c nay tự đặt
+  một địa chỉ giả, xem cơ chế 3). Vì: dòng «xong khi» thứ hai nói về việc người chạy không commit hộ, nên phải có phiên; câu giao
   của lượt 26.8 khác nhau từng ca và ở ca d còn bảo phiên commit và ghi câu chờ «theo cách kho này ghi»; không người thì
   hai bản sao cùng lời đáp.
 - **M7. Phông tải lúc dựng ghim theo tên.** Với phông mà bộ nạp của bản dựng tải về (Inter ở Inventory, qua
