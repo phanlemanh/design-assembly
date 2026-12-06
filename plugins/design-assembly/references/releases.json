@@ -855,6 +855,13 @@
       "scripts": "7b536ea41db9b31565ba2a676c9e535cf1f071db",
       "tool": "a391d33b59aad0f7a376db0201dafae3e523a6af",
       "note": "The red points of the setup trial 27.4 (item 27.5). The lengths block and the generated block are written into a stylesheet in its own indentation, tabs or its width of spaces, read from its own lines with the plugin's blocks and comments left out (two spaces where no line is indented), so the repository's formatter finds nothing to change; a block 0.129.0 wrote in spaces into a stylesheet of tabs is written again in tabs, and the gate compares the generated block in the same indentation. The gate reads the indentation from the stylesheet file alone, not from the files it imports, as the guide does; an upgrade says a generated block an earlier release wrote in two spaces again in the stylesheet's own indentation, whitespace only; a stray line of one space does not set the width. choose-first.mjs reads the intake ledger at the base itself again, so the tool files that read git history are owner-calls.mjs, choose-first.mjs and structure-first.mjs, the set Inventory's rule at 0.112.0 pins (shipped 0.109.0 to 0.121.x; 0.122.0 to 0.128.0 also had release-notes.mjs); a test holds that set."
+    },
+    {
+      "version": "0.130.1",
+      "templates": "4cf4bee2fd012bdfdbdf31983026278aca314d9d",
+      "scripts": "6f91696609555fbd82c585982fec8c63680301c4",
+      "tool": "a391d33b59aad0f7a376db0201dafae3e523a6af",
+      "note": "The day a setup writes is its input --on, never the clock of a process it starts: adopt passes its day to the foundation, the starter kit's intake rows, the fonts, icon set, mark and family answers it proposes; apply writes the starter kit's intake rows on the day the blueprint was declared; upgrade takes --on for its entry in the release notes, and init passes it. Before, a setup whose --on differed from the machine's day wrote the machine's day in the intake ledger and the sources ledger, so the same inputs gave another commit on another day."
     }
   ]
 }

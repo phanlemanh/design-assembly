@@ -1072,7 +1072,7 @@ export function intakeRowsPlan(target, rows, before = []) {
 
 // The rows of the intake ledger for the pieces of the starter kit, in the ledger the gate reads,
 // with the `extra` rows given beside them, and the `before` rows of what was made before.
-export function starterIntakePlan(target, files, layout, extra = [], before = []) {
+export function starterIntakePlan(target, files, layout, extra = [], before = [], day = today()) {
   const file = intakeFileOf(target);
   // Where the repository has no toast library, the frame is laid without it (TOASTLESS): its row
   // compares the file with that text, as it is laid (the 26.7 re-run, case e).
@@ -1093,6 +1093,7 @@ export function starterIntakePlan(target, files, layout, extra = [], before = []
     placeOf: (template) => ownedFileOf(target, template),
     asLaid,
     onMain,
+    day,
   });
   return starterIntakeFiles(target, file, [...rows, ...extra], before);
 }
@@ -2994,7 +2995,12 @@ export function plan(target, blueprint) {
   }
   // The pieces of the starter kit this run lays, or a build laid and nobody changed, carry their
   // source in the intake ledger, so the gate does not read them as made by the branch.
-  Object.assign(files, starterIntakePlan(target, files, opening.layout));
+  // Written on the day the blueprint was declared, where the setup declared it: the input of
+  // that run, not the clock of this one.
+  Object.assign(
+    files,
+    starterIntakePlan(target, files, opening.layout, [], [], blueprint.declared_on ?? today()),
+  );
   // Every ledger this run leaves has the one shape the contract gives it. Read as it is about to
   // be written; the decisions ledger is written below, and checked by the gate from then on.
   const ledgerFiles = { decisions: FILES.ledger };
