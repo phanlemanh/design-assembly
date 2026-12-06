@@ -598,9 +598,12 @@ test("on a repository whose installed tool of 0.74.0 predates it, decide --ask -
     /the repository's copy of the tool, tools\/design-assembly, predates reading which candidate of the mark the owner chose, so its gate would stay red for a mark chosen other than the first: bring the tool up with upgrade first, then ask again\. Nothing was written/,
   );
   assert.equal(existsSync(path.join(dir, WAITING_FOLDER)), false);
-  // Asked without candidates, as before.
+  // Asked without candidates, it is still a question written through a tool older than the plugin:
+  // since item 27.2 (spec 0030) decide writes none there, and names the way up.
   const plain = askWith(dir);
-  assert.ok([0, 1].includes(plain.status), said(plain));
+  assert.equal(plain.status, 2, said(plain));
+  assert.match(plain.stderr, /older than this plugin, .*bring the tool up first with init/);
+  assert.equal(existsSync(path.join(dir, WAITING_FOLDER)), false);
   assert.equal(gate(dir).status, 0);
 });
 

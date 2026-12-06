@@ -90,7 +90,7 @@ import { principleOfRow } from "./principles.mjs";
 import { proposalAnswers, proposalLines, proposalsPart, proposeOf } from "./propose.mjs";
 import { status } from "./status.mjs";
 import { TOOL_COPY, VERSION } from "./stamp.mjs";
-import { toolPredates } from "./tool-knows.mjs";
+import { toolPredates, upgradeFirst } from "./tool-knows.mjs";
 import { listLines, listsPart, markQuiet, READING, verdictsOf } from "./verdict.mjs";
 
 // What this command says to a person keeps the codes of the plugin's limits with the machine.
@@ -1552,7 +1552,7 @@ function chosenCall(root, state, call) {
     part: "the list of what a builder chose alone (kind chosen)",
     what: "list",
   });
-  if (predates) throw refused(`${predates}, then declare again`);
+  if (predates) throw refused(`${predates} (init.mjs runs it), then declare again`);
   const choices = (call.flags["--choice"] ?? []).map((text, index) => {
     let entry;
     try {
@@ -1870,6 +1870,13 @@ function recordCall(root, state, call, only) {
   }
 }
 
+// A skill newer than the gate writes no question and no list (spec 0030, item 27.2). Asked once
+// the call is whole, so a wrong call, or a part the copy is known to predate, is said first.
+function olderGate(root, what) {
+  const older = upgradeFirst(root, what);
+  if (older) throw new Refusal(`${older}. Nothing was written`);
+}
+
 function main(args) {
   const call = readCall(args, FLAGS);
   if (call.problem) return refuse(call.problem, USAGE);
@@ -1991,6 +1998,7 @@ function main(args) {
     const newer = newerLedgers(root);
     if (newer.length > 0) throw new Refusal(`${newer.join("; ")}. Nothing was written`);
     const asked = askCall(root, state, call);
+    olderGate(root, "question");
     const written = writeFiles(root, { [asked.file]: asked.content }, dryRun);
     // A question about a rule every screen follows: the rules page says it waits.
     if (!dryRun && OWNER_RULES.some((id) => asked.asked.item === `decision:${id}`)) {
@@ -2008,6 +2016,7 @@ function main(args) {
     const newer = newerLedgers(root);
     if (newer.length > 0) throw new Refusal(`${newer.join("; ")}. Nothing was written`);
     const made = chosenCall(root, state, call);
+    olderGate(root, "list");
     const written = writeFiles(root, { [made.file]: made.content }, dryRun);
     const after = narrow(made.after, only);
     return finish({

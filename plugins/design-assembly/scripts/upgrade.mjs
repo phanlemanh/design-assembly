@@ -27,6 +27,7 @@ import { stdout } from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { gateProblems, ledgerView, readState } from "../templates/tools/design-assembly/check.mjs";
+import { loadStyles } from "../templates/tools/design-assembly/styles.mjs";
 import { regenerated as columnsNow } from "../templates/tools/design-assembly/columns.mjs";
 import { regenerated as componentsNow } from "../templates/tools/design-assembly/components.mjs";
 import { newerLedgers } from "../templates/tools/design-assembly/contract.mjs";
@@ -253,12 +254,11 @@ function after(root, written) {
   state.files = { ...state.files, ...written };
   if (THEME in written) state.theme = JSON.parse(written[THEME]);
   if (LEDGER in written) state.ledger = parseLedger(written[LEDGER]);
-  // The stylesheet upgrade writes (its lengths, decision 0176) is the one the gate reads after: in
-  // the text the gate holds, with its imports in place, its own part is put in place of the old.
+  // The stylesheet upgrade writes (its lengths, decision 0176) is the one the gate reads after,
+  // read as the gate reads it: the entry file as written, with its relative imports put in place.
+  // An entry that imports the file its values name (the brand's colours, the dark mode) keeps them.
   if (state.stylesheet in written) {
-    const was = read(root, state.stylesheet);
-    const next = written[state.stylesheet];
-    state.css = was !== null && state.css.includes(was) ? state.css.replace(was, () => next) : next;
+    state.css = loadStyles(root, state.stylesheet, written).css;
   }
   // A check the theme written now adds reads its folder of source, which the state on disk did not.
   for (const check of Object.values(state.theme?.checks ?? {}).flat()) {
