@@ -121,6 +121,7 @@ import { DEFAULT_STYLESHEET, findStylesheet, loadStyles, resolve } from "./style
 import { lintProbes } from "./lint.mjs";
 import { noProbeFor, probesFor, ruleOf } from "./probes.mjs";
 import {
+  asIndentedIn,
   buildTheme,
   END,
   readBlock,
@@ -356,7 +357,11 @@ const KINDS = {
       if (block === null) return `the generated block is missing from ${state.stylesheet}`;
       let expected;
       try {
-        expected = renderBlock(buildTheme(state.theme.inputs, state.css, fontContext(state)));
+        // In the stylesheet's own indentation, as the guide wrote it there (item 27.5).
+        expected = asIndentedIn(
+          state.css,
+          renderBlock(buildTheme(state.theme.inputs, state.css, fontContext(state))),
+        );
       } catch (error) {
         // A chosen font whose row is gone, waits on its licence or no longer pins what the
         // repository holds is the typeface's fault, said under its row where the row checks it:
@@ -367,7 +372,10 @@ const KINDS = {
               ([key]) => !["textFont", "headingFont"].includes(key),
             ),
           );
-          const prefix = renderBlock(buildTheme(rest, state.css)).slice(0, -END.length);
+          const prefix = asIndentedIn(state.css, renderBlock(buildTheme(rest, state.css))).slice(
+            0,
+            -END.length,
+          );
           if (block.startsWith(prefix)) return null;
           return "the generated block is not what the source color gives: run the guide again instead of editing it";
         }
