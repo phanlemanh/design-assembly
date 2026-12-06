@@ -153,7 +153,9 @@ An open slot is one of two things, and the sheet says which for each:
   data model where this branch changes or drops what the main branch has (adding is yours to
   choose). Run its `call` as it is printed: the decision sheet's own `--ask`, with the item and the
   id of the question, so the sheet finds the question again on its next run. Do not build that
-  part until the owner answers.
+  part until the owner answers. On a repository whose copy of the tool is an older release than
+  the plugin, that call (and the `chosen` call) refuses, writes nothing and says to bring the tool
+  up first: run the plugin's init, which runs the upgrade, then run the call again.
 - All that wait on the owner: run the brief again with `--queue`. Each such slot becomes one new
   file under `design/waiting/`, made by the decision sheet's own code; all of them or none; never
   over a file that is there. The file carries the day the question was asked; the sheet does not.
