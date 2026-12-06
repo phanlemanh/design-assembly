@@ -1,0 +1,17 @@
+{
+  "about": "The released versions of this plugin a real repository stands on, from 0.76.0 on: each with the commit of this repository whose plugin is that release (its scripts and templates are the trees references/releases.json records for it), the repository, and where its stamp was read. tests/test-upgrade-from-released.mjs builds a repository on each from this repository's own history, and brings it up to the plugin of today. CRM keeps no stamp: it is set up from nothing, not upgraded.",
+  "releases": [
+    {
+      "version": "0.76.0",
+      "commit": "b4ef51dd219be86a6304593ac639249a87f6a5a7",
+      "repository": "Inventory",
+      "seen": "design/tool-stamp.json at commit 6038c5d, the base of case d of stage 26 (docs/trials/stage-26-case-sheet.md); the re-run of 26.8 left it there"
+    },
+    {
+      "version": "0.112.0",
+      "commit": "f6647dc9e2dee35a223c3ecffcecdc6b3c895017",
+      "repository": "Inventory",
+      "seen": "design/tool-stamp.json of its main branch, read on 2026-12-06"
+    }
+  ]
+}
