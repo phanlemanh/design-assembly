@@ -1810,7 +1810,7 @@
       "on": "2026-12-06",
       "what": "Bản sao không có remote thì git không biết nhánh gốc; bản nháp của init kết 2 và phiên hỏi GitHub (gh repo view trên repo thật) để có --default-branch, thay vì đọc từ chính kho (CRM chỉ có một nhánh, onehub). Hướng sửa: khi kho chỉ có một nhánh cục bộ thì init nêu nhánh ấy trong lời kết 2.",
       "stage": 27,
-      "why_not_now": "Không chặn: kết quả đúng và lệnh chỉ đọc; hai bản như nhau. Thấy ở lượt thử 27.4 ngày 2026-12-06, ca c (docs/trials/stage-27-4-setup-run.md).",
+      "why_not_now": "Không chặn: kết quả đúng và lệnh chỉ đọc; hai bản như nhau. Phiên chạm tới repo thật vì không gì chặn; sau lượt soát PR 303 danh sách cấm của công cụ bản sao (tools/scoreboard_case_copies.mjs) cấm gh, git push, git remote add và git remote set-url, nên lượt sau không chạm được nữa. Phần còn gác lại là việc của init: tự nêu nhánh gốc khi bản sao không có remote. Thấy ở lượt thử 27.4 ngày 2026-12-06, ca c (docs/trials/stage-27-4-setup-run.md).",
       "group": "small"
     }
   ]

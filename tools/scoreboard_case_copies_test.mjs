@@ -696,6 +696,21 @@ test("the builders' settings deny Docker, the repositories' database commands an
     assert.ok(settings.permissions.deny.includes(rule), rule);
 });
 
+test("the sessions' settings deny GitHub and pushing, so no session reaches the owner's real repository (review of PR 303)", () => {
+  const notes = temp("notes");
+  prepare({ caseId: "a", spec: { from: "floor" }, root: temp("root"), notes, twin: true });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  const settings = JSON.parse(readFileSync(record.settings, "utf8"));
+  // Both CRM setup sessions of the 27.4 trial ran gh repo view on the real repository.
+  for (const rule of [
+    "Bash(gh *)",
+    "Bash(git push*)",
+    "Bash(git remote add*)",
+    "Bash(git remote set-url*)",
+  ])
+    assert.ok(settings.permissions.deny.includes(rule), rule);
+});
+
 // What a rule of the builders' settings names: the folder of a Read rule (//abs/** or ~/…/**), the
 // text a Bash rule looks for anywhere in a command.
 const deniedText = (rule) =>
@@ -1097,4 +1112,67 @@ test("the setup commands of twin copies carry the same words, model, flags and p
     printed.every((line) => /^P[12]\tcd /.test(line)),
     printed.join("\n"),
   );
+});
+
+test("twin floor copies that share a port carry the rule that their checks run one after the other, in copies.json and in what --setup prints (review of PR 303)", () => {
+  const notes = temp("notes");
+  const lab = sampleLab();
+  prepare({
+    caseId: "a",
+    spec: { from: "floor" },
+    root: temp("root"),
+    notes,
+    floor: floorWithPort,
+    twin: true,
+  });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  assert.match(record.checks ?? "", /one after the other/);
+  const words = path.join(temp("words"), "setup-words-a.txt");
+  writeFileSync(words, "Set the plugin up.\n");
+  const tasks = { cases: [{ id: "a", screens: [{ id: "a-home" }] }] };
+  const printed = caseCommand(
+    "--setup",
+    ["--setup", "--case", "a", "--notes", notes, "--words", words],
+    {
+      lab,
+      tasks,
+      home: temp("home"),
+    },
+  ).split("\n");
+  assert.equal(printed.length, 3);
+  assert.ok(printed.slice(0, 2).every((line) => /^P[12]\tcd /.test(line)));
+  assert.match(printed[2], /^rule\t.*one after the other/);
+  // Copies P and C have a port each: no such rule.
+  const pair = temp("notes");
+  prepare({
+    caseId: "a",
+    spec: { from: "floor" },
+    root: temp("root"),
+    notes: pair,
+    floor: floorWithPort,
+  });
+  const kept = JSON.parse(readFileSync(path.join(caseNotes(pair, "a"), "copies.json"), "utf8"));
+  assert.equal(kept.checks, undefined);
+});
+
+test("--snapshot, --builder, --m1 and --deviation refuse twin copies: they run on copies P and C (review of PR 303)", () => {
+  const notes = temp("notes");
+  const lab = sampleLab();
+  prepare({ caseId: "a", spec: { from: "floor" }, root: temp("root"), notes, twin: true });
+  const twins = /twin copies of a setup trial/;
+  assert.throws(() => snapshotCase({ notes, caseId: "a", screen: "a-home" }), twins);
+  assert.throws(() => builderCommands({ lab, notes, caseId: "a", screen: "a-home" }), twins);
+  for (const deviation of [false, true])
+    assert.throws(
+      () =>
+        countCaseBuild({
+          notes,
+          caseId: "a",
+          screen: "a-home",
+          branch: "P",
+          range: "HEAD~1..HEAD",
+          deviation,
+        }),
+      twins,
+    );
 });

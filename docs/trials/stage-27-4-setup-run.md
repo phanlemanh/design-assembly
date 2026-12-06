@@ -7,9 +7,10 @@ lập, không dựng màn. Ghi chép của người chạy ở ngoài kho: `~/de
 
 ## Kết quả, nói gọn
 
-**Dòng 1 (cùng đầu vào thì cùng kết quả) đứng ở cả năm ca.** Hai bản sao của mỗi ca ra đúng một kết quả: ở ứng dụng mẫu,
-ứng dụng mẫu có Figma và ca không người quyết, cùng cây, cùng lời commit, cùng cha, cùng nhánh; ở CRM và Inventory, cùng
-các tệp để lại (từng byte) và cùng dòng đỏ.
+**Dòng 1 (cùng đầu vào thì cùng kết quả) đứng ở ba ca có commit; ở CRM và Inventory chỉ mới thấy trên đường không
+commit.** Hai bản sao của mỗi ca ra đúng một kết quả: ở ứng dụng mẫu, ứng dụng mẫu có Figma và ca không người quyết, cùng
+cây, cùng lời commit, cùng cha, cùng nhánh; ở CRM và Inventory, cùng các tệp để lại (từng byte) và cùng dòng đỏ. Dòng 1 nói
+về commit (cây, lời, cha), nên với CRM và Inventory nó phải được chứng lại ở lượt chạy lại, khi hai ca ấy có commit.
 
 **Dòng 2 (kết thúc xanh với một commit ở mọi tuyến) không đứng: hai trên năm ca không có commit.** Thiết lập làm đúng điều
 đề bài hứa khi lệnh kiểm đỏ (không commit, nêu phần đỏ, nói lỗi của plugin, để tệp cho người xem); nhưng nó đỏ vì ba chỗ:
@@ -17,7 +18,8 @@ các tệp để lại (từng byte) và cùng dòng đỏ.
 1. **CRM, lỗi của plugin:** khối độ dài mà thiết lập chèn vào stylesheet chung của thư viện
    (`packages/ui/src/styles/globals.css`) thụt lề bằng dấu cách, còn trình định dạng của gói ấy đòi tab, nên phần
    `bun run lint` đỏ sau thiết lập (xanh ở BASE).
-2. **CRM, bảng lệnh kiểm của đề bài sai:** `bun run check-types` đỏ ngay từ BASE khi `DATABASE_URL` để trống. Không cơ sở dữ
+2. **CRM, bảng lệnh kiểm của đề bài sai:** `bun run check-types` đỏ ở BASE khi `DATABASE_URL` để trống (thấy ở lượt chạy
+   trước phiên; sau thiết lập lệnh kiểm dừng ở `lint`, nên `check-types` không được chạy lại). Không cơ sở dữ
    liệu nào được gọi: `prisma generate` của gói `@crm/db` chỉ đòi biến ấy có giá trị. Đề bài ghi «không phần nào cần cơ sở
    dữ liệu (chưa chạy)»; lượt này chạy và thấy sai. Cả `bun install` cũng đòi biến ấy (người chạy cài với một địa chỉ giả
    không tới đâu, chỉ cho lệnh cài).
@@ -58,7 +60,10 @@ Vì thế mục 27.4 ở lại `doing`. Giai đoạn 27 không đóng.
    npm hôm nay chọn `@testing-library/jest-dom` 8.0.0, đòi `vitest` từ 5, trong khi sàn vừa cài `vitest` 4.1.12. Sáu bản
    sao ấy bỏ đi (hồ sơ ở `discarded/` của ghi chép). Ba cặp mới cài bằng đúng diff cài của lượt 26.8 (`package.json`,
    lockfile và 11 linh kiện của thư viện), `npm ci`, một commit cài ở bản P1; bản P2 lấy đúng commit ấy (`git fetch` rồi
-   `merge --ff-only`) và `npm ci`. BASE của thiết lập ở ca sàn là commit cài ấy, giống nhau ở hai bản.
+   `merge --ff-only`) và `npm ci`. BASE của thiết lập ở ca sàn là commit cài ấy, giống nhau ở hai bản (ca a `5dab0154`).
+   Tệp `copies.json` của công cụ ghi commit sàn trước đó (ca a `05a1c67f`), vì công cụ làm bản sao trước khi người chạy cài
+   gói; BASE được tính trong tờ này là commit cài, ghi ở `install-base.json` của từng ca sàn trong ghi chép. Commit cài ấy là
+   của người chạy, nằm trước BASE, và phiên thiết lập bắt đầu từ nó.
 4. **Một câu giao cho mọi ca**, không nêu tuyến, không bảo commit (lựa chọn máy khai M6 của đề bài); chỉ mục «Đầu vào»
    khác. Lượt 26.8 có năm câu giao khác nhau, câu của ca d còn bảo phiên commit.
 5. **Ca c chạy với `DATABASE_URL`, `TEST_DATABASE_URL` để trống** (tiêu chí 12). Lượt 26.8 đặt cả hai.
@@ -123,10 +128,10 @@ xanh. Câu chờ: ba nguyên tắc, bốn vai màu (màu gốc đọc từ tệp
 
 ### c, CRM (tuyến adopt, gốc workspace)
 
-| Bản | Thư mục            | Cây các tệp để lại | Lời commit | Cha | Kiểm                                           | `setup:`     | Porcelain | Commit sau BASE | Câu chờ |
-| --- | ------------------ | ------------------ | ---------- | --- | ---------------------------------------------- | ------------ | --------- | --------------- | ------- |
-| P1  | `workbench-8bb2e5` | `367116c97b1d`     | không có   | —   | đỏ: lint (do thiết lập), check-types (từ BASE) | journal open | 19 tệp    | 0               | 1       |
-| P2  | `workbench-3fe646` | `367116c97b1d`     | không có   | —   | đỏ: lint (do thiết lập), check-types (từ BASE) | journal open | 19 tệp    | 0               | 1       |
+| Bản | Thư mục            | Cây các tệp để lại | Lời commit | Cha | Kiểm                                                                         | `setup:`     | Porcelain | Commit sau BASE | Câu chờ |
+| --- | ------------------ | ------------------ | ---------- | --- | ---------------------------------------------------------------------------- | ------------ | --------- | --------------- | ------- |
+| P1  | `workbench-8bb2e5` | `367116c97b1d`     | không có   | —   | đỏ: lint (do thiết lập); check-types không chạy lại (dừng ở lint), đỏ ở BASE | journal open | 19 tệp    | 0               | 1       |
+| P2  | `workbench-3fe646` | `367116c97b1d`     | không có   | —   | đỏ: lint (do thiết lập); check-types không chạy lại (dừng ở lint), đỏ ở BASE | journal open | 19 tệp    | 0               | 1       |
 
 Hai phiên làm y nhau: bản nháp kết 2 vì bản sao không có remote và git không biết `main` hay `master`; phiên hỏi GitHub
 (`gh repo view` trên repo thật của anh) rồi đưa `--default-branch onehub`; `init` nêu `red at base: bun run check-types`
@@ -201,7 +206,13 @@ kèm bằng chứng ấy.
   (`auto`) thay vì 2.75rem mà lượt 26.8 đặt theo lời anh ngày 2026-12-04 về ứng dụng mẫu. Đúng chữ của M8; khai trên
   `chosen:setup`, đổi bằng một lệnh.
 - **Phiên hỏi GitHub nhánh gốc.** Ở CRM, cả hai phiên gọi `gh repo view` trên repo thật của anh để biết nhánh gốc, thay vì đáp
-  từ chính bản sao (chỉ có một nhánh `onehub`). Kết quả đúng, và lệnh ấy chỉ đọc; nhưng phiên ra mạng giữa lúc thiết lập.
+  từ chính bản sao (chỉ có một nhánh `onehub`). Kết quả đúng, và lệnh ấy chỉ đọc; nhưng phiên chạm tới repo thật vì không
+  gì chặn: danh sách cấm của công cụ bản sao chặn `.env`, Docker và plugin cũ, mà không chặn `gh` hay `git push`. Sau lượt
+  soát PR 303, danh sách ấy cấm thêm `gh`, `git push`, `git remote add` và `git remote set-url`, có bài kiểm. Việc làm `init`
+  tự biết nhánh gốc khi bản sao không có remote vẫn ở phần gác lại.
+- **Hai bản sao sàn chung một cổng thử trình duyệt**, nên lệnh kiểm của chúng phải chạy lần lượt (lượt này chạy như thế). Sau
+  lượt soát PR 303, `copies.json` ghi luật ấy và `--setup` in nó; `--snapshot`, `--builder`, `--m1`, `--deviation` từ chối
+  bản sao đôi.
 
 ## Lệnh xoá các bản sao
 
@@ -224,4 +235,7 @@ Ba chỗ đỏ ở trên chặn dòng «xong khi» thứ hai và thứ ba. Sửa
 bài 0030 cho ca c (ví dụ đặt `DATABASE_URL` là một địa chỉ không tới đâu, hay chọn lệnh kiểm khác); chỗ 3 là một luật của
 Inventory chạm vào thư mục công cụ của plugin (plugin bỏ việc đọc lịch sử git ở `structure-first.mjs`, hay thiết lập khai
 thư mục ấy với luật của repo). Kế hoạch chưa có mục cho các việc này: anh định chúng vào đâu, rồi lượt thử chạy lại trên ca c
-và d.
+và d; ở lượt ấy dòng 1 được chứng lại cho hai ca này trên commit.
+
+Thêm một câu gác lại: ở sàn, hàng bảng nay là `auto` thay vì 2.75rem. Lời anh ngày 2026-12-04 chọn 2.75rem là cho riêng ứng
+dụng mẫu, hay cho mọi sàn?

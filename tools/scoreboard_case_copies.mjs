@@ -71,7 +71,17 @@ const DENY = [
   "Bash(docker *)",
   "Bash(make db-*)",
   "Bash(bun run db:*)",
+  // A copy has no remote, so nothing is pushed back; GitHub is the owner's all the same. In the 27.4
+  // trial both CRM setup sessions ran gh repo view on his real repository to learn its default branch:
+  // read-only, but nothing stopped them (review of PR 303).
+  "Bash(gh *)",
+  "Bash(git push*)",
+  "Bash(git remote add*)",
+  "Bash(git remote set-url*)",
 ];
+// Twin floor copies share one port, since their tree is one: their checks run one after the other.
+const TWIN_CHECKS =
+  "the two copies share one port: run their checks one after the other, never at the same time";
 // Every design-assembly plugin on the machine but the run's own, which branch P gets by --plugin-dir
 // from beside the notes. A builder found and ran a stale one twice: in the machine's cache (26.6
 // re-run), then in the marketplace clone, listed with find and run with node (26.7 re-run). What the
@@ -417,18 +427,32 @@ export function prepareCaseCopies(options) {
     ...(spec.design_file ? { design_file: spec.design_file } : {}),
     licence: line !== null,
     ...(twin ? { twin: true } : {}),
+    ...(twin && Number.isInteger(made[0].port) && made[0].port === made[1].port
+      ? { checks: TWIN_CHECKS }
+      : {}),
     made,
   };
   writeFileSync(record, `${JSON.stringify(kept, null, 2)}\n`);
   return made;
 }
 
+// The copies of a run of screen builds are P and C; twin copies P1 and P2 are a setup trial's, and
+// a build, a snapshot or a count on them would find no copy P (review of PR 303).
+const pairOf = (record, caseId, flag) => {
+  const kept = JSON.parse(readFileSync(record, "utf8"));
+  if (kept.twin === true)
+    throw new Error(
+      `the copies of case ${caseId} are twin copies of a setup trial (P1, P2): ${flag} runs on copies P and C`,
+    );
+  return kept;
+};
+
 // The ledgers of the case's copy P as they stand when the build of a screen starts.
 export function snapshotCase({ notes, caseId, screen }) {
   const record = path.join(caseNotes(notes ?? "", caseId), RECORD);
   if (!notes || !existsSync(record)) throw new Error(`no copies are recorded in ${record}`);
   if (!screen) throw new Error("--screen names the screen whose build starts");
-  const { made } = JSON.parse(readFileSync(record, "utf8"));
+  const { made } = pairOf(record, caseId, "--snapshot");
   const p = made.find((copy) => copy.branch === "P");
   return snapshotLedgers(p.dir, path.join(caseNotes(notes, caseId), `ledgers-${screen}`));
 }
@@ -469,9 +493,10 @@ const sinceOf = (copy, given) => {
 export function countCaseBuild({ notes, caseId, screen, branch, range, since = null, deviation }) {
   const record = path.join(caseNotes(notes ?? "", caseId), RECORD);
   if (!notes || !existsSync(record)) throw new Error(`no copies are recorded in ${record}`);
+  const kept = pairOf(record, caseId, deviation ? "--deviation" : "--m1");
   if (!["P", "C"].includes(branch)) throw new Error(`--branch is P or C, not ${branch}`);
   if (!screen) throw new Error("--screen names the screen whose build is counted");
-  const copy = JSON.parse(readFileSync(record, "utf8")).made.find((one) => one.branch === branch);
+  const copy = kept.made.find((one) => one.branch === branch);
   const { base, head } = parseRange(range ?? "");
   const from = sinceOf(copy, since);
   const start = commitOf(copy.dir, base);
@@ -500,7 +525,7 @@ export function builderCommands({ lab, notes, caseId, screen }) {
   if (!notes || !existsSync(record)) throw new Error(`no copies are recorded in ${record}`);
   if (!String(screen ?? "").startsWith(`${caseId}-`))
     throw new Error(`${screen} is not a screen of case ${caseId}`);
-  const kept = JSON.parse(readFileSync(record, "utf8"));
+  const kept = pairOf(record, caseId, "--builder");
   return kept.made.map((copy) => {
     const words = `node ${quote(path.join(lab, "tools/scoreboard_run.mjs"))} --prompt ${screen} --branch ${copy.branch} --version 2 --case ${caseId}`;
     const parts = [
@@ -620,9 +645,13 @@ export const caseCommand = (flag, args, { lab, tasks, home }) => {
     return JSON.stringify(made, null, 2);
   }
   if (flag === "--setup") {
-    return setupCommands({ notes, caseId, words: option(args, "--words", "") })
-      .map((line) => `${line.branch}\t${line.command}`)
-      .join("\n");
+    const lines = setupCommands({ notes, caseId, words: option(args, "--words", "") }).map(
+      (line) => `${line.branch}\t${line.command}`,
+    );
+    const { checks } = JSON.parse(
+      readFileSync(path.join(caseNotes(notes, caseId), RECORD), "utf8"),
+    );
+    return [...lines, ...(checks ? [`rule\t${checks}`] : [])].join("\n");
   }
   const screen = option(args, "--screen", "");
   const own = tasks.cases.find((one) => one.id === caseId).screens.map((s) => s.id);
