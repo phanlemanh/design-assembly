@@ -90,11 +90,11 @@ tay anh với tay nó, trừ một thứ nó không có: **anh có mặt**, và 
 | Một lượt duyệt, một bình luận, hay commit trên GitHub                   | phiên dùng chính quyền của anh trên GitHub (kế hoạch bản 1 đã nói); commit tạo qua giao diện hay API đều được GitHub ký như nhau |
 | Commit git do anh ký                                                    | gộp kiểu squash làm lại commit và mất chữ ký của anh; phải cấu hình git của mỗi người ký commit                                  |
 | Rào đọc chữ của lệnh (như cơ chế 5 của 0030)                            | chỉ làm chậm: `node -e` hay một tệp script vẫn lọt                                                                               |
-| **Lời chỉ vào sổ qua lệnh, lệnh để lại dấu** (lớp mặc định)             | không tốn gì của anh; chặn mọi lời viết tay, nhưng không chặn tác tử gọi chính lệnh ấy đứng tên anh                              |
+| **Lời chỉ vào sổ qua lệnh, lệnh để lại dấu** (lớp mặc định)             | không tốn gì của anh; chặn mọi lời viết tay trừ khi tác tử tự tính dấu; không chặn tác tử gọi chính lệnh ấy đứng tên anh         |
 | **Chữ ký SSH tách rời trên từng lần đáp** (lớp anh tự bật)              | nằm trong repo, không phụ thuộc cách gộp; chỉ thêm được điều lớp mặc định thiếu khi khoá đòi anh chạm và anh đọc trước khi chạm  |
 
 Nên đề bài có **hai lớp**, cùng một kênh (`design/answers/`). Lớp mặc định chạy ở mọi repo từ bản 0.131.0, không thêm việc
-gì cho anh, và đủ cho dòng «xong khi» một. Lớp ký chỉ chạy ở repo mà anh tự bật bằng cách ghi khoá; từ lúc ấy cổng của repo
+gì cho anh, và là lớp mà bài kiểm của dòng «xong khi» một chạy trên (đọc theo mục «Cách đọc ba dòng «xong khi»»). Lớp ký chỉ chạy ở repo mà anh tự bật bằng cách ghi khoá; từ lúc ấy cổng của repo
 đó đòi chữ ký.
 
 |                                                   | Lớp mặc định: dấu của lệnh                                                                                                                          | Lớp ký, khoá thường (không đòi chạm)                                           | Lớp ký, khoá đòi chạm (khoá bảo mật, vân tay qua `sk`)                                                                                                            |
@@ -120,8 +120,9 @@ nhánh), trên đúng các byte ấy, với mã repo ấy.
   chúng. `status` nói khoá thuộc loại nào (M3).
 - Lần ghi khoá đầu tiên: ai đưa khoá đầu lên nhánh gốc thì là chủ.
 - Mã repo ngẫu nhiên viết lúc ghi khoá đi theo mọi bản sao của repo: một lời ký trong bản sao dùng cùng khoá thì đúng cả ở
-  repo gốc. Công cụ bản sao của kho này (`tools/scoreboard_case_copies.mjs`) bỏ `design/owner-keys` ở gốc bản sao, nên bản sao
-  của lượt đo chạy lớp mặc định (M9); người tự sao một repo có khoá để thử thì ghi khoá riêng cho bản sao.
+  repo gốc. Công cụ bản sao của kho này (`tools/scoreboard_case_copies.mjs`) bỏ `design/owner-keys` và chữ ký của nó ngay trong commit
+  gốc mà nó dựng cho bản sao (nhánh gốc của bản sao), không trên nhánh chạy; nên nhánh gốc của bản sao không có khoá, tiêu chí 3
+  không có gì để so, và bản sao của lượt đo chạy lớp mặc định (M9); người tự sao một repo có khoá để thử thì ghi khoá riêng cho bản sao.
 - Một nhánh sửa bản chép công cụ của cổng (`tools/design-assembly/*.mjs`) hay bước CI thì cổng nói gì cũng được: CI chạy bản
   chép của chính nhánh, và cổng không đọc `design/tool-stamp.json` (`checks.md`, mục «The tool stamp»). `status`, chạy từ
   plugin chứ không từ bản chép, đã nói khi bản chép không còn là công cụ của một bản phát hành; dòng `answers:` của nó nhắc lại
@@ -175,7 +176,8 @@ Câu hỏi, ở mọi repo:
    mà sổ màn nêu tên, một tệp dưới `design/waiting/`, hay viết `design/tool-stamp.json` lần đầu; nhánh chỉ đổi số bản trong
    tệp ấy (lên bản mới) không tính. Ở **bốn chỗ** (M5): trang dưới `wiki/entities/` (ở gốc repo hay cạnh `design/`), tệp
    `CONTEXT.md` ở bất kỳ thư mục nào, chú thích trong tệp mã, và lời các commit của nhánh. Không đọc tệp do plugin viết: bản
-   chép công cụ `tools/design-assembly/`, các sổ dưới `design/`, trang luật và bước cổng mà plugin đặt. Một câu hỏi chủ repo
+   chép công cụ `tools/design-assembly/`, các sổ dưới `design/`, trang luật và bước cổng mà plugin đặt; ở kho này, cũng không
+   đọc mã nguồn của chính plugin (`plugins/design-assembly/**`). Một câu hỏi chủ repo
    có trong chữ của nhánh mà không có trong chữ của cùng tệp ở nhánh gốc làm cổng đỏ, nêu tệp, dòng và chữ bắt được, và nói hai
    lối đúng. So câu với chữ của cả tệp ở nhánh gốc, không theo dòng, nên sửa một chữ khác trên một dòng cũ (như
    `wiki/log.md:143` của Inventory) không làm câu cũ trên dòng ấy đỏ. Không lối thoát nào trong dòng (M8). Bộ dò là `asksOwner`
@@ -209,13 +211,13 @@ Bộ ca bản 1 (`docs/scoreboard/cases/v1.json`), một repo mới và chính k
 nay» là `asksOwner` với mọi luật của nó; «chế độ văn bản» là bộ dò của cơ chế 5, ở bốn chỗ. Dòng lời commit kết bằng dấu hỏi:
 đếm trên tối đa 5000 commit gần nhất.
 
-| Repo                         | Tuyến                    | Bộ dò hôm nay, ở `wiki/` và mã                                                                                                                                                                                                                                                                                                                    | Chế độ văn bản, bốn chỗ      | Lời commit kết bằng «?»  | Khi lên bản mới                                                            |
-| ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------ | -------------------------------------------------------------------------- |
-| ứng dụng mẫu (ca a, b, e)    | new                      | 0                                                                                                                                                                                                                                                                                                                                                 | 0                            | không đo (repo dựng mới) | lớp mặc định; không lời cũ                                                 |
-| CRM (ca c)                   | adopt, gốc workspace     | 0. Ngoài bốn chỗ: 82 dòng «chờ chủ kho quyết», «hỏi chủ kho»: 54 ở bộ nghiệm thu (`_acceptance/`, `.acceptance-runs/`), 26 ở `docs/`, 2 ở thư mục skill; kênh của công cụ khác, không quét                                                                                                                                                        | 0                            | 0                        | lời cũ ở nhánh gốc không đỏ                                                |
-| Inventory (ca d)             | upgrade từ 0.112.0       | 4 ở `wiki/decisions/` và `wiki/log`: «Chủ kho chưa chốt điều này», «chủ kho chưa quyết», «chờ chủ kho xác nhận» hai lần                                                                                                                                                                                                                           | 0 (không ở `wiki/entities/`) | 0                        | không đỏ; lên bản là nhánh lên bản, không quét                             |
-| floorplanstudio (ca f, 31.1) | new hay adopt            | 0                                                                                                                                                                                                                                                                                                                                                 | 0                            | 1                        | như ứng dụng mẫu                                                           |
-| design-assembly (kho này)    | dùng plugin cho chính nó | 86 ở `wiki/` và `src/` của nhánh gốc; nhánh này thêm 26 (dòng trạng thái «chờ chủ repo duyệt», câu trích của các ca). Chế độ văn bản trên cả `wiki/`: 20 ở nhánh gốc, mọi câu là mô tả («chủ repo chưa chốt» như một điều kiện) ở `wiki/decisions/`, `wiki/specs/`, `wiki/log.md`; nhánh này thêm 13, đều là câu trích của các ca trong trang này | 0                            | 0                        | nhánh của kho này phần lớn sửa plugin, không là nhánh dựng màn: không quét |
+| Repo                         | Tuyến                    | Bộ dò hôm nay, ở `wiki/` và mã                                                                                                                                                                                                                                                                                                                    | Chế độ văn bản, bốn chỗ      | Lời commit kết bằng «?»  | Khi lên bản mới                                                                                                                      |
+| ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| ứng dụng mẫu (ca a, b, e)    | new                      | 0                                                                                                                                                                                                                                                                                                                                                 | 0                            | không đo (repo dựng mới) | lớp mặc định; không lời cũ                                                                                                           |
+| CRM (ca c)                   | adopt, gốc workspace     | 0. Ngoài bốn chỗ: 82 dòng «chờ chủ kho quyết», «hỏi chủ kho»: 54 ở bộ nghiệm thu (`_acceptance/`, `.acceptance-runs/`), 26 ở `docs/`, 2 ở thư mục skill; kênh của công cụ khác, không quét                                                                                                                                                        | 0                            | 0                        | lời cũ ở nhánh gốc không đỏ                                                                                                          |
+| Inventory (ca d)             | upgrade từ 0.112.0       | 4: «còn chờ chủ kho duyệt» (`wiki/decisions/0013`), «bày cho chủ kho chọn» (`0023`), «chờ chủ kho xác nhận» hai lần (`wiki/log`). Chế độ văn bản trên cả `wiki/`: cũng 4, khác câu: «Chủ kho chưa chốt điều này» (`0034`), «chủ kho chưa quyết» (`0066`), «chờ chủ kho xác nhận» hai lần                                                          | 0 (không ở `wiki/entities/`) | 0                        | không đỏ; lên bản là nhánh lên bản, không quét                                                                                       |
+| floorplanstudio (ca f, 31.1) | new hay adopt            | 0                                                                                                                                                                                                                                                                                                                                                 | 0                            | 1                        | như ứng dụng mẫu                                                                                                                     |
+| design-assembly (kho này)    | dùng plugin cho chính nó | 86 ở `wiki/` và `src/` của nhánh gốc; nhánh này thêm 26 (dòng trạng thái «chờ chủ repo duyệt», câu trích của các ca). Chế độ văn bản trên cả `wiki/`: 20 ở nhánh gốc, mọi câu là mô tả («chủ repo chưa chốt» như một điều kiện) ở `wiki/decisions/`, `wiki/specs/`, `wiki/log.md`; nhánh này thêm 13, đều là câu trích của các ca trong trang này | 0                            | 0                        | nhánh của kho này phần lớn sửa plugin, không là nhánh dựng màn: không quét; mã nguồn `plugins/design-assembly/**` không bao giờ quét |
 
 Ở CRM và Inventory, «chủ kho» là chủ repo («kho» là kho mã), và các trang đề bài của chính họ hỏi chủ kho bằng chữ: đó là
 cách làm của công cụ khác trong repo ấy, nên cơ chế 5 không quét `docs/` hay thư mục của bộ nghiệm thu (M5). Chú thích mà
@@ -312,9 +314,26 @@ which …` thêm vào một tệp `.tsx`; «Chiến dịch Đã kết thúc có 
 
 12. **Năm dòng mức nặng giữ mở, thu hẹp.** `decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
     `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`, `new-kind-decided-at-gate-trusts-written-words`
-    vẫn mở, mức nặng, `plan: keep`; ghi chú của mỗi dòng thu hẹp về điều còn lại (lời viết qua lệnh ở lớp mặc định, khoá không
-    đòi chạm, chạm không đọc, khoá đầu, bản chép công cụ) và dẫn bài kiểm của tiêu chí 1 hay 4 cho phần đã chặn (M10).
+    vẫn mở, mức nặng, `plan: keep`; ghi chú của mỗi dòng thu hẹp về điều còn lại (lời viết qua lệnh ở lớp mặc định, tệp lời đáp tác tử
+    viết tay với dấu tự tính, khoá không đòi chạm, chạm không đọc, khoá đầu, bản chép công cụ) và dẫn bài kiểm của tiêu chí 1 hay 4 cho phần đã chặn (M10).
     `filed-mark-is-no-signature` không đổi.
+
+### Cách đọc ba dòng «xong khi»
+
+Duyệt đề bài là nhận cách đọc này, và commit ghi lời duyệt đổi chữ của các dòng «xong khi» một và hai ở
+`docs/plan/plan.json` cho khớp.
+
+- **Dòng một** («Bài kiểm cho thấy một lời đáp do tác tử viết bị từ chối») đọc là: lời tác tử viết tay vào sổ, không qua
+  lệnh và không có tệp lời đáp có dấu, bị từ chối (tiêu chí 1). Nó không chứng tác tử không viết được lời đáp: ở lớp mặc
+  định tác tử gọi `decide` đứng tên anh, hay tự tính dấu, thì lời vẫn qua. Mục 28.1 hỏi «một kênh mà tác tử không viết
+  được»; chỉ lớp ký với khoá đòi chạm, và anh đọc trước khi chạm, tới gần điều ấy (tiêu chí 4). Gạch M2 thì giai đoạn đóng
+  mà không đạt mục 28.1 như chữ của nó, và dòng một chỉ chứng phần lời viết tay.
+- **Dòng hai** («Một câu gửi chủ repo viết ngoài kênh câu hỏi (trang wiki, CONTEXT.md, chú thích mã) làm cổng đỏ») đọc là:
+  trên nhánh dựng màn hay thiết lập, một câu nêu chủ repo cùng một chữ chờ quyết, mà nhánh viết vào `wiki/entities/`,
+  `CONTEXT.md`, chú thích mã hay lời commit, làm cổng đỏ (tiêu chí 6). Không đỏ: «Chủ kho chưa chốt điều này» viết vào
+  `wiki/decisions/` (như `wiki/decisions/0034…:54` của Inventory), một câu hỏi trên nhánh không chạm sổ màn, sổ cấu trúc
+  hay hàng chờ, và một câu hỏi không nêu chủ repo ngoài lời commit (M5, M6, M7).
+- **Dòng ba** đọc đúng như chữ (tiêu chí 11).
 
 ### Lát answers-kept-in-the-ledger
 
@@ -449,7 +468,7 @@ Không câu nào chờ anh ngoài lời duyệt đề bài.
 Mỗi điều nêu cơ chế nó chạm. M1 không độc lập: gạch M1 thay cơ chế 1 đến 4. Các điều khác gạch riêng được.
 
 - **M1. Hai lớp: dấu của lệnh ở mọi repo, chữ ký chỉ ở repo anh bật** (cơ chế 1 đến 4). Vì: lớp mặc định chặn mọi lời viết
-  tay mà không tốn của anh lần có mặt nào, và không repo nào kẹt sau khi lên bản; chữ ký chỉ thêm được điều gì khi khoá đòi
+  tay (trừ khi tác tử tự tính dấu) mà không tốn của anh lần có mặt nào, và không repo nào kẹt sau khi lên bản; chữ ký chỉ thêm được điều gì khi khoá đòi
   chạm và anh đọc, nên nó là lựa chọn của anh, không là mặc định. Gạch M1 thì về bản đầu của đề bài: một lớp, chữ ký bắt buộc ở
   mọi repo; repo chưa ghi khoá không ghi được lời nào; mọi bản sao của lượt đo phải ghi khoá; cột «khoá đòi chạm» của bảng ở mục
   Intent áp cho mọi repo.
@@ -468,9 +487,9 @@ Mỗi điều nêu cơ chế nó chạm. M1 không độc lập: gạch M1 thay 
   chưa chốt» như một điều kiện: 20 dòng ở nhánh gốc của kho này, 4 ở Inventory); `docs/` và bộ nghiệm thu là kênh của công cụ khác (82 dòng
   ở CRM). Sai khi: anh muốn cổng đỏ cả ở trang đề bài trong `docs/`, như ca Inventory 26.6; khi ấy mọi nhánh dựng màn của CRM có
   trang đề bài hỏi chủ kho sẽ đỏ.
-- **M6. Chỉ quét nhánh dựng màn hay thiết lập** (cơ chế 5). Vì: câu ngoài kênh đã thấy đều ở lượt dựng màn; nhánh sửa plugin
-  của kho này có chú thích như «ask the owner of the repository to confirm» trong mã nguồn của chính plugin. Sai khi: anh muốn
-  mọi nhánh bị quét; khi ấy nhánh sửa `waiting.mjs` của kho này đỏ vì chú thích của nó.
+- **M6. Chỉ quét nhánh dựng màn hay thiết lập** (cơ chế 5). Vì: câu ngoài kênh đã thấy đều ở lượt dựng màn; nhánh khác (sửa
+  mã, sửa tài liệu) hay tả quy trình bằng chính những chữ ấy trong lời commit và chú thích. Sai khi: anh muốn mọi nhánh bị quét;
+  khi ấy một nhánh sửa mã có lời commit «… chủ repo chưa chốt …» như một điều kiện cũng đỏ, và người viết phải viết lại câu.
 - **M7. Trạng thái duyệt không là câu hỏi; chế độ văn bản hẹp hơn danh sách** (cơ chế 5). Bỏ «duyệt, approve, review», «to be
   confirmed, TBC» (không nêu chủ repo), «hỏi chủ …», và dòng kết bằng dấu hỏi trừ ở lời commit; `--chosen` giữ mọi luật như
   hôm nay. Vì: «chờ chủ repo duyệt» là quy trình của repo, và các luật ấy bắt 66 trong 86 dòng ở nhánh gốc của kho này mà

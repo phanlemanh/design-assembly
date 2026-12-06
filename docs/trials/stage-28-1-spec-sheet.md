@@ -19,18 +19,30 @@ vào trang đề bài, vào thân commit, và viết tay vào hàng chờ. Ngư�
   `CONTEXT.md`, chú thích mã hay lời commit làm cổng đỏ, nêu tệp và dòng. Câu đã có từ trước không đỏ; dòng trạng thái như
   «chờ chủ repo duyệt» không là câu hỏi; chú thích do plugin viết không bị quét, nên lên bản mới không đỏ.
 
+## Đề bài đọc kế hoạch thế nào
+
+Duyệt đề bài là nhận cách đọc này; commit ghi lời duyệt sửa chữ hai dòng «xong khi» trong kế hoạch cho khớp.
+
+- Dòng «xong khi» hai được đọc hẹp hơn chữ của kế hoạch: chỉ trên nhánh dựng màn hay thiết lập, chỉ ở `wiki/entities/`,
+  `CONTEXT.md`, chú thích mã và lời commit, và chỉ câu nêu chủ repo cùng một chữ chờ quyết. «Chủ kho chưa chốt điều này»
+  viết vào `wiki/decisions/`, hay một câu hỏi trên nhánh không dựng màn, vẫn xanh.
+- Dòng «xong khi» một chứng rằng lời tác tử viết tay vào sổ bị từ chối; nó không chứng tác tử không viết được lời đáp. Mục
+  28.1 hỏi «một kênh mà tác tử không viết được»: chỉ lớp ký với khoá đòi chạm, và anh đọc trước khi chạm, tới gần điều ấy.
+  Gạch M2 (chỉ lớp mặc định) thì giai đoạn đóng mà không đạt mục 28.1 như chữ của nó.
+
 ## Hai lớp, và giá của mỗi lớp
 
 Tác tử chạy dưới tài khoản máy của anh, với git và GitHub của anh, nên trên một máy chỉ một thứ tách tay anh khỏi tay nó: anh
 có mặt, và anh đọc. Vì thế đề bài có hai lớp.
 
-- **Lớp mặc định, ở mọi repo: anh không làm thêm gì.** Chặn mọi lời viết tay. Không chặn một tác tử gọi chính lệnh `decide`
+- **Lớp mặc định, ở mọi repo: anh không làm thêm gì.** Chặn mọi lời viết tay, trừ khi tác tử tự tính dấu. Không chặn một tác tử gọi chính lệnh `decide`
   đứng tên anh, như người chạy lượt đo đã làm ở 26.4, 26.6 và 26.7.
 - **Lớp ký, chỉ ở repo anh tự bật** bằng cách ghi một khoá của anh (một nhánh chỉ có khoá, anh tự gộp). Từ đó cổng của repo
   ấy đòi chữ ký trên mỗi tệp lời đáp. Với khoá thường, tác tử trên máy anh vẫn ký được: lớp này chỉ thêm việc chặn lời từ nơi
   không có khoá. Với khoá đòi chạm (khoá bảo mật, vân tay), nó chặn được tác tử **chỉ khi anh đọc tệp lời đáp rồi mới chạm**:
   chạm mà không đọc thì lời tác tử viết vẫn qua, và tác tử có thể xin chữ ký lúc anh tưởng chạm cho việc khác. Giá: một lần chạm
-  mỗi tờ anh đáp, đúng lúc lệnh của tác tử đang chờ, và một lần mỗi lệnh ghi lời ở cổng phạm vi của delivery-loop.
+  mỗi tờ anh đáp, đúng lúc lệnh của tác tử đang chờ, và một lần mỗi lệnh `structure-record --said`: ở cổng phạm vi của delivery-loop, và khi người dựng màn ghi lời anh về
+  cách bày màn qua lệnh ấy, như trang luật dặn (một lần mỗi việc cho cả repo, thêm một lần mỗi hàng riêng của một thực thể).
 - **Lượt đo**, cả lượt cuối 31 (năm ca × hai bản = mười bản sao), chạy lớp mặc định: anh không ghi khoá, không chạm lần nào.
 
 Điều không lớp nào làm được trên một máy: một nhánh sửa chính bản chép công cụ của cổng thì cổng nói gì cũng được (`status`
