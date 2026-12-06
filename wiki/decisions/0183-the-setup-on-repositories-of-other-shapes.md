@@ -25,7 +25,7 @@ sources:
 ## Status
 
 Đã quyết, 2026-12-06, mục 27.3, PR 302, plugin 0.129.0. Phạm vi là gạch 27.3 của đề bài 0030, chủ repo đã duyệt ngày 2026-12-06.
-Những điều dưới đây ngoài chữ của đề bài là lựa chọn của máy khi dựng; chủ repo gạch được.
+Những điều dưới đây ngoài chữ của đề bài là lựa chọn của máy khi dựng; chủ repo gạch được. **Chủ repo, cùng ngày: «Giữ như máy chọn»**, đáp câu «Ở bản sao nông, anh giữ «chưa tới» kèm lời «không biết được» như máy chọn, hay theo đúng đề bài?».
 
 ## Context
 
@@ -75,7 +75,7 @@ Bài kiểm cho thấy bốn chỗ hỏng thật:
   không có tệp ấy mới là không có, còn cây có mà không đọc được thì báo lỗi kèm lời git. Ba chỗ dùng nó: `atBase` của
   `branchFacts`, `intakeAtBase` của `choose-first.mjs`, và hàm sinh đôi ở `release-notes.mjs` (ghi chú phát hành và các
   luật ở gốc nhánh).
-- **Máy chọn: P6 giữ ba trạng thái.** Ở bản sao nông hay thiếu phần, phép kiểm hỏng vì thiếu lịch sử không bị đếm là hỏng.
+- **Máy chọn, chủ repo giữ: P6 giữ ba trạng thái.** Ở bản sao nông hay thiếu phần, phép kiểm hỏng vì thiếu lịch sử không bị đếm là hỏng.
   P6 nói «whether the gate passes cannot be told», nêu số phép kiểm và lời git, và vẫn là «chưa tới» (không nhận là tới),
   đúng như P7 đã làm cho dấu bản bản sao không giữ. Chữ đề bài «nói nó không biết được thay vì "chưa tới"» được đọc là thay
   lời «N check(s) fail» bằng lời «không biết được», nêu phép kiểm đầu tiên cùng lý do của chính nó; thêm một trạng thái thứ tư sẽ đổi bộ ba trạng thái của đề bài 0025 và
@@ -98,4 +98,4 @@ Bài kiểm cho thấy bốn chỗ hỏng thật:
   mọi tuyến (bài kiểm bắt được lỗi thật: ở tuyến «nothing» lệnh đã ghi `.claude/settings.json` và `design/decisions.yaml`
   rồi mới từ chối); nhánh `--default-branch` lạ bị từ chối; dòng `compares with:`; P6 nêu đúng lý do của phép kiểm đầu tiên;
   `decide` nhắm vào một gói ghi ở gốc. Gác lại: `waitingIdsAt` coi danh sách chờ dùng chung không đọc được ở gốc nhánh là
-  không có. Điều P6 «chưa tới» kèm lời «không biết được» so với chữ đề bài 0030 chờ chủ repo.
+  không có. Điều P6 «chưa tới» kèm lời «không biết được» so với chữ đề bài 0030: chủ repo đáp «Giữ như máy chọn», 2026-12-06.
