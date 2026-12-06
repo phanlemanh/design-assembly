@@ -39,9 +39,10 @@ Máy viết ngày 2026-12-06 cho mục 27.1. **Chủ repo duyệt cùng ngày: �
 
 Sửa ngày 2026-12-06 ở mục 27.5, theo ba chỗ đỏ của lượt thử 27.4: lệnh kiểm của ca c ở bảng của cơ chế 3 đặt một địa chỉ
 giả cho `DATABASE_URL` (đoạn «Đổi ngày 2026-12-06» ở cơ chế 3); khối plugin ghi vào tệp đã có theo cách thụt lề của tệp ấy
-([0184](../decisions/0184-the-setup-keeps-the-repositorys-formatter-and-rules.md)); các tệp công cụ đọc lịch sử git là ba tệp
-của các bản 0.109.0 đến 0.128.0, và lượt chạy lại ca Inventory đi từ `850d9037` (0.112.0) theo lời chủ repo «Theo bản
-đang đứng» (ghi chú ở tiêu chí 12).
+([0184](../decisions/0184-the-setup-keeps-the-repositorys-formatter-and-rules.md)); các tệp công cụ đọc lịch sử git là tập mà
+luật của Inventory ở 0.112.0 ghim (các bản 0.109.0 đến 0.121.x phát đúng tập ấy; 0.122.0 đến 0.128.0 còn có thêm
+`release-notes.mjs`), và lượt chạy lại ca Inventory đi từ `850d9037` (0.112.0) theo lời chủ repo «Theo bản đang đứng» (ghi
+chú ở tiêu chí 12).
 
 ## Intent
 

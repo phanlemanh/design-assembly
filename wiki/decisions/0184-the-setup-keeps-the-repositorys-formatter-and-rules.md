@@ -56,11 +56,14 @@ Bài kiểm đỏ trước khi có mã: năm trên bảy bài của chỗ 1 và 
 **Mỗi khối plugin ghi vào một tệp đã có theo cách thụt lề của chính tệp ấy.** Với stylesheet, cả khối độ dài
 (`scripts/lengths.mjs`) lẫn khối sinh ra (`applyBlock` ở `templates/tools/design-assembly/theme.mjs`): `indentOf` đọc một
 bậc thụt lề từ các dòng của tệp, bỏ qua các khối của plugin và mọi chú thích; dòng thụt lề đầu tiên bắt đầu bằng tab thì là
-tab, không thì là số dấu cách ít nhất mà một dòng thụt lề có; tệp không có dòng thụt lề nào thì hai dấu cách như trước.
-Khối dựng ở hai dấu cách một bậc rồi được nói lại theo bậc ấy (`inIndent`). Cùng tệp thì cùng chữ; khối 0.129.0 viết bằng
-dấu cách trong tệp tab được viết lại bằng tab. Cổng (`check.mjs`, phép `generated`) so khối với khối dựng lại theo cùng cách
-thụt lề của stylesheet, nên cổng vẫn xanh trên tệp tab. Tệp JSON đã theo cách thụt lề của tệp từ trước (`json-merge.mjs`),
-không đổi.
+tab, không thì là số dấu cách ít nhất, từ hai trở lên, mà một dòng thụt lề có (một dòng lạc một dấu cách không định bậc);
+tệp không có dòng thụt lề nào thì hai dấu cách như trước. Khối dựng ở hai dấu cách một bậc rồi được nói lại theo bậc ấy
+(`inIndent`). Cùng tệp thì cùng chữ; khối 0.129.0 viết bằng dấu cách trong tệp tab được viết lại bằng tab. Cổng
+(`check.mjs`, phép `generated`) so khối với khối dựng lại theo cách thụt lề của chính tệp stylesheet, không của các tệp nó
+`@import` (`loadStyles` trả thêm `sheet`, chữ của riêng tệp ấy), nên hướng dẫn và cổng đọc cùng một chỗ và cổng vẫn xanh trên
+tệp tab. Nâng bản (`scripts/upgrade.mjs`) nói lại khối sinh ra mà một bản trước 0.130.0 đã viết bằng hai dấu cách theo cách
+thụt lề của tệp, chỉ đổi khoảng trắng (`withBlockIndented`); khối đã đúng thì để nguyên. Tệp JSON đã theo cách thụt lề của
+tệp từ trước (`json-merge.mjs`), không đổi.
 
 **Lệnh kiểm của ca CRM tự đặt một địa chỉ giả.** Bảng ở cơ chế 3 của đề bài 0030 nay ghi cho ca c
 `DATABASE_URL=postgresql://unused.invalid/none` trước cả `bun run lint` lẫn `bun run check-types`, và `bun install` với biến
@@ -69,13 +72,16 @@ của phiên vẫn để trống hai biến như tiêu chí 12 đòi. Plugin kh�
 `sh -c`, nên phép gán đứng đầu phần có hiệu lực cho đúng phần ấy, và lời commit đã giữ nguyên lệnh; một bài kiểm giữ điều
 ấy.
 
-**Các tệp công cụ đọc lịch sử git là ba tệp của các bản 0.109.0 đến 0.128.0, và giữ nguyên từ nay**: `owner-calls.mjs`,
-`choose-first.mjs` và `structure-first.mjs` (chủ repo: «Theo bản đang đứng»). `choose-first.mjs` lại tự đọc tệp ở gốc nhánh
+**Các tệp công cụ đọc lịch sử git là tập mà luật của Inventory ở 0.112.0 ghim**: `owner-calls.mjs`, `choose-first.mjs` và
+`structure-first.mjs` (chủ repo: «Theo bản đang đứng»). Các bản 0.109.0 đến 0.121.x phát đúng tập ấy; các bản 0.122.0 đến
+0.128.0 còn có thêm `release-notes.mjs` đọc lịch sử (commit `8d5cab2`), tới 0.129.0 thì thôi. `choose-first.mjs` lại tự đọc tệp ở gốc nhánh
 bằng `git show` như trước 0.129.0; điều git không đưa được vẫn qua `fileAtBase`, nơi phân biệt tệp không có với tệp không đọc
 được. Một bài kiểm của plugin (`tests/test-setup-red-points-27-4.mjs`) giữ đúng tập ấy trên mọi tệp công cụ được phát, bằng
 một bộ phân loại dòng như `readsHistory` của Inventory, nên một lần dời việc đọc sau này đỏ ở kho này, không ở repo của người
-dùng. Việc đọc mới đặt vào một trong ba tệp ấy. Lý do: repo thật đang đứng ở 0.112.0, và một repo có thể ghim các tệp của
-plugin trong luật của chính nó; thiết lập và nâng bản không được làm đỏ luật của repo, nên tập ấy phải đứng yên qua các bản.
+dùng. Lý do: repo thật đang đứng ở 0.112.0, và một repo có thể ghim các tệp của plugin trong luật của chính nó; thiết lập
+và nâng bản không được làm đỏ luật của repo. Lời chủ repo chọn luật Inventory đang đứng cho lần này; nó không phải một luật
+«từ nay về sau». Giữ tập ấy đứng yên qua các bản sau, việc đọc mới đặt vào một trong ba tệp, là lựa chọn của máy, bài kiểm
+trên giữ nó; chủ repo có thể gạch.
 Lượt chạy lại ca Inventory của 27.4 đi từ `850d9037`. Nâng từ 0.76.0 vẫn được chứng bằng bộ thử của mục 27.2
 (`tests/test-upgrade-from-released.mjs`); ở 0.76.0 luật của Inventory kê hai tệp, nên một repo ở 0.76.0 có luật như thế phải tự
 sửa danh sách khi nâng, như chính Inventory đã làm khi lên 0.109.0.

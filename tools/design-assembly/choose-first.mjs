@@ -56,10 +56,11 @@ const fileOf = (value) => (words(value) ? path.posix.normalize(words(value)) : n
 // The intake ledger at the base, in whichever shape it was kept there: one file, or one file per
 // block beside a shared part. Null where the base has neither. A file the base has that git cannot
 // read, as in a partial clone read with nothing fetched, is thrown, never taken as missing.
-// This file reads the history itself, as releases 0.109.0 to 0.128.0 did: a repository may pin the
-// tool files that read git history in a rule of its own (Inventory's AC-7 lists this one), so the
-// set stays the same across releases (decision 0184). What git cannot show goes to `fileAtBase`,
-// which tells an absence from a file it cannot read.
+// This file reads the history itself, as it did from 0.109.0 to 0.128.0: it is one of the set of
+// tool files that read git history which Inventory's rule at 0.112.0 pins (AC-7; shipped 0.109.0 to
+// 0.121.x, while 0.122.0 to 0.128.0 also had release-notes.mjs). Keeping that set from here on is
+// the machine's choice, which the owner can strike (decision 0184). What git cannot show goes to
+// `fileAtBase`, which tells an absence from a file it cannot read.
 function intakeAtBase(git, base, file) {
   const show = (name) => {
     const shown = git("show", `${base}:./${name}`);

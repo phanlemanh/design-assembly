@@ -48,3 +48,7 @@ tests 2, pass 1, fail 1
 ✖ the shipped tool files that read git history are exactly those releases 0.109.0 to 0.128.0 had
   the reading files are owner-calls.mjs and structure-first.mjs; choose-first.mjs is missing: 0.129.0 moved its read
   into fileAtBase of owner-calls.mjs (the same red as Inventory's own rule at 850d9037, «danh sach khong cu»)
+
+# After the review of PR 304 the test above is named «the shipped tool files that read git history are exactly the set
+# Inventory's rule at 0.112.0 pins»: 0.122.0 to 0.128.0 also had release-notes.mjs reading, so «those 0.109.0 to 0.128.0
+# had» was not exact. Its body is unchanged. The review's own red run is in item-27-5-review-tests-red-run.txt.

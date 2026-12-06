@@ -851,10 +851,10 @@
     },
     {
       "version": "0.130.0",
-      "templates": "639aa7adb179f0101b03c74e49da5fe023e87444",
-      "scripts": "eeea14fe7115541bf0a91659ca3cdd52bdde2c3a",
-      "tool": "aec87a2270931a1679f4cd65656faf19f82c0d55",
-      "note": "The red points of the setup trial 27.4 (item 27.5). The lengths block and the generated block are written into a stylesheet in its own indentation, tabs or its width of spaces, read from its own lines with the plugin's blocks and comments left out (two spaces where no line is indented), so the repository's formatter finds nothing to change; a block 0.129.0 wrote in spaces into a stylesheet of tabs is written again in tabs, and the gate compares the generated block in the same indentation. choose-first.mjs reads the intake ledger at the base itself again, so the tool files that read git history are again owner-calls.mjs, choose-first.mjs and structure-first.mjs, as 0.109.0 to 0.128.0 had them and as a repository's own rule may pin them; a test holds that set."
+      "templates": "4cf4bee2fd012bdfdbdf31983026278aca314d9d",
+      "scripts": "7b536ea41db9b31565ba2a676c9e535cf1f071db",
+      "tool": "a391d33b59aad0f7a376db0201dafae3e523a6af",
+      "note": "The red points of the setup trial 27.4 (item 27.5). The lengths block and the generated block are written into a stylesheet in its own indentation, tabs or its width of spaces, read from its own lines with the plugin's blocks and comments left out (two spaces where no line is indented), so the repository's formatter finds nothing to change; a block 0.129.0 wrote in spaces into a stylesheet of tabs is written again in tabs, and the gate compares the generated block in the same indentation. The gate reads the indentation from the stylesheet file alone, not from the files it imports, as the guide does; an upgrade says a generated block an earlier release wrote in two spaces again in the stylesheet's own indentation, whitespace only; a stray line of one space does not set the width. choose-first.mjs reads the intake ledger at the base itself again, so the tool files that read git history are owner-calls.mjs, choose-first.mjs and structure-first.mjs, the set Inventory's rule at 0.112.0 pins (shipped 0.109.0 to 0.121.x; 0.122.0 to 0.128.0 also had release-notes.mjs); a test holds that set."
     }
   ]
 }

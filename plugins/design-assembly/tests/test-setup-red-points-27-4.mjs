@@ -4,10 +4,10 @@
 // with tabs, and its Biome turned `bun run lint` red after the setup). Two: a part of the check
 // that gives itself an environment variable (`NAME=value command`, as case c of spec 0030 now runs
 // `bun run check-types` with a placeholder DATABASE_URL) runs with it, and the commit keeps the
-// command as given. Three: the shipped tool files that read git history are the ones releases
-// 0.109.0 to 0.128.0 had, so a repository that pins them in a rule of its own (Inventory's AC-7, at
-// 0.112.0) keeps it green on an upgrade. Every repository is a fixture in a temporary folder; the
-// network is unreachable.
+// command as given. Three: the shipped tool files that read git history are the set Inventory's
+// rule at 0.112.0 pins (shipped 0.109.0 to 0.121.x; 0.122.0 to 0.128.0 also had release-notes.mjs),
+// so a repository that pins them in a rule of its own (Inventory's AC-7) keeps it green on an
+// upgrade. Every repository is a fixture in a temporary folder; the network is unreachable.
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -183,12 +183,13 @@ test("a part of the check that sets an environment variable for itself runs with
 
 // ---- three: the tool files that read git history ----------------------------------------------------
 
-// The shipped tool files that read git history, as releases 0.109.0 to 0.128.0 had them and as the
-// rule of a real repository pins them: Inventory's tests/ci-ban-sao-nong.test.ts (AC-7) at 850d9037,
-// where it stands on 0.112.0, lists exactly these with their fall-back, and fails both ways: a file
-// that reads and is not listed, and a listed file that no longer reads. The owner's word of
-// 2026-12-06 («Theo bản đang đứng»): the set stays this from here on; a new reader goes into one of
-// these files.
+// The shipped tool files that read git history, as the rule of a real repository pins them:
+// Inventory's tests/ci-ban-sao-nong.test.ts (AC-7) at 850d9037, where it stands on 0.112.0, lists
+// exactly these with their fall-back, and fails both ways: a file that reads and is not listed, and
+// a listed file that no longer reads. Releases 0.109.0 to 0.121.x shipped this set; 0.122.0 to
+// 0.128.0 also had release-notes.mjs reading. The owner chose on 2026-12-06 to keep to that rule
+// («Theo bản đang đứng»). Keeping the set the same from here on, a new reader going into one of
+// these files, is the machine's choice, held by this test; the owner can strike it (decision 0184).
 const READS_HISTORY = ["choose-first.mjs", "owner-calls.mjs", "structure-first.mjs"];
 const TOOL = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -223,7 +224,7 @@ test("the classifier reads a line as Inventory's rule does", () => {
   assert.equal(readsHistory(`${g}("ls-tree", "--name-only", base)`), false);
 });
 
-test("the shipped tool files that read git history are exactly those releases 0.109.0 to 0.128.0 had", () => {
+test("the shipped tool files that read git history are exactly the set Inventory's rule at 0.112.0 pins", () => {
   const reading = filesUnder(TOOL)
     .filter((file) => readFileSync(file, "utf8").split("\n").some(readsHistory))
     .map((file) => path.relative(TOOL, file))

@@ -28,6 +28,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { gateProblems, ledgerView, readState } from "../templates/tools/design-assembly/check.mjs";
 import { loadStyles } from "../templates/tools/design-assembly/styles.mjs";
+import { withBlockIndented } from "../templates/tools/design-assembly/theme.mjs";
 import { regenerated as columnsNow } from "../templates/tools/design-assembly/columns.mjs";
 import { regenerated as componentsNow } from "../templates/tools/design-assembly/components.mjs";
 import { newerLedgers } from "../templates/tools/design-assembly/contract.mjs";
@@ -258,7 +259,9 @@ function after(root, written) {
   // read as the gate reads it: the entry file as written, with its relative imports put in place.
   // An entry that imports the file its values name (the brand's colours, the dark mode) keeps them.
   if (state.stylesheet in written) {
-    state.css = loadStyles(root, state.stylesheet, written).css;
+    const styles = loadStyles(root, state.stylesheet, written);
+    state.css = styles.css;
+    state.sheet = styles.sheet;
   }
   // A check the theme written now adds reads its folder of source, which the state on disk did not.
   for (const check of Object.values(state.theme?.checks ?? {}).flat()) {
@@ -458,6 +461,13 @@ export async function upgradePlan(root, accept = {}) {
     }),
   ).filter(([file, content]) => soFar(file) !== content);
   for (const [file, content] of lengths) written[file] = content;
+  // A generated block a plugin before 0.130.0 wrote in two spaces into a stylesheet indented
+  // otherwise is said again in the stylesheet's own indentation, whitespace only, as the gate holds
+  // it now (the review of item 27.5). A block in it already is left as it is.
+  const indented = soFar(stylesheet);
+  if (indented !== null && withBlockIndented(indented) !== indented) {
+    written[stylesheet] = withBlockIndented(indented);
+  }
   // A check a newer tool holds under a row the repository already has, and the tool data lacks:
   // under ledger-shapes, the check of items taken down and the check that holds the choice, which
   // reads the intake ledger the row's other checks name. Said before it is written.

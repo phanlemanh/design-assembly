@@ -173,15 +173,13 @@ function ownLines(css) {
   return text.split("\n");
 }
 
-// The indentation one level takes in a stylesheet, read from its own lines, the plugin's blocks and
-// every comment left out (item 27.5: the CRM's library stylesheet is indented with tabs, and its
-// formatter turned red on a block in spaces): a tab where its first indented line starts with one,
-// else the fewest spaces an indented line has; two spaces where no line is indented. The same
-// stylesheet gives the same answer, whatever the plugin's blocks in it say.
-export function indentOf(css) {
+// The indentation one level takes in these lines, every comment left out: a tab where the first
+// indented line starts with one, else the fewest spaces an indented line has, a stray line of one
+// space aside; two spaces where no line is indented.
+function unitOf(lines) {
   const leads = [];
   let inComment = false;
-  for (const line of ownLines(css)) {
+  for (const line of lines) {
     const opensHere = /^\s*(\/\*|\*)/.test(line);
     if (!inComment && !opensHere) {
       const lead = /^[ \t]+(?=\S)/.exec(line)?.[0];
@@ -197,9 +195,18 @@ export function indentOf(css) {
   }
   if (leads.length === 0) return STEP;
   if (leads[0].startsWith("\t")) return "\t";
-  const widths = leads.filter((lead) => /^ +$/.test(lead)).map((lead) => lead.length);
+  const widths = leads
+    .filter((lead) => /^ +$/.test(lead))
+    .map((lead) => lead.length)
+    .filter((width) => width >= STEP.length);
   return widths.length === 0 ? STEP : " ".repeat(Math.min(...widths));
 }
+
+// The indentation one level takes in a stylesheet, read from its own lines, the plugin's blocks
+// left out (item 27.5: the CRM's library stylesheet is indented with tabs, and its formatter turned
+// red on a block in spaces). The same stylesheet gives the same answer, whatever the plugin's
+// blocks in it say.
+export const indentOf = (css) => unitOf(ownLines(css));
 
 // A block rendered two spaces a level, said again `unit` a level; the rest of each line as it was.
 export function inIndent(block, unit) {
@@ -209,6 +216,24 @@ export function inIndent(block, unit) {
 
 // A block as it stands in this stylesheet: in the stylesheet's own indentation.
 export const asIndentedIn = (css, block) => inIndent(block, indentOf(css));
+
+// A block said `from` a level, said again two spaces a level, as it is rendered.
+function outOfIndent(block, from) {
+  if (from === STEP) return block;
+  const lead = from === "\t" ? /^\t+/gm : new RegExp(`^(?:${from})+`, "gm");
+  return block.replace(lead, (run) => STEP.repeat(run.length / from.length));
+}
+
+// The stylesheet with its generated block said again in the stylesheet's own indentation,
+// whitespace only; as it was where it has no block or the block is in it already. A plugin before
+// 0.130.0 wrote the block in two spaces whatever the stylesheet used, and the gate now holds the
+// stylesheet's own (the review of item 27.5): an upgrade says such a block again.
+export function withBlockIndented(css) {
+  const block = readBlock(css);
+  if (block === null) return css;
+  const again = asIndentedIn(css, outOfIndent(block, unitOf(block.split("\n"))));
+  return again === block ? css : css.replace(block, () => again);
+}
 
 const values = adapterOf("values");
 
