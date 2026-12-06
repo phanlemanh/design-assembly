@@ -84,3 +84,8 @@ lệnh, lệnh làm hết.
 
 Một câu: **Duyệt đề bài 0030 với các điều máy chọn M1–M8?** Đáp «Duyệt» là duyệt đề bài cùng năm chỗ đổi hợp đồng và tám
 điều máy chọn ở trên. Muốn gạch một điều thì nêu số của nó, ví dụ «Duyệt, gạch M8».
+
+## Lời chủ repo
+
+2026-12-06, chủ repo đáp: «Duyệt». Đề bài 0030 được duyệt cùng năm chỗ đổi hợp đồng và tám điều máy chọn M1–M8, không
+gạch điều nào.

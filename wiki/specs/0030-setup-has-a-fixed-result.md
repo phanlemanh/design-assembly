@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Thiết lập có kết quả định sẵn — một lệnh, đầu vào khép kín, phiên chỉ trả lời câu hỏi, cùng đầu vào thì cùng commit
-status: draft
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -33,7 +33,7 @@ sources:
 
 # 0030 Thiết lập có kết quả định sẵn
 
-Máy viết ngày 2026-12-06 cho mục 27.1. Chờ chủ repo duyệt ([tờ duyệt](../../docs/trials/stage-27-1-spec-sheet.md)).
+Máy viết ngày 2026-12-06 cho mục 27.1. **Chủ repo duyệt cùng ngày: «Duyệt»**, đáp câu «Duyệt đề bài 0030 với các điều máy chọn M1–M8?» ([tờ duyệt](../../docs/trials/stage-27-1-spec-sheet.md)): đề bài, năm chỗ đổi hợp đồng và cả tám điều máy chọn M1–M8, không gạch điều nào. Lời duyệt không mở mục 27.2, 27.3 hay 27.4 trước: mỗi mục chạy theo kế hoạch.
 
 ## Intent
 
@@ -536,8 +536,7 @@ máy khai M1 đến M8, năm chỗ đổi hợp đồng ở mục Domain impact,
 
 ## Open questions
 
-Không câu nào chờ anh ngoài lời duyệt đề bài cùng năm chỗ đổi hợp đồng. Mọi điều còn lại máy chọn và khai dưới đây; anh
-gạch điều nào thì nêu số của nó.
+Đã đáp: «Duyệt», chủ repo, 2026-12-06: đề bài cùng năm chỗ đổi hợp đồng, và **M1 đến M8** như máy chọn, không gạch điều nào.
 
 ### Máy chọn và khai (anh gạch được)
 
