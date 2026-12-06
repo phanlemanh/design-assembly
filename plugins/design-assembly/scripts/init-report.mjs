@@ -130,6 +130,9 @@ export function report(result) {
     cardsLine(result.cards),
     commitLine(result.commit),
     ...inputsLines(result.inputs),
+    ...(result.compares_with
+      ? [`compares with: ${result.compares_with.branches.join(", ")}: ${result.compares_with.why}`]
+      : []),
     ...checkLines(result.check),
     ...wroteLines(result.check?.wrote),
     `route: ${result.route.name}, ${result.route.why}`,

@@ -82,7 +82,7 @@ import {
   tracked,
 } from "./setup-finish.mjs";
 import { floorSamplePlan } from "./floor-sample.mjs";
-import { defaultBranchProblem, setupInputs } from "./setup-inputs.mjs";
+import { defaultBranchProblem, guessedDefault, setupInputs } from "./setup-inputs.mjs";
 import { noteBefore, openSetup } from "./setup-journal.mjs";
 import { existingRowHeight, lengthsPlan, lengthsSet } from "./setup-lengths.mjs";
 import { setupBlueprint } from "./setup-foundation.mjs";
@@ -406,8 +406,9 @@ export function plan(root, { on = today(), flags = {} } = {}) {
   mergeSettings(SETTINGS, settingsText, []);
   mergeServers(SERVERS, serversText, []);
   const registries = registriesOf(flags);
-  // Asked before anything is written: the route lays its files before the registry goes in.
-  const noSettings = route.name === "nothing" ? null : registriesProblem(root, registries);
+  // Asked before anything is written, on every route: the setup lays its files before the
+  // registry goes in, so a refusal there would come after them.
+  const noSettings = registriesProblem(root, registries);
   if (noSettings) throw new Refusal(noSettings);
   const inGit = gitDirOf(root) !== null;
   const known = inGit ? openSetup(root) : null;
@@ -416,6 +417,9 @@ export function plan(root, { on = today(), flags = {} } = {}) {
   const unknownMain =
     inGit && setsUp && !known ? defaultBranchProblem(root, flags["--default-branch"]) : null;
   if (unknownMain) throw new Refusal(unknownMain);
+  // Where nothing names the default branch, the one the gate will take, said in the draft.
+  const guessed =
+    inGit && setsUp && !known ? guessedDefault(root, flags["--default-branch"]) : null;
   const upgrading = route.name === "upgrade";
   if (upgrading) upgradePreview(root);
   const machine = { probes: runProbes(caps.plugs), plugins: installedPlugins() };
@@ -492,6 +496,7 @@ export function plan(root, { on = today(), flags = {} } = {}) {
     check,
     changedBefore,
     inputs,
+    guessed,
     logKept: inGit && tracked(root, LOG),
     // The owner chooses the icon set before anything is built: its card is on the one sheet.
     asksIconSet: route.name === "new",
@@ -754,6 +759,7 @@ export function carryOut(planned, dryRun) {
       cards,
       commit,
       inputs: setsUp ? planned.inputs : null,
+      compares_with: planned.guessed ? { branches: planned.guessed, why: GUESSED } : null,
       check: planned.check
         ? {
             command: planned.check.command,
@@ -823,6 +829,10 @@ function forNextPerson(planned) {
     ...servers.map((entry) => nextOf({ get: [entry.way] }, "needs-sign-in")),
   ];
 }
+
+// Why the draft names the branch the gate will compare with: nothing else names it.
+const GUESSED =
+  "the remote names no default branch (origin/HEAD) and none was given with --default-branch, so the gate takes main or master, whichever git knows; if the default branch is another, run again with --default-branch NAME";
 
 // The default branch the session named, as an input says it; null where it named none.
 const givenBranch = (inputs) =>

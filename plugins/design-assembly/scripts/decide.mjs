@@ -90,7 +90,7 @@ import { principleOfRow } from "./principles.mjs";
 import { proposalAnswers, proposalLines, proposalsPart, proposeOf } from "./propose.mjs";
 import { status } from "./status.mjs";
 import { TOOL_COPY, VERSION } from "./stamp.mjs";
-import { toolPredates, upgradeFirst } from "./tool-knows.mjs";
+import { toolHome, toolPredates, upgradeFirst } from "./tool-knows.mjs";
 import { listLines, listsPart, markQuiet, READING, verdictsOf } from "./verdict.mjs";
 
 // What this command says to a person keeps the codes of the plugin's limits with the machine.
@@ -1948,7 +1948,9 @@ function main(args) {
   ) {
     return refuse("--by and --on say who answered and when; they go with --answers", USAGE);
   }
-  const root = call.target;
+  // A call aimed at one package of a workspace whose design folder is at its root works there: the
+  // folder where the tool's stamp is, as the version guards read it (item 27.3). Else the target.
+  const root = toolHome(call.target);
   const dryRun = call.flags["--dry-run"] === true;
   const only =
     call.flags["--only"] === undefined

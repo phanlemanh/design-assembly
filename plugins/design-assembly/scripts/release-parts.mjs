@@ -724,6 +724,15 @@ const historyProblems = (state) =>
     .map((facts) => facts?.problem)
     .filter((problem) => typeof problem === "string" && problem !== "");
 
+// The checks a shallow or partial clone cannot judge, in words: how many, and the first of them
+// with the reason that check itself gives (item 27.3). False where there is none.
+export function untoldLine(unjudged, unknowable, clone) {
+  if (unjudged.length === 0) return false;
+  const [first] = unjudged;
+  const reason = unknowable.find((problem) => first.problem.includes(problem)) ?? first.problem;
+  return `${unjudged.length} check(s) cannot be told in this ${clone} clone, first ${first.id}: ${reason}; nothing is fetched to read the history they need`;
+}
+
 export function gatePart(facts) {
   const { root, checks, theme } = facts;
   if (!existsSync(path.join(root, TOOL_COPY, "check.mjs"))) {
@@ -754,9 +763,7 @@ export function gatePart(facts) {
   const counted = checks.results.filter((result) => !waits(result) && !blind(result));
   const unjudged = checks.results.filter((result) => !waits(result) && blind(result));
   const failed = counted.filter((result) => result.problem !== null);
-  const untold =
-    unjudged.length > 0 &&
-    `${unjudged.length} check(s) cannot be told in this ${clone} clone, first ${unjudged[0].id}: ${unknowable[0]}; nothing is fetched to read the history they need`;
+  const untold = untoldLine(unjudged, unknowable, clone);
   if (failed.length > 0) {
     return missing("P6", [
       `${failed.length} check(s) fail, first ${failed[0].id}: ${failed[0].problem}`,

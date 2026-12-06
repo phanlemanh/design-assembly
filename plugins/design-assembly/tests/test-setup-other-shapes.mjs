@@ -7,12 +7,13 @@
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { env, execPath } from "node:process";
 import { after, test } from "node:test";
 
 import { TOOL_COPY, treeHash } from "../scripts/stamp.mjs";
+import { untoldLine } from "../scripts/release-parts.mjs";
 import { readChoice } from "../templates/tools/design-assembly/choose-first.mjs";
 import { notesFacts } from "../templates/tools/design-assembly/release-notes.mjs";
 import {
@@ -126,6 +127,18 @@ test("a workspace root: the same inputs give the same commit, and it holds every
   assert.ok(files.includes(OXLINT), files.join(", "));
 });
 
+test("a workspace root whose library keeps no settings file: --registry is refused before anything is written", () => {
+  const dir = workspace();
+  rmSync(path.join(dir, LIBRARY_SETTINGS));
+  const git = committed(dir);
+  const ran = init(dir, ["--starter", ...CHECK, ...REGISTRY, "--finish"]);
+  assert.equal(ran.status, 2, said(ran));
+  assert.match(ran.stderr, /Nothing was written/);
+  assert.equal(git("status", "--porcelain", "--untracked-files=all").stdout, "");
+  assert.equal(git("branch", "--show-current").stdout.trim(), "main");
+  assert.equal(git("rev-list", "--count", "--all").stdout.trim(), "1", "a commit was made");
+});
+
 test("a workspace root: a part of the check the setup turns red stops the commit", () => {
   const dir = workspace();
   // The repository's check, red once the library's settings name a registry.
@@ -181,6 +194,32 @@ function conventionHolds(dir) {
   assert.match(added.stderr, /not on the main branch/);
 }
 
+// The kinds of check that compare a branch with the default one (references/checks.md).
+const COMPARING = [
+  "decision-sheet",
+  "owner-calls",
+  "choose-first",
+  "release-notes",
+  "structure-first",
+];
+
+// Every check of the tool data that compares a branch names the default branch, so the gate needs
+// no origin/HEAD; and with the remote's HEAD taken away, as a checkout of continuous integration
+// has none, the gate is still green.
+function namedOnChecks(dir) {
+  const checks = Object.values(JSON.parse(text(dir, "design/theme.json")).checks ?? {}).flat();
+  const comparing = checks.filter((check) => COMPARING.includes(check?.kind));
+  assert.ok(comparing.length > 0, "no check compares a branch");
+  assert.deepEqual(
+    comparing.filter((check) => check.main !== DEFAULT).map((check) => check.kind),
+    [],
+    "a check that compares a branch does not name the default branch",
+  );
+  assert.equal(gitOf(dir)("remote", "set-head", "origin", "-d").status, 0);
+  const ran = gate(dir);
+  assert.equal(ran.status, 0, `${ran.stdout}\n${ran.stderr}`);
+}
+
 test("a default branch not named main, read from origin/HEAD: the draft says it, and the setup ends green", () => {
   const copies = twoClones(source(floorOnOnehub, DEFAULT), withFloorFont);
   const remote = gitOf(copies[0])("symbolic-ref", "--short", "refs/remotes/origin/HEAD");
@@ -192,7 +231,53 @@ test("a default branch not named main, read from origin/HEAD: the draft says it,
   assert.match(commit.message, new RegExp(`^Design-Assembly-Start: ${DEFAULT}$`, "m"));
   assert.match(commit.message, /^checked: .*design-assembly/m);
   assert.equal(gate(copies[0]).status, 0, gate(copies[0]).stdout);
+  namedOnChecks(copies[0]);
   conventionHolds(copies[0]);
+});
+
+test("the CRM's own case, a workspace root on onehub: the same commit twice, and the gate green without origin/HEAD", () => {
+  const copies = twoClones(source(workspace, DEFAULT));
+  const draft = init(copies[0], ["--starter", ...CHECK, ...REGISTRY, "--dry-run"]);
+  assert.match(draft.stdout, /^ {2}route: adopt$/m);
+  assert.match(draft.stdout, new RegExp(`^ {2}default-branch: ${DEFAULT}$`, "m"));
+  const { commit } = sameCommit(copies, REGISTRY);
+  assert.equal(commit.branch, SETUP_BRANCH);
+  assert.ok(commit.files.includes(LIBRARY_SETTINGS), commit.files.join(", "));
+  assert.ok(commit.files.includes("design/theme.json"), commit.files.join(", "));
+  namedOnChecks(copies[0]);
+});
+
+test("a default branch git does not know: refused before anything is written", () => {
+  const [dir] = twoClones(source(floorOnOnehub, DEFAULT), withFloorFont);
+  const git = gitOf(dir);
+  const ran = init(dir, ["--starter", ...CHECK, "--default-branch", "trunk", "--finish"]);
+  assert.equal(ran.status, 2, said(ran));
+  assert.match(ran.stderr, /--default-branch trunk is not a branch git knows/);
+  assert.equal(git("status", "--porcelain", "--untracked-files=all").stdout, "");
+  assert.equal(git("branch", "--show-current").stdout.trim(), DEFAULT);
+});
+
+test("no origin and a stale master beside onehub: the draft says which branch the gate compares with, and why", () => {
+  const [dir] = twoClones(source(floorOnOnehub, DEFAULT), (copy) => {
+    withFloorFont(copy);
+    const git = gitOf(copy);
+    assert.equal(git("remote", "remove", "origin").status, 0);
+    assert.equal(git("branch", "master").status, 0);
+  });
+  const draft = init(dir, ["--starter", ...CHECK, "--dry-run"]);
+  assert.notEqual(draft.status, 2, said(draft));
+  assert.match(draft.stdout, /^ {2}default-branch: none$/m);
+  assert.match(
+    draft.stdout,
+    /^compares with: master: the remote names no default branch \(origin\/HEAD\) and none was given with --default-branch/m,
+  );
+  assert.match(draft.stdout, /run again with --default-branch NAME/);
+  const json = JSON.parse(init(dir, ["--starter", ...CHECK, "--dry-run", "--json"]).stdout);
+  assert.deepEqual(json.compares_with.branches, ["master"]);
+  // Where the remote names it, the draft has nothing to add.
+  const [named] = twoClones(source(floorOnOnehub, DEFAULT), withFloorFont);
+  const plain = init(named, ["--starter", ...CHECK, "--dry-run"]);
+  assert.doesNotMatch(plain.stdout, /^compares with:/m);
 });
 
 test("a default branch the remote does not name: the draft asks for --default-branch, and with it the setup ends green", () => {
@@ -320,6 +405,19 @@ test("in a shallow or partial clone the gate part says it cannot tell, not that 
   }
 });
 
+test("the first check a clone cannot judge is named with its own reason, not another check's", () => {
+  const branch = "git could not read design/blocks.yaml at base";
+  const intake = "git could not read design/intake.yaml at base";
+  const line = untoldLine(
+    [{ id: "choose-first", problem: `the block ledger: ${intake}` }],
+    [branch, intake],
+    "partial",
+  );
+  assert.match(line, /^1 check\(s\) cannot be told in this partial clone, first choose-first: /);
+  assert.match(line, /first choose-first: git could not read design\/intake\.yaml at base;/);
+  assert.equal(untoldLine([], [branch], "shallow"), false);
+});
+
 // A small repository whose block ledger and release notes the feature branch changes: a partial
 // clone of the feature holds neither as the main branch had them.
 function changedLedgers() {
@@ -385,6 +483,13 @@ test("in a workspace aimed at a package, both version guards read the tool where
       "--on",
       DAY,
     ]);
+  // With the tool current, the list goes into the workspace's one waiting list, at its root, where
+  // the gate reads it; never into a design folder of the package that no gate reads.
+  const current = declare();
+  assert.notEqual(current.status, 2, said(current));
+  assert.equal(files(), "?? design/waiting/chosen-campaigns-1.json\n");
+  assert.ok(!existsSync(path.join(dir, "packages/ui/design")), "a design folder in the package");
+  assert.equal(gate(dir).status, 0, gate(dir).stdout);
   // The workspace's copy of the tool, at its root, predates the list a builder declares.
   const reader = `${TOOL_COPY}/waiting.mjs`;
   const kept = text(dir, reader);

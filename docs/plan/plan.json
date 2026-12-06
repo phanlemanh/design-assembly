@@ -1347,7 +1347,7 @@
           "id": "27.3",
           "state": "done",
           "what": "Repo khác kiểu: repo nhiều gói, nhánh gốc không tên main, repo chưa có sổ màn",
-          "ref": "Bài kiểm đỏ trước khi có mã (commit riêng, docs/trials/item-27-3-tests-red-run.txt). PR 302, plugin 0.129.0; quyết định wiki/decisions/0183-the-setup-on-repositories-of-other-shapes.md. Bộ thử plugins/design-assembly/tests/test-setup-other-shapes.mjs chạy tiêu chí 1 đến 5 của đề bài 0030 trên gốc workspace nhiều gói như CRM (tuyến adopt, registry vào components.json của gói thư viện, chỗ bỏ qua của oxlint, lệnh kiểm đỏ thì không commit), trên nhánh gốc onehub (đọc origin/HEAD, hay --default-branch khi remote không nêu; decide --convention so với nhánh ấy), và trên repo chưa có design/screens.yaml (decide --ask và --chosen vẫn ghi); ở bản sao nông hay thiếu phần P6 nói không biết được, sổ khối và ghi chú phát hành ở gốc nhánh không đọc được thì báo; hai rào theo bản đọc công cụ ở nơi dấu bản ở. Chín bài xanh. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Bài kiểm đỏ trước khi có mã (commit riêng, docs/trials/item-27-3-tests-red-run.txt). PR 302, plugin 0.129.0; quyết định wiki/decisions/0183-the-setup-on-repositories-of-other-shapes.md. Bộ thử plugins/design-assembly/tests/test-setup-other-shapes.mjs chạy tiêu chí 1 đến 5 của đề bài 0030 trên gốc workspace nhiều gói như CRM (tuyến adopt, registry vào components.json của gói thư viện, chỗ bỏ qua của oxlint, lệnh kiểm đỏ thì không commit), trên nhánh gốc onehub (đọc origin/HEAD, hay --default-branch khi remote không nêu; decide --convention so với nhánh ấy), và trên repo chưa có design/screens.yaml (decide --ask và --chosen vẫn ghi); ở bản sao nông hay thiếu phần P6 nói không biết được, sổ khối và ghi chú phát hành ở gốc nhánh không đọc được thì báo; hai rào theo bản đọc công cụ ở nơi dấu bản ở. Mười bốn bài xanh, cả các bài của lượt soát độc lập PR 302. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
         {
           "id": "27.4",
@@ -1784,6 +1784,13 @@
       "stage": 27,
       "why_not_now": "Không chặn mục 27.2: từ 0.76.0 và 0.112.0 bản thử nay xanh, nên init không bị chặn ở hai bản repo thật đang đứng. Lượt thử 27.4 chạy thiết lập không người trên năm ca, nên để lượt ấy định. Thấy ở lượt soát độc lập của PR 301 (mục 27.2), ngày 2026-12-06.",
       "group": "first-run"
+    },
+    {
+      "on": "2026-12-06",
+      "what": "waitingIdsAt (templates/tools/design-assembly/owner-calls.mjs) coi danh sách chờ dùng chung (design/waiting.json) ở gốc nhánh mà git không đọc được là không có: git show hỏng thì bỏ qua, nên ở bản sao thiếu phần các câu đã chờ từ trước bị xét lại như câu nhánh này thêm. Hướng sửa: đọc qua fileAtBase như sổ khối và ghi chú phát hành, và báo khi cây có tệp mà không đọc được.",
+      "stage": 27,
+      "why_not_now": "Không chặn mục 27.3: các tệp ở gốc nhánh mà mục này đọc (sổ khối, ghi chú phát hành, tệp của branchFacts) đã qua fileAtBase; danh sách chờ dùng chung là chỗ thứ tư cùng kiểu, chỉ hỏng ở bản sao thiếu phần mà nhánh gốc có tệp ấy. Thấy ở lượt soát độc lập của PR 302 (mục 27.3), ngày 2026-12-06.",
+      "group": "small"
     }
   ]
 }

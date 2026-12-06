@@ -189,7 +189,9 @@ each thing chosen alone:
   screen's row of the ledger of screens and declares no list for that screen.
 - `<screen id>` is the screen's id in the ledger of screens. Where the repository keeps none yet
   (a workspace adopted as found), give the screen an id of your own and the same one on every list
-  of it: declaring is never refused for a ledger the repository lacks.
+  of it: declaring is never refused for a ledger the repository lacks. Aimed with `--target` at
+  one package of a workspace whose design folder is at its root, decide works at that root, where
+  the tool's stamp is, so the list lands in the one waiting list the gate reads.
 - On a repository whose installed tool predates the list, the script refuses and names upgrade
   first.
 - On a repository whose copy of the tool is an older release than the plugin (its stamp, or its

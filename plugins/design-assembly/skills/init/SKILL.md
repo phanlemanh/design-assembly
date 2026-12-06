@@ -40,7 +40,9 @@ the session knows, each as a flag of its own, never several names in one value:
 - `--default-branch <name>` where the remote does not say which branch is the default: where the
   remote names none and git knows neither `main` nor `master`, the draft stops and asks for it.
   A default branch of another name, read or given, is written on the gate's checks that compare a
-  branch with it.
+  branch with it. Where the remote names none and none is given but git knows `main` or `master`,
+  the draft's `compares with:` line says which one the gate will take: if the default branch is
+  another, run again with `--default-branch`.
 
 The draft makes the run on a copy of the repository in the temporary folder and says what it did
 there, so what it promises is what the run does. Show the first lines to the user as they are, in

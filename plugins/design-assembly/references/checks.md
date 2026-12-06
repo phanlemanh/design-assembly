@@ -415,8 +415,9 @@ the other's checks in the tool data as they were.
 ## The release notes
 
 The `ledger-shapes` row also holds the release notes, `design/release-notes.md` (spec 0029), with
-the check `release-notes`. It reads the branch against where it left the main branch, with what is
-not committed yet, and is red when the branch changes a rule (a row of the decisions ledger, a row
+the check `release-notes`. It reads the branch against where it left the main branch (named with
+`"main": "<name>"` where it has another name; the gate takes the first `main` of any check of the
+tool data), with what is not committed yet, and is red when the branch changes a rule (a row of the decisions ledger, a row
 of the structure ledger, a choice of the blueprint, a block of the intake ledger retired, merged or
 widened, or the tool stamp's version) and adds no entry on top of the page, naming the rules
 changed; and when an entry the main branch has was changed or taken away. A main branch with no
@@ -751,7 +752,8 @@ structure rules below, where a button on the screen opens the task.
 The row `structure-first` (kind `structure-first`, the file `structure-first.mjs`) holds the
 structure tier before anything is built, whether or not the repository has a structure ledger. It
 reads what this branch adds against where it left the main branch, with what is not committed yet,
-the way `owner-calls` and `choose-first` do, and is red:
+the way `owner-calls` and `choose-first` do (a main branch of another name is named with
+`"main": "<name>"`; the gate takes the first `main` of any check of the tool data), and is red:
 
 - for a screen the branch adds to the ledger of screens, on each entity and task that screen
   carries through what it opens with (`entry`) and offers (`actions`);
@@ -1123,9 +1125,10 @@ or `origin/master`, the first git knows), with what is not committed yet.
   checkout of continuous integration sets) is used as it is. A shallow
   checkout with no `origin`, a remote with neither `main` nor `master` and none named, or a fetch
   that fails, fails both with what git said. A main branch of another name is named with
-  `"main": "<name>"` on either check, looked for on the remote named `origin` first and then as a
-  local branch; the setup writes it on every check that compares a branch where the default branch
-  is not `main` or `master`. Of several main branches git knows, the base is the newest place this branch left one, so
+  `"main": "<name>"` on either check; the remote's branch of that name (`origin/<name>`) and a local
+  one are both taken where git knows them, and the base is the newer fork point, as below; the
+  setup writes it on every check that compares a branch where the default branch is not `main` or
+  `master`. Of several main branches git knows, the base is the newest place this branch left one, so
   a local `main` that was not pulled does not count what was merged since as this branch's. A file
   git cannot read at the base fails both; only a file the base does not have is an absence. An
   unreadable waiting list fails both. A person's answer to a judgment is read from the note of its

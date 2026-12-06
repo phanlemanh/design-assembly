@@ -71,6 +71,18 @@ export function defaultBranchProblem(root, given) {
   return "the remote names no default branch (origin/HEAD) and git knows neither main nor master, so the gate would have no branch to compare each branch with: give the default branch with --default-branch NAME. Nothing was written";
 }
 
+// The branches the gate will compare each branch with where nothing names the default branch: the
+// remote names none and the session gave none, so the gate takes main or master, whichever git
+// knows (the newest fork point where it knows both). Null where something names it, or where the
+// repository stands on one of them. A guess the draft says, with the way to name another (item 27.3):
+// a stale master beside the CRM's onehub would be compared with in silence.
+export function guessedDefault(root, given) {
+  if (given || headOf(root) === null || remoteDefault(root) !== null) return null;
+  const branches = MAINS.filter((name) => knownBranch(root, name));
+  const current = git(root, ["branch", "--show-current"]).stdout.trim();
+  return branches.length > 0 && !branches.includes(current) ? branches : null;
+}
+
 // The names a session listed that a plug file declares, as the plug file names them, in order.
 function declaredOf(listed, declared) {
   return [
