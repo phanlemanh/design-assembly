@@ -1,0 +1,41 @@
+# Plan item 27.4 (spec 0030, criterion 12, the setup-only trial): the red run of its two new tests of the case copies tool, before any code
+# git 72937b0 (origin/main, plugin 0.129.0) and the test file alone; command: node --test tools/scoreboard_case_copies_test.mjs
+# The trial needs two copies with the plugin per case from one base commit; the tool made a copy P and a copy C, each
+# floor committed on its own (two base commits) and served on a port of its own (two trees). Each test, then for each
+# failing one the first thing it said.
+
+✔ a floor case: one floor laid in both copies, neutral folders, one commit, no remote, the record in the case's notes
+✔ a real repository is cloned with its history, its remote removed, and the repository itself left as it was
+✔ a struck choice can strip the plugin from branch C of a real repository, in a commit after the base
+✔ the licence line goes only into each copy's ignored .env, never into git, the record or a message
+✔ a copy whose .env git would track, or a missing licence line, makes no copy and never says the value
+✔ a design file named by the case must be there; it is recorded, never copied into a copy
+✔ snapshot and remove work per case: the ledgers of copy P, then only that case's copies go
+✔ the case's spec is read from task set 2, with ~ read as the home folder
+✔ --remove takes only the copies this run made: another clone of the same source and a link in a copy's place are refused
+✔ the command line of a case: --prepare, --snapshot and --remove reach their case, under the trusted root of the home given
+✔ the newest repo-setup is chosen by its numbers: 0.10.4 comes after 0.9.0
+✔ a .env the copy already has keeps its lines, takes the licence line, and is made readable by its owner only
+✔ --remove keeps nothing that carries the licence value, and its message never says it
+✔ the builders' settings deny reading .env in every case and turn off the copy's plugins on both branches; the commands differ only by the plugin
+✔ a clone is pinned at the commit the case set read, checked out in both copies and recorded
+✔ --remove never deletes a copy by itself: it keeps the questions, hands the owner the delete command, and notes the copies wait for him
+✔ --snapshot --case finds the ledgers of a monorepo's copy P where it keeps them, and --remove keeps what its builders asked there
+✔ each floor copy serves its browser check on a port of its own, recorded, so copies run side by side
+✔ a floor copy never takes a port that something on the machine already serves on
+✔ the builders' settings deny stopping processes by name, so one builder never stops another's Playwright
+✔ the builders' settings deny Docker, the repositories' database commands and the machine's stale plugin cache (item 26.7)
+✔ the builders' settings deny every design-assembly plugin on the machine but the run's own: the plugin store, the lab's checkouts and other runs' plugins (item 26.8)
+✔ copies whose own plugin would sit under a denied folder are refused before any copy is made (item 26.8)
+✔ --m1 and --deviation of a case count from the base copies.json records, and refuse a --since after it (item 26.8)
+✔ a lab under the home is denied by its path from the home too, so ~/ and $HOME/ forms are refused, and neither the run's own plugin nor a copy is (item 26.8)
+✔ --since with no commit, and a range that starts before the copy's base, are refused (item 26.8)
+✔ a plugin the copy turns on in its local settings is turned off for the builders too (item 26.8)
+✖ a setup trial's twin copies both run the plugin and start from the same commit and tree (item 27.4)
+    AssertionError: Expected values to be strictly deep-equal: actual [ 'P', 'C' ], expected [ 'P1', 'P2' ]
+✖ the setup commands of twin copies carry the same words, model, flags and plugin, and differ by the folder alone (item 27.4)
+    TypeError: caseCopies.setupCommands is not a function
+
+ℹ tests 29
+ℹ pass 27
+ℹ fail 2
