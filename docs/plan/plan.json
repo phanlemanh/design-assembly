@@ -1321,7 +1321,7 @@
     {
       "id": 27,
       "name": "Thiết lập chắc",
-      "state": "current",
+      "state": "done",
       "serves": ["G2", "G3"],
       "parallel": [],
       "done_when": [
@@ -1330,6 +1330,10 @@
         "Inventory nâng từ bản plugin nó đang đứng (0.112.0, commit 850d9037) lên bản mới mà cổng xanh"
       ],
       "needs_owner": ["Duyệt đề bài 27.1", "Lời đóng giai đoạn"],
+      "closed": {
+        "on": "2026-12-06",
+        "evidence": "Chủ repo ngày 2026-12-06: «Chạy lại rồi đóng», đáp câu «Chạy lại ba ca kia trên 0.130.0 trước khi đóng giai đoạn 27?». Năm mục, 27.1 đến 27.5; plugin 0.130.0, thẻ v0.130.0 ở d0d4061. Bằng chứng ở tờ chạy docs/trials/stage-27-4-setup-run.md, mục «Ba dòng «xong khi» trên 0.130.0»: cả năm ca chạy trên 0.130.0, mỗi ca hai bản sao có plugin từ cùng một commit, mỗi bản một phiên claude -p mới không người, cùng câu giao. Dòng một: node state.mjs rồi python3 -I compare.py của ghi chép người chạy in «same: {'tree': True, 'message_sha256': True, 'parent': True, 'on': True, 'files': True}» cho cả năm ca: ứng dụng mẫu cây e96c6e823145, có Figma d4da1cd446f9, không người quyết efecf54f69e8 (2026-12-06-setup-274-floors/state-final.json), CRM bf9ce3323232, Inventory b0544ef147a6 (2026-12-06-setup-274-rerun/state-final.json). Dòng hai: lệnh kiểm của repo sau phiên ra exit 0 ở cả mười bản (make check ở ba sàn và Inventory, lệnh có địa chỉ giả của đề bài 0030 ở CRM; Inventory P2 xanh khi chạy lại một mình, lần đầu đỏ ở tools/deploy có lẽ do bốn lệnh kiểm chạy cùng lúc); git rev-list --count BASE..HEAD là 1, commit của init --finish, không của người chạy; status --json in setup kept; git status --porcelain rỗng; tuyến new ở ba sàn, adopt ở CRM, upgrade ở Inventory. Dòng ba: Inventory từ 850d9037 (0.112.0) có design/tool-stamp.json ở 0.130.0, make design-assembly ra «28 decisions held by 47 checks, each seen failing on a changed copy» và exit 0, make check xanh, ở cả hai bản. Lượt đầu trên 0.129.0 (PR 303) đỏ ở CRM và Inventory; ba chỗ đỏ sửa ở mục 27.5 (PR 304), CRM và Inventory chạy lại ở PR 305, ba ca sàn chạy lại ở PR này. Còn gác lại cho chủ repo: chiều cao hàng bảng ở sàn (auto hay 2.75rem)."
+      },
       "items": [
         {
           "id": "27.1",
@@ -1353,7 +1357,7 @@
           "id": "27.4",
           "state": "done",
           "what": "Lượt thử thiết lập trên năm ca, chỉ thiết lập, không dựng màn: hai bản sao mỗi ca, so kết quả",
-          "ref": "Bằng chứng cho ba dòng «xong khi». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Tờ chạy docs/trials/stage-27-4-setup-run.md: lượt đầu ngày 2026-12-06 trên plugin 0.129.0 (PR 303) cho ca a, b, e xanh, một commit, hai bản như nhau; CRM và Inventory đỏ, sửa ở mục 27.5. Lượt chạy lại ca c và d cùng ngày trên plugin 0.130.0 (thẻ v0.130.0): CRM (adopt, lệnh kiểm có địa chỉ giả của đề bài 0030) và Inventory (từ 0.112.0 ở 850d9037, theo lời chủ repo «Theo bản đang đứng») mỗi ca hai bản cùng cây, lời commit, cha và nhánh, lệnh kiểm xanh, một commit của init --finish, setup: kept; Inventory ở 0.130.0 với make design-assembly xanh (28 quyết định, 47 phép kiểm). Ba dòng «xong khi» đứng trên năm ca, với ca sàn ở 0.129.0 và ca c, d ở 0.130.0; tờ chạy kê lệnh cho thấy từng dòng, mục «Ba dòng xong khi, và lệnh nào cho thấy»."
+          "ref": "Bằng chứng cho ba dòng «xong khi». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Tờ chạy docs/trials/stage-27-4-setup-run.md: lượt đầu ngày 2026-12-06 trên plugin 0.129.0 (PR 303) cho ca a, b, e xanh, một commit, hai bản như nhau; CRM và Inventory đỏ, sửa ở mục 27.5. Lượt chạy lại ca c và d cùng ngày trên plugin 0.130.0 (thẻ v0.130.0): CRM (adopt, lệnh kiểm có địa chỉ giả của đề bài 0030) và Inventory (từ 0.112.0 ở 850d9037, theo lời chủ repo «Theo bản đang đứng») mỗi ca hai bản cùng cây, lời commit, cha và nhánh, lệnh kiểm xanh, một commit của init --finish, setup: kept; Inventory ở 0.130.0 với make design-assembly xanh (28 quyết định, 47 phép kiểm). Ba dòng «xong khi» đứng trên năm ca, với ca sàn ở 0.129.0 và ca c, d ở 0.130.0; theo lời chủ repo «Chạy lại rồi đóng» (câu «Chạy lại ba ca kia trên 0.130.0 trước khi đóng giai đoạn 27?»), ba ca sàn chạy lại trên 0.130.0 cùng ngày: mỗi ca hai bản cùng cây, lời commit, cha và nhánh, lệnh kiểm xanh từng bản một, một commit của init --finish, setup: kept. Cả năm ca nay ở 0.130.0; tờ chạy kê lệnh cho thấy từng dòng, mục «Ba dòng «xong khi» trên 0.130.0»."
         },
         {
           "id": "27.5",
@@ -1366,7 +1370,7 @@
     {
       "id": 28,
       "name": "Lời chủ repo đi đúng kênh",
-      "state": "next",
+      "state": "current",
       "serves": ["G2"],
       "parallel": [],
       "done_when": [
@@ -1399,7 +1403,7 @@
     {
       "id": 29,
       "name": "Tuân thủ và gu",
-      "state": "later",
+      "state": "next",
       "serves": ["G3", "G4"],
       "parallel": [],
       "done_when": [
