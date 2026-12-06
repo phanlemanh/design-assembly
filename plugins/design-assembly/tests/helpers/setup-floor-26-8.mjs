@@ -11,7 +11,7 @@ import { env, execPath } from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { withoutBlock } from "../../templates/tools/design-assembly/theme.mjs";
-import { withoutLengths } from "../../scripts/lengths.mjs";
+import { KEPT_ROW, withoutLengths } from "../../scripts/lengths.mjs";
 import { bornFloor, cleanupFoundation } from "./foundation-repo.mjs";
 import { own } from "./guided-repo.mjs";
 
@@ -62,7 +62,12 @@ export function run(script, args, folder = SCRIPTS) {
     env: { ...env, ...gitEnv, DESIGN_ASSEMBLY_CORES: path.join(scratch("cores"), "cores.json") },
   });
 }
-export const init = (dir, args) => run("init.mjs", ["--target", dir, "--on", ON, ...args]);
+// The repository's check the setup runs in git (spec 0030): one that passes and reads nothing of
+// the network, never the fixture's own make check, whose parts install a browser.
+const QUICK_CHECK = ["--check", "node -e 0"];
+const withCheck = (args) => (args.includes("--check") ? args : [...args, ...QUICK_CHECK]);
+export const init = (dir, args) =>
+  run("init.mjs", ["--target", dir, "--on", ON, ...withCheck(args)]);
 export const json = (ran) => {
   assert.notEqual(ran.status, 2, ran.stderr);
   return JSON.parse(ran.stdout);
@@ -203,7 +208,14 @@ export function ringHeld(dir) {
 export function defaultsHeld(dir) {
   const defaults = JSON.parse(text(dir, DEFAULTS)).defaults;
   const owners = defaults.filter((item) => item.source === OWNER);
-  assert.deepEqual(owners.map((item) => item.id).sort(), ["list-row", "row-name-colour"]);
+  assert.deepEqual(
+    owners.map((item) => item.id).filter((id) => id !== "list-row"),
+    ["row-name-colour"],
+  );
+  // The row height is the owner's default, or, where a screen draws the library's table already,
+  // the height its rows have (the machine's choice M8 of spec 0030).
+  const row = defaults.find((item) => item.id === "list-row");
+  assert.ok(row && [OWNER, KEPT_ROW].includes(row.source), JSON.stringify(row));
   // The owner's verdict of 2026-12-05 (item 26.8, the builder's contract): a list's search and its
   // filters clearly apart. It has no length of its own, so no token; the rules page says it.
   const later = defaults.filter((item) => item.source === LATER_OWNER);

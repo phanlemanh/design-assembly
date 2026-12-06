@@ -963,8 +963,9 @@ pushed.
 
 ## Not a ledger: the line at the start of a session
 
-The plugin has one hook (spec 0016, answer 12), declared in `hooks/hooks.json` for the start of a
-session: it runs `scripts/session-line.mjs`, which prints at most one line, and only when something
+The plugin's hooks are declared in `hooks/hooks.json`: one at the start of a session, and two
+before a tool runs, the brief read first and the guard of the setup (below). The hook at the start
+of a session (spec 0016, answer 12) runs `scripts/session-line.mjs`, which prints at most one line, and only when something
 about the family's core waits in the repository the session opened: the core moved ahead of the
 pin, a question about the core waits on the owner, or a locked answer is held otherwise with no
 exception. In every other case it prints nothing: a repository of no family, a folder that is no
@@ -976,6 +977,45 @@ A repository that left its family is recorded among those that said no, by its m
 the day and `how: "left"`: it is not asked at once whether it is of a family, and joins one again
 with `core --join`. The core it left stays on the list. A list that cannot be read is left as it
 is, and the repository leaves all the same.
+
+## Not a ledger: the setup's commit
+
+The setup has a fixed result (spec 0030): what it writes is a function of its inputs, and its one
+commit says which. `init` prints them under `inputs:`, twelve lines of `key: value` in this order:
+`plugin`, `base` (the commit it started from), `route`, `person` (whether someone is there),
+`skills`, `servers`, `design-file` (with its hash), `registry` (the registries and the names of the
+variables that keep their keys, never a key), `check`, `default-branch`, `on` (the day) and
+`answers` (the owner's answers on the sheet); an input not used says `none`. Five flags give what the
+repository cannot say: `--registry NAME=URL` and `--registry-key NAME=VARIABLE` (the registry
+written into `components.json` by the command, the key as `Bearer ${VARIABLE}`), `--check
+"<command>"` where the repository declares no check, `--default-branch NAME` where the remote does
+not say, and `--abandon`. On a repository whose copy of the tool is older, `init` runs `upgrade`
+first, then the setup.
+
+**The setup runs the repository's code.** Besides the read-only probes the plug files list, `init`
+runs the command printed under `check`, and nothing else: once before it writes anything (BASE),
+and again in `--finish` before it commits. A check red at BASE stops the setup; the parts of the
+check red at BASE (`red at base`) or red then green on the same tree (`flaky`) are named, and a
+file the check itself writes is left out of the commit (`written by the check, left out`). It still
+installs nothing, signs in nowhere and pushes nothing.
+
+The commit `init --finish` makes has this shape: the first line `chore: set up the design system
+with design-assembly <version>`, a blank line, `inputs:` and the lines of the inputs, then
+`checked: <parts>` where a check ran, then three trailers: `Design-Assembly-Inputs: <hash>` (16 hex of the inputs),
+`Design-Assembly-Start: <branch | detached at <sha>>` and `Design-Assembly-Tree: <tree>`, the tree
+the commit carries. `init --abandon` puts back every file of a setup still open as it was at BASE
+and takes away what the setup added; once the commit is made, it leaves the setup's branch for the
+one it started from, or makes a commit that undoes it, which carries `Design-Assembly-Abandoned:
+<the setup's commit>`.
+
+`status` reads the mark: a line `setup:` says `kept` (the tree of the setup's commit is the one
+the trailer names), `changed after the setup` with the files, or `abandoned`, and a journal of a
+setup still open or stale says so; `--json` has the same under `setup`, with `state`, `commit`,
+`files` and `journal`. While the setup is open, the guard of the setup (`scripts/setup-guard.mjs`,
+declared in `hooks/hooks.json` before a tool runs) stops an edit of a file of the repository, a
+commit, reset, rebase or new branch made by hand and a write into `design/` by a redirection, each
+with the command of the plugin that does it and the way out, `init --abandon`; once HEAD is the
+setup's commit it stops an amend or a reset that moves it.
 
 ## Not a ledger: the waiting list
 

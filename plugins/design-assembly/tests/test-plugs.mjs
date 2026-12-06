@@ -862,7 +862,7 @@ test("new and adopt call the step once, before the direction layer, and go on wh
     assert.match(page, /does not stop/, skill);
   }
   const guide = read(PLUGIN, "skills/new/SKILL.md");
-  assert.ok(guide.indexOf("plugs.mjs") < guide.indexOf("### Directions first"));
+  assert.ok(guide.indexOf("plugs.mjs") < guide.indexOf("### The direction"));
 });
 
 test("every page that passes the session's names says one name to a flag, written out, on any shell", () => {

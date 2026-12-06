@@ -4,7 +4,32 @@
 // every file it writes, each plug from outside with where it stands and its next step, what the
 // machine said, what the repository declares, what the setup chose alone, what was kept as a team
 // wrote it, what whoever opens the repository next does, and the commands to run next.
+import { partsLine } from "./setup-check.mjs";
+import { inputLines } from "./setup-inputs.mjs";
 import { lengthsLine } from "./setup-lengths.mjs";
+
+// The inputs of the setup, one line each (spec 0030, mechanism 1): what the result is a function of.
+const inputsLines = (inputs) =>
+  inputs ? ["inputs:", ...inputLines(inputs).map((line) => `  ${line}`)] : [];
+
+// The repository's check: its parts, and what a run of it said that does not stop the setup.
+function checkLines(check) {
+  if (!check) return [];
+  const lines = [`check parts: ${partsLine(check.parts)}`];
+  if ((check.red_at_base ?? []).length > 0) {
+    lines.push(
+      `red at base: ${check.red_at_base.join(", ")}: red before the setup wrote anything, so not the setup's doing; it does not stop the commit`,
+    );
+  }
+  if ((check.flaky ?? []).length > 0) {
+    lines.push(`flaky: ${check.flaky.join(", ")}: red once, then green when run again`);
+  }
+  return lines;
+}
+
+// What the repository's check wrote that git does not keep: left out of the commit, and named.
+const wroteLines = (files) =>
+  (files ?? []).length > 0 ? [`written by the check, left out: ${files.join(", ")}`] : [];
 
 const PAD = 22;
 
@@ -104,6 +129,9 @@ export function report(result) {
     ...destinationLines(result),
     cardsLine(result.cards),
     commitLine(result.commit),
+    ...inputsLines(result.inputs),
+    ...checkLines(result.check),
+    ...wroteLines(result.check?.wrote),
     `route: ${result.route.name}, ${result.route.why}`,
     ...foundationLines(result.foundation),
     ...(result.files.length > 0
@@ -144,6 +172,13 @@ export function finishReport(committed) {
     `committed: ${committed.commit} on ${committed.branch}, ${committed.files.length} file(s) the setup wrote${committed.release_notes ? `, with the first entry of ${committed.release_notes}` : ""}; not pushed`,
   ];
   if (committed.lengths) lines.push(lengthsLine(committed.lengths, "changed"));
+  if (committed.check) {
+    lines.push(
+      `checked: ${committed.check.command}, in its parts ${partsLine(committed.check.parts)}`,
+    );
+    lines.push(...checkLines(committed.check).slice(1));
+  }
+  lines.push(...wroteLines(committed.written_by_check));
   if ((committed.by_hand ?? []).length > 0) {
     lines.push(
       `also committed: ${committed.by_hand.join(", ")}: changed during the setup by no command of the plugin, so the setup's own`,

@@ -338,6 +338,13 @@ const SAID = (file, verb) =>
     `^${verb} ${file.replaceAll(".", "\\.")}: its lengths block sets --focus-ring-width 3px and --list-row 2\\.75rem; every body row of the library's table drawn with it is 2\\.75rem tall, on the screens that exist too$`,
     "m",
   );
+// Where a screen draws the library's table already, its rows keep the height they have (the
+// machine's choice M8 of spec 0030), and the line says so.
+const KEPT_SAID = (file, verb) =>
+  new RegExp(
+    `^${verb} ${file.replaceAll(".", "\\.")}: its lengths block sets --focus-ring-width 3px and --list-row auto; the height the rows of the library's table already have on the screens that exist, so no body row of the library's table on the screens that exist changes`,
+    "m",
+  );
 
 test("init names the shared stylesheet of a workspace it changed and the lengths it set, in its draft and its run", () => {
   const dir = sharedStylesheet();
@@ -351,6 +358,7 @@ test("init names the shared stylesheet of a workspace it changed and the lengths
     stylesheet: SHARED,
     focus_ring_width: "3px",
     list_row: "2.75rem",
+    kept: false,
   });
   assert.match(text(dir, SHARED), /--list-row: 2\.75rem;/);
   // Run again, nothing changes: nothing is said.
@@ -364,7 +372,7 @@ test("init --finish names the stylesheet it committed and the lengths it set", (
   adoptedWithPerson(dir);
   const finished = init(dir, ["--finish"]);
   assert.equal(finished.status, 0, finished.stderr || finished.stdout);
-  assert.match(finished.stdout, SAID("src/index.css", "stylesheet changed:"));
+  assert.match(finished.stdout, KEPT_SAID("src/index.css", "stylesheet changed:"));
 });
 
 test("init --finish says nothing of the lengths where the setup did not change the stylesheet", () => {

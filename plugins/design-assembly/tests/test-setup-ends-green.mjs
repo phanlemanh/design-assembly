@@ -4,6 +4,7 @@
 // BASE stops the setup before it writes; what the check writes stays out of the commit. And the
 // primary the setup solves still reads on hover once the browser rounds each channel to 8 bits.
 // Every repository is a fixture in a temporary folder; the network is unreachable.
+import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";

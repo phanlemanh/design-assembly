@@ -13,6 +13,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { after, test } from "node:test";
 
+import { existingRowHeight } from "../scripts/setup-lengths.mjs";
 import { parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import { oklchToLinear, parseColor } from "../templates/tools/design-assembly/color.mjs";
 import { readBlock, readVariable } from "../templates/tools/design-assembly/theme.mjs";
@@ -80,9 +81,13 @@ test("the setup's own lines hold no raw value: D3 of the setup on the sample flo
 
 test("the row height is a token the library's rows use", () => {
   const dir = sampleFloor();
+  // The sample floor draws the library's table already: its rows keep the height they have (the
+  // machine's choice M8 of spec 0030), as the token.
+  const kept = existingRowHeight(dir);
+  assert.ok(kept, "the sample floor draws the library's table");
   setUpAlone(dir);
   const css = text(dir, "src/index.css");
-  assert.match(css, /--list-row:\s*2\.75rem;/);
+  assert.ok(css.includes(`--list-row: ${kept};`), kept);
   assert.match(css, /\[data-slot="table-row"\] \{\n\s+height: var\(--list-row\);/);
   assert.doesNotMatch(css, /height:\s*2\.75rem/);
 });

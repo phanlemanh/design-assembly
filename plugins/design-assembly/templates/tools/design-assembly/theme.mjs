@@ -90,8 +90,30 @@ export function hoverContrast(on, primary, background, alpha) {
   return (high + 0.05) / (low + 0.05);
 }
 
+// The colour as a browser paints it: each channel of gamma-encoded sRGB rounded to 8 bits, and a
+// share of one colour over another mixed there and rounded again (spec 0030: case b read 4.49:1 on
+// hover once rounded, though the exact sum read 4.5).
+const bytesOf = (color) => encoded(color).map((v) => Math.round(v * 255));
+const byteLuminance = ([r, g, b]) =>
+  0.2126 * decode(r / 255) + 0.7152 * decode(g / 255) + 0.0722 * decode(b / 255);
+const byteContrast = (one, other) => {
+  const [high, low] = [byteLuminance(one), byteLuminance(other)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+};
+// Whether the primary reaches the threshold as the browser paints it: on the background, under its
+// text, and under its text on hover where the button paints a share.
+function paintedReads(on, primary, background, hover, min) {
+  const [text, fill, ground] = [on, primary, background].map(bytesOf);
+  const hovered =
+    hover === null ? fill : fill.map((v, i) => Math.round(hover * v + (1 - hover) * ground[i]));
+  return [byteContrast(fill, ground), byteContrast(text, fill), byteContrast(text, hovered)].every(
+    (ratio) => ratio >= min,
+  );
+}
+
 // `hover` is the share of the primary the library's button paints on hover, where it paints one:
-// the text on it must read on hover too, so the primary moves until it does.
+// the text on it must read on hover too, so the primary moves until it does. Every contrast holds
+// as worked out exactly and as the browser paints it, rounded to 8 bits.
 function solvePrimary(source, background, min, hover = null) {
   const away = background.l > 0.5 ? -1 : 1;
   const start = Math.min(0.98, Math.max(0.03, source.l));
@@ -99,7 +121,8 @@ function solvePrimary(source, background, min, hover = null) {
     const primary = asWritten({ ...source, l });
     const on = bestOn(primary);
     const hovered = hover === null || hoverContrast(on.color, primary, background, hover) >= min;
-    if (contrast(primary, background) >= min && on.ratio >= min && hovered) {
+    const painted = paintedReads(on.color, primary, background, hover, min);
+    if (contrast(primary, background) >= min && on.ratio >= min && hovered && painted) {
       return { primary, onPrimary: on.color, adjusted: Math.abs(l - source.l) > 1e-9 };
     }
   }
@@ -340,7 +363,7 @@ export function buildTheme(inputs, css, context = {}) {
     throw new Error(hoverProblem(inputs.primaryHover));
   }
   if (inputs.listRow !== undefined && !LENGTH.test(String(inputs.listRow))) {
-    throw new Error("the height of a row of the list must be written in rem or px");
+    throw new Error("the height of a row of the list must be written in rem or px, or be auto");
   }
   return {
     palette: tonalPalette(source),
@@ -354,8 +377,9 @@ export function buildTheme(inputs, css, context = {}) {
   };
 }
 
-// A length the stylesheet takes as it is.
-const LENGTH = /^\d+(\.\d+)?(rem|px)$/;
+// A length the stylesheet takes as it is: in rem or px, or `auto`, the height of a row whose
+// repository's screens give it none, so it is as tall as what it holds (spec 0030, M8).
+const LENGTH = /^(\d+(\.\d+)?(rem|px)|auto)$/;
 
 // The status roles the floor's own stylesheet already gives the framework's classes.
 const FLOOR_TONE_ROLES = ["--destructive"];

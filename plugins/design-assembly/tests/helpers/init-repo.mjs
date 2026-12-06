@@ -72,6 +72,10 @@ export function fakePath({ python = true, pip = false, claude = [] } = {}) {
   const log = path.join(path.dirname(bin), "calls.log");
   mkdirSync(bin, { recursive: true });
   symlinkSync(execPath, path.join(bin, "node"));
+  // The shell and make, which the setup runs the repository's check with (spec 0030).
+  symlinkSync("/bin/sh", path.join(bin, "sh"));
+  const make = spawnSync("/usr/bin/which", ["make"], { encoding: "utf8" }).stdout.trim();
+  if (make) symlinkSync(make, path.join(bin, "make"));
   const git = spawnSync("/usr/bin/which", ["git"], { encoding: "utf8" }).stdout.trim();
   if (git) symlinkSync(git, path.join(bin, "git"));
   const program = (name, body) => {

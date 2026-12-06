@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 import { recordLayout, UNREVIEWED_STATUS } from "./apply.mjs";
 import { decidedRecordLayout, runningTableOf } from "./foundation.mjs";
+import { existingRowHeight } from "./setup-lengths.mjs";
 import { candidateFrom } from "./bring-in.mjs";
 import { directionsFor } from "./directions.mjs";
 import { CATALOG, FEWEST, recommendations } from "./principles.mjs";
@@ -40,12 +41,16 @@ const SKIPPED = new Set(["node_modules", "dist", "build", "coverage", "out"]);
 const DEEPEST = 4;
 // The choices of each built layer the setup chooses alone and declares (choice 1a): everything but
 // the taste the owner keeps, which is the principles, the direction (source colour, type, corner
-// radius), the icon set and the words of a mark.
+// radius), the icon set and the words of a mark. The floor's motion and both theme modes are the
+// floor's values, declared too (spec 0030, mechanism 2): no session writes them.
 const DECLARED = {
   context: ["product_type", "conformance_level"],
-  foundations: ["spacing_unit", "text_font", "heading_font"],
+  foundations: ["spacing_unit", "text_font", "heading_font", "motion", "theme_modes"],
   patterns: ["record_panel"],
 };
+// The floor's own motion and modes, as the guide's questions name them.
+const FLOOR_MOTION = "floor";
+const FLOOR_MODES = "light-and-dark";
 
 // The saved design files of the repository, by path from its root, in order.
 export function designFiles(root) {
@@ -100,8 +105,10 @@ function principlesFor(type, follows = []) {
   return ids.map((id) => ({ id, source: "proposed" }));
 }
 
-// The blueprint of the setup, and what its foundation rests on.
-export function setupBlueprint(root, { on, designFile = null }) {
+// The blueprint of the setup, and what its foundation rests on. `keptRow` is the height of a row
+// the repository's screens already have, read before the setup wrote anything; not given, it is
+// read here.
+export function setupBlueprint(root, { on, designFile = null, keptRow }) {
   const placed = designFile ? givenSource(designFile) : placedSource(root);
   const context = {
     status: "decided",
@@ -129,6 +136,8 @@ export function setupBlueprint(root, { on, designFile = null }) {
       heading_font: "text",
       ...standard,
       ...values,
+      motion: FLOOR_MOTION,
+      theme_modes: FLOOR_MODES,
     },
     why: placed?.values
       ? `The values of ${placed.file}, the design file the owner ${placed.outside ? "gave from outside the repository" : "put in the repository"}; read from it, nobody chose them here.`
@@ -141,11 +150,14 @@ export function setupBlueprint(root, { on, designFile = null }) {
     declared: DECLARED.foundations,
   };
   if (foundations.choice.type_scale !== "modular") delete foundations.choice.type_ratio;
-  // Where the screens draw the library's table, its rows take the height the owner chose for a
-  // clear row (2026-12-04): the repository's table is not the plugin's, so the stylesheet gives it.
-  if (runningTableOf(root)) {
-    foundations.choice.list_row = LIST_ROW;
-    foundations.why = `${foundations.why} The rows of the library's table the screens draw are ${LIST_ROW} (44px) tall: the owner's words, 2026-12-04.`;
+  // Where the screens already draw the library's table, its rows keep the height they have (spec
+  // 0030, the machine's choice M8): no row that exists changes, and a new screen takes the same
+  // token. The owner's 44px of 2026-12-04 is the height where no screen draws one yet.
+  const kept = keptRow === undefined ? existingRowHeight(root) : keptRow;
+  if (kept !== null && runningTableOf(root)) {
+    foundations.choice.list_row = kept;
+    foundations.kept = ["list_row"];
+    foundations.why = `${foundations.why} The rows of the library's table the screens draw keep the height they have (${kept}), so none of them changes; the owner's ${LIST_ROW} is one line of chosen:setup away (spec 0030, M8).`;
   }
   const layers = Object.fromEntries(
     LAYERS.map((layer) => {

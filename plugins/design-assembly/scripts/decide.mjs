@@ -635,7 +635,13 @@ function recordQuestionsAndLists(root, state, answers, { by, on, only }) {
 // answer the question does not take is refused, and nothing is written. Says what changed.
 function roleWords(blueprint, answer, { by, on }) {
   const question = COLOR_ROLES.questions[answer.id];
-  const source = listedSource(answer.id, { answer: answer.answer, said: answer.said });
+  // A card of the ledger is asked on the sheet the owner answers: «giữ» keeps the recommendation
+  // the sheet gives that day, never one an earlier day gave.
+  const source = listedSource(answer.id, {
+    answer: answer.answer,
+    said: answer.said,
+    asked_on: on,
+  });
   if (!source || !blueprint?.layers?.foundations) {
     throw new Error(
       `${answer.id} takes ${question.sources.join(" or ")}${question.choice ? `, or values of ${question.choice}` : ""}, in the owner's words, or «giữ» for the recommended ${question.recommended}`,
@@ -643,8 +649,18 @@ function roleWords(blueprint, answer, { by, on }) {
   }
   const foundations = blueprint.layers.foundations;
   foundations.roles = { ...(foundations.roles ?? {}), [answer.id]: { source, by, on } };
+  // «giữ» keeps the value the card recommends too: the formula reads it, and no session writes it
+  // into the blueprint by hand (spec 0030, mechanism 2).
+  const kept =
+    answer.answer === "keep" && source === "formula" && question.choice
+      ? [question.recommended_value ?? []].flat()
+      : [];
   const values =
-    answer.answer === "value" && question.choice ? valuesOf(question.choice, answer.said) : null;
+    answer.answer === "value" && question.choice
+      ? valuesOf(question.choice, answer.said)
+      : kept.length > 0
+        ? kept
+        : null;
   if (values) {
     const many = choiceOf(question.choice)?.many;
     foundations.choice = {
@@ -1617,6 +1633,15 @@ function setupChosenCall(root, state, call, refused) {
       `the waiting list is one shared file, ${WAITING_LIST}, and a list is a file of its own: split it first, with --split`,
     );
   }
+  // A copy of the tool that cannot read the setup's list would read the file as broken: nothing is
+  // written, and the upgrade comes first (spec 0030, criterion 9).
+  const predates = toolPredates(root, {
+    file: "waiting.mjs",
+    word: "setupChoices",
+    part: "the list of what the setup chose alone",
+    what: "list",
+  });
+  if (predates) throw refused(`${predates} (init.mjs runs it), then declare again`);
   const given = call.flags["--choice"] ?? [];
   if (given.length === 0) {
     throw refused(

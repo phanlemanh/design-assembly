@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 
 import { TOASTLESS } from "../scripts/apply.mjs";
 import { setupBlueprint } from "../scripts/setup-foundation.mjs";
+import { existingRowHeight } from "../scripts/setup-lengths.mjs";
 import { cellProblems } from "../templates/tools/design-assembly/columns.mjs";
 import { channelsProblem } from "../templates/tools/design-assembly/patterns.mjs";
 import { KINDS_FOR_TEST } from "../templates/tools/design-assembly/check.mjs";
@@ -71,7 +72,11 @@ function run(script, args, folder = SCRIPTS) {
     env: { ...env, ...gitEnv, DESIGN_ASSEMBLY_CORES: path.join(scratch("cores"), "cores.json") },
   });
 }
-const init = (dir, args) => run("init.mjs", ["--target", dir, "--on", ON, ...args]);
+// The repository's check the setup runs in git (spec 0030): one that passes and reads nothing of
+// the network, never the fixture's own make check, whose parts install a browser.
+const QUICK_CHECK = ["--check", "node -e 0"];
+const withCheck = (args) => (args.includes("--check") ? args : [...args, ...QUICK_CHECK]);
+const init = (dir, args) => run("init.mjs", ["--target", dir, "--on", ON, ...withCheck(args)]);
 const json = (ran) => {
   assert.notEqual(ran.status, 2, ran.stderr);
   return JSON.parse(ran.stdout);
@@ -559,14 +564,18 @@ const LINKED_TABLE_SCREEN = TABLE_SCREEN.replace(
   '<TableCell>\n              <Button variant="link">One</Button>\n            </TableCell>',
 );
 
-test("review: on a floor with a Table screen the owner's row height reaches the library's table", () => {
+test("review: on a floor with a Table screen the row height its table has reaches the library's table", () => {
   const dir = bornFloor({ "src/pages/List.tsx": TABLE_SCREEN });
+  // The screen draws the library's table already: its rows keep the height they have (the
+  // machine's choice M8 of spec 0030), declared on the setup's list.
+  const kept = existingRowHeight(dir);
+  assert.ok(kept, "the screen draws the library's table");
   setUpAlone(dir);
   const blueprint = JSON.parse(text(dir, "design/blueprint.json"));
-  assert.equal(blueprint.layers.foundations.choice.list_row, "2.75rem");
+  assert.equal(blueprint.layers.foundations.choice.list_row, kept);
   const css = text(dir, "src/index.css");
   // The height is a token of the plugin's lengths, which the library's rows take (decision 0176).
-  assert.match(css, /--list-row: 2\.75rem;/);
+  assert.ok(css.includes(`--list-row: ${kept};`), kept);
   assert.match(
     css,
     /\[data-slot="table-body"\] \[data-slot="table-row"\] \{\n\s+height: var\(--list-row\);/,

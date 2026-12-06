@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-06 — Mục 27.1 xong ở mã, plugin 0.127.0: thiết lập in mười hai đầu vào và commit mang chúng cùng cây, chạy lệnh kiểm của repo ở BASE và trước commit, mọi tệp do lệnh viết, rào trong lúc thiết lập và `init --abandon`, `init` chạy `upgrade`, màu chính giải trên 8 bit, hàng danh sách 2.75rem, `font-source --loader`; mười ba dòng gác lại rời kế hoạch — [0181](decisions/0181-the-setup-has-a-fixed-result.md), [0030](specs/0030-setup-has-a-fixed-result.md).
 - 2026-12-06 — Chủ repo duyệt đề bài 0030 («Duyệt»): năm chỗ đổi hợp đồng và tám điều máy chọn M1–M8, không gạch điều nào; mục 27.1 chuyển sang dựng mã — [0030](specs/0030-setup-has-a-fixed-result.md), [tờ duyệt](../docs/trials/stage-27-1-spec-sheet.md).
 - 2026-12-06 — Đề bài 0030 «Thiết lập có kết quả định sẵn» cho mục 27.1, chờ chủ repo duyệt: một lệnh, đầu vào khép kín, phiên chỉ trả lời câu hỏi, cùng đầu vào thì cùng commit, rào trong lúc thiết lập có đường ra, chủ repo chỉ duyệt đề bài cùng tám điều máy chọn — [0030](specs/0030-setup-has-a-fixed-result.md), [tờ duyệt](../docs/trials/stage-27-1-spec-sheet.md).
 - 2026-12-05 — Kế hoạch bản 2 được chủ repo duyệt «Theo khuyến nghị»: giai đoạn 27 đến 31, giai đoạn 27 «Thiết lập chắc» mở — [0180](decisions/0180-plan-v2-stages-27-to-31.md), [tờ duyệt](../docs/trials/plan-v2-sheet.md).

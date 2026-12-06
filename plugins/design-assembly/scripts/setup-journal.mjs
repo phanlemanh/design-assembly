@@ -3,10 +3,18 @@
 // commits those and nothing else. It lives in the repository's git folder, never in its tree. While
 // no setup is open nothing is recorded, and nothing here runs a program: the git folder is found by
 // reading the folders upward.
+// Since spec 0030 (mechanism 8) it also keeps, for every file a command writes the first time,
+// whether the file was there before; of one that was, a copy, in a folder beside the journal, so
+// that `init --abandon` puts every file back as it was at BASE, a file git ignores included. And it
+// keeps what the setup started from: the commit and the branch it opened on, the inputs and what
+// the repository's check said at BASE.
 import {
+  copyFileSync,
   existsSync,
+  mkdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   statSync,
   unlinkSync,
   writeFileSync,
@@ -14,6 +22,8 @@ import {
 import path from "node:path";
 
 const JOURNAL = "design-assembly-setup.json";
+// The folder beside the journal that keeps a copy of each file the setup wrote over.
+const COPIES = "design-assembly-setup-copies";
 const GITDIR = /^gitdir:\s*(.+)$/m;
 
 // The git folder of the repository a folder is in, or null: a `.git` folder, or a `.git` file that
@@ -58,34 +68,90 @@ function realFolder(dir) {
 const readJournal = (file) => JSON.parse(readFileSync(file, "utf8"));
 const writeJournal = (file, data) => writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 
-// Opens the journal of a setup, where none is open: the root it runs on and the files changed
-// before it. Nothing where the folder is not in git. Says whether it opened one.
-export function openJournal(root, changedBefore) {
+// The folder of copies of the setup open for a folder, or null.
+export function copiesOf(root) {
+  const dir = gitFolderOf(root);
+  return dir ? path.join(dir, COPIES) : null;
+}
+
+// Opens the journal of a setup, where none is open: the root it runs on, the files changed before
+// it and what `more` says of where it started. Nothing where the folder is not in git. Says whether
+// it opened one.
+export function openJournal(root, changedBefore, more = {}) {
   const file = journalOf(root);
   if (!file || existsSync(file)) return false;
-  writeJournal(file, { root: realFolder(root), changed_before: changedBefore, files: [] });
+  rmSync(copiesOf(root), { recursive: true, force: true });
+  writeJournal(file, {
+    root: realFolder(root),
+    ...more,
+    changed_before: changedBefore,
+    files: [],
+    before: {},
+  });
   return true;
+}
+
+// The files by their path from the root of the setup open at `target`, the journal read; null
+// where none is open.
+function fromRootOf(target, files) {
+  const file = journalOf(target);
+  if (!file || !existsSync(file)) return null;
+  const known = readJournal(file);
+  const root = realFolder(known.root);
+  const from = realFolder(target);
+  const named = files
+    .map((each) => path.relative(root, path.join(from, each)))
+    .filter((each) => !each.startsWith(".."))
+    .map((each) => each.split(path.sep).join("/"));
+  return { file, known, root, named };
+}
+
+// Notes, before a command writes or takes away files at `target`, whether each was there, the first
+// time the setup touches it; of one that was there, a copy is kept. Nothing where no setup is open.
+export function noteBefore(target, files) {
+  if (files.length === 0) return;
+  const open = fromRootOf(target, files);
+  if (!open) return;
+  const { file, known, root, named } = open;
+  const before = { ...(known.before ?? {}) };
+  let changed = false;
+  for (const each of named) {
+    if (Object.hasOwn(before, each)) continue;
+    const full = path.join(root, each);
+    const there = existsSync(full) && statSync(full).isFile();
+    before[each] = there ? "there" : "absent";
+    if (there) {
+      const copy = path.join(copiesOf(root), each);
+      mkdirSync(path.dirname(copy), { recursive: true });
+      copyFileSync(full, copy);
+    }
+    changed = true;
+  }
+  if (changed) writeJournal(file, { ...known, before });
 }
 
 // Adds files a command wrote, by their path from `target`, to the setup open there, if one is.
 export function noteWritten(target, files) {
   if (files.length === 0) return;
-  const file = journalOf(target);
-  if (!file || !existsSync(file)) return;
-  const known = readJournal(file);
-  const root = realFolder(known.root);
-  const from = realFolder(target);
-  const fromRoot = files
-    .map((each) => path.relative(root, path.join(from, each)))
-    .filter((each) => !each.startsWith(".."))
-    .map((each) => each.split(path.sep).join("/"));
-  writeJournal(file, { ...known, files: [...new Set([...known.files, ...fromRoot])].sort() });
+  const open = fromRootOf(target, files);
+  if (!open) return;
+  const { file, known, named } = open;
+  writeJournal(file, { ...known, files: [...new Set([...known.files, ...named])].sort() });
 }
 
-// Closes the journal open for a folder, if one is.
+// Adds what the journal keeps of the setup open for a folder: `more` joins what is there.
+export function noteJournal(root, more) {
+  const file = journalOf(root);
+  if (!file || !existsSync(file)) return;
+  writeJournal(file, { ...readJournal(file), ...more });
+}
+
+// Closes the journal open for a folder, if one is, and takes its copies away.
 export function closeJournal(root) {
   const file = journalOf(root);
   if (file && existsSync(file)) unlinkSync(file);
+  const copies = copiesOf(root);
+  if (copies) rmSync(copies, { recursive: true, force: true });
 }
 
 // The journal open for a folder, read, or null.

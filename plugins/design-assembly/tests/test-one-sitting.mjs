@@ -58,13 +58,17 @@ const put = (dir, file, content) => {
 const text = (dir, file) => readFileSync(path.join(dir, file), "utf8");
 const pretty = (data) => `${JSON.stringify(data, null, 2)}\n`;
 
-// A folder of programs to stand for PATH: node, and a git that writes each call to a log before it
-// runs the machine's own git. No other program of the machine is reachable.
+// A folder of programs to stand for PATH: node, the shell, and a git that writes each call to a log
+// before it runs the machine's own git. No other program of the machine is reachable.
 function fakePath() {
   const bin = path.join(scratch("bin"), "bin");
   const log = path.join(path.dirname(bin), "calls.log");
   mkdirSync(bin, { recursive: true });
   symlinkSync(execPath, path.join(bin, "node"));
+  // The shell and make, which the setup runs the repository's check with (spec 0030).
+  symlinkSync("/bin/sh", path.join(bin, "sh"));
+  const make = spawnSync("/usr/bin/which", ["make"], { encoding: "utf8" }).stdout.trim();
+  if (make) symlinkSync(make, path.join(bin, "make"));
   const git = spawnSync("/usr/bin/which", ["git"], { encoding: "utf8" }).stdout.trim();
   writeFileSync(
     path.join(bin, "git"),
@@ -94,6 +98,8 @@ function run(script, args, { fake = fakePath() } = {}) {
     },
   });
 }
+// A check that is always green: these repositories declare none, and the setup runs one (spec 0030).
+const CHECK = "true";
 const init = (dir, args, options) =>
   run("init.mjs", ["--target", dir, "--on", ON, ...args], options);
 const json = (ran) => {
@@ -370,7 +376,7 @@ test("setup is one change", () => {
     const done = git(...args);
     assert.equal(done.status, 0, done.stderr);
   }
-  const ran = init(dir, ["--starter"], { fake });
+  const ran = init(dir, ["--starter", "--check", CHECK], { fake });
   assert.notEqual(ran.status, 2, ran.stderr);
   // Two files are changed by hand while the setup is open: the setup's own (decision 0176), so they
   // go in its one commit and are named; nothing is left out.
@@ -427,7 +433,7 @@ const recordOf = (dir) => path.join(dir, ".git", "design-assembly-setup.json");
 test("a run on a repository set up already opens no record and sends no one to --finish", () => {
   const { dir } = committedFloor();
   const fake = fakePath();
-  assert.notEqual(init(dir, ["--starter"], { fake }).status, 2);
+  assert.notEqual(init(dir, ["--starter", "--check", CHECK], { fake }).status, 2);
   const finished = init(dir, ["--finish"], { fake });
   assert.equal(finished.status, 0, finished.stderr);
   assert.equal(existsSync(recordOf(dir)), false);
@@ -444,7 +450,7 @@ test("a run on a repository set up already opens no record and sends no one to -
 test("--finish that finds nothing left to commit closes the record and commits nothing", () => {
   const { dir, git } = committedFloor();
   const fake = fakePath();
-  assert.notEqual(init(dir, ["--starter"], { fake }).status, 2);
+  assert.notEqual(init(dir, ["--starter", "--check", CHECK], { fake }).status, 2);
   assert.ok(existsSync(recordOf(dir)));
   // The person commits what the setup wrote by hand.
   assert.equal(git("add", "-A").status, 0);

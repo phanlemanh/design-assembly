@@ -31,19 +31,35 @@ export const SEARCH_AND_FILTERS =
 // the base layer, so a component of the repository's own that sets a row's height still wins.
 const LIBRARY_ROWS = '[data-slot="table-body"] [data-slot="table-row"]';
 
-// The defaults, each with its token, how a builder writes it and the words it rests on.
-export function defaultsOf(listRow = LIST_ROW) {
+// Where the height of a row comes from when the repository's screens already draw the library's
+// table (spec 0030, the machine's choice M8): the height those rows have, kept, so no row that
+// exists changes; a new screen takes the same token, so old and new match.
+export const KEPT_ROW = "repository";
+const KEPT_SAID =
+  "the height the rows of the library's table already have on the screens that exist, kept so none of them changes (spec 0030, M8)";
+
+// The row of the height of a row of a list: the owner's words, or the height the repository's
+// screens already give it.
+const listRowDefault = (listRow, kept) => ({
+  id: "list-row",
+  token: "--list-row",
+  value: listRow,
+  use: "h-(--list-row)",
+  where: "the stylesheet's lengths block; the library's table rows take it there",
+  ...(kept
+    ? { source: KEPT_ROW, said: KEPT_SAID }
+    : {
+        source: OWNER,
+        said: "a-orders: nhận B, bổ sung chiều cao từng hàng rõ ràng hơn của A",
+        on: OWNER_DAY,
+      }),
+});
+
+// The defaults, each with its token, how a builder writes it and the words it rests on. `kept`
+// says the height of a row is the one the repository's screens already have.
+export function defaultsOf(listRow = LIST_ROW, kept = false) {
   return [
-    {
-      id: "list-row",
-      token: "--list-row",
-      value: listRow,
-      use: "h-(--list-row)",
-      where: "the stylesheet's lengths block; the library's table rows take it there",
-      source: OWNER,
-      said: "a-orders: nhận B, bổ sung chiều cao từng hàng rõ ràng hơn của A",
-      on: OWNER_DAY,
-    },
+    listRowDefault(listRow, kept),
     {
       id: "row-name-colour",
       token: "--foreground",
@@ -73,8 +89,19 @@ export function defaultsOf(listRow = LIST_ROW) {
   ];
 }
 
-export const defaultsText = (listRow = LIST_ROW) =>
-  `${JSON.stringify({ version: 1, defaults: defaultsOf(listRow) }, null, 2)}\n`;
+export const defaultsText = (listRow = LIST_ROW, kept = false) =>
+  `${JSON.stringify({ version: 1, defaults: defaultsOf(listRow, kept) }, null, 2)}\n`;
+
+// Whether the defaults a repository keeps say its height of a row is the one its screens already
+// had, at that height: a later writer keeps saying so.
+export function keptRowIn(text, listRow) {
+  try {
+    const row = JSON.parse(text ?? "null")?.defaults?.find((item) => item?.id === "list-row");
+    return row?.source === KEPT_ROW && row.value === listRow;
+  } catch {
+    return false;
+  }
+}
 
 // The block as it sits in the stylesheet. Written the way Prettier leaves CSS.
 export function lengthsBlock(listRow = LIST_ROW) {
@@ -108,24 +135,27 @@ export function withLengths(css, listRow = LIST_ROW) {
 }
 
 // The lines of the rules page that name the tokens.
-export function lengthsSection(listRow = LIST_ROW) {
+export function lengthsSection(listRow = LIST_ROW, kept = false) {
+  const whose = kept
+    ? `${listRow}, the height the rows of the screens that exist already have`
+    : `${listRow}, the owner's words of ${OWNER_DAY}`;
   return [
     `## ${LENGTHS_SECTION}`,
     "",
     `The stylesheet's lengths block holds these tokens, and \`${DEFAULTS_FILE}\` says where each comes from. A screen writes the token, never the value:`,
     "",
     "- The width of a focus ring is `--focus-ring-width`: write `ring-(length:--focus-ring-width)`, never `ring-[3px]` or another width written out.",
-    `- A row of a list is \`--list-row\` tall (${listRow}, the owner's words of ${OWNER_DAY}): the library's table rows take it from the stylesheet; a row of the repository's own writes \`h-(--list-row)\`, never a height written out.`,
+    `- A row of a list is \`--list-row\` tall (${whose}): the library's table rows take it from the stylesheet; a row of the repository's own writes \`h-(--list-row)\`, never a height written out.`,
     `- A record's name in its row reads in \`text-foreground\` (the owner's words of ${OWNER_DAY}), never in the brand colour.`,
   ].join("\n");
 }
 
 // The rules page with its lengths section said again, the rest kept byte for byte: in its place
 // where it stands, else at the end. A page the scripts did not write is returned as it is.
-export function withLengthsSection(page, listRow = LIST_ROW) {
+export function withLengthsSection(page, listRow = LIST_ROW, kept = false) {
   if (typeof page !== "string" || !page.includes(RULES_TITLE)) return page;
   const heading = `\n## ${LENGTHS_SECTION}\n`;
-  const section = lengthsSection(listRow);
+  const section = lengthsSection(listRow, kept);
   const at = page.indexOf(heading);
   if (at !== -1) {
     const next = page.indexOf("\n## ", at + 1);
@@ -136,13 +166,17 @@ export function withLengthsSection(page, listRow = LIST_ROW) {
 
 // The files that carry the lengths and the defaults, as they should be: the stylesheet, the
 // defaults and the rules page where the scripts wrote one. `read(file)` gives a file's text or null.
-export function lengthsFiles(read, { stylesheet, rules = null, listRow = LIST_ROW }) {
+// `kept` says the height of a row is the one the repository's screens already have; not given, it
+// is what the defaults the repository keeps say of that height.
+export function lengthsFiles(read, { stylesheet, rules = null, listRow = LIST_ROW, kept }) {
   const files = {};
+  const held = kept ?? keptRowIn(read(DEFAULTS_FILE), listRow);
   const css = read(stylesheet);
   if (css !== null) files[stylesheet] = withLengths(css, listRow);
-  files[DEFAULTS_FILE] = defaultsText(listRow);
+  files[DEFAULTS_FILE] = defaultsText(listRow, held);
   const page = rules === null ? null : read(rules);
-  if (page !== null && page.includes(RULES_TITLE)) files[rules] = withLengthsSection(page, listRow);
+  if (page !== null && page.includes(RULES_TITLE))
+    files[rules] = withLengthsSection(page, listRow, held);
   return files;
 }
 

@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Thiết lập có kết quả định sẵn — một lệnh, đầu vào khép kín, phiên chỉ trả lời câu hỏi, cùng đầu vào thì cùng commit
-status: approved
+status: implemented
 tier: 1
 links:
   - wiki/charter.md
@@ -34,6 +34,8 @@ sources:
 # 0030 Thiết lập có kết quả định sẵn
 
 Máy viết ngày 2026-12-06 cho mục 27.1. **Chủ repo duyệt cùng ngày: «Duyệt»**, đáp câu «Duyệt đề bài 0030 với các điều máy chọn M1–M8?» ([tờ duyệt](../../docs/trials/stage-27-1-spec-sheet.md)): đề bài, năm chỗ đổi hợp đồng và cả tám điều máy chọn M1–M8, không gạch điều nào. Lời duyệt không mở mục 27.2, 27.3 hay 27.4 trước: mỗi mục chạy theo kế hoạch.
+
+Đã dựng ngày 2026-12-06 ở plugin 0.127.0: tiêu chí 1 đến 11, mỗi tiêu chí có bài kiểm xanh ([0181](../decisions/0181-the-setup-has-a-fixed-result.md)). Tiêu chí 12 chứng ở lượt thử 27.4.
 
 ## Intent
 

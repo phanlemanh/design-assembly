@@ -3,6 +3,7 @@
 // that loader, with the family, its weights or that it is variable, and the loader with the
 // version of the package the lockfile pins it in, and the variable the call sets, all read from the
 // call in the code. The gate holds the row, and no file but the row changes. Every repository is a fixture in a temporary folder; the network is unreachable.
+import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
