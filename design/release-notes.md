@@ -2,6 +2,19 @@
 
 What changed in this repository's design system, newest first.
 
+## 2026-12-06: upgraded to design-assembly 0.129.0
+
+<!-- design-assembly: upgrade 0.128.0 -> 0.129.0 -->
+
+- changed: the tool copy from 0.128.0 to 0.129.0
+- why: the installed plugin is newer than the repository's copy of its tool
+- screens to bring over: none
+- tool files: 3
+- checks added: none
+- rows added: none
+- left to do: design/book-words.json lacks 31 word(s) of the book: contents, open, brandTitle, brandQuestion, brandLede, brandMark, brandIcons, brandFloorText, …
+- plugin: design-assembly 0.129.0
+
 ## 2026-12-06: upgraded to design-assembly 0.128.0
 
 <!-- design-assembly: upgrade 0.127.0 -> 0.128.0 -->

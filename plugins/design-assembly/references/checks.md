@@ -1124,8 +1124,8 @@ or `origin/master`, the first git knows), with what is not committed yet.
   checkout with no `origin`, a remote with neither `main` nor `master` and none named, or a fetch
   that fails, fails both with what git said. A main branch of another name is named with
   `"main": "<name>"` on either check, looked for on the remote named `origin` first and then as a
-local branch; the setup writes it on every check that compares a branch where the default branch
-is not `main` or `master`. Of several main branches git knows, the base is the newest place this branch left one, so
+  local branch; the setup writes it on every check that compares a branch where the default branch
+  is not `main` or `master`. Of several main branches git knows, the base is the newest place this branch left one, so
   a local `main` that was not pulled does not count what was merged since as this branch's. A file
   git cannot read at the base fails both; only a file the base does not have is an absence. An
   unreadable waiting list fails both. A person's answer to a judgment is read from the note of its

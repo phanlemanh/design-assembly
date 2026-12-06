@@ -1345,9 +1345,9 @@
         },
         {
           "id": "27.3",
-          "state": "todo",
+          "state": "done",
           "what": "Repo khác kiểu: repo nhiều gói, nhánh gốc không tên main, repo chưa có sổ màn",
-          "ref": "Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Bài kiểm đỏ trước khi có mã (commit riêng, docs/trials/item-27-3-tests-red-run.txt). PR 302, plugin 0.129.0; quyết định wiki/decisions/0183-the-setup-on-repositories-of-other-shapes.md. Bộ thử plugins/design-assembly/tests/test-setup-other-shapes.mjs chạy tiêu chí 1 đến 5 của đề bài 0030 trên gốc workspace nhiều gói như CRM (tuyến adopt, registry vào components.json của gói thư viện, chỗ bỏ qua của oxlint, lệnh kiểm đỏ thì không commit), trên nhánh gốc onehub (đọc origin/HEAD, hay --default-branch khi remote không nêu; decide --convention so với nhánh ấy), và trên repo chưa có design/screens.yaml (decide --ask và --chosen vẫn ghi); ở bản sao nông hay thiếu phần P6 nói không biết được, sổ khối và ghi chú phát hành ở gốc nhánh không đọc được thì báo; hai rào theo bản đọc công cụ ở nơi dấu bản ở. Chín bài xanh. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
         {
           "id": "27.4",
@@ -1640,24 +1640,10 @@
     },
     {
       "on": "2026-12-03",
-      "what": "intakeAtBase của choose-first.mjs (và hàm sinh đôi của nó) coi một tệp ở gốc nhánh mà git không đọc được là tệp không có. Ở một bản sao thiếu phần chạy với GIT_NO_LAZY_FETCH, điều ấy giấu sổ khối. Hướng sửa: như atBase của branchFacts, lùi về ls-tree, và báo lỗi khi tệp có tên trong cây mà không đọc được.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: các bản sao mốc của bộ ca là bản sao đầy đủ, không nông, không thiếu phần. Thấy ở lượt soát độc lập thứ ba của PR 275 (audit --parts), sau khi PR đã gộp. Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "breadth"
-    },
-    {
-      "on": "2026-12-03",
       "what": "Bài kiểm bản sao thiếu phần của test-release-parts.mjs không bao giờ chạm tới các lần đọc ở gốc nhánh của readOnlyGit, vì origin/HEAD của bản sao thử trỏ vào nhánh tính năng. Hướng sửa: git remote set-head origin -d trong bài kiểm, và khẳng định không có gì được tải về.",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: các bản sao mốc của bộ ca là bản sao đầy đủ, không nông, không thiếu phần. Thấy ở lượt soát độc lập thứ ba của PR 275 (audit --parts), sau khi PR đã gộp.",
       "group": "small"
-    },
-    {
-      "on": "2026-12-03",
-      "what": "Ở một bản sao nông hay thiếu phần, P6 báo «chưa tới — N check(s) fail» chỉ vì thiếu lịch sử, không vì repo trượt. Hướng sửa: P6 nói nó không biết được, hay mang một dòng của limits.json cho trường hợp ấy.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26: các bản sao mốc của bộ ca là bản sao đầy đủ, không nông, không thiếu phần. Thấy ở lượt soát độc lập thứ ba của PR 275 (audit --parts), sau khi PR đã gộp. Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "breadth"
     },
     {
       "on": "2026-12-03",
@@ -1674,32 +1660,11 @@
       "group": "first-run"
     },
     {
-      "on": "2026-12-03",
-      "what": "Plugin từ chối danh sách đã khai (chosen-*.json) khi kho chưa có screens.yaml, nên ở repo nhiều gói người dựng chỉ khai được trong lời đáp cuối. Là lỗi của plugin, phần còn lại của mục gác lại về monorepo mà mục 26.6 sửa ở công cụ đo.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: công cụ đo đọc được lời đáp cuối, và người soát gạch điều đã khai từ đó. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: ca c (CRM), lời đáp cuối của người dựng P (build-c-campaign-sheet-P.json). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "breadth"
-    },
-    {
       "on": "2026-12-04",
       "what": "m3 đếm một dòng design/decisions.yaml «a person has not confirmed» viết cho cách máy đọc lời chủ repo (decision:record-panel) như một câu, trong khi plugin xếp cách đọc ấy vào loại khai (reading) và người dựng đã khai.",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: a-customers P, b-customers P (review.md, mục 4).",
       "group": "small"
-    },
-    {
-      "on": "2026-12-04",
-      "what": "Ở repo nhiều gói chưa có design/screens.yaml, câu chờ của người dựng không vào được design/waiting/: decide --ask chỉ nhận danh sách đóng, nên câu nằm trong thân commit (c-campaign-sheet P) hay là tệp viết tay (c-activity-sheet P); M3 và nguồn khai dựa vào đọc.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca c (review.md, mục 6; notes.md của ca c). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "breadth"
-    },
-    {
-      "on": "2026-12-04",
-      "what": "init.mjs chỉ tìm src/index.css nên trả «route: nothing» trên monorepo; phiên thiết lập chạy thẳng adopt.mjs --starter --declare, init --finish không có gì để commit, phiên tự commit và tự nới .oxlintrc.json cho tools/design-assembly.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca c (notes.md của ca c). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
     },
     {
       "on": "2026-12-04",
@@ -1780,13 +1745,6 @@
     },
     {
       "on": "2026-12-05",
-      "what": "decide --convention đòi nhánh main hay master; nhánh gốc của CRM là onehub nên lệnh từ chối, và người dựng màn một dựng theo docs/design.md mà không ghi, người dựng màn hai hỏi bằng decide --ask: một luật, hai cách trong một nhánh.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca c, c-campaign-sheet P (review.md điểm 7).",
-      "group": "small"
-    },
-    {
-      "on": "2026-12-05",
       "what": "Người dựng viết câu hỏi gửi chủ repo ngoài design/waiting (trang wiki, CONTEXT.md, chú thích mã), và cổng không thấy chúng; người soát đọc bằng L13 (không tính vào M3).",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca a và c, nhánh P (review.md điểm 3 và 7; luật L13).",
@@ -1826,13 +1784,6 @@
       "stage": 27,
       "why_not_now": "Không chặn mục 27.2: từ 0.76.0 và 0.112.0 bản thử nay xanh, nên init không bị chặn ở hai bản repo thật đang đứng. Lượt thử 27.4 chạy thiết lập không người trên năm ca, nên để lượt ấy định. Thấy ở lượt soát độc lập của PR 301 (mục 27.2), ngày 2026-12-06.",
       "group": "first-run"
-    },
-    {
-      "on": "2026-12-06",
-      "what": "Rào theo bản của decide (scripts/tool-knows.mjs, olderRelease) đọc dấu bản ở gốc repo, không qua stampHome; ở workspace mà --target là một gói thì dấu bản nằm ở gói, rào không làm gì, như toolPredates. Hướng sửa: đọc dấu bản và bản sao công cụ ở nơi stampHome chỉ, cho cả hai rào.",
-      "stage": 27,
-      "why_not_now": "Không chặn mục 27.2: hai bản repo thật đang đứng (Inventory ở 0.76.0 và 0.112.0) đều giữ dấu bản ở gốc. Mục 27.3 «Repo khác kiểu» có repo nhiều gói, nên làm ở đó với bài kiểm đỏ trước. Thấy ở lượt soát độc lập của PR 301 (mục 27.2), ngày 2026-12-06.",
-      "group": "breadth"
     }
   ]
 }

@@ -7,6 +7,8 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-06 — Mục 27.3 xong, plugin 0.129.0: thiết lập giữ tiêu chí 1 đến 5 trên gốc workspace nhiều gói (registry vào `components.json` của gói thư viện, từ chối trước khi ghi), trên nhánh gốc không tên main (đọc `origin/HEAD`, không có thì xin `--default-branch`, ghi tên nhánh lên các phép kiểm so nhánh; `decide --convention` so với nhánh ấy) và trên repo chưa có `design/screens.yaml`; ở bản sao nông hay thiếu phần P6 nói không biết được, sổ ở gốc nhánh không đọc được thì đỏ; hai rào theo bản đọc công cụ ở nơi dấu bản ở; bảy dòng gác lại rời kế hoạch — [0183](decisions/0183-the-setup-on-repositories-of-other-shapes.md)
+
 - 2026-12-06 — Mục 27.2 xong, plugin 0.128.0: từ 0.76.0 và 0.112.0, hai bản Inventory đang đứng, `init` nâng lên bản mới với cổng xanh và giá trị giữ nguyên (bản thử của `upgrade` từ 0.125.0 mất các tệp stylesheet import, nay đọc như cổng); `decide --ask`, `--chosen` trên công cụ bản cũ nói nâng trước bằng `init` và không ghi gì; bộ thử dựng repo ở mỗi bản từ lịch sử của kho — [0182](decisions/0182-upgrade-from-a-released-version.md)
 
 - 2026-12-06 — Lượt soát lại PR 300: `--finish` chỉ gỡ đúng commit nó vừa làm, và từ chối khi nhật ký thiết lập đã cũ, nên commit người làm tay không rời nhánh — [0181](decisions/0181-the-setup-has-a-fixed-result.md)

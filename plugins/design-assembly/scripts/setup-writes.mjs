@@ -81,10 +81,11 @@ export function registriesOf(flags) {
 // The package that keeps the library where the root is a workspace's: as the tool data declares it
 // once adopting has, or as the workspace's packages say before. Null where the root is none.
 function libraryPackageOf(root) {
-  let declared = null;
+  let declared;
   try {
     declared = JSON.parse(readText(root, THEME) ?? "null")?.workspace?.library ?? null;
   } catch {
+    // A theme that does not parse is the gate's to say; here it declares nothing.
     declared = null;
   }
   if (typeof declared === "string" && declared !== "") return declared;

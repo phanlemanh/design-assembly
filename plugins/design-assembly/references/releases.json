@@ -841,6 +841,13 @@
       "scripts": "6bbc3ae72e4a33382fe2c7ed4c2d02f25a3e5d1b",
       "tool": "207ca819d81fa903ce8a4d83563fc57ead35c218",
       "note": "Upgrade from a released version (item 27.2). A repository that stands on a release a real repository stands on (0.76.0, 0.112.0) comes up to this version with init, its gate green, its own values kept and one commit. The upgrade's preview reads the stylesheet it writes as the gate reads it, the entry file with its relative imports put in place, so an entry that imports the file its colours or its dark mode name keeps them; since 0.125.0 it read the entry alone and the preview was red. When the repository's copy of the tool is an older release than the plugin, decide --ask and decide --chosen write nothing and say to bring the tool up first with init; when the plugin is older than the repository's tool, every command that writes already refuses (0.123.0)."
+    },
+    {
+      "version": "0.129.0",
+      "templates": "6c011fa69b5945cc41538ba85b9dd594c8db3224",
+      "scripts": "b89f98c34b4bdb708c14e31e2da37cb0bf6a1d8a",
+      "tool": "c727d623f4bae7b6172ab4a45acc03574aae5b70",
+      "note": "The setup on repositories of other shapes (item 27.3). On a workspace root with several packages init takes the adopt route, writes the registries into the components.json of the library package and refuses before writing anything when there is none. A default branch not named main is read from origin/HEAD, else init asks for --default-branch NAME before it writes; the setup writes it as main on every gate check that compares a branch, and decide --convention compares against it. decide --ask and decide --chosen write on a repository with no design/screens.yaml. In a shallow or partial clone, audit --parts says whether the gate passes cannot be told instead of counting failed checks. A block ledger or release notes that git cannot read at the base is red with the reason, never taken as missing. Both version guards of decide read the tool where its stamp lives, so a call aimed at one package of a workspace reads the tool at the root."
     }
   ]
 }
