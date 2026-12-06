@@ -1,0 +1,37 @@
+# Plan item 28.2, first pull request (PR 309), after the independent review that said BLOCK: the red run of the tests
+# written for each hole it found, on the branch's head before any fix
+# git ce7285b (claude/stage-28-2-default-layer, plugin 0.131.0) with these test files alone; command, from
+# plugins/design-assembly:
+# node --test tests/test-owner-answers-holes.mjs tests/test-core-join.mjs tests/test-core-leave.mjs tests/test-questions-in-one-channel.mjs
+# Each new test, then the first thing it said. The other tests of the four files are green and stay so.
+
+tests/test-owner-answers-holes.mjs (new)
+✖ a row the guide writes from the blueprint stands only on the answer of its own choice
+  The input did not match the regular expression /decision:brand-tone/ (a new judgment row, source "blueprint", a
+  hand note with the day of another choice's answer: green)
+✖ a family mark is no copy in a repository that pins no core
+  The input did not match the regular expression /decision:terms/ (a mark «changed from the family core at …» in a
+  repository of no family: green)
+✖ words the main branch has do not stand for a row the branch changes under them
+  The input did not match the regular expression /decision:terms/ (the branch changes the source of a row the owner
+  confirmed on the main branch, the note kept: green)
+✖ a decided row of the structure ledger on the main branch opens no wall for a kind the branch points it at
+  The input did not match the regular expression /pattern:board/ (the branch adds `pattern: board` to a row decided
+  on the main branch: the wall of the new kind opens)
+✖ change carries out the change the owner kept, and the gate stays green
+  Expected null, got «design/blueprint.json (blueprint:source_color): the owner's words this branch writes came
+  through no file of design/answers/ …» (change writes the answer outside the channel)
+✖ the first setup branch is read: questions outside the waiting list, and the owner's words by hand
+  The input did not match the regular expression /CONTEXT\.md:3/ (a branch whose main branch has no ledger is not read)
+
+tests/test-core-join.mjs (one new test)
+✖ a reason given with --settle on a branch closes the question through the owner's channel, and the gate stays green
+  ENOENT: no such file or directory, scandir '…/member-app/design/answers' (core --settle writes no file of answers)
+
+tests/test-core-leave.mjs (one new test)
+✖ leaving on a branch: who settled each inherited choice comes with its file of answers, and the gate stays green
+  no file of design/answers (core --leave writes the settler of each inherited choice outside the channel)
+
+tests/test-questions-in-one-channel.mjs (nine new entries of tests/fixtures/owner-questions.json)
+✖ the detector takes the real questions and leaves the mentions
+  not caught: Chủ kho cần quyết việc này. (the first new entry; the test stops at the first one)

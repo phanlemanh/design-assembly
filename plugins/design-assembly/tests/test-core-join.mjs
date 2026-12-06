@@ -730,6 +730,39 @@ test("a repository with answers of its own joins: a differing locked answer beco
   assert.match(twice.stdout, /nothing to write/);
 });
 
+test("a reason given with --settle on a branch closes the question through the owner's channel, and the gate stays green", () => {
+  const dir = adopted();
+  const place = coreFolder();
+  const list = listIn();
+  const pin = pinOf(place);
+  git(dir, "init", "-q", "-b", "main");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "adopted");
+  git(dir, "checkout", "-q", "-b", "join-the-family");
+  assert.equal(join(dir, place, list).status, 1);
+  const settled = core(
+    [
+      "--target",
+      dir,
+      "--settle",
+      "--why",
+      "source-color=the product keeps its grey for its regulator",
+      "--by",
+      OWNER,
+      "--on",
+      JOINED_ON,
+    ],
+    list,
+  );
+  assert.notEqual(settled.status, 2, settled.stderr);
+  const question = read(dir, `design/waiting/core-source-color-${pin}.json`);
+  assert.equal(question.answer, "refuse");
+  // The words the settle writes for the owner come with their file of answers (spec 0031).
+  assert.ok(readdirSync(path.join(dir, "design/answers")).length > 0);
+  const checked = gate(dir);
+  assert.doesNotMatch(checked.stderr, /decision-sheet/, checked.stderr);
+});
+
 test("the gate: a locked value held otherwise is red without an exception; a default or a rule never is", () => {
   const pinned = {
     label: "0123456789ab",
