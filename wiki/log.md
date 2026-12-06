@@ -7,7 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
-- 2026-12-06 — Đề bài 0030 «Thiết lập có kết quả định sẵn» cho mục 27.1, chờ chủ repo duyệt: một lệnh, đầu vào khép kín, phiên chỉ trả lời câu hỏi, cùng đầu vào thì cùng commit, rào trong lúc thiết lập có đường ra, một câu cho chủ repo — [0030](specs/0030-setup-has-a-fixed-result.md), [tờ duyệt](../docs/trials/stage-27-1-spec-sheet.md).
+- 2026-12-06 — Đề bài 0030 «Thiết lập có kết quả định sẵn» cho mục 27.1, chờ chủ repo duyệt: một lệnh, đầu vào khép kín, phiên chỉ trả lời câu hỏi, cùng đầu vào thì cùng commit, rào trong lúc thiết lập có đường ra, chủ repo chỉ duyệt đề bài cùng tám điều máy chọn — [0030](specs/0030-setup-has-a-fixed-result.md), [tờ duyệt](../docs/trials/stage-27-1-spec-sheet.md).
 - 2026-12-05 — Kế hoạch bản 2 được chủ repo duyệt «Theo khuyến nghị»: giai đoạn 27 đến 31, giai đoạn 27 «Thiết lập chắc» mở — [0180](decisions/0180-plan-v2-stages-27-to-31.md), [tờ duyệt](../docs/trials/plan-v2-sheet.md).
 - 2026-12-05 — Giai đoạn 26 đóng theo lời chủ repo; kế hoạch này kết thúc, giai đoạn 24 và 25 rời kế hoạch, kế hoạch mới soạn từ báo cáo — [0179](decisions/0179-stage-26-closed-and-the-plan-ends.md), PR 296.
 - 2026-12-05 — Báo cáo tổng kết giai đoạn 26 trước khi xin lời đóng: mục tiêu, tám mục, bốn lượt đo cạnh nhau, điều học được, điều cần biết trước khi đóng — [stage-26-report](../docs/trials/stage-26-report.md) (PR 296).

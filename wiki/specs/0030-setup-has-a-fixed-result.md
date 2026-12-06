@@ -142,7 +142,9 @@ ghi gì (phần của 27.2), thay vì để phiên viết tay ở dạng cũ nh�
 
 1. **Đầu vào khép kín, in trước** (tiêu chí 1, 2). Bản nháp có dòng `inputs:` kê mọi đầu vào ở trên với giá trị lệnh sẽ
    dùng. Lời commit của `--finish` mang chúng, mỗi đầu vào một dòng, cùng `Design-Assembly-Inputs: <băm>`. Tệp chỉ mang
-   tên tệp thiết kế, không đường dẫn máy (như `read_from` của quyết định 0176).
+   tên tệp thiết kế, không đường dẫn máy (như `read_from` của quyết định 0176). Lời commit còn mang chỗ thiết lập bắt đầu,
+   `Design-Assembly-Start: <nhánh>` hay `Design-Assembly-Start: detached at <base>`, vì `--finish` xoá nhật ký và sau
+   commit không còn chỗ nào khác ghi điều ấy; `init --abandon` đọc nó từ đây (cơ chế 8). Dòng ấy không vào băm đầu vào.
 2. **Mọi tệp do lệnh viết** (tiêu chí 3, 8). Những gì phiên đang viết tay chuyển vào lệnh:
    - Bản thiết kế: `init` viết nó trên mọi tuyến `new`, có người hay không, từ tệp thiết kế hay hướng khuyến nghị đứng đầu
      (như `setupBlueprint` đã làm cho tuyến không người); `motion` và `theme_modes` lấy giá trị của sàn và khai trên
@@ -165,41 +167,59 @@ ghi gì (phần của 27.2), thay vì để phiên viết tay ở dạng cũ nh�
    - **Tìm lệnh kiểm.** Lời phiên `--check "<lệnh>"` nếu có; không thì đích `check` của Makefile; không thì script `check`
      của `package.json`. Không tìm được và phiên không đáp `--check` thì lệnh từ chối ngay ở bản nháp, kết 2, nói cần
      `--check`. Lệnh kiểm in ở khoá `check` của dòng `inputs:`.
-   - **Tách thành phần có tên.** Đích `check` của Makefile tách thành các đích nó dựa vào, mỗi đích chạy bằng
-     `make <đích>`; `--check` tách theo `&&`, mỗi phần là một lệnh; script `check` là một phần. Đỏ thì nêu tên từng phần đỏ,
-     không nêu cả lệnh.
+   - **Tách thành phần có tên.** Đích `check` của Makefile tách tới từng đích có công thức, theo cơ sở dữ liệu make đã
+     mở rộng (`make -pnq check`, không chạy công thức nào): đi xuống các điều kiện thường của mỗi đích; một đích có công
+     thức là một phần, chạy bằng `make <đích>` sau các phần nó dựa vào; đích chỉ gom điều kiện (không công thức) không là
+     phần. Điều kiện chỉ-thứ-tự (`| derived`) chạy như một phần riêng, một lần, trước phần cần nó. `--check` tách theo
+     `&&`, mỗi đoạn là một phần; script `check` là một phần. Đỏ thì nêu tên từng phần đỏ, không nêu cả lệnh.
+
+     Ví dụ, Inventory (đọc `Makefile` và `mk/*.mk`, chưa chạy `make -pnq`): `check` gom `check-quick`, `check-heavy` và
+     `design-assembly`; `check-quick` gom mười hai đích của `CHECK_TARGETS`. Các phần, theo thứ tự make chạy: `derived`
+     (điều kiện chỉ-thứ-tự), `upgrade`, `lint`, `typecheck`, `design-derived` và `design-role-table` (điều kiện của
+     `test`), `test`, `ontology`, `boundaries`, `coverage-matrix`, `derived-untracked`, `ledgers-check`, `design-assembly`,
+     `design`, `governance`, rồi dòng in của `check-heavy` và của `check`. Một lượt đỏ ở Inventory nêu, ví dụ, «red: test»,
+     không «red: make check».
+
    - **Ở BASE.** Lượt thật đầu tiên của `init`, trước khi ghi tệp nào, chạy từng phần và ghi phần nào đỏ vào nhật ký. Mọi
      phần đều đỏ, hay một phần không chạy được (thiếu gói, thiếu lệnh) thì thiết lập dừng, không ghi gì, kết 2, nói cài
      trước. Một phần đỏ ở BASE mà phần khác xanh thì được nêu tên và không chặn, vì thiết lập không làm nó đỏ.
-   - **Ở `--finish`.** Sau khi đặt xong và trước khi commit, chạy lại từng phần. Một phần xanh ở BASE mà nay đỏ thì không
-     commit, kết 2, nêu tên phần ấy, nói đây là lỗi của plugin, để tệp lại cho người xem và nhật ký vẫn mở; phiên không sửa
-     (lựa chọn máy khai M2). Xanh thì commit, lời commit nêu lệnh đã chạy.
-   - **Tệp lệnh kiểm viết ra.** `--finish` ghi danh sách tệp đã đổi trước khi chạy lệnh kiểm và sau khi chạy. Tệp mới mà
-     lệnh kiểm viết ra và git không bỏ qua (`coverage/`, `test-results/`, `playwright-report/`) không vào commit, được nêu
-     tên dưới «written by the check, left out», và không làm `--finish` dừng như luật tệp lạ của `setup-finish.mjs` hôm nay
-     (luật ấy chỉ xét tệp có trước khi lệnh kiểm chạy). Tệp git theo dõi mà lệnh kiểm viết lại (tệp sinh ra từ sổ) là phần
-     của kết quả và vào commit; cùng đầu vào thì nó cùng nội dung.
+   - **Ở `--finish`.** Sau khi đặt xong và trước khi commit, chạy lại từng phần. Một phần xanh ở BASE mà nay đỏ thì được
+     chạy lại một lần (phần chập chờn); vẫn đỏ thì không commit, kết 2, nêu tên phần ấy, nói đây là lỗi của plugin, để tệp
+     lại cho người xem và nhật ký vẫn mở; phiên không sửa (lựa chọn máy khai M2). Xanh lần hai thì nêu «flaky: <phần>» và đi
+     tiếp. Xanh thì commit, lời commit nêu lệnh đã chạy. Ở BASE cũng vậy: một phần đỏ được chạy lại một lần trước khi kể là
+     đỏ từ BASE.
+   - **Tệp lệnh kiểm viết ra.** Lệnh ghi danh sách tệp đã đổi trước và sau mỗi lượt chạy lệnh kiểm, ở BASE và ở
+     `--finish`. Tệp mới mà lệnh kiểm viết ra và git không bỏ qua (`coverage/`, `test-results/`, `playwright-report/`)
+     không vào commit, được nêu tên dưới «written by the check, left out», và không làm `--finish` dừng như luật tệp lạ của
+     `setup-finish.mjs` hôm nay (luật ấy chỉ xét tệp có trước khi lệnh kiểm chạy). Tệp lượt ở BASE viết ra được để ngoài
+     cùng cách, và không bị kể là tệp đã đổi từ trước thiết lập. Tệp git theo dõi mà lệnh kiểm viết lại (tệp sinh ra từ
+     sổ) là phần của kết quả và vào commit; cùng đầu vào thì nó cùng nội dung.
    - **Màu chính khi rê chuột.** Phép giải màu (`solvePrimary` ở `templates/tools/design-assembly/theme.mjs`) đạt 4.5:1 sau
      khi làm tròn từng kênh về 8 bit như trình duyệt, nên ca b không còn 4.49:1.
 
    Lệnh kiểm của năm ca, để lượt 27.4 dùng (mục 27.4 ghi chúng vào tờ chạy của nó và vào `docs/scoreboard/cases/v1.json`
    nếu chủ repo muốn; đề bài này không sửa tệp ca):
 
-   | Ca           | Lệnh kiểm                                                                         | Điều kiện trước                        |
-   | ------------ | --------------------------------------------------------------------------------- | -------------------------------------- |
-   | a, b, e      | `make check` của sàn                                                              | gói đã cài, trình duyệt của Playwright |
-   | c, CRM       | `--check "bun run lint && bun run check-types"`; không phần nào cần cơ sở dữ liệu | `bun install` đã chạy                  |
-   | d, Inventory | `make check`                                                                      | `npm ci` đã chạy, có `python3`         |
+   | Ca           | Lệnh kiểm                                                                                                | Điều kiện trước                        |
+   | ------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+   | a, b, e      | `make check` của sàn                                                                                     | gói đã cài, trình duyệt của Playwright |
+   | c, CRM       | `--check "bun run lint && bun run check-types"`; đọc mã thì không phần nào cần cơ sở dữ liệu (chưa chạy) | `bun install` đã chạy                  |
+   | d, Inventory | `make check`                                                                                             | `npm ci` đã chạy, có `python3`         |
 
    CRM ở `074c10a` không có Makefile hay script `check`, và bài kiểm của nó cần `TEST_DATABASE_URL` (Postgres), nên phiên
-   phải đáp `--check`; câu giao của lượt 27.4 cho ca c nêu lệnh ấy như một đầu vào. Ở mọi ca, `--finish` chạy thêm cổng mà
+   phải đáp `--check`; câu giao của lượt 27.4 cho ca c nêu lệnh ấy như một đầu vào. «Không cần cơ sở dữ liệu» là điều đọc
+   mã, chưa chạy: lượt 26.8 chạy `bun run lint` và `bun run check-types` với `DATABASE_URL`, `TEST_DATABASE_URL` đã đặt
+   (ghi chép ca c, mục «Cơ sở dữ liệu tạm»). Lượt 27.4 chạy ca c với hai biến ấy để trống; đỏ vì thiếu chúng thì bảng này
+   sai và lệnh kiểm của ca c phải đổi. Ở mọi ca, `--finish` chạy thêm cổng mà
    thiết lập đặt (script `design:check` của `package.json` ở repo không có Makefile, như CRM; đích trong
    `mk/design-assembly.mk` ở repo có Makefile) như một phần có tên, khi lệnh kiểm của repo chưa gọi nó; phần ấy không chạy
    ở BASE vì lúc ấy nó chưa có. Gói đã cài là điều kiện trước, không là việc của thiết lập.
 
 4. **Commit mang dấu của chính nó** (tiêu chí 5). Lời commit có `Design-Assembly-Tree: <cây>`, cây mà `--finish` vừa dựng.
    `status` tìm commit thiết lập theo dòng ấy và in `setup: kept` khi cây khớp, `setup: changed after the setup` kèm tên tệp
-   khi không. Amend hay gỡ khối ở ca c sẽ hiện ra ở đây, trong bất kỳ bản sao nào của repo.
+   khi không. Amend hay gỡ khối ở ca c sẽ hiện ra ở đây, trong bất kỳ bản sao nào của repo. Khi một commit sau nó mang
+   `Design-Assembly-Abandoned: <commit thiết lập>` (commit đảo của `init --abandon`), `status` in `setup: abandoned`,
+   không in «changed after the setup».
 5. **Một rào trong lúc thiết lập** (tiêu chí 6). Hook `PreToolUse` của plugin, cạnh hook đọc phiếu trước khi sửa màn đã có:
    khi nhật ký thiết lập đang mở (`<gitdir>/design-assembly-setup.json`), nó từ chối Edit, Write, MultiEdit trên tệp của repo,
    và lệnh Bash `git commit`, `git reset`, `git rebase`, `git checkout -b`, `git switch -c`, cùng lệnh ghi vào `design/` bằng
@@ -220,18 +240,26 @@ ghi gì (phần của 27.2), thay vì để phiên viết tay ở dạng cũ nh�
 7. **Không đứng tên chủ repo** (tiêu chí 7). Không lệnh thiết lập nào viết khoá mang lời chủ repo; chỉ `decide` viết, từ
    lời anh trong phiên ấy. Làm cho lời ấy không giả được là việc của giai đoạn 28 (mục 28.1); ở đây chỉ hứa thiết lập không
    thêm mục nào như thế khi anh chưa đáp.
-8. **Một đường ra** (tiêu chí 6). `init --abandon` bỏ một thiết lập, lúc nào cũng được:
-   - Khi nhật ký đang mở (kể cả sau một lượt `--finish` đỏ, hay phiên chết giữa chừng): đặt lại mọi tệp nhật ký ghi là do
-     thiết lập viết về như ở commit đang đứng (tệp git theo dõi lấy lại nội dung ở HEAD, tệp mới thì xoá), để nguyên tệp
-     đã đổi từ trước thiết lập và nêu tên chúng, rồi đóng nhật ký. Hook thôi từ chối.
-   - Khi HEAD là commit thiết lập (có dấu cây): thiết lập đã tạo nhánh riêng thì đưa repo về nhánh lúc bắt đầu, để nhánh
-     `design-assembly/setup` nguyên đó cho chủ repo xoá nếu muốn; commit nằm trên nhánh đang đứng thì làm một commit đảo
-     (`git revert`) mang dấu `Design-Assembly-Abandoned:`. Không viết lại lịch sử, không xoá nhánh nào.
+8. **Một đường ra** (tiêu chí 6). `init --abandon` bỏ một thiết lập, lúc nào cũng được. Để làm được, nhật ký ghi thêm:
+   lần đầu một lệnh của thiết lập viết một tệp, nhật ký ghi tệp ấy đã có hay chưa, và với tệp đã có mà git không theo dõi
+   (tệp git bỏ qua mà thiết lập trộn vào, như `.mcp.json` hay `.claude/settings.json`, vốn không hiện ở `git status`) thì
+   giữ một bản sao của nó trong thư mục git, cạnh nhật ký.
+   - Khi nhật ký đang mở (kể cả sau một lượt `--finish` đỏ, hay phiên chết giữa chừng): đặt lại đúng tập mà `--finish`
+     sẽ commit, tức mọi tệp đổi từ lúc nhật ký mở mà không nằm trong `changed_before`, cộng các tệp nhật ký ghi: tệp git
+     theo dõi lấy lại nội dung ở HEAD; tệp chưa theo dõi mà đã có thì lấy lại bản sao; chỉ tệp lúc ấy chưa có mới bị xoá.
+     Lệnh nêu tên từng tệp đặt lại, để nguyên và nêu tên tệp đã đổi từ trước thiết lập, rồi đóng nhật ký. Hook thôi từ chối.
+   - Khi HEAD là commit thiết lập (có dấu cây): lệnh đọc `Design-Assembly-Start:` trên lời commit. Thiết lập đã tạo nhánh
+     riêng thì đưa repo về nhánh ấy (hay về `<base>` tách rời khi dòng ấy nói `detached at <base>`), để nhánh
+     `design-assembly/setup` nguyên đó cho chủ repo xoá nếu muốn; commit nằm trên nhánh lúc bắt đầu thì làm một commit đảo
+     (`git revert`) mang dấu `Design-Assembly-Abandoned: <commit thiết lập>`, và `status` in `setup: abandoned`. Không
+     viết lại lịch sử, không xoá nhánh nào. Tệp git bỏ qua mà thiết lập trộn vào không có trong commit nên commit đảo không
+     đụng tới; lệnh nêu tên chúng để người tự xem.
    - Nhật ký cũ: chỉ đóng nó, không đặt lại tệp nào.
-     `init --abandon --dry-run` in trước những gì nó sẽ làm.
 
-Một điều của chủ repo, ở mục Open questions: chiều cao hàng ở repo đã có màn (câu 1, chỗ ca c gỡ khối). Cách ghim một phông
-tải lúc dựng là lựa chọn máy khai M7.
+   `init --abandon --dry-run` in trước những gì nó sẽ làm.
+
+Không câu nào chờ chủ repo ngoài lời duyệt đề bài. Chiều cao hàng ở repo đã có màn (chỗ ca c gỡ khối) là lựa chọn máy
+khai M8; cách ghim một phông tải lúc dựng là M7.
 
 ### Năm tuyến trong một lệnh
 
@@ -289,12 +317,13 @@ Hai mục ấy có bài kiểm riêng, đỏ trước khi có mã; đề bài n�
   nó bị sửa.
 - **Điều kiện «repo nào cũng cài được, giai đoạn nào cũng dùng được»:** một lệnh cho năm tuyến, kết thúc xanh; 27.2 và 27.3
   nối vào cùng lệnh.
-- **Nguyên tắc:** người quyết, máy kiểm (N1) — một câu cho anh, nơi hai điều đã quyết kéo ngược nhau; phần còn lại, kể
-  cả cách ghim phông tải lúc dựng, máy chọn và khai; điều đã quyết tới tay người dựng (N2) — token ở trang luật có thật
-  trong stylesheet; lệnh kiểm là phương tiện (N3) — điều kiểm được bằng lệnh (cây, dấu, rào) do lệnh giữ, không do chữ
-  trong skill; nhận trước, sinh sau (N5) — câu 1 khuyến nghị giữ chiều cao hàng của repo; một ngồi, một thay đổi (N7) —
-  cả đề bài; đổi luật hơn lách luật (N8) — phiên thấy sai thì đề xuất, không gỡ; cố vấn dẫn, chủ repo chọn bằng mắt
-  (N9) — câu 1 có hình trên tờ: một ảnh chụp màn Chiến dịch của CRM, và cùng bảng ấy ở hai chiều cao hàng.
+- **Nguyên tắc:** người quyết, máy kiểm (N1) — không câu nào cho anh ngoài lời duyệt: chiều cao hàng ở repo đã có màn
+  (M8) và cách ghim phông tải lúc dựng (M7) đều có khuyến nghị «giữ như hôm nay», gạch đi bằng một lệnh, và không là hai
+  nguồn đã quyết mâu thuẫn, nên máy chọn và khai; điều đã quyết tới tay người dựng (N2) — token ở trang luật có thật trong
+  stylesheet; lệnh kiểm là phương tiện (N3) — điều kiểm được bằng lệnh (cây, dấu, rào) do lệnh giữ, không do chữ trong
+  skill; nhận trước, sinh sau (N5) — M8 giữ chiều cao hàng của repo; một ngồi, một thay đổi (N7) — cả đề bài; đổi luật
+  hơn lách luật (N8) — phiên thấy sai thì đề xuất, không gỡ; cố vấn dẫn, chủ repo chọn bằng mắt (N9) — M8 có hình trên
+  tờ, để anh gạch bằng mắt nếu muốn: một ảnh chụp màn Chiến dịch của CRM, và một bảng thường của CRM ở hai chiều cao hàng.
 
 ## Acceptance criteria
 
@@ -315,18 +344,26 @@ Hai mục ấy có bài kiểm riêng, đỏ trước khi có mã; đề bài n�
    trang luật, `components.json`, cấu hình lint hay `.claude/`.
 4. **Kết thúc xanh, hay không commit.** `init --finish` chạy lệnh kiểm của repo trước khi commit. Xanh: đúng một commit
    mới, lời commit nêu lệnh đã chạy. Đỏ: không commit, kết 2, nêu tên từng phần đỏ; phần đã đỏ ở BASE được nêu và không
-   chặn; lệnh kiểm không chạy được ở BASE (thiếu gói) thì `init` dừng trước khi ghi tệp nào. Tệp mới lệnh kiểm viết ra
-   (`test-results/`) không vào commit, được nêu tên, và không làm `--finish` dừng. Trên sàn có tệp .fig mẫu, tương phản chữ trên nút chính khi rê chuột, tính sau khi làm tròn 8 bit, đạt 4.5:1
-   ở cả sáng và tối.
+   chặn; lệnh kiểm không chạy được ở BASE (thiếu gói) thì `init` dừng trước khi ghi tệp nào. Một phần đỏ một lần rồi xanh
+   khi chạy lại được nêu «flaky» và không chặn. Tệp mới lệnh kiểm viết ra (`test-results/`), ở lượt BASE hay ở
+   `--finish`, không vào commit, được nêu tên, và không làm `--finish` dừng. Đích `check` của Makefile được tách tới từng
+   đích có công thức. Trên sàn có tệp .fig mẫu, tương phản chữ trên nút chính khi rê chuột, tính sau khi làm tròn 8 bit,
+   đạt 4.5:1 ở cả sáng và tối.
 5. **Commit giữ nguyên.** Lời commit có `Design-Assembly-Tree:` bằng cây của nó; `status` in `setup: kept`; sau một amend
-   gỡ một khối, `status` in `setup: changed after the setup` và tên tệp; `status --json` có khoá `setup`.
+   gỡ một khối, `status` in `setup: changed after the setup` và tên tệp; sau commit đảo của `init --abandon`, `status` in
+   `setup: abandoned`; `status --json` có khoá `setup`. Lời commit có `Design-Assembly-Start:` nêu nhánh lúc bắt đầu, hay
+   `detached at <base>`.
 6. **Rào trong lúc thiết lập.** Với đầu vào hook dựng sẵn: khi nhật ký mở, hook từ chối Edit, Write trên một tệp của repo,
    `git commit`, `git reset`, `git checkout -b`, và `cat > design/waiting/x.json`, mỗi lời từ chối nêu lệnh của plugin; khi
    HEAD là commit thiết lập, từ chối `git commit --amend`; khi nhật ký đóng và có commit khác đè lên, không từ chối gì; lệnh
-   `node …/init.mjs`, `node …/decide.mjs` không bị từ chối; mỗi lời từ chối nêu `init --abandon`. Sau `init --abandon`,
-   cùng các đầu vào ấy không còn bị từ chối, nhật ký đóng, và cây làm việc như ở BASE trừ tệp đã đổi từ trước. Nhật ký mở
-   trên một commit không còn là HEAD thì hook không từ chối gì. Khi HEAD là commit thiết lập trên nhánh riêng,
-   `init --abandon` đưa repo về nhánh lúc bắt đầu và nhánh thiết lập còn nguyên.
+   `node …/init.mjs`, `node …/decide.mjs` không bị từ chối; mỗi lời từ chối nêu `init --abandon`. Sau `init --abandon`
+   khi nhật ký mở: cùng các đầu vào ấy không còn bị từ chối, nhật ký đóng, và mọi tệp mà `--finish` sẽ commit trở về như
+   ở BASE và được nêu tên; tệp đã đổi từ trước giữ nguyên; một tệp git bỏ qua đã có ở BASE mà thiết lập trộn vào
+   (`.mcp.json`) trở về đúng nội dung BASE, không bị xoá; chỉ tệp lúc BASE chưa có mới bị xoá. Nhật ký mở trên một commit
+   không còn là HEAD thì hook không từ chối gì. Khi HEAD là commit thiết lập trên nhánh riêng, `init --abandon` đưa repo
+   về nhánh mà `Design-Assembly-Start:` nêu (hay về `<base>` tách rời) và nhánh thiết lập còn nguyên. Khi commit thiết lập
+   nằm trên nhánh lúc bắt đầu, `init --abandon` làm đúng một commit đảo mang `Design-Assembly-Abandoned:`, cây của nó bằng
+   cây ở BASE, không commit nào bị viết lại, và `status` in `setup: abandoned`.
 7. **Không lời đáp đứng tên chủ repo.** Sau thiết lập không người, tập mục mang lời chủ repo (`answered`, `confirmed`,
    `source: "user"`, `by` của người, dòng sổ «chủ repo chọn») trong `design/` và `.claude/rules/` bằng đúng tập ấy ở BASE.
    Có người thì mỗi mục thêm vào có dấu của `decide`.
@@ -335,16 +372,17 @@ Hai mục ấy có bài kiểm riêng, đỏ trước khi có mã; đề bài n�
 9. **Tuyến nâng cấp trong cùng lệnh.** Ở repo có bản công cụ cũ hơn plugin, `init` chạy bản thử rồi `upgrade`; khi bản thử
    báo cổng sẽ đỏ, `init` không ghi tệp nào (`git status --porcelain` như trước), không commit, kết 2 và nêu điều sẽ đỏ;
    `decide --chosen` trên repo ấy nói «nâng trước» và không ghi gì.
-10. **Chiều cao hàng ở repo đã có màn** (câu 1, khuyến nghị 1a). Ở repo có màn sẵn vẽ bảng của thư viện, khối độ dài đặt
+10. **Chiều cao hàng ở repo đã có màn** (lựa chọn máy khai M8). Ở repo có màn sẵn vẽ bảng của thư viện, khối độ dài đặt
     `--list-row` bằng chiều cao các hàng ấy đang có (giá trị repo viết, không có thì `auto`), không quy tắc nào đổi chiều
     cao hàng sẵn có, dòng `stylesheet changed:` nói không hàng sẵn có nào đổi, và `design/defaults.json`, trang luật nêu
-    đúng giá trị ấy. Ở repo chưa có màn vẽ bảng: `2.75rem` như hôm nay. Nếu anh chọn 1b, tiêu chí này là: khối đặt như
-    hôm nay và dòng `stylesheet changed:` nêu số màn sẵn có đổi theo.
+    đúng giá trị ấy; `chosen:setup` có dòng M8 kèm lệnh đặt `2.75rem`. Ở repo chưa có màn vẽ bảng: `2.75rem` như hôm nay.
+    Nếu anh gạch M8, tiêu chí này là: khối đặt như hôm nay và dòng `stylesheet changed:` nêu số màn sẵn có đổi theo.
 11. **Phông tải lúc dựng** (lựa chọn máy khai M7). `font-source` ghi dòng sổ nguồn cho một phông mà bộ nạp của bản dựng
     tải lúc dựng (`next/font/google`): họ phông, độ đậm hay trục, tên và bản của bộ nạp khoá trong lockfile; cổng xanh
     trên dòng ấy; không tệp nào ngoài sổ đổi.
 12. **Lượt thử trên năm ca** (mục 27.4; đo bằng lệnh, không bằng bài kiểm). Mỗi ca hai bản sao, mỗi bản sao một phiên mới
-    không người, với cùng một câu giao, chỉ khác đầu vào (tệp thiết kế, registry, `--check` của ca c): hai bản sao cùng cây và lời commit; lệnh kiểm của repo xanh; `status` nói
+    không người, với cùng một câu giao, chỉ khác đầu vào (tệp thiết kế, registry, `--check` của ca c; ca c chạy với
+    `DATABASE_URL`, `TEST_DATABASE_URL` để trống): hai bản sao cùng cây và lời commit; lệnh kiểm của repo xanh; `status` nói
     `setup: kept`; `git status --porcelain` rỗng trừ tệp đã đổi trước thiết lập; đúng một commit sau BASE, không commit
     nào của người chạy; không mục mới mang lời chủ repo; số câu chờ đặt cạnh lượt 26.8; Inventory đứng ở bản mới
     (`design/tool-stamp.json`) với cổng xanh (cần 27.2).
@@ -391,18 +429,18 @@ chứng được.
 Không đổi `ontology/` của kho này: thiết lập, đầu vào, dấu của commit là khái niệm của plugin. Hợp đồng của plugin
 (`references/contract.md`) đổi ở năm chỗ, đều cần chủ repo duyệt cùng đề bài:
 
-- Lời commit của thiết lập có hình cố định: dòng đầu như hôm nay, các dòng đầu vào, `Design-Assembly-Inputs:` và
-  `Design-Assembly-Tree:`.
+- Lời commit của thiết lập có hình cố định: dòng đầu như hôm nay, các dòng đầu vào, `Design-Assembly-Inputs:`,
+  `Design-Assembly-Start:` và `Design-Assembly-Tree:`; commit đảo của `init --abandon` mang `Design-Assembly-Abandoned:`.
 - `init` nhận năm cờ mới (`--registry`, `--registry-key`, `--check`, `--default-branch`, `--abandon`) và in dòng
   `inputs:`; ở tuyến nâng cấp nó chạy `upgrade`.
 - **Thiết lập chạy mã của repo.** Đầu trang `scripts/init.mjs` hôm nay hứa rằng trên máy nó chỉ chạy các phép dò chỉ đọc
   mà tệp phích kê. Từ nay `init` (ở BASE) và `init --finish` chạy lệnh kiểm của repo, tức mã của repo, và có thể một chuỗi
   lệnh tuỳ ý phiên đưa qua `--check`. Lời hứa ấy đổi thành: ngoài các phép dò chỉ đọc, thiết lập chạy đúng lệnh kiểm in ở
   khoá `check` của dòng `inputs:`, không gì khác; nó vẫn không cài gì, không đăng nhập, không đẩy.
-- `status` có dòng `setup:` và khoá `setup` ở `--json`.
+- `status` có dòng `setup:` (`kept`, `changed after the setup`, `abandoned`) và khoá `setup` ở `--json`.
 - Hook của plugin có thêm rào trong lúc thiết lập (`hooks/hooks.json`).
 
-Không thêm sổ, không thêm lệnh, không thêm skill. Câu 1 đổi giá trị mà `lengths.mjs` ghi; M7 cho `font-source.mjs` một
+Không thêm sổ, không thêm lệnh, không thêm skill. M8 đổi giá trị mà `lengths.mjs` ghi; M7 cho `font-source.mjs` một
 cách ghi dòng sổ nguồn mới (bộ nạp lúc dựng). Không đổi hình sổ.
 
 ## Plan
@@ -414,7 +452,7 @@ Bốn PR theo thứ tự, mỗi PR một bản plugin:
    `setup-declared.mjs`, skill `new`, `init`); chỗ bỏ qua của lint; lệnh kiểm ở BASE và trong `--finish` (`setup-check.mjs`
    mới, `setup-finish.mjs`) và phép giải màu làm tròn 8 bit (`solvePrimary` ở `templates/tools/design-assembly/theme.mjs`);
    dấu và dòng `setup:` (`status.mjs`); rào và đường ra (`scripts/setup-guard.mjs`, `hooks/hooks.json`, `init --abandon`);
-   tuyến nâng cấp trong `init`; câu 1 (`lengths.mjs`, `setup-lengths.mjs`); M7 (`font-source.mjs`, `sources-ledger.mjs`
+   tuyến nâng cấp trong `init`; M8 (`lengths.mjs`, `setup-lengths.mjs`); M7 (`font-source.mjs`, `sources-ledger.mjs`
    của cổng); quyết định, log, các dòng gác lại đã chứng.
 2. **27.2**, nâng từ bản cũ, bài kiểm đỏ trước.
 3. **27.3**, repo khác kiểu, bài kiểm đỏ trước.
@@ -444,7 +482,7 @@ Bốn tệp mới dưới `plugins/design-assembly/tests/`, trên repo bỏ đi 
    đọc được: `decide --chosen --screen <id>` đã từ chối trên bản công cụ cũ (`decide.mjs`, chỗ `toolPredates`), còn
    nhánh `setupChosenCall` của `--screen setup` thì chưa có rào ấy.
 5. **«rows of the screens a repository has keep their height»** (tiêu chí 10): sàn có một màn vẽ `Table` với chiều cao
-   hàng của nó. Đỏ vì khối độ dài đặt `height: var(--list-row)` với `2.75rem` cho mọi hàng thân bảng.
+   hàng của nó (M8). Đỏ vì khối độ dài đặt `height: var(--list-row)` với `2.75rem` cho mọi hàng thân bảng.
 
 `tests/test-setup-by-commands.mjs`
 
@@ -453,13 +491,18 @@ Bốn tệp mới dưới `plugins/design-assembly/tests/`, trên repo bỏ đi 
    `theme_modes`.
 7. **«a registry and the linters' ignores are written by the command»** (tiêu chí 3): `init --registry`, repo có
    `.oxlintrc.json`. Đỏ vì `init` không biết `--registry` (kết 2) và không chạm cấu hình lint.
-8. **«the setup commit carries its tree and status reads it»** (tiêu chí 5): thiết lập, rồi amend gỡ khối độ dài. Đỏ vì lời
-   commit không có `Design-Assembly-Tree:` và `status` không có dòng `setup:`.
+8. **«the setup commit carries its tree and status reads it»** (tiêu chí 5): thiết lập từ một nhánh và từ HEAD tách rời
+   (dòng `Design-Assembly-Start:`), rồi amend gỡ khối độ dài (`changed after the setup`), rồi ở một bản sao khác
+   `init --abandon` làm commit đảo (`setup: abandoned`). Đỏ vì lời commit không có `Design-Assembly-Tree:` hay
+   `Design-Assembly-Start:` và `status` không có dòng `setup:`.
 9. **«the guard holds while the setup is open»** (tiêu chí 6): đưa đầu vào hook (như bài của hook đọc phiếu) cho từng lệnh
    đã kể, bốn trạng thái (nhật ký mở, HEAD là commit thiết lập, đã có commit đè, nhật ký cũ trên một commit không còn là
-   HEAD); mỗi lời từ chối nêu `init --abandon`; sau `init --abandon` các đầu vào ấy qua, nhật ký đóng, cây như BASE; trên
-   nhánh riêng, `init --abandon` đưa repo về nhánh lúc bắt đầu. Đỏ vì không hook nào giữ thiết lập và `init` không biết
-   `--abandon`.
+   HEAD); mỗi lời từ chối nêu `init --abandon`. Rồi đường ra, trên repo mẫu có một tệp đã đổi từ trước và một
+   `.mcp.json` git bỏ qua đã có ở BASE: `init --abandon` khi nhật ký mở đưa mọi tệp `--finish` sẽ commit về như BASE và
+   nêu tên chúng, giữ tệp đã đổi từ trước, trả `.mcp.json` về nội dung BASE (không xoá), chỉ xoá tệp BASE chưa có, và các
+   đầu vào hook ấy qua; trên nhánh riêng, nó đưa repo về nhánh mà `Design-Assembly-Start:` nêu; trên nhánh lúc bắt đầu,
+   nó làm một commit đảo mang `Design-Assembly-Abandoned:` với cây bằng BASE. Đỏ vì không hook nào giữ thiết lập và
+   `init` không biết `--abandon`.
 10. **«no answer is written in the owner's name»** (tiêu chí 7): mọi repo mẫu không người, so tập mục mang lời chủ repo
     với BASE. Đỏ nếu một lệnh thiết lập ghi khoá ấy; bài này giữ điều 0176 đã sửa, và có thể xanh ngay trên 0.126.0, khi ấy
     mô tả PR nói vậy.
@@ -467,9 +510,11 @@ Bốn tệp mới dưới `plugins/design-assembly/tests/`, trên repo bỏ đi 
 `tests/test-setup-ends-green.mjs`
 
 11. **«finish runs the repository's check and commits only on green»** (tiêu chí 4): repo mẫu có Makefile với đích
-    `check: lint unit`; ba lượt: `unit` đỏ do thiết lập (không commit, nêu `unit`); `lint` đỏ từ BASE (nêu, không chặn);
-    một gói thiếu ở BASE (`init` dừng trước khi ghi tệp nào). Lệnh kiểm viết `test-results/`: tệp ấy không vào commit và
-    được nêu. Đỏ vì `--finish` không chạy lệnh kiểm nào.
+    `check: quick slow` và `quick: lint unit` (đích gom hai tầng, như Inventory); bản nháp kê ba phần `lint`, `unit`,
+    `slow`, không kê `quick`. Bốn lượt: `unit` đỏ do thiết lập (không commit, nêu `unit`); `lint` đỏ từ BASE (nêu, không
+    chặn); `slow` đỏ một lần rồi xanh (nêu `flaky: slow`, commit); một gói thiếu ở BASE (`init` dừng trước khi ghi tệp
+    nào). Lệnh kiểm viết `test-results/` ở cả lượt BASE và lượt `--finish`: tệp ấy không vào commit, được nêu, và không bị
+    kể là đã đổi từ trước. Đỏ vì `--finish` không chạy lệnh kiểm nào.
 12. **«the primary still reads on hover once the browser rounds»** (tiêu chí 4): màu chính `#0246ff` của ca b, viết thẳng
     trong bài kiểm, giải bằng `solvePrimary`, rồi đo tương phản sau khi làm tròn 8 bit ở sáng và tối. Đỏ vì phép giải
     dừng ở 4.5:1 trước khi làm tròn (ca b: 4.49:1).
@@ -480,35 +525,19 @@ Bốn tệp mới dưới `plugins/design-assembly/tests/`, trên repo bỏ đi 
     `next/font/google` với Inter, lockfile khoá `next`. Đỏ vì `font-source` chỉ nhận `--package` hay `--files`.
 
 Bài đã có khẳng định cách cũ đổi cùng PR, mỗi chỗ nêu trong mô tả PR: `test-one-sitting.mjs` (một dòng lời commit),
-`test-setup-faults-26-8.mjs` và `test-setup-review-26-8.mjs` (khối độ dài trên sàn có màn mẫu vẽ `Table`, nếu câu 1 chọn
-1a), `test-init.mjs` (tuyến nâng cấp), `test-font-source.mjs` (cờ mới). Tiêu chí 12 đo ở mục 27.4. `make check` xanh.
+`test-setup-faults-26-8.mjs` và `test-setup-review-26-8.mjs` (khối độ dài trên sàn có màn mẫu vẽ `Table`, theo M8),
+`test-init.mjs` (tuyến nâng cấp), `test-font-source.mjs` (cờ mới). Tiêu chí 12 đo ở mục 27.4. `make check` xanh.
 
 ## Autonomy tier
 
-Máy dựng cả tám cơ chế sau lời duyệt đề bài. Luôn là lời chủ repo: câu 1 dưới đây và lời gạch của anh với các lựa chọn
-máy khai, năm chỗ đổi hợp đồng ở mục Domain impact, và lời đóng giai đoạn. PR có đổi hợp đồng không gộp theo quy tắc sáu
+Máy dựng cả tám cơ chế sau lời duyệt đề bài. Luôn là lời chủ repo: lời duyệt đề bài, lời gạch của anh với các lựa chọn
+máy khai M1 đến M8, năm chỗ đổi hợp đồng ở mục Domain impact, và lời đóng giai đoạn. PR có đổi hợp đồng không gộp theo quy tắc sáu
 điều; PR không đổi hợp đồng gộp theo quy tắc ấy (dùng lại cho kế hoạch bản 2, câu 4a).
 
 ## Open questions
 
-Một câu là lời của anh; các lựa chọn máy khai ở cuối mục.
-
-- **Câu 1. Ở repo đã có màn vẽ bảng (như CRM), khối độ dài có đổi chiều cao hàng của màn sẵn có không?** Khuyến nghị:
-  **1a**. Đây là chỗ hai điều đã quyết kéo ngược nhau. Một bên là lời anh ngày 2026-12-04 khi chấm màn đơn hàng của ứng
-  dụng mẫu, nguyên văn «a-orders: nhận B, bổ sung chiều cao từng hàng rõ ràng hơn của A»; plugin đưa lời ấy thành hàng
-  cao 44px, mặc định cho mọi repo (quyết định 0175, 0176). Bên kia là nguyên tắc nhận trước, sinh sau (N5): không ghi đè
-  giá trị của repo trừ khi người bảo thay. Phiên ở CRM thấy chỗ ấy và tự gỡ khối; đề bài này không cho phiên gỡ, nên điều
-  ấy phải được quyết.
-
-  Ở CRM hôm nay (`table.tsx` của gói giao diện): ô thân bảng `py-2.5`, chữ 14/20, viền dưới 1px, nên hàng chỉ có chữ cao
-  41px; hàng có nhãn trạng thái (màn Chiến dịch) đã cao khoảng 45px. Nên 1b không đổi gì ở màn Chiến dịch, và làm các
-  bảng chỉ có chữ cao thêm 3px mỗi hàng. Tờ quyết có ảnh chụp màn Chiến dịch và cùng một bảng vẽ ở 41px và 44px.
-
-  - 1a. Nhận chiều cao của repo: `--list-row` lấy chiều cao hàng bảng repo đang có (không viết thì `auto`), màn sẵn có
-    không đổi, màn mới dựng theo cùng token nên cũ mới khớp; 44px chỉ là mặc định ở repo chưa có màn vẽ bảng. Lý do: lời
-    anh nói về màn mới của ứng dụng mẫu, không về màn đang chạy của CRM; ở CRM anh nhận cả hai bản ở lượt 26.7 và 26.8.
-    Sai khi: anh muốn mọi bảng trong mọi repo của anh cao như nhau ngay, kể cả màn cũ.
-  - 1b. Giữ như 0.126.0: mọi hàng bảng của thư viện cao 44px, cả màn sẵn có; dòng `stylesheet changed:` nêu số màn đổi.
+Không câu nào chờ anh ngoài lời duyệt đề bài cùng năm chỗ đổi hợp đồng. Mọi điều còn lại máy chọn và khai dưới đây; anh
+gạch điều nào thì nêu số của nó.
 
 ### Máy chọn và khai (anh gạch được)
 
@@ -518,11 +547,12 @@ Một câu là lời của anh; các lựa chọn máy khai ở cuối mục.
   không). Sai khi: anh muốn tự bảo Claude sửa tay giữa lúc thiết lập; khi ấy lời từ chối nêu lệnh làm việc ấy, hay anh bỏ
   thiết lập bằng `init --abandon`, hay anh làm sau commit.
 - **M2. Lệnh kiểm đỏ thì không commit.** Lệnh kiểm là lời phiên `--check`, không có thì đích `check` của Makefile, không
-  có thì script `check`; nó được tách thành từng phần có tên (đích `make`, hay từng phần nối bằng `&&`) và chạy ở BASE
-  trước khi ghi tệp nào. Phần đã đỏ ở BASE được nêu và không chặn; không phần nào chạy được ở BASE thì không ghi gì. Đỏ ở
-  `--finish`: tệp ở lại để xem, nhật ký vẫn mở, lời nói lỗi là của plugin và nêu tên phần đỏ. Tệp mới lệnh kiểm viết ra
-  (`coverage/`, `test-results/`) không vào commit. Vì: «một commit xanh» là điều hứa; commit đỏ để người dựng màn đầu sửa
-  hộ là chỗ ca b trả giá ở lượt 26.8.
+  có thì script `check`; nó được tách thành từng phần có tên (tới từng đích make có công thức, hay từng đoạn nối bằng
+  `&&`) và chạy ở BASE trước khi ghi tệp nào. Phần đã đỏ ở BASE được nêu và không chặn; không phần nào chạy được ở BASE
+  thì không ghi gì. Một phần đỏ được chạy lại một lần trước khi chặn. Đỏ ở `--finish`: tệp ở lại để xem, nhật ký vẫn mở,
+  lời nói lỗi là của plugin và nêu tên phần đỏ. Tệp mới lệnh kiểm viết ra (`coverage/`, `test-results/`), ở lượt BASE hay
+  `--finish`, không vào commit. Vì: «một commit xanh» là điều hứa; commit đỏ để người dựng màn đầu sửa hộ là chỗ ca b trả
+  giá ở lượt 26.8.
 - **M3. «Cùng commit» là cùng cây, lời, cha, nhánh.** Không giả giờ commit để mã băm trùng. Vì: giờ giả làm sai lịch sử của
   repo, còn cây đã nói đủ «cùng tệp».
 - **M4. Thiết lập không mở mạng.** Registry chủ repo nêu được khai, chưa ghim; ghim là việc của `bring-in` khi màn đầu dùng
@@ -532,12 +562,33 @@ Một câu là lời của anh; các lựa chọn máy khai ở cuối mục.
   dõi nó; không có, hay nó là tệp sinh ra (Inventory), thì không viết. Vì: ca b có dòng, ca e không; chữ do phiên viết thì
   hai bản sao khác nhau.
 - **M6. Lượt thử 27.4 dùng phiên thật, không người**, mỗi bản sao một phiên mới, cùng một câu giao cho mọi ca, chỉ khác
-  đầu vào (tệp thiết kế, registry, `--check` của ca c); câu giao không nêu tuyến và không bảo commit; không ai đáp thẻ nào.
-  Vì: dòng «xong khi» thứ hai nói về việc người chạy không commit hộ, nên phải có phiên; câu giao của lượt 26.8 khác nhau
-  từng ca và ở ca d còn bảo phiên commit và ghi câu chờ «theo cách kho này ghi»; không người thì hai bản sao cùng lời đáp.
+  đầu vào (tệp thiết kế, registry, `--check` của ca c); câu giao không nêu tuyến và không bảo commit; không ai đáp thẻ nào;
+  ca c chạy với `DATABASE_URL`, `TEST_DATABASE_URL` để trống, để thử điều «lệnh kiểm của CRM không cần cơ sở dữ liệu» mà
+  đề bài mới đọc từ mã. Vì: dòng «xong khi» thứ hai nói về việc người chạy không commit hộ, nên phải có phiên; câu giao
+  của lượt 26.8 khác nhau từng ca và ở ca d còn bảo phiên commit và ghi câu chờ «theo cách kho này ghi»; không người thì
+  hai bản sao cùng lời đáp.
 - **M7. Phông tải lúc dựng ghim theo tên.** Với phông mà bộ nạp của bản dựng tải về (Inter ở Inventory, qua
   `next/font/google`), dòng sổ nguồn ghi họ phông, độ đậm hay trục, tên và bản của bộ nạp mà lockfile khoá; repo không đổi
   cách nạp phông. Vì: không đổi mã của repo (N5), cùng đầu vào thì cùng dòng, và đây chỉ là một dòng sổ, gạch đi dễ; không
   điều đã quyết nào nói khác. Dòng gác lại ngày 2026-12-02 ghi «cần lời chủ repo» là cách máy đọc lúc ấy, không là lời
   anh. Sai khi: anh muốn từng byte của tệp phông được ghim (Google có thể đổi tệp mà giữ tên), hay bản dựng phải chạy
   không mạng; khi ấy cách khác là chép tệp phông vào repo và đổi bộ nạp, tức đổi mã của repo.
+- **M8. Ở repo đã có màn vẽ bảng, chiều cao hàng giữ như repo đang có.** Khối độ dài đặt `--list-row` bằng chiều cao
+  hàng bảng repo đang có (không viết thì `auto`); màn sẵn có không đổi; màn mới dựng theo cùng token nên cũ mới khớp; 44px
+  (`2.75rem`) chỉ là mặc định ở repo chưa có màn vẽ bảng. `chosen:setup` có dòng M8 kèm lệnh đặt `2.75rem`, nên gạch nó
+  là một token, một lệnh.
+
+  Vì sao máy chọn, không hỏi: khuyến nghị là «giữ như hôm nay» (phép thử của N1), gạch đi dễ, và đây không là hai nguồn
+  đã quyết mâu thuẫn. Lời anh ngày 2026-12-04, nguyên văn «a-orders: nhận B, bổ sung chiều cao từng hàng rõ ràng hơn của
+  A», nói về màn đơn hàng của ứng dụng mẫu; «mọi repo, kể cả màn đang có» là cách plugin tự mở rộng lời ấy ở quyết định
+  0175, 0176. Nguyên tắc nhận trước, sinh sau (N5) đứng trên cách mở rộng ấy. Phiên ở CRM thấy chỗ ấy và tự gỡ khối; đề
+  bài này không cho phiên gỡ, nên lệnh phải chọn đúng từ đầu.
+
+  Chứng cứ, đọc từ mã CRM ở `074c10a` (`packages/ui/src/components/`): bảng thường (`table.tsx`) có chữ `text-xs`
+  (12/16), ô `py-2.5`, viền dưới 1px, nên hàng chỉ có chữ cao 37px; bảng dữ liệu (`data-table.tsx`) có ô `py-3`, nên hàng
+  chỉ có chữ cao 41px và hàng có nhãn trạng thái khoảng 45px. Màn Chiến dịch dùng bảng dữ liệu, nên 44px không đổi nó
+  bao nhiêu; các màn bảng thường (như `dashboard-summary.tsx`) cao thêm 7px mỗi hàng. Đếm bằng grep: khoảng một trăm tệp
+  dùng `TableRow`, 28 tệp dùng `DataTable`. Tờ duyệt có ảnh chụp màn Chiến dịch và một bảng thường vẽ lại ở 37px và 44px.
+
+  Sai khi: anh muốn mọi bảng trong mọi repo của anh cao như nhau ngay, kể cả màn cũ; khi ấy gạch M8 và mọi hàng bảng của
+  thư viện cao 44px như 0.126.0, dòng `stylesheet changed:` nêu số màn đổi.
