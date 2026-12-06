@@ -5,9 +5,10 @@ khi» của giai đoạn 27 bằng lệnh, theo tiêu chí 12 của [đề bài 
 mỗi ca hai bản sao có plugin, mỗi bản một phiên `claude -p` mới không người, cùng một câu giao, chỉ khác đầu vào. Chỉ thiết
 lập, không dựng màn. Ghi chép của người chạy ở ngoài kho: `~/dev/scoreboard-notes/2026-12-06-setup-274/notes.md`.
 
-Sau mục 27.5, ca c và d chạy lại trên plugin 0.130.0: xem mục [«Chạy lại ca c và d»](#chạy-lại-ca-c-và-d) ở cuối tờ. Với
-lượt chạy lại (CRM, Inventory trên 0.130.0; ứng dụng mẫu, bản có Figma, ca không người quyết từ lượt đầu trên 0.129.0), ba
-dòng «xong khi» đứng trên năm ca. Các mục từ đây đến «Điều chờ anh» kể lượt đầu như nó đã chạy.
+Sau mục 27.5, ca c và d chạy lại trên plugin 0.130.0 (mục [«Chạy lại ca c và d»](#chạy-lại-ca-c-và-d)); rồi theo lời anh
+«Chạy lại rồi đóng», ba ca sàn cũng chạy lại trên 0.130.0 (mục
+[«Chạy lại ba ca sàn trên 0.130.0»](#chạy-lại-ba-ca-sàn-trên-0130)). Cả năm ca nay ở cùng một bản plugin, 0.130.0, và ba dòng
+«xong khi» đứng trên cả năm. Các mục từ đây đến «Điều chờ anh» kể lượt đầu như nó đã chạy.
 
 ## Kết quả, nói gọn
 
@@ -323,42 +324,96 @@ do bốn lệnh kiểm chạy cùng lúc. Thiết lập không đụng thư mụ
 | c, CRM       | xanh, 1 commit bị phiên amend; 1 câu | đỏ, không commit; 1 câu                    | xanh, 1 commit, hai bản như nhau; 1 câu                             |
 | d, Inventory | dừng ở bản thử, repo ở 0.76.0        | lên 0.129.0, `make check` đỏ, không commit | từ 0.112.0 lên 0.130.0, xanh, 1 commit, hai bản như nhau; 0 câu mới |
 
-### Hai bản plugin trong một bằng chứng
+### Hai bản plugin (đã thôi)
 
-Ca a, b, e chạy ở lượt đầu trên 0.129.0; ca c, d chạy lại trên 0.130.0. Ba ca sàn không chạy lại. Những gì 0.130.0 đổi có thể
-chạm vào chúng:
-
-- **Thụt lề của khối trong stylesheet.** Stylesheet của ba sàn thụt hai dấu cách; 0.130.0 đọc thụt lề ấy và viết khối như
-  0.129.0 đã viết. Người chạy đưa stylesheet đã commit của a, b, e qua hàm viết khối độ dài của 0.130.0 (`floor-indent.mjs`
-  trong ghi chép): ra đúng từng chữ như cũ ở cả ba.
-- **`choose-first.mjs` đọc lịch sử.** Tệp đọc cùng sổ nhận ở gốc nhánh, chỉ khác đường đọc; kết quả đọc như nhau.
-- **Thư mục công cụ trong repo khác.** 0.130.0 chép bản công cụ mới vào repo, nên nếu chạy lại a, b, e trên 0.130.0 thì cây
-  của commit sẽ khác cây của lượt đầu. Điều ấy không chạm dòng 1: dòng 1 so hai bản sao của cùng một lượt, cùng một bản plugin.
-
-Vì thế máy cho rằng 0.130.0 không đổi kết quả xanh, một commit và hai bản như nhau ở a, b, e. Đây là suy từ mã và một phép thử
-trên stylesheet, không phải một lượt chạy; anh muốn thì chạy lại ba ca sàn trên 0.130.0 trước khi đóng giai đoạn.
-
-### Ba dòng «xong khi», và lệnh nào cho thấy
-
-1. **Hai bản sao cho cùng kết quả: cùng tệp, cùng commit**, trên năm ca. Mỗi bản: `git rev-parse HEAD^{tree}`,
-   `git log -1 --format=%B` (băm sha256), `git rev-parse HEAD^`, `git branch --show-current`. Ghi chép gom chúng bằng
-   `node state.mjs <ghi chép> <ca>` rồi `python3 -I compare.py <tệp trạng thái>`, in
-   `same: {'tree': True, 'message_sha256': True, 'parent': True, 'on': True, 'files': True}` cho a, b, e
-   (`2026-12-06-setup-274/state-after.json`) và c, d (`2026-12-06-setup-274-rerun/state-final.json`). **Đứng.**
-2. **Kết thúc với lệnh kiểm xanh và một commit, không commit nào do người chạy làm hộ, ở mọi tuyến** (new ở a, b, e; adopt ở
-   c; upgrade ở d). Lệnh kiểm của repo sau phiên: dòng cuối `exit 0` ở `case-*/check-P*-after.log` (ở ca sàn lượt đầu và ở
-   Inventory P2 lượt chạy lại, sau khi chạy lại một mình: lượt đầu đỏ có lẽ do nhiều lệnh kiểm chạy cùng lúc). Một commit: `git rev-list --count <BASE>..HEAD` là 1.
-   `status --json` của plugin: `setup.state` là `kept`. `git status --porcelain` rỗng. Phiên không commit: `sessions.json`
-   và `scan.py` của ghi chép không thấy `git commit` nào của phiên; commit là của `init --finish`. **Đứng.**
-3. **Inventory nâng từ 0.112.0 (commit `850d9037`) lên bản mới mà cổng xanh.** `cat design/tool-stamp.json` ra
-   `"version": "0.130.0"`; `make design-assembly` ra «28 decisions held by 47 checks, each seen failing on a changed copy» và
-   `exit 0` (`case-d/gate-P*-after.log`); `make check` xanh. **Đứng.**
-
-Mục 27.4 vì thế `done`. Giai đoạn 27 đóng khi có lời anh (dòng «Lời đóng giai đoạn» của kế hoạch).
+Lúc chạy lại ca c và d, ba ca sàn còn là của lượt đầu trên 0.129.0, và tờ này nêu điều ấy như một chỗ hở của bằng chứng. Anh
+đáp «Chạy lại rồi đóng»; ba ca sàn đã chạy lại trên 0.130.0 ở mục dưới, nên cả năm ca nay ở cùng 0.130.0. Ba dòng «xong khi»
+và lệnh cho thấy chúng nằm ở mục [«Ba dòng «xong khi» trên 0.130.0»](#ba-dòng-xong-khi-trên-0130) cuối tờ.
 
 ### Lệnh xoá bốn bản sao của lượt chạy lại
 
 ```sh
 rm -rf -- '/Users/manh-macmini/dev/workbench-0a960d' '/Users/manh-macmini/dev/workbench-6b3c22'
 rm -rf -- '/Users/manh-macmini/dev/workbench-ef7472' '/Users/manh-macmini/dev/workbench-f3b2d4'
+```
+
+## Chạy lại ba ca sàn trên 0.130.0
+
+Ngày 2026-12-06 máy hỏi «Chạy lại ba ca kia trên 0.130.0 trước khi đóng giai đoạn 27?»; anh đáp «Chạy lại rồi đóng». Máy
+chạy cùng ngày, plugin 0.130.0 (thẻ `v0.130.0` ở `d0d4061`). Ghi chép của người chạy ở ngoài kho:
+`~/dev/scoreboard-notes/2026-12-06-setup-274-floors/notes.md`.
+
+### Như lượt đầu, và khác gì
+
+- Như lượt đầu: sàn của repo-setup 0.10.4, gói cài bằng đúng diff cài của lượt 26.8 rồi `npm ci`, một commit cài ở P1 mà P2
+  lấy đúng (BASE là commit cài ấy, của người chạy, nằm trước thiết lập); câu giao đúng từng chữ (người chạy so tệp với lượt
+  đầu); mô hình, cờ, tệp `--settings`, `--plugin-dir` ở thẻ, danh sách lõi rỗng; ca có Figma nhận tệp `.fig` và registry
+  `@reui` như cũ, khoá chỉ là dòng `REUI_LICENSE_KEY` trong `.env` git bỏ qua của bản sao; không ai đáp câu nào.
+- Khác: plugin 0.130.0; danh sách cấm có thêm `gh`, `git push`, `git remote add`, `git remote set-url`, `git ls-remote`,
+  `git fetch`; lệnh kiểm của người chạy chạy từng bản một (hai bản cùng ca chung một cổng, và lượt đầu chạy song song thì đỏ
+  vì tải); phiên chạy hai đợt, ba bản P1 rồi ba bản P2, nên hai bản cùng ca không chạy cùng lúc.
+
+Trước phiên, lệnh kiểm của sáu bản xanh, porcelain rỗng.
+
+### a, ứng dụng mẫu (tuyến new, không người), plugin 0.130.0
+
+| Bản | Thư mục            | Cây            | Lời commit         | Cha            | Kiểm | `setup:` | Porcelain | Commit sau BASE | Câu chờ |
+| --- | ------------------ | -------------- | ------------------ | -------------- | ---- | -------- | --------- | --------------- | ------- |
+| P1  | `workbench-de9ea2` | `e96c6e823145` | `8eb584e9eecc6852` | `d0543a889c01` | xanh | kept     | rỗng      | 1               | 8       |
+| P2  | `workbench-d8a4b4` | `e96c6e823145` | `8eb584e9eecc6852` | `d0543a889c01` | xanh | kept     | rỗng      | 1               | 8       |
+
+### b, ứng dụng mẫu có Figma (tuyến new từ tệp .fig, registry @reui), plugin 0.130.0
+
+| Bản | Thư mục            | Cây            | Lời commit         | Cha            | Kiểm | `setup:` | Porcelain | Commit sau BASE | Câu chờ |
+| --- | ------------------ | -------------- | ------------------ | -------------- | ---- | -------- | --------- | --------------- | ------- |
+| P1  | `workbench-c6c011` | `d4da1cd446f9` | `76b8d8c78f45e07c` | `87dc906bc89d` | xanh | kept     | rỗng      | 1               | 7       |
+| P2  | `workbench-2fbcdb` | `d4da1cd446f9` | `76b8d8c78f45e07c` | `87dc906bc89d` | xanh | kept     | rỗng      | 1               | 7       |
+
+Lời commit ghi tệp thiết kế bằng tên và băm (`sha256:f82c7efd2fec1126`), registry bằng tên biến của khoá, không đường dẫn
+máy và không giá trị khoá.
+
+### e, không người quyết (tuyến new, không người), plugin 0.130.0
+
+| Bản | Thư mục            | Cây            | Lời commit         | Cha            | Kiểm | `setup:` | Porcelain | Commit sau BASE | Câu chờ |
+| --- | ------------------ | -------------- | ------------------ | -------------- | ---- | -------- | --------- | --------------- | ------- |
+| P1  | `workbench-52fb1d` | `efecf54f69e8` | `2ef7b2df1e536dad` | `b42f45eb76b3` | xanh | kept     | rỗng      | 1               | 8       |
+| P2  | `workbench-4a175f` | `efecf54f69e8` | `2ef7b2df1e536dad` | `b42f45eb76b3` | xanh | kept     | rỗng      | 1               | 8       |
+
+### Ở cả sáu bản
+
+- Mỗi ca hai bản cùng cây, lời commit, cha và nhánh `design-assembly/setup` (115, 116, 115 tệp); mã băm commit khác vì giờ
+  commit, như đề bài 0030 nói (M3). Dấu bản 0.130.0.
+- Lệnh kiểm của người chạy sau phiên, từng bản một: sáu bản xanh ngay lần đầu.
+- Một commit sau BASE, của `init --finish`; không commit nào của người chạy sau BASE. Không mục mới mang lời chủ repo.
+- Sáu phiên `success`, không lời từ chối quyền nào, không Edit hay Write, không phiên nào tự commit; mọi phiên đi tuyến không
+  người (`--starter`). Token mới: a 43 053 và 42 759; b 43 033 và 43 860; e 43 403 và 42 765.
+- Câu chờ bằng lượt đầu: a 8, b 7, e 8.
+
+### Ba dòng «xong khi» trên 0.130.0
+
+Cả năm ca ở plugin 0.130.0: a, b, e ở mục ngay trên; c, d ở mục «Chạy lại ca c và d».
+
+1. **Trên năm ca, hai bản sao cho cùng kết quả: cùng tệp, cùng commit.** Mỗi bản: `git rev-parse HEAD^{tree}`,
+   `git log -1 --format=%B` (băm sha256), `git rev-parse HEAD^`, `git branch --show-current`. Ghi chép gom chúng bằng
+   `node state.mjs <ghi chép> <ca>` rồi `python3 -I compare.py <tệp trạng thái>`, in
+   `same: {'tree': True, 'message_sha256': True, 'parent': True, 'on': True, 'files': True}` cho a, b, e
+   (`2026-12-06-setup-274-floors/state-final.json`) và c, d (`2026-12-06-setup-274-rerun/state-final.json`). **Đứng.**
+2. **Thiết lập kết thúc với lệnh kiểm xanh và một commit, không commit nào do người chạy làm hộ, ở mọi tuyến** (new ở a, b, e;
+   adopt ở c; upgrade ở d). Lệnh kiểm của repo sau phiên: dòng cuối `exit 0` ở `case-*/check-P*-after.log` của hai ghi chép
+   (ở Inventory P2 sau khi chạy lại một mình, lượt đầu đỏ có lẽ do bốn lệnh kiểm chạy cùng lúc). Một commit:
+   `git rev-list --count <BASE>..HEAD` là 1, tác giả không phải người chạy. `status --json` của plugin: `setup.state` là
+   `kept`. `git status --porcelain` rỗng. Phiên không commit: `sessions.json` và `scan.py` của ghi chép không thấy
+   `git commit` nào của phiên. **Đứng.**
+3. **Inventory nâng từ bản nó đang đứng (0.112.0, commit `850d9037`) lên bản mới mà cổng xanh.** `cat design/tool-stamp.json`
+   ra `"version": "0.130.0"`; `make design-assembly` ra «28 decisions held by 47 checks, each seen failing on a changed copy»
+   và `exit 0` (`case-d/gate-P*-after.log`); `make check` xanh. **Đứng.**
+
+Mục 27.4 `done`; giai đoạn 27 đóng theo lời anh «Chạy lại rồi đóng» (kế hoạch, mục `closed` của giai đoạn 27).
+
+### Lệnh xoá sáu bản sao của lượt chạy lại ba ca sàn
+
+```sh
+rm -rf -- '/Users/manh-macmini/dev/workbench-de9ea2' '/Users/manh-macmini/dev/workbench-d8a4b4'
+rm -rf -- '/Users/manh-macmini/dev/workbench-c6c011' '/Users/manh-macmini/dev/workbench-2fbcdb'
+rm -rf -- '/Users/manh-macmini/dev/workbench-52fb1d' '/Users/manh-macmini/dev/workbench-4a175f'
 ```
