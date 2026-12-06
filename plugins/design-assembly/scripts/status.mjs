@@ -66,6 +66,7 @@ import { readStructure } from "../templates/tools/design-assembly/screen-ledger.
 import { memberLines, memberStatus, readMember } from "./core-marks.mjs";
 import { graduationLine, graduationsCopied, graduationsIn } from "./core-graduate.mjs";
 import { coreQuestionId, movedLines, movedOf } from "./core-moved.mjs";
+import { answersLines, answersState, questionsState } from "./answers-status.mjs";
 import { openSetup } from "./setup-journal.mjs";
 import { setupState, setupStateLines } from "./setup-marks.mjs";
 import {
@@ -831,6 +832,10 @@ export function fullStatus(root) {
     ...aliveCounts(root),
     // The setup's commit and journal (spec 0030): kept, changed after it, or abandoned.
     setup: setupState(root, openSetup(root)),
+    // Which layer holds the owner's answers, and the questions to the owner outside the waiting
+    // list (spec 0031, mechanism 6).
+    answers: answersState(root, read.tool),
+    questions_outside: questionsState(root),
   };
 }
 
@@ -1026,6 +1031,9 @@ export function report(result) {
       ),
     );
   }
+  // Which layer holds the owner's answers, and the questions outside the waiting list.
+  const said = answersLines(result.answers, result.questions_outside);
+  if (said.length > 0) lines.push("", ...said);
   lines.push("", `tool: ${tool.says}`);
   if (tool.differs && tool.copy !== null) {
     lines.push(`  ${UPGRADE} --dry-run says what bringing the installed tool in would change`);

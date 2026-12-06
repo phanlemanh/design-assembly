@@ -26,6 +26,7 @@ import path from "node:path";
 import { env, execPath, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { answersFileFor, diskReader } from "../templates/tools/design-assembly/answers.mjs";
 import { LEDGERS, newerLedgers } from "../templates/tools/design-assembly/contract.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { LEDGER, mergeLedger, readLedger } from "../templates/tools/design-assembly/ledger.mjs";
@@ -1864,10 +1865,35 @@ function recordCall(root, state, call, only) {
   try {
     const answers = parseAnswers(readFileSync(file, "utf8"));
     if (answers.length === 0) throw new Error(`${named} holds no answer`);
-    return { by, on, ...record(root, state, answers, { by, on, only }) };
+    return { by, on, ...withChannel(root, record(root, state, answers, { by, on, only }), by, on) };
   } catch (error) {
     throw refused(error.message);
   }
+}
+
+// The answers as they are recorded, with the file of the owner's answers that says them (spec
+// 0031, mechanism 1): one new file of design/answers/ for the words this call writes at the five
+// places, which the gate reads. Never one where the call writes no such word.
+function withChannel(root, recorded, by, on) {
+  const before = diskReader(root);
+  const channel = answersFileFor({
+    before,
+    after: diskReader(root, recorded.files),
+    by,
+    on,
+    names: before.names,
+  });
+  if (!channel) return recorded;
+  return {
+    ...recorded,
+    files: { ...recorded.files, [channel.file]: renderJson(channel.data, lineWidth(root)) },
+    changes: {
+      ...recorded.changes,
+      [channel.file]: [
+        `the owner's answers, as the gate reads them: ${channel.data.entries.map((entry) => entry.where).join(", ")}`,
+      ],
+    },
+  };
 }
 
 // A skill newer than the gate writes no question and no list (spec 0030, item 27.2). Asked once
