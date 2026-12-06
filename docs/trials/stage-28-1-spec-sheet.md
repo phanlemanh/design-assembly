@@ -88,3 +88,8 @@ M1 không độc lập: gạch M1 thay cả cách làm lời đáp (cơ chế 1 
 
 Một câu: **Duyệt đề bài 0031 với các điều máy chọn M1–M10?** Đáp «Duyệt» là duyệt đề bài cùng bảy chỗ đổi hợp đồng và mười
 điều máy chọn ở trên. Muốn gạch một điều thì nêu số của nó, ví dụ «Duyệt, gạch M2».
+
+## Lời chủ repo
+
+2026-12-07, chủ repo đáp: «Duyệt». Đề bài 0031 được duyệt cùng bảy chỗ đổi hợp đồng, cách đọc hai dòng «xong khi» một và
+hai, và mười điều máy chọn M1–M10, không gạch điều nào.

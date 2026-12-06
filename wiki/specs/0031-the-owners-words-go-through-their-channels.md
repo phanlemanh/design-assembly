@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Lời chủ repo đi đúng kênh — lời đáp qua lệnh có dấu, chữ ký là lớp anh tự bật, câu hỏi chỉ ở hàng chờ
-status: draft
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -40,8 +40,9 @@ sources:
 
 # 0031 Lời chủ repo đi đúng kênh
 
-Máy viết ngày 2026-12-06 cho mục 28.1, sửa cùng ngày sau lượt soát độc lập của PR 307. Bản nháp, chờ chủ repo duyệt
-([tờ duyệt](../../docs/trials/stage-28-1-spec-sheet.md)). Mục này gồm mục 24.1 của kế hoạch bản 1 («Đề bài: một kênh
+Máy viết ngày 2026-12-06 cho mục 28.1, sửa cùng ngày sau lượt soát độc lập của PR 307. **Chủ repo duyệt ngày 2026-12-07:
+«Duyệt»**, đáp câu «Duyệt đề bài 0031 với các điều máy chọn M1–M10?» ([tờ duyệt](../../docs/trials/stage-28-1-spec-sheet.md)):
+đề bài, bảy chỗ đổi hợp đồng, cách đọc hai dòng «xong khi» một và hai, và cả mười điều máy chọn M1–M10, không gạch điều nào. Mục này gồm mục 24.1 của kế hoạch bản 1 («Đề bài: một kênh
 mang lời của chủ repo mà tác tử không viết được»).
 
 ## Intent

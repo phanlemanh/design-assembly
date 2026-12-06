@@ -1374,15 +1374,15 @@
       "serves": ["G2"],
       "parallel": [],
       "done_when": [
-        "Bài kiểm cho thấy một lời đáp do tác tử viết bị từ chối",
-        "Một câu gửi chủ repo viết ngoài kênh câu hỏi (trang wiki, CONTEXT.md, chú thích mã) làm cổng đỏ",
+        "Bài kiểm cho thấy một lời đáp tác tử viết tay vào sổ, không qua lệnh và không có tệp lời đáp có dấu, bị từ chối",
+        "Trên nhánh dựng màn hay thiết lập, một câu gửi chủ repo viết ngoài kênh câu hỏi (wiki/entities/, CONTEXT.md, chú thích mã, lời commit) làm cổng đỏ",
         "Lát answers-kept-in-the-ledger không còn dòng báo sai nào mở"
       ],
       "needs_owner": ["Duyệt đề bài 28.1", "Lời đóng giai đoạn"],
       "items": [
         {
           "id": "28.1",
-          "state": "todo",
+          "state": "done",
           "what": "Đề bài: một kênh mang lời đáp của chủ repo mà tác tử không viết được, và một kênh câu hỏi duy nhất; cổng đỏ khi có câu gửi chủ repo ở chỗ khác",
           "ref": "Gồm mục 24.1 của kế hoạch bản 1. Có mục «Charter fit». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
