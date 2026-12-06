@@ -36,6 +36,7 @@ import {
   removeCaseCopies,
   snapshotCase,
 } from "./scoreboard_case_copies.mjs";
+import * as caseCopies from "./scoreboard_case_copies.mjs";
 import { countSilent } from "./scoreboard_count.mjs";
 
 const made = [];
@@ -695,6 +696,21 @@ test("the builders' settings deny Docker, the repositories' database commands an
     assert.ok(settings.permissions.deny.includes(rule), rule);
 });
 
+test("the sessions' settings deny GitHub and pushing, so no session reaches the owner's real repository (review of PR 303)", () => {
+  const notes = temp("notes");
+  prepare({ caseId: "a", spec: { from: "floor" }, root: temp("root"), notes, twin: true });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  const settings = JSON.parse(readFileSync(record.settings, "utf8"));
+  // Both CRM setup sessions of the 27.4 trial ran gh repo view on the real repository.
+  for (const rule of [
+    "Bash(gh *)",
+    "Bash(git push*)",
+    "Bash(git remote add*)",
+    "Bash(git remote set-url*)",
+  ])
+    assert.ok(settings.permissions.deny.includes(rule), rule);
+});
+
 // What a rule of the builders' settings names: the folder of a Read rule (//abs/** or ~/…/**), the
 // text a Bash rule looks for anywhere in a command.
 const deniedText = (rule) =>
@@ -980,4 +996,183 @@ test("a plugin the copy turns on in its local settings is turned off for the bui
   const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
   const settings = JSON.parse(readFileSync(record.settings, "utf8"));
   assert.equal(settings.enabledPlugins["local@kit"], false);
+});
+
+// Item 27.4 (spec 0030, criterion 12): the setup runs twice, in two copies with the plugin, and the two
+// commits are compared. The copies must start from one commit, so the second is the first copied.
+test("a setup trial's twin copies both run the plugin and start from the same commit and tree (item 27.4)", () => {
+  const root = temp("root");
+  const notes = temp("notes");
+  const lab = sampleLab();
+  const copies = prepareCaseCopies({
+    lab,
+    tag: "v9.9.9",
+    untrustedRootOk: true,
+    caseId: "a",
+    spec: { from: "floor" },
+    root,
+    notes,
+    floor: floorWithPort,
+    twin: true,
+  });
+  assert.deepEqual(
+    copies.map((copy) => copy.branch),
+    ["P1", "P2"],
+  );
+  const [one, two] = copies;
+  assert.notEqual(one.dir, two.dir);
+  assert.equal(one.base, two.base, "one base commit, so the setup commits have one parent");
+  assert.equal(git(one.dir, "rev-parse", "HEAD^{tree}"), git(two.dir, "rev-parse", "HEAD^{tree}"));
+  assert.equal(git(one.dir, "branch", "--show-current"), git(two.dir, "branch", "--show-current"));
+  // One port in both, since the tree is one: the runner runs the two copies' checks one after the other.
+  assert.equal(one.port, two.port);
+  assert.notEqual(one.marker, two.marker);
+  for (const copy of copies) {
+    assert.equal(git(copy.dir, "status", "--porcelain"), "");
+    assert.equal(git(copy.dir, "remote"), "");
+  }
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  assert.equal(record.twin, true);
+  // A real repository: both clones at the pinned commit, and nothing struck from either.
+  const real = sampleReal();
+  const clones = prepareCaseCopies({
+    lab,
+    tag: "v9.9.9",
+    untrustedRootOk: true,
+    caseId: "d",
+    spec: { from: "clone", source: real, drop_in_C: ["design"] },
+    root,
+    notes,
+    twin: true,
+  });
+  assert.equal(clones[0].base, clones[1].base);
+  for (const copy of clones) {
+    assert.equal(git(copy.dir, "rev-parse", "HEAD"), copy.base);
+    assert.equal(existsSync(path.join(copy.dir, "design/tool-stamp.json")), true);
+  }
+});
+
+test("the setup commands of twin copies carry the same words, model, flags and plugin, and differ by the folder alone (item 27.4)", () => {
+  const notes = temp("notes");
+  const lab = sampleLab();
+  const copies = prepare({
+    caseId: "a",
+    spec: { from: "floor" },
+    root: temp("root"),
+    notes,
+    twin: true,
+  });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  const words = path.join(temp("words"), "setup-words-a.txt");
+  writeFileSync(words, "Set the plugin up.\n");
+  const lines = caseCopies.setupCommands({ notes, caseId: "a", words });
+  assert.deepEqual(
+    lines.map((line) => line.branch),
+    ["P1", "P2"],
+  );
+  for (const line of lines) {
+    const copy = copies.find((one) => one.branch === line.branch);
+    assert.ok(line.command.startsWith(`cd '${copy.dir}' && `), line.command);
+    assert.ok(line.command.includes(`claude -p "$(cat '${words}')"`), line.command);
+    assert.match(line.command, /--model claude-opus-5-5/);
+    assert.match(line.command, /--setting-sources project,local --strict-mcp-config/);
+    assert.ok(line.command.includes(`--settings '${record.settings}'`));
+    assert.ok(line.command.includes(`--plugin-dir '${record.plugin}'`));
+    assert.ok(line.command.includes(`DESIGN_ASSEMBLY_CORES='${record.cores}'`));
+  }
+  const [a, b] = lines.map((line) => line.command.replace(/^cd '[^']+' && /, ""));
+  assert.equal(a, b);
+  assert.throws(
+    () => caseCopies.setupCommands({ notes, caseId: "a", words: "/no/such/file" }),
+    /no words/,
+  );
+  // Copies P and C are a run's, not a setup trial's.
+  const pair = temp("notes");
+  prepare({ caseId: "a", spec: { from: "floor" }, root: temp("root"), notes: pair });
+  assert.throws(() => caseCopies.setupCommands({ notes: pair, caseId: "a", words }), /twin/);
+  // The command line: --prepare --twin, then --setup.
+  const home = temp("home");
+  mkdirSync(path.join(home, "dev"));
+  const tasks = {
+    cases: [{ id: "d", screens: [{ id: "d-contacts" }] }],
+    copies: { root: "~/dev", cases: { d: { from: "clone", source: sampleReal() } } },
+  };
+  const said = temp("notes");
+  const say = (...args) => caseCommand(args[0], args, { lab, tasks, home });
+  const made = JSON.parse(
+    say("--prepare", "--case", "d", "--tag", "v9.9.9", "--notes", said, "--twin"),
+  );
+  assert.deepEqual(
+    made.map((copy) => copy.branch),
+    ["P1", "P2"],
+  );
+  const printed = say("--setup", "--case", "d", "--notes", said, "--words", words).split("\n");
+  assert.equal(printed.length, 2);
+  assert.ok(
+    printed.every((line) => /^P[12]\tcd /.test(line)),
+    printed.join("\n"),
+  );
+});
+
+test("twin floor copies that share a port carry the rule that their checks run one after the other, in copies.json and in what --setup prints (review of PR 303)", () => {
+  const notes = temp("notes");
+  const lab = sampleLab();
+  prepare({
+    caseId: "a",
+    spec: { from: "floor" },
+    root: temp("root"),
+    notes,
+    floor: floorWithPort,
+    twin: true,
+  });
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "a"), "copies.json"), "utf8"));
+  assert.match(record.checks ?? "", /one after the other/);
+  const words = path.join(temp("words"), "setup-words-a.txt");
+  writeFileSync(words, "Set the plugin up.\n");
+  const tasks = { cases: [{ id: "a", screens: [{ id: "a-home" }] }] };
+  const printed = caseCommand(
+    "--setup",
+    ["--setup", "--case", "a", "--notes", notes, "--words", words],
+    {
+      lab,
+      tasks,
+      home: temp("home"),
+    },
+  ).split("\n");
+  assert.equal(printed.length, 3);
+  assert.ok(printed.slice(0, 2).every((line) => /^P[12]\tcd /.test(line)));
+  assert.match(printed[2], /^rule\t.*one after the other/);
+  // Copies P and C have a port each: no such rule.
+  const pair = temp("notes");
+  prepare({
+    caseId: "a",
+    spec: { from: "floor" },
+    root: temp("root"),
+    notes: pair,
+    floor: floorWithPort,
+  });
+  const kept = JSON.parse(readFileSync(path.join(caseNotes(pair, "a"), "copies.json"), "utf8"));
+  assert.equal(kept.checks, undefined);
+});
+
+test("--snapshot, --builder, --m1 and --deviation refuse twin copies: they run on copies P and C (review of PR 303)", () => {
+  const notes = temp("notes");
+  const lab = sampleLab();
+  prepare({ caseId: "a", spec: { from: "floor" }, root: temp("root"), notes, twin: true });
+  const twins = /twin copies of a setup trial/;
+  assert.throws(() => snapshotCase({ notes, caseId: "a", screen: "a-home" }), twins);
+  assert.throws(() => builderCommands({ lab, notes, caseId: "a", screen: "a-home" }), twins);
+  for (const deviation of [false, true])
+    assert.throws(
+      () =>
+        countCaseBuild({
+          notes,
+          caseId: "a",
+          screen: "a-home",
+          branch: "P",
+          range: "HEAD~1..HEAD",
+          deviation,
+        }),
+      twins,
+    );
 });
