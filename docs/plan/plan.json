@@ -1354,6 +1354,12 @@
           "state": "todo",
           "what": "Lượt thử thiết lập trên năm ca, chỉ thiết lập, không dựng màn: hai bản sao mỗi ca, so kết quả",
           "ref": "Bằng chứng cho ba dòng «xong khi». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+        },
+        {
+          "id": "27.5",
+          "state": "doing",
+          "what": "Sửa ba chỗ đỏ của lượt thử 27.4: khối độ dài theo cách thụt lề của tệp; lệnh kiểm của ca CRM; các tệp công cụ đọc lịch sử git giữ như bản trước",
+          "ref": "Chủ repo ngày 2026-12-06: «Thêm 27.5», đáp câu «Thêm mục 27.5 sửa ba chỗ đỏ rồi chạy lại CRM và Inventory?». Ba chỗ đỏ ở mục «Kết quả, nói gọn» của tờ chạy docs/trials/stage-27-4-setup-run.md (PR 303). Chạy lại CRM và Inventory là phần của mục 27.4, làm sau mục này. Bài kiểm đỏ trước khi có mã (commit riêng, docs/trials/item-27-5-tests-red-run.txt)."
         }
       ]
     },
