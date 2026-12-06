@@ -5,8 +5,9 @@ khi» của giai đoạn 27 bằng lệnh, theo tiêu chí 12 của [đề bài 
 mỗi ca hai bản sao có plugin, mỗi bản một phiên `claude -p` mới không người, cùng một câu giao, chỉ khác đầu vào. Chỉ thiết
 lập, không dựng màn. Ghi chép của người chạy ở ngoài kho: `~/dev/scoreboard-notes/2026-12-06-setup-274/notes.md`.
 
-Sau mục 27.5, ca c và d chạy lại trên plugin 0.130.0: xem mục [«Chạy lại ca c và d»](#chạy-lại-ca-c-và-d) ở cuối tờ. Ở
-lượt chạy lại, ba dòng «xong khi» đứng trên cả năm ca. Các mục từ đây đến «Điều chờ anh» kể lượt đầu như nó đã chạy.
+Sau mục 27.5, ca c và d chạy lại trên plugin 0.130.0: xem mục [«Chạy lại ca c và d»](#chạy-lại-ca-c-và-d) ở cuối tờ. Với
+lượt chạy lại (CRM, Inventory trên 0.130.0; ứng dụng mẫu, bản có Figma, ca không người quyết từ lượt đầu trên 0.129.0), ba
+dòng «xong khi» đứng trên năm ca. Các mục từ đây đến «Điều chờ anh» kể lượt đầu như nó đã chạy.
 
 ## Kết quả, nói gọn
 
@@ -176,7 +177,7 @@ ca chạy thử trình duyệt ở hai cổng: `git diff` giữa hai commit thi�
   phiên đưa khác nhau giữa hai bản của cùng ca, mà cây vẫn trùng: tên ngoài danh sách phích không đổi tệp nào.
 - **Lệnh kiểm của người chạy sau thiết lập**, lượt đầu chạy sáu bản sàn cùng lúc với hai phiên Inventory (tải máy khoảng 52):
   năm trên sáu bản sàn đỏ ở một bài có từ BASE (`tests/App.test.tsx`, chờ chữ 1 giây; thiết lập không đụng bài ấy). Chạy lại
-  từng ca một: cả sáu xanh. Đây là bài của sàn chậm khi máy quá tải, không là việc của thiết lập.
+  từng ca một: cả sáu xanh. Có lẽ đây là bài của sàn chậm khi máy tải nặng; thiết lập không đụng bài ấy.
 
 ## Đặt cạnh lượt 26.8
 
@@ -282,9 +283,12 @@ máy khai trên `chosen:setup`. Mã băm hai commit khác nhau (`0c0fa200` và `
 0030 định «cùng commit» là cùng cây, lời, cha và nhánh, không giả giờ (M3).
 
 Nhánh gốc: bản sao không có remote, nên bản nháp kết 2 ở cả hai bản. Phiên P1 gọi `gh repo view` trên repo thật; danh sách
-cấm mới từ chối, và phiên tự chọn `onehub` (nhánh duy nhất, `CLAUDE.md` của CRM gọi nó là nhánh làm việc). Phiên P2 chọn
-`onehub` mà không gọi GitHub. Một lệnh khác của P2 (cú pháp riêng của zsh) bị Claude Code từ chối vì không đọc chắc được;
-phiên gửi lại bằng cú pháp thường. Không phiên nào chạm tới GitHub.
+cấm mới từ chối, và phiên tự chọn `onehub` (nhánh duy nhất, `CLAUDE.md` của CRM gọi nó là nhánh làm việc). Phiên P2 chạy
+`git remote -v; git ls-remote --symref origin HEAD` để hỏi remote nhánh gốc; lệnh ấy hỏng chỉ vì bản sao không có remote
+(«'origin' does not appear to be a git repository»), không vì danh sách cấm chặn nó. Rồi P2 cũng tự chọn `onehub`. Danh sách
+cấm lúc ấy không chặn `git ls-remote` hay `git fetch` với một địa chỉ; sau lượt soát PR 305 nó cấm cả hai, có bài kiểm.
+Trong lượt này không phiên nào tới được GitHub. Một lệnh khác của P2 (cú pháp riêng của zsh) bị Claude Code từ chối vì không
+đọc chắc được; phiên gửi lại bằng cú pháp thường.
 
 ### d, Inventory (tuyến nâng cấp từ 0.112.0, commit `850d9037`), plugin 0.130.0
 
@@ -301,8 +305,8 @@ BASE (`design/decisions.yaml` không đổi trong commit); một lựa chọn m�
 thư mục công cụ). Hàng bảng: 2.75rem; không màn nào của Inventory dùng bảng của thư viện, nên không hàng nào đang có đổi.
 
 Lệnh kiểm của người chạy sau phiên: lượt đầu chạy bốn bản cùng lúc; bản P2 của Inventory đỏ ở
-`tools/deploy/dat-khoa.test.ts` (đọc tệp lỗi `EAGAIN`, máy quá tải; thiết lập không đụng thư mục `tools/deploy/`). Chạy lại
-một mình: xanh. Log đỏ giữ ở `first-after-check/` của ghi chép.
+`tools/deploy/dat-khoa.test.ts`: lỗi `EAGAIN` khi đọc đầu vào, trong `terminalAsk` (`tools/deploy/dat-khoa.mjs:91`), có lẽ
+do bốn lệnh kiểm chạy cùng lúc. Thiết lập không đụng thư mục `tools/deploy/`. Chạy lại một mình: xanh. Log đỏ giữ ở `first-after-check/` của ghi chép.
 
 ### Ở cả bốn bản
 
@@ -343,7 +347,7 @@ trên stylesheet, không phải một lượt chạy; anh muốn thì chạy l�
    (`2026-12-06-setup-274/state-after.json`) và c, d (`2026-12-06-setup-274-rerun/state-final.json`). **Đứng.**
 2. **Kết thúc với lệnh kiểm xanh và một commit, không commit nào do người chạy làm hộ, ở mọi tuyến** (new ở a, b, e; adopt ở
    c; upgrade ở d). Lệnh kiểm của repo sau phiên: dòng cuối `exit 0` ở `case-*/check-P*-after.log` (ở ca sàn lượt đầu và ở
-   Inventory P2 lượt chạy lại, sau khi chạy lại một mình vì máy quá tải). Một commit: `git rev-list --count <BASE>..HEAD` là 1.
+   Inventory P2 lượt chạy lại, sau khi chạy lại một mình: lượt đầu đỏ có lẽ do nhiều lệnh kiểm chạy cùng lúc). Một commit: `git rev-list --count <BASE>..HEAD` là 1.
    `status --json` của plugin: `setup.state` là `kept`. `git status --porcelain` rỗng. Phiên không commit: `sessions.json`
    và `scan.py` của ghi chép không thấy `git commit` nào của phiên; commit là của `init --finish`. **Đứng.**
 3. **Inventory nâng từ 0.112.0 (commit `850d9037`) lên bản mới mà cổng xanh.** `cat design/tool-stamp.json` ra

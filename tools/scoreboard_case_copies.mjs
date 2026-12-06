@@ -78,6 +78,12 @@ const DENY = [
   "Bash(git push*)",
   "Bash(git remote add*)",
   "Bash(git remote set-url*)",
+  // A copy has no remote, but ls-remote and fetch take a URL too. In the 27.4 re-run CRM's P2 ran
+  // git ls-remote --symref origin HEAD, which failed only for want of a remote (review of PR 305).
+  // Nothing a session needs goes through them: the plugin's node scripts call git themselves, and
+  // Bash rules do not reach those calls.
+  "Bash(git ls-remote*)",
+  "Bash(git fetch*)",
 ];
 // Twin floor copies share one port, since their tree is one: their checks run one after the other.
 const TWIN_CHECKS =
