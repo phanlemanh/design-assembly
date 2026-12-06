@@ -33,7 +33,7 @@ const QUIET = { ...env, GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1" };
 const uncompared = (why) => ({ compared: false, main: null, on_main: false, why });
 
 // The main branch the tool data names, where the repository's has another name; null otherwise.
-function namedMain(target) {
+export function namedMain(target) {
   const file = path.join(target, THEME);
   if (!existsSync(file)) return null;
   try {

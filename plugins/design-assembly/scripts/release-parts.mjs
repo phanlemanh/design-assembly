@@ -700,6 +700,30 @@ function judgedWith(facts) {
     : `${with_}; make not run`;
 }
 
+// Whether this clone lacks history git keeps elsewhere: a shallow clone, or a partial one that left
+// objects on the remote. Read only, nothing fetched.
+function lacksHistory(root) {
+  const ask = (...args) =>
+    spawnSync("git", ["--no-optional-locks", "-C", root, ...args], {
+      encoding: "utf8",
+      env: { ...env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1" },
+    });
+  if (ask("rev-parse", "--is-shallow-repository").stdout.trim() === "true") return "shallow";
+  const promisor = ask(
+    "config",
+    "--get-regexp",
+    "^(remote\\..*\\.promisor|extensions\\.partialclone)$",
+  );
+  return promisor.status === 0 && promisor.stdout.trim() !== "" ? "partial" : null;
+}
+
+// What the gate's checks could not read where the branch left the main one, as git said it: in a
+// clone that lacks the history, a check that fails on one of these was not judged.
+const historyProblems = (state) =>
+  [state?.branch, state?.choice, state?.releaseNotes, state?.structureBranch]
+    .map((facts) => facts?.problem)
+    .filter((problem) => typeof problem === "string" && problem !== "");
+
 export function gatePart(facts) {
   const { root, checks, theme } = facts;
   if (!existsSync(path.join(root, TOOL_COPY, "check.mjs"))) {
@@ -721,11 +745,29 @@ export function gatePart(facts) {
     (file) => !existsSync(path.join(root, file)),
   );
   const waits = (result) => unwritten.some((file) => String(result.problem).includes(file));
-  const counted = checks.results.filter((result) => !waits(result));
+  // In a shallow or partial clone a check that reads what the branch adds fails for the history
+  // it lacks, not for what the repository holds: it is not judged here (item 27.3).
+  const clone = lacksHistory(root);
+  const unknowable = clone ? historyProblems(checks.state) : [];
+  const blind = (result) =>
+    result.problem !== null && unknowable.some((problem) => result.problem.includes(problem));
+  const counted = checks.results.filter((result) => !waits(result) && !blind(result));
+  const unjudged = checks.results.filter((result) => !waits(result) && blind(result));
   const failed = counted.filter((result) => result.problem !== null);
+  const untold =
+    unjudged.length > 0 &&
+    `${unjudged.length} check(s) cannot be told in this ${clone} clone, first ${unjudged[0].id}: ${unknowable[0]}; nothing is fetched to read the history they need`;
   if (failed.length > 0) {
     return missing("P6", [
       `${failed.length} check(s) fail, first ${failed[0].id}: ${failed[0].problem}`,
+      untold,
+      judgedWith(facts),
+    ]);
+  }
+  if (untold) {
+    return missing("P6", [
+      `whether the gate passes cannot be told, so the part is not claimed reached: ${untold}`,
+      `${counted.length} other check(s) pass`,
       judgedWith(facts),
     ]);
   }

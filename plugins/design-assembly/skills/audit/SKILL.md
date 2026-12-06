@@ -151,7 +151,10 @@ line is `P<n> <state> — <reason>`, the state one of:
   or a frame of the repository's own, that no page under `design/patterns` names as its source, or
   a page with no source once the foundation is laid (P3); a rules page whose front matter does not
   read (P5); a stamp that git shows
-  was upgraded, since an upgrade leaves no release note yet (P7, gap S4).
+  was upgraded, since an upgrade leaves no release note yet (P7, gap S4). In a shallow or partial
+  clone a check that reads what the branch adds lacks the history it needs: P6 does not count it
+  as failing, says whether the gate passes cannot be told, and does not claim the part reached, as
+  P7 does for a stamp the clone does not hold.
 
 It is asked alone: `--all`, `--out` and `--format` are refused beside it. `--json` gives the same
 seven parts as data. It ends with `0` for any folder it can read, whatever the parts say, and with

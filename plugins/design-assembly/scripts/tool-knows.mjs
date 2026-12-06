@@ -10,14 +10,19 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { TOOL_COPY } from "./stamp.mjs";
+import { stampHome, TOOL_COPY } from "./stamp.mjs";
+
+// The folder that keeps the tool a call at `root` is judged by: where its stamp is, so that a call
+// aimed at one package of a workspace reads the tool at the workspace's root (item 27.3); else the
+// folder itself.
+export const toolHome = (root) => stampHome(root) ?? root;
 
 // Null when the repository has no copy of the tool (a command that lays the tool lays the newer
 // one), or when its copy knows the part; else the sentence that says why nothing is written.
 // `file` is the file of the copy, `word` the name it reads the part by, `part` the part as a person
 // reads it, `what` what would be written: a row, or a question.
 export function toolPredates(root, { file, word, part, what = "row" }) {
-  const copy = path.join(root, TOOL_COPY);
+  const copy = path.join(toolHome(root), TOOL_COPY);
   if (!existsSync(copy)) return null;
   let text;
   try {

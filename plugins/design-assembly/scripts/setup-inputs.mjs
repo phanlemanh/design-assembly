@@ -49,6 +49,28 @@ export function remoteDefault(root) {
   return ran.status === 0 ? ran.stdout.trim().replace(/^origin\//, "") : null;
 }
 
+// The names the gate takes for the default branch where nothing names it, as its checks look for
+// them (origin/HEAD is the remote's own word, read above).
+const MAINS = ["main", "master"];
+const knownBranch = (root, name) =>
+  [name, `origin/${name}`].some(
+    (ref) => git(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).status === 0,
+  );
+
+// Why the setup cannot tell the default branch the gate compares each branch with, or null (spec
+// 0030, item 27.3): a branch the session named that git does not know, or none named where the
+// remote names none and git knows neither main nor master. Asked of a repository with a commit.
+export function defaultBranchProblem(root, given) {
+  if (headOf(root) === null) return null;
+  if (given) {
+    return knownBranch(root, given)
+      ? null
+      : `--default-branch ${given} is not a branch git knows here, nor one of the remote named origin. Nothing was written`;
+  }
+  if (remoteDefault(root) !== null || MAINS.some((name) => knownBranch(root, name))) return null;
+  return "the remote names no default branch (origin/HEAD) and git knows neither main nor master, so the gate would have no branch to compare each branch with: give the default branch with --default-branch NAME. Nothing was written";
+}
+
 // The names a session listed that a plug file declares, as the plug file names them, in order.
 function declaredOf(listed, declared) {
   return [

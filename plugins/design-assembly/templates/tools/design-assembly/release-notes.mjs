@@ -20,7 +20,7 @@ import path from "node:path";
 
 import { readIntakeLedger } from "./intake-ledger.mjs";
 import { parseLedger } from "./ledger.mjs";
-import { branchBase } from "./owner-calls.mjs";
+import { branchBase, fileAtBase } from "./owner-calls.mjs";
 import { joinFound } from "./screen-fragments.mjs";
 import { FRAGMENTS_SHARED, isFragment } from "./screen-ledger.mjs";
 import { readYaml } from "./yaml.mjs";
@@ -242,10 +242,17 @@ export function notesFacts(root, { main = null, fetch = true } = {}) {
   if (found.problem) return { problem: found.problem };
   if (found.unborn) return kept ? { note: NO_COMMIT } : {};
   const { git, base } = found;
+  // A file the base has that git cannot read, as in a partial clone read with nothing fetched, is
+  // said, never taken as missing: the readers below would take a null for a file not there.
+  const unread = [];
   const atBase = {
     text: (file) => {
-      const run = git("show", `${base}:./${file}`);
-      return run.status === 0 ? run.stdout : null;
+      try {
+        return fileAtBase(git, base, file);
+      } catch (error) {
+        unread.push(error.message);
+        return null;
+      }
     },
     list: (folder) => {
       const run = git("ls-tree", "--name-only", "-z", base, "--", `${folder}/`);
@@ -259,8 +266,10 @@ export function notesFacts(root, { main = null, fetch = true } = {}) {
     },
   };
   const now = onDisk(root);
+  const atStart = { notes: atBase.text(RELEASE_NOTES), rules: [...rulesOf(atBase)] };
+  if (unread.length > 0) return { problem: unread[0] };
   return {
-    base: { notes: atBase.text(RELEASE_NOTES), rules: [...rulesOf(atBase)] },
+    base: atStart,
     now: { notes: now.text(RELEASE_NOTES), rules: [...rulesOf(now)] },
     ...(found.fetched ? { fetched: found.fetched } : {}),
   };

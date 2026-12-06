@@ -82,11 +82,11 @@ import {
   tracked,
 } from "./setup-finish.mjs";
 import { floorSamplePlan } from "./floor-sample.mjs";
-import { setupInputs } from "./setup-inputs.mjs";
+import { defaultBranchProblem, setupInputs } from "./setup-inputs.mjs";
 import { noteBefore, openSetup } from "./setup-journal.mjs";
 import { existingRowHeight, lengthsPlan, lengthsSet } from "./setup-lengths.mjs";
 import { setupBlueprint } from "./setup-foundation.mjs";
-import { registriesOf, setupWrites } from "./setup-writes.mjs";
+import { registriesOf, registriesProblem, setupWrites } from "./setup-writes.mjs";
 import { status } from "./status.mjs";
 import { toolPredates } from "./tool-knows.mjs";
 
@@ -406,10 +406,16 @@ export function plan(root, { on = today(), flags = {} } = {}) {
   mergeSettings(SETTINGS, settingsText, []);
   mergeServers(SERVERS, serversText, []);
   const registries = registriesOf(flags);
+  // Asked before anything is written: the route lays its files before the registry goes in.
+  const noSettings = route.name === "nothing" ? null : registriesProblem(root, registries);
+  if (noSettings) throw new Refusal(noSettings);
   const inGit = gitDirOf(root) !== null;
   const known = inGit ? openSetup(root) : null;
   const setsUp = route.name !== "nothing";
   const check = checkOf(root, { inGit, setsUp, known, flags });
+  const unknownMain =
+    inGit && setsUp && !known ? defaultBranchProblem(root, flags["--default-branch"]) : null;
+  if (unknownMain) throw new Refusal(unknownMain);
   const upgrading = route.name === "upgrade";
   if (upgrading) upgradePreview(root);
   const machine = { probes: runProbes(caps.plugs), plugins: installedPlugins() };
@@ -612,7 +618,9 @@ function setUp(planned, target) {
     : null;
   const plugs = ran(planned.plugsArgs);
   // What the session wrote by hand before spec 0030: the registry it named and the linters' ignores.
-  const wrote = setupWrites(target, planned.registries);
+  const wrote = setupWrites(target, planned.registries, {
+    defaultBranch: givenBranch(planned.inputs),
+  });
   const writes = writtenFiles(writeFiles(target, wrote.files, false));
   // The plugin's lengths and the owner's defaults whoever is there (decision 0176 and its review):
   // wherever a stylesheet is, the setup writes them, as the guide does; adopt.mjs itself changes no

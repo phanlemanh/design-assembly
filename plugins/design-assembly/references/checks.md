@@ -421,7 +421,9 @@ of the structure ledger, a choice of the blueprint, a block of the intake ledger
 widened, or the tool stamp's version) and adds no entry on top of the page, naming the rules
 changed; and when an entry the main branch has was changed or taken away. A main branch with no
 release notes holds nothing yet: the branch that brings the page is the setup's or an upgrade's,
-and writes its first entry. Outside git, nothing is compared.
+and writes its first entry. Outside git, nothing is compared. A file the base has that git cannot
+read, as in a partial clone read with nothing fetched, is red with what git said, never taken as a
+file the base does not have.
 
 ## Choose before make
 
@@ -443,7 +445,9 @@ A second row for one need is red already, by the shape of the intake ledger. Wha
 has is never held to it, so a repository green before it took this check stays green on its files
 and rows; the inventory report still names a component no row records. Outside git nothing is
 compared and the check says so; a repository with no commit yet is not compared either; a shallow
-checkout fetches the main branch from the remote named origin, and is red when it cannot.
+checkout fetches the main branch from the remote named origin, and is red when it cannot. An
+intake ledger the base has that git cannot read, as in a partial clone read with nothing fetched,
+is red with what git said, never taken as a ledger the base does not have.
 `main` names the main branch where it has another name, and `intake` the ledger's path where it is
 not the usual one.
 
@@ -1119,7 +1123,9 @@ or `origin/master`, the first git knows), with what is not committed yet.
   checkout of continuous integration sets) is used as it is. A shallow
   checkout with no `origin`, a remote with neither `main` nor `master` and none named, or a fetch
   that fails, fails both with what git said. A main branch of another name is named with
-  `"main": "<name>"` on either check. Of several main branches git knows, the base is the newest place this branch left one, so
+  `"main": "<name>"` on either check, looked for on the remote named `origin` first and then as a
+local branch; the setup writes it on every check that compares a branch where the default branch
+is not `main` or `master`. Of several main branches git knows, the base is the newest place this branch left one, so
   a local `main` that was not pulled does not count what was merged since as this branch's. A file
   git cannot read at the base fails both; only a file the base does not have is an absence. An
   unreadable waiting list fails both. A person's answer to a judgment is read from the note of its

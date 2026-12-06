@@ -37,7 +37,10 @@ the session knows, each as a flag of its own, never several names in one value:
   looks like a key is refused, and never repeated.
 - `--check "<command>"` where the repository declares no check (no `check` target in its Makefile,
   no `check` script): the setup ends only on a green check, so without one it stops at the draft.
-- `--default-branch <name>` where the remote does not say which branch is the default.
+- `--default-branch <name>` where the remote does not say which branch is the default: where the
+  remote names none and git knows neither `main` nor `master`, the draft stops and asks for it.
+  A default branch of another name, read or given, is written on the gate's checks that compare a
+  branch with it.
 
 The draft makes the run on a copy of the repository in the temporary folder and says what it did
 there, so what it promises is what the run does. Show the first lines to the user as they are, in
