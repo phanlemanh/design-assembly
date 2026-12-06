@@ -116,7 +116,8 @@ function coreAnswers(read) {
 // Whether the words of a row of the decision ledger are a copy of a word that lives elsewhere, and
 // is read there: a row the guide writes from the blueprint says who answered it there; a row a
 // family core marks says who answered it in the core (the family's owner, for an answer inherited)
-// or who gave the reason to keep or change it, which the mark itself carries. Gives "blueprint",
+// or who gave the reason to keep or change it, which the mark itself carries; a row of a family
+// left keeps that mark in its note. Gives "blueprint",
 // "core" (the core holds the same person and day), or null.
 function copyOf(row, stamped, core) {
   if (stamped[1] !== "answered" || stamped[4] !== undefined) return null;
@@ -125,6 +126,9 @@ function copyOf(row, stamped, core) {
     const held = marked.mark === "inherited" ? core().get(String(row.id)) : marked;
     return held?.by === stamped[2] && held?.on === stamped[3] ? "core" : null;
   }
+  // A repository that left its family keeps the family's words as its own, the mark it carried
+  // named in the note: the core is gone, and core --leave wrote the row.
+  if (marked.left) return "core";
   return String(row.source ?? "").includes("blueprint") ? "blueprint" : null;
 }
 
@@ -135,7 +139,7 @@ export function ownerWords({ read, names }) {
   const words = new Map();
   const put = (word) => words.set(word.where, word);
   // The decision ledger: the note of a row a person answered on the sheet.
-  let rows = [];
+  let rows;
   try {
     rows = parseLedger(read(LEDGER) ?? "");
   } catch {

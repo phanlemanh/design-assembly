@@ -20,6 +20,14 @@ from what "they would surely say". Do not answer a question the person skipped. 
 tell who wrote the answers file: this rule is the only thing that keeps a name off an answer nobody
 gave.
 
+**The owner's words go in only through this command** (or, at the scope gate, `structure-record
+--said`). Never write them by hand at the place they stand: a note `confirmed by`, `refused by` or
+`answered by` in `design/decisions.yaml`, `answer`, `said`, `by` or `on` in a file of
+`design/waiting/`, an `accepted:` line of `design/escapes.md`, the words of `decided` in the
+structure ledger, or `answered` in `design/blueprint.json`. Never write or copy a file of
+`design/answers/`. The gate (`decision-sheet`) fails on words a branch writes there that no file
+of answers holds, and the wall does not open on them.
+
 ## 1. Print the sheet
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo>`. Without `--target` it reads the
@@ -148,6 +156,11 @@ What it writes:
 - **A list of what was chosen alone:** it gains `verdict`, `said`, `by` and `on`, and each choice
   its own `verdict`. Not taken, the row of the reading is written too, in the structure ledger or
   the decisions ledger. No row is ever written without the owner's words.
+- **The file of answers:** one new file, `design/answers/<day>-<n>.json`, for the words this run
+  adds or changes: the place of each, what it is about, the answer and the words, who and when,
+  and the plugin's mark. It is never changed afterwards; a later answer is a later file. The gate
+  takes the owner's words a branch writes only where such a file holds them. A run that changes no
+  words writes none.
 
 One answer that cannot be taken refuses the whole file: an id the sheet does not have, a
 permission, a call with no row, a question answered before, a line with no answer, a list already
@@ -271,6 +284,13 @@ More flags of `--ask`:
 
 Asking is not answering: never ask and answer the same question, and never write `answer`, `by`
 or `on` into a question's file by hand.
+
+**A question to the owner lives in the waiting list only.** Never write one in a page of
+`wiki/entities/`, in `CONTEXT.md`, in a comment of code or in a commit message («chờ chủ kho
+chốt», "a question for the owner", `// TODO: ask the repo owner`): on a branch that builds a
+screen or sets the repository up, the gate (`decision-sheet`) fails on it, with the file and line.
+Ask it with `--ask` where it is on the closed list, or choose it yourself and declare it with
+`--chosen`.
 
 ### The rules every screen follows
 

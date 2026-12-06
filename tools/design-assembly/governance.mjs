@@ -336,15 +336,21 @@ export const CLOSE_WAYS =
   "`check:NAME` (a check of the gate), `decision:ID` (a row of the decision ledger) or `accepted:YYYY-MM-DD` «the owner's words»";
 
 // The first words of what slipped, to name a line by.
-const firstWords = (what) => {
+export const firstWords = (what) => {
   const words = what.split(/\s+/).filter(Boolean);
   return `${words.slice(0, 6).join(" ")}${words.length > 6 ? "…" : ""}`;
 };
 
 // Why a line of the record is not closed one of the three ways, or null. `gate` is the tool data's
 // checks, row by row; `ledger` the rows of the decision ledger. The names a check may go by are the
-// rows of the gate and the kinds of check they hold.
-export function slipsClosedProblem(text, { gate = {}, ledger = [] } = {}, file = SLIPS_FILE) {
+// rows of the gate and the kinds of check they hold. `unmatched` names the places whose owner's words
+// a branch writes and no answer of design/answers/ holds (spec 0031, mechanism 2): an acceptance
+// there closes nothing.
+export function slipsClosedProblem(
+  text,
+  { gate = {}, ledger = [], unmatched = [] } = {},
+  file = SLIPS_FILE,
+) {
   if (text === null || text === undefined) return `${file} is missing`;
   const checks = new Set([
     ...Object.keys(gate ?? {}),
@@ -387,6 +393,10 @@ export function slipsClosedProblem(text, { gate = {}, ledger = [] } = {}, file =
         );
       } else if (way === undefined && !words.trim()) {
         found.push(`${line} is accepted without the owner's words in «»`);
+      } else if (way === undefined && unmatched.includes(`escape:${date} ${firstWords(what)}`)) {
+        found.push(
+          `${line} is accepted with words this branch writes that came through no answer of design/answers/: only the owner accepts not to hold a fault, and the words come in through decide; never write that line yourself`,
+        );
       }
     }
   }

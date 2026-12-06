@@ -862,6 +862,13 @@
       "scripts": "6f91696609555fbd82c585982fec8c63680301c4",
       "tool": "a391d33b59aad0f7a376db0201dafae3e523a6af",
       "note": "The day a setup writes is its input --on, never the clock of a process it starts: adopt passes its day to the foundation, the starter kit's intake rows, the fonts, icon set, mark and family answers it proposes; apply writes the starter kit's intake rows on the day the blueprint was declared; upgrade takes --on for its entry in the release notes, and init passes it. Before, a setup whose --on differed from the machine's day wrote the machine's day in the intake ledger and the sources ledger, so the same inputs gave another commit on another day."
+    },
+    {
+      "version": "0.131.0",
+      "templates": "36242c8bb4ef132c49d7a4960578791b9981b618",
+      "scripts": "6a9a33369e777ccb6c19f8168a9ca4cf195f83b2",
+      "tool": "e5b4197f657d24decc974b2a28f72e42fcee3ded",
+      "note": "Item 28.2, first part (spec 0031, the default layer): the owner's words reach the five places (a note of the decisions ledger, an answer of the waiting list, an acceptance of the record of escapes, the decided words of the structure ledger, an answered choice of the blueprint) only through decide --answers or structure-record --said, which write with them a file of design/answers/<day>-<n>.json carrying the plugin's mark. decision-sheet fails on words a branch adds or changes there that the newest such file does not hold, on a file the main branch has that a branch changes or removes, and on a question to the owner a branch that builds a screen writes in wiki/entities/, CONTEXT.md, a comment of code or a commit message; owner-calls, escapes-closed and the structure ledger read only matched words. Words of the main branch stand and are not asked again. status says which layer holds the answers and counts the questions outside the waiting list. The signed layer is later."
     }
   ]
 }

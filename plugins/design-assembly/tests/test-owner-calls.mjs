@@ -26,6 +26,7 @@ import {
   readWaiting,
   WAITING_FOLDER,
 } from "../templates/tools/design-assembly/waiting.mjs";
+import { answered, decisionEntry, throughChannel } from "./helpers/owner-answers.mjs";
 
 const made = [];
 after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
@@ -90,9 +91,12 @@ const waitingOf = (dir) => {
     return { problem: error.message };
   }
 };
-// A question as decide files it, with the mark of the plugin (item 26.8).
-const ask = (dir, row) =>
+// A question as decide files it, with the mark of the plugin (item 26.8); an answered one with its
+// file of answers, as decide --answers leaves it (spec 0031).
+const ask = (dir, row) => {
   put(dir, `${WAITING_FOLDER}/${row.id}.json`, JSON.stringify({ ...row, filed: filedMark(row) }));
+  throughChannel(dir, [row]);
+};
 const kept = (id, item) => ({
   id,
   question: "?",
@@ -284,8 +288,11 @@ test("the total comparison: a judgment this branch writes is red unless a person
     ledgerOf([...ROWS, { ...row, note: "written by an agent; a person has not confirmed it" }]),
   );
   assert.equal(sheetOf(dir), null);
-  // A person's answer, written by the decision sheet.
+  // A person's answer, written into the note by hand, is red: it came through no file of answers.
   put(dir, LEDGER, ledgerOf([...ROWS, { ...row, note: "confirmed by Owner on 2026-11-17" }]));
+  assert.match(sheetOf(dir), /information-order[\s\S]*no file of design\/answers/);
+  // The same answer as decide --answers leaves it, with its file of answers (spec 0031).
+  answered(dir, { by: "Owner", on: "2026-11-17", entries: [decisionEntry(row, "keep")] });
   assert.equal(sheetOf(dir), null);
   // A question of the waiting list names it.
   put(dir, LEDGER, ledgerOf([...ROWS, row]));

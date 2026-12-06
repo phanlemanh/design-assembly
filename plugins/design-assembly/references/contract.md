@@ -1097,6 +1097,34 @@ file that sets a folder of the item apart. The base library's own
 folder, set apart by the repository, is the repository's, not the item's. A record written before
 keeps the gate green; `conform`'s plain check and the inventory name the exemption.
 
+## Not a ledger: the owner's answers
+
+Since plugin 0.131.0 (spec 0031) the owner's words reach a repository through one channel. They
+stand where they always stood, at five places: the note of a row of the decisions ledger, the
+answer of a question of the waiting list, an acceptance of the record of escapes, the `decided`
+words of a row of the structure ledger, and the `answered` choices of `design/blueprint.json`. Two
+commands write them there: `decide --answers`, and, at the scope gate, `structure-record --said`
+(the plugin's script and the tool's copy alike). Each call that adds or changes words writes with
+them one file of `design/answers/`, in every repository; a call that changes none writes none.
+
+`design/answers/<day>-<n>.json`, the day the owner answered and the next free number of that day,
+holds `n`, `by` (who answered), `on` (the day), `entries` and `mark`. Each entry has `where`, the
+place (`decision:<id>`, `waiting:<id>`, `structure:<entity>/<task>`, `escape:<day> <first words>`
+or `blueprint:<key>`), `of`, the first sixteen hexadecimal digits of the hash of what was answered
+(the row but its note, the question's filed mark, the row but its `decided`, the line of the record,
+the choice), `answer` (`keep`, `refuse` or `other`) and `said`, the owner's words or null. `mark` is
+the first sixteen hexadecimal digits of the sha256 of the other keys, in a fixed order with the
+empty ones left out, and a fixed word: it says that a command of the plugin wrote the file as it
+is. A file is never changed or removed; the owner answers again, and the newer file stands, by day
+and then by number. Its shape is stated in `answers.mjs`, not in `contract.mjs`: it is no design
+decision and the audit does not count it. The gate reads it for `decision-sheet`, `owner-calls` and
+`escapes-closed`, and `checks.md` says how ("Questions only the owner answers").
+
+Words that stood before the channel need no file: the gate does not judge words the main branch
+has, and nothing is asked again. The mark is no signature: anyone who reads `answers.mjs` can
+compute it, and an agent that runs `decide` itself writes a file the gate takes. A layer that only
+the owner's key can write is later work of the same spec.
+
 ## Not a ledger: the release notes
 
 `design/release-notes.md` says what changed in the repository's design system, newest entry first
@@ -1175,7 +1203,9 @@ other byte kept. In a ledger kept as a folder it writes `design/structure/<entit
 `actions` are those `structure-facts` gives the pair, and `decided` is `«<words>», <day>`, the words
 as said, quoted in the file; `<day>` is `--on`, the day the owner said them (spec 0029), today
 without it, and a day after today or one that is no day is refused. Each call that writes adds an
-entry on top of `design/release-notes.md`. It refuses, writing nothing, a surface, mode, `then`, `save` or place of `--entry` outside
+entry on top of `design/release-notes.md`, and, since 0.131.0, a call whose words are new or changed
+writes one file of `design/answers/` with them (see "Not a ledger: the owner's answers"); the call,
+`--json` and the exit codes are as they were, so the seam stays at version 2. It refuses, writing nothing, a surface, mode, `then`, `save` or place of `--entry` outside
 the lists of the structure ledger, a screen not in the ledger of screens, a name that is not one,
 words that are empty or not on one line, and a ledger of a newer shape. With `--json`: `version`
 (2), `file`, `row` (the keys of a row of the structure ledger) and `replaced` (how many rows it

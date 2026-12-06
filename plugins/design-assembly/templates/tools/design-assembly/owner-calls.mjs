@@ -591,7 +591,7 @@ function screenBranch({ root, screens, atBase, changed }) {
 // code.
 function screenSourcesNamed(text) {
   const named = new Set();
-  let rows = [];
+  let rows;
   try {
     rows = text === null ? [] : (readScreenLedger(text).screens ?? []);
   } catch {

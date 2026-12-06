@@ -1388,7 +1388,7 @@
         },
         {
           "id": "28.2",
-          "state": "todo",
+          "state": "doing",
           "what": "Dựng hai kênh ấy; decide, owner-calls, tờ quyết, sổ lỗi lọt và tờ điểm đọc lời qua nó",
           "ref": "Gồm mục 24.2 của kế hoạch bản 1. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
