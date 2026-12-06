@@ -1374,15 +1374,15 @@
       "serves": ["G2"],
       "parallel": [],
       "done_when": [
-        "Bài kiểm cho thấy một lời đáp do tác tử viết bị từ chối",
-        "Một câu gửi chủ repo viết ngoài kênh câu hỏi (trang wiki, CONTEXT.md, chú thích mã) làm cổng đỏ",
+        "Bài kiểm cho thấy một lời đáp tác tử viết tay vào sổ, không qua lệnh và không có tệp lời đáp có dấu, bị từ chối",
+        "Trên nhánh dựng màn hay thiết lập, một câu gửi chủ repo viết ngoài kênh câu hỏi (wiki/entities/, CONTEXT.md, chú thích mã, lời commit) làm cổng đỏ",
         "Lát answers-kept-in-the-ledger không còn dòng báo sai nào mở"
       ],
       "needs_owner": ["Duyệt đề bài 28.1", "Lời đóng giai đoạn"],
       "items": [
         {
           "id": "28.1",
-          "state": "todo",
+          "state": "done",
           "what": "Đề bài: một kênh mang lời đáp của chủ repo mà tác tử không viết được, và một kênh câu hỏi duy nhất; cổng đỏ khi có câu gửi chủ repo ở chỗ khác",
           "ref": "Gồm mục 24.1 của kế hoạch bản 1. Có mục «Charter fit». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
@@ -1821,6 +1821,13 @@
       "what": "Bản sao không có remote thì git không biết nhánh gốc; bản nháp của init kết 2 và phiên hỏi GitHub (gh repo view trên repo thật) để có --default-branch, thay vì đọc từ chính kho (CRM chỉ có một nhánh, onehub). Hướng sửa: khi kho chỉ có một nhánh cục bộ thì init nêu nhánh ấy trong lời kết 2.",
       "stage": 27,
       "why_not_now": "Không chặn: kết quả đúng và lệnh chỉ đọc; hai bản như nhau. Phiên chạm tới repo thật vì không gì chặn; sau lượt soát PR 303 danh sách cấm của công cụ bản sao (tools/scoreboard_case_copies.mjs) cấm gh, git push, git remote add và git remote set-url, nên lượt sau không chạm được nữa. Phần còn gác lại là việc của init: tự nêu nhánh gốc khi bản sao không có remote. Lượt chạy lại 27.4 trên 0.130.0: phiên P1 của CRM gọi gh repo view và bị danh sách cấm từ chối, rồi tự chọn onehub; phiên P2 chạy git ls-remote --symref origin HEAD, hỏng chỉ vì bản sao không có remote, rồi cũng tự chọn onehub; danh sách cấm lúc ấy không chặn git ls-remote hay git fetch với một địa chỉ, nên sau lượt soát PR 305 nó cấm cả hai (tools/scoreboard_case_copies.mjs, có bài kiểm). Không phiên nào tới được GitHub. Thấy ở lượt thử 27.4 ngày 2026-12-06, ca c (docs/trials/stage-27-4-setup-run.md).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-06",
+      "what": "Bài kiểm «the reference repository: upgrade previews read-only, and its tree is unchanged» (plugins/design-assembly/tests/test-upgrade.mjs:689-704) chập chờn: nó đọc git status và HEAD của repo kiểm chứng đang sống (~/dev/onehub-inventory, mặc định REFERENCE_LEDGER ở mk/plugin.mk:14) trước và sau bản xem trước của upgrade, nên đỏ khi một phiên khác commit ở repo ấy giữa lượt chạy. Hướng sửa: chỉ so các đường dẫn mà upgrade sẽ viết, hay chạy trên một bản sao ghim.",
+      "stage": 30,
+      "why_not_now": "Mức nhẹ, không chặn dòng «xong khi» nào của giai đoạn 28: chạy lại make plugin-test thì xanh, và upgrade không viết gì ở repo kiểm chứng. Thấy ở mục 28.1 ngày 2026-12-06, khi một phiên khác commit ở Inventory lúc make check đang chạy; lượt soát PR 307 đề nghị gác lại ở giai đoạn 30 «Ngừng báo sai».",
       "group": "small"
     }
   ]
