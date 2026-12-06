@@ -707,6 +707,10 @@ test("the sessions' settings deny GitHub and pushing, so no session reaches the 
     "Bash(git push*)",
     "Bash(git remote add*)",
     "Bash(git remote set-url*)",
+    // In the 27.4 re-run CRM's P2 ran git ls-remote --symref origin HEAD; it failed only because the
+    // copy has no remote. With a URL, ls-remote and fetch would reach GitHub (review of PR 305).
+    "Bash(git ls-remote*)",
+    "Bash(git fetch*)",
   ])
     assert.ok(settings.permissions.deny.includes(rule), rule);
 });

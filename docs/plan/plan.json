@@ -1351,9 +1351,9 @@
         },
         {
           "id": "27.4",
-          "state": "doing",
+          "state": "done",
           "what": "Lượt thử thiết lập trên năm ca, chỉ thiết lập, không dựng màn: hai bản sao mỗi ca, so kết quả",
-          "ref": "Bằng chứng cho ba dòng «xong khi». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Lượt chạy ngày 2026-12-06 (docs/trials/stage-27-4-setup-run.md): dòng 1 đứng ở cả năm ca; dòng 2 và 3 chưa đứng vì CRM và Inventory không có commit: ở CRM khối độ dài plugin chèn vào packages/ui/src/styles/globals.css thụt lề bằng dấu cách nên bun run lint đỏ, và bun run check-types đỏ từ BASE khi DATABASE_URL trống (bảng lệnh kiểm của đề bài 0030 sai cho ca c); ở Inventory công cụ 0.129.0 đã lên và cổng plugin xanh, nhưng bài tests/ci-ban-sao-nong.test.ts (luật AC-7) đỏ vì structure-first.mjs đọc lịch sử git."
+          "ref": "Bằng chứng cho ba dòng «xong khi». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Tờ chạy docs/trials/stage-27-4-setup-run.md: lượt đầu ngày 2026-12-06 trên plugin 0.129.0 (PR 303) cho ca a, b, e xanh, một commit, hai bản như nhau; CRM và Inventory đỏ, sửa ở mục 27.5. Lượt chạy lại ca c và d cùng ngày trên plugin 0.130.0 (thẻ v0.130.0): CRM (adopt, lệnh kiểm có địa chỉ giả của đề bài 0030) và Inventory (từ 0.112.0 ở 850d9037, theo lời chủ repo «Theo bản đang đứng») mỗi ca hai bản cùng cây, lời commit, cha và nhánh, lệnh kiểm xanh, một commit của init --finish, setup: kept; Inventory ở 0.130.0 với make design-assembly xanh (28 quyết định, 47 phép kiểm). Ba dòng «xong khi» đứng trên năm ca, với ca sàn ở 0.129.0 và ca c, d ở 0.130.0; tờ chạy kê lệnh cho thấy từng dòng, mục «Ba dòng xong khi, và lệnh nào cho thấy»."
         },
         {
           "id": "27.5",
@@ -1816,7 +1816,7 @@
       "on": "2026-12-06",
       "what": "Bản sao không có remote thì git không biết nhánh gốc; bản nháp của init kết 2 và phiên hỏi GitHub (gh repo view trên repo thật) để có --default-branch, thay vì đọc từ chính kho (CRM chỉ có một nhánh, onehub). Hướng sửa: khi kho chỉ có một nhánh cục bộ thì init nêu nhánh ấy trong lời kết 2.",
       "stage": 27,
-      "why_not_now": "Không chặn: kết quả đúng và lệnh chỉ đọc; hai bản như nhau. Phiên chạm tới repo thật vì không gì chặn; sau lượt soát PR 303 danh sách cấm của công cụ bản sao (tools/scoreboard_case_copies.mjs) cấm gh, git push, git remote add và git remote set-url, nên lượt sau không chạm được nữa. Phần còn gác lại là việc của init: tự nêu nhánh gốc khi bản sao không có remote. Thấy ở lượt thử 27.4 ngày 2026-12-06, ca c (docs/trials/stage-27-4-setup-run.md).",
+      "why_not_now": "Không chặn: kết quả đúng và lệnh chỉ đọc; hai bản như nhau. Phiên chạm tới repo thật vì không gì chặn; sau lượt soát PR 303 danh sách cấm của công cụ bản sao (tools/scoreboard_case_copies.mjs) cấm gh, git push, git remote add và git remote set-url, nên lượt sau không chạm được nữa. Phần còn gác lại là việc của init: tự nêu nhánh gốc khi bản sao không có remote. Lượt chạy lại 27.4 trên 0.130.0: phiên P1 của CRM gọi gh repo view và bị danh sách cấm từ chối, rồi tự chọn onehub; phiên P2 chạy git ls-remote --symref origin HEAD, hỏng chỉ vì bản sao không có remote, rồi cũng tự chọn onehub; danh sách cấm lúc ấy không chặn git ls-remote hay git fetch với một địa chỉ, nên sau lượt soát PR 305 nó cấm cả hai (tools/scoreboard_case_copies.mjs, có bài kiểm). Không phiên nào tới được GitHub. Thấy ở lượt thử 27.4 ngày 2026-12-06, ca c (docs/trials/stage-27-4-setup-run.md).",
       "group": "small"
     }
   ]
