@@ -1016,7 +1016,9 @@ committed, HEAD where the setup started (the setup's branch, made for the commit
 again) and the setup open. A hook that changes a file of the setup as the commit is made would
 leave a commit whose tree is not its trailer's: the commit is taken back, the files stay staged as
 the hook left them, the setup stays open, and `--finish` run again commits once the hook leaves
-the files as they are (a formatter settles them the first time). `init --abandon` puts back every file of a setup still open as it was at BASE
+the files as they are (a formatter settles them the first time). Only the commit this run made is
+taken back, and only while HEAD is it; and `--finish` on a stale journal (HEAD moved since the setup
+opened) refuses before it commits, so no commit of the person's leaves the branch. `init --abandon` puts back every file of a setup still open as it was at BASE
 and takes away what the setup added; once the commit is made, it leaves the setup's branch for the
 one it started from, or makes a commit that undoes it, which carries `Design-Assembly-Abandoned:
 <the setup's commit>`.

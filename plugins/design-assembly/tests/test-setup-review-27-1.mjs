@@ -272,3 +272,47 @@ test("--check refuses a part that changes the folder, and --registry an address 
     assert.equal(porcelain(dir), "", `${args.join(" ")} wrote a file`);
   }
 });
+
+// ---- only the commit this run made is taken back --------------------------------------------------
+
+test("a person's own commits stay on the branch when a hook changes the setup's files", () => {
+  const [stale, after] = copies(2);
+  // The person commits on top in their own terminal, where no guard is: the journal is stale, and
+  // --finish refuses before it commits anything.
+  const git = gitOf(stale);
+  assert.equal(git("checkout", "--quiet", "-b", "work").status, 0);
+  assert.notEqual(init(stale, ["--starter", ...CHECK]).status, 2);
+  put(stale, "mine.md", "my work\n");
+  assert.equal(git("add", "mine.md").status, 0);
+  assert.equal(git("commit", "-qm", "docs: my work").status, 0);
+  const mine = git("rev-parse", "HEAD").stdout.trim();
+  gitHook(
+    stale,
+    "pre-commit",
+    "printf '\\n' >> design/blueprint.json && git add design/blueprint.json",
+  );
+  const refused = init(stale, ["--finish"]);
+  assert.equal(refused.status, 2, refused.stdout);
+  assert.match(refused.stderr, /stale/);
+  assert.equal(git("rev-parse", "work").stdout.trim(), mine, "the person's commit left the branch");
+  assert.equal(git("status", "--porcelain", "mine.md").stdout, "");
+
+  // A hook that commits after the setup's commit: HEAD is not the commit this run made, so
+  // nothing moves, and the hook's commit stays on the branch.
+  const other = gitOf(after);
+  assert.equal(other("checkout", "--quiet", "-b", "work").status, 0);
+  gitHook(
+    after,
+    "pre-commit",
+    "printf '\\n' >> design/blueprint.json && git add design/blueprint.json",
+  );
+  gitHook(
+    after,
+    "post-commit",
+    "[ -f .git/once ] && exit 0\ntouch .git/once\necho later > later.md && git add later.md && git commit -qm 'docs: later'",
+  );
+  const ran = init(after, ["--starter", ...CHECK, "--finish"]);
+  assert.equal(ran.status, 2, ran.stdout);
+  assert.equal(other("log", "-1", "--format=%s", "work").stdout.trim(), "docs: later");
+  assert.match(other("log", "-1", "--format=%B", "work^").stdout, /^Design-Assembly-Tree: /m);
+});

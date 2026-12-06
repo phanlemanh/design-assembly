@@ -77,7 +77,9 @@ hộ. Đề bài 0030 đòi thiết lập là một lệnh có kết quả là h
     theo cây thật. Ghi dấu theo cây thật cần amend, mà amend chạy lại hook và hook có thể đổi tiếp; gỡ lại thì tiêu chí 5
     («lời commit có `Design-Assembly-Tree:` bằng cây của nó») luôn đúng với mọi commit thiết lập còn lại. Tệp ở lại trong
     vùng chờ đúng như hook để, nhật ký vẫn mở, `--finish` chạy lại thì commit được khi hook không đổi gì nữa (bộ định dạng
-    đổi một lần là xong).
+    đổi một lần là xong). Chỉ gỡ đúng commit lượt này vừa làm (`HEAD^`, khi HEAD là nó và cha của nó là HEAD ngay trước);
+    HEAD là commit khác thì không dời gì. `--finish` trên nhật ký cũ (HEAD đã đi tiếp từ lúc mở) từ chối trước khi commit,
+    nên commit người làm tay không rời nhánh.
   - Mọi dòng của lời commit dài tối đa 100 ký tự, mức `body-max-line-length` của commitlint bản quy ước; dòng đầu vào dài
     hơn xuống dòng, thụt bốn dấu cách. Băm đầu vào vẫn tính trên dòng chưa ngắt.
   - Tệp lệnh kiểm viết ra ở mọi lượt `--finish` vào nhật ký trước khi báo đỏ, nên lượt sau không bị chính chúng chặn.

@@ -39,7 +39,15 @@ import {
   openSetup,
   otherRoot,
 } from "./setup-journal.mjs";
-import { DETACHED, headHash, INPUTS, SETUP_BRANCH, START, TREE } from "./setup-marks.mjs";
+import {
+  DETACHED,
+  headHash,
+  INPUTS,
+  journalStale,
+  SETUP_BRANCH,
+  START,
+  TREE,
+} from "./setup-marks.mjs";
 import { VERSION } from "./stamp.mjs";
 import { workspaceDeclaration, workspaceOf } from "./workspace.mjs";
 
@@ -350,14 +358,19 @@ function finishCheck(root, known) {
 // a commit whose tree is not its mark. Then the commit is undone, its files stay staged as the
 // hook left them, HEAD goes back to where it was, and the setup stays open: run again, a hook that
 // settles a file lets the commit through (spec 0030, criterion 5: no setup's commit carries a tree
-// it does not have).
-function heldOrTakenBack(root, known, tree) {
+// it does not have). Only the commit this run made is taken back: HEAD must be it, and its parent
+// the commit HEAD was just before (none, where the branch had no commit), else nothing moves.
+function heldOrTakenBack(root, known, tree, parent) {
   const made = git(root, ["rev-parse", "HEAD^{tree}"]).stdout.trim();
   if (made === tree) return;
   const files = git(root, ["diff", "--name-only", tree, made]).stdout.split("\n").filter(Boolean);
-  const undone = known.head
-    ? git(root, ["reset", "--soft", "--quiet", known.head])
-    : git(root, ["update-ref", "-d", "HEAD"]);
+  const ours = git(root, ["rev-list", "--parents", "-n", "1", "HEAD"]).stdout.trim().split(" ");
+  const isOurs = ours.length === (parent ? 2 : 1) && (ours[1] ?? null) === parent;
+  const undone = !isOurs
+    ? { status: 1, stderr: "HEAD is not the commit this run made" }
+    : parent
+      ? git(root, ["reset", "--soft", "--quiet", "HEAD^"])
+      : git(root, ["update-ref", "-d", "HEAD", ours[0]]);
   const back =
     undone.status === 0 && leaveSetupBranch(root, known)
       ? `, and HEAD is back on ${known.start}`
@@ -411,6 +424,13 @@ export function finishSetup(root, { on }) {
       closed: true,
     };
   }
+  // A journal opened on a commit or branch HEAD no longer is: someone committed or switched
+  // since, so the setup's BASE is not HEAD and its commit would stand on work it never saw.
+  if (journalStale(root, known)) {
+    throw new Refusal(
+      `the setup's journal is stale: it was opened on ${known.start ?? "another commit"} at ${String(known.head).slice(0, SHA)}, and HEAD has moved since. Nothing was committed; init --abandon clears the journal (no file is put back), then run init again`,
+    );
+  }
   // What only --finish writes, written as the setup's own.
   const notes = !existsSync(path.join(root, RELEASE_NOTES));
   const finished = writtenFiles(
@@ -450,6 +470,7 @@ export function finishSetup(root, { on }) {
     branch = SETUP_BRANCH;
   }
   const tree = treeOf(root, dir, taken);
+  const parent = headHash(root);
   const added = git(root, ["add", "-A", "--", ...taken]);
   if (added.status !== 0) throw new Refusal(`git add failed: ${said(added)}`);
   const message = messageOf({
@@ -470,7 +491,7 @@ export function finishSetup(root, { on }) {
       `the commit was refused on ${branch}: ${said(commitRun)}. Nothing was committed${back}; the setup's files stay staged and the setup stays open: mend what the hook says, then run this again (or init --abandon)`,
     );
   }
-  heldOrTakenBack(root, known, tree);
+  heldOrTakenBack(root, known, tree, parent);
   closeJournal(root);
   return {
     branch,
