@@ -20,6 +20,7 @@ const TOOL_LINE = "tools/design-assembly/";
 // them; and oxlint's settings, which keep a list.
 const LINE_FILES = [".eslintignore", ".prettierignore"];
 const OXLINT = ".oxlintrc.json";
+const THEME = "design/theme.json";
 // A registry's name and its address, and the name of a variable of the environment.
 const REGISTRY = /^(@[\w.-]+)=(https?:\/\/\S+)$/;
 const VARIABLE = /^[A-Z_][A-Z0-9_]*$/;
@@ -77,15 +78,38 @@ export function registriesOf(flags) {
   return registries;
 }
 
+// The package that keeps the library where the root is a workspace's: as the tool data declares it
+// once adopting has, or as the workspace's packages say before. Null where the root is none.
+function libraryPackageOf(root) {
+  let declared;
+  try {
+    declared = JSON.parse(readText(root, THEME) ?? "null")?.workspace?.library ?? null;
+  } catch {
+    // A theme that does not parse is the gate's to say; here it declares nothing.
+    declared = null;
+  }
+  if (typeof declared === "string" && declared !== "") return declared;
+  const space = workspaceOf(root);
+  return space ? (workspaceDeclaration(space)?.library ?? null) : null;
+}
+
 // The library's settings file the registries go into: at the root, or in the package that keeps
 // the library where the root is a workspace's. Null where there is none.
 function settingsFileOf(root) {
   const file = adapterOf("components")?.settingsFile ?? "components.json";
   if (existsSync(path.join(root, file))) return file;
-  const space = workspaceOf(root);
-  const declared = space ? workspaceDeclaration(space) : null;
-  const inLibrary = declared ? path.posix.join(declared.library, file) : null;
+  const library = libraryPackageOf(root);
+  const inLibrary = library ? path.posix.join(library, file) : null;
   return inLibrary && existsSync(path.join(root, inLibrary)) ? inLibrary : null;
+}
+
+const NO_SETTINGS =
+  "--registry names a registry, and the repository keeps no settings of the component library (components.json) at its root or in the package of its library: lay the library first. Nothing was written";
+
+// Why the registries named cannot be written here, asked before the setup writes anything: the
+// repository keeps no settings of the library for them. Null where they can, or none was named.
+export function registriesProblem(root, registries) {
+  return registries.length > 0 && settingsFileOf(root) === null ? NO_SETTINGS : null;
 }
 
 const registryEntry = (registry) =>
@@ -97,11 +121,7 @@ const registryEntry = (registry) =>
 function registryWrites(root, registries) {
   if (registries.length === 0) return { files: {}, lines: [] };
   const file = settingsFileOf(root);
-  if (!file) {
-    throw new Refusal(
-      "--registry names a registry, and the repository keeps no settings of the component library (components.json) at its root or in the package of its library: lay the library first. Nothing was written",
-    );
-  }
+  if (!file) throw new Refusal(NO_SETTINGS);
   let settings;
   try {
     settings = JSON.parse(readText(root, file));
@@ -164,12 +184,67 @@ function ignoreWrites(root) {
   return { files, lines };
 }
 
+// The kinds of check that compare a branch with the default one, each reading "main" where the
+// default branch has another name (references/checks.md); and the names they find alone.
+const BRANCH_CHECKS = [
+  "decision-sheet",
+  "owner-calls",
+  "choose-first",
+  "release-notes",
+  "structure-first",
+];
+const MAINS = ["main", "master"];
+
+// The default branch named on the checks that compare a branch with it, where it is not main or
+// master (spec 0030, item 27.3): the CRM's onehub. Without it those checks find no branch to
+// compare with where the remote's HEAD is not there, as on a checkout of continuous integration.
+function mainWrites(root, branch) {
+  const none = { files: {}, lines: [] };
+  if (!branch || MAINS.includes(branch)) return none;
+  const text = readText(root, THEME);
+  if (text === null) return none;
+  let theme;
+  try {
+    theme = JSON.parse(text);
+  } catch (error) {
+    throw new Refusal(`${THEME} cannot be read (${error.message}). Nothing was written`);
+  }
+  const checks = theme?.checks && typeof theme.checks === "object" ? theme.checks : {};
+  const comparing = (check) => BRANCH_CHECKS.includes(check?.kind);
+  if (!Object.values(checks).flat().some(comparing)) return none;
+  const named = Object.fromEntries(
+    Object.entries(checks).map(([id, list]) => [
+      id,
+      Array.isArray(list)
+        ? list.map((check) =>
+            comparing(check) && check.main === undefined ? { ...check, main: branch } : check,
+          )
+        : list,
+    ]),
+  );
+  const next = renderJson({ ...theme, checks: named }, lineWidth(root));
+  return {
+    files: next === text ? {} : { [THEME]: next },
+    lines: [
+      setupLine({
+        what: `the gate compares each branch with ${branch}, the default branch`,
+        where: `${THEME}:checks.main`,
+        basis:
+          "the default branch is not named main or master: the remote's HEAD names it, or the session named it with --default-branch (spec 0030, item 27.3)",
+        change: `name another branch with "main" on those checks in ${THEME}`,
+      }),
+    ],
+  };
+}
+
 // Everything this module writes in a setup: the files, and the lines of the setup's list.
-export function setupWrites(root, registries) {
+// `defaultBranch` is the default branch the inputs name, or null.
+export function setupWrites(root, registries, { defaultBranch = null } = {}) {
   const registry = registryWrites(root, registries);
   const ignores = ignoreWrites(root);
+  const main = mainWrites(root, defaultBranch);
   return {
-    files: { ...registry.files, ...ignores.files },
-    lines: [...registry.lines, ...ignores.lines],
+    files: { ...registry.files, ...ignores.files, ...main.files },
+    lines: [...registry.lines, ...ignores.lines, ...main.lines],
   };
 }

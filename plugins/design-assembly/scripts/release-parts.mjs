@@ -700,6 +700,39 @@ function judgedWith(facts) {
     : `${with_}; make not run`;
 }
 
+// Whether this clone lacks history git keeps elsewhere: a shallow clone, or a partial one that left
+// objects on the remote. Read only, nothing fetched.
+function lacksHistory(root) {
+  const ask = (...args) =>
+    spawnSync("git", ["--no-optional-locks", "-C", root, ...args], {
+      encoding: "utf8",
+      env: { ...env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1" },
+    });
+  if (ask("rev-parse", "--is-shallow-repository").stdout.trim() === "true") return "shallow";
+  const promisor = ask(
+    "config",
+    "--get-regexp",
+    "^(remote\\..*\\.promisor|extensions\\.partialclone)$",
+  );
+  return promisor.status === 0 && promisor.stdout.trim() !== "" ? "partial" : null;
+}
+
+// What the gate's checks could not read where the branch left the main one, as git said it: in a
+// clone that lacks the history, a check that fails on one of these was not judged.
+const historyProblems = (state) =>
+  [state?.branch, state?.choice, state?.releaseNotes, state?.structureBranch]
+    .map((facts) => facts?.problem)
+    .filter((problem) => typeof problem === "string" && problem !== "");
+
+// The checks a shallow or partial clone cannot judge, in words: how many, and the first of them
+// with the reason that check itself gives (item 27.3). False where there is none.
+export function untoldLine(unjudged, unknowable, clone) {
+  if (unjudged.length === 0) return false;
+  const [first] = unjudged;
+  const reason = unknowable.find((problem) => first.problem.includes(problem)) ?? first.problem;
+  return `${unjudged.length} check(s) cannot be told in this ${clone} clone, first ${first.id}: ${reason}; nothing is fetched to read the history they need`;
+}
+
 export function gatePart(facts) {
   const { root, checks, theme } = facts;
   if (!existsSync(path.join(root, TOOL_COPY, "check.mjs"))) {
@@ -721,11 +754,27 @@ export function gatePart(facts) {
     (file) => !existsSync(path.join(root, file)),
   );
   const waits = (result) => unwritten.some((file) => String(result.problem).includes(file));
-  const counted = checks.results.filter((result) => !waits(result));
+  // In a shallow or partial clone a check that reads what the branch adds fails for the history
+  // it lacks, not for what the repository holds: it is not judged here (item 27.3).
+  const clone = lacksHistory(root);
+  const unknowable = clone ? historyProblems(checks.state) : [];
+  const blind = (result) =>
+    result.problem !== null && unknowable.some((problem) => result.problem.includes(problem));
+  const counted = checks.results.filter((result) => !waits(result) && !blind(result));
+  const unjudged = checks.results.filter((result) => !waits(result) && blind(result));
   const failed = counted.filter((result) => result.problem !== null);
+  const untold = untoldLine(unjudged, unknowable, clone);
   if (failed.length > 0) {
     return missing("P6", [
       `${failed.length} check(s) fail, first ${failed[0].id}: ${failed[0].problem}`,
+      untold,
+      judgedWith(facts),
+    ]);
+  }
+  if (untold) {
+    return missing("P6", [
+      `whether the gate passes cannot be told, so the part is not claimed reached: ${untold}`,
+      `${counted.length} other check(s) pass`,
       judgedWith(facts),
     ]);
   }

@@ -203,7 +203,9 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
       .filter(known)
       .map((name) => ({ name, base: git("merge-base", "HEAD", name).stdout.trim() }))
       .filter((fork) => fork.base !== "");
-  let names = named === null ? MAINS : [named];
+  // A branch the tool data names is looked for on the remote first, as MAINS are: a checkout of
+  // continuous integration keeps the remote's branch and no local one of that name (item 27.3).
+  let names = named === null ? MAINS : [`${REMOTE}/${named}`, named];
   // A shallow checkout, as continuous integration makes one, lacks the history: it is fetched, and
   // the main branch is then the one fetched.
   let fetched;
@@ -268,6 +270,23 @@ function readOnlyGit(root, quiet) {
   };
 }
 
+// A file at the base, named from the target: its text, or null where the base has no such file.
+// Anything else git says is not an absence, and is thrown, never read as "nothing there": a partial
+// clone that left the file's text out, read with nothing fetched, names the file in its tree.
+export function fileAtBase(git, base, file) {
+  const run = git("show", `${base}:./${file}`);
+  if (run.status === 0) return run.stdout;
+  const listed = git("ls-tree", "--name-only", base, "--", file);
+  if (listed.status === 0 && listed.stdout.trim() === "") return null;
+  throw new Error(
+    `git could not read ${file} at ${base}: ${
+      String(run.stderr || listed.stderr)
+        .trim()
+        .split("\n")[0]
+    }`,
+  );
+}
+
 // What this branch adds, read from git: its base, the pages of kinds of screen that were not there,
 // the root colour line there and now, and the judgments of the ledger it writes or changes.
 // Null outside git. With `problem` when git is there and cannot say. With `born` when the base has
@@ -284,21 +303,7 @@ export function branchFacts(
   // before it to compare with.
   if (found.unborn) return unborn(null, null);
   const { git, base, main, fetched } = found;
-  // A file at the base, named from the target: its text, or null where the base has no such file.
-  // Anything else git says is not an absence, and is thrown, never read as "nothing there".
-  const atBase = (file) => {
-    const run = git("show", `${base}:./${file}`);
-    if (run.status === 0) return run.stdout;
-    const listed = git("ls-tree", "--name-only", base, "--", file);
-    if (listed.status === 0 && listed.stdout.trim() === "") return null;
-    throw new Error(
-      `git could not read ${file} at ${base}: ${
-        String(run.stderr || listed.stderr)
-          .trim()
-          .split("\n")[0]
-      }`,
-    );
-  };
+  const atBase = (file) => fileAtBase(git, base, file);
   try {
     const facts = compare({ root, git, base, main, pages, stylesheet, ledger, atBase });
     return fetched && !facts.problem ? { ...facts, fetched } : facts;

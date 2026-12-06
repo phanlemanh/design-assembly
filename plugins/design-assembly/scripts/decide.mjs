@@ -80,7 +80,7 @@ import { RULES_TITLE } from "./lengths.mjs";
 import { branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { filed } from "./filed.mjs";
-import { branchOf } from "./brief-branch.mjs";
+import { branchOf, namedMain } from "./brief-branch.mjs";
 import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
 import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
 import { readFromReport, recordReadFrom } from "./read-from.mjs";
@@ -90,7 +90,7 @@ import { principleOfRow } from "./principles.mjs";
 import { proposalAnswers, proposalLines, proposalsPart, proposeOf } from "./propose.mjs";
 import { status } from "./status.mjs";
 import { TOOL_COPY, VERSION } from "./stamp.mjs";
-import { toolPredates, upgradeFirst } from "./tool-knows.mjs";
+import { toolHome, toolPredates, upgradeFirst } from "./tool-knows.mjs";
 import { listLines, listsPart, markQuiet, READING, verdictsOf } from "./verdict.mjs";
 
 // What this command says to a person keeps the codes of the plugin's limits with the machine.
@@ -1687,11 +1687,12 @@ function setupChosenCall(root, state, call, refused) {
 
 // The texts of the file a row of the repository's own rule names, now and where this branch left
 // the main one, as the gate reads them: the base undefined where nothing can be compared (outside
-// git, or no commit yet), null where the main branch has no such file.
+// git, or no commit yet), null where the main branch has no such file. The main branch is the one
+// the tool data names where it has another name, as the gate compares with (item 27.3).
 function conventionTexts(root, where) {
   const file = String(where).slice(0, String(where).lastIndexOf(":"));
   const now = fileInside(root, file);
-  const found = branchBase(root, { fetch: false });
+  const found = branchBase(root, { main: namedMain(root), fetch: false });
   if (found === null || found.unborn) return { now, base: undefined };
   if (found.problem)
     throw new Refusal(
@@ -1947,7 +1948,9 @@ function main(args) {
   ) {
     return refuse("--by and --on say who answered and when; they go with --answers", USAGE);
   }
-  const root = call.target;
+  // A call aimed at one package of a workspace whose design folder is at its root works there: the
+  // folder where the tool's stamp is, as the version guards read it (item 27.3). Else the target.
+  const root = toolHome(call.target);
   const dryRun = call.flags["--dry-run"] === true;
   const only =
     call.flags["--only"] === undefined

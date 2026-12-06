@@ -19,21 +19,28 @@ import {
   isForward,
   readStamp,
   releaseOf,
+  stampHome,
   TOOL_COPY,
   treeHash,
   VERSION,
 } from "./stamp.mjs";
+
+// The folder that keeps the tool a call at `root` is judged by: where its stamp is, so that a call
+// aimed at one package of a workspace reads the tool at the workspace's root (item 27.3); else the
+// folder itself.
+export const toolHome = (root) => stampHome(root) ?? root;
 
 // The released version of the tool the repository runs, where it is older than this plugin: read
 // from the stamp, else from the copy's tree when that is a release's. Null where the repository
 // keeps no copy, where its copy is this plugin's tool, or where no version can be told (then the
 // word a part is read by decides, above). A stamp that cannot be read is the command's to say.
 export function olderRelease(root) {
-  const tree = treeHash(path.join(root, TOOL_COPY));
+  const home = toolHome(root);
+  const tree = treeHash(path.join(home, TOOL_COPY));
   if (tree === null || tree === installedTree()) return null;
   let stamp;
   try {
-    stamp = readStamp(root);
+    stamp = readStamp(home);
   } catch {
     return null;
   }
@@ -55,7 +62,7 @@ export function upgradeFirst(root, what) {
 // `file` is the file of the copy, `word` the name it reads the part by, `part` the part as a person
 // reads it, `what` what would be written: a row, or a question.
 export function toolPredates(root, { file, word, part, what = "row" }) {
-  const copy = path.join(root, TOOL_COPY);
+  const copy = path.join(toolHome(root), TOOL_COPY);
   if (!existsSync(copy)) return null;
   let text;
   try {

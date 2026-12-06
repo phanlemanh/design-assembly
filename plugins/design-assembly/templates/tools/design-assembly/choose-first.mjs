@@ -17,7 +17,7 @@ import path from "node:path";
 
 import { componentsOf } from "./components.mjs";
 import { INTAKE_LEDGER, isByHand } from "./intake-ledger.mjs";
-import { branchBase } from "./owner-calls.mjs";
+import { branchBase, fileAtBase } from "./owner-calls.mjs";
 import { joinFound } from "./screen-fragments.mjs";
 import { FRAGMENTS_SHARED, fragmentsFolder, isFragment } from "./screen-ledger.mjs";
 import { KINDS_FOLDER, readKinds, readPages } from "./screens.mjs";
@@ -54,12 +54,10 @@ const words = (value) =>
 const fileOf = (value) => (words(value) ? path.posix.normalize(words(value)) : null);
 
 // The intake ledger at the base, in whichever shape it was kept there: one file, or one file per
-// block beside a shared part. Null where the base has neither.
+// block beside a shared part. Null where the base has neither. A file the base has that git cannot
+// read, as in a partial clone read with nothing fetched, is thrown, never taken as missing.
 function intakeAtBase(git, base, file) {
-  const show = (name) => {
-    const run = git("show", `${base}:./${name}`);
-    return run.status === 0 ? run.stdout : null;
-  };
+  const show = (name) => fileAtBase(git, base, name);
   const folder = fragmentsFolder(file);
   const listed = git("ls-tree", "--name-only", "-z", base, "--", `${folder}/`);
   const names = listed.status === 0 ? listed.stdout.split("\0").filter(Boolean) : [];
@@ -106,12 +104,18 @@ export function readChoice(root, check = CHOOSE_FIRST_CHECK, { fetch = true } = 
   if (listed && listed.status !== 0) {
     return { ...unread, problem: `git could not list ${read} at ${base}` };
   }
+  let intake;
+  try {
+    intake = intakeAtBase(git, base, check.intake ?? INTAKE_LEDGER);
+  } catch (error) {
+    return { ...unread, problem: error.message };
+  }
   return {
     components: own,
     held,
     base: {
       files: listed ? listed.stdout.split("\0").filter(Boolean) : [],
-      intake: intakeAtBase(git, base, check.intake ?? INTAKE_LEDGER),
+      intake,
     },
     ...(found.fetched ? { note: found.fetched } : {}),
   };
