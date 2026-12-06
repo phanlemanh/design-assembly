@@ -54,6 +54,7 @@ import {
 import { adapter as browser } from "../templates/tools/design-assembly/adapters/playwright.mjs";
 import { INTAKE_LEDGER } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { localDay, readSources } from "../templates/tools/design-assembly/governance.mjs";
+import { isDay } from "../templates/tools/design-assembly/waiting.mjs";
 import { LEDGER, parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import {
   addEntry,
@@ -583,6 +584,7 @@ export async function upgradePlan(root, accept = {}) {
           rowsAdded,
           accepted,
           lost: accept.lost ? lost : [],
+          on: accept.on ?? localDay(),
         })
       : null;
   if (notes) written[RELEASE_NOTES] = notes.text;
@@ -639,7 +641,7 @@ async function missingBookWords(root) {
 // marks yet, so the version part of the seven reads every upgrade since the notes began. The first
 // entry of a repository upgraded before them marks those earlier steps as one range,
 // `before-notes FROM -> TO`, and says how many there were: they had no entry, and owe none.
-async function notesEntry(root, { from, to, tool, checksAdded, rowsAdded, accepted, lost }) {
+async function notesEntry(root, { from, to, tool, checksAdded, rowsAdded, accepted, lost, on }) {
   const old = read(root, RELEASE_NOTES);
   const labels = labelsOf(root);
   const history = from.version ? stampVersions(root, from.version).versions : [];
@@ -653,7 +655,6 @@ async function notesEntry(root, { from, to, tool, checksAdded, rowsAdded, accept
       : []
     : uncoveredSteps(versions, old);
   const words = await missingBookWords(root);
-  const on = localDay();
   const entry = {
     on,
     title: `upgraded to design-assembly ${to.version}`,
@@ -968,12 +969,14 @@ export function documentOf(plan, dryRun, origin) {
 // ---- the command --------------------------------------------------------------------------------
 
 const USAGE = `usage: node upgrade.mjs [--target DIR] [--dry-run] [--json] [--accept-lost-entries]
-                        [--accept-red-gate] [--out DIR [--format html|pdf]]
+                        [--accept-red-gate] [--on YYYY-MM-DD] [--out DIR [--format html|pdf]]
 
   --target               The repository to upgrade. The folder this is run from when not given.
   --dry-run              Show what would change. Nothing is written.
   --accept-lost-entries  The person read the entries the ledgers would lose, and accepts it.
   --accept-red-gate      The person read why the gate would be red, and accepts it.
+  --on                   The day of the upgrade's entry in the log, as YYYY-MM-DD. Without it,
+                         today where the command runs.
   --json                 One JSON document: from, to, tool_files, ledgers, decisions, gate,
                          blocked, accepted, gate_step, files.
   --out                  Also write the release notes into that folder.
@@ -991,6 +994,7 @@ const FLAGS = {
   "--dry-run": "switch",
   [ACCEPT.lost]: "switch",
   [ACCEPT.red]: "switch",
+  "--on": "value",
   ...DOCUMENT_FLAGS,
 };
 
@@ -1000,11 +1004,15 @@ async function main(args) {
   if (call.help) return void stdout.write(USAGE);
   const root = call.target;
   const dryRun = call.flags["--dry-run"] === true;
+  const on = call.flags["--on"];
+  if (on !== undefined && !isDay(on))
+    return refuse(`--on ${on} is not a day written YYYY-MM-DD`, USAGE);
   // A wrong call for a document is refused before anything is read.
   const asked = requested(call);
   const plan = await upgradePlan(root, {
     lost: call.flags[ACCEPT.lost] === true,
     red: call.flags[ACCEPT.red] === true,
+    ...(on ? { on } : {}),
   });
   if (!dryRun && plan.blocked.length === 0) write(root, plan);
   const handed = await handOver(asked, root, (origin) => documentOf(plan, dryRun, origin));

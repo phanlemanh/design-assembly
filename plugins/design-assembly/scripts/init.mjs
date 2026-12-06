@@ -479,7 +479,7 @@ export function plan(root, { on = today(), flags = {} } = {}) {
     removed,
     kept: [...settings.kept, ...servers.kept],
     routeArgs: upgrading
-      ? ["upgrade.mjs"]
+      ? ["upgrade.mjs", "--on", on]
       : runsRoute
         ? ["adopt.mjs", "--starter", "--declare", "--on", on]
         : null,

@@ -107,6 +107,29 @@ test("a repository with no check, and no --check, stops at the draft", () => {
   assert.equal(gitOf(dir)("status", "--porcelain").stdout, "");
 });
 
+// The day of a setup is its input `--on`, never the clock of any process it starts. Every process of
+// the run, the scripts init hands over to included, reads a clock set to a day nothing else names;
+// that day is nowhere in what the commit adds.
+const FIXED_DAY = path.join(import.meta.dirname, "helpers", "fixed-day.mjs");
+const CLOCK_DAY = "2031-01-15";
+for (const [name, sample] of Object.entries(SAMPLES)) {
+  test(`the day written is the input, not a clock: ${name}`, () => {
+    const [copy] = twoClones(sourceOf(sample), sample.prepare);
+    const base = gitOf(copy)("rev-parse", "HEAD").stdout.trim();
+    const ran = init(copy, ["--starter", ...CHECK, "--finish"], {
+      day: CLOCK_DAY,
+      more: { NODE_OPTIONS: `--import ${FIXED_DAY}` },
+    });
+    assert.notEqual(ran.status, 2, ran.stderr);
+    // The setup committed: what is read below is its commit, not the base.
+    assert.equal(commitOf(copy).parent, base, ran.stdout);
+    const added = gitOf(copy)("show", "--format=", "HEAD")
+      .stdout.split("\n")
+      .filter((line) => line.startsWith("+") && line.includes(CLOCK_DAY));
+    assert.deepEqual(added, [], `the clock's day is written: ${added.join(" | ")}`);
+  });
+}
+
 // ---- 8. the cards are the closed list ---------------------------------------------------------------
 
 const cardsOf = (dir) => {

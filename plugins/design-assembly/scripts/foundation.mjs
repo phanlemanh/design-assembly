@@ -353,7 +353,7 @@ const OWNED_PAGES = {
 // The source a need takes, by the first rung present: { kind, ... } with the block and file it
 // names, and the row of the intake ledger to write where the machine picked the block itself; or
 // null for the plugin's fallback. What a rung offers and cannot give is said.
-function sourceFor(need, { root, named, registries, ledger, ownFrame, installed, said }) {
+function sourceFor(need, { root, named, registries, ledger, ownFrame, installed, said, on }) {
   const fromRegistry = (registry, kind) => {
     const block = blockFrom(ledger, need, registry);
     if (block) {
@@ -389,7 +389,7 @@ function sourceFor(need, { root, named, registries, ledger, ownFrame, installed,
         from: source.id,
         pin,
         need,
-        approved: today(),
+        approved: on,
         taken: hash,
         conform,
       },
@@ -467,7 +467,7 @@ function unkindedScreens(root, kinds) {
 // its need whatever its name.
 export function foundationPlan(
   root,
-  { pending = {}, layout = null, fallback = true, named: naming = null } = {},
+  { pending = {}, layout = null, fallback = true, named: naming = null, on = today() } = {},
 ) {
   const pieceFiles = (need, how) => foundationPieceFiles(root, need, how);
   const theme = readJson(root, THEME) ?? {};
@@ -493,6 +493,7 @@ export function foundationPlan(
     ownFrame: ownFrameOf(root),
     installed: installedIn(root),
     said,
+    on,
   };
   // A file is laid where it is missing. A test that proves a decision the ledger has no row for is
   // left to the guide, which lays it with its row: alone, the gate would read it as a proof of
