@@ -1,0 +1,83 @@
+# Plan item 28.2, first pull request (spec 0031, the default layer and the question channel): the red run of its two new
+# test files, on plugin 0.130.0 before any code
+# git 279db8c (origin/main, plugin 0.130.0) with the two test files and tests/fixtures/owner-questions.json alone, in a
+# throwaway clone; command:
+# node --test plugins/design-assembly/tests/test-owner-answers-channel.mjs plugins/design-assembly/tests/test-questions-in-one-channel.mjs
+# Each test, then for each failing one the first thing it said. Five are green already and stay as guards: the two
+# upgrades (from 0.112.0 and from 0.130.0, the owner's words on the main branch, the gate green after the setup), the
+# setup with no one there (test 5: spec 0030 already kept the setup from writing the owner's words, as the spec said it
+# might), and in test 6 the question asked through decide --ask and the places that stay green.
+
+✖ an answer the agent wrote is refused: at each of the five places, by its place
+✖ an answer the agent wrote is refused: a file of answers with a wrong mark, or changed after decide wrote it
+✖ an answer the agent wrote is refused: the question or the row changed after the answer
+✖ an answer the agent wrote is refused: an older file copied again, and two files of one day and number
+✖ an answer the agent wrote is refused: the wall stays shut and the record of escapes stays open
+✖ an answer written through decide is taken: the file of answers, and the words where they went
+✖ an answer written through structure-record --said is taken, its --json and exit as before
+✖ answers on the main branch before the channel stay green, and are not asked again
+✔ upgrading from 0.112.0 with the owner's words on the main branch: the gate stays green
+✔ upgrading from 0.130.0 with the owner's words on the main branch: the gate stays green
+✖ status says which layer holds the answers, and that the copy of the tool was changed
+✔ nobody there, no answer: the setup with no one there writes no file of answers and no key
+✖ a question to the owner outside the waiting list turns a screen branch red, with its file and line
+✔ the same question through decide --ask is green
+✔ not red: other folders, the plugin's own files, a branch that builds no screen, old sentences and states of approval
+✖ the detector takes the real questions and leaves the mentions
+✖ status counts the old questions outside the waiting list, and says what it does not read
+
+tests 17, pass 5, fail 12
+
+✖ an answer the agent wrote is refused: at each of the five places, by its place
+  decision:terms: the decision sheet is green on words nobody answered through decide (the note «confirmed by Owner on
+  2026-12-06» written by hand: the sheet reads the owner's words from the note's text)
+
+✖ an answer the agent wrote is refused: a file of answers with a wrong mark, or changed after decide wrote it
+  Cannot find module templates/tools/design-assembly/answers.mjs (no design/answers/, no mark)
+
+✖ an answer the agent wrote is refused: the question or the row changed after the answer
+  the decision sheet is null (green) once the branch changes the source of the row source-color the owner answered
+
+✖ an answer the agent wrote is refused: an older file copied again, and two files of one day and number
+  Cannot find module templates/tools/design-assembly/answers.mjs
+
+✖ an answer the agent wrote is refused: the wall stays shut and the record of escapes stays open
+  the wall (owner-calls) is null (open) on a page of a new kind whose answer «keep» the branch wrote by hand in
+  design/waiting/pattern-board.json
+
+✖ an answer written through decide is taken: the file of answers, and the words where they went
+  Cannot find module templates/tools/design-assembly/answers.mjs (decide --answers writes the ledger only)
+
+✖ an answer written through structure-record --said is taken, its --json and exit as before
+  structure-record --said wrote the row and no file under design/answers/: 0 files, 1 expected
+
+✖ answers on the main branch before the channel stay green, and are not asked again
+  the first part holds (the sheet, the wall and the record of escapes green on the owner's words the main branch has,
+  none asked again); a branch that changes the old note to «refused by Owner on 2026-11-20» by hand is null (green)
+
+✖ status says which layer holds the answers, and that the copy of the tool was changed
+  status --json has no key answers
+
+✖ a question to the owner outside the waiting list turns a screen branch red, with its file and line
+  wiki/entities/customer.md: null (the gate reads questions in the waiting list only)
+
+✖ the detector takes the real questions and leaves the mentions
+  Cannot find module templates/tools/design-assembly/questions.mjs. What 0.130.0's asksOwner says of the fixture, read
+  as the «what» of a choice (the same rules the text mode replaces):
+    caught   not caught   … is a question for the owner once actions are added.
+    caught   not caught   Lượt chạm: chủ kho chưa chốt.
+    caught   not caught   Hoạt động: chủ kho chưa chốt.
+    caught   caught       // TODO: ask the repo owner which columns the list keeps
+    caught   caught       Chiến dịch Đã kết thúc có mở lại được không, chờ chủ kho quyết
+    caught   caught       Chiến dịch Đã kết thúc có mở lại được không?
+    caught   caught       CẦN CHỦ KHO XÁC NHẬN
+    left     caught       Hai cách bày cho chủ kho chọn.          («cho chu kho chon»: accents taken away, «cho» is «chờ»)
+    left     not caught   Màu nền theo chủ kho chốt 20/10.
+    left     not caught   // the deal owner should approve the discount
+    left     caught       Bản nháp, chờ chủ repo duyệt.           («duyet» is a word that waits)
+    left     caught       Trang này cần chủ repo duyệt.
+    left     caught       // wording to be confirmed              («to be confirmed» with no owner)
+    left     caught       // still needed?                        (a line that ends with «?»)
+
+✖ status counts the old questions outside the waiting list, and says what it does not read
+  status --json has no key questions_outside
