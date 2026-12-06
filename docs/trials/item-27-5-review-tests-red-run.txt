@@ -1,0 +1,32 @@
+# Plan item 27.5, the independent review of PR 304: the red run of its new test file, on plugin 0.130.0 of the PR before any
+# fix (git b082ef3 and the test file alone); command: node --test plugins/design-assembly/tests/test-setup-review-27-5.mjs
+# Each test, then for each failing one the first thing it said.
+
+✖ a stylesheet in tabs importing a file in two spaces: the guide and the gate read the indentation of the stylesheet alone
+✖ a stylesheet in two spaces importing a file in tabs: the guide and the gate read the indentation of the stylesheet alone
+✖ a floor in tabs set up by 0.129.0: the upgrade says the generated block again in its indentation, and the gate is green
+✖ a floor in four spaces set up by 0.129.0: the upgrade says the generated block again in its indentation, and the gate is green
+✖ a stray line of one space does not set the width: the narrowest run of two spaces or more does
+
+tests 5, pass 0, fail 5
+
+✖ a stylesheet in tabs importing a file in two spaces (review finding 1)
+  init --finish: red: design-assembly. The repository's check (node -e 0) was green at BASE in this part and is red after
+  the setup, run twice: a fault of the plugin, not the repository's. Nothing was committed
+  tonal-palette: the generated block is not what the source color gives: run the guide again instead of editing it
+  (the guide wrote the block in the stylesheet's tabs; the gate read the indentation of the stylesheet with vendor.css
+  pasted in, and expected two spaces)
+
+✖ a stylesheet in two spaces importing a file in tabs (review finding 1)
+  the same red, the other way: the gate expected tabs from the imported file
+
+✖ a floor in tabs set up by 0.129.0 (review finding 2)
+  init: the upgrade this repository needs first is blocked: the gate would be red after upgrading: tonal-palette: the
+  generated block is not what the source color gives: run the guide again instead of editing it
+  (the upgrade wrote the lengths block again in tabs but left the generated block 0.129.0 wrote in two spaces)
+
+✖ a floor in four spaces set up by 0.129.0 (review finding 2)
+  the same words, in four spaces
+
+✖ a stray line of one space does not set the width (review finding 4)
+  indentOf of a stylesheet in four spaces with one line of one space: ' ' !== '    '
