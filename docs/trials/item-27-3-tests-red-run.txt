@@ -1,0 +1,52 @@
+# Plan item 27.3 (spec 0030, repositories of other shapes): the red run of its new test file, on plugin 0.127.0 before any code
+# git 27b61df (origin/main) and the test file alone; command: node --test plugins/design-assembly/tests/test-setup-other-shapes.mjs
+# Each test, then for each failing one the first thing it said. Two are green already and stay as guards: a default branch
+# the remote names (origin/HEAD is the first main branch the gate looks for, so the CRM's onehub was read where its clone
+# has origin/HEAD), and decide --ask and --chosen on a repository with no ledger of screens (mended before this item:
+# --chosen names the screen as given, --ask takes the closed list). Both parked findings of 2026-12-03 and
+# 2026-12-04 on that point are held by the second.
+
+✖ a workspace root: the draft takes the adopt route and names every input and every file
+✖ a workspace root: the same inputs give the same commit, and it holds every file the setup writes
+✖ a workspace root: a part of the check the setup turns red stops the commit
+✔ a default branch not named main, read from origin/HEAD: the draft says it, and the setup ends green
+✖ a default branch the remote does not name: the draft asks for --default-branch, and with it the setup ends green
+✔ no ledger of screens yet: decide --ask and --chosen write into the waiting list, and the gate reads them
+✖ in a shallow or partial clone the gate part says it cannot tell, not that checks fail
+✖ in a partial clone a ledger at the base that git cannot read is said, never taken as missing
+✖ in a workspace aimed at a package, both version guards read the tool where its stamp is
+
+tests 9, pass 2, fail 7
+
+✖ a workspace root: the draft takes the adopt route and names every input and every file
+  init --registry, exit 2: --registry names a registry, and the repository keeps no settings of the component library
+  (components.json) at its root or in the package of its library: lay the library first. Nothing was written
+  (the library's settings are in packages/ui; once adopt declares the workspace in design/theme.json the root is no longer
+  read as a workspace, and the declaration is not read. In a real run the refusal comes after the route has written its
+  files, so «Nothing was written» is not true there.)
+
+✖ a workspace root: the same inputs give the same commit, and it holds every file the setup writes
+  the same refusal, from the draft of the first copy
+
+✖ a workspace root: a part of the check the setup turns red stops the commit
+  the same refusal, before any check ran
+
+✖ a default branch the remote does not name: the draft asks for --default-branch, and with it the setup ends green
+  the draft ends with 1, not 2: it does not ask for the default branch, and promises a commit on onehub
+  (seen beside the test, on the same shape: --finish then stops red, design-assembly: «no main branch to compare with
+  (none of origin/HEAD, origin/main, origin/master, main, master): name the main branch with "main" on the check in
+  design/theme.json», in ledger-shapes, release-notes, decision-sheet and owner-calls; the setup writes no "main".)
+
+✖ in a shallow or partial clone the gate part says it cannot tell, not that checks fail
+  shallow: P6 chưa tới — 4 check(s) fail, first structure-first: what this branch adds cannot be read, so a screen or an
+  action it adds would pass with no surface decided: a shallow checkout that lacks the main branch, and nothing is fetched
+  to read this; ...
+  (partial: P6 tới — the block ledger the feature changed is read at the base as missing, so the check passes unseen.)
+
+✖ in a partial clone a ledger at the base that git cannot read is said, never taken as missing
+  readChoice: problem undefined, the base's intake null (the ledger hidden); notesFacts: the base's notes null, the same
+
+✖ in a workspace aimed at a package, both version guards read the tool where its stamp is
+  decide --chosen --target packages/ui, not exit 2: declared: chosen-campaigns-1, written to design/waiting/chosen-campaigns-1.json
+  (the copy of the tool at the workspace's root predates the list; the guard reads the copy at the target, finds none,
+  and writes into packages/ui/design/waiting)
