@@ -4,12 +4,17 @@
 // is not there, gets no row. Nobody is asked a licence (spec 0028): the row records the one the
 // installed package declares, or «không nêu», with where it was read (`licence_from`). A row that
 // exists is never written over.
-// Usage: node font-source.mjs [--target DIR] --family NAME (--package NAME | --files PATH[,PATH])
+// A font the build's loader fetches at build (`--loader next/font/google`, spec 0030, the machine's
+// choice M7) is pinned by name: the family, its weights or that it is variable, and the loader with
+// the version of its package the lockfile pins, all read from the call in the code. The loader's
+// package states its own licence, not the font's: the row says «không nêu».
+// Usage: node font-source.mjs [--target DIR] --family NAME
+//                             (--package NAME | --files PATH[,PATH] | --loader MODULE)
 //                             [--variable --NAME] [--id ID] [--on DATE] [--dry-run] [--json]
 // Exit: 0 the row is written, or would be; 2 a wrong call, a font the repository does not hold, or
 // a row that is already there.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { stdout } from "node:process";
 
@@ -27,6 +32,7 @@ import {
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import {
   FONT_KIND,
+  NOT_STATED,
   readFontSources,
   SOURCES_FOLDER,
   SOURCES_VERSION,
@@ -104,6 +110,101 @@ export function filesPin(root, files, more = () => ({})) {
   return { pin: { files: entries }, stated: null };
 }
 
+// The files of code a loader is called from: the repository's sources, never its packages, its
+// build output or a folder of its own tools.
+const CODE = /\.(jsx?|tsx?|mjs|cjs)$/;
+const NOT_CODE = new Set(["node_modules", "dist", "build", "out", "coverage", ".next"]);
+const DEEPEST = 6;
+function codeFiles(root, dir = "", depth = 0) {
+  let entries;
+  try {
+    entries = readdirSync(path.join(root, dir), { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entries
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap((entry) => {
+      if (entry.name.startsWith(".") || NOT_CODE.has(entry.name)) return [];
+      const file = dir ? `${dir}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) return depth < DEEPEST ? codeFiles(root, file, depth + 1) : [];
+      return entry.isFile() && CODE.test(entry.name) ? [file] : [];
+    });
+}
+
+const escaped = (words) => words.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+// The words of a string or a list of strings written in code, as a value.
+function codeValue(written) {
+  const words = [...written.matchAll(/["']([^"']*)["']/g)].map((match) => match[1]);
+  return written.trim().startsWith("[") ? words : (words[0] ?? null);
+}
+
+// The package a module of a loader belongs to: its scope and name.
+const packageOfModule = (module) =>
+  module
+    .split("/")
+    .slice(0, module.startsWith("@") ? 2 : 1)
+    .join("/");
+
+// The call of a loader for a family in the code: its file, the weights it asks for (or that the
+// font is variable) and the variable it sets. Null where the code takes no such family from it.
+export function loaderCall(root, family, loader) {
+  const name = family.trim().replace(/\s+/g, "_");
+  const imported = new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*["']${escaped(loader)}["']`);
+  for (const file of codeFiles(root)) {
+    const source = readFileSync(path.join(root, file), "utf8");
+    const names = imported.exec(source)?.[1];
+    if (!names) continue;
+    const local = names
+      .split(",")
+      .map((each) => each.trim().split(/\s+as\s+/))
+      .find(([given]) => given === name);
+    if (!local) continue;
+    const called = new RegExp(
+      `\\b${escaped(local.at(-1))}\\s*\\(\\s*\\{([\\s\\S]*?)\\}\\s*\\)`,
+    ).exec(source);
+    if (!called) continue;
+    const options = called[1];
+    const weight = /\bweight\s*:\s*(\[[^\]]*\]|"[^"]*"|'[^']*')/.exec(options);
+    const variable = /\bvariable\s*:\s*["']([^"']+)["']/.exec(options);
+    return {
+      file,
+      weight: weight ? codeValue(weight[1]) : "variable",
+      variable: variable?.[1] ?? null,
+    };
+  }
+  return null;
+}
+
+// The pin of a font the build's loader fetches: the family by name, its weights, and the loader
+// with the version of its package the lockfile pins. It throws where the code takes no such font
+// from the loader, or the lockfile does not pin the loader's package.
+export function loaderPin(root, family, loader) {
+  const call = loaderCall(root, family, loader);
+  if (!call) {
+    throw new Error(
+      `the code takes no ${family} from ${loader}: no file of it imports ${family.trim().replace(/\s+/g, "_")} from ${loader} and calls it. A font the build does not load gets no row`,
+    );
+  }
+  const name = packageOfModule(loader);
+  const { pin, locked } = packagePin(root, name);
+  return {
+    pin: { ...pin, loader, weight: call.weight },
+    stated: null,
+    locked,
+    variable: call.variable,
+    // The loader's package states the loader's licence, never the font's.
+    licence: {
+      licence: NOT_STATED,
+      licence_from: {
+        package: name,
+        version: pin.version,
+        looked: `${call.file}, where ${loader} loads ${family}: the package ${name} states the loader's licence, not the font's`,
+      },
+    },
+  };
+}
+
 // The row of a font, as it would be written, with its file. `origin` is the pin and what the
 // lockfile states; `own` says the repository loaded the font before the row was written. The row
 // records the licence the package declares, or «không nêu», and where it was read.
@@ -117,7 +218,7 @@ export function fontRow(root, { family, variable, id, origin, own = false, by = 
     family,
     ...(variable ? { variable } : {}),
     pin: origin.pin,
-    ...recordedLicence(root, origin.pin, origin.locked ?? null),
+    ...(origin.licence ?? recordedLicence(root, origin.pin, origin.locked ?? null)),
     ...(own ? { own: true } : {}),
     proposed: { by, on },
   };
@@ -232,7 +333,8 @@ export function ownFonts(root, styles, stylesheet, { on, by }) {
 export const licenceLine = (row) =>
   `licence: ${row.licence}, ${row.licence_from?.file ? `as ${row.licence_from.package} declares it (${row.licence_from.file})` : `nothing stated where the command looked (${row.licence_from?.looked ?? "?"})`}`;
 
-const USAGE = `usage: node font-source.mjs [--target DIR] --family NAME (--package NAME | --files PATH[,PATH])
+const USAGE = `usage: node font-source.mjs [--target DIR] --family NAME
+                            (--package NAME | --files PATH[,PATH] | --loader MODULE)
                             [--variable --NAME] [--id ID] [--on DATE] [--dry-run] [--json]
 
   --family    The name a stylesheet calls the font by.
@@ -240,6 +342,11 @@ const USAGE = `usage: node font-source.mjs [--target DIR] --family NAME (--packa
               pins it at; a package the lockfile does not pin gets no row.
   --files     The font files, already in the repository, by their paths from its root, a comma
               between them. Each is hashed where it is.
+  --loader    The module of the build that fetches the font at build, as next/font/google. The
+              row pins the family by name, the weights the code asks for (or that it is
+              variable), the loader and the version of its package the lockfile pins, and the
+              variable the call sets, all read from the call in the code. Its licence is
+              «không nêu»: the loader's package states its own, not the font's.
   --variable  The CSS variable a font loader of the build sets for the font, when it has one: the
               stylesheet then names that variable instead of the family.
   --id        The row's id, and the name of its file. Without it, made from the family.
@@ -259,6 +366,7 @@ const FLAGS = {
   "--family": "value",
   "--package": "value",
   "--files": "value",
+  "--loader": "value",
   "--variable": "value",
   "--id": "value",
   "--on": "value",
@@ -274,21 +382,29 @@ function main(args) {
   const family = flags["--family"];
   if (!family) return refuse("--family says the name a stylesheet calls the font by", USAGE);
   const files = (flags["--files"] ?? "").split(",").filter(Boolean);
-  if (Boolean(flags["--package"]) === files.length > 0) {
-    return refuse("give --package or --files, one of the two: where the font comes from", USAGE);
+  const given = [Boolean(flags["--package"]), files.length > 0, Boolean(flags["--loader"])];
+  if (given.filter(Boolean).length !== 1) {
+    return refuse(
+      "give --package, --files or --loader, one of the three: where the font comes from",
+      USAGE,
+    );
   }
   const on = flags["--on"] ?? today();
   if (!isDay(on)) throw new Refusal(`--on takes a day written YYYY-MM-DD, and ${on} is not one`);
   const dryRun = flags["--dry-run"] === true;
   let origin;
   try {
-    origin = flags["--package"] ? packagePin(root, flags["--package"]) : filesPin(root, files);
+    origin = flags["--loader"]
+      ? loaderPin(root, family, flags["--loader"])
+      : flags["--package"]
+        ? packagePin(root, flags["--package"])
+        : filesPin(root, files);
   } catch (error) {
     throw new Refusal(`${error.message}. Nothing was written`);
   }
   const written = fontRow(root, {
     family,
-    variable: flags["--variable"],
+    variable: flags["--variable"] ?? origin.variable ?? undefined,
     id: flags["--id"],
     origin,
     on,
@@ -308,9 +424,11 @@ function main(args) {
   const next = `choose the font in the blueprint as source:${written.row.id}, then apply.mjs again`;
   const text = [
     `font: ${family}, from ${
-      origin.pin.package
-        ? `the package ${origin.pin.package} at ${origin.pin.version}, as the lockfile pins it`
-        : `${origin.pin.files.length} file(s) of the repository, hashed where they are`
+      origin.pin.loader
+        ? `${origin.pin.loader}, which fetches it at build (weight ${[origin.pin.weight].flat().join(", ")}), the package ${origin.pin.package} at ${origin.pin.version}, as the lockfile pins it`
+        : origin.pin.package
+          ? `the package ${origin.pin.package} at ${origin.pin.version}, as the lockfile pins it`
+          : `${origin.pin.files.length} file(s) of the repository, hashed where they are`
     }`,
     ...lines.map((line) => `  ${line}`),
     licenceLine(written.row),

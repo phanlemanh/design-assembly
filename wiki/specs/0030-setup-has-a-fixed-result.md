@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Thiết lập có kết quả định sẵn — một lệnh, đầu vào khép kín, phiên chỉ trả lời câu hỏi, cùng đầu vào thì cùng commit
-status: approved
+status: implemented
 tier: 1
 links:
   - wiki/charter.md
@@ -34,6 +34,8 @@ sources:
 # 0030 Thiết lập có kết quả định sẵn
 
 Máy viết ngày 2026-12-06 cho mục 27.1. **Chủ repo duyệt cùng ngày: «Duyệt»**, đáp câu «Duyệt đề bài 0030 với các điều máy chọn M1–M8?» ([tờ duyệt](../../docs/trials/stage-27-1-spec-sheet.md)): đề bài, năm chỗ đổi hợp đồng và cả tám điều máy chọn M1–M8, không gạch điều nào. Lời duyệt không mở mục 27.2, 27.3 hay 27.4 trước: mỗi mục chạy theo kế hoạch.
+
+Đã dựng ngày 2026-12-06 ở plugin 0.127.0: tiêu chí 1 đến 11, mỗi tiêu chí có bài kiểm xanh ([0181](../decisions/0181-the-setup-has-a-fixed-result.md)). Tiêu chí 12 chứng ở lượt thử 27.4.
 
 ## Intent
 
@@ -168,7 +170,8 @@ ghi gì (phần của 27.2), thay vì để phiên viết tay ở dạng cũ nh�
      của `package.json`. Không tìm được và phiên không đáp `--check` thì lệnh từ chối ngay ở bản nháp, kết 2, nói cần
      `--check`. Lệnh kiểm in ở khoá `check` của dòng `inputs:`.
    - **Tách thành phần có tên.** Đích `check` của Makefile tách tới từng đích có công thức, theo cơ sở dữ liệu make đã
-     mở rộng (`make -pnq check`, không chạy công thức nào): đi xuống các điều kiện thường của mỗi đích; một đích có công
+     mở rộng (`make -pnq check`, không chạy công thức của các đích ấy; như mọi lần make chạy, dòng công thức có `+` hay
+     gọi `$(MAKE)`, và makefile được include đã cũ, vẫn chạy): đi xuống các điều kiện thường của mỗi đích; một đích có công
      thức là một phần, chạy bằng `make <đích>` sau các phần nó dựa vào; đích chỉ gom điều kiện (không công thức) không là
      phần. Điều kiện chỉ-thứ-tự (`| derived`) chạy như một phần riêng, một lần, trước phần cần nó. `--check` tách theo
      `&&`, mỗi đoạn là một phần; script `check` là một phần. Đỏ thì nêu tên từng phần đỏ, không nêu cả lệnh.

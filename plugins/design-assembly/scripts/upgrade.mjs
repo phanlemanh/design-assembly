@@ -68,7 +68,7 @@ import { actionRulesOf, withSameSection } from "./action-rules.mjs";
 import { floatingTest, RULES_PAGE, sameContent, stylesheetOf } from "./apply.mjs";
 import { lengthsFiles, listRowIn, RULES_TITLE, withoutOldRowRule } from "./lengths.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
-import { noteWritten } from "./setup-journal.mjs";
+import { noteBefore, noteWritten } from "./setup-journal.mjs";
 import { workspaceLines, workspaceOf } from "./workspace.mjs";
 import { DOCUMENT_FLAGS, handOver, plural, requested } from "./document.mjs";
 import {
@@ -677,6 +677,11 @@ async function notesEntry(root, { from, to, tool, checksAdded, rowsAdded, accept
 
 // Writes what the plan says, and nothing else.
 function write(root, plan) {
+  // What each file was before, the first time an open setup writes it: the way out puts it back.
+  noteBefore(
+    root,
+    plan.files.map((file) => file.path),
+  );
   for (const file of plan.files) {
     const full = path.join(root, file.path);
     if (file.change === "delete") {

@@ -15,7 +15,7 @@ import { after, test } from "node:test";
 import { readCapabilities } from "../scripts/capabilities.mjs";
 import { DECLARED_NOTE } from "../templates/tools/design-assembly/waiting.mjs";
 import { recommendedPlugs } from "../scripts/init.mjs";
-import { TOOL_COPY, treeHash } from "../scripts/stamp.mjs";
+import { installedTree, readStamp, TOOL_COPY, treeHash, VERSION } from "../scripts/stamp.mjs";
 import { cleanup, put, snapshot, text } from "./helpers/core-family.mjs";
 import { answerDeclares, fakePath, init, INIT, KINDS, ON } from "./helpers/init-repo.mjs";
 
@@ -424,15 +424,17 @@ test("criterion 15: run twice, the second run changes no byte; 0 when nothing wa
 });
 
 // ---- criterion 16 ------------------------------------------------------------------------------
+// Since spec 0030 (criterion 9) init runs the upgrade first on an older copy of the tool, so what
+// the setup writes is read by the copy the repository then has.
 
-test("criterion 16: on an older copy of the tool, init writes only what that copy reads", async () => {
+test("criterion 16: on an older copy of the tool, init brings the tool up first, and the copy reads what the setup wrote", async () => {
   const dir = KINDS.older();
-  const tree = treeHash(path.join(dir, TOOL_COPY));
   const run = init(dir, ["--on", ON, "--json"]);
   assert.equal(run.status, 1, run.stderr);
-  // The copy is not brought up behind the person's back: upgrade is the route, run by them.
-  assert.equal(treeHash(path.join(dir, TOOL_COPY)), tree);
   assert.equal(JSON.parse(run.stdout).route.name, "upgrade");
+  // The copy is the plugin's own now: the upgrade ran inside init.
+  assert.equal(treeHash(path.join(dir, TOOL_COPY)), installedTree());
+  assert.equal(readStamp(dir).version, VERSION);
   // The list of the setup it wrote is one the copy's own reader of the waiting list takes as it is.
   const waiting = await import(path.join(dir, TOOL_COPY, "waiting.mjs"));
   const lists = readdirSync(path.join(dir, "design/waiting")).filter((name) =>
@@ -445,14 +447,17 @@ test("criterion 16: on an older copy of the tool, init writes only what that cop
   }
 });
 
-test("criterion 16: a copy of the tool that reads no list of the setup gets none, and is told to upgrade first", () => {
+test("criterion 16: a copy of the tool that reads no list of the setup is brought up before the list is written", async () => {
   const dir = KINDS.older();
   put(dir, `${TOOL_COPY}/waiting.mjs`, 'export const WAITING_FOLDER = "design/waiting";\n');
-  const before = snapshot(dir);
   const run = init(dir, ["--on", ON]);
   assert.equal(run.status, 1, run.stderr);
-  assert.deepEqual(snapshot(dir), before);
-  assert.match(run.stdout, /predates .*bring the tool up with upgrade first/);
+  assert.equal(treeHash(path.join(dir, TOOL_COPY)), installedTree());
+  const waiting = await import(path.join(dir, TOOL_COPY, "waiting.mjs"));
+  assert.equal(typeof waiting.rowProblems, "function");
+  assert.ok(
+    readdirSync(path.join(dir, "design/waiting")).some((name) => name.startsWith("chosen-setup-")),
+  );
 });
 
 // ---- criterion 17 ------------------------------------------------------------------------------

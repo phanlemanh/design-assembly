@@ -17,408 +17,241 @@ Every name you show comes from `references/vocabulary.json`. Keep the term in En
 conversation language, and explain it in one clause the first time it appears. Do not coin a word
 for something the list already names, and do not use a word its `avoid` lists.
 
-## 0. Audit first
+## 1. Start from init
 
-Run `/design-assembly:audit` on the repository before anything else, and read its last line,
-`next:`. Go on with this guide only when that line names `/design-assembly:new`. When it names only
-`/design-assembly:adopt`, stop: the repository has values of its own, the guide generates the
-primary color roles and would replace them, and adopting keeps them.
+The setup is one command for every route (spec 0030). Run `/design-assembly:init`: its draft,
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target <repo> --dry-run` with the session's flags
+as the init skill gives them, says where each of the seven parts stands and where the route takes
+it, how many cards wait for the owner, the inputs the setup uses (`inputs:`), the repository's
+check and its parts, and every file it will write. Then `init.mjs --target <repo>` lays the ledgers,
+the blueprint and the foundation, whoever is there: from a design file the owner put in the
+repository (or gave with `--design-file`), else from the first recommended direction. The
+blueprint says nobody reviewed it (`status: unreviewed`), the stylesheet says «máy chọn, chưa ai
+duyệt», and what is easy to change again is declared on the setup's list (`chosen:setup`), one
+line each, with what it rests on and the command that changes it.
 
-A stylesheet whose primary color role is a grey is the floor's default, not a brand colour: the
-guide is for that repository.
+Every file of the setup is written by a command of the plugin, never by a session. While the setup
+is open the plugin's guard stops an edit of a file of the repository, a commit, a reset and a
+branch made by hand, and names the command that does the thing. This guide is how the person reads
+what the setup laid and gives their answers: it writes no file itself. The way out, at any time, is
+`init.mjs --target <repo> --abandon` (with `--dry-run` first to see what it puts back).
 
-A person's call that the guide proposed (the product type, the conformance level, the source
-color, when nobody stated them) is written to the ledger with a note saying a person has not
-confirmed it, and the audit prints that note. Say so in the summary; the note goes when the person
-gives the answer and the guide runs again.
-
-`apply.mjs` enforces this. It refuses to write where the stylesheet has a primary color role with
-a hue of its own, or where values were adopted. `--replace` lifts the refusal: pass it only when
-the person has said, in their own words, that the existing values are to be given up.
-
-## 1. Check the repository
-
-The guide builds on a design floor; it does not lay one. Run
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/apply.mjs --target <repo> --dry-run`.
-
-The floor is checked first, then the blueprint.
-
-- It refuses because the floor is missing: say what is missing in plain words and stop. A repository
-  set up with `repo-setup` and its design layer has the floor.
-- It says the floor is in place and `design/blueprint.json` is not there yet: that is the normal
-  start. The preview ends with `1`, which is not an error: no layer is decided yet. Create the
-  file with the shape below, then go on.
-
-The script ends with `0` when it is done, with `1` when a built layer is not decided yet or the
-preview shows a write that would be refused, and with `2` when it refuses: a wrong call, no floor,
-or a blueprint it cannot write from. On `2` the reason is on the error stream and nothing is
-printed as an answer. Without `--target` it reads the folder it is run from; `--json` gives the
-blueprint layer by layer and the files written or that would be, as data.
-
-- `design/blueprint.json` exists: resume from the first built layer that is `pending`.
+`apply.mjs --target <repo> --dry-run` previews the blueprint at any point: it ends with `0` when
+there is nothing to say, `1` when a built layer is not decided yet or a write would be refused,
+and `2` when it refuses (a wrong call, no floor, a blueprint it cannot write from), the reason on
+the error stream. `--json` gives the blueprint layer by layer, the `recommendations` and the files
+it would write. It refuses where the stylesheet has a primary color role with a hue of its own, or
+where values were adopted: that repository takes `/design-assembly:adopt`, which keeps its values.
 
 ### A family, once
 
 The preview may print a line that starts with `family:`: this machine keeps the core of a family
 of products, and this repository declares none. Ask the person that one question, as printed, and
-nothing more about it. Ask it alone, before the plugs and before any question of a layer: a
-repository of a family is not asked what its core answered, so no layer is asked while this is
-open. Yes: follow `/design-assembly:core`, step 7. No: run
+nothing more about it, before any card and before any question of a layer. Yes: follow `/design-assembly:core`, step 7. No: run
 `core.mjs --target <repo> --decline`, and the repository is not asked again. A repository that
 already declares its family is not asked.
 
-On a repository of a family, run `core.mjs --target <repo> --inherit` once the blueprint is written
-(`/design-assembly:core`, step 8). Then a choice the blueprint marks `inherited` with
-`hold: locked` is not asked; one with `hold: default` is shown filled in, and a change is written
-with its reason under `changed.<key>`, `{ "why": "<their words>", "by": "<their name>", "on":
-"<today>" }`; keep both marks when you write the layer. The guide refuses a locked answer changed
-without an exception, and a default changed without its reason. At the end, read out the lines
-under `answered by the family core`: each answer not asked, with who settled it and when.
+On a repository of a family, run `core.mjs --target <repo> --inherit` once the setup laid the
+blueprint (`/design-assembly:core`, step 8). Then a choice the blueprint marks `inherited` with
+`hold: locked` is not asked, and one with `hold: default` is shown filled in. A change of either is
+the owner's, with its reason, put on the sheet with `decide.mjs --ask`: the guide refuses a locked
+answer changed without an exception, and a default changed without its reason. At the end, read
+out the lines under `answered by the family core`: each answer not asked, with who settled it and
+when.
 
-The blueprint is the only file you write by hand. Its shape:
+### Reading the blueprint
+
+The blueprint the setup laid, `design/blueprint.json`, is read here, never written. Its shape:
 
 ```json
 {
   "version": 1,
-  "status": "designing",
-  "depth": "hand | review",
+  "status": "unreviewed",
+  "depth": "hand",
   "layers": {
     "<layer id>": {
-      "status": "pending | decided | planned",
+      "status": "decided | planned",
       "source": "user | proposed | repo",
       "choice": { "<choice key>": "<value>" },
       "why": "one or two sentences",
-      "rejected": [{ "option": "<value or name>", "why": "one sentence" }]
+      "rejected": [],
+      "declared": ["<choice key the setup chose alone and declared>"]
     }
   }
 }
 ```
 
-The context layer also lists the design principles, once they are fixed (step 4):
-`"principles": [{ "id": "<catalog id or own id>", "source": "user | proposed", "text": "only for own words" }]`.
-
-Every layer of `references/layers.json` has an entry. A built layer starts as `pending`; a layer
-with `built: false` is `{"status": "planned"}`. `source`, `choice`, `why` and `rejected` are written
-when the layer is decided. Choice keys are listed at the end of each layer page.
-
-`depth` records which of the two depths of step 3 was used, `hand` or `review`. Nothing reads it
-back; it is there for the next person.
-
-`rejected` lists only the options that were actually offered to the person and turned down. It is
-`[]` when the person gave the value without being offered alternatives, for a layer with a single
-option, and when the guide was handed to Claude and nobody was there to turn anything down.
-
-`why` is copied into the decision record of the layer. Write it in the language the repository's
-own documents use.
-
-`source` says who the answer came from: `user` when the person gave it, `repo` when it was read from
-the repository, `proposed` for everything else, including a layer with a single option.
+`source` says who an answer came from: `user` once the owner gave it on the sheet, `repo` when it
+was read from the repository or a design file, `proposed` for what the machine chose. The context
+layer lists the design principles, each with its `source`. Every layer of `references/layers.json`
+has an entry; a layer with `built: false` is `{"status": "planned"}`.
 
 ### Then the plugs, once
 
-Once the repository is checked, and before any layer, run the setup step of the plugs once:
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/plugs.mjs --target <repo> --short --session`, and pass what
-this session holds: `--skill <name>` for each skill or slash command the session lists, `--server <name>` for each server it
-has, and `--needs-sign-in <name>` for each server that is there and waits for a sign-in. Pass the
-names as the session lists them; the command matches only the names the plug files declare.
-Give each name a flag of its own, written out in the call: `--skill one-skill --skill another-skill`, never several names in one value, whether joined by a space or joined by a comma or a semicolon. Names kept together in one variable do not become separate arguments in every shell, and the command refuses a value with white space, a comma or a semicolon in it, or an empty one, as a wrong call. Its line `Read from the session:` says how many names of each kind it read; when that is not how many you gave, the names did not reach it as you meant.
+`init` runs the setup step of the plugs once, with what the session passed it: `--skill <name>` for
+each skill or slash command the session lists, `--server <name>` for each server it has, and
+`--needs-sign-in <name>` for each server that waits for a sign-in. Give each name a flag of its own,
+written out in the call, never several names in one value, whether joined by a space or
+joined by a comma or a semicolon: the command refuses such a value as a wrong call. To see that step alone,
+run `node ${CLAUDE_PLUGIN_ROOT}/scripts/plugs.mjs --target <repo> --short --session --dry-run` with
+the same flags; with `--dry-run` it writes nothing.
 
-- When it ends with `0` and says no measured plug is in the repository or this session, the step
-  does not stop: say its line in one sentence and go on.
-- When it ends with `1`, questions about plugs wait on the decision sheet. Say so, with the
-  recommendation of each. Go on with the plugin's own plug at every socket while they wait: a
-  recommendation is not an answer, and nothing is acted on until the person answers.
+- When no measured plug is in the repository or this session, the step does not stop: say its line
+  in one sentence and go on.
 - A line that starts with `falling back` says a chosen plug is not here: say it as it is.
-- The step may leave questions on the waiting list (`design/waiting/plug-<socket>.json`), and
-  writes nothing else; say so, since what comes next may say it writes nothing.
-- Run it once in this guide; the person runs `/design-assembly:plugs` again whenever they like.
+- The step may leave questions on the waiting list (`design/waiting/plug-<socket>.json`): they wait
+  on the same sheet as the other cards. The person runs `/design-assembly:plugs` again whenever
+  they like.
 
 ## 2. Show the whole picture
 
-List the layers from `references/layers.json` in order, each with its state: already known, to
-decide, or not built yet. A layer that is not built has no question for the person in this
-version. Say so in one line, and say that the guide still installs, in step 6, the rules of
-those layers that need no decision: they are listed there, not here. Invite the person to paste anything they have already decided, in any
-form, and mark what they give as `source: user`. This is not a stop: go on in the same message.
+List the layers from `references/layers.json` in order, each with where it stands: laid from the
+recommendation and declared, read from the repository, or not built yet. A layer that is not built
+has no question for the person in this version: say so in one line. Invite the person to say
+anything they have already decided, in any form: what is on the closed list of the owner's cards
+is their answer on the sheet (step 3), and anything else is a line of the setup's list they may
+strike (step 4). This is not a stop: go on in the same message.
 
-## 3. Choose the depth
+Infer the depth; ask only if unclear. **Hand it to Claude**: no design preferences stated, and the
+person looks only at the final review. **Review each layer**: the person looks at each sheet below
+before answering its card.
 
-Infer it; ask only if unclear.
+## 3. The owner's cards, on one sheet
 
-- **Hand it to Claude**: no design preferences stated. Take the recommendation at every layer and
-  stop only at the final review.
-- **Review each layer**: stop at every layer with a real choice.
+What only the owner decides is a closed list (spec 0028): the design principles, the direction
+(its source colour), the questions of the table of colour roles (the sidebar, the neutral family,
+the status tones, the chart roles), the icon set, and the words of a mark where there is a mark.
+Each is a card on one sheet: run `/design-assembly:decide` and put the sheet to the person, all at
+once, never a question outside it. The number of cards is the draft's `cards:` line.
 
-## 4. Go through the layers
+Before a card, show what it is about, as below. A letter or the person's own words are their
+answer: record the answers with `node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo>
+--answers <file> --by "<their name>" --on <today>`, one line per card, `<card id> <answer>`, where
+«giữ» keeps the card's recommendation. The command writes each answer where it belongs (the
+blueprint, the ledger, the waiting list), with who gave it and when, then applies the blueprint
+again. Never record an answer the person did not give: `answered`, `confirmed`, `source: user` and
+«chủ repo chọn» come only from `decide`, from the person's own words in this session.
 
-For each layer with `built: true`, read `references/layers/<id>.md` and run this loop:
+### Design principles
 
-1. **Framing**: one sentence on what this layer decides and what earlier layers imply.
-2. **Options**: two or three, each with why, trade-off and when it is wrong. Recommended first.
-3. **Decide**: write the layer to `design/blueprint.json` with `status: decided`, `source`,
-   `choice`, `why` and `rejected`.
+The principles are three to five short statements of what the design favours when two good options
+pull different ways (`references/principles.json`). The setup proposed three that suit the product
+type; their cards ask the owner to fix each as written or replace it with one they hold. Offer
+first the catalog principles whose `suits` lists the product type, each with its statement and what
+it favours. A principle in the person's own words is their answer to the card, in those words.
 
-A layer with only one sensible answer gets one line, no question. A layer with `built: false` is
-recorded as `{"status": "planned"}`.
+From here on every recommendation rests on something, and you say what: `apply.mjs --target <repo>
+--dry-run --json` gives `recommendations`, each with the option and its `basis`. A basis of kind
+`principle` names the principles it rests on: quote them. A basis of kind `standard` says no
+principle the owner fixed speaks to the choice, or that two of them pull different ways
+(`conflict`): say so. Only a principle the owner fixed settles anything. Read out each `hint:` the
+preview prints that a value goes against a fixed principle.
 
-### Design principles first
+### The direction
 
-Right after the product type and the conformance level, and before any value is shown, the owner
-fixes three to five design principles: short statements of what the design favours when two good
-options pull different ways. They come from `references/principles.json`. Offer first the ones
-whose `suits` lists the product type, each with its statement and what it favours, in one list;
-the person picks three to five, or writes one of their own. A principle in their own words gets an
-id of lowercase words joined by hyphens and its `text`; it is recorded and can be cited, but no
-option follows from it. A catalog principle whose wording they want changed keeps its id and gets
-`text`, as long as the meaning stays: otherwise it is their own.
+The person sees whole directions before any single value: a colour, a type scale and a corner
+radius that go together, drawn on the repository's own screen in light and dark. Run `node
+${CLAUDE_PLUGIN_ROOT}/scripts/specimen.mjs --target <repo> --section direction` (add `--color
+<colour>` when the person has a colour of their own). It draws the three directions of
+`references/directions.json` that agree best with the principles the owner fixed, the best first,
+with what each follows and which fixed principle it goes against. Put the sheet in front of the
+person in whatever way the session allows (the browser pane, the picture, or the path to open), and
+recommend A with the reasons the sheet prints.
 
-Write them to `layers.context.principles`, in the order the person gives them. `source` is `user`
-for each the person picked or wrote, `proposed` for each you put forward that they did not answer.
-In **hand it to Claude**, propose three that suit the product type, record them as `proposed`, and
-put them first in the final review: they become rows of the ledger that say a person has not
-confirmed them, and wait on the decision sheet. Never write `user` for a principle the person did
-not pick.
-
-From here on every recommendation you give rests on something, and you say what:
-`apply.mjs --target <repo> --dry-run --json` gives `recommendations`, one per choice the guide
-recommends, each with the option and its `basis`. A basis of kind `principle` names the principles
-it rests on; quote them. A basis of kind `standard` says no principle the owner fixed speaks to the
-choice, or that two of them pull different ways (`conflict` lists them): say so, and let the person
-choose. Only a principle with `source: user` settles anything. The preview prints a `hint:` for
-each value of the blueprint that goes against a principle the owner fixed: read it out; the person
-may keep the value knowingly.
-
-Twelve answers belong to the person, because they are taste or brand: the product type, when the
-repository does not already record it; the source color; the type scale; the corner radius; the
-typeface of text and of headings; the neutral family; the status tones; the motion; the theme
-modes; whether the sidebar follows the primary colour; whether the chart roles are kept from the
-floor; and the list-detail layout. The
-conformance level is theirs too when a contract or a regulator sets it; otherwise it is AA. In
-**review each layer**, ask for them. In **hand it to Claude**, propose them, record
-`source: proposed`, and put them first in the final review so the person can replace them. Never
-ask about anything a layer page says the machine derives.
-
-### Directions first
-
-Before any single value of the foundations is asked, the person sees whole directions: a colour,
-a type scale and a corner radius that go together, drawn on the repository's own screen in light
-and in dark. Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/specimen.mjs --target <repo> --section direction`
-(add `--color <colour>` when the person has a colour of their own). It shows the three directions
-of `references/directions.json` that agree best with the principles the owner fixed, the best
-first, and prints for each what it follows, which fixed principle it goes against, and what each
-value rests on.
-
-- Put the sheet in front of the person as below, and ask one question: which direction is the
-  product's. Recommend A, and give its reasons as the sheet prints them; say which fixed principle
-  a direction goes against.
-- **A letter is the person's answer for all three values.** `choices.json` gives, for that letter,
-  `direction` and the choice keys: write `direction` to `layers.foundations.direction` and the
-  rest to `layers.foundations.choice`, with `source: user`, and beside them who gave the source
-  color and when: `"answered": { "source_color": { "by": "<their name>", "on": "<today>" } }`.
-- A colour of the owner's own is kept in every direction: the directions then differ in type and
-  shape only. A colour the guide proposed is not the owner's, and each direction brings its own.
-- Then refine: only the values the person wants changed are asked one by one, on the sheets
-  below. A value they change keeps the direction named; say that the foundations are now the
-  direction with that change.
-
-In **hand it to Claude**, take direction A, record `source: proposed` with `direction`, and show
-the direction sheet at the final review.
+The person's letter is their answer to the card `source-color`. "Warmer", "lighter", "less loud":
+run `--around <colour>`, which draws one step in each direction by fixed amounts, and ask again
+with the new letters; never move a colour by your own estimate. Every option on the sheet already
+meets the conformance level: where a source color does not reach the contrast ratio, the sheet
+shows the primary that does, and its note says it moved. Read that note out. A source color the
+machine proposed is a placeholder, not a brand decision: say so.
 
 ### Values read from a design file
 
 A design file the owner gave (a saved `.fig`, inside the repository or outside it) answers what it
-holds: its values are **read**, not chosen, and nobody answered them here. With a person there,
-once the owner picks it, record it with
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --read-from <path>`: it writes the
-values under `layers.foundations` with `source: repo`, `read_from` (the file's name) and `read`
-(the keys it gave), then the guide applies them; its row says it was read from that file, and the
-decision sheet does not ask it again. With no one there, `init.mjs --starter --design-file <path>`
-writes the same. Never write those keys by hand, and never `answered`, `confirmed` or
-`source: user` for a value read from a file: only a person's own word is an answer.
+holds: its values are **read**, not chosen. With a person there, once the owner picks it, record it
+with `node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --read-from <path>`: it records
+the values with `source: repo`, `read_from` (the file's name) and `read` (the keys it gave), then
+the guide applies them; the decision sheet does not ask them again. With no one there,
+`init.mjs --starter --design-file <path>` records the same. A value read from a file is never
+recorded as a person's answer.
 
-### Show, then ask
+### The colour roles
 
-The choices of foundations are things a person sees, so they are shown, not described. To refine
-a value of the direction the person picked, or where no direction was asked, run `node ${CLAUDE_PLUGIN_ROOT}/scripts/specimen.mjs --target <repo>`. It draws
-the repository's own screen once per option, in light and in dark, on one sheet, and prints where
-the sheet is, where one picture of the whole sheet is, and what each letter stands for.
+The neutral family: show `specimen.mjs --target <repo> --section neutral`, pure grey (`grey`, the
+floor's own family) and grey leaning to the source colour (`tinted`), in light and dark, with the
+ratio of `--muted-foreground` on `--muted` and the lowest pair. Recommend pure grey. "Kept from the
+floor" stays an answer: say that the floor's own muted text is below the threshold on this floor,
+so keeping it turns the gate red.
 
-- Put the sheet in front of the person in whatever way the session allows: open the page in the
-  browser pane, send the picture, or give the path to open. Then ask one section at a time, with
-  the letters as the answers and your recommendation first. Give the reason for the
-  recommendation, its trade-off and when it would be wrong, in one or two sentences; say what the
-  choice leaves undecided.
-- **A letter is the person's answer.** Write the value the script prints for that letter
-  (`choices.json` has them) to the blueprint. When the person answered every choice of the layer,
-  the layer is `source: user`. When they answered some and the rest are still your proposals,
-  keep `source: proposed` and list the choice keys they answered under `confirmed`, such as
-  `"confirmed": ["source_color"]`: only those rows stop saying they are a proposal. The same
-  holds when a person simply says a proposed value is right. Never write a value the sheet did
-  not show, and never list a key the person did not answer.
-- The source color the person gave is written with who gave it and when, under
-  `answered.source_color`, `{ "by": "<their name>", "on": "<today>" }`, with the name the person
-  goes by in this repository. The row of the source color then says so, and `status --roles` names
-  it beside each role the formula writes from it. A source color you proposed has none.
-- The person has a colour of their own: pass it with `--color <colour>`, once per colour, and it
-  is drawn first.
-- "Warmer", "lighter", "less loud": run `--around <colour>`. It draws one step in each direction
-  around that colour, by fixed amounts. Ask again with the new letters. Never move a colour by
-  your own estimate.
-- Every option on the sheet already meets the conformance level: where a source color does not
-  reach the contrast ratio, the sheet shows the primary that does, and its note says it moved.
-  Read that note out for the option the person picks.
-- The sheet draws the screen the repository has. Say what that screen does not show: a screen that
-  uses two sizes shows little of a type scale, so the sheet lists every step beside it.
-- The script says so when it could not draw (no browser in the repository). It still prints the
-  same options in words: go on with those, and say that nothing could be shown.
-
-In **hand it to Claude**, do not stop here: draw the sheet for the final review instead.
-
-### The typeface
-
-After the corner radius, ask the typeface of running text, then of headings, on the sheet
-`specimen.mjs --target <repo> --section typeface` draws: the floor's font and the system font for
-text; the same as text, the floor's and the system font for headings; then each font of the
-sources ledger whose row is whole. Recommend the floor's font, with headings in the same typeface,
-and say what that rests on as the preview's `recommendations` give it.
-
-A font of the brand comes in through its row of the sources ledger, `design/sources/<id>.json`,
-and is chosen as `source:<id>`. Never fetch, download or copy a font. Write the row only from what
-the repository already holds, with `node <plugin>/scripts/font-source.mjs --target <repo> --family
-"<name>"` and one of: `--package <name>`, a package the repository's lockfile already pins (the
-row takes the pinned version); or `--files <path>,<path>`, font files already in the repository
-(each is hashed where it is). A font that is neither: say that the person installs the package or
-puts the files in the repository first. The command records the licence the installed package
-states, with where it read it (`licence_from`), or «không nêu» and where it looked; nobody is asked
-a licence (spec 0028), and you write none yourself.
-
-A letter is the person's answer: write `text_font` and `heading_font` to
-`layers.foundations.choice`, and beside them who answered and when,
-`"answered": { "text_font": { "by": "<their name>", "on": "<today>" }, "heading_font": { ... } }`,
-with the name the person goes by in this repository. A typeface you proposed has no `answered`;
-the row then says a person has not confirmed it, and the decision sheet asks it. The guide
-refuses a typeface that is the owner's without a name and a date.
-
-A blueprint decided before this choice existed has neither key: the guide leaves the floor's
-declarations as they are, and `status` lists the question until it is answered here.
-
-### The mark
-
-After the typeface, look in the sources ledger for a row of the kind `logo`. With none, ask
-nothing and write nothing: the mark is the floor's, the product's name set in the heading typeface,
-and no file is made. Never draw, generate or fetch a mark, and never offer a letter in a box made
-from the name: that is a brand decision nobody gave.
-
-With one or more, ask one question: the floor's text (`text`) or a row (`source:<id>`). Name each
-row with its files, their roles and variants, and whether it can be chosen: a row whose files no
-longer match their pin cannot, and the guide refuses it. The mark is
-the owner's to choose: recommend nothing, and put the question to the owner. Their answer goes to
-`layers.foundations.choice.mark`, with `answered.mark`, `{ "by": "<their name>", "on": "<today>" }`.
-
-A mark the repository keeps and the ledger lacks comes in through its row: `node
-<plugin>/scripts/logo-source.mjs --target <repo> --file <path>:<role>:<variant>`, once per file,
-for files already in the repository (roles `mark`, `wordmark`, `lockup-horizontal`,
-`lockup-vertical`, `favicon`, `app-icon`; variants `color`, `mono`, `inverse`). A mark the
-repository keeps is its asset, as its code is: the command writes the row's licence by that rule
-(`licence_from`), and nobody is asked about it.
-
-A mark an outside plug of the brand assets socket built, once the owner chose it, comes in from
-the package it left: `node <plugin>/scripts/logo-source.mjs --target <repo> --package <folder>`. The
-command reads the package's `manifest.json`, compares every file with the hash it lists, and refuses
-a package that does not match; the row says which plug made the mark and on which day. Never write
-who chose the mark yourself: the command reads it from the owner's answer on the waiting list. A
-mark built in the repository this way is the repository's asset, as its code is: the command
-writes the row's licence by that rule and says so in the row (`licence_from`); nobody is asked
-about it.
-
-### The neutral family and the status tones
-
-After the typeface, ask the neutral family on the sheet `specimen.mjs --target <repo> --section
-neutral` draws, in light and in dark: pure grey (`grey`), the floor's own family, and grey leaning
-to the source colour (`tinted`). Each is drawn with every neutral role its formula writes, and the
-sheet prints the ratio of `--muted-foreground` on `--muted` and the lowest pair: every one already
-reaches the conformance level. Recommend pure grey, and say what that rests on as the preview's
-`recommendations` give it. "Kept from the floor" stays an answer: say that the floor's own muted
-text is below the threshold on this floor, so keeping it turns the gate red.
-
-Then the status tones, on `specimen.mjs --target <repo> --section status`: each tone of the
-plugin's closed list (`references/status-tones.json`), drawn in light and dark with its ratio on
-the background and on its own tint. The person picks letters: the error tone is always taken, and
+The status tones: show `specimen.mjs --target <repo> --section status`, each tone of the plugin's
+closed list (`references/status-tones.json`) in light and dark. The error tone is always taken, and
 a tone not picked writes no role. Recommend the error tone alone unless a screen already says that
-something went well, needs attention, or is only information. Never offer a hue of your own: the
-hue of each tone is the list's.
-
-A letter is the person's answer. Write it to the blueprint in two places: the value under
-`layers.foundations.choice` (`"neutral_family": "grey"`, `"status_tones": ["error", "success"]`),
-and the owner's word that the formula writes those roles under
-`layers.foundations.roles.color-roles-neutral` and `.color-roles-status`, `{ "source": "formula",
-"by": "<their name>", "on": "<today>" }`. Kept from the floor is `"source": "floor"` with no value
-under `choice`. The guide refuses a value without that word, a word without its value, and a list
-of tones without the error tone.
-
-Then the motion and the theme modes, the foundations layer's keys `motion` and `theme_modes`: each
-offers what the floor ships (`floor`, `light-and-dark`), the only value each has today. Write the
-answer under `layers.foundations.choice` as the other keys are, even when it is the floor's, and a
-person's answer under `layers.foundations.answered.motion` and `.theme_modes` with `by` and `on`, as
-for the typeface; a proposal has no `answered`. The guide writes the row of `motion` and
-`theme-modes` only for an answer the blueprint holds, and a repository needs both rows to reach the
-foundations tier. The row of `status-tone` comes from the owner's word on the status colours
-(`color-roles-status`, with `by` and `on`): in **hand it to Claude**, without that word, there is no
-such row and the foundations tier waits on it; say so in the final review.
-
-A brand that has its own colour for a status tone gives it under
-`layers.foundations.brand_exceptions`, keyed by the tone's role: `{ "--success": { "light":
-"<colour>", "dark": "<colour>", "why": "<the owner's reason>", "by": "<their name>", "on":
-"<today>" } }`. Only for a tone the owner chose, only from the owner's own words, never proposed by
-you. The guide writes the colour as given, adds the row `brand-exceptions`, and measures it like
-every role: below the threshold it refuses, and says the ratio.
+something went well, needs attention, or is only information. Never offer a hue of your own.
 
 ### The sidebar and the chart roles
 
-Then the two questions of the table of colour roles that no sheet draws, each once, in words
-(`status.mjs --roles` prints the table; `references/color-roles.json` has each question's
-`question`, `recommended` and `why`): `color-roles-sidebar`, whether the sidebar's primary, its
-text and its ring follow the primary colour or are kept from the floor; and `color-roles-chart`,
-whether the five chart roles are kept from the floor. They go on the one sheet of the final review
-(`/design-assembly:decide` lists them as cards), not in the build step: the build does not stop. Recommend what the table recommends and give its
-`why`. The person's words are their answer: write it under `layers.foundations.roles.<question>`,
-`{ "source": "follows" | "floor", "by": "<their name>", "on": "<today>" }`, the source the question
-takes. A question the person leaves open waits on the owner; say so, and say which roles keep the
-floor's value until then.
+These two questions of the table of colour roles are asked in words (`status.mjs --roles` prints
+the table; `references/color-roles.json` has each question's `question`, `recommended` and `why`):
+`color-roles-sidebar`, whether the sidebar's primary, its text and its ring follow the primary
+colour or are kept from the floor; and `color-roles-chart`, whether the five chart roles are kept
+from the floor. They are cards of the one sheet (`/design-assembly:decide` lists them), not a stop
+of the build. Recommend what the table recommends and give its `why`.
 
-The typeface the person chose may need a row of the sources ledger: the build writes it (step 6,
-`adopt.mjs` proposes it) with the licence the package states, or «không nêu». Nobody is asked.
+Each answer is the card's (`color-roles-neutral`, `color-roles-status`, `color-roles-sidebar`,
+`color-roles-chart`): «giữ» keeps the recommendation and its value, `grey` or `tinted` names the
+family, `error, success` names the tones, `floor` keeps the floor's roles. A question the person
+leaves open waits on the owner: say which roles keep the floor's value until then. A brand that has
+its own colour for a status tone says so in the owner's own words, put on the sheet with
+`decide.mjs --ask`; never propose one.
 
-### How a record opens
+The typeface the person chose may need a row of the sources ledger: the build writes it with
+`font-source.mjs` (step 4), with the licence the package states or «không nêu». Nobody is asked.
 
-The interaction patterns layer asks one thing, and it is seen too: how a record of a list opens
-(`references/layers/patterns.md`). Run `specimen.mjs --target <repo> --section record`. It finds
-the first state of the screen registry that opens a record and draws it once per arrangement, at
-the widest and the narrowest width the pages are checked at. Ask with the letters, the
-recommendation first, as above; a letter is the person's answer and is written to
-`layers.patterns` with `source: user`. When the script says no screen opens a record yet, say so,
-record the recommendation as `source: proposed`, and tell the person the sheet can be drawn once a
-screen opens one. In **hand it to Claude**, propose it and show the sheet at the final review when
-it can be drawn.
+### The icon set and the mark
 
-As soon as product context and foundations are decided, run the preview,
-`apply.mjs --target <repo> --dry-run`. It works before approval and prints, for light and dark, the
-primary and the contrast ratio it reaches, and whether the source color had to move; then the type
-scale, the spacing scale and the corner radius, and any note. In **review each layer**, show those
-lines in the foundations stop. Quote the numbers it prints; never estimate a contrast ratio or a
-size yourself.
+The icon set is a card (`icon-set-<id>`) the setup put on the sheet before anything is built: the
+set the code already imports, else the one the starter kit's pieces import. Put it to the person:
+keep it, or name another.
 
-Keep the blueprint `status` at `designing` until the final review.
+The mark: with no row of the kind `logo` in the sources ledger, nothing is asked, and the mark is
+the floor's, the product's name set in the heading typeface. Never draw, generate or fetch a mark,
+and never offer a letter in a box made from the name. A mark the repository keeps comes in through
+its row: `node <plugin>/scripts/logo-source.mjs --target <repo> --file <path>:<role>:<variant>`,
+once per file already in the repository (roles `mark`, `wordmark`, `lockup-horizontal`,
+`lockup-vertical`, `favicon`, `app-icon`; variants `color`, `mono`, `inverse`), or `--package
+<folder>` for a mark an outside plug of the brand assets socket built once the owner chose it. A
+mark the repository keeps is its asset, as its code is: the command records the row's licence by
+that rule (`licence_from`), and nobody is asked about it. Which mark the product shows, and the
+words in it, are the owner's cards.
+
+## 4. What the machine chose alone
+
+Everything else the blueprint holds was chosen by the plugin's recommendation and is declared on
+the setup's list (`chosen:setup`), one line each: the product type and the conformance level, the
+type scale and the corner radius of the direction, the typeface of text and of headings, the
+spacing unit, the floor's motion and both theme modes, how a record of a list opens, what the
+repository declares for everyone who opens it, and, where the repository's screens already draw
+the library's table, the height those rows keep (spec 0030, M8). None of these is a card.
+
+The person may look at any of them: `specimen.mjs --target <repo>` draws the full sheet, and
+`--section typeface` and `--section record` draw the typeface and how a record opens. A line the
+person disagrees with is struck on the sheet, as a line of a screen's list is, and the line itself
+says the command that changes it. Read the line out; never change the value yourself.
+
+A brand font comes in through its row of the sources ledger, from what the repository already holds,
+with `node <plugin>/scripts/font-source.mjs --target <repo> --family "<name>"` and one of
+`--package <name>` (a package the lockfile pins), `--files <path>,<path>` (font files already in
+the repository, each hashed where it is), or `--loader <module>` (a font the build's loader
+fetches at build, as `next/font/google`: the row pins the family by name, its weights and the
+loader at the version the lockfile pins, read from the call in the code). Never fetch, download or
+copy a font. The command records the licence the package states, or «không nêu» with where it
+looked; nobody is asked a licence.
 
 ## 5. Final review
 
-Run `specimen.mjs --target <repo> --section review`: it draws the screen as it is now beside the
-screen as it will be. Show that first. In **hand it to Claude**, also draw the full sheet
-(`specimen.mjs --target <repo>`) and put the proposed values in front of the person as letters
-they can change: this is the one place they are asked to look. A letter they give here is their
-answer and is recorded as `source: user`; a value they did not look at stays `proposed`.
-
-Then run the preview again, `apply.mjs --target <repo> --dry-run`, and show:
+Run `specimen.mjs --target <repo> --section review`: it draws the screen as it was beside the
+screen as it is now. Show that first. Then the preview, `apply.mjs --target <repo> --dry-run`, and
+read out:
 
 - the design principles, each with its source, and any `hint:` that a value goes against one;
 - one line per layer: what was chosen and where it came from (`user`, `proposed`, `repo`);
@@ -427,18 +260,16 @@ Then run the preview again, `apply.mjs --target <repo> --dry-run`, and show:
 - the type scale and the corner radius, and any note about small type sizes;
 - the typeface, the neutral family, the status tones, and the owner's word for each question of
   the table of colour roles, with any question still open;
-- the files that would be created or updated.
+- the lines of the setup's list.
 
-Every card still open is on one sheet: run `/design-assembly:decide` and put that sheet to the
-person, all at once, never a question outside it.
+Quote the numbers the scripts print; never estimate a contrast ratio or a size yourself. Every
+card still open stays on the one sheet. The blueprint stays `unreviewed`: what the owner answered
+is recorded as theirs, row by row, and the rest says a person has not confirmed it.
 
-On approval, set `status: approved`. The approval is the person's: never set it for them. If the
-person wants another colour or level instead, change that layer, keep `status: designing`, and show
-the preview again. When nobody is there at the final review, do not stop at the draft (spec 0028):
-set `status: unreviewed` and build. The stylesheet then says «máy chọn, chưa ai duyệt», the cards
-wait on the sheet, and once the owner answers, the guide applies again.
+## 6. What the build wrote
 
-## 6. Build without stopping
+`init` ran the build when it laid the foundation, and `decide` runs it again after each answer;
+read out what it printed. Each step is a command, run again the same way when the person asks.
 
 1. `node ${CLAUDE_PLUGIN_ROOT}/scripts/apply.mjs --target <repo>`. It writes the tokens into the
    stylesheet, its rows into the ledger `design/decisions.yaml`, the component manifest
@@ -467,10 +298,10 @@ wait on the sheet, and once the owner answers, the guide applies again.
    its text and its ring follow the primary colour once the owner says so; the neutral roles and
    the status tones are written by their formulas once the owner chose a neutral family and the
    tones; the chart roles keep the floor's value. Each of those is a question of the table, asked
-   once for its group in step 4, before the final review, and written into the blueprint under
-   `layers.foundations.roles.<question>`, with `source` (`follows`, `formula` or `floor`, as the
-   question takes), `by` (their name) and `on` (the day, YYYY-MM-DD). Never a value, and never on
-   the owner's behalf. This step does not stop to ask: a question with no answer waits on the
+   once for its group in step 3 as a card, and `decide.mjs` records the owner's answer in the
+   blueprint under `layers.foundations.roles.<question>`, with `source` (`follows`, `formula` or
+   `floor`, as the question takes), `by` (their name) and `on` (the day, YYYY-MM-DD). Never on the
+   owner's behalf. This step does not stop to ask: a question with no answer waits on the
    owner, and `status` names it. Say so if the person expects the whole theme to turn to their
    colour.
 
@@ -564,26 +395,29 @@ answers <question>`: that pair is the floor's, below the threshold, and becomes 
     write it. Where they ask you to type it for them, write only the steps they told you, say that
     the file is theirs, and never fill a step they did not give. Then run the script again.
     A `hint:` that no page describes a kind of screen means the kinds are not held yet. The guide
-    never writes such a page. Offer to write one with the person, per kind of screen the
-    repository has, starting from the example `references/checks.md` gives under "Kinds of
-    screen". Ask what a person comes to that kind of screen to do: that sentence is the main
-    task. Propose the order of the parts from the screens that exist, and name as the reference
+    never writes such a page, and no page of a kind of screen is written during the setup: it is
+    work after the setup's commit, never a step before Finish. Say so in the last answer. Once
+    the commit is made, the person and the builder write one per kind of screen the repository
+    has, never inside the setup, starting from the example `references/checks.md` gives under
+    "Kinds of screen". Ask what a person comes to that kind of screen to do: that sentence is the
+    main task. Propose the order of the parts from the screens that exist, and name as the reference
     one screen of the registry that declares every required state; a screen the floor shipped as
     its sample counts while it is the only one. Then run the script again: it holds
     `page-layouts` and `reference-implementation`, and records `primary-task`.
     Three rows are the person's calls, and the scripts cannot tell whether a person made them:
     `primary-task`, which the script writes with a note that nobody has confirmed it, and
-    `information-order` and `copy-content`, which you add to the ledger by hand, as `judgment`
-    rows of the `context` layer with no check and a `source` that names the page. These three
-    rows are the one exception to the rule that you touch only what `apply.mjs` writes. For each:
+    `information-order` and `copy-content`, rows of the ledger a builder adds once the setup's
+    commit is made, never during the setup, as `judgment` rows of the `context` layer with no
+    check and a `source` that names the page. These two are the one exception to the rule that
+    only the plugin's commands touch the ledger. For each:
     when the person gave the answer or read the page and agreed, the row has no note; when you
     proposed it, its note ends with `a person has not confirmed it`, and the audit names the row
     as not confirmed. The scripts keep a row as a person left it.
     The browser test can go red on screens that were there before it: a state that follows an
     action and leaves nothing focused is a real fault of that screen. Never make it pass by
-    changing the test or leaving the state out. Do this, in order: add a line to
-    `design/escapes.md` (the fault, the layer `patterns`, what will be done); read out the states
-    it names; then fix the screen, which is the repository's own code: a control that waits is
+    changing the test or leaving the state out. This is work after the setup's commit, never
+    during the setup, in this order: a line in `design/escapes.md` first (the fault, the layer
+    `patterns`, what will be done); the states it names read out; then the screen fixed, which is the repository's own code: a control that waits is
     held in a way that keeps focus, and a control that leaves hands focus on
     (`references/checks.md`, "After an action"). A row whose actions leave the window on a narrow
     screen (`row-actions-in-view`) takes its column of actions from `TableActionsHead` and
@@ -609,11 +443,16 @@ answers <question>`: that pair is the floor's, below the threshold, and becomes 
 
 ## 7. Finish
 
-The setup is one change (spec 0028): run `node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target
-<repo> --finish`. It makes one commit of every file the setup wrote, with the first entry of
-`design/release-notes.md`, on `design-assembly/setup` when the repository stands on its default
-branch; a file someone else changed meanwhile stays out and is named. It never pushes. Make no
-other commit during the setup. Then a short summary: what was decided, the three numbers and what they do not
+The setup is one change (spec 0028, spec 0030): run `node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs
+--target <repo> --finish`. It writes what only it writes (the first entry of
+`design/release-notes.md`, the line of the repository's log where it keeps one in the floor's
+shape), runs the repository's check part by part, and commits only on green: one commit of every
+file the setup wrote, on `design-assembly/setup` when the repository stands on its default branch,
+its message carrying the inputs and the tree it made. A part red at BASE is named and does not stop
+it; a part green at BASE and red now stops it, names the part, and leaves the files for a person to
+see. A file changed before the setup stays out and is named; what the check wrote is left out and
+named. It never pushes. No other commit is made during the setup, and the way out is
+`init.mjs --target <repo> --abandon`. Then a short summary: what was decided, the three numbers and what they do not
 measure (whether the result looks good), what is not built yet, and that running this guide again
 with the same answers changes nothing. A source color Claude proposed is a placeholder, not a brand
 decision: say so in the summary.
@@ -623,10 +462,12 @@ may ask for a log line or a decision record for a choice like this one.
 
 ## Rules
 
-- Never edit `tools/design-assembly/`, `mk/design-assembly.mk`, `design/theme.json` or the
-  generated block in `src/index.css` by hand. Change the blueprint and run `apply.mjs` again.
-- In `design/decisions.yaml`, touch only what `apply.mjs` writes. Rows another person wrote stay
-  exactly as they are.
+- Never edit `tools/design-assembly/`, `mk/design-assembly.mk`, `design/theme.json`, the
+  blueprint or the generated block in `src/index.css` by hand. A value changes through the command
+  that writes it: the owner's card with `decide.mjs`, or the command a line of the setup's list
+  names.
+- In `design/decisions.yaml`, nothing is touched but by the plugin's commands. Rows another person
+  wrote stay exactly as they are.
 - Never weaken a check to make it pass.
 - Never present a layer that is not built as if it were.
 - Never change a choice the person stated without asking.

@@ -101,7 +101,7 @@ import {
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { today } from "./asking.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
-import { noteWritten } from "./setup-journal.mjs";
+import { noteBefore, noteWritten } from "./setup-journal.mjs";
 import {
   DEFAULTS_FILE,
   defaultsText,
@@ -2891,6 +2891,8 @@ export function plan(target, blueprint) {
   // The plugin's lengths stand beside the generated block: the height of a list's row and the
   // width of a focus ring, each a token (decision 0176).
   const listRow = blueprint.layers?.foundations?.choice?.list_row ?? LIST_ROW;
+  // A height the repository's screens already gave their rows, kept (spec 0030, M8).
+  const keptRow = (blueprint.layers?.foundations?.kept ?? []).includes("list_row");
   const files = { [sheet]: withLengths(applyBlock(css, renderBlock(theme)), listRow) };
   // Every pair of the table of colour roles is measured on the stylesheet as it is about to be.
   const { rows, inputs, checks } = decisions(
@@ -3120,8 +3122,8 @@ export function plan(target, blueprint) {
   });
   // The tokens a builder writes for the plugin's lengths and the owner's defaults, and where each
   // default comes from (decision 0176).
-  files[RULES_PAGE] = withLengthsSection(files[RULES_PAGE], listRow);
-  files[DEFAULTS_FILE] = defaultsText(listRow);
+  files[RULES_PAGE] = withLengthsSection(files[RULES_PAGE], listRow, keptRow);
+  files[DEFAULTS_FILE] = defaultsText(listRow, keptRow);
   // The floor's reference implementation, laid again where the floor laid it as it is: on the
   // route with a person there the guide lays the parts it draws on, here or before (decision 0176).
   Object.assign(
@@ -3191,6 +3193,8 @@ export function writeFiles(target, files, dryRun) {
     const state =
       before === null ? "create" : sameContent(file, before, content) ? "unchanged" : "update";
     if (state !== "unchanged" && !dryRun) {
+      // What the file was before, the first time an open setup writes it: the way out puts it back.
+      noteBefore(target, [file]);
       mkdirSync(path.dirname(full), { recursive: true });
       writeFileSync(full, content);
     }

@@ -5,16 +5,22 @@
 // easy to change again it chooses by the plugin's recommendation and declares, one line each on
 // the setup's list (`chosen:setup`), with what it rests on and how to change it: what the
 // repository declares for everyone who opens it, the plugs, the product type and the conformance
-// level. It then runs the route that lays the ledgers from birth and the plugs step; with no one
-// there it lays the foundation too, from a design file the owner put in the repository or the
-// first recommended direction, marked «máy chọn, chưa ai duyệt». The owner's cards (principles,
-// direction, icon set, the words of a mark) wait on the one sheet of decide. --finish makes the
-// one commit of the setup. It never writes over what a team keeps, never approves a server, grants
-// a permission or writes a secret, never installs anything and never pushes: on the machine it
-// runs only the read-only probes the plug files list.
+// level. It then runs the route that lays the ledgers from birth and the plugs step; on a new
+// repository it lays the foundation too, whoever is there, from a design file the owner put in the
+// repository or the first recommended direction, marked «máy chọn, chưa ai duyệt». On a repository
+// whose copy of the tool is older it runs the upgrade's preview, then the upgrade (spec 0030). The
+// owner's cards (principles, direction, icon set, the words of a mark) wait on the one sheet of
+// decide. --finish makes the one commit of the setup; --abandon is the way out of one.
+// The setup has a fixed result (spec 0030): the draft prints its inputs (`inputs:`), and the
+// result is a function of them. It never writes over what a team keeps, never approves a server,
+// grants a permission or writes a secret, never installs anything, never signs in and never
+// pushes. On the machine it runs the read-only probes the plug files list and, in a git
+// repository, the repository's check, the command the draft prints under `check` and nothing else:
+// once before it writes anything (BASE), and again in --finish before it commits.
 // Usage: node init.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]...
-//                      [--session] [--starter] [--design-file FILE] [--finish] [--on DATE]
-//                      [--dry-run] [--limits] [--json]
+//                      [--session] [--starter] [--design-file FILE] [--registry NAME=URL]...
+//                      [--registry-key NAME=VARIABLE]... [--check COMMAND] [--default-branch NAME]
+//                      [--finish] [--abandon] [--on DATE] [--dry-run] [--limits] [--json]
 // --design-file names a saved design file (.fig) the owner gave from outside the repository: with
 // --starter on a new repository the foundation is laid from it, its values recorded as read from
 // the file, never as the owner's answer (decision 0176).
@@ -22,8 +28,13 @@
 // the run on a copy of the repository in the temporary folder and says what it did there, so the
 // draft promises what the run does; the copy is taken away after. --finish alone commits what the
 // setup wrote; with --starter it runs the setup first.
+// --check gives the repository's check where it declares none (no `check` target for make,
+// no `check` script); --registry and --registry-key name a registry the owner uses and the variable
+// that keeps its key; --default-branch names the default branch where the remote does not say.
+// --abandon puts back every file of a setup still open, or undoes the setup's commit; with
+// --dry-run it says what it would do.
 // Exit: 0 nothing waits; 1 something waits on a person; 2 a wrong call, or a file it would merge
-// into or read that cannot be read. On 2 nothing is written.
+// into or read that cannot be read, or a check red or not run. On 2 nothing is written.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import path from "node:path";
@@ -53,12 +64,29 @@ import { installedPlugins, runProbes } from "./machine-probes.mjs";
 import { nextOf } from "./plugs.mjs";
 import { askAll } from "./queue.mjs";
 import { partWhere, releaseParts, STATES } from "./release-parts.mjs";
+import { DEFAULTS_FILE, KEPT_ROW, LIST_ROW } from "./lengths.mjs";
+import { abandonReport, abandonSetup } from "./setup-abandon.mjs";
+import { checkAtBase, findCheck } from "./setup-check.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { draftCopy, dropCopy } from "./setup-draft.mjs";
-import { commitPlan, finishSetup, recordSetup, setupEmpty, setupStart } from "./setup-finish.mjs";
+import {
+  changedNow,
+  commitPlan,
+  finishFiles,
+  finishSetup,
+  gitDirOf,
+  LOG,
+  recordSetup,
+  setupEmpty,
+  setupStart,
+  tracked,
+} from "./setup-finish.mjs";
 import { floorSamplePlan } from "./floor-sample.mjs";
-import { lengthsPlan, lengthsSet } from "./setup-lengths.mjs";
+import { setupInputs } from "./setup-inputs.mjs";
+import { noteBefore, openSetup } from "./setup-journal.mjs";
+import { existingRowHeight, lengthsPlan, lengthsSet } from "./setup-lengths.mjs";
 import { setupBlueprint } from "./setup-foundation.mjs";
+import { registriesOf, setupWrites } from "./setup-writes.mjs";
 import { status } from "./status.mjs";
 import { toolPredates } from "./tool-knows.mjs";
 
@@ -203,7 +231,9 @@ function legacyQuestion(root) {
 // Where the choice of what the repository declares stands: the row already written, an answer of
 // the owner to write as a row, or (spec 0028) the recommendation chosen and declared, never asked.
 // A question an earlier plugin left waiting is declared the same way and taken away.
-function declarationOf(root, { own, caps, declarable }) {
+// On the upgrade route the tool is brought up before the list is written, so a copy that predates
+// the list does not stop it.
+function declarationOf(root, { own, caps, declarable, upgrading = false }) {
   const recommended = [own.plugin, ...recommendedPlugs(caps)];
   const allowed = [own.plugin, ...declarable.map((plug) => plug.id)];
   const row = (readLedger(root) ?? []).find((each) => String(each.id) === DECLARES);
@@ -215,12 +245,14 @@ function declarationOf(root, { own, caps, declarable }) {
     const note = `${VERBS[question.answer]} by ${question.by} on ${question.on}${said}`;
     return { state: "answered", set, note, recommended, row: declaresRow(set, note), remove: true };
   }
-  const predates = toolPredates(root, {
-    file: "waiting.mjs",
-    word: "setupChoices",
-    part: "the list of what the setup chose alone",
-    what: "list",
-  });
+  const predates = upgrading
+    ? null
+    : toolPredates(root, {
+        file: "waiting.mjs",
+        word: "setupChoices",
+        part: "the list of what the setup chose alone",
+        what: "list",
+      });
   if (predates) return { state: "not-asked", set: null, recommended, predates };
   const line = setupLine({
     what: `the repository declares ${recommended.join(", ")} for everyone who opens it`,
@@ -309,6 +341,58 @@ const questionsIn = (files) =>
     .map((match) => match[1])
     .filter((id) => !id.startsWith("chosen-"));
 
+// The files of the setup's own merges, read from the folder it writes on at the time it writes:
+// the row of what the repository declares, and the two files of the root that declare it.
+function ownFiles(target, planned) {
+  const files = {};
+  if (planned.declaration.row) {
+    const full = path.join(target, DECISIONS);
+    files[DECISIONS] = mergeLedger(existsSync(full) ? readFileSync(full, "utf8") : null, [
+      planned.declaration.row,
+    ]);
+  }
+  const settings = mergeSettings(
+    SETTINGS,
+    readText(target, SETTINGS),
+    planned.ways.plugins.map((entry) => entry.way),
+  );
+  const servers = mergeServers(
+    SERVERS,
+    readText(target, SERVERS),
+    planned.ways.servers.map((entry) => entry.way),
+  );
+  if (settings.text !== null) files[SETTINGS] = settings.text;
+  if (servers.text !== null) files[SERVERS] = servers.text;
+  return files;
+}
+
+// The upgrade's preview, on the upgrade route: a preview that is blocked (a gate red after it, or
+// entries a ledger would lose) stops the setup before anything is written (spec 0030, mechanism 6).
+function upgradePreview(root) {
+  const preview = handOver("upgrade.mjs", ["--target", root, "--dry-run"]);
+  const blocked = list(preview.data.blocked);
+  if (blocked.length > 0) {
+    throw new Refusal(
+      `the upgrade this repository needs first is blocked: ${blocked.map((each) => each.why).join("; ")}. init brings the tool up only where the upgrade's preview is green; upgrade.mjs --dry-run says the same. Nothing was written`,
+    );
+  }
+  return preview.data;
+}
+
+// The repository's check, where the setup runs in git: the one the session gave, the one an open
+// setup recorded, else the one the repository declares (setup-check.mjs). None found stops the
+// setup at the draft.
+function checkOf(root, { inGit, setsUp, known, flags }) {
+  if (!inGit || !setsUp) return null;
+  const given =
+    flags["--check"] ?? (known?.check?.from === "given" ? known.check.command : null) ?? null;
+  const check = findCheck(root, given);
+  if (check) return check;
+  throw new Refusal(
+    'the repository declares no check (no check target for make, no check script in its package file), and the setup ends only on a green check: give the command that checks it with --check "<command>". Nothing was written',
+  );
+}
+
 // What a run would do, read and decided before anything is written.
 export function plan(root, { on = today(), flags = {} } = {}) {
   const caps = readCapabilities();
@@ -321,6 +405,13 @@ export function plan(root, { on = today(), flags = {} } = {}) {
   // Read before anything is written: a file that cannot be merged into is refused at once.
   mergeSettings(SETTINGS, settingsText, []);
   mergeServers(SERVERS, serversText, []);
+  const registries = registriesOf(flags);
+  const inGit = gitDirOf(root) !== null;
+  const known = inGit ? openSetup(root) : null;
+  const setsUp = route.name !== "nothing";
+  const check = checkOf(root, { inGit, setsUp, known, flags });
+  const upgrading = route.name === "upgrade";
+  if (upgrading) upgradePreview(root);
   const machine = { probes: runProbes(caps.plugs), plugins: installedPlugins() };
   const declarable = caps.plugs
     .filter((plug) => declaredWayOf(plug))
@@ -329,15 +420,8 @@ export function plan(root, { on = today(), flags = {} } = {}) {
       declares: declaredWayOf(plug).kind === "plugin" ? "plugin" : "server",
       measured: Object.values(plug.measured ?? {}).map((m) => m.record),
     }));
-  const declaration = declarationOf(root, { own, caps, declarable });
-  const files = {};
+  const declaration = declarationOf(root, { own, caps, declarable, upgrading });
   const removed = declaration.remove ? [questionFile(DECLARES)] : [];
-  if (declaration.row) {
-    const full = path.join(root, DECISIONS);
-    files[DECISIONS] = mergeLedger(existsSync(full) ? readFileSync(full, "utf8") : null, [
-      declaration.row,
-    ]);
-  }
   const ways = waysOf(declaration.set ?? [], own, caps);
   // What the draft shows as declared where the repository's tool cannot hold the list yet.
   const proposed = waysOf(declaration.set ?? declaration.recommended, own, caps);
@@ -351,12 +435,26 @@ export function plan(root, { on = today(), flags = {} } = {}) {
     serversText,
     ways.servers.map((entry) => entry.way),
   );
-  if (settings.text !== null) files[SETTINGS] = settings.text;
-  if (servers.text !== null) files[SERVERS] = servers.text;
   const starter = flags["--starter"] === true;
   // The route that lays the ledgers from birth runs here for a new repository, and for any route a
-  // call with no one there takes; what is easy to change again is declared, not asked.
+  // call with no one there takes; what is easy to change again is declared, not asked. The upgrade
+  // runs on its own route (spec 0030, mechanism 6).
   const runsRoute = STARTER_ROUTES.includes(route.name) && (starter || route.name === "new");
+  const changedBefore = known?.changed_before ?? (inGit ? changedNow(root) : []);
+  const inputs =
+    known?.inputs ??
+    setupInputs({
+      root,
+      git: inGit,
+      changedBefore,
+      route: route.name,
+      starter,
+      flags,
+      caps,
+      check,
+      registries,
+      on,
+    });
   return {
     root,
     on,
@@ -368,13 +466,27 @@ export function plan(root, { on = today(), flags = {} } = {}) {
     declaration,
     ways,
     proposed,
-    files,
     removed,
     kept: [...settings.kept, ...servers.kept],
-    routeArgs: runsRoute ? ["adopt.mjs", "--starter", "--declare", "--on", on] : null,
-    // With no one there, a new repository's foundation is laid too (spec 0028, mechanism 5).
-    lays: starter && route.name === "new",
+    routeArgs: upgrading
+      ? ["upgrade.mjs"]
+      : runsRoute
+        ? ["adopt.mjs", "--starter", "--declare", "--on", on]
+        : null,
+    // The foundation of a new repository is laid by the command, whoever is there (spec 0030,
+    // mechanism 2): the owner's word reaches the blueprint only through decide.
+    lays: route.name === "new",
     designFile: flags["--design-file"] ?? null,
+    // The height the rows of the repository's screens already have, read before anything is
+    // written (spec 0030, M8); null where no screen draws the library's table.
+    keptRow: existingRowHeight(root),
+    registries,
+    git: inGit,
+    known,
+    check,
+    changedBefore,
+    inputs,
+    logKept: inGit && tracked(root, LOG),
     // The owner chooses the icon set before anything is built: its card is on the one sheet.
     asksIconSet: route.name === "new",
     plugsArgs: ["plugs.mjs", "--declare", "--on", on, ...sessionArgs(flags)],
@@ -383,11 +495,11 @@ export function plan(root, { on = today(), flags = {} } = {}) {
 
 // Lays the foundation nobody reviewed: the blueprint of the setup, applied. Nothing where the
 // repository has a blueprint already.
-function layFoundation(target, on, designFile = null) {
+function layFoundation(target, { on, designFile = null, keptRow }) {
   if (existsSync(path.join(target, BLUEPRINT))) return null;
   let laid;
   try {
-    laid = setupBlueprint(target, { on, designFile });
+    laid = setupBlueprint(target, { on, designFile, keptRow });
   } catch (error) {
     if (!designFile) throw error;
     throw new Refusal(`--design-file ${designFile} cannot be read: ${error.message}`);
@@ -431,9 +543,35 @@ function iconSetCard(target, on) {
   };
 }
 
-// The lines of the setup's own list: what the repository declares, and each part that stands on
-// a fallback, declared as spec 0025 asks (criterion 4).
-function ownList(target, planned) {
+// The line of the setup's list for the height of a row where the repository's screens keep theirs
+// (spec 0030, M8): one token and one command away from the owner's height.
+function listRowDefault(target) {
+  try {
+    return JSON.parse(readText(target, DEFAULTS_FILE) ?? "null")?.defaults?.find(
+      (item) => item?.id === "list-row",
+    );
+  } catch {
+    return null;
+  }
+}
+function keptRowLine(target) {
+  const row = listRowDefault(target);
+  if (row?.source !== KEPT_ROW) return [];
+  return [
+    setupLine({
+      what: `a row of a list is ${row.value} tall, the height the rows of the library's table already have on the screens that exist`,
+      where: `${DEFAULTS_FILE}:list-row`,
+      basis:
+        "no row of a screen that exists changes, and a new screen takes the same token, so old and new match (spec 0030, M8); the owner's height of 2026-12-04 is where no screen draws the table yet",
+      change: `set foundations.choice.list_row to ${LIST_ROW} and take list_row out of foundations.kept in ${BLUEPRINT}, then run apply.mjs again: every body row of the library's table is then ${LIST_ROW} tall, the screens that exist included`,
+    }),
+  ];
+}
+
+// The lines of the setup's own list: what the repository declares, what the setup wrote for the
+// session (a registry, the linters' ignores), the height of a row the screens keep, and each part
+// that stands on a fallback, declared as spec 0025 asks (criterion 4).
+function ownList(target, planned, written) {
   const fallbacks = releaseParts(target)
     .parts.filter((part) => part.state === STATES.fallback && part.declared === false)
     .map((part) =>
@@ -445,25 +583,42 @@ function ownList(target, planned) {
           "answer the owner's cards with /design-assembly:decide, then run the guide again (/design-assembly:new, or adopt for values of the repository's own)",
       }),
     );
-  const lines = [...(planned.declaration.line ? [planned.declaration.line] : []), ...fallbacks];
+  const lines = [
+    ...(planned.declaration.line ? [planned.declaration.line] : []),
+    ...written,
+    ...keptRowLine(target),
+    ...fallbacks,
+  ];
   const listed = setupListFile(target, lines, { on: planned.on });
   return listed ? writtenFiles(writeFiles(target, { [listed.file]: listed.content }, false)) : [];
 }
 
-// The setup itself, on the repository or on the draft's copy of it.
+// The setup itself, on the repository or on the draft's copy of it. On the upgrade route the tool
+// is brought up first, so every file after it is written in the shape the new tool reads.
 function setUp(planned, target) {
-  const own = writtenFiles(writeFiles(target, planned.files, false));
-  const gone = planned.removed.filter((file) => existsSync(path.join(target, file)));
-  for (const file of gone) unlinkSync(path.join(target, file));
   const ran = (args) => handOver(args[0], [...args.slice(1), "--target", target]);
-  const route = planned.routeArgs ? ran(planned.routeArgs) : null;
-  const laid = planned.lays ? layFoundation(target, planned.on, planned.designFile) : null;
+  const upgraded = planned.route.name === "upgrade" ? ran(planned.routeArgs) : null;
+  const own = writtenFiles(writeFiles(target, ownFiles(target, planned), false));
+  const gone = planned.removed.filter((file) => existsSync(path.join(target, file)));
+  noteBefore(target, gone);
+  for (const file of gone) unlinkSync(path.join(target, file));
+  const route = upgraded ?? (planned.routeArgs ? ran(planned.routeArgs) : null);
+  const laid = planned.lays
+    ? layFoundation(target, {
+        on: planned.on,
+        designFile: planned.designFile,
+        keptRow: planned.keptRow,
+      })
+    : null;
   const plugs = ran(planned.plugsArgs);
+  // What the session wrote by hand before spec 0030: the registry it named and the linters' ignores.
+  const wrote = setupWrites(target, planned.registries);
+  const writes = writtenFiles(writeFiles(target, wrote.files, false));
   // The plugin's lengths and the owner's defaults whoever is there (decision 0176 and its review):
   // wherever a stylesheet is, the setup writes them, as the guide does; adopt.mjs itself changes no
   // value of the stylesheet. And the floor's reference implementation, laid again so the browser
-  // checks the setup laid pass on it. Not on the upgrade route: the repository is not brought up
-  // behind the person's back, and upgrade, run by them, writes the lengths itself.
+  // checks the setup laid pass on it. Not on the upgrade route: the upgrade writes the lengths
+  // itself.
   const sample =
     planned.route.name === "upgrade"
       ? []
@@ -471,20 +626,22 @@ function setUp(planned, target) {
           writeFiles(
             target,
             {
-              ...lengthsPlan(target),
+              ...lengthsPlan(target, { kept: planned.keptRow }),
               ...floorSamplePlan(target, { partsAt: (template) => ownedFileOf(target, template) }),
             },
             false,
           ),
         );
   const icon = planned.asksIconSet ? iconSetCard(target, planned.on) : null;
-  const listed = ownList(target, planned);
+  const listed = ownList(target, planned, wrote.lines);
   const files = [
+    ...list(upgraded?.data.files),
     ...own,
     ...gone.map((file) => fileChange(file, "delete")),
-    ...list(route?.data.files),
+    ...(upgraded ? [] : list(route?.data.files)),
     ...(laid?.files ?? []),
     ...list(plugs.data.files),
+    ...writes,
     ...sample,
     ...(icon?.files ?? []),
     ...listed,
@@ -494,6 +651,7 @@ function setUp(planned, target) {
     laid,
     plugs,
     icon,
+    declared: wrote.lines,
     files: files.filter(
       (file, index) => files.findIndex((each) => each.path === file.path) === index,
     ),
@@ -513,27 +671,59 @@ function cardsOn(target) {
 const partStates = (root) =>
   releaseParts(root).parts.map((part) => ({ id: part.id, name: part.name, state: part.state }));
 
+// What only --finish writes, written on the draft's copy so the draft lists the files the commit
+// will hold (spec 0030, criterion 1).
+function finishOnCopy(planned, target) {
+  return writtenFiles(
+    writeFiles(target, finishFiles(target, { on: planned.on, logKept: planned.logKept }), false),
+  );
+}
+
+// The repository's check at BASE, run once before the first real run writes anything: a check that
+// cannot run, or is red in every part, stops the setup here.
+function checkBase(planned, dryRun) {
+  const first = !dryRun && planned.git && planned.check && !planned.known;
+  if (!first || planned.route.name === "nothing") return planned.known?.check ?? null;
+  const ran = checkAtBase(planned.root, planned.check);
+  if (ran.stop) throw new Refusal(ran.stop);
+  return ran;
+}
+
 // Writes what a run decided, or, for the draft, makes the run on a copy of the repository and says
 // what it did there. Gives the result as a machine reads it.
 export function carryOut(planned, dryRun) {
   const { root, declaration } = planned;
   const before = partStates(root);
+  const base = checkBase(planned, dryRun);
   const target = dryRun ? draftCopy(root) : root;
   try {
     // A run that sets nothing up opens no record (spec 0028 review): the route nothing, or a run
     // that wrote no file, leaves nothing for --finish.
     const setsUp = planned.route.name !== "nothing";
-    const opened = !dryRun && setsUp && setupStart(root);
+    const opened =
+      !dryRun &&
+      setsUp &&
+      setupStart(root, {
+        changedBefore: planned.changedBefore,
+        inputs: planned.inputs,
+        check: base,
+      });
     const done = setUp(planned, target);
+    // What --finish adds before it commits is drafted only where there is a commit to make.
+    const finishing = dryRun && setsUp && planned.git ? finishOnCopy(planned, target) : [];
+    const files = [
+      ...done.files,
+      ...finishing.filter((file) => !done.files.some((each) => each.path === file.path)),
+    ];
     if (!dryRun)
       recordSetup(
         root,
-        done.files.map((file) => file.path),
+        files.map((file) => file.path),
       );
-    if (opened && done.files.length === 0) setupEmpty(root);
-    const planOfCommit = commitPlan(root);
+    if (opened && files.length === 0) setupEmpty(root);
+    const planOfCommit = commitPlan(root, givenBranch(planned.inputs));
     const commit = dryRun
-      ? { ...planOfCommit, open: planOfCommit.open || (setsUp && done.files.length > 0) }
+      ? { ...planOfCommit, open: planOfCommit.open || (setsUp && files.length > 0) }
       : planOfCommit;
     const after = partStates(target);
     const questions = [
@@ -555,12 +745,22 @@ export function carryOut(planned, dryRun) {
       destination: before.map((part, index) => ({ ...part, promised: after[index].state })),
       cards,
       commit,
+      inputs: setsUp ? planned.inputs : null,
+      check: planned.check
+        ? {
+            command: planned.check.command,
+            parts: planned.check.parts.map((part) => part.name),
+            ...(base
+              ? { red_at_base: base.red_at_base, flaky: base.flaky, wrote: base.wrote }
+              : {}),
+          }
+        : null,
       route: { name: planned.route.name, why: planned.route.why },
       missing: planned.route.missing,
-      files: done.files,
+      files,
       lengths: lengthsSet(
         target,
-        done.files.map((file) => file.path),
+        files.map((file) => file.path),
       ),
       foundation: done.laid
         ? { from: done.laid.from, passed: done.laid.passed, refused: done.laid.refused }
@@ -583,6 +783,7 @@ export function carryOut(planned, dryRun) {
         ...(declaration.line ? [declaration.line] : []),
         ...list(done.route?.data.declared),
         ...list(done.plugs.data.declared),
+        ...done.declared,
       ],
       questions: [...new Set(questions)],
       kept: planned.kept,
@@ -615,10 +816,17 @@ function forNextPerson(planned) {
   ];
 }
 
+// The default branch the session named, as an input says it; null where it named none.
+const givenBranch = (inputs) =>
+  inputs?.["default-branch"] && inputs["default-branch"] !== "none"
+    ? inputs["default-branch"]
+    : null;
+
 const USAGE =
   "usage: node init.mjs [--target DIR] [--skill NAME]... [--server NAME]... [--needs-sign-in NAME]...\n" +
-  "                     [--session] [--starter] [--design-file FILE] [--finish] [--on DATE]\n" +
-  "                     [--dry-run] [--limits] [--json]\n";
+  "                     [--session] [--starter] [--design-file FILE] [--registry NAME=URL]...\n" +
+  "                     [--registry-key NAME=VARIABLE]... [--check COMMAND] [--default-branch NAME]\n" +
+  "                     [--finish] [--abandon] [--on DATE] [--dry-run] [--limits] [--json]\n";
 const FLAGS = {
   "--skill": "names",
   "--server": "names",
@@ -626,7 +834,12 @@ const FLAGS = {
   "--session": "switch",
   "--starter": "switch",
   "--design-file": "value",
+  "--registry": "list",
+  "--registry-key": "list",
+  "--check": "value",
+  "--default-branch": "value",
   "--finish": "switch",
+  "--abandon": "switch",
   "--on": "value",
   "--dry-run": "switch",
   [LIMITS_FLAG]: "switch",
@@ -640,6 +853,14 @@ function main(args) {
   if (!isDay(on)) return refuse(`--on ${on} is not a day written YYYY-MM-DD`, USAGE);
   const finishing = call.flags["--finish"] === true;
   const dryRun = call.flags["--dry-run"] === true;
+  // The way out of a setup (spec 0030, mechanism 8), alone or with its preview.
+  if (call.flags["--abandon"] === true) {
+    if (finishing || call.flags["--starter"] === true) {
+      return refuse("--abandon takes a setup back: give it alone, or with --dry-run", USAGE);
+    }
+    const out = abandonSetup(call.target, { dryRun });
+    return finish({ json: call.json, result: out, text: abandonReport(out), work: false });
+  }
   if (finishing && dryRun) {
     return refuse("--finish commits and --dry-run writes nothing: give one of the two", USAGE);
   }
@@ -654,11 +875,11 @@ function main(args) {
     });
   }
   const planned = plan(call.target, { on, flags: call.flags });
-  // A design file lays a foundation, which only the call with no one there on a new repository
-  // does: given elsewhere, it would be passed over in silence.
+  // A design file lays a foundation, which only the route of a new repository does: given
+  // elsewhere, it would be passed over in silence.
   if (planned.designFile && !planned.lays) {
     return refuse(
-      `--design-file lays the foundation of a new repository with no one there: give it with --starter, where the route is new (here it is ${planned.route.name}). With a person there, the guide goes on, and the file the owner picks is recorded with decide.mjs --read-from FILE`,
+      `--design-file lays the foundation of a new repository: give it where the route is new (here it is ${planned.route.name}). On a repository set up already, the file the owner picks is recorded with decide.mjs --read-from FILE`,
       USAGE,
     );
   }

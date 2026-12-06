@@ -963,8 +963,9 @@ pushed.
 
 ## Not a ledger: the line at the start of a session
 
-The plugin has one hook (spec 0016, answer 12), declared in `hooks/hooks.json` for the start of a
-session: it runs `scripts/session-line.mjs`, which prints at most one line, and only when something
+The plugin's hooks are declared in `hooks/hooks.json`: one at the start of a session, and two
+before a tool runs, the brief read first and the guard of the setup (below). The hook at the start
+of a session (spec 0016, answer 12) runs `scripts/session-line.mjs`, which prints at most one line, and only when something
 about the family's core waits in the repository the session opened: the core moved ahead of the
 pin, a question about the core waits on the owner, or a locked answer is held otherwise with no
 exception. In every other case it prints nothing: a repository of no family, a folder that is no
@@ -976,6 +977,61 @@ A repository that left its family is recorded among those that said no, by its m
 the day and `how: "left"`: it is not asked at once whether it is of a family, and joins one again
 with `core --join`. The core it left stays on the list. A list that cannot be read is left as it
 is, and the repository leaves all the same.
+
+## Not a ledger: the setup's commit
+
+The setup has a fixed result (spec 0030): what it writes is a function of its inputs, and its one
+commit says which. `init` prints them under `inputs:`, twelve lines of `key: value` in this order:
+`plugin`, `base` (the commit it started from), `route`, `person` (whether someone is there),
+`skills`, `servers`, `design-file` (with its hash), `registry` (the registries and the names of the
+variables that keep their keys, never a key), `check`, `default-branch`, `on` (the day) and
+`answers` (the owner's answers on the sheet); an input not used says `none`. Five flags give what the
+repository cannot say: `--registry NAME=URL` and `--registry-key NAME=VARIABLE` (the registry
+written into `components.json` by the command, the key as `Bearer ${VARIABLE}`; an address with a
+name and password or a query string is refused, since it may carry a key), `--check "<command>"`
+where the repository declares no check (each part between `&&` runs on its own from the root, so a
+part that changes the folder, `cd`, is refused), `--default-branch NAME` where the remote does not
+say, and `--abandon`. `--finish` and `--abandon` run on the root the setup runs on: from a folder
+inside it they are refused, and the refusal names `--target <root>`. On a repository whose copy of the tool is older, `init` runs `upgrade`
+first, then the setup.
+
+**The setup runs the repository's code.** Besides the read-only probes the plug files list, `init`
+runs the command printed under `check`, and nothing else: once before it writes anything (BASE),
+and again in `--finish` before it commits. At BASE the setup stops only where every part of the
+check is red, or a part cannot run at all (a package or a command missing); a part red at BASE
+while others are green is named (`red at base`) and does not stop it, nor does a part red then
+green on the same tree (`flaky`). In `--finish` a part green at BASE and red now, run twice, stops
+the commit. A file the check itself writes, at BASE or in any run of `--finish`, is left out of the
+commit (`written by the check, left out`), and a later `--finish` leaves it out too. It still
+installs nothing, signs in nowhere and pushes nothing.
+
+The commit `init --finish` makes has this shape: the first line `chore: set up the design system
+with design-assembly <version>`, a blank line, `inputs:` and the lines of the inputs, then
+`checked: <parts>` where a check ran, then three trailers: `Design-Assembly-Inputs: <hash>` (16 hex of the inputs),
+`Design-Assembly-Start: <branch | detached at <sha>>` and `Design-Assembly-Tree: <tree>`, the tree
+the commit carries. No line is longer than 100 characters, as common commit linters take a body: a
+longer input goes on in lines indented by four spaces under it (the hash is of the lines unbroken).
+The repository's hooks run on the commit, none skipped. A hook that refuses it leaves nothing
+committed, HEAD where the setup started (the setup's branch, made for the commit, is taken away
+again) and the setup open. A hook that changes a file of the setup as the commit is made would
+leave a commit whose tree is not its trailer's: the commit is taken back, the files stay staged as
+the hook left them, the setup stays open, and `--finish` run again commits once the hook leaves
+the files as they are (a formatter settles them the first time). Only the commit this run made is
+taken back, and only while HEAD is it; and `--finish` on a stale journal (HEAD moved since the setup
+opened) refuses before it commits, so no commit of the person's leaves the branch. `init --abandon` puts back every file of a setup still open as it was at BASE
+and takes away what the setup added; once the commit is made, it leaves the setup's branch for the
+one it started from, or makes a commit that undoes it, which carries `Design-Assembly-Abandoned:
+<the setup's commit>`.
+
+`status` reads the mark: a line `setup:` says `kept` (the tree of the setup's commit is the one
+the trailer names), `changed after the setup` with the files, or `abandoned`, and a journal of a
+setup still open or stale says so; `--json` has the same under `setup`, with `state`, `commit`,
+`files` and `journal`. While the setup is open, the guard of the setup (`scripts/setup-guard.mjs`,
+declared in `hooks/hooks.json` before a tool runs) stops an edit of a file of the repository, a
+commit, reset, rebase or new branch made by hand and a write into `design/` by a redirection, each
+with the command of the plugin that does it and the way out, `init --abandon --target <root>`;
+once HEAD is the setup's commit it stops an amend or a reset that moves it (one that names another
+commit and no path), and lets `git reset`, `git reset --hard` and a reset of paths go on.
 
 ## Not a ledger: the waiting list
 

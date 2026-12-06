@@ -1333,9 +1333,9 @@
       "items": [
         {
           "id": "27.1",
-          "state": "doing",
+          "state": "done",
           "what": "Đề bài: thiết lập là một lệnh có kết quả định sẵn; phiên chỉ trả lời câu hỏi, không tự ứng biến: không amend, không gỡ khối, không để tệp ngoài commit, không ghi lời đáp đứng tên chủ repo khi chủ repo chưa đáp",
-          "ref": "Đề bài wiki/specs/0030-setup-has-a-fixed-result.md, chủ repo duyệt ngày 2026-12-06: «Duyệt», đáp câu «Duyệt đề bài 0030 với các điều máy chọn M1–M8?» (docs/trials/stage-27-1-spec-sheet.md); PR 298. Lời duyệt nhận năm chỗ đổi hợp đồng của plugin và tám điều máy chọn M1–M8, không gạch điều nào. Mã của đề bài là PR thứ nhất của mục này (mục «Plan» của đề bài); mục xong khi PR ấy gộp. Có mục «Charter fit». Đầu vào: nhóm gác lại «Lần dùng đầu» và «Repo khác kiểu» của giai đoạn 26, mục 7 điểm 3 của docs/trials/stage-26-report.md. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Đề bài wiki/specs/0030-setup-has-a-fixed-result.md, chủ repo duyệt ngày 2026-12-06: «Duyệt», đáp câu «Duyệt đề bài 0030 với các điều máy chọn M1–M8?» (docs/trials/stage-27-1-spec-sheet.md); PR 298. Lời duyệt nhận năm chỗ đổi hợp đồng của plugin và tám điều máy chọn M1–M8, không gạch điều nào. Mã của đề bài là PR thứ nhất của mục này (mục «Plan» của đề bài); mục xong khi PR ấy gộp. Có mục «Charter fit». Đầu vào: nhóm gác lại «Lần dùng đầu» và «Repo khác kiểu» của giai đoạn 26, mục 7 điểm 3 của docs/trials/stage-26-report.md. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Mã của đề bài: PR 300, plugin 0.127.0; quyết định wiki/decisions/0181-the-setup-has-a-fixed-result.md; mười một bài của bốn tệp kiểm mới xanh."
         },
         {
           "id": "27.2",
@@ -1633,42 +1633,7 @@
     },
     {
       "on": "2026-12-02",
-      "what": "Lệnh font-source không viết được dòng sổ nguồn cho một phông mà bộ nạp phông của bản dựng tải từ máy chủ phông Google lúc dựng (ví dụ Inter của onehub-inventory): lệnh chỉ nhận một gói mà lockfile khoá (--package) hay tệp phông có trong repo (--files), và phông ấy không là cả hai, nên không có gì để băm hay ghim bản. Thấy khi làm bring-in đọc phông từ lời gọi của bộ nạp (plugin 0.111.0): nay bring-in so được họ phông ấy với Figma, nhưng sổ nguồn vẫn không giữ được nó.",
-      "stage": 27,
-      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 20 cần; cách ghim một phông tải lúc dựng (ghim theo tên và trục, hay chép tệp vào repo) là việc thiết kế của sổ nguồn, cần lời chủ repo, không chen vào PR sửa bring-in. Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "breadth"
-    },
-    {
-      "on": "2026-12-02",
-      "what": "Init không cho thấy đích đến và lộ trình: bản nháp của scripts/init.mjs in tuyến, các tệp sẽ ghi, phích và việc cần người, nhưng không nói repo đang ở bậc nào, phiên thiết lập đưa nó tới bậc nào, và anh phải xuất hiện ở mấy chỗ với bao nhiêu câu. Thang bậc đã có ở references/tiers.json và chỉ audit đọc; phần sửa tái dùng phép tính bậc của audit, không viết luật thứ hai.",
-      "stage": 27,
-      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
-    },
-    {
-      "on": "2026-12-02",
-      "what": "Không hỏi người dùng về licence, ở bất kỳ đâu: lời chủ repo ngày 2026-12-02, «Ý tôi là không nên hỏi licence làm phức tạp người dùng?», nói rõ ý của phản hồi lần dùng đầu. Hôm nay plugin hỏi ở bốn chỗ: licence của phông (skills/new/SKILL.md, «Ask the licence now»); licence của bộ biểu tượng khi gói không nêu hay biểu tượng là tệp (skills/adopt/SKILL.md, dòng icon-set-licence; skills/new/SKILL.md, «next: write the licence»); lời cho phép chuyển một khối của nguồn ngoài sang repo khác trong họ (skills/core/SKILL.md, --licence-allows); và cổng giữ rằng licence của một dòng sổ nguồn đã được người viết (templates/tools/design-assembly/sources-ledger.mjs, giới hạn font-licence-is-words). Nối tiếp tiền lệ ngày 2026-11-28 (logo là tài sản của repo như mã, bộ biểu tượng dùng licence của gói). Hướng sửa, là cách đọc của máy, chưa phải lời chủ repo: máy đọc licence mà gói nêu, ghi «không nêu» khi không có, không hỏi ai, và cổng không đỏ vì thiếu một câu licence của người; khối nguồn ngoài thì giữ hay bỏ lời cho phép là việc cần lời chủ repo ở đề bài.",
-      "stage": 27,
-      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
-    },
-    {
-      "on": "2026-12-02",
-      "what": "Hướng dẫn thiết lập hỏi những câu kiểu quản trị mà chủ repo thấy lạc mục đích của plugin (giúp Claude Code làm tốt nhất, người đứng biên): bước 13 «The system itself» của skills/new/SKILL.md (thứ tự phần của mã, sổ escapes, tier-direction) và câu repo-declares của init. Hướng sửa: câu dễ đổi lại thì tự chọn rồi khai, theo cơ chế hai của đề bài 0024. Câu nào chủ repo nhận ra là «governance» chưa được xác nhận.",
-      "stage": 27,
-      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
-    },
-    {
-      "on": "2026-12-02",
       "what": "Thiết lập bị chẻ thành nhiều lượt commit, và ở repo có hạng T3 thì mỗi lượt kéo theo một vòng nghiệm thu dài: bước Finish của new bảo «Offer one commit» rồi theo luật xong việc của repo (skills/new/SKILL.md, mục 7), và đường thiết lập có ít nhất ba lượt «chạy, chủ repo đáp ở decide, chạy lại» (repo-declares của init, câu chọn phích, câu bộ biểu tượng hay logo). Plugin không đổi được hạng của repo kia; hướng sửa là cả thiết lập thành một nhánh, một commit, một vòng nghiệm thu ở cuối, và bản nháp của init nói trước điều ấy.",
-      "stage": 27,
-      "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
-    },
-    {
-      "on": "2026-12-02",
-      "what": "Đã chọn một phích ngoài cho một ổ mà khi dựng vẫn phải nhắc tên skill bằng lời: trang luật .claude/rules/design-assembly.md mà scripts/apply.mjs viết và brief không đọc dòng plug-<socket> của sổ quyết định, nên người dựng không được nhắc thì không gọi skill đã chọn. Là giới hạn đang mở screen-build-plug-reached-only-when-told (mức medium) và plugs-fallback-read-by-the-review-route-only; lỗi của plugin này, không của plugin ngoài. Hướng sửa: trang luật ghi «ở ổ X dùng skill Y» từ sổ, kèm một phép kiểm bản dựng đã gọi nó. Đi sau mục 22.2, vì cùng đoạn trang luật.",
       "stage": 27,
       "why_not_now": "Không dòng «xong khi» nào của giai đoạn 22 cần; đề bài 0024 để init, plugs và hướng dẫn new ngoài phạm vi. Chủ repo chọn gác lại ngày 2026-12-02 («Ghi vào gác lại», đáp câu «Ghi bốn phát hiện vào mục gác lại của plan.json?»). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
       "group": "first-run"
@@ -1710,24 +1675,10 @@
     },
     {
       "on": "2026-12-03",
-      "what": "Tuyến new dừng ở bản nháp blueprint khi không ai duyệt, nên nhánh P không có nền: ca b không áp nền từ tệp .fig (màn P xám mặc định trong khi người dựng C tự áp), ca a phải tự chạy adopt --starter.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo mốc đã ghi số và khai cách ghi ở tệp lượt đo; sửa trước lượt đo lại của 26.6, để mốc và lượt đo lại đo bằng cùng một bộ đếm. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: thiết lập P của ca a và b. Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
-    },
-    {
-      "on": "2026-12-03",
       "what": "Plugin từ chối danh sách đã khai (chosen-*.json) khi kho chưa có screens.yaml, nên ở repo nhiều gói người dựng chỉ khai được trong lời đáp cuối. Là lỗi của plugin, phần còn lại của mục gác lại về monorepo mà mục 26.6 sửa ở công cụ đo.",
       "stage": 27,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: công cụ đo đọc được lời đáp cuối, và người soát gạch điều đã khai từ đó. Thấy ở lượt đo mốc 26.4 ngày 2026-12-03: ca c (CRM), lời đáp cuối của người dựng P (build-c-campaign-sheet-P.json). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
       "group": "breadth"
-    },
-    {
-      "on": "2026-12-04",
-      "what": "D1 đếm khối TypedTable mà thiết lập đặt làm khung trang list là linh kiện thứ hai của nhu cầu bảng, trong khi màn mẫu /example của chính thiết lập vẫn dùng Table mà trang list cấm ngoài khung: số đúng theo định nghĩa, nhưng gốc ở thiết lập của plugin, không ở người dựng.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: nhánh P của ca a, b, e (review.md, mục 3). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
     },
     {
       "on": "2026-12-04",
@@ -1745,13 +1696,6 @@
     },
     {
       "on": "2026-12-04",
-      "what": "Thiết lập v0.122.0 để make check đỏ ở sàn: init viết src/components/ui/sonner.tsx, src/lib/notify.ts, tests/notify.test.tsx mà package.json không có gói sonner (init không cài), ca b còn 7 kiểm trình duyệt của màn mẫu /example đỏ, ca e tệp kiểm chưa qua Prettier; người dựng P màn đầu tự sửa, chi phí nằm trong token màn đầu.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca a, b, e (notes.md của từng ca). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
-    },
-    {
-      "on": "2026-12-04",
       "what": "init.mjs chỉ tìm src/index.css nên trả «route: nothing» trên monorepo; phiên thiết lập chạy thẳng adopt.mjs --starter --declare, init --finish không có gì để commit, phiên tự commit và tự nới .oxlintrc.json cho tools/design-assembly.",
       "stage": 27,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca c (notes.md của ca c). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
@@ -1762,13 +1706,6 @@
       "what": "init --finish chỉ commit tệp thiết lập tự ghi: components.json (dòng @reui) mà tuyến new khai nằm ngoài commit, người chạy commit hộ.",
       "stage": 27,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca b (notes.md của ca b). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
-    },
-    {
-      "on": "2026-12-04",
-      "what": "Plugin không bắt mâu thuẫn giữa dòng cấu trúc \"*\" × view nói dialog (lời chủ repo) và patterns.record_panel: beside mà thiết lập tự chọn ở design/blueprint.json; make design-assembly xanh, tờ quyết không có câu nào, người dựng P màn đầu tự đổi thành over và ghi là chưa ai xác nhận.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun.json). Thấy ở lượt đo lại 26.6 ngày 2026-12-04: ca a, b (notes.md của ca a, b). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
       "group": "first-run"
     },
     {
@@ -1801,24 +1738,10 @@
     },
     {
       "on": "2026-12-04",
-      "what": "Plugin: mặc định «hàng rõ hơn» viết height: 2.75rem thẳng vào src/index.css, không qua token, ở ca a và e, và không viết gì ở ca b; trang design/patterns/record-sheet.md vẫn nói beside khi blueprint là over; structure-record để bước guide cho người gọi.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: ca a, b, e (review.md, mục 4; notes.md của ca a, b). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
-    },
-    {
-      "on": "2026-12-04",
       "what": "Tệp settings của người dựng chỉ cấm thư mục cache của bản plugin 0.82.0; bản ấy ở thư mục marketplaces của bộ cài plugin vẫn với tới, và Bash find liệt kê được: người dựng P ca d đã chạy decide.mjs --ask của nó.",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: d-contacts P (review.md, mục 5; notes.md của ca d).",
       "group": "small"
-    },
-    {
-      "on": "2026-12-04",
-      "what": "Thiết lập ghi lời đáp đứng tên chủ repo khi chủ repo chưa đáp: bốn giá trị nền đọc từ tệp .fig thành «chủ repo chọn» ở dòng source-color, dựa vào chữ đề.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-04-rerun-267.json). Thấy ở lượt đo lại 26.7 ngày 2026-12-04: ca b (review.md, mục 6). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
     },
     {
       "on": "2026-12-04",
@@ -1861,20 +1784,6 @@
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca d, thiết lập P và d-contacts P (review.md điểm 8, L14; notes.md của ca d).",
       "group": "small"
-    },
-    {
-      "on": "2026-12-05",
-      "what": "Trên đường .fig, thiết lập để make check đỏ: tương phản nút chính khi rê chuột 4.49:1 ở /example (sáng và tối), và không xếp câu chờ nào; người dựng màn đầu phải sửa. C4 không có ô cho «thiết lập để cổng đỏ».",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca b, ứng dụng mẫu có Figma (review.md điểm 4; notes.md của ca b, mục 3). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
-    },
-    {
-      "on": "2026-12-05",
-      "what": "Ở CRM, phiên thiết lập amend commit của init --finish và gỡ khối độ dài khỏi globals.css, trong khi trang luật và design/defaults.json vẫn nêu --list-row, --focus-ring-width mà không stylesheet nào khai; vòng tiêu điểm ở timeline-entry.tsx:120 có lẽ không hiện, và cổng vẫn xanh.",
-      "stage": 27,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca c, CRM (review.md điểm 6; notes.md của ca c, mục 3). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
-      "group": "first-run"
     },
     {
       "on": "2026-12-05",

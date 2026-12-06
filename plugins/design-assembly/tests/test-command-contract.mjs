@@ -172,7 +172,12 @@ const COMMANDS = [
         real: EXIT.done,
         why: "what to declare is declared, not asked (spec 0028), and no card waits",
       },
-      { on: "older", exit: EXIT.work, real: EXIT.work, why: "an older copy: upgrade is the route" },
+      {
+        on: "older",
+        exit: EXIT.done,
+        real: EXIT.done,
+        why: "an older copy: init runs the upgrade first (spec 0030), and no card waits",
+      },
     ],
   },
 ];

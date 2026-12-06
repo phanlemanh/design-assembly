@@ -1,0 +1,96 @@
+# Plan item 27.1 (spec 0030, the setup has a fixed result): the red run of its four new test files, on plugin 0.126.0 before any code
+# git fe8b78c; command: node --test plugins/design-assembly/tests/test-setup-fixed-result.mjs plugins/design-assembly/tests/test-setup-by-commands.mjs plugins/design-assembly/tests/test-setup-ends-green.mjs plugins/design-assembly/tests/test-font-at-build.mjs
+# Each test, then for each failing one the first thing it said. Many say first that a flag of the spec is unknown (--check,
+# --registry, --loader): the setup takes none of its new inputs yet. «no answer is written in the owner's name» is green
+# already, as the spec's test plan foresaw (decision 0176 mended it); it keeps that mend.
+
+✖ a font the loader fetches at build has a row of its own: its weights, the loader and its pinned version
+✖ a font the loader fetches whole is written as variable
+✖ a family the code does not take from that loader gets no row
+✖ no step of a setup skill writes by hand
+✖ a registry and the linters' ignores are written by the command
+✖ the setup commit carries its tree and status reads it
+✖ the guard holds while the setup is open, and the way out puts every file back
+✖ the guard after the setup's commit, over a later commit, and on a stale journal
+✖ init --abandon after the commit: back to the branch it started on, or one commit that undoes it
+✔ no answer is written in the owner's name
+✖ the draft names the check and its parts, down to each target with a recipe
+✖ finish runs the repository's check and commits only on green: a part the setup turns red
+✖ finish runs the repository's check: a part red at BASE is named and does not stop it
+✖ finish runs the repository's check: a part red once and green again is flaky, and does not stop it
+✖ a check that cannot run at BASE stops the setup before it writes a file
+✖ what the check writes stays out of the commit, is named, and is not a change from before the setup
+✖ the primary still reads on hover once the browser rounds: #0246ff
+✖ the primary still reads on hover once the browser rounds: #16a34a
+✖ the same inputs give the same commit: an empty floor, a person there
+✖ the same inputs give the same commit: an empty floor, no one there
+✖ the same inputs give the same commit: a floor with a design file
+✖ the same inputs give the same commit: the root of a workspace with values of its own
+✖ the same inputs give the same commit: a repository on an older plugin
+✖ the draft names every input and nothing else changes a file
+✖ a repository with no check, and no --check, stops at the draft
+✖ the cards are the closed list, with a person there and with no one there
+✖ upgrade runs inside init and a red preview writes nothing
+✖ decide --chosen says to bring the tool up first where the copy cannot read the setup's list
+✖ rows of the screens a repository has keep their height
+
+✖ a font the loader fetches at build has a row of its own: its weights, the loader and its pinned version
+    said: design-assembly: --loader is not a flag of this command
+✖ a font the loader fetches whole is written as variable
+    said: design-assembly: --loader is not a flag of this command
+✖ a family the code does not take from that loader gets no row
+    said: The input did not match the regular expression /Roboto/. Input:
+✖ no step of a setup skill writes by hand
+    said: Expected values to be strictly deep-equal:
+✖ a registry and the linters' ignores are written by the command
+    said: design-assembly: --registry is not a flag of this command
+✖ the setup commit carries its tree and status reads it
+    said: Expected "actual" to be strictly unequal to: 2
+✖ the guard holds while the setup is open, and the way out puts every file back
+    said: Expected "actual" to be strictly unequal to: 2
+✖ the guard after the setup's commit, over a later commit, and on a stale journal
+    said: Expected "actual" to be strictly unequal to: 2
+✖ init --abandon after the commit: back to the branch it started on, or one commit that undoes it
+    said: Expected "actual" to be strictly unequal to: 2
+✖ the draft names the check and its parts, down to each target with a recipe
+    said: The input did not match the regular expression /^ {2}check: make check$/m. Input:
+✖ finish runs the repository's check and commits only on green: a part the setup turns red
+    said: destination:
+✖ finish runs the repository's check: a part red at BASE is named and does not stop it
+    said: The input did not match the regular expression /red at base: lint\b/. Input:
+✖ finish runs the repository's check: a part red once and green again is flaky, and does not stop it
+    said: The input did not match the regular expression /flaky: slow\b/. Input:
+✖ a check that cannot run at BASE stops the setup before it writes a file
+    said: destination:
+✖ what the check writes stays out of the commit, is named, and is not a change from before the setup
+    said: The input did not match the regular expression /written by the check, left out: .*test-results\//. Input:
+✖ the primary still reads on hover once the browser rounds: #0246ff
+    said: #0246ff :root hover: 4.4971:1
+✖ the primary still reads on hover once the browser rounds: #16a34a
+    said: #16a34a .dark hover: 4.4835:1
+✖ the same inputs give the same commit: an empty floor, a person there
+    said: design-assembly: --check is not a flag of this command
+✖ the same inputs give the same commit: an empty floor, no one there
+    said: design-assembly: --check is not a flag of this command
+✖ the same inputs give the same commit: a floor with a design file
+    said: design-assembly: --check is not a flag of this command
+✖ the same inputs give the same commit: the root of a workspace with values of its own
+    said: design-assembly: --check is not a flag of this command
+✖ the same inputs give the same commit: a repository on an older plugin
+    said: design-assembly: --check is not a flag of this command
+✖ the draft names every input and nothing else changes a file
+    said: design-assembly: --check is not a flag of this command
+✖ a repository with no check, and no --check, stops at the draft
+    said: destination:
+✖ the cards are the closed list, with a person there and with no one there
+    said: Error: ENOENT: no such file or directory, open '<tmp>/design-assembly-foundation-VAcE70/design/blueprint.json'
+✖ upgrade runs inside init and a red preview writes nothing
+    said: design-assembly: --check is not a flag of this command
+✖ decide --chosen says to bring the tool up first where the copy cannot read the setup's list
+    said: declared: chosen-setup-1, written to design/waiting/chosen-setup-1.json
+✖ rows of the screens a repository has keep their height
+    said: The input did not match the regular expression /--list-row auto/. Input:
+
+ℹ tests 29
+ℹ pass 1
+ℹ fail 28

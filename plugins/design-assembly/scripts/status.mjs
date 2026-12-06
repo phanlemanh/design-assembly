@@ -66,6 +66,8 @@ import { readStructure } from "../templates/tools/design-assembly/screen-ledger.
 import { memberLines, memberStatus, readMember } from "./core-marks.mjs";
 import { graduationLine, graduationsCopied, graduationsIn } from "./core-graduate.mjs";
 import { coreQuestionId, movedLines, movedOf } from "./core-moved.mjs";
+import { openSetup } from "./setup-journal.mjs";
+import { setupState, setupStateLines } from "./setup-marks.mjs";
 import {
   SEEN_DECISION,
   SEEN_TEST,
@@ -827,6 +829,8 @@ export function fullStatus(root) {
     ...resultOf(read, [...read.waiting, ...listed.map(fromList)]),
     ...(kinds ? { choice_kinds: kinds } : {}),
     ...aliveCounts(root),
+    // The setup's commit and journal (spec 0030): kept, changed after it, or abandoned.
+    setup: setupState(root, openSetup(root)),
   };
 }
 
@@ -945,6 +949,9 @@ export function report(result) {
     ...result.rhythms.map((rhythm) => `  ${rhythm.name}: ${rhythm.says}`),
     "",
   ];
+  // Where the setup's commit stands (spec 0030, mechanism 4), where the command read it.
+  const setup = setupStateLines(result.setup);
+  if (setup.length > 0) lines.push(...setup, "");
   if (result.core) lines.push(...memberLines(result.core), ...movedLines(result.core.moved), "");
   if (waiting.length === 0) {
     lines.push("waiting on the owner: nothing in the ledgers or the waiting list");
