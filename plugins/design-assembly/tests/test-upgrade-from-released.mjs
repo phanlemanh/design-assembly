@@ -123,7 +123,7 @@ for (const entry of STANDING) {
       imported,
     );
     const now = valuesOf(dir);
-    for (const [name, value] of Object.entries(values)) assert.equal(now[name], value, name);
+    for (const [name, value] of Object.entries(values)) assert.deepEqual(now[name], value, name);
   });
 
   test(`a skill newer than the tool of ${from}: decide says to bring the tool up first with init, and writes nothing`, () => {

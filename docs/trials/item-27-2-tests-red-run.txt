@@ -1,0 +1,33 @@
+# Plan item 27.2 (spec 0030, upgrade from a released version): the red run of its new test file, on plugin 0.127.0 before any code
+# git 09bdba0 (the tests alone, on top of origin/main 27b61df); command: node --test plugins/design-assembly/tests/test-upgrade-from-released.mjs
+# Each test, then for each failing one the first thing it said. The two tests that say the repository stands on its release
+# as that release left it are green by design: they hold that the fixture is faithful. The skill older than the tool is
+# green already: every command of the plugin has stopped on a later stamp since 0.123.0 (olderThanStamp); the test keeps it.
+
+✔ the repository stands on 0.76.0 (Inventory) as that release left it, its gate green
+✖ upgrading from 0.76.0 (Inventory) ends with the gate green and the repository's values kept
+✖ a skill newer than the tool of 0.76.0 (Inventory): decide says to bring the tool up first with init, and writes nothing
+✔ the repository stands on 0.112.0 (Inventory) as that release left it, its gate green
+✖ upgrading from 0.112.0 (Inventory) ends with the gate green and the repository's values kept
+✖ a skill newer than the tool of 0.112.0 (Inventory): decide says to bring the tool up first with init, and writes nothing
+✔ a skill older than the tool: every command that writes says the plugin is older, and writes nothing
+
+tests 7, pass 3, fail 4
+
+✖ upgrading from 0.76.0 (Inventory) ends with the gate green and the repository's values kept
+  the upgrade's preview, gate.problems:
+  color-contrast: cannot read --destructive and --background in :root; cannot read --destructive and --background in .dark
+  design-tokens: design/tokens.json is not what src/app/globals.css gives (color.chart-5 is not in the stylesheet; color.chart-4 is not in the stylesheet; color.chart-3 is not in the stylesheet; and 3 more): the stylesheet is where a value changes, so run make design-tokens to write the file again from the stylesheet
+
+✖ a skill newer than the tool of 0.76.0 (Inventory): decide says to bring the tool up first with init, and writes nothing
+  decide --ask: asked: decision-primary-action, written to design/waiting/decision-primary-action.json (exit 1, not 2)
+
+✖ upgrading from 0.112.0 (Inventory) ends with the gate green and the repository's values kept
+  the upgrade's preview, gate.problems: the same two lines as from 0.76.0
+
+✖ a skill newer than the tool of 0.112.0 (Inventory): decide says to bring the tool up first with init, and writes nothing
+  decide --ask: asked: decision-primary-action, written to design/waiting/decision-primary-action.json (exit 1, not 2)
+
+# The same repository at 0.76.0 previewed by the plugins of 0.124.0, 0.125.0 and 0.126.0 (each taken whole from the commit
+# whose trees releases.json records): 0.124.0 green, 0.125.0 and 0.126.0 red with the two lines above. 0.125.0 is where
+# upgrade began to write the lengths block into the stylesheet.

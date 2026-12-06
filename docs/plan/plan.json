@@ -1339,9 +1339,9 @@
         },
         {
           "id": "27.2",
-          "state": "todo",
+          "state": "done",
           "what": "Nâng từ bản cũ: một bộ thử nâng từ mỗi bản đã phát hành mà một repo thật đang đứng (0.76.0 trở đi) lên bản mới, cổng phải xanh; kỹ năng và cổng lệch bản thì một bên nói rõ, không ghi tệp mà bên kia không đọc được",
-          "ref": "Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Bài kiểm đỏ trước khi có mã (commit riêng, docs/trials/item-27-2-tests-red-run.txt). PR 301, plugin 0.128.0; quyết định wiki/decisions/0182-upgrade-from-a-released-version.md. Bộ thử plugins/design-assembly/tests/test-upgrade-from-released.mjs dựng repo ở 0.76.0 và 0.112.0, hai bản Inventory đang đứng (kê ở tests/helpers/released-repos.json), từ lịch sử của kho này: init nâng lên bản mới, cổng xanh, một commit, giá trị giữ nguyên; decide --ask và --chosen trên repo ở bản cũ nói nâng trước bằng init và không ghi gì; plugin cũ hơn bản của repo nói mình cũ hơn và không ghi gì. Bảy bài xanh. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
         {
           "id": "27.3",
@@ -1777,13 +1777,6 @@
       "stage": 27,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca d, Inventory (review.md điểm 8; notes.md của ca d, mục 3). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
       "group": "first-run"
-    },
-    {
-      "on": "2026-12-05",
-      "what": "Lệch bản: decide --chosen của plugin 0.126.0 viết một tệp mà cổng cũ hơn của repo (0.76.0) không đọc được, nên make check đỏ; phiên xoá tệp và viết tay câu hỏi thay.",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca d, thiết lập P và d-contacts P (review.md điểm 8, L14; notes.md của ca d).",
-      "group": "small"
     },
     {
       "on": "2026-12-05",
