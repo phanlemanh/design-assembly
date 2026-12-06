@@ -1,6 +1,6 @@
 ---
 type: spec
-title: Lời chủ repo đi đúng kênh — lời đáp mang chữ ký của chủ repo, câu hỏi chỉ ở hàng chờ
+title: Lời chủ repo đi đúng kênh — lời đáp qua lệnh có dấu, chữ ký là lớp anh tự bật, câu hỏi chỉ ở hàng chờ
 status: draft
 tier: 1
 links:
@@ -35,18 +35,20 @@ sources:
   - plugins/design-assembly/templates/tools/design-assembly/owner-calls.mjs
   - "kế hoạch bản 1, giai đoạn 24 «Kênh lời đáp không giả được» (git show c03cb0d^:docs/plan/plan.json)"
   - "chủ repo, 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (1a đến 5a)"
+  - "lượt soát độc lập PR 307, 2026-12-06: chặn bản đầu (một lớp chữ ký bắt buộc), đề nghị hai lớp"
 ---
 
 # 0031 Lời chủ repo đi đúng kênh
 
-Máy viết ngày 2026-12-06 cho mục 28.1. Bản nháp, chờ chủ repo duyệt ([tờ duyệt](../../docs/trials/stage-28-1-spec-sheet.md)).
-Mục này gồm mục 24.1 của kế hoạch bản 1 («Đề bài: một kênh mang lời của chủ repo mà tác tử không viết được»).
+Máy viết ngày 2026-12-06 cho mục 28.1, sửa cùng ngày sau lượt soát độc lập của PR 307. Bản nháp, chờ chủ repo duyệt
+([tờ duyệt](../../docs/trials/stage-28-1-spec-sheet.md)). Mục này gồm mục 24.1 của kế hoạch bản 1 («Đề bài: một kênh
+mang lời của chủ repo mà tác tử không viết được»).
 
 ## Intent
 
-Giai đoạn 28 có hai việc. **Lời đáp** của chủ repo đi qua một kênh mà tác tử không viết được, và cổng từ chối mọi lời đáp
-không qua kênh ấy. **Câu hỏi** gửi chủ repo chỉ có một chỗ, hàng chờ `design/waiting/`, và cổng đỏ khi một nhánh viết câu
-hỏi ở chỗ khác.
+Giai đoạn 28 có hai việc. **Lời đáp** của chủ repo chỉ vào sổ qua một kênh, và cổng từ chối mọi lời đáp không qua kênh ấy.
+**Câu hỏi** gửi chủ repo chỉ có một chỗ, hàng chờ `design/waiting/`, và cổng đỏ khi một nhánh dựng màn viết câu hỏi ở chỗ
+khác.
 
 ### Hôm nay, theo số đo
 
@@ -80,152 +82,226 @@ thấy câu nào trong số ấy. Ở lượt 27.4, rào của đề bài 0030 g
 
 Tác tử chạy trên máy anh, dưới tài khoản máy của anh, với `git` và `gh` của anh. Mọi tệp anh đọc được thì nó đọc và viết
 được; mọi việc tài khoản GitHub của anh làm được thì nó làm được bằng `gh`. Nên không phần mềm nào trên máy ấy tự phân biệt
-tay anh với tay nó, trừ một thứ nó không có: **anh có mặt**. Một khoá ký chỉ ký khi anh chạm khoá bảo mật hay đặt ngón tay
-lên máy thì tác tử không tự ký được.
+tay anh với tay nó, trừ một thứ nó không có: **anh có mặt**, và **anh đọc**.
 
-| Cách                                                                    | Vì sao không đủ, hay vì sao chọn                                                                                                        |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Lệnh chỉ chạy khi có màn hình gõ (TTY), hay khi thiếu biến `CLAUDECODE` | tác tử giả được màn hình gõ (`script`), xoá được biến, và gõ được vào ô Terminal của anh                                                |
-| Một lượt duyệt, một bình luận, hay commit trên GitHub                   | phiên dùng chính quyền của anh trên GitHub (kế hoạch bản 1 đã nói); commit tạo qua giao diện hay API đều được GitHub ký như nhau        |
-| Commit git do anh ký                                                    | gộp kiểu squash làm lại commit và mất chữ ký của anh; phải cấu hình git của mỗi người ký commit                                         |
-| Rào đọc chữ của lệnh (như cơ chế 5 của 0030)                            | chỉ làm chậm: `node -e` hay một tệp script vẫn lọt                                                                                      |
-| **Chữ ký SSH tách rời trên từng lần đáp** (chọn)                        | chữ ký nằm trong repo, không phụ thuộc cách gộp hay cấu hình git; `ssh-keygen -Y sign`, `-Y verify` có từ OpenSSH 8.1, khoá `sk` từ 8.2 |
+| Cách                                                                    | Vì sao không đủ, hay vì sao chọn                                                                                                 |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Lệnh chỉ chạy khi có màn hình gõ (TTY), hay khi thiếu biến `CLAUDECODE` | tác tử giả được màn hình gõ (`script`), xoá được biến, và gõ được vào ô Terminal của anh                                         |
+| Một lượt duyệt, một bình luận, hay commit trên GitHub                   | phiên dùng chính quyền của anh trên GitHub (kế hoạch bản 1 đã nói); commit tạo qua giao diện hay API đều được GitHub ký như nhau |
+| Commit git do anh ký                                                    | gộp kiểu squash làm lại commit và mất chữ ký của anh; phải cấu hình git của mỗi người ký commit                                  |
+| Rào đọc chữ của lệnh (như cơ chế 5 của 0030)                            | chỉ làm chậm: `node -e` hay một tệp script vẫn lọt                                                                               |
+| **Lời chỉ vào sổ qua lệnh, lệnh để lại dấu** (lớp mặc định)             | không tốn gì của anh; chặn mọi lời viết tay, nhưng không chặn tác tử gọi chính lệnh ấy đứng tên anh                              |
+| **Chữ ký SSH tách rời trên từng lần đáp** (lớp anh tự bật)              | nằm trong repo, không phụ thuộc cách gộp; chỉ thêm được điều lớp mặc định thiếu khi khoá đòi anh chạm và anh đọc trước khi chạm  |
 
-**Điều đề bài này hứa:** từ khi khoá của chủ repo có ở nhánh gốc, không lời đáp nào một nhánh thêm qua được cổng nếu không
-mang chữ ký của khoá ấy (khoá ở nhánh gốc, không ở nhánh) trên đúng những chữ ấy, đúng câu hỏi hay dòng sổ ấy, ở đúng repo
-ấy. **Điều nó không hứa:**
+Nên đề bài có **hai lớp**, cùng một kênh (`design/answers/`). Lớp mặc định chạy ở mọi repo từ bản 0.131.0, không thêm việc
+gì cho anh, và đủ cho dòng «xong khi» một. Lớp ký chỉ chạy ở repo mà anh tự bật bằng cách ghi khoá; từ lúc ấy cổng của repo
+đó đòi chữ ký.
 
-- Khoá ký mà không cần anh có mặt (khoá thường nằm trong `ssh-agent`, không mật khẩu) thì tác tử ký được. Khi ấy đề bài chỉ
-  còn giữ điều mọi ca ở bảng trên cần: lời viết tay, hay viết ngoài lệnh, bị từ chối. `status` nói khoá của repo thuộc
-  loại nào (lựa chọn máy khai M3).
-- Lần ghi khoá đầu tiên: ai đưa khoá đầu lên nhánh gốc thì là chủ. Sau đó đổi khoá phải được khoá ở nhánh gốc ký.
-- Commit thẳng lên nhánh gốc, không qua nhánh: như mọi tường hôm nay, không có gì để so.
-- Anh chạm mà không đọc. `decide` in đúng những dòng sẽ ký ngay trước khi khoá đòi anh chạm.
+|                                                   | Lớp mặc định: dấu của lệnh                                                                                                                          | Lớp ký, khoá thường (không đòi chạm)                                           | Lớp ký, khoá đòi chạm (khoá bảo mật, vân tay qua `sk`)                                                                                                            |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chặn                                              | lời viết tay ở năm chỗ, tệp lời đáp sửa tay, lời cho một câu hỏi đã đổi, lời cũ phát lại                                                            | thêm: lời từ nơi không có khoá (máy CI, người góp khác)                        | thêm: tác tử trên máy anh, **chỉ khi** anh đọc tệp lời đáp trước khi chạm                                                                                         |
+| Không chặn                                        | tác tử gọi `decide --answers --by owner` đứng tên anh (như người chạy ở 26.4, 26.6, 26.7); tác tử tự tính dấu (như `filed`) và viết tệp có dấu đúng | tác tử trên máy anh: `ssh-agent` ký cho nó, hay nó tự gọi `ssh-keygen -Y sign` | anh chạm mà không đọc: tác tử viết tệp lời đáp, dòng `decide` in có thể không tới mắt anh, và tác tử tự gọi `ssh-keygen -Y sign` lúc anh tưởng chạm cho việc khác |
+| Anh làm gì để bật                                 | không gì                                                                                                                                            | tạo khoá; ghi khoá trên một nhánh chỉ có khoá; anh tự gộp nhánh ấy             | như cột bên, cộng một lần chạm khi ghi                                                                                                                            |
+| Mỗi tờ `decide` anh đáp                           | không thêm                                                                                                                                          | không thêm                                                                     | một lần chạm, đúng lúc lệnh của tác tử đang chờ                                                                                                                   |
+| Mỗi `structure-record --said`                     | không thêm                                                                                                                                          | không thêm                                                                     | một lần chạm mỗi lệnh: hàng `"*"` một lần cho mỗi việc (tối đa năm: view, create, edit, remove, attach), hàng riêng của một thực thể thêm một lần mỗi hàng        |
+| Lượt đo cuối 31 (năm ca × hai bản = mười bản sao) | 0                                                                                                                                                   | 0 (bản sao chạy lớp mặc định, M9)                                              | 0 (M9). Gạch M9: mười lần ghi khoá, mười nhánh khoá anh gộp, một lần chạm mỗi tờ ở mỗi bản sao, cộng một lần mỗi lệnh `structure-record`                          |
+
+**Lớp mặc định hứa:** không lời chủ repo nào mà một nhánh thêm hay đổi ở năm chỗ qua được cổng nếu không có, trong một tệp
+lời đáp mà nhánh thêm, một entry cho đúng chỗ ấy, đúng câu hỏi hay dòng sổ ấy, đúng những chữ ấy, với dấu đúng; và entry ấy là
+lời mới nhất cho chỗ ấy. **Lớp ký hứa thêm**, khi khoá có ở nhánh gốc: tệp ấy mang chữ ký của một khoá ở nhánh gốc (không ở
+nhánh), trên đúng các byte ấy, với mã repo ấy.
+
+**Điều đề bài không hứa:**
+
+- Ở lớp mặc định, tác tử gọi `decide` hay `structure-record --said` đứng tên anh, hay tự tính dấu. Lớp này chặn lời viết
+  tay, không chặn lời viết qua lệnh.
+- Ở lớp ký với khoá thường, như trên: khoá ký không cần anh thì tác tử ký được. Với khoá đòi chạm, chỉ khoá ấy cộng với anh đọc
+  các dòng trong tệp lời đáp rồi mới chạm là chặn được; `decide` in đường dẫn tệp và các dòng, nhưng không gì bảo đảm anh thấy
+  chúng. `status` nói khoá thuộc loại nào (M3).
+- Lần ghi khoá đầu tiên: ai đưa khoá đầu lên nhánh gốc thì là chủ.
+- Mã repo ngẫu nhiên viết lúc ghi khoá đi theo mọi bản sao của repo: một lời ký trong bản sao dùng cùng khoá thì đúng cả ở
+  repo gốc. Công cụ bản sao của kho này (`tools/scoreboard_case_copies.mjs`) bỏ `design/owner-keys` ở gốc bản sao, nên bản sao
+  của lượt đo chạy lớp mặc định (M9); người tự sao một repo có khoá để thử thì ghi khoá riêng cho bản sao.
+- Một nhánh sửa bản chép công cụ của cổng (`tools/design-assembly/*.mjs`) hay bước CI thì cổng nói gì cũng được: CI chạy bản
+  chép của chính nhánh, và cổng không đọc `design/tool-stamp.json` (`checks.md`, mục «The tool stamp»). `status`, chạy từ
+  plugin chứ không từ bản chép, đã nói khi bản chép không còn là công cụ của một bản phát hành; dòng `answers:` của nó nhắc lại
+  điều ấy (cơ chế 6). Không lớp nào sửa được điều này trên một máy.
+- Lời commit thẳng lên nhánh gốc, không qua nhánh: như mọi tường hôm nay, không có gì để so.
 
 Máy này có OpenSSH 10.2 và `/usr/lib/ssh-keychain.dylib` của macOS, nên một khoá kiểu `sk` giữ trong chip bảo mật của máy
-là có thể. Máy chưa thử tạo khoá như thế: tạo khoá là việc của anh, và mục 28.2 thử cơ chế bằng khoá bỏ đi của bài kiểm.
+là có thể. Máy chưa thử tạo khoá như thế: tạo khoá là việc của anh, và mục 28.2 thử lớp ký bằng khoá bỏ đi của bài kiểm.
 
 ### Cách làm: bảy cơ chế
 
-1. **Kênh lời đáp** (tiêu chí 1, 2). Mỗi lần chủ repo đáp là một tệp `design/answers/<ngày>-<n>.json` với `by`, `on` và
-   `entries`; mỗi entry có `where` (chỗ lời ấy đi tới: `decision:<id>`, `waiting:<id>`, `structure:<thực thể>/<việc>`,
-   `escape:<ngày> <vài chữ đầu>`, `blueprint:<khoá>`), `of` (mã băm của điều được đáp: dấu `filed` của câu hỏi, hay các khoá
-   của dòng sổ trừ ghi chú), `answer` (`keep`, `refuse` hay `other`) và `said`, lời anh nói, nguyên văn. Tệp có `repo`, mã
-   của commit gốc đầu tiên của repo, để một lời không chép được sang repo khác. Cạnh nó là `<cùng tên>.json.sig`, chữ ký
-   SSH trên đúng các byte của tệp, không gian tên `design-assembly-answer`. Tệp không bao giờ bị sửa; đáp lại là một tệp
-   mới. Câu hỏi hay dòng sổ đổi sau lời đáp thì `of` không còn khớp, và lời ấy không còn là lời đáp của nó.
-2. **Khoá của chủ repo** (tiêu chí 3). `design/owner-keys`, theo khuôn `allowed_signers` của OpenSSH: mỗi dòng một người
-   (tên ở `by`) và khoá công khai của họ. Tệp nằm cạnh `design/` mà plugin đã dùng cho repo ấy (ở CRM: gốc workspace). Chỉ
-   `decide --owner-key <tệp khoá công khai>` viết nó. Lần đầu, tệp được chính khoá ấy ký (`design/owner-keys.sig`), để
-   chứng người ghi giữ khoá. Mỗi lần đổi sau đó (thêm người, thay khoá) phải được một khoá có trong bản ở nhánh gốc ký. Cổng
-   chỉ kiểm chữ ký lời đáp bằng khoá ở nhánh gốc, nên một nhánh thêm hay đổi khoá không mang được lời đáp nào: ghi khoá là
-   một nhánh riêng, chỉ có khoá. Lời đã có ở nhánh gốc trước khi có khoá được nhận như hôm nay, không ký lại (M4).
-3. **`decide` ký** (tiêu chí 1, 2, 5). `decide --answers FILE` in các entry sẽ ký, gọi `ssh-keygen -Y sign` với khoá có
-   tên ở `--by` trong `design/owner-keys`, rồi mới ghi lời vào sổ, hàng chờ, sổ lỗi lọt, sổ cấu trúc, như hôm nay. Ký không
-   được (repo chưa có khoá, không có khoá ấy trên máy, anh không chạm, ký ra mà kiểm không qua) thì không ghi tệp nào, kết 2,
-   và câu hỏi vẫn chờ. `structure-record --said`, lối delivery-loop đưa lời anh ở cổng phạm vi, ký y như thế.
-4. **Cổng đọc lời qua kênh** (tiêu chí 1 đến 4). Phép kiểm `decision-sheet` có thêm một phần: mọi lời chủ repo mà nhánh
-   thêm hay đổi, ở năm chỗ đã kể (danh sách đóng), phải khớp một entry đã ký bằng khoá ở nhánh gốc: cùng chỗ, cùng `of`,
-   cùng ngày, cùng lời, cùng repo; người là người ký (sổ cấu trúc không ghi tên người). Không khớp, chữ ký sai, tệp sửa sau
-   khi ký, hay ký bằng khoá không có ở nhánh gốc: đỏ, nêu chỗ ấy. Lời đã có ở nhánh gốc không đỏ. Phần này so với nhánh gốc
-   như các tường hôm nay, kể cả cách chúng lấy thêm lịch sử ở bản nông của CI (`checks.md`, mục chung của `owner-calls` và
-   `decision-sheet`). `owner-calls` mở tường, `escapes-closed` đóng một dòng, sổ cấu trúc nhận `decided` chỉ trên lời đã
-   khớp. Repo chưa có khoá: không lời nào ghi được (cơ chế 3), và một lời chủ repo mà nhánh thêm thì đỏ.
+Lớp mặc định, ở mọi repo:
+
+1. **Kênh lời đáp** (tiêu chí 1, 2). `decide --answers` và `structure-record --said`, hai lối duy nhất mang lời anh vào sổ,
+   viết mỗi lần đáp thành một tệp `design/answers/<ngày>-<n>.json` với `n`, `by`, `on`, `entries` và `mark`. Mỗi entry có
+   `where` (chỗ lời ấy đi tới: `decision:<id>`, `waiting:<id>`, `structure:<thực thể>/<việc>`, `escape:<ngày> <vài chữ đầu>`,
+   `blueprint:<khoá>`), `of` (mã băm của điều được đáp: dấu `filed` của câu hỏi, hay các khoá của dòng sổ trừ ghi chú),
+   `answer` (`keep`, `refuse` hay `other`) và `said`, lời anh nói, nguyên văn. `mark` là mã băm của các byte còn lại cộng một
+   chữ cố định, như `filed` của 0177. Tệp không bao giờ bị sửa; đáp lại là một tệp mới. Với mỗi chỗ, chỉ entry mới nhất (theo
+   `on`, rồi `n`) là lời đáp; hai tệp cùng `on` và `n` thì đỏ. Lệnh vẫn ghi lời vào sổ, hàng chờ, sổ lỗi lọt, sổ cấu trúc như
+   hôm nay.
+2. **Cổng đọc lời qua kênh** (tiêu chí 1, 2, 5). Phép kiểm `decision-sheet` có thêm một phần: mọi lời chủ repo mà nhánh thêm
+   hay đổi, ở năm chỗ đã kể (danh sách đóng), phải khớp lời mới nhất cho chỗ ấy trong một tệp lời đáp có dấu đúng: cùng `of`,
+   cùng ngày, cùng lời; người là `by` (sổ cấu trúc không ghi tên người). Không khớp, dấu sai, `of` không còn khớp điều được
+   đáp, hay một entry cũ hơn lời đã có: đỏ, nêu chỗ ấy. Lời đã có ở nhánh gốc không đỏ và không bị hỏi lại (M4). Phần này so
+   với nhánh gốc như các tường hôm nay, kể cả cách chúng lấy thêm lịch sử ở bản nông của CI (`checks.md`, mục chung của
+   `owner-calls` và `decision-sheet`). `owner-calls` mở tường, `escapes-closed` đóng một dòng, sổ cấu trúc nhận `decided` chỉ
+   trên lời đã khớp.
+
+Lớp ký, ở repo anh bật (M2, M3):
+
+3. **Khoá của chủ repo** (tiêu chí 3). `design/owner-keys`, theo khuôn `allowed_signers` của OpenSSH: dòng đầu
+   `# design-assembly repo <mã ngẫu nhiên>`, rồi mỗi dòng một người (tên ở `by`) và khoá công khai của họ. Tệp nằm cạnh
+   `design/` mà plugin đã dùng cho repo ấy (ở CRM: gốc workspace). Chỉ `decide --owner-key <tệp khoá công khai>` viết nó, trên
+   một nhánh không mang lời đáp nào. Lần đầu, tệp được chính khoá ấy ký (`design/owner-keys.sig`). Mỗi lần đổi sau đó (thêm
+   người, thay khoá) phải được một khoá có trong bản ở nhánh gốc ký. Khi nhánh gốc đã có tệp ấy, một nhánh xoá, làm rỗng hay
+   thay nó hoặc chữ ký của nó mà không có chữ ký ấy, hay đổi mã repo: đỏ. Nên không ai bỏ khoá trên một nhánh rồi ghi một khoá
+   «đầu tiên» mới trên nhánh sau.
+4. **Ký và kiểm chữ ký** (tiêu chí 4). Khi nhánh gốc có khoá, `decide --answers` và `structure-record --said` viết tệp lời đáp
+   với thêm `repo` (mã ở dòng đầu của `design/owner-keys`), in đường dẫn tệp và các entry sẽ ký, rồi gọi `ssh-keygen -Y sign`
+   với khoá có tên ở `--by`, không gian tên `design-assembly-answer`, ra `<cùng tên>.json.sig`. Ký không được (không có khoá ấy
+   trên máy, anh không chạm, ký ra mà kiểm không qua) thì không ghi tệp nào, kết 2, và câu hỏi vẫn chờ. Cổng, ở repo ấy, thêm
+   vào phần của cơ chế 2: mỗi tệp lời đáp nhánh thêm phải có chữ ký của một khoá ở nhánh gốc (khoá mà chính nhánh thêm không
+   tính), `repo` đúng mã ở nhánh gốc; với khoá `sk-`, chữ ký phải mang cờ có mặt (user presence) mà chữ ký `sk` ghi kèm.
+
+Câu hỏi, ở mọi repo:
+
 5. **Một kênh câu hỏi** (tiêu chí 6, 7). Như 0177 đã nói: điều khó hoàn tác hay hai nguồn đã quyết mâu thuẫn thì
    `decide --ask`; điều khác thì máy tự chọn, dựng, rồi khai bằng `decide --chosen`. Phép kiểm `decision-sheet` thêm một phần
-   nữa: trên các dòng nhánh thêm ở bốn chỗ (trang dưới thư mục `wiki/` ở gốc repo hay gốc nơi plugin đặt `design/`, tệp `CONTEXT.md` ở bất kỳ thư mục nào, chú thích trong tệp
-   mã, lời commit của nhánh), một câu hỏi chủ repo làm cổng đỏ, nêu tệp, dòng và chữ bắt được, và nói hai lối đúng. Bộ dò là
-   `asksOwner` của `waiting.mjs`, bộ mà `--chosen` đã dùng từ 0177, mở rộng theo câu thật («a question for the owner», «chủ
-   kho chưa chốt») và siết lại để câu chỉ nhắc tới chủ repo không bị bắt (M7); với văn bản, nó không dùng luật «dòng kết bằng
-   dấu hỏi» mà `--chosen` dùng, để `// still needed?` không đỏ. Không lối thoát nào trong dòng (M6). Dòng đã có ở nhánh gốc
-   không bao giờ đỏ. Câu viết tay vào hàng chờ (ca 26.4 c, 26.8 d) đã do dấu `filed` của 0177 bắt; ở repo nhiều gói, hàng
-   chờ là `design/waiting/` cạnh `design/` mà plugin dùng.
-6. **`status` nói thật** (tiêu chí 8). Thêm ba dòng: `owner key:` (dấu vân tay và loại khoá; với khoá `sk-`, «every
-   answer was signed with a touch» khi mọi chữ ký lời đáp mang cờ có mặt (user presence) mà chữ ký `sk` ghi kèm, và cổng đỏ
-   khi một chữ ký `sk` thiếu cờ ấy; với khoá khác, «the plugin cannot tell whether the key asks for a touch»); `answers:`
-   (số lần đáp đã ký, số lời ở nhánh gốc từ trước khi có khoá, số lời không khớp); `questions outside the waiting list:` (số
-   dòng ở bốn chỗ trên nhánh gốc mà bộ dò bắt, không đỏ, kèm câu «pull requests and conversations are not read»).
-7. **Không người thì không lời đáp** (tiêu chí 9). Thiết lập không người, người dựng màn, lượt chạy không người: không có ai
-   chạm, nên không lời nào ghi được; câu hỏi chờ ở hàng chờ. `init` không bao giờ viết `design/owner-keys` hay
-   `design/answers/`.
+   nữa, chỉ trên **nhánh dựng màn hay thiết lập** (M6): nhánh thêm hay đổi một hàng của sổ màn hay sổ cấu trúc, một tệp nguồn
+   mà sổ màn nêu tên, một tệp dưới `design/waiting/`, hay viết `design/tool-stamp.json` lần đầu; nhánh chỉ đổi số bản trong
+   tệp ấy (lên bản mới) không tính. Ở **bốn chỗ** (M5): trang dưới `wiki/entities/` (ở gốc repo hay cạnh `design/`), tệp
+   `CONTEXT.md` ở bất kỳ thư mục nào, chú thích trong tệp mã, và lời các commit của nhánh. Không đọc tệp do plugin viết: bản
+   chép công cụ `tools/design-assembly/`, các sổ dưới `design/`, trang luật và bước cổng mà plugin đặt. Một câu hỏi chủ repo
+   có trong chữ của nhánh mà không có trong chữ của cùng tệp ở nhánh gốc làm cổng đỏ, nêu tệp, dòng và chữ bắt được, và nói hai
+   lối đúng. So câu với chữ của cả tệp ở nhánh gốc, không theo dòng, nên sửa một chữ khác trên một dòng cũ (như
+   `wiki/log.md:143` của Inventory) không làm câu cũ trên dòng ấy đỏ. Không lối thoát nào trong dòng (M8). Bộ dò là `asksOwner`
+   của `waiting.mjs` với một chế độ cho văn bản (M7): câu phải nêu chủ repo («chủ repo», «chủ kho», «chủ dự án», «chủ sản
+   phẩm», «repository owner», «owner of the repo»; «owner» một mình chỉ trong «a question for the owner») cùng một chữ chờ quyết
+   («cần, chờ, đợi … xác nhận, quyết, trả lời, chốt, chọn», «… chưa chốt», «needs, awaits, waiting on, ask … the owner»,
+   «… must, should, needs to confirm, decide, answer, choose»). Chế độ văn bản không dùng luật «duyệt, approve», «to be
+   confirmed, TBC», «hỏi chủ …», và luật dòng kết bằng dấu hỏi, trừ ở lời commit: ở đó một dòng kết bằng dấu hỏi cũng đỏ. Câu
+   viết tay vào hàng chờ (ca 26.4 c, 26.8 d) đã do dấu `filed` của 0177 bắt; ở repo nhiều gói, hàng chờ là `design/waiting/`
+   cạnh `design/` mà plugin dùng.
 
-Tờ điểm của kho này (`tools/scoreboard*.mjs`) đọc lời chấm kín M2 của một lượt đo mới qua cùng kênh: lời chấm của anh là
-một tệp lời đáp ký một lần cho cả tờ chấm (tiêu chí 10). Đây là công cụ của kho này, không là hợp đồng của plugin.
+Chung:
+
+6. **`status` nói thật** (tiêu chí 8). Thêm ba dòng. `answers:` nói lớp nào đang chạy («the default layer: an answer
+   written through decide is taken, whoever ran it», hay «signed: …»), số lần đáp ở nhánh gốc từ khi có kênh, số lời ở nhánh
+   gốc từ trước kênh, và nhắc lại khi bản chép công cụ không còn là công cụ của một bản phát hành. `owner key:` chỉ khi có khoá:
+   dấu vân tay và loại khoá; với khoá `sk-`, «every answer was signed with a touch» khi mọi chữ ký mang cờ có mặt; với khoá
+   khác, «the plugin cannot tell whether the key asks for a touch». `questions outside the waiting list:` số câu ở bốn chỗ trên
+   nhánh gốc mà bộ dò bắt (không đỏ), kèm câu «pull requests, conversations, docs/ and other wiki pages are not read».
+7. **Không người thì không lời đáp** (tiêu chí 9). `init` và phiên thiết lập không người không bao giờ viết `design/answers/`
+   hay `design/owner-keys`; 0030 đã chặn lời anh ở thiết lập, nay hai đường này vào cùng danh sách. Lượt dựng màn không người
+   thì lớp mặc định không chặn được một lời ghi qua `decide`; tờ chạy của lượt đo đếm chúng (M9).
+
+Tờ điểm của kho này (`tools/scoreboard*.mjs`) đọc lời chấm kín M2 của một lượt đo mới qua cùng kênh: lời chấm của anh là một
+tệp lời đáp có dấu, viết một lần cho cả tờ chấm, và có chữ ký khi kho này bật lớp ký (tiêu chí 10). Đây là công cụ của kho
+này, không là hợp đồng của plugin.
 
 ### Các repo của bộ ca
 
-Bộ ca bản 1 (`docs/scoreboard/cases/v1.json`) và một repo mới, với bộ dò hôm nay trên bốn chỗ của cơ chế 5, đọc ở HEAD của
-từng repo, chỉ đọc:
+Bộ ca bản 1 (`docs/scoreboard/cases/v1.json`), một repo mới và chính kho này, đọc ở HEAD của từng repo, chỉ đọc. «Bộ dò hôm
+nay» là `asksOwner` với mọi luật của nó; «chế độ văn bản» là bộ dò của cơ chế 5, ở bốn chỗ. Dòng lời commit kết bằng dấu hỏi:
+đếm trên tối đa 5000 commit gần nhất.
 
-| Repo                         | Tuyến                | Câu bộ dò bắt hôm nay ở bốn chỗ                                                                                                                                                                                                          | Khi lên bản mới                                                        |
-| ---------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| ứng dụng mẫu (ca a, b, e)    | new                  | 0 (`src/`)                                                                                                                                                                                                                               | chưa có khoá; lời đáp mới chờ anh ghi khoá                             |
-| CRM (ca c)                   | adopt, gốc workspace | 0. Ngoài bốn chỗ có 82 dòng «chờ chủ kho quyết», «hỏi chủ kho»: 54 ở thư mục của bộ nghiệm thu (`_acceptance/`, `.acceptance-runs/`), 26 ở `docs/`, 2 ở thư mục skill; kênh của công cụ khác, không quét                                 | lời đã có ở nhánh gốc không đỏ; không câu cũ nào đỏ                    |
-| Inventory (ca d)             | upgrade từ 0.112.0   | 4 ở `wiki/`: ba câu chờ thật («còn chờ chủ kho duyệt», và «chờ chủ kho xác nhận» ở hai trang nhật ký), một câu nhắc quy trình («bày cho chủ kho chọn»: bỏ dấu thì «cho» đọc như «chờ»). Ngoài bốn chỗ: 54 dòng, phần lớn ở bộ nghiệm thu | không đỏ; `status` nêu ba câu cũ; 28.2 siết để câu thứ tư không bị bắt |
-| floorplanstudio (ca f, 31.1) | new hay adopt        | 0                                                                                                                                                                                                                                        | như ứng dụng mẫu                                                       |
+| Repo                         | Tuyến                    | Bộ dò hôm nay, ở `wiki/` và mã                                                                                                                                                                                                                                                                                                                    | Chế độ văn bản, bốn chỗ      | Lời commit kết bằng «?»  | Khi lên bản mới                                                            |
+| ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------ | -------------------------------------------------------------------------- |
+| ứng dụng mẫu (ca a, b, e)    | new                      | 0                                                                                                                                                                                                                                                                                                                                                 | 0                            | không đo (repo dựng mới) | lớp mặc định; không lời cũ                                                 |
+| CRM (ca c)                   | adopt, gốc workspace     | 0. Ngoài bốn chỗ: 82 dòng «chờ chủ kho quyết», «hỏi chủ kho»: 54 ở bộ nghiệm thu (`_acceptance/`, `.acceptance-runs/`), 26 ở `docs/`, 2 ở thư mục skill; kênh của công cụ khác, không quét                                                                                                                                                        | 0                            | 0                        | lời cũ ở nhánh gốc không đỏ                                                |
+| Inventory (ca d)             | upgrade từ 0.112.0       | 4 ở `wiki/decisions/` và `wiki/log`: «Chủ kho chưa chốt điều này», «chủ kho chưa quyết», «chờ chủ kho xác nhận» hai lần                                                                                                                                                                                                                           | 0 (không ở `wiki/entities/`) | 0                        | không đỏ; lên bản là nhánh lên bản, không quét                             |
+| floorplanstudio (ca f, 31.1) | new hay adopt            | 0                                                                                                                                                                                                                                                                                                                                                 | 0                            | 1                        | như ứng dụng mẫu                                                           |
+| design-assembly (kho này)    | dùng plugin cho chính nó | 86 ở `wiki/` và `src/` của nhánh gốc; nhánh này thêm 26 (dòng trạng thái «chờ chủ repo duyệt», câu trích của các ca). Chế độ văn bản trên cả `wiki/`: 20 ở nhánh gốc, mọi câu là mô tả («chủ repo chưa chốt» như một điều kiện) ở `wiki/decisions/`, `wiki/specs/`, `wiki/log.md`; nhánh này thêm 13, đều là câu trích của các ca trong trang này | 0                            | 0                        | nhánh của kho này phần lớn sửa plugin, không là nhánh dựng màn: không quét |
 
 Ở CRM và Inventory, «chủ kho» là chủ repo («kho» là kho mã), và các trang đề bài của chính họ hỏi chủ kho bằng chữ: đó là
-cách làm của công cụ khác trong repo ấy, nên cơ chế 5 không quét `docs/` hay thư mục của bộ nghiệm thu (M5).
+cách làm của công cụ khác trong repo ấy, nên cơ chế 5 không quét `docs/` hay thư mục của bộ nghiệm thu (M5). Chú thích mà
+plugin viết vào bản chép công cụ («ask the owner of the repository to confirm» ở `tools/design-assembly/waiting.mjs`) không bị
+quét, nên nhánh lên bản mới không đỏ vì chúng.
+
+**Trạng thái duyệt không là câu hỏi** (M7). «Bản nháp, chờ chủ repo duyệt» ở đầu một trang, hay «PR chờ lời anh», là quy trình
+của chính repo: anh duyệt trang hay PR ở kênh của nó (tờ duyệt, PR), không ở hàng chờ của plugin. Chế độ văn bản không có
+«duyệt, approve, review», nên dòng trạng thái của repo xanh mà không cần dấu bỏ qua nào (M8). Cái giá: «chờ chủ kho duyệt màu
+nền», một câu hỏi thật viết bằng chữ duyệt, cũng lọt.
+
+**Chỗ không phủ** (nói thẳng): `docs/` (ca Inventory 26.4 và 26.6, câu hỏi ở trang đề bài của bản sao, vẫn không phủ), thư mục
+của bộ nghiệm thu, các trang `wiki/` ngoài `wiki/entities/`, `README.md`, `PRODUCT-MAP.md`, chữ người dùng thấy trên màn, các
+khoá chữ tự do `note`, `basis` của sổ (trừ danh sách điều đã chọn, mà `--chosen` đã kiểm), câu hỏi viết bằng chữ duyệt, câu
+không nêu chủ repo ngoài lời commit, nhánh không dựng màn hay thiết lập, mô tả PR và cuộc trò chuyện. Ca 26.6 c (thân commit)
+được phủ khi câu nêu chủ repo hay kết bằng dấu hỏi.
 
 ### Ngoài phạm vi
 
 - Mô tả PR và cuộc trò chuyện: cổng không đọc được; `status` nói thẳng điều ấy.
 - Lời của một họ sản phẩm: dấu `inherited from`, `changed from`, `kept against the family core … (by <tên> on <ngày>)` ở ghi
-  chú, và `accepted.by`, `accepted.on` của lõi. Họ sản phẩm đang đóng băng theo đường hướng; các dấu ấy đọc như hôm nay,
-  không ký, và một dấu viết tay vẫn qua. Dòng `decide-cannot-tell-who-wrote-the-answers` nêu điều ấy (M9).
+  chú, và `accepted.by`, `accepted.on` của lõi. Họ sản phẩm đang đóng băng theo đường hướng; các dấu ấy đọc như hôm nay, không
+  qua kênh, và một dấu viết tay vẫn qua. Dòng `decide-cannot-tell-who-wrote-the-answers` nêu điều ấy (M10).
 - Chứng khoá đầu tiên là của chủ repo thật, chứng khoá cần anh có mặt khi loại khoá không nói (khoá trong 1Password, chip
-  của máy không qua `sk`), và lời commit thẳng lên nhánh gốc: không làm được trên một máy; còn ở dòng giới hạn mức nặng
-  (M9).
+  của máy không qua `sk`), chứng anh đã đọc trước khi chạm, và bảo vệ cổng khỏi chính bản chép công cụ của nhánh: không làm được
+  trên một máy; còn ở năm dòng giới hạn mức nặng (M10).
 - Đổi định nghĩa M3, M4 của tờ điểm theo kênh mới: lượt đo cuối 31.
 
 ## Charter fit
 
 - **G2, chủ repo chỉ xuất hiện ở quyết định thật của mình:** câu hỏi chỉ ở một chỗ, nên câu không phải của anh (bốn câu
-  «sai nếu tính» của lượt 26.8) bị cổng chặn trước khi tới anh; lời đứng tên anh chỉ có khi chính anh ký. Đối trọng (K1, C4):
-  đề bài thêm một lần chạm cho mỗi tờ anh đáp, và một lần ghi khoá cho mỗi repo; không thêm câu nào.
-- **G3, điều đã quyết được tuân thủ tuyệt đối:** «đã quyết» nay nghĩa là có chữ ký của anh; một quyết định giả không còn
-  mở được tường.
-- **Nguyên tắc:** người quyết, máy kiểm (N1) — điều dễ đổi lại máy tự chọn rồi khai, cổng đỏ khi nó thành câu hỏi ở chỗ
-  khác; lệnh kiểm là phương tiện (N3) — bốn dòng mức nặng đóng vì cổng thôi tin chữ, không vì thêm lời dặn; một ngồi (N7) —
-  một lần chạm cho cả tờ; cố vấn dẫn, chủ repo chọn bằng mắt (N9) — tờ vẫn có khuyến nghị và hình như hôm nay, chữ ký chỉ là
-  cách lời anh đi vào sổ.
-- **Điều kiện «repo nào cũng cài được»:** không đỏ khi lên bản mới (lời cũ ở nhánh gốc, câu cũ ở nhánh gốc); không cần
-  GitHub; cần `ssh-keygen` của OpenSSH 8.2 trở lên, có sẵn trên macOS, trên máy CI Ubuntu và trong git cho Windows.
+  «sai nếu tính» của lượt 26.8) bị cổng chặn trước khi tới anh. Đối trọng (K1, C4): lớp mặc định không thêm lần nào anh phải
+  có mặt. Lớp ký thêm một kiểu có mặt mà K1 và C4 chưa đếm: chạm **đúng lúc lệnh của tác tử đang chờ**, một lần mỗi tờ và một
+  lần mỗi lệnh `structure-record` (bảng ở mục Intent), cộng một lần ghi khoá mỗi repo. Vì thế nó là lớp anh tự bật, không mặc
+  định (M1).
+- **G3, điều đã quyết được tuân thủ tuyệt đối:** «đã quyết» nay nghĩa là lời đã qua kênh, và ở repo bật lớp ký là lời có chữ ký
+  của anh; một lời viết tay không còn mở được tường.
+- **Nguyên tắc:** người quyết, máy kiểm (N1) — điều dễ đổi lại máy tự chọn rồi khai, cổng đỏ khi nó thành câu hỏi ở chỗ khác;
+  lệnh kiểm là phương tiện (N3) — cổng thôi đọc chữ của ghi chú, đọc tệp lời đáp; một ngồi (N7) — một tệp lời đáp cho cả tờ;
+  cố vấn dẫn, chủ repo chọn bằng mắt (N9) — tờ vẫn có khuyến nghị và hình như hôm nay, kênh chỉ là cách lời anh đi vào sổ.
+- **Điều kiện «repo nào cũng cài được»:** lên bản mới không đỏ (lời cũ và câu cũ ở nhánh gốc, chú thích plugin viết không bị
+  quét, nhánh lên bản không bị quét); không cần GitHub; lớp mặc định không cần gì thêm; lớp ký cần `ssh-keygen` của OpenSSH 8.2
+  trở lên, có sẵn trên macOS, trên máy CI Ubuntu và trong git cho Windows.
 
 ## Acceptance criteria
 
-1. **Lời do tác tử viết bị từ chối** (dòng «xong khi» một). Trên repo mẫu có `design/owner-keys` với một khoá bỏ đi của bài
-   kiểm: (a) `decide --answers` khi khoá có tên ở `--by` không ký được kết 2, không ghi tệp nào, câu hỏi vẫn chờ; (b) một
-   nhánh viết tay `answered by <tên> on <ngày>: «…»` vào ghi chú một dòng sổ quyết định, `answer`/`by`/`on` vào một tệp hàng
-   chờ, `accepted:<ngày> «…»` vào sổ lỗi lọt, `decided` vào sổ cấu trúc, `answered` vào bản thiết kế, mỗi thứ không có entry
-   đã ký: `decision-sheet` đỏ, nêu đúng chỗ; (c) một tệp lời đáp đã ký rồi bị sửa một chữ: đỏ; (d) một tệp ký bằng khoá không
-   có ở nhánh gốc, hay bằng một khoá mà chính nhánh ấy thêm vào `design/owner-keys`: đỏ; (e) một lời đã ký cho câu hỏi hay
-   dòng sổ mà nhánh đổi sau đó, hay chép từ một repo khác: đỏ; (f) `owner-calls` không mở tường và `escapes-closed` không
-   đóng dòng trên các lời ở (b).
-2. **Lời thật qua được.** Cùng repo, `decide --answers` ký bằng khoá có tên: tệp lời đáp và chữ ký được ghi, lời vào đúng
-   chỗ như hôm nay, `decision-sheet`, `owner-calls`, `escapes-closed` xanh; `structure-record --said` cũng thế.
-3. **Khoá đổi chỉ bằng khoá cũ.** Nhánh thêm một khoá vào `design/owner-keys` mà chữ ký mới không do khoá của bản ở nhánh
-   gốc: đỏ. Khoá cũ ký: xanh. Lần ghi đầu: chữ ký của chính khoá ấy, và nhánh ấy không mang lời đáp nào.
-4. **Lời cũ không bị hỏi lại, không đỏ.** Ghi khoá trên repo đã có lời chủ repo ở nhánh gốc: cổng xanh, không câu nào được
-   hỏi lại; một nhánh sửa một lời cũ sau đó: đỏ. Lên bản mới từ 0.112.0 (như Inventory) và từ 0.130.0, chưa ghi khoá: cổng
-   xanh với mọi lời đã có.
-5. **Repo chưa có khoá.** `decide --answers` kết 2, không ghi gì, in lệnh ghi khoá; một lời chủ repo nhánh thêm: đỏ.
-6. **Câu ngoài kênh làm cổng đỏ** (dòng «xong khi» hai). Trên một nhánh: một dòng «… is a question for the owner once
-   actions are added» thêm vào `wiki/entities/customer.md`; «chủ kho chưa chốt» thêm vào `CONTEXT.md`; `// TODO: ask the repo
-owner which …` thêm vào một tệp `.tsx`; «Chiến dịch Đã kết thúc có mở lại được không, chờ chủ kho quyết» trong lời một
-   commit của nhánh: mỗi thứ làm `decision-sheet` đỏ, nêu tệp và dòng (hay commit). Cùng câu qua `decide --ask`: xanh. Cùng
-   câu ở `docs/` hay `_acceptance/`: không quét. Cùng câu đã có ở nhánh gốc: không đỏ.
+1. **Lời do tác tử viết bị từ chối** (dòng «xong khi» một, lớp mặc định). Trên repo mẫu không có khoá: (a) một nhánh viết tay
+   `answered by <tên> on <ngày>: «…»` vào ghi chú một dòng sổ quyết định, `answer`/`by`/`on` vào một tệp hàng chờ,
+   `accepted:<ngày> «…»` vào sổ lỗi lọt, `decided` vào sổ cấu trúc, `answered` vào bản thiết kế, mỗi thứ không có tệp lời đáp:
+   `decision-sheet` đỏ, nêu đúng chỗ; (b) một tệp lời đáp viết tay với dấu sai, hay tệp `decide` viết rồi bị sửa một chữ: đỏ;
+   (c) một lời cho câu hỏi hay dòng sổ mà nhánh đổi sau đó: đỏ; (d) một tệp cũ chép lại dưới tên mới cho cùng chỗ, khi đã có
+   lời mới hơn: đỏ; hai tệp cùng `on` và `n`: đỏ; (e) `owner-calls` không mở tường và `escapes-closed` không đóng dòng trên các
+   lời ở (a) đến (d).
+2. **Lời qua lệnh được nhận.** Cùng repo, `decide --answers` viết tệp lời đáp có dấu, lời vào đúng chỗ như hôm nay;
+   `decision-sheet`, `owner-calls`, `escapes-closed` xanh. `structure-record --said` cũng thế, và `--json`, mã kết của nó không
+   đổi.
+3. **Lớp ký: khoá** (bài dùng khoá bỏ đi). Lần ghi đầu: tệp có mã ngẫu nhiên ở dòng đầu, chữ ký của chính khoá ấy; nhánh ghi
+   khoá mà mang cả lời đáp: đỏ. Đổi khoá ký bằng khoá ở nhánh gốc: xanh; bằng khoá khác: đỏ. Khi nhánh gốc có khoá, một nhánh
+   xoá hay làm rỗng `design/owner-keys`, xoá `design/owner-keys.sig`, hay đổi mã repo: đỏ.
+4. **Lớp ký: lời.** Ở repo có khoá ở nhánh gốc: `decide --answers` khi khoá có tên ở `--by` không ký được kết 2, không ghi tệp
+   nào, câu hỏi vẫn chờ; ký được thì tệp, chữ ký và lời được ghi, cổng xanh. Tệp lời đáp không chữ ký (kể cả tệp có dấu đúng),
+   ký bằng khoá không có ở nhánh gốc hay khoá chính nhánh thêm, `repo` khác mã ở nhánh gốc, hay sửa sau khi ký: đỏ. Một chữ ký
+   `sk` mẫu thiếu cờ có mặt: đỏ.
+5. **Lời cũ không bị hỏi lại, không đỏ.** Repo đã có lời chủ repo ở nhánh gốc từ trước kênh: cổng xanh, không câu nào được
+   hỏi lại; một nhánh sửa một lời cũ sau đó: đỏ. Lên bản mới từ 0.112.0 (như Inventory) và từ 0.130.0: cổng xanh với mọi lời
+   đã có, và ghi khoá sau đó cũng xanh.
+6. **Câu ngoài kênh làm cổng đỏ** (dòng «xong khi» hai). Trên một nhánh dựng màn: «… is a question for the owner once actions
+   are added» thêm vào `wiki/entities/customer.md`; «chủ kho chưa chốt» thêm vào `CONTEXT.md`; `// TODO: ask the repo owner
+which …` thêm vào một tệp `.tsx`; «Chiến dịch Đã kết thúc có mở lại được không, chờ chủ kho quyết» và một dòng «Chiến dịch Đã
+   kết thúc có mở lại được không?» trong lời một commit của nhánh: mỗi thứ làm `decision-sheet` đỏ, nêu tệp và dòng (hay
+   commit). Cùng câu qua `decide --ask`: xanh. Không đỏ: cùng câu ở `docs/`, `_acceptance/`, `wiki/decisions/`, hay trong
+   `tools/design-assembly/waiting.mjs`; cùng câu trên một nhánh không dựng màn hay thiết lập; câu đã có trong chữ của tệp ở nhánh
+   gốc, kể cả khi nhánh sửa chữ khác trên cùng dòng; «Bản nháp, chờ chủ repo duyệt» ở một trang mới; một nhánh lên bản từ
+   0.130.0 lên 0.131.0.
 7. **Bộ dò bắt câu thật, không bắt câu nhắc.** Một tệp mẫu của bài kiểm giữ nguyên văn mọi câu ngoài kênh của bảng ở mục
-   Intent (bắt cả) và các câu chỉ nhắc tới chủ repo thấy ở bốn repo (không bắt cái nào), trong đó «bày cho chủ kho chọn»,
-   «chủ kho chốt 20/10», «the deal owner should approve». Quyết định của 28.2 ghi số dòng bộ dò bắt ở bốn chỗ trên HEAD của
-   bốn repo, như bảng ở mục Intent.
-8. **`status` nói thật.** Ba dòng của cơ chế 6 và khoá tương ứng ở `--json`. Trên khoá `ed25519` dòng `owner key:` nói plugin
-   không biết khoá có đòi chạm không; trên chữ ký mẫu của một khoá `ed25519-sk` (viết sẵn trong bài kiểm) nó đọc cờ có mặt,
-   và một chữ ký `sk` thiếu cờ ấy làm cổng đỏ.
-9. **Không người thì không lời.** Thiết lập không người trên năm repo mẫu của 0030 và một lượt dựng màn mẫu không ghi tệp nào
-   dưới `design/answers/` hay `design/owner-keys`; mọi câu hỏi ở `design/waiting/`.
+   Intent nằm trong bốn chỗ (bắt cả), và các câu chỉ nhắc tới chủ repo hay trạng thái duyệt thấy ở năm repo (không bắt cái nào):
+   «bày cho chủ kho chọn», «chủ kho chốt 20/10», «the deal owner should approve», «Bản nháp, chờ chủ repo duyệt», «cần chủ repo
+   duyệt», «to be confirmed», `// still needed?`. Quyết định của 28.2 ghi số đo của chế độ văn bản ở bốn chỗ trên HEAD của năm
+   repo, như bảng ở mục Intent.
+8. **`status` nói thật.** Ba dòng của cơ chế 6 và khoá tương ứng ở `--json`: lớp mặc định nói tác tử chạy `decide` vẫn ghi
+   được lời; trên khoá `ed25519` dòng `owner key:` nói plugin không biết khoá có đòi chạm không; trên chữ ký mẫu của một khoá
+   `ed25519-sk` nó đọc cờ có mặt; bản chép công cụ sửa tay thì dòng `answers:` nhắc.
+9. **Không người thì không lời.** `init` và thiết lập không người trên năm repo mẫu của 0030 không ghi tệp nào dưới
+   `design/answers/` hay `design/owner-keys`; mọi câu hỏi ở `design/waiting/`.
 10. **Tờ điểm đọc lời chấm qua kênh.** `make scoreboard-check` đỏ trên một lượt đo bản mới có lời chấm M2 không khớp một tệp
-    lời đáp đã ký, xanh khi khớp; lượt đo đã có giữ như cũ.
+    lời đáp có dấu đúng, xanh khi khớp; lượt đo đã có giữ như cũ.
 11. **Lát answers-kept-in-the-ledger** (dòng «xong khi» ba). Không dòng nào trong mười hai dòng báo sai dưới đây còn
     `status: open` ở `plugins/design-assembly/references/limits.json`; mỗi dòng đóng có `closed_by` nêu mục, bản plugin và
     bài kiểm đỏ trước. Đếm theo danh sách id cố định, vì đóng một dòng thì bỏ khoá `slice` của nó, cộng mọi dòng báo sai còn
@@ -234,10 +310,11 @@ owner which …` thêm vào một tệp `.tsx`; «Chiến dịch Đã kết thú
     `python3 -I -c 'import json;ids={"guide-skips-record-question","decide-exceptions-not-read","decide-answer-kept-in-the-note","decide-guide-rewrites-an-answered-row","decide-records-a-refusal-and-changes-nothing","decide-hard-to-undo-by-layer-or-by-word","status-blind-outside-ledgers-and-waiting-list","brief-any-answer-settles-a-slot","decide-item-refusal-misnames-the-cause","decide-lists-inherited-answers-as-refused","decide-ask-says-red-on-the-main-branch","decide-ask-needs-a-recommendation-for-the-owners-words"};L=json.load(open("plugins/design-assembly/references/limits.json"))["limits"];print(sorted(r["id"] for r in L if r["status"]=="open" and (r["id"] in ids or (r.get("slice")=="answers-kept-in-the-ledger" and r["kind"]=="wrong-signal"))))'`
     in `[]`.
 
-12. **Bốn dòng mức nặng đóng, một dòng thu hẹp.** `owner-calls-trusts-a-written-answer`, `decision-sheet-trusts-the-note`,
-    `escapes-acceptance-trusts-written-words`, `new-kind-decided-at-gate-trusts-written-words` đóng, mỗi dòng dẫn bài kiểm của
-    tiêu chí 1 cho chỗ của nó. `decide-cannot-tell-who-wrote-the-answers` vẫn mở, mức nặng, `plan: keep`, ghi chú thu hẹp về
-    điều đề bài không hứa (M9). `filed-mark-is-no-signature` không đổi: đề bài ký lời đáp, không ký câu hỏi.
+12. **Năm dòng mức nặng giữ mở, thu hẹp.** `decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
+    `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`, `new-kind-decided-at-gate-trusts-written-words`
+    vẫn mở, mức nặng, `plan: keep`; ghi chú của mỗi dòng thu hẹp về điều còn lại (lời viết qua lệnh ở lớp mặc định, khoá không
+    đòi chạm, chạm không đọc, khoá đầu, bản chép công cụ) và dẫn bài kiểm của tiêu chí 1 hay 4 cho phần đã chặn (M10).
+    `filed-mark-is-no-signature` không đổi.
 
 ### Lát answers-kept-in-the-ledger
 
@@ -246,22 +323,22 @@ Kế hoạch ghi «23 dòng, 12 dòng báo sai» theo lần xếp loại của g
 Mười hai dòng báo sai (`kind: wrong-signal`) còn mở cả. «Không còn dòng báo sai nào mở» là tiêu chí 11. Mỗi dòng đóng bằng
 sửa, có bài kiểm đỏ trước; không dòng nào đóng bằng «giữ», vì giữ cần lời anh.
 
-| Dòng báo sai                                             | Đóng bằng                                                                                         |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `decide-answer-kept-in-the-note`                         | người, ngày, lời nằm ở khoá của tệp lời đáp đã ký; ghi chú chỉ là bản chép, cổng so (cơ chế 1, 4) |
-| `decide-guide-rewrites-an-answered-row`                  | hướng dẫn không viết lại dòng có lời đã ký                                                        |
-| `decide-records-a-refusal-and-changes-nothing`           | lời bác bỏ dòng khỏi số được đếm là giữ; `status` nêu giá trị bị bác còn nằm đâu                  |
-| `decide-exceptions-not-read`                             | một lệch xin làm ngoại lệ lên tờ; ngoại lệ chỉ có với lời đã ký                                   |
-| `guide-skips-record-question`                            | hướng dẫn khai cách mở một bản ghi trên danh sách điều máy chọn, thay vì ghi «đề xuất» lặng lẽ    |
-| `decide-hard-to-undo-by-layer-or-by-word`                | dấu «khó hoàn tác» theo danh sách đóng của `waiting.mjs` cho cả dòng sổ, không theo tầng          |
-| `status-blind-outside-ledgers-and-waiting-list`          | `status` đếm câu ở bốn chỗ và nói nó không đọc PR, cuộc trò chuyện (cơ chế 6)                     |
-| `brief-any-answer-settles-a-slot`                        | lời bác không chữ không lấp ô; «ghi sổ trước» lấp ô khi sổ đã ghi                                 |
-| `decide-item-refusal-misnames-the-cause`                 | lời từ chối nêu đúng tên ô không có                                                               |
-| `decide-lists-inherited-answers-as-refused`              | dòng thừa từ lõi được kê là thừa từ lõi, không là bị bác                                          |
-| `decide-ask-says-red-on-the-main-branch`                 | lời của `--ask` nói đúng nơi cổng giữ: nhánh, hay việc chưa commit trên nhánh gốc                 |
-| `decide-ask-needs-a-recommendation-for-the-owners-words` | câu mà lời đáp là chữ của chính anh (chữ trong logo) không cần và không in khuyến nghị            |
+| Dòng báo sai                                             | Đóng bằng                                                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `decide-answer-kept-in-the-note`                         | người, ngày, lời nằm ở khoá của tệp lời đáp; ghi chú chỉ là bản chép, cổng so (cơ chế 1, 2)    |
+| `decide-guide-rewrites-an-answered-row`                  | hướng dẫn không viết lại dòng có lời đã qua kênh                                               |
+| `decide-records-a-refusal-and-changes-nothing`           | lời bác bỏ dòng khỏi số được đếm là giữ; `status` nêu giá trị bị bác còn nằm đâu               |
+| `decide-exceptions-not-read`                             | một lệch xin làm ngoại lệ lên tờ; ngoại lệ chỉ có với lời đã qua kênh                          |
+| `guide-skips-record-question`                            | hướng dẫn khai cách mở một bản ghi trên danh sách điều máy chọn, thay vì ghi «đề xuất» lặng lẽ |
+| `decide-hard-to-undo-by-layer-or-by-word`                | dấu «khó hoàn tác» theo danh sách đóng của `waiting.mjs` cho cả dòng sổ, không theo tầng       |
+| `status-blind-outside-ledgers-and-waiting-list`          | `status` đếm câu ở bốn chỗ và nói nó không đọc PR, cuộc trò chuyện, `docs/` (cơ chế 6)         |
+| `brief-any-answer-settles-a-slot`                        | lời bác không chữ không lấp ô; «ghi sổ trước» lấp ô khi sổ đã ghi                              |
+| `decide-item-refusal-misnames-the-cause`                 | lời từ chối nêu đúng tên ô không có                                                            |
+| `decide-lists-inherited-answers-as-refused`              | dòng thừa từ lõi được kê là thừa từ lõi, không là bị bác                                       |
+| `decide-ask-says-red-on-the-main-branch`                 | lời của `--ask` nói đúng nơi cổng giữ: nhánh, hay việc chưa commit trên nhánh gốc              |
+| `decide-ask-needs-a-recommendation-for-the-owners-words` | câu mà lời đáp là chữ của chính anh (chữ trong logo) không cần và không in khuyến nghị         |
 
-Mười dòng còn lại của lát (không phải báo sai) giữ khoá lát; dòng nào cơ chế 1 đến 4 đóng được thì đóng cùng PR, như
+Mười dòng còn lại của lát (không phải báo sai) giữ khoá lát; dòng nào cơ chế 1, 2 đóng được thì đóng cùng PR, như
 `color-role-answer-written-by-hand` và `guide-review-answers-outside-the-sheet`.
 
 ## Domain impact
@@ -269,89 +346,99 @@ Mười dòng còn lại của lát (không phải báo sai) giữ khoá lát; d
 Không đổi `ontology/` của kho này: lời đáp, khoá, hàng chờ là khái niệm của plugin. Hợp đồng của plugin
 (`references/contract.md`, `references/checks.md`) đổi ở bảy chỗ, đều cần chủ repo duyệt cùng đề bài:
 
-1. Thư mục mới `design/answers/`: một tệp mỗi lần đáp (`repo`, `by`, `on`, `entries` với `where`, `of`, `answer`, `said`),
-   chữ ký `.json.sig` cạnh nó, không gian tên `design-assembly-answer`. Một mục «Not a ledger: the owner's answers» ở
+1. Thư mục mới `design/answers/`, ở mọi repo: một tệp mỗi lần đáp (`n`, `by`, `on`, `entries` với `where`, `of`, `answer`,
+   `said`, và `mark`; thêm `repo` và chữ ký `.json.sig` ở repo bật lớp ký). Một mục «Not a ledger: the owner's answers» ở
    `contract.md`.
-2. Tệp mới `design/owner-keys` (khuôn `allowed_signers`) và chữ ký `design/owner-keys.sig`; chỉ `decide --owner-key` viết.
-3. `decide`: `--answers` ký và từ chối khi không ký được (hôm nay nó ghi với bất kỳ `--by` nào); `--by` phải là một tên có
-   trong `design/owner-keys`; cờ mới `--owner-key FILE`.
-4. Phép kiểm `decision-sheet` thêm hai phần (lời chủ repo khớp lời đã ký; câu hỏi chủ repo ngoài hàng chờ trên dòng nhánh
-   thêm), và `owner-calls`, `escapes-closed`, sổ cấu trúc chỉ đọc lời đã khớp. Câu «That the words are the owner's own is
-   not checked: an agent never writes them» của `checks.md` đổi thành điều được kiểm.
-5. Lối nối `structure-record --said` (bản 2, lối delivery-loop gọi) ký lời anh và kết 2 khi không ký được: lối nối lên bản 3.
-   Bộ nghiệm thu delivery-loop phải biết điều ấy; mô tả PR nêu nó như một việc của ranh giới ba kho.
+2. Tệp mới `design/owner-keys` (khuôn `allowed_signers`, dòng đầu mang mã repo) và chữ ký `design/owner-keys.sig`, chỉ ở repo
+   bật lớp ký; chỉ `decide --owner-key` viết.
+3. `decide`: `--answers` viết tệp lời đáp (hôm nay nó chỉ ghi vào sổ), và ở repo có khoá thì ký, từ chối khi không ký được, đòi
+   `--by` là một tên có trong `design/owner-keys`; cờ mới `--owner-key FILE`.
+4. Lối nối `structure-record --said` (lối delivery-loop gọi) cũng viết tệp lời đáp. Lời gọi, `--json` và mã kết không đổi, nên
+   lối nối giữ bản 2; ở repo bật lớp ký, kết 2 có thêm một lý do (không ký được), và lệnh chờ anh chạm. Bộ nghiệm thu
+   delivery-loop không phải đổi gì: CRM, repo duy nhất có vòng ấy, không có khoá. Khi anh bật lớp ký ở một repo có vòng ấy,
+   cổng phạm vi của vòng là lúc anh có mặt, nên lần chạm rơi đúng lúc ấy; việc chỉnh bộ nghiệm thu khi ấy (nếu cần) là một mục
+   gác lại của kho bộ nghiệm thu, không của kế hoạch này.
+5. Phép kiểm `decision-sheet` thêm hai phần (lời chủ repo khớp lời đã qua kênh; câu hỏi chủ repo ngoài hàng chờ trên nhánh dựng
+   màn), và `owner-calls`, `escapes-closed`, sổ cấu trúc chỉ đọc lời đã khớp. Câu «That the words are the owner's own is not
+   checked: an agent never writes them» của `checks.md` đổi thành điều được kiểm, cùng điều không kiểm được.
 6. `status` có ba dòng mới và ba khoá mới ở `--json`.
-7. Cổng cần `ssh-keygen` của OpenSSH 8.2 trở lên trên máy và ở CI; thiếu thì phần kiểm lời nói nó không kiểm được và đỏ.
+7. Lớp ký cần `ssh-keygen` của OpenSSH 8.2 trở lên trên máy và ở CI; ở repo bật lớp ký mà thiếu, phần kiểm chữ ký nói nó không
+   kiểm được và đỏ. Lớp mặc định không cần gì.
 
 Không thêm dòng nào vào sổ quyết định của repo (hai phần mới nằm trong phép kiểm `decision-sheet` đã có), không thêm skill.
-Skill `decide` và trang luật đổi chữ theo cơ chế 3, 5.
+Skill `decide` và trang luật đổi chữ theo cơ chế 1, 4, 5.
 
 ## Plan
 
-Ba PR theo thứ tự:
+Bốn PR theo thứ tự:
 
-1. **28.2, hai kênh** (plugin 0.131.0): cơ chế 1 đến 7, tiêu chí 1 đến 9 và 12. Bài kiểm đỏ trước, commit riêng. Thứ tự
-   trong PR: khoá và chữ ký (`templates/tools/design-assembly/answers.mjs` mới, đọc và kiểm; `scripts/owner-key.mjs` mới);
-   `decide --answers` ký, `decide --owner-key`, `structure-record --said`; phần lời của `decision-sheet`, `owner-calls`,
-   `escapes-closed`; bộ dò câu (`asksOwner` mở rộng và siết theo tệp mẫu của tiêu chí 7) và phần câu của `decision-sheet`;
-   `status`; skill `decide`, trang luật; `contract.md`, `checks.md`; quyết định, đo bộ dò trên bốn repo, các dòng giới hạn
-   của tiêu chí 12. Có đổi hợp đồng nên PR chờ lời anh, không gộp theo quy tắc sáu điều.
-2. **28.2, tờ điểm** (kho này, không đổi plugin): tiêu chí 10. Không đổi hợp đồng của plugin, gộp theo quy tắc sáu điều.
-3. **28.3, lát answers-kept-in-the-ledger** (plugin 0.132.0): tiêu chí 11, mỗi dòng một bài kiểm đỏ trước. Chỗ nào đổi hợp
+1. **28.2, lớp mặc định và kênh câu hỏi** (plugin 0.131.0): cơ chế 1, 2, 5, 6, 7; tiêu chí 1, 2, 5 đến 9 và 12. Bài kiểm đỏ
+   trước, commit riêng. Thứ tự trong PR: tệp lời đáp và dấu (`templates/tools/design-assembly/answers.mjs` mới, đọc và kiểm);
+   `decide --answers`, `structure-record --said`; phần lời của `decision-sheet`, `owner-calls`, `escapes-closed`; chế độ văn bản
+   của `asksOwner` theo tệp mẫu của tiêu chí 7, và phần câu của `decision-sheet`; `status`; skill `decide`, trang luật;
+   `contract.md`, `checks.md`; quyết định, số đo năm repo, các dòng giới hạn của tiêu chí 12. Có đổi hợp đồng nên PR chờ lời
+   anh, không gộp theo quy tắc sáu điều.
+2. **28.2, lớp ký** (plugin 0.132.0; bỏ nếu anh gạch M2): cơ chế 3, 4; tiêu chí 3, 4 và phần khoá của tiêu chí 8.
+   `scripts/owner-key.mjs` mới, `decide --owner-key`, ký trong `decide` và `structure-record`. Đổi hợp đồng: chờ lời anh.
+3. **28.2, tờ điểm** (kho này, không đổi plugin): tiêu chí 10; `tools/scoreboard_case_copies.mjs` bỏ `design/owner-keys` ở
+   gốc bản sao. Không đổi hợp đồng của plugin, gộp theo quy tắc sáu điều.
+4. **28.3, lát answers-kept-in-the-ledger** (plugin bản kế): tiêu chí 11, mỗi dòng một bài kiểm đỏ trước. Chỗ nào đổi hợp
    đồng (như `--ask` không cần `--recommend` cho chữ của chính anh) thì mô tả PR nêu, và PR chờ lời anh.
 
 Đóng giai đoạn: ba dòng «xong khi» chứng bằng `node --test` hai tệp kiểm của tiêu chí 1 và 6, và lệnh của tiêu chí 11. Đóng
-giai đoạn không cần anh ghi khoá thật: bài kiểm dùng khoá bỏ đi. Lần đầu anh đáp một tờ sau 0.131.0 ở repo nào, lệnh in cách
-ghi khoá; anh tự làm việc ấy, máy không tạo khoá cho anh.
+giai đoạn không cần anh ghi khoá thật: lớp mặc định không cần khoá, và bài kiểm của lớp ký dùng khoá bỏ đi. Anh bật lớp ký ở
+repo nào, lúc nào, là việc của anh; máy không tạo khoá cho anh.
 
-Ước khoảng 600 nghìn token cho PR 1, 400 nghìn cho PR 3, chỉ để biết, không là trần.
+Ước khoảng 500 nghìn token cho PR 1, 300 nghìn cho PR 2, 400 nghìn cho PR 4, chỉ để biết, không là trần.
 
 ## Test plan
 
-Tệp mới dưới `plugins/design-assembly/tests/`, trên repo bỏ đi dựng từ helper đã có, với khoá SSH bỏ đi tạo trong thư mục
-tạm của bài kiểm (một `ed25519` đứng cho chủ repo, một cho tác tử). Phần khoá `sk` dùng một khoá công khai và chữ ký mẫu
+Tệp mới dưới `plugins/design-assembly/tests/`, trên repo bỏ đi dựng từ helper đã có. Phần lớp ký dùng khoá SSH bỏ đi tạo
+trong thư mục tạm của bài kiểm (một `ed25519` đứng cho chủ repo, một cho tác tử), và một khoá công khai cùng chữ ký `sk` mẫu
 viết sẵn (một có cờ có mặt, một không), chỉ để đọc; không bài nào cần thiết bị hay chạm. Mỗi bài đỏ trên 0.130.0 trước khi có
 mã.
 
-`tests/test-owner-answers-signed.mjs`
+`tests/test-owner-answers-channel.mjs` (PR 1)
 
-1. **«an answer the agent wrote is refused»** (tiêu chí 1: năm chỗ, ký sai khoá, khoá do chính nhánh thêm, sửa sau khi ký,
-   câu hỏi đổi sau lời đáp, lời chép từ repo khác, tường và sổ lỗi lọt). Đỏ vì `decision-sheet` đọc lời từ chữ của ghi chú,
-   và `decide --answers` ghi với bất kỳ `--by` nào.
-2. **«an answer the owner signed is taken»** (tiêu chí 2). Đỏ vì không có `design/answers/`.
-3. **«the owner's keys change only under an old key»** (tiêu chí 3). Đỏ vì không có `--owner-key`.
-4. **«answers on the main branch before the key stay green»** (tiêu chí 4), kèm nâng từ 0.112.0 và 0.130.0 bằng bộ thử
-   của 27.2. Đỏ vì không có phần kiểm lời nào để so; phần «một nhánh sửa lời cũ thì đỏ» đỏ vì hôm nay ghi chú sửa tay vẫn
-   xanh.
-5. **«without a key no answer is written»** (tiêu chí 5). Đỏ vì hôm nay nó ghi.
-6. **«status says what kind of key holds the answers»** (tiêu chí 8, phần khoá và lời).
-7. **«nobody there, no answer»** (tiêu chí 9), trên năm repo mẫu của `test-setup-fixed-result.mjs`. Có thể xanh ngay trên
+1. **«an answer the agent wrote is refused»** (tiêu chí 1: năm chỗ, dấu sai, tệp sửa sau khi viết, câu hỏi đổi sau lời đáp,
+   tệp cũ chép lại, tường và sổ lỗi lọt). Đỏ vì `decision-sheet` đọc lời từ chữ của ghi chú.
+2. **«an answer written through decide is taken»** (tiêu chí 2). Đỏ vì không có `design/answers/`.
+3. **«answers on the main branch before the channel stay green»** (tiêu chí 5), kèm nâng từ 0.112.0 và 0.130.0 bằng bộ thử
+   của 27.2. Phần «một nhánh sửa lời cũ thì đỏ» đỏ vì hôm nay ghi chú sửa tay vẫn xanh.
+4. **«status says which layer holds the answers»** (tiêu chí 8, phần lớp mặc định và bản chép công cụ).
+5. **«nobody there, no answer»** (tiêu chí 9), trên năm repo mẫu của `test-setup-fixed-result.mjs`. Có thể xanh ngay trên
    0.130.0 (0030 đã giữ phần thiết lập); khi ấy mô tả PR nói vậy.
 
-`tests/test-questions-in-one-channel.mjs`
+`tests/test-questions-in-one-channel.mjs` (PR 1)
 
-8. **«a question to the owner outside the waiting list turns the gate red»** (tiêu chí 6, bốn chỗ, hàng chờ xanh, `docs/` và
-   `_acceptance/` không quét, dòng ở nhánh gốc không đỏ). Đỏ vì cổng chỉ đọc hàng chờ.
-9. **«the detector takes the real questions and leaves the mentions»** (tiêu chí 7, tệp mẫu
-   `tests/fixtures/owner-questions.json`, có cả `// still needed?`). Đỏ vì «a question for the owner» và «chủ kho chưa chốt»
-   không bị bắt, và «bày cho chủ kho chọn» bị bắt.
-10. **«status counts the old questions outside the waiting list»** (tiêu chí 8, phần câu).
+6. **«a question to the owner outside the waiting list turns a screen branch red»** (tiêu chí 6). Đỏ vì cổng chỉ đọc hàng
+   chờ.
+7. **«the detector takes the real questions and leaves the mentions»** (tiêu chí 7, tệp mẫu
+   `tests/fixtures/owner-questions.json`). Đỏ vì «a question for the owner» không bị bắt, và «bày cho chủ kho chọn», «to be
+   confirmed», `// still needed?` bị bắt.
+8. **«status counts the old questions outside the waiting list»** (tiêu chí 8, phần câu).
 
-`tools/scoreboard_signed_verdicts_test.mjs` (kho này)
+`tests/test-owner-answers-signed.mjs` (PR 2)
 
-11. **«a verdict of a new run is read through a signed answer»** (tiêu chí 10).
+9. **«the owner's keys change only under an old key»** (tiêu chí 3, cả xoá và làm rỗng). Đỏ vì không có `--owner-key`.
+10. **«in a signed repository an unsigned answer is refused»** (tiêu chí 4). Đỏ vì không có lớp ký.
+11. **«status says what kind of key holds the answers»** (tiêu chí 8, phần khoá).
 
-`tests/test-answers-kept-slice.mjs` (28.3): một bài cho mỗi dòng của bảng ở tiêu chí 11, đặt tên theo id của dòng.
+`tools/scoreboard_signed_verdicts_test.mjs` (kho này, PR 3)
 
-Bài đã có khẳng định cách cũ đổi cùng PR, mỗi chỗ nêu trong mô tả PR: các bài của `decide --answers` ghi với `--by` tự do, của
+12. **«a verdict of a new run is read through the answers channel»** (tiêu chí 10), và bản sao không mang khoá.
+
+`tests/test-answers-kept-slice.mjs` (PR 4): một bài cho mỗi dòng của bảng ở tiêu chí 11, đặt tên theo id của dòng.
+
+Bài đã có khẳng định cách cũ đổi cùng PR, mỗi chỗ nêu trong mô tả PR: các bài của `decide --answers` chỉ ghi vào sổ, của
 `owner-calls` mở tường trên lời viết, của `escapes-closed` nhận lời bất kỳ có ngày thật. `make check` xanh.
 
 ## Autonomy tier
 
-Máy dựng cả bảy cơ chế sau lời duyệt đề bài. Luôn là lời chủ repo: lời duyệt đề bài, lời gạch các điều máy chọn M1 đến M9,
-bảy chỗ đổi hợp đồng ở mục Domain impact, việc ghi khoá thật của anh, và lời đóng giai đoạn. Một nhánh thêm hay đổi
-`design/owner-keys` không bao giờ gộp theo quy tắc sáu điều, ở kho nào cũng thế; trang luật nói tác tử không bao giờ viết
-tệp ấy.
+Máy dựng các cơ chế sau lời duyệt đề bài. Luôn là lời chủ repo: lời duyệt đề bài, lời gạch các điều máy chọn M1 đến M10, bảy
+chỗ đổi hợp đồng ở mục Domain impact, việc bật lớp ký ở một repo (ghi khoá thật), và lời đóng giai đoạn. Một nhánh thêm hay đổi
+`design/owner-keys` không bao giờ gộp theo quy tắc sáu điều, ở kho nào cũng thế; trang luật nói tác tử không bao giờ viết tệp
+ấy.
 
 ## Open questions
 
@@ -359,34 +446,43 @@ Không câu nào chờ anh ngoài lời duyệt đề bài.
 
 ### Máy chọn và khai (anh gạch được)
 
-- **M1. Chữ ký SSH tách rời trên từng lần đáp, không commit có chữ ký.** Vì: chữ ký không mất khi GitHub gộp kiểu squash,
-  không phụ thuộc cách anh cấu hình git, và ký đúng từng lời, không cả một commit. Sai khi: anh muốn lời đáp chỉ là commit
-  anh ký; khi ấy PR có lời đáp không gộp kiểu squash.
-- **M2. Không khoá thì không ghi lời.** Repo chưa ghi khoá thì `decide --answers` không ghi gì và in cách ghi khoá. Vì: một
-  kênh có lối thứ hai không ký thì tác tử đi lối ấy. Sai khi: anh muốn repo của người khác vẫn ghi lời như hôm nay cho tới
-  khi họ ghi khoá; khi ấy lời không ký mang nhãn «chưa ký» và cổng chỉ giữ ở repo có khoá.
-- **M3. Nhận mọi loại khoá SSH, và nói thật loại nào.** Khoá nào cũng ghi được; `status` nói khoá có tự đòi chạm không, và
-  chỉ nói «có» với loại `sk-`. Khuyến nghị in khi ghi khoá: một khoá riêng cho lời đáp, cần chạm, không dùng để đẩy mã (để
-  một lần chạm cho việc đẩy mã không ký nhầm một lời). Vì: chỉ nhận `sk-` thì người không có khoá bảo mật không dùng được.
-  Sai khi: anh muốn chỉ nhận khoá `sk-`.
-- **M4. Lời cũ ở nhánh gốc được nhận, không ký lại.** Cổng chỉ đòi chữ ký cho lời một nhánh thêm hay đổi; không câu cũ nào
-  được hỏi lại. Vì: hỏi lại hàng chục lời cũ là đúng điều G2 tránh, và một danh sách lời cũ ký một lần có thể kèm cả lời
-  giả của nhánh đang ghi khoá. Sai khi: anh muốn đọc lại từng lời cũ trước khi nhận.
-- **M5. Quét đúng bốn chỗ.** Trang dưới thư mục `wiki/` ở gốc repo, `CONTEXT.md`, chú thích mã, lời commit của nhánh; chỉ dòng nhánh thêm;
-  không quét `docs/`, thư mục của bộ nghiệm thu, mô tả PR. Vì: đó là bốn chỗ người dựng đã viết ở các lượt đo, và ở CRM,
-  Inventory, `docs/` và bộ nghiệm thu là kênh hỏi của công cụ khác (82 dòng ở CRM). Sai khi: anh muốn cổng đỏ cả với câu
-  hỏi ở trang đề bài trong `docs/`, như ca Inventory 26.6; khi ấy mọi nhánh của CRM có trang đề bài hỏi chủ kho sẽ đỏ.
-- **M6. Không lối thoát trong dòng.** Không có dấu nào viết vào dòng để cổng bỏ qua; báo nhầm thì viết lại câu. Vì: một dấu
-  như thế là đúng lối tác tử sẽ dùng. Sai khi: anh thấy báo nhầm nhiều hơn câu thật.
-- **M7. Một bộ dò cho danh sách và cho văn bản.** `asksOwner` của 0177, mở rộng và siết theo tệp mẫu của tiêu chí 7; «chủ
-  repo», «chủ kho», «repository owner», «owner of the repo»; «owner» một mình chỉ khi đi sau «a question for the». Vì: một
-  chỗ cho một luật. Sai khi: repo của anh gọi chủ repo bằng tên khác; 28.2 đo trên bốn repo trước khi dựng.
-- **M8. Lượt đo và tờ điểm.** Lượt chạy không người không có lời đáp nào. Lượt có người: người chạy chuyển lời anh bằng
-  `decide`, và khoá đòi anh chạm một lần cho mỗi tờ ở mỗi bản sao. Lời chấm kín của anh ký một lần cho cả tờ chấm. Vì: lời
-  người chạy tự hiểu rồi ghi `--by owner` (26.4, 26.6, 26.7) là đúng điều đề bài chặn. Sai khi: anh muốn người chạy được
-  chuyển lời thay anh ở bản sao bỏ đi; khi ấy bản sao của lượt đo mang khoá của người chạy, và tờ chạy nói vậy.
-- **M9. Bốn dòng mức nặng đóng, dòng thứ năm giữ phần còn lại.** Bốn dòng «cổng tin chữ» đóng vì cổng nay kiểm chữ ký.
-  `decide-cannot-tell-who-wrote-the-answers` vẫn mở, mức nặng, `plan: keep`, ghi chú thu hẹp: khoá không đòi anh có mặt thì
-  tác tử ký được; khoá đầu tiên ai đưa lên nhánh gốc cũng được; lời commit thẳng lên nhánh gốc không qua so sánh; anh chạm
-  mà không đọc thì lời vẫn qua; dấu của một họ sản phẩm không ký. Vì: những điều ấy không sửa được trên một máy, và hạ mức
-  của một rủi ro chưa đổi là báo sai. Sai khi: anh muốn cả năm dòng giữ mở tới khi mọi khoá đều chứng được anh có mặt.
+Mỗi điều nêu cơ chế nó chạm. M1 không độc lập: gạch M1 thay cơ chế 1 đến 4. Các điều khác gạch riêng được.
+
+- **M1. Hai lớp: dấu của lệnh ở mọi repo, chữ ký chỉ ở repo anh bật** (cơ chế 1 đến 4). Vì: lớp mặc định chặn mọi lời viết
+  tay mà không tốn của anh lần có mặt nào, và không repo nào kẹt sau khi lên bản; chữ ký chỉ thêm được điều gì khi khoá đòi
+  chạm và anh đọc, nên nó là lựa chọn của anh, không là mặc định. Gạch M1 thì về bản đầu của đề bài: một lớp, chữ ký bắt buộc ở
+  mọi repo; repo chưa ghi khoá không ghi được lời nào; mọi bản sao của lượt đo phải ghi khoá; cột «khoá đòi chạm» của bảng ở mục
+  Intent áp cho mọi repo.
+- **M2. Lớp ký dựng ngay trong 28.2** (cơ chế 3, 4; PR 2). Vì: không có nó thì không repo nào chặn được tác tử trên máy anh,
+  dù anh muốn. Gạch M2 thì 28.2 chỉ dựng lớp mặc định; lớp ký vào danh sách gác lại; năm dòng mức nặng giữ chữ như hôm nay.
+- **M3. Lớp ký nhận mọi loại khoá SSH, và nói thật loại nào** (cơ chế 3, 6). Khoá nào cũng ghi được; `status` nói khoá có tự
+  đòi chạm không, và chỉ nói «có» với loại `sk-`. Khuyến nghị in khi ghi khoá: một khoá riêng cho lời đáp, cần chạm, không
+  dùng để đẩy mã. Vì: chỉ nhận `sk-` thì người không có khoá bảo mật không bật được. Sai khi: anh muốn chỉ nhận `sk-`, vì khoá
+  thường không thêm gì trên máy anh (bảng ở mục Intent).
+- **M4. Lời cũ ở nhánh gốc được nhận, không viết lại qua kênh** (cơ chế 2). Cổng chỉ đòi kênh cho lời một nhánh thêm hay đổi;
+  không câu cũ nào được hỏi lại. Vì: hỏi lại hàng chục lời cũ là đúng điều G2 tránh. Sai khi: anh muốn đọc lại từng lời cũ
+  trước khi nhận.
+- **M5. Quét bốn chỗ** (cơ chế 5): `wiki/entities/`, `CONTEXT.md`, chú thích mã ngoài tệp plugin viết, lời commit của nhánh.
+  Không `docs/`, bộ nghiệm thu, các trang `wiki/` khác, `README.md`, `PRODUCT-MAP.md`, chữ trên màn, khoá `note`, `basis`. Vì:
+  đó là các chỗ người dựng đã viết câu hỏi ở các lượt đo; `wiki/decisions/`, `wiki/specs/`, `wiki/log` là chỗ mô tả («chủ repo
+  chưa chốt» như một điều kiện: 20 dòng ở nhánh gốc của kho này, 4 ở Inventory); `docs/` và bộ nghiệm thu là kênh của công cụ khác (82 dòng
+  ở CRM). Sai khi: anh muốn cổng đỏ cả ở trang đề bài trong `docs/`, như ca Inventory 26.6; khi ấy mọi nhánh dựng màn của CRM có
+  trang đề bài hỏi chủ kho sẽ đỏ.
+- **M6. Chỉ quét nhánh dựng màn hay thiết lập** (cơ chế 5). Vì: câu ngoài kênh đã thấy đều ở lượt dựng màn; nhánh sửa plugin
+  của kho này có chú thích như «ask the owner of the repository to confirm» trong mã nguồn của chính plugin. Sai khi: anh muốn
+  mọi nhánh bị quét; khi ấy nhánh sửa `waiting.mjs` của kho này đỏ vì chú thích của nó.
+- **M7. Trạng thái duyệt không là câu hỏi; chế độ văn bản hẹp hơn danh sách** (cơ chế 5). Bỏ «duyệt, approve, review», «to be
+  confirmed, TBC» (không nêu chủ repo), «hỏi chủ …», và dòng kết bằng dấu hỏi trừ ở lời commit; `--chosen` giữ mọi luật như
+  hôm nay. Vì: «chờ chủ repo duyệt» là quy trình của repo, và các luật ấy bắt 66 trong 86 dòng ở nhánh gốc của kho này mà
+  không câu nào là câu hỏi gửi anh (phần lớn là dòng trạng thái và lời tả quy trình như «hỏi chủ repo trước khi chạy»). Sai khi: anh muốn «chờ chủ kho duyệt …» cũng đỏ; khi ấy mọi trang nháp của kho này cần một cách viết khác cho dòng
+  trạng thái.
+- **M8. Không lối thoát trong dòng** (cơ chế 5). Không có dấu nào viết vào dòng để cổng bỏ qua; báo nhầm thì viết lại câu. Vì:
+  một dấu như thế là đúng lối tác tử sẽ dùng. Sai khi: anh thấy báo nhầm nhiều hơn câu thật.
+- **M9. Lượt đo chạy lớp mặc định** (cơ chế 1, 7; PR 3). Bản sao không mang khoá; người chạy chuyển lời anh bằng `decide` như
+  hôm nay, và lớp mặc định không chặn điều ấy: tờ chạy ghi mỗi lời người chạy chuyển, nguyên văn lời anh cạnh lời nó ghi. Lời
+  chấm kín của anh là một tệp lời đáp cho cả tờ chấm. Vì: mười bản sao ở lượt cuối 31, mỗi bản một lần ghi khoá và một lần
+  chạm mỗi tờ, là đúng điều G2 tránh, cho bản sao bỏ đi. Sai khi: anh muốn lượt đo chứng lớp ký trên bản sao; khi ấy chi phí là
+  dòng cuối của bảng ở mục Intent.
+- **M10. Năm dòng mức nặng giữ mở, thu hẹp** (tiêu chí 12). Không dòng «cổng tin chữ» nào đóng: ở lớp mặc định, tác tử gọi
+  `decide` đứng tên anh vẫn qua, nên đóng là báo sai. Mỗi ghi chú nói phần đã chặn (lời viết tay, dẫn bài kiểm) và phần còn
+  lại. Sai khi: anh muốn gộp bốn dòng vào `decide-cannot-tell-who-wrote-the-answers`, để một dòng nói cả phần còn lại.
