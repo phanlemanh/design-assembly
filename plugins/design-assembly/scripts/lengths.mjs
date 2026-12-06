@@ -5,8 +5,14 @@
 // says where each default comes from, and the rules page names the token a builder writes. Every
 // route writes them: the guide, init's setup on the new and adopt routes (adopt.mjs itself keeps
 // the stylesheet as it is), and upgrade, so a repository on any route carries them.
-export const LENGTHS_START = "/* design-assembly:lengths";
-export const LENGTHS_END = "/* end design-assembly:lengths */";
+import {
+  indentOf,
+  inIndent,
+  LENGTHS_END,
+  LENGTHS_START,
+} from "../templates/tools/design-assembly/theme.mjs";
+
+export { LENGTHS_END, LENGTHS_START };
 const LENGTHS_HEADER = `${LENGTHS_START} - the plugin's lengths; design/defaults.json says where each comes from. */`;
 // Where the generated block of colours starts (theme.mjs): the lengths stand just before it.
 const TOKENS_START = "/* design-assembly:tokens:start";
@@ -103,9 +109,10 @@ export function keptRowIn(text, listRow) {
   }
 }
 
-// The block as it sits in the stylesheet. Written the way Prettier leaves CSS.
-export function lengthsBlock(listRow = LIST_ROW) {
-  return [
+// The block as it sits in the stylesheet: two spaces a level, the way Prettier leaves CSS, or
+// `unit` a level, the stylesheet's own indentation (item 27.5).
+export function lengthsBlock(listRow = LIST_ROW, unit = "  ") {
+  const block = [
     LENGTHS_HEADER,
     ":root {",
     `  --focus-ring-width: ${FOCUS_RING};`,
@@ -119,12 +126,14 @@ export function lengthsBlock(listRow = LIST_ROW) {
     "}",
     LENGTHS_END,
   ].join("\n");
+  return inIndent(block, unit);
 }
 
 // The stylesheet with the lengths block: where it stood, else just before the generated block,
-// else at the end. The same stylesheet and height give the same text.
+// else at the end, in the stylesheet's own indentation, tabs or its width of spaces, so the
+// repository's formatter finds nothing to change. The same stylesheet and height give the same text.
 export function withLengths(css, listRow = LIST_ROW) {
-  const block = lengthsBlock(listRow);
+  const block = lengthsBlock(listRow, indentOf(css));
   const at = css.indexOf(LENGTHS_START);
   const end = css.indexOf(LENGTHS_END);
   if (at !== -1 && end > at)

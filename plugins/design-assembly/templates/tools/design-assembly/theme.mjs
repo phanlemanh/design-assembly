@@ -153,6 +153,63 @@ export function readBlock(css) {
   return from === -1 || to === -1 ? null : css.slice(from, to + END.length);
 }
 
+// Where the plugin's lengths block stands in a stylesheet (scripts/lengths.mjs writes it).
+export const LENGTHS_START = "/* design-assembly:lengths";
+export const LENGTHS_END = "/* end design-assembly:lengths */";
+// A level of indentation as the blocks are rendered, the way Prettier leaves CSS.
+const STEP = "  ";
+
+// The stylesheet without the plugin's blocks: what its own lines say.
+function ownLines(css) {
+  let text = String(css ?? "");
+  for (const [start, end] of [
+    [START, END],
+    [LENGTHS_START, LENGTHS_END],
+  ]) {
+    const from = text.indexOf(start);
+    const to = text.indexOf(end, from);
+    if (from !== -1 && to !== -1) text = text.slice(0, from) + text.slice(to + end.length);
+  }
+  return text.split("\n");
+}
+
+// The indentation one level takes in a stylesheet, read from its own lines, the plugin's blocks and
+// every comment left out (item 27.5: the CRM's library stylesheet is indented with tabs, and its
+// formatter turned red on a block in spaces): a tab where its first indented line starts with one,
+// else the fewest spaces an indented line has; two spaces where no line is indented. The same
+// stylesheet gives the same answer, whatever the plugin's blocks in it say.
+export function indentOf(css) {
+  const leads = [];
+  let inComment = false;
+  for (const line of ownLines(css)) {
+    const opensHere = /^\s*(\/\*|\*)/.test(line);
+    if (!inComment && !opensHere) {
+      const lead = /^[ \t]+(?=\S)/.exec(line)?.[0];
+      if (lead) leads.push(lead);
+    }
+    let at = 0;
+    for (;;) {
+      const next = line.indexOf(inComment ? "*/" : "/*", at);
+      if (next === -1) break;
+      inComment = !inComment;
+      at = next + 2;
+    }
+  }
+  if (leads.length === 0) return STEP;
+  if (leads[0].startsWith("\t")) return "\t";
+  const widths = leads.filter((lead) => /^ +$/.test(lead)).map((lead) => lead.length);
+  return widths.length === 0 ? STEP : " ".repeat(Math.min(...widths));
+}
+
+// A block rendered two spaces a level, said again `unit` a level; the rest of each line as it was.
+export function inIndent(block, unit) {
+  if (unit === STEP) return block;
+  return block.replace(/^((?: {2})+)/gm, (lead) => unit.repeat(lead.length / STEP.length));
+}
+
+// A block as it stands in this stylesheet: in the stylesheet's own indentation.
+export const asIndentedIn = (css, block) => inIndent(block, indentOf(css));
+
 const values = adapterOf("values");
 
 // The typeface every device has for its own interface: nothing is loaded for it.
@@ -448,6 +505,7 @@ export function renderBlock(theme) {
   return lines.join("\n");
 }
 
+// The stylesheet with the block at its end, in the stylesheet's own indentation.
 export function applyBlock(css, block) {
-  return `${withoutBlock(css).trimEnd()}\n\n${block}\n`;
+  return `${withoutBlock(css).trimEnd()}\n\n${asIndentedIn(css, block)}\n`;
 }
