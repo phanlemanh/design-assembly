@@ -494,7 +494,7 @@ export function adoption(
   // blueprint's answer.
   const layout =
     decidedRecordLayout(root) ?? recordLayout(blueprintOf(root).blueprint ?? {}).layout;
-  const planned = foundationPlan(root, { layout, fallback: starter, named });
+  const planned = foundationPlan(root, { layout, fallback: starter, named, on });
   const foundation =
     starter ||
     Object.keys(planned.files).length > 0 ||
@@ -507,7 +507,7 @@ export function adoption(
     Object.assign(
       starting,
       starter
-        ? starterIntakePlan(root, foundation.files, layout, foundation.rows, foundation.before)
+        ? starterIntakePlan(root, foundation.files, layout, foundation.rows, foundation.before, on)
         : intakeRowsPlan(root, foundation.rows, foundation.before),
     );
     result.foundation = foundation.said;
@@ -731,7 +731,7 @@ export function adoption(
     // The font the repository loads today is its own: its row of the sources ledger is proposed
     // from what the repository holds, a package its lockfile pins or files hashed in place. A row
     // that is there is left as it is; the licence is the package's, or «không nêu» (spec 0028).
-    for (const font of ownFonts(root, styles, result.stylesheet, { on: today(), by: "adopt" })) {
+    for (const font of ownFonts(root, styles, result.stylesheet, { on, by: "adopt" })) {
       const own = `${font.shown} is the repository's own font, loaded by ${font.by}`;
       if (font.exists) {
         result.kept.push({
@@ -756,7 +756,7 @@ export function adoption(
     // The icon set the component library's settings name is the repository's own: its row of the
     // sources ledger is proposed from the package the lockfile pins (spec 0017, criterion 6). A row
     // that pins it is left as it is; the licence is the package's, or «không nêu» (spec 0028).
-    const icons = ownIconSet(root, { on: today(), by: "adopt" });
+    const icons = ownIconSet(root, { on, by: "adopt" });
     if (icons?.exists) {
       result.kept.push({ id: "icon-set-source", why: icons.exists });
     } else if (icons?.unreadable) {
@@ -1193,7 +1193,7 @@ export function adoption(
   const knowsMark =
     Object.keys(result.files).some((file) => file.startsWith(`${TOOL_COPY}/`)) ||
     logoToolPredates(root) === null;
-  proposeMark(root, result, knowsMark);
+  proposeMark(root, result, knowsMark, on);
   if (knowsMark && (result.marks || readLogoSources(root).length > 0)) {
     const laid = themeWithLogoPins(root, result.files[FILES.theme] ?? read(root, FILES.theme));
     if (laid) result.files[FILES.theme] = laid;
@@ -1210,7 +1210,7 @@ export function adoption(
       ? Object.entries(reasonsBeforeJoining(pinned.answers, pinned.joined))
       : [];
     const held = holdAnswers(root, pinned, {
-      on: today(),
+      on,
       reasons: Object.fromEntries(before.filter(([id]) => !have.has(id))),
       pending: result.files,
       who: "adopt",
@@ -1249,8 +1249,8 @@ export function adoption(
 // proposed from the files the repository keeps, hashed in place, and its licence is the rule that a
 // mark of the repository is its asset (spec 0028). A row that is there is left as it is; what cannot be read is a person's to
 // write. A repository whose pages declare no icon hears nothing of a mark.
-function proposeMark(root, result, knows) {
-  const mark = ownMark(root, { on: today(), by: "adopt" });
+function proposeMark(root, result, knows, on) {
+  const mark = ownMark(root, { on, by: "adopt" });
   for (const why of mark.cannot ?? []) result.person.push({ id: "logo-source", why });
   for (const file of mark.exists ?? []) {
     result.kept.push({

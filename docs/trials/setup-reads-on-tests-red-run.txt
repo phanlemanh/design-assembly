@@ -1,0 +1,159 @@
+✖ the day written is the input, not a clock: an empty floor, a person there (17116.372084ms)
+✖ the day written is the input, not a clock: an empty floor, no one there (14835.890833ms)
+✖ the day written is the input, not a clock: a floor with a design file (11187.837416ms)
+✖ the day written is the input, not a clock: the root of a workspace with values of its own (7231.460625ms)
+✖ the day written is the input, not a clock: a repository on an older plugin (13668.95675ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64335.311958
+
+✖ failing tests:
+
+test at tests/test-setup-fixed-result.mjs:116:3
+✖ the day written is the input, not a clock: an empty floor, a person there (17116.372084ms)
+  AssertionError [ERR_ASSERTION]: the clock's day is written: +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    "on": "2031-01-15"
+  + actual - expected
+  
+  + [
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    "on": "2031-01-15"'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/setup-clock-fix/plugins/design-assembly/tests/test-setup-fixed-result.mjs:126:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    "on": "2031-01-15"' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-fixed-result.mjs:116:3
+✖ the day written is the input, not a clock: an empty floor, no one there (14835.890833ms)
+  AssertionError [ERR_ASSERTION]: the clock's day is written: +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    "on": "2031-01-15"
+  + actual - expected
+  
+  + [
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    "on": "2031-01-15"'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/setup-clock-fix/plugins/design-assembly/tests/test-setup-fixed-result.mjs:126:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    "on": "2031-01-15"' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-fixed-result.mjs:116:3
+✖ the day written is the input, not a clock: a floor with a design file (11187.837416ms)
+  AssertionError [ERR_ASSERTION]: the clock's day is written: +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    "on": "2031-01-15"
+  + actual - expected
+  
+  + [
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    "on": "2031-01-15"'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/setup-clock-fix/plugins/design-assembly/tests/test-setup-fixed-result.mjs:126:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    "on": "2031-01-15"' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-fixed-result.mjs:116:3
+✖ the day written is the input, not a clock: the root of a workspace with values of its own (7231.460625ms)
+  AssertionError [ERR_ASSERTION]: the clock's day is written: +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15 | +    approved: 2031-01-15
+  + actual - expected
+  
+  + [
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15',
+  +   '+    approved: 2031-01-15'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/setup-clock-fix/plugins/design-assembly/tests/test-setup-fixed-result.mjs:126:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15', '+    approved: 2031-01-15' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-setup-fixed-result.mjs:116:3
+✖ the day written is the input, not a clock: a repository on an older plugin (13668.95675ms)
+  AssertionError [ERR_ASSERTION]: the clock's day is written: +## 2031-01-15: upgraded to design-assembly 0.130.0
+  + actual - expected
+  
+  + [
+  +   '+## 2031-01-15: upgraded to design-assembly 0.130.0'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/manh-macmini/dev/design-assembly/.claude/worktrees/setup-clock-fix/plugins/design-assembly/tests/test-setup-fixed-result.mjs:126:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '+## 2031-01-15: upgraded to design-assembly 0.130.0' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
