@@ -56,21 +56,32 @@ nhưng bản thử đỏ thì `init` dừng và không ghi gì.
    dấu cũ) và bản sao không biết là bản nào thì rào này không chặn.
 
    Máy chọn rào theo bản thay vì thêm chữ dò: dò theo chữ chỉ bắt được phần đã biết là mới, nên ca d vẫn lọt; theo bản
-   thì mọi tệp hàng chờ đợi đến khi công cụ lên cùng bản, và lối lên là một lệnh, `init`, chạy bản thử rồi `upgrade`.
+   thì câu hỏi và danh sách điều tự chọn mà `decide --ask`, `decide --chosen` ghi đợi đến khi công cụ lên cùng bản, và
+   lối lên là một lệnh, `init`, chạy bản thử rồi `upgrade`. Rào này chỉ ở hai lời gọi ấy. Các lệnh khác ghi vào
+   `design/waiting/` (`decide --propose`, `brief --queue`, `icon-source`, `logo-source`) vẫn chỉ có rào dò theo chữ: chúng
+   từ chối phần đã biết là bản sao không đọc được, còn phần khác thì vẫn ghi trên công cụ cũ.
 
 3. **Kỹ năng cũ hơn cổng** đã có từ mục 26.7, plugin 0.123.0 (`olderThanStamp`, quyết định 0174): mọi lệnh của plugin nói nó cũ hơn bản
    repo đã nhận, không đọc, không ghi. Mục này thêm bài kiểm giữ điều ấy cho `decide`, `init` và `upgrade`.
 4. **Bộ thử dựng repo ở mỗi bản từ lịch sử của chính kho này.** `tests/helpers/released-repos.json` kê mỗi bản một repo
    thật đang đứng, với commit của kho này có cây `scripts` và `templates` đúng như `references/releases.json` ghi cho bản
-   ấy. Bộ thử lấy cả thư mục plugin ở commit ấy, lấy stylesheet và Makefile của sàn ở cùng commit, xếp stylesheet theo hình
-   của Inventory (vai màu gọi biến thương hiệu của tệp import, chế độ tối ở tệp import tiếp), rồi chạy `adopt` của chính
-   bản ấy. Không tệp nào chép từ repo thật.
+   ấy. Bộ thử lấy cả thư mục plugin ở commit ấy, lấy stylesheet và Makefile của sàn ở cùng commit, bỏ khối mà hướng dẫn
+   ghi (repo nhận plugin bằng `adopt` không có khối ấy), xếp stylesheet theo hình của Inventory, rồi chạy `adopt` của
+   chính bản ấy. Hình ấy: vai màu của `:root` gọi biến của tệp thương hiệu được import; tệp gốc vẫn giữ một khối `.dark`
+   cũ (ở đây nói màu sáng); chế độ tối có hiệu lực là khối `:root.dark` của một tệp import tiếp, vai màu gọi biến tối
+   của tệp thương hiệu bằng `var()`. `:root.dark` thắng `.dark` qua hai tệp, nên một cách đọc làm mất điều ấy sẽ đọc màu
+   sáng ở chế độ tối, và bài kiểm đỏ (đã thử bằng cách đảo thứ tự chọn chế độ tối). Không tệp nào chép từ repo thật.
 
 ## Consequences
 
 - Từ 0.76.0 và từ 0.112.0, `init` trên tuyến nâng cấp kết thúc với cổng xanh, đúng một commit, `setup: kept`, mọi giá trị
   của repo đọc như trước và các tệp import giữ nguyên từng byte (`tests/test-upgrade-from-released.mjs`).
-- Phiên dựng trên repo còn ở bản cũ không hỏi, không khai được qua `decide` cho tới khi nâng; lời từ chối chỉ lối lên.
+- Phiên dựng trên repo còn ở bản cũ không hỏi, không khai được qua `decide --ask` và `decide --chosen` cho tới khi nâng;
+  lời từ chối chỉ lối lên. Kỹ năng `decide` và `brief` nói điều ấy.
+- Hai chỗ còn hở, đã gác lại trong `docs/plan/plan.json`: khi không có người và bản thử của `init` bị chặn, `decide`
+  chỉ về chính lệnh vừa từ chối, nên lượt chạy không người không gửi được câu hỏi cho chủ repo (để lượt thử 27.4 định);
+  và rào đọc dấu bản ở gốc repo, nên ở workspace mà `--target` là một gói thì rào không làm gì, như `toolPredates` (để
+  mục 27.3).
 - Hợp đồng (`references/contract.md`) chưa nói rào theo bản bằng chữ; đề bài 0030 không kể nó trong năm chỗ đổi hợp đồng,
   nên mục này không sửa hợp đồng. Muốn hợp đồng nói, cần một thay đổi có chủ repo duyệt.
 - Khi một repo thật đứng ở một bản khác, thêm một dòng vào `released-repos.json`; bộ thử phủ nó không cần mã mới.

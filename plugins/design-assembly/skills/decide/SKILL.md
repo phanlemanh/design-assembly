@@ -192,6 +192,9 @@ each thing chosen alone:
   of it: declaring is never refused for a ledger the repository lacks.
 - On a repository whose installed tool predates the list, the script refuses and names upgrade
   first.
+- On a repository whose copy of the tool is an older release than the plugin (its stamp, or its
+  tree when there is no stamp), `--chosen` refuses and writes nothing, whatever the screen: bring
+  the tool up first with init (it runs the upgrade), then declare again.
 - A choice of a kind the owner agreed with five times running is still declared: the script marks
   it `quiet: true`, and the sheet does not show it. Declare it as any other.
 - Where the brief of the screen gives a reading to declare (a row an owner's verdict wrote), add it
@@ -256,6 +259,9 @@ More flags of `--ask`:
   which candidate it holds (`candidate` in its manifest), and the row `logo-source --package`
   writes keeps it. On a repository whose installed tool predates this, the script refuses and
   names upgrade first.
+- On a repository whose copy of the tool is an older release than the plugin (its stamp, or its
+  tree when there is no stamp), `--ask` refuses and writes nothing: bring the tool up first with
+  init (it runs the upgrade), then ask again.
 - `--id ID` names the question; without it the id is made from the item, or from the words.
 - It writes one new file, `design/waiting/<id>.json`, and nothing else. When the waiting list is
   still the shared file, it refuses: run `--split` once first (with `--dry-run` to see it), which

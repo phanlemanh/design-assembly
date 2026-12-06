@@ -79,25 +79,49 @@ export const runAt = (entry, script, args) =>
     },
   );
 
-// The floor's stylesheet of the commit, laid out as the real repository lays its own: each colour
-// of :root a variable of the brand's file, which keeps the literal value, and the dark mode in a
-// file the brand's file imports.
-function laidOut(css) {
+// A colour declared with its literal value: a name and the value.
+const LITERAL = /--([a-z0-9-]+): ((?:oklch\(|#)[^;]+);/g;
+
+// The floor's stylesheet of the commit, laid out as the real repository lays its own, without the
+// block the guide writes. The brand's
+// file keeps every literal colour, the light ones and the dark ones, and the entry's roles of :root
+// name them. The dark mode that holds is a :root.dark block of a file the brand's file imports, its
+// roles naming the brand's dark colours; the entry still keeps a .dark block of its own, older, that
+// says the light colours. :root.dark outranks .dark across files, so a reading that lost that
+// override would read the light colours in the dark mode, and the gate and the values would say so.
+function laidOut(floor) {
+  // The floor ran the guide, so its entry ends with the block the guide writes, whose literal
+  // colours would win over everything above; a repository that adopted the plugin has none.
+  const css = floor.replace(
+    /\n*\/\* design-assembly:tokens:start[\s\S]*design-assembly:tokens:end \*\/\n?/,
+    "\n",
+  );
+  assert.notEqual(css, floor, "the floor's stylesheet has no block of the guide");
   const root = /:root \{([^}]*)\}/.exec(css);
   const dark = /\.dark \{([^}]*)\}/.exec(css);
   assert.ok(root && dark, "the floor's stylesheet has no :root or no .dark");
   const brand = [];
-  const roles = root[1].replace(/--([a-z0-9-]+): ((?:oklch\(|#)[^;]+);/g, (_, name, value) => {
+  const light = {};
+  const roles = root[1].replace(LITERAL, (_, name, value) => {
     brand.push(`  --brand-${name}: ${value};`);
+    light[name] = value;
     return `--${name}: var(--brand-${name});`;
   });
+  const darkRoles = dark[1].replace(LITERAL, (_, name, value) => {
+    brand.push(`  --brand-dark-${name}: ${value};`);
+    return `--${name}: var(--brand-dark-${name});`;
+  });
+  assert.notEqual(darkRoles, dark[1], "the floor's .dark names no literal colour");
+  const stale = dark[1].replace(LITERAL, (line, name) =>
+    name in light ? `--${name}: ${light[name]};` : line,
+  );
   return {
     [SHEET]: css
       .replace(root[1], roles)
-      .replace(/\n*\.dark \{[^}]*\}\n?/, "\n")
+      .replace(dark[1], stale)
       .replace(/^(@import "tailwindcss";\n)/m, `$1@import "../styles/brand.css";\n`),
     [BRAND]: `@import "./dark.css";\n\n:root {\n${brand.join("\n")}\n}\n`,
-    [DARK]: `.dark {${dark[1]}}\n`,
+    [DARK]: `:root.dark {${darkRoles}}\n`,
   };
 }
 

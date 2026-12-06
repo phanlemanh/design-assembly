@@ -13,7 +13,7 @@ import { execPath } from "node:process";
 import { after, test } from "node:test";
 
 import { VERSION } from "../scripts/stamp.mjs";
-import { loadStyles, resolve } from "../templates/tools/design-assembly/styles.mjs";
+import { DARK_SCOPES, loadStyles, resolve } from "../templates/tools/design-assembly/styles.mjs";
 import {
   CHECK,
   cleanupFixed,
@@ -38,13 +38,17 @@ const gate = (dir) =>
 const said = (done) => `${done.stdout}\n${done.stderr}`;
 const stampOf = (dir) => JSON.parse(text(dir, STAMP));
 
-// Every variable the stylesheet declares under :root and .dark, as the cascade resolves it.
+// Every variable the stylesheet declares, in the light mode and in the dark mode, as the cascade
+// resolves it: the dark mode's selector that wins first (:root.dark over .dark).
 function valuesOf(dir) {
   const styles = loadStyles(dir, SHEET);
   const names = [...new Set([...styles.css.matchAll(/^\s*(--[a-z0-9-]+):/gm)].map((m) => m[1]))];
   return Object.fromEntries(
-    [":root", ".dark"].flatMap((scope) =>
-      names.map((name) => [`${scope} ${name}`, resolve(styles, scope, name)]),
+    [
+      ["light", ":root"],
+      ["dark", DARK_SCOPES],
+    ].flatMap(([mode, scope]) =>
+      names.map((name) => [`${mode} ${name}`, resolve(styles, scope, name)]),
     ),
   );
 }
@@ -102,6 +106,9 @@ for (const entry of STANDING) {
     const base = git("rev-parse", "HEAD").stdout.trim();
     const values = valuesOf(dir);
     const imported = [BRAND, DARK].map((file) => text(dir, file));
+    // The dark mode that holds is the imported :root.dark, not the entry's older .dark, which says
+    // the light colours.
+    assert.notDeepEqual(values["dark --background"].color, values["light --background"].color);
     // The preview says the gate stays green, and stops nothing.
     const preview = run("upgrade.mjs", ["--target", dir, "--dry-run", "--json"]);
     assert.notEqual(preview.status, 2, preview.stderr);

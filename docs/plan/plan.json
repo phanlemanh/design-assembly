@@ -1819,6 +1819,20 @@
       "stage": 27,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca a, b, c, e (review.md điểm 2 và điều khác sai hay hở, mục 5). Kế hoạch bản 2 (2026-12-05) gom dòng này vào giai đoạn 27 «Thiết lập chắc».",
       "group": "first-run"
+    },
+    {
+      "on": "2026-12-06",
+      "what": "Khi không có người và bản thử nâng cấp của init bị chặn (scripts/init.mjs, upgradePreview, dòng 376), decide --ask và decide --chosen nay từ chối với «bring the tool up first with init», tức chỉ về chính lệnh vừa từ chối; lượt chạy không người vì thế không gửi được câu hỏi cho chủ repo về chỗ bị chặn. Cần định: khi init bị chặn thì câu hỏi đi đường nào (một lời gọi decide được phép trên công cụ cũ, hay init tự ghi câu hỏi bằng mã của decide).",
+      "stage": 27,
+      "why_not_now": "Không chặn mục 27.2: từ 0.76.0 và 0.112.0 bản thử nay xanh, nên init không bị chặn ở hai bản repo thật đang đứng. Lượt thử 27.4 chạy thiết lập không người trên năm ca, nên để lượt ấy định. Thấy ở lượt soát độc lập của PR 301 (mục 27.2), ngày 2026-12-06.",
+      "group": "first-run"
+    },
+    {
+      "on": "2026-12-06",
+      "what": "Rào theo bản của decide (scripts/tool-knows.mjs, olderRelease) đọc dấu bản ở gốc repo, không qua stampHome; ở workspace mà --target là một gói thì dấu bản nằm ở gói, rào không làm gì, như toolPredates. Hướng sửa: đọc dấu bản và bản sao công cụ ở nơi stampHome chỉ, cho cả hai rào.",
+      "stage": 27,
+      "why_not_now": "Không chặn mục 27.2: hai bản repo thật đang đứng (Inventory ở 0.76.0 và 0.112.0) đều giữ dấu bản ở gốc. Mục 27.3 «Repo khác kiểu» có repo nhiều gói, nên làm ở đó với bài kiểm đỏ trước. Thấy ở lượt soát độc lập của PR 301 (mục 27.2), ngày 2026-12-06.",
+      "group": "breadth"
     }
   ]
 }
