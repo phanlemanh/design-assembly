@@ -211,18 +211,27 @@ const ownPort = (dir, port) => {
 };
 
 // One floor, laid in the first folder and copied to the second, so both start the same but for the
-// port each serves its browser check on.
-const layFloors = (dirs, floor, notes) => {
+// port each serves its browser check on. Twin copies (a setup trial, item 27.4) start from one commit:
+// the first is committed with its port, then copied whole, git and all, so both have one base and one
+// tree, and their checks run one after the other.
+const layFloors = (dirs, floor, notes, twin = false) => {
   mkdirSync(dirs[0]);
   floor(dirs[0]);
-  cpSync(dirs[0], dirs[1], { recursive: true, verbatimSymlinks: true });
   const taken = portsTaken(notes);
   let next = FIRST_PORT;
-  const ports = dirs.map((dir) => {
+  const freePort = () => {
     while (taken.has(next) || !portFree(next)) next += 1;
     taken.add(next);
-    return ownPort(dir, next);
-  });
+    return next;
+  };
+  if (twin) {
+    const port = ownPort(dirs[0], freePort());
+    const base = startRepository(dirs[0]);
+    cpSync(dirs[0], dirs[1], { recursive: true, verbatimSymlinks: true });
+    return { bases: [base, base], ports: [port, port] };
+  }
+  cpSync(dirs[0], dirs[1], { recursive: true, verbatimSymlinks: true });
+  const ports = dirs.map((dir) => ownPort(dir, freePort()));
   return { bases: dirs.map(startRepository), ports };
 };
 
@@ -358,9 +367,13 @@ const writeBuilderFiles = (notes, caseId, dirs, stale) => {
 };
 
 // Both copies of one case at once, in new neutral folders directly under `root`. The notes of the
-// case keep which is which, the base each starts from, and where the plugin of branch P is.
+// case keep which is which, the base each starts from, and where the plugin of branch P is. Twin
+// copies are a setup trial's (item 27.4): both run the plugin, as P1 and P2, from one base commit,
+// and nothing is struck from either.
 export function prepareCaseCopies(options) {
   const { lab, tag, caseId, spec, licence = null, root, notes, floor, home = homedir() } = options;
+  const twin = options.twin === true;
+  const branches = twin ? ["P1", "P2"] : ["P", "C"];
   const record = checkInputs(options);
   const line = spec.licence === true ? licenceLine(licence ?? {}) : null;
   const stale = stalePluginRules({ lab, notes, tag, home });
@@ -374,9 +387,9 @@ export function prepareCaseCopies(options) {
   try {
     const { bases, ports } =
       spec.from === "floor"
-        ? layFloors(dirs, floor, notes)
+        ? layFloors(dirs, floor, notes, twin)
         : { bases: cloneSource(dirs, spec.source, spec.commit), ports: [] };
-    made = ["P", "C"].map((branch, i) => ({
+    made = branches.map((branch, i) => ({
       branch,
       dir: dirs[i],
       base: bases[i],
@@ -384,7 +397,7 @@ export function prepareCaseCopies(options) {
       marker: markCopy(dirs[i]),
       ...(Number.isInteger(ports[i]) ? { port: ports[i] } : {}),
     }));
-    dropFromC(dirs[1], spec.drop_in_C);
+    if (!twin) dropFromC(dirs[1], spec.drop_in_C);
     if (line) for (const dir of dirs) placeLicence(dir, line, licence.key);
   } catch (error) {
     // Half a pair is no pair: the folders this call made go, so no orphan stays under the root.
@@ -403,6 +416,7 @@ export function prepareCaseCopies(options) {
     ...(spec.source ? { source: spec.source, commit: made[0].base } : {}),
     ...(spec.design_file ? { design_file: spec.design_file } : {}),
     licence: line !== null,
+    ...(twin ? { twin: true } : {}),
     made,
   };
   writeFileSync(record, `${JSON.stringify(kept, null, 2)}\n`);
@@ -503,6 +517,33 @@ export function builderCommands({ lab, notes, caseId, screen }) {
   });
 }
 
+// The command each twin copy's setup session runs (item 27.4): the builders' model, flags, settings
+// and plugin, and the same words for both, read from a file the runner keeps in the notes.
+export function setupCommands({ notes, caseId, words }) {
+  const record = path.join(caseNotes(notes ?? "", caseId), RECORD);
+  if (!notes || !existsSync(record)) throw new Error(`no copies are recorded in ${record}`);
+  const kept = JSON.parse(readFileSync(record, "utf8"));
+  if (kept.twin !== true)
+    throw new Error(
+      `the copies of case ${caseId} are P and C: a setup trial runs on twin copies (--twin)`,
+    );
+  if (!words || !existsSync(words))
+    throw new Error(`no words at ${words}: --words names their file`);
+  return kept.made.map((copy) => {
+    const parts = [
+      `cd ${quote(copy.dir)} &&`,
+      `DESIGN_ASSEMBLY_CORES=${quote(kept.cores)}`,
+      `claude -p "$(cat ${quote(words)})"`,
+      `--model ${MODEL}`,
+      "--setting-sources project,local --strict-mcp-config",
+      `--settings ${quote(kept.settings)}`,
+      `--permission-mode acceptEdits --allowedTools ${TOOLS}`,
+      `--plugin-dir ${quote(kept.plugin)}`,
+    ];
+    return { branch: copy.branch, command: parts.join(" ") };
+  });
+}
+
 // What the builders of the case asked, kept; then the owner gets the command that deletes the case's
 // copies, and only those.
 export const removeCaseCopies = ({ notes, caseId, into, deleteForTestOk = false }) =>
@@ -552,8 +593,8 @@ const option = (args, name, fallback) => {
   return at >= 0 && args[at + 1] !== undefined ? args[at + 1] : fallback;
 };
 
-// The command line of one case: --prepare, --snapshot, --builder, --m1, --deviation, --case-file
-// or --remove with --case.
+// The command line of one case: --prepare (with --twin for a setup trial), --setup, --snapshot,
+// --builder, --m1, --deviation, --case-file or --remove with --case.
 export const caseCommand = (flag, args, { lab, tasks, home }) => {
   const caseId = option(args, "--case", "");
   if (!(tasks?.cases ?? []).some((one) => one.id === caseId))
@@ -570,12 +611,18 @@ export const caseCommand = (flag, args, { lab, tasks, home }) => {
       root: option(args, "--root", root),
       notes,
       home,
+      twin: args.includes("--twin"),
       floor:
         spec.from === "floor"
           ? repoSetupFloor(option(args, "--repo-setup", null) ?? newestRepoSetup(home), floor)
           : null,
     });
     return JSON.stringify(made, null, 2);
+  }
+  if (flag === "--setup") {
+    return setupCommands({ notes, caseId, words: option(args, "--words", "") })
+      .map((line) => `${line.branch}\t${line.command}`)
+      .join("\n");
   }
   const screen = option(args, "--screen", "");
   const own = tasks.cases.find((one) => one.id === caseId).screens.map((s) => s.id);
