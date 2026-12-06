@@ -1333,9 +1333,9 @@
       "items": [
         {
           "id": "27.1",
-          "state": "todo",
+          "state": "doing",
           "what": "Đề bài: thiết lập là một lệnh có kết quả định sẵn; phiên chỉ trả lời câu hỏi, không tự ứng biến: không amend, không gỡ khối, không để tệp ngoài commit, không ghi lời đáp đứng tên chủ repo khi chủ repo chưa đáp",
-          "ref": "Có mục «Charter fit». Đầu vào: nhóm gác lại «Lần dùng đầu» và «Repo khác kiểu» của giai đoạn 26, mục 7 điểm 3 của docs/trials/stage-26-report.md. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Đề bài wiki/specs/0030-setup-has-a-fixed-result.md, chủ repo duyệt ngày 2026-12-06: «Duyệt», đáp câu «Duyệt đề bài 0030 với các điều máy chọn M1–M8?» (docs/trials/stage-27-1-spec-sheet.md); PR 298. Lời duyệt nhận năm chỗ đổi hợp đồng của plugin và tám điều máy chọn M1–M8, không gạch điều nào. Mã của đề bài là PR thứ nhất của mục này (mục «Plan» của đề bài); mục xong khi PR ấy gộp. Có mục «Charter fit». Đầu vào: nhóm gác lại «Lần dùng đầu» và «Repo khác kiểu» của giai đoạn 26, mục 7 điểm 3 của docs/trials/stage-26-report.md. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
         {
           "id": "27.2",
