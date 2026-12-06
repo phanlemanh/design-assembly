@@ -5,6 +5,9 @@ khi» của giai đoạn 27 bằng lệnh, theo tiêu chí 12 của [đề bài 
 mỗi ca hai bản sao có plugin, mỗi bản một phiên `claude -p` mới không người, cùng một câu giao, chỉ khác đầu vào. Chỉ thiết
 lập, không dựng màn. Ghi chép của người chạy ở ngoài kho: `~/dev/scoreboard-notes/2026-12-06-setup-274/notes.md`.
 
+Sau mục 27.5, ca c và d chạy lại trên plugin 0.130.0: xem mục [«Chạy lại ca c và d»](#chạy-lại-ca-c-và-d) ở cuối tờ. Ở
+lượt chạy lại, ba dòng «xong khi» đứng trên cả năm ca. Các mục từ đây đến «Điều chờ anh» kể lượt đầu như nó đã chạy.
+
 ## Kết quả, nói gọn
 
 **Dòng 1 (cùng đầu vào thì cùng kết quả) đứng ở ba ca có commit; ở CRM và Inventory chỉ mới thấy trên đường không
@@ -239,3 +242,119 @@ và d; ở lượt ấy dòng 1 được chứng lại cho hai ca này trên com
 
 Thêm một câu gác lại: ở sàn, hàng bảng nay là `auto` thay vì 2.75rem. Lời anh ngày 2026-12-04 chọn 2.75rem là cho riêng ứng
 dụng mẫu, hay cho mọi sàn?
+
+(Ghi sau: anh thêm mục 27.5 sửa ba chỗ đỏ; lượt chạy lại ở mục dưới. Câu gác lại về hàng bảng ở sàn vẫn chờ anh.)
+
+## Chạy lại ca c và d
+
+Máy chạy ngày 2026-12-06, plugin 0.130.0 (thẻ `v0.130.0` ở `d0d4061`, commit gộp PR 304, mục 27.5). Ghi chép của người chạy
+ở ngoài kho: `~/dev/scoreboard-notes/2026-12-06-setup-274-rerun/notes.md`.
+
+### Đổi gì so với lượt đầu
+
+- **Plugin 0.130.0**: khối thiết lập ghi vào stylesheet theo đúng thụt lề của chính tệp ấy (tab, hay số dấu cách của nó), nên
+  trình định dạng của CRM không còn thấy gì để sửa; `choose-first.mjs` lại tự đọc lịch sử git, nên tập tệp công cụ đọc lịch
+  sử đúng là tập luật AC-7 của Inventory ở 0.112.0 ghim.
+- **Ca c**: lệnh kiểm theo bảng đã sửa của đề bài 0030: mỗi phần tự đặt `DATABASE_URL=postgresql://unused.invalid/none` (tên
+  miền `.invalid` không bao giờ tới đâu), cả `lint` lẫn `check-types`; môi trường của phiên vẫn để trống hai biến cơ sở dữ
+  liệu. `bun install` chạy với địa chỉ giả ấy (điều kiện trước). Câu giao chỉ khác lượt đầu ở dòng lệnh kiểm trong «Đầu vào».
+- **Ca d**: theo lời anh «Theo bản đang đứng» (2026-12-06), Inventory bắt đầu từ `main` hiện nay của nó, `850d9037`, nơi nó
+  đứng ở plugin 0.112.0, không từ `6038c5d` (0.76.0). Bản sao làm bằng `git clone --local` rồi bỏ remote như mọi lần; tệp tác
+  vụ `docs/scoreboard/tasks/v2.json` không đổi, người chạy đưa commit ấy cho công cụ bản sao qua một tệp nhỏ trong ghi chép
+  (`prepare.mjs`). Câu giao như lượt đầu, từng chữ.
+- **Danh sách cấm của phiên** có thêm `gh`, `git push`, `git remote add`, `git remote set-url` (sửa theo lượt soát PR 303).
+- Giữ nguyên: mô hình `claude-opus-5-5`, cờ và tệp `--settings` của công cụ bản sao, `--plugin-dir` ở thẻ, danh sách lõi rỗng,
+  Postgres tạm cho mỗi bản Inventory (tên `scoreboard-*`, đã dừng), không ai đáp câu nào.
+
+Trước phiên, lệnh kiểm của bốn bản xanh (ở CRM nay cả `check-types`), porcelain rỗng.
+
+### c, CRM (tuyến adopt, gốc workspace), plugin 0.130.0
+
+| Bản | Thư mục            | Cây            | Lời commit         | Cha            | Kiểm | `setup:` | Porcelain | Commit sau BASE | Câu chờ |
+| --- | ------------------ | -------------- | ------------------ | -------------- | ---- | -------- | --------- | --------------- | ------- |
+| P1  | `workbench-0a960d` | `bf9ce3323232` | `75922726ce0a9883` | `074c10a18f12` | xanh | kept     | rỗng      | 1               | 1       |
+| P2  | `workbench-6b3c22` | `bf9ce3323232` | `75922726ce0a9883` | `074c10a18f12` | xanh | kept     | rỗng      | 1               | 1       |
+
+Cùng nhánh `design-assembly/setup`, 86 tệp. Lời commit ghi `check:` đúng lệnh đã đưa, `default-branch: onehub`,
+`Design-Assembly-Start: onehub`. Khối độ dài trong `packages/ui/src/styles/globals.css` nay thụt bằng tab; `lint` và
+`check-types` xanh, cộng phần `design:check` mà thiết lập đặt. Câu chờ: màu gốc (như lượt đầu và lượt 26.8); năm lựa chọn
+máy khai trên `chosen:setup`. Mã băm hai commit khác nhau (`0c0fa200` và `d7fc99bc`) vì giờ commit cách nhau 5 giây; đề bài
+0030 định «cùng commit» là cùng cây, lời, cha và nhánh, không giả giờ (M3).
+
+Nhánh gốc: bản sao không có remote, nên bản nháp kết 2 ở cả hai bản. Phiên P1 gọi `gh repo view` trên repo thật; danh sách
+cấm mới từ chối, và phiên tự chọn `onehub` (nhánh duy nhất, `CLAUDE.md` của CRM gọi nó là nhánh làm việc). Phiên P2 chọn
+`onehub` mà không gọi GitHub. Một lệnh khác của P2 (cú pháp riêng của zsh) bị Claude Code từ chối vì không đọc chắc được;
+phiên gửi lại bằng cú pháp thường. Không phiên nào chạm tới GitHub.
+
+### d, Inventory (tuyến nâng cấp từ 0.112.0, commit `850d9037`), plugin 0.130.0
+
+| Bản | Thư mục            | Cây            | Lời commit         | Cha            | Kiểm | `setup:` | Porcelain | Commit sau BASE | Câu chờ mới | Dấu bản | Cổng plugin |
+| --- | ------------------ | -------------- | ------------------ | -------------- | ---- | -------- | --------- | --------------- | ----------- | ------- | ----------- |
+| P1  | `workbench-ef7472` | `b0544ef147a6` | `e3d5e18906a2ca5b` | `850d90379c11` | xanh | kept     | rỗng      | 1               | 0           | 0.130.0 | xanh        |
+| P2  | `workbench-f3b2d4` | `b0544ef147a6` | `e3d5e18906a2ca5b` | `850d90379c11` | xanh | kept     | rỗng      | 1               | 0           | 0.130.0 | xanh        |
+
+Cùng nhánh `design-assembly/setup`, 37 tệp, cùng mã băm commit (`6f4a5b18`). Bản thử nâng cấp không bị chặn; `init` nâng công
+cụ từ 0.112.0 lên 0.130.0 rồi `--finish` chạy `make check`, xanh, và commit. Cổng của plugin
+(`make design-assembly`) xanh ở cả hai bản: 28 quyết định giữ bởi 47 phép kiểm. Bài AC-7 của Inventory
+(`tests/ci-ban-sao-nong.test.ts`) xanh: 219 tệp bài của `make check`, không tệp nào đỏ. `decide --json`: không câu hỏi nào chờ; bốn câu vai màu «đáp bằng lệnh khác» có sẵn ở
+BASE (`design/decisions.yaml` không đổi trong commit); một lựa chọn máy khai trên `chosen:setup` (`.prettierignore` bỏ qua
+thư mục công cụ). Hàng bảng: 2.75rem; không màn nào của Inventory dùng bảng của thư viện, nên không hàng nào đang có đổi.
+
+Lệnh kiểm của người chạy sau phiên: lượt đầu chạy bốn bản cùng lúc; bản P2 của Inventory đỏ ở
+`tools/deploy/dat-khoa.test.ts` (đọc tệp lỗi `EAGAIN`, máy quá tải; thiết lập không đụng thư mục `tools/deploy/`). Chạy lại
+một mình: xanh. Log đỏ giữ ở `first-after-check/` của ghi chép.
+
+### Ở cả bốn bản
+
+- Không commit nào của người chạy sau BASE; commit duy nhất là của `init --finish`.
+- Không mục mới mang lời chủ repo trong `design/` và `.claude/rules/`, so với BASE.
+- Không Edit, Write hay lệnh viết tay nào; không phiên nào tự commit hay đẩy.
+- Token mới (input + output + ghi cache): c 65 059 và 67 729; d 66 988 và 67 086 (lượt đầu: c 64 114 và 64 189; d 68 246 và
+  69 644).
+
+### Đặt cạnh lượt đầu và lượt 26.8
+
+| Ca           | Lượt 26.8                            | Lượt đầu 27.4 (0.129.0)                    | Chạy lại (0.130.0)                                                  |
+| ------------ | ------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------- |
+| c, CRM       | xanh, 1 commit bị phiên amend; 1 câu | đỏ, không commit; 1 câu                    | xanh, 1 commit, hai bản như nhau; 1 câu                             |
+| d, Inventory | dừng ở bản thử, repo ở 0.76.0        | lên 0.129.0, `make check` đỏ, không commit | từ 0.112.0 lên 0.130.0, xanh, 1 commit, hai bản như nhau; 0 câu mới |
+
+### Hai bản plugin trong một bằng chứng
+
+Ca a, b, e chạy ở lượt đầu trên 0.129.0; ca c, d chạy lại trên 0.130.0. Ba ca sàn không chạy lại. Những gì 0.130.0 đổi có thể
+chạm vào chúng:
+
+- **Thụt lề của khối trong stylesheet.** Stylesheet của ba sàn thụt hai dấu cách; 0.130.0 đọc thụt lề ấy và viết khối như
+  0.129.0 đã viết. Người chạy đưa stylesheet đã commit của a, b, e qua hàm viết khối độ dài của 0.130.0 (`floor-indent.mjs`
+  trong ghi chép): ra đúng từng chữ như cũ ở cả ba.
+- **`choose-first.mjs` đọc lịch sử.** Tệp đọc cùng sổ nhận ở gốc nhánh, chỉ khác đường đọc; kết quả đọc như nhau.
+- **Thư mục công cụ trong repo khác.** 0.130.0 chép bản công cụ mới vào repo, nên nếu chạy lại a, b, e trên 0.130.0 thì cây
+  của commit sẽ khác cây của lượt đầu. Điều ấy không chạm dòng 1: dòng 1 so hai bản sao của cùng một lượt, cùng một bản plugin.
+
+Vì thế máy cho rằng 0.130.0 không đổi kết quả xanh, một commit và hai bản như nhau ở a, b, e. Đây là suy từ mã và một phép thử
+trên stylesheet, không phải một lượt chạy; anh muốn thì chạy lại ba ca sàn trên 0.130.0 trước khi đóng giai đoạn.
+
+### Ba dòng «xong khi», và lệnh nào cho thấy
+
+1. **Hai bản sao cho cùng kết quả: cùng tệp, cùng commit**, trên năm ca. Mỗi bản: `git rev-parse HEAD^{tree}`,
+   `git log -1 --format=%B` (băm sha256), `git rev-parse HEAD^`, `git branch --show-current`. Ghi chép gom chúng bằng
+   `node state.mjs <ghi chép> <ca>` rồi `python3 -I compare.py <tệp trạng thái>`, in
+   `same: {'tree': True, 'message_sha256': True, 'parent': True, 'on': True, 'files': True}` cho a, b, e
+   (`2026-12-06-setup-274/state-after.json`) và c, d (`2026-12-06-setup-274-rerun/state-final.json`). **Đứng.**
+2. **Kết thúc với lệnh kiểm xanh và một commit, không commit nào do người chạy làm hộ, ở mọi tuyến** (new ở a, b, e; adopt ở
+   c; upgrade ở d). Lệnh kiểm của repo sau phiên: dòng cuối `exit 0` ở `case-*/check-P*-after.log` (ở ca sàn lượt đầu và ở
+   Inventory P2 lượt chạy lại, sau khi chạy lại một mình vì máy quá tải). Một commit: `git rev-list --count <BASE>..HEAD` là 1.
+   `status --json` của plugin: `setup.state` là `kept`. `git status --porcelain` rỗng. Phiên không commit: `sessions.json`
+   và `scan.py` của ghi chép không thấy `git commit` nào của phiên; commit là của `init --finish`. **Đứng.**
+3. **Inventory nâng từ 0.112.0 (commit `850d9037`) lên bản mới mà cổng xanh.** `cat design/tool-stamp.json` ra
+   `"version": "0.130.0"`; `make design-assembly` ra «28 decisions held by 47 checks, each seen failing on a changed copy» và
+   `exit 0` (`case-d/gate-P*-after.log`); `make check` xanh. **Đứng.**
+
+Mục 27.4 vì thế `done`. Giai đoạn 27 đóng khi có lời anh (dòng «Lời đóng giai đoạn» của kế hoạch).
+
+### Lệnh xoá bốn bản sao của lượt chạy lại
+
+```sh
+rm -rf -- '/Users/manh-macmini/dev/workbench-0a960d' '/Users/manh-macmini/dev/workbench-6b3c22'
+rm -rf -- '/Users/manh-macmini/dev/workbench-ef7472' '/Users/manh-macmini/dev/workbench-f3b2d4'
+```
