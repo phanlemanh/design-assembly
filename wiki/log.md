@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-06 — Bài kiểm của plugin không còn bỏ lại thư mục tạm: mỗi tiến trình kiểm và tiến trình con của nó dùng một thư mục tạm riêng, xoá khi tiến trình dừng (30 trên 161 tệp kiểm đã bỏ lại 54 nghìn thư mục) — [own-cores.mjs](../plugins/design-assembly/tests/helpers/own-cores.mjs), [test-own-cores.mjs](../plugins/design-assembly/tests/test-own-cores.mjs).
 - 2026-12-06 — Chủ repo duyệt đề bài 0030 («Duyệt»): năm chỗ đổi hợp đồng và tám điều máy chọn M1–M8, không gạch điều nào; mục 27.1 chuyển sang dựng mã — [0030](specs/0030-setup-has-a-fixed-result.md), [tờ duyệt](../docs/trials/stage-27-1-spec-sheet.md).
 - 2026-12-06 — Đề bài 0030 «Thiết lập có kết quả định sẵn» cho mục 27.1, chờ chủ repo duyệt: một lệnh, đầu vào khép kín, phiên chỉ trả lời câu hỏi, cùng đầu vào thì cùng commit, rào trong lúc thiết lập có đường ra, chủ repo chỉ duyệt đề bài cùng tám điều máy chọn — [0030](specs/0030-setup-has-a-fixed-result.md), [tờ duyệt](../docs/trials/stage-27-1-spec-sheet.md).
 - 2026-12-05 — Kế hoạch bản 2 được chủ repo duyệt «Theo khuyến nghị»: giai đoạn 27 đến 31, giai đoạn 27 «Thiết lập chắc» mở — [0180](decisions/0180-plan-v2-stages-27-to-31.md), [tờ duyệt](../docs/trials/plan-v2-sheet.md).
