@@ -4,12 +4,17 @@
 // with tabs, and its Biome turned `bun run lint` red after the setup). Two: a part of the check
 // that gives itself an environment variable (`NAME=value command`, as case c of spec 0030 now runs
 // `bun run check-types` with a placeholder DATABASE_URL) runs with it, and the commit keeps the
-// command as given. Every repository is a fixture in a temporary folder; the network is unreachable.
+// command as given. Three: the shipped tool files that read git history are the ones releases
+// 0.109.0 to 0.128.0 had, so a repository that pins them in a rule of its own (Inventory's AC-7, at
+// 0.112.0) keeps it green on an upgrade. Every repository is a fixture in a temporary folder; the
+// network is unreachable.
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { execPath } from "node:process";
+import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
 
 import { LENGTHS_END, LENGTHS_START, withLengths, withoutLengths } from "../scripts/lengths.mjs";
@@ -174,4 +179,54 @@ test("a part of the check that sets an environment variable for itself runs with
   const inputs = commit.message.split("\n\n")[1].replace(/\n {4}/g, " ");
   assert.ok(inputs.includes(`check: ${ENV_CHECK}`), inputs);
   assert.match(run("status.mjs", ["--target", dir], empty).stdout, /^setup: kept/m);
+});
+
+// ---- three: the tool files that read git history ----------------------------------------------------
+
+// The shipped tool files that read git history, as releases 0.109.0 to 0.128.0 had them and as the
+// rule of a real repository pins them: Inventory's tests/ci-ban-sao-nong.test.ts (AC-7) at 850d9037,
+// where it stands on 0.112.0, lists exactly these with their fall-back, and fails both ways: a file
+// that reads and is not listed, and a listed file that no longer reads. The owner's word of
+// 2026-12-06 («Theo bản đang đứng»): the set stays this from here on; a new reader goes into one of
+// these files.
+const READS_HISTORY = ["choose-first.mjs", "owner-calls.mjs", "structure-first.mjs"];
+const TOOL = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../templates/tools/design-assembly",
+);
+
+// Inventory's own classifier of a line that reads git history (its `readsHistory`): a line that
+// invokes git and names a history verb, or rev-parse of an argument that is neither a flag nor HEAD.
+const GIT = /["'`]git["'`]|\bgit\s*\(|(^|[\s;|&$(])git\s+[-a-z]/;
+const VERB = /(^|[\s"'`,([])(show|log|cat-file|rev-list|blame)(?=[\s"'`,)\]]|$)/;
+const REV_PARSE = /rev-parse["'`]?\s*,?\s*(?!["'`]?(-|HEAD\b))["'`$]?[\w${]/;
+function readsHistory(line) {
+  const code = line.trim();
+  if (code.startsWith("//") || code.startsWith("*") || code.startsWith("#")) return false;
+  return GIT.test(line) && (VERB.test(line) || REV_PARSE.test(line));
+}
+// The files the rule scans, by its extensions.
+const SCANNED = /\.(ts|tsx|mjs|cjs|js|sh|py)$/;
+const filesUnder = (dir) =>
+  readdirSync(dir).flatMap((name) => {
+    const file = path.join(dir, name);
+    if (statSync(file).isDirectory()) return filesUnder(file);
+    return SCANNED.test(name) ? [file] : [];
+  });
+
+test("the classifier reads a line as Inventory's rule does", () => {
+  const g = ["g", "it"].join("");
+  assert.equal(readsHistory(`  const shown = ${g}("show", \`\${base}:./\${name}\`);`), true);
+  assert.equal(readsHistory(`${g}("log", "--format=%H", range)`), true);
+  assert.equal(readsHistory(`// ${g}("show", ref) in a comment`), false);
+  assert.equal(readsHistory(`${g}("rev-parse", "--is-shallow-repository")`), false);
+  assert.equal(readsHistory(`${g}("ls-tree", "--name-only", base)`), false);
+});
+
+test("the shipped tool files that read git history are exactly those releases 0.109.0 to 0.128.0 had", () => {
+  const reading = filesUnder(TOOL)
+    .filter((file) => readFileSync(file, "utf8").split("\n").some(readsHistory))
+    .map((file) => path.relative(TOOL, file))
+    .sort();
+  assert.deepEqual(reading, READS_HISTORY);
 });

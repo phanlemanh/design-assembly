@@ -4,7 +4,7 @@
 # no indented line of its own keeps the block in two spaces as before, and a part of the check that sets an environment
 # variable for itself (point 2: case c's check with a placeholder DATABASE_URL) already runs with it, through `sh -c`, and
 # the commit already keeps the command as given; point 2 needs no code, only the spec's table.
-# Point 3 (the tool files that read git history) is not in this run: it waits on the owner (see the report of the item).
+# Point 3 (the tool files that read git history) waited on the owner; its red run is at the end.
 
 ✖ the lengths block follows a stylesheet indented with tabs or four spaces, and the same file gives the same text
 ✖ a lengths block plugin 0.129.0 wrote with spaces into a stylesheet of tabs is written again in tabs
@@ -34,3 +34,17 @@ tests 7, pass 2, fail 5
 ✖ a floor whose stylesheet is in tabs: the guide writes both blocks in tabs, the gate is green, and the formatter finds nothing
   init --finish, exit 2: red: node tabs-check.mjs, the same words, line 135; the generated block and the lengths block both in two
   spaces
+
+# Point 3, after the owner's word of 2026-12-06 («Theo bản đang đứng», option B): the two tests added to the same file,
+# red on the tool files of 0.129.0 with point 1's code in (git c86d9ce and the tests alone); command:
+# node --test --test-name-pattern="classifier|exactly those" plugins/design-assembly/tests/test-setup-red-points-27-4.mjs
+# The classifier is green from the start and stays as a guard that it reads lines as Inventory's readsHistory does.
+
+✔ the classifier reads a line as Inventory's rule does
+✖ the shipped tool files that read git history are exactly those releases 0.109.0 to 0.128.0 had
+
+tests 2, pass 1, fail 1
+
+✖ the shipped tool files that read git history are exactly those releases 0.109.0 to 0.128.0 had
+  the reading files are owner-calls.mjs and structure-first.mjs; choose-first.mjs is missing: 0.129.0 moved its read
+  into fileAtBase of owner-calls.mjs (the same red as Inventory's own rule at 850d9037, «danh sach khong cu»)
