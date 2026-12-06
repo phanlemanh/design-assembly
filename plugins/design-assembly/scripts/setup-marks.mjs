@@ -11,6 +11,8 @@ export const START = "Design-Assembly-Start";
 export const ABANDONED = "Design-Assembly-Abandoned";
 // What the start line says where the setup began on no branch.
 export const DETACHED = "detached at ";
+// The branch the setup is made on when the repository stands on its default branch.
+export const SETUP_BRANCH = "design-assembly/setup";
 
 const git = (root, args) => spawnSync("git", ["-C", root, ...args], { encoding: "utf8", env });
 
@@ -54,10 +56,14 @@ export function branchOf(root) {
 }
 
 // Whether a journal is stale: it was opened on a commit or a branch that HEAD no longer is (someone
-// committed, switched, or an earlier session died and the repository went on).
+// committed, switched, or an earlier session died and the repository went on). The setup's own
+// branch on the commit the journal opened on is not a move: --finish makes it just before its
+// commit, and a commit refused there, or a session that died in between, leaves the setup open.
 export function journalStale(root, journal) {
   if (!journal || journal.head === undefined) return false;
-  return journal.head !== headHash(root) || (journal.branch ?? null) !== branchOf(root);
+  if (journal.head !== headHash(root)) return true;
+  const branch = branchOf(root);
+  return (journal.branch ?? null) !== branch && branch !== SETUP_BRANCH;
 }
 
 // Where the setup of a repository stands, as status says it (spec 0030, mechanism 4): its commit

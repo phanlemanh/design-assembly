@@ -43,11 +43,11 @@ after(cleanupFamily);
 const SKILLS = ["init", "new", "adopt", "upgrade", "bring-in", "decide"];
 // What the setup lays and only its commands write.
 const LAID =
-  /design\/|blueprint|stylesheet|index\.css|rules page|\.claude\/|components\.json|eslint|oxlint|prettier|lint config|decisions\.yaml|ledger/i;
+  /design\/|blueprint|stylesheet|index\.css|rules page|\.claude\/|components\.json|eslint|oxlint|prettier|lint config|decisions\.yaml|ledger|kinds? of screen/i;
 const NEGATED = /\b(never|not|no one|nobody|don't|cannot|no)\b/i;
 // A sentence that tells the session to write, change or delete a file itself.
 const BY_HAND =
-  /\bby hand\b|\byou (write|add|edit|change|delete|remove)\b|^(write|add|edit|change|delete|remove|set)\b/i;
+  /\bby hand\b|\byou (write|add|edit|change|delete|remove)\b|^(write|add|edit|change|delete|remove|set)\b|\boffer to (write|add|edit|change)\b|\b(write|add) (one|it|them) with\b/i;
 
 test("no step of a setup skill writes by hand", () => {
   const found = [];

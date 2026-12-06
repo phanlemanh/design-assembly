@@ -5,6 +5,7 @@
 // keeps it, never its value: a value that looks like a key is refused and never said back.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { URL } from "node:url";
 
 import { adapterOf } from "../templates/tools/design-assembly/adapters/index.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
@@ -23,6 +24,16 @@ const OXLINT = ".oxlintrc.json";
 const REGISTRY = /^(@[\w.-]+)=(https?:\/\/\S+)$/;
 const VARIABLE = /^[A-Z_][A-Z0-9_]*$/;
 const KEY_GIVEN = /^(@[\w.-]+)=(.*)$/;
+
+// Whether an address may carry a secret: a name and password before the host, or a query string.
+function carriesSecret(url) {
+  try {
+    const read = new URL(url.replaceAll("{name}", "name"));
+    return read.username !== "" || read.password !== "" || read.search !== "";
+  } catch {
+    return true;
+  }
+}
 
 const readText = (root, file) =>
   existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), "utf8") : null;
@@ -46,6 +57,11 @@ export function registriesOf(flags) {
     if (!match) {
       throw new Refusal(
         `--registry ${given} is not <name>=<address>, as @reui=https://reui.io/r/{name}.json. Nothing was written`,
+      );
+    }
+    if (carriesSecret(match[2])) {
+      throw new Refusal(
+        `--registry ${match[1]} gives an address with a name and password, or a query string: an address that may carry a key is never written into the library's settings, and is not repeated here. Give the address alone, and the key with --registry-key ${match[1]}=<VARIABLE>. Nothing was written`,
       );
     }
     return { name: match[1], url: match[2], key: keys.get(match[1]) ?? null };

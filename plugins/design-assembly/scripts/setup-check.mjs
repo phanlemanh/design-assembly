@@ -1,8 +1,11 @@
 // The repository's check, run by the setup (spec 0030, mechanism 3): the setup ends green, or does
 // not commit. The check is the command the session gives (`--check`), else the `check` target of
 // the Makefile, else the `check` script of the package file. It is split into parts with names: a
-// Makefile's check down to each target with a recipe, read from make's own database (`make -pnq`,
-// which runs no recipe); a given command at each `&&`; a script as one part. A red run names the
+// Makefile's check down to each target with a recipe, read from make's own database (`make -pnq`:
+// it prints the database and runs none of the check's recipes, though make still runs a recipe
+// line marked `+` or calling $(MAKE), and remakes an included makefile that is out of date); a
+// given command at each `&&`, each part run on its own from the root, so a part that changes the
+// folder (`cd`) is refused; a script as one part. A red run names the
 // part, never the whole command. The setup runs it at BASE, before it writes a file, and in
 // `--finish`, before it commits; a part red once is run again before it counts as red. What a run
 // writes that git does not keep yet is said, and left out of the commit.
@@ -21,6 +24,7 @@ import {
   readMakefile,
   readPackage,
 } from "../templates/tools/design-assembly/host-make.mjs";
+import { Refusal } from "./command.mjs";
 
 // The target of a Makefile, and the script of a package file, that are the repository's check.
 const CHECK = "check";
@@ -31,6 +35,8 @@ const GATE_TARGET = "design-assembly";
 const CANNOT_STATUS = new Set([126, 127]);
 const CANNOT =
   /command not found|Cannot find module|ERR_MODULE_NOT_FOUND|Cannot find package|No rule to make target|Error 127|: not found/;
+// A part of a given command that changes the folder: each part runs on its own, from the root.
+const CHANGES_FOLDER = /^(cd|pushd|popd)(\s|$)/;
 // How much of a part's output a red run keeps, from its end.
 const TAIL = 1500;
 
@@ -107,6 +113,12 @@ export function findCheck(root, given = null) {
       .split("&&")
       .map((each) => each.trim())
       .filter(Boolean);
+    const moving = parts.find((each) => CHANGES_FOLDER.test(each));
+    if (moving) {
+      throw new Refusal(
+        `--check runs each part between && on its own, from the repository's root, so the part «${moving}» changes the folder for no other part: give parts that run from the root (as npm --prefix <folder> test, or make -C <folder> check). Nothing was written`,
+      );
+    }
     return {
       command: String(given).trim(),
       from: "given",

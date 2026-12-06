@@ -16,7 +16,9 @@ sources:
   - plugins/design-assembly/scripts/setup-marks.mjs
   - plugins/design-assembly/scripts/setup-guard.mjs
   - plugins/design-assembly/scripts/setup-abandon.mjs
+  - plugins/design-assembly/scripts/decide.mjs
   - plugins/design-assembly/references/contract.md
+  - plugins/design-assembly/tests/test-setup-review-27-1.mjs
   - docs/trials/item-27-1-tests-red-run.txt
 ---
 
@@ -58,14 +60,38 @@ hộ. Đề bài 0030 đòi thiết lập là một lệnh có kết quả là h
 - **M8:** chiều cao hàng của danh sách là 2.75rem, đặt cùng nền và khai ở danh sách điều thiết lập tự chọn; màn repo đã có
   giữ chiều cao hàng của nó. **M7:** `font-source --loader` ghi dòng sổ nguồn cho phông bộ nạp tải lúc dựng, ghim theo gói
   và bản, licence ghi «không nêu».
-- **Hai sửa ở `decide` để tuyến có người chạy hết** (ngoài chữ của đề bài, cần cho tiêu chí 1): lời đáp «giữ» lấy từ sổ
-  mang ngày hỏi (`asked_on`), nên không bị coi là cũ; «giữ» một câu có nguồn công thức ghi giá trị khuyến nghị của câu vào
-  lựa chọn, nên `apply` có họ màu trung tính và các tông trạng thái.
+- **Hai sửa ở `decide` để tuyến có người chạy hết** (ngoài chữ của đề bài, cần cho tiêu chí 1): lời đáp «giữ» cho một thẻ
+  vai màu mang ngày trả lời (`--on`, mặc định hôm nay) làm ngày hỏi (`asked_on`), nên không bị coi là cũ; «giữ» một câu có
+  nguồn công thức ghi giá trị khuyến nghị của câu vào lựa chọn (`neutral_family: grey`, `status_tones: [error]`), nên
+  `apply` có họ màu trung tính và các tông trạng thái. Sửa này có hiệu lực ở mọi lần gọi `decide`, không chỉ trong thiết
+  lập: trước đó «giữ» cho `color-roles-neutral` và `color-roles-status` luôn bị từ chối; nay được nhận khi ngày trả lời từ
+  `recommended_since` (2026-11-22) trở đi, và vẫn bị từ chối khi `--on` nêu một ngày trước đó, vì ngày ấy khuyến nghị là
+  chờ.
+- **Sau lượt soát độc lập của PR 300**, máy chọn thêm:
+  - `--finish` và `--abandon` chạy trên gốc mà nhật ký ghi; gọi từ một thư mục bên trong repo thì từ chối, không đổi gì,
+    và nêu `--target <gốc>`. Lời từ chối của rào cũng nêu `--abandon --target <gốc>`.
+  - Hook của repo từ chối commit thiết lập: không có commit, HEAD về lại nhánh lúc bắt đầu, nhánh `design-assembly/setup`
+    vừa tạo (chưa mang gì) được gỡ, nhật ký vẫn mở. Nhánh thiết lập trên đúng commit nhật ký mở không làm nhật ký thành cũ
+    (phiên chết giữa lúc tạo nhánh và lúc commit); `--abandon` đưa HEAD về nhánh lúc bắt đầu.
+  - Hook của repo đổi tệp của thiết lập lúc commit (bộ định dạng chạy trước commit): chọn **gỡ commit lại**, không ghi dấu
+    theo cây thật. Ghi dấu theo cây thật cần amend, mà amend chạy lại hook và hook có thể đổi tiếp; gỡ lại thì tiêu chí 5
+    («lời commit có `Design-Assembly-Tree:` bằng cây của nó») luôn đúng với mọi commit thiết lập còn lại. Tệp ở lại trong
+    vùng chờ đúng như hook để, nhật ký vẫn mở, `--finish` chạy lại thì commit được khi hook không đổi gì nữa (bộ định dạng
+    đổi một lần là xong).
+  - Mọi dòng của lời commit dài tối đa 100 ký tự, mức `body-max-line-length` của commitlint bản quy ước; dòng đầu vào dài
+    hơn xuống dòng, thụt bốn dấu cách. Băm đầu vào vẫn tính trên dòng chưa ngắt.
+  - Tệp lệnh kiểm viết ra ở mọi lượt `--finish` vào nhật ký trước khi báo đỏ, nên lượt sau không bị chính chúng chặn.
+  - Rào sau commit thiết lập chỉ chặn `git reset` nêu một commit khác HEAD mà không nêu đường dẫn; `git reset`,
+    `git reset --hard` và reset đường dẫn đi qua.
+  - `--check` từ chối phần bắt đầu bằng `cd` (mỗi phần chạy riêng từ gốc); `--registry` từ chối địa chỉ có tên và mật
+    khẩu hay chuỗi truy vấn, và không lặp lại địa chỉ ấy.
 
 ## Consequences
 
 - Hợp đồng của plugin đổi ở năm chỗ đề bài nêu (mục «Not a ledger: the setup's commit» của
-  `references/contract.md`, và câu về hook).
+  `references/contract.md`, và câu về hook), cộng các điều của lượt soát ở trên.
+- `make -pnq check` không chạy công thức của các đích của lệnh kiểm, nhưng như mọi lần make chạy, nó vẫn chạy dòng công
+  thức đánh dấu `+` hay gọi `$(MAKE)`, và làm lại makefile được include khi nó cũ.
 - Thiết lập chạy mã của repo: lệnh in ở khoá `check` và không gì khác; vẫn không cài, không đăng nhập, không đẩy.
 - Mười ba dòng gác lại rời `docs/plan/plan.json`: sáu dòng đã sửa từ giai đoạn 26 và bảy dòng tiêu chí 1 đến 11 chứng.
   Các dòng cần tiêu chí 12, mục 27.2 hay 27.3 ở lại.

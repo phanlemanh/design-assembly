@@ -145,7 +145,9 @@ library's, shared by every application.
 ## The way out
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/init.mjs --target <repo> --abandon`, at any time; with
-`--dry-run` it says first what it would do. While the setup is open (a red `--finish`, a session
+`--dry-run` it says first what it would do. `<repo>` is the root the setup runs on, the one the
+guard's refusal names: from a folder inside it, `--abandon` and `--finish` refuse and change
+nothing. While the setup is open (a red `--finish`, a session
 that stopped half way), it puts back every file the setup's commit would hold, as it was at BASE: a
 file git keeps from HEAD, a file git passes over from the copy the setup kept of it, and only a file
 that was not there is taken away. It names each, leaves a file changed before the setup as it is,

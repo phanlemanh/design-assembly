@@ -395,10 +395,12 @@ answers <question>`: that pair is the floor's, below the threshold, and becomes 
     write it. Where they ask you to type it for them, write only the steps they told you, say that
     the file is theirs, and never fill a step they did not give. Then run the script again.
     A `hint:` that no page describes a kind of screen means the kinds are not held yet. The guide
-    never writes such a page. Offer to write one with the person, per kind of screen the
-    repository has, starting from the example `references/checks.md` gives under "Kinds of
-    screen". Ask what a person comes to that kind of screen to do: that sentence is the main
-    task. Propose the order of the parts from the screens that exist, and name as the reference
+    never writes such a page, and no page of a kind of screen is written during the setup: it is
+    work after the setup's commit, never a step before Finish. Say so in the last answer. Once
+    the commit is made, the person and the builder write one per kind of screen the repository
+    has, never inside the setup, starting from the example `references/checks.md` gives under
+    "Kinds of screen". Ask what a person comes to that kind of screen to do: that sentence is the
+    main task. Propose the order of the parts from the screens that exist, and name as the reference
     one screen of the registry that declares every required state; a screen the floor shipped as
     its sample counts while it is the only one. Then run the script again: it holds
     `page-layouts` and `reference-implementation`, and records `primary-task`.

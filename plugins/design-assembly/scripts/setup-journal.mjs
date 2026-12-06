@@ -154,6 +154,19 @@ export function closeJournal(root) {
   if (copies) rmSync(copies, { recursive: true, force: true });
 }
 
+// A folder spelled the way `target` spells its own path: the journal keeps the root as the file
+// system names it (/private/var), and a person reads it back the way they gave it (/var).
+export const spelledFrom = (target, folder) =>
+  path.resolve(target, path.relative(realFolder(target), realFolder(folder)));
+
+// The root of the setup open for a folder when it is another folder than `target` (a folder
+// inside the repository): the journal names its files from its root, so a command of the setup
+// run on another folder would read them wrong. Null where it is the same folder, or none is open.
+export function otherRoot(target, known) {
+  if (!known?.root || realFolder(known.root) === realFolder(target)) return null;
+  return spelledFrom(target, known.root);
+}
+
 // The journal open for a folder, read, or null.
 export function openSetup(root) {
   const file = journalOf(root);

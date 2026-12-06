@@ -170,7 +170,8 @@ ghi gì (phần của 27.2), thay vì để phiên viết tay ở dạng cũ nh�
      của `package.json`. Không tìm được và phiên không đáp `--check` thì lệnh từ chối ngay ở bản nháp, kết 2, nói cần
      `--check`. Lệnh kiểm in ở khoá `check` của dòng `inputs:`.
    - **Tách thành phần có tên.** Đích `check` của Makefile tách tới từng đích có công thức, theo cơ sở dữ liệu make đã
-     mở rộng (`make -pnq check`, không chạy công thức nào): đi xuống các điều kiện thường của mỗi đích; một đích có công
+     mở rộng (`make -pnq check`, không chạy công thức của các đích ấy; như mọi lần make chạy, dòng công thức có `+` hay
+     gọi `$(MAKE)`, và makefile được include đã cũ, vẫn chạy): đi xuống các điều kiện thường của mỗi đích; một đích có công
      thức là một phần, chạy bằng `make <đích>` sau các phần nó dựa vào; đích chỉ gom điều kiện (không công thức) không là
      phần. Điều kiện chỉ-thứ-tự (`| derived`) chạy như một phần riêng, một lần, trước phần cần nó. `--check` tách theo
      `&&`, mỗi đoạn là một phần; script `check` là một phần. Đỏ thì nêu tên từng phần đỏ, không nêu cả lệnh.

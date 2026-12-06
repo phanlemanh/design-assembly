@@ -7,15 +7,18 @@
 // `Design-Assembly-Start:` line: on a branch of its own, the repository goes back to the branch (or
 // the commit) it started on, and the setup's branch is kept for the owner to delete; on the branch
 // it started on, one commit undoes it, marked `Design-Assembly-Abandoned:`. No commit is rewritten
-// and no branch is deleted. A stale journal is only closed. With --dry-run it says what it would do.
+// and no branch that holds a commit is deleted: the setup's branch that --finish made for a commit a
+// hook refused holds none, and HEAD goes back to where the setup started. A stale journal is only
+// closed. It runs on the root the journal names, and refuses another folder. With --dry-run it
+// says what it would do.
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmdirSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { env } from "node:process";
 
 import { Refusal } from "./command.mjs";
-import { changedNow, gitDirOf, SETUP_BRANCH } from "./setup-finish.mjs";
-import { closeJournal, copiesOf, openSetup } from "./setup-journal.mjs";
+import { changedNow, gitDirOf, leaveSetupBranch } from "./setup-finish.mjs";
+import { closeJournal, copiesOf, openSetup, otherRoot } from "./setup-journal.mjs";
 import {
   ABANDONED,
   abandonedBy,
@@ -23,6 +26,7 @@ import {
   DETACHED,
   headHash,
   journalStale,
+  SETUP_BRANCH,
   setupCommitOf,
 } from "./setup-marks.mjs";
 
@@ -82,8 +86,9 @@ function openPlan(root, known) {
   return { files, how, restored, removed, left };
 }
 
-// Puts back the files of an open setup, then closes its journal.
-function putBack(root, planned) {
+// Puts back the files of an open setup, then closes its journal. Where --finish made the setup's
+// branch and no commit was made on it, HEAD goes back to where the setup started.
+function putBack(root, planned, known) {
   const { how } = planned;
   const inIndex = planned.files.filter((file) => staged(root, file) || atHead(root, file));
   if (inIndex.length > 0 && headHash(root)) {
@@ -104,6 +109,7 @@ function putBack(root, planned) {
       pruneUp(root, file);
     }
   }
+  leaveSetupBranch(root, known);
   closeJournal(root);
 }
 
@@ -180,9 +186,15 @@ export function abandonSetup(root, { dryRun = false } = {}) {
     if (!dryRun) closeJournal(root);
     return { dry_run: dryRun, state: "stale", restored: [], removed: [], left: [] };
   }
+  const other = otherRoot(root, known);
+  if (other) {
+    throw new Refusal(
+      `the setup open in this repository runs on ${other}, and its journal names every file from there, not from ${root}: run node init.mjs --abandon --target ${other}. Nothing was changed`,
+    );
+  }
   if (known) {
     const planned = openPlan(root, known);
-    if (!dryRun) putBack(root, planned);
+    if (!dryRun) putBack(root, planned, known);
     return {
       dry_run: dryRun,
       state: "open",
