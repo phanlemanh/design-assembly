@@ -108,3 +108,12 @@ tests/test-owner-answers-channel.mjs (four new tests; the two escape tests find 
 ✖ the id of a line on decide's sheet stays with its line: a line put above it moves nothing, and a changed line
   refuses an old id
   the id read before «Refunds post twice» was put above accepts Refunds, not the board
+
+# Found while fixing the line's key: two lines the same word for word share a key. The red run of its test, on the
+# key-based fix before the change for it; from plugins/design-assembly:
+# node --test --test-name-pattern "word for word" tests/test-owner-answers-channel.mjs
+
+tests/test-owner-answers-channel.mjs (one new test)
+✖ two lines the same word for word are asked once, and one acceptance closes both
+  the sheet asks the same id twice (2 !== 1); an acceptance would write only the first line, and the second could
+  never be closed through decide

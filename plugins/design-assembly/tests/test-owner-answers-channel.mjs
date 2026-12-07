@@ -366,6 +366,19 @@ test("the id of a line on decide's sheet stays with its line: a line put above i
   assert.doesNotMatch(read(changed, ESCAPES), /accepted/);
 });
 
+test("two lines the same word for word are asked once, and one acceptance closes both", () => {
+  const dir = sample();
+  put(dir, ESCAPES, `${TABLE}${OPEN_ESCAPE}${OPEN_ESCAPE}`);
+  const shown = JSON.parse(decide(dir, "--json").stdout).questions;
+  assert.equal(shown.filter((item) => item.source === "escapes").length, 1);
+  const ran = answer(dir, [`${escapeId(dir, SLIPPED)} keep we live with it`]);
+  assert.notEqual(ran.status, 2, ran.stderr);
+  const kept = `| 2026-12-01 | ${SLIPPED} | screens | Not ours \`accepted:${DAY}\` «we live with it» |\n`;
+  assert.equal(read(dir, ESCAPES), `${TABLE}${kept}${kept}`);
+  assert.equal(sheet(dir), null);
+  assert.equal(escapes(dir), null);
+});
+
 test("an answer the agent wrote is refused: a file of answers with a wrong mark, or changed after decide wrote it", async () => {
   const { hashOf } = await channel();
   // Written by hand: the words, and a file of answers whose mark is not the plugin's.
