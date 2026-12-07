@@ -1,7 +1,8 @@
-// Item 28.3, as the owner filtered it (decision 0190): six limits about the owner's answers, each
+// Item 28.3, as the owner filtered it (decision 0190): eight limits about the owner's answers, each
 // held against the plugin as it stands. What the owner said stays where they said it when the guide
 // runs again; a refusal with nothing in its place does not settle a slot of the brief; the status
-// names the answers no command carried out, and says of what it read that nothing waits. What is
+// names the answers no command carried out, and says of what it read that nothing waits; the sheet
+// marks hard to undo by the closed list alone, and decide --ask says where the gate holds. What is
 // still a limit is pinned here as it is, so that the note of its row stays true. Each test runs the
 // commands on a throwaway repository.
 import "./helpers/own-cores.mjs";
@@ -22,6 +23,7 @@ import { withoutLengths } from "../scripts/lengths.mjs";
 import { status } from "../scripts/status.mjs";
 import { readState, runChecks } from "../templates/tools/design-assembly/check.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
+import { readWaiting, WAITING_LIST } from "../templates/tools/design-assembly/waiting.mjs";
 import { passingFloor, roleWords } from "./helpers/answered-roles.mjs";
 import { BUILT, briefRepository, commitAll, FILES, git } from "./helpers/brief-repo.mjs";
 
@@ -385,4 +387,66 @@ test("what is left of the exceptions: a departure written beside the rule with i
   assert.ok(!JSON.stringify(listed).includes("Departure"), "the sheet reads the exception");
   assert.equal(gate(dir), null);
   assert.equal(limitOf("decide-exceptions-not-read").status, "open");
+});
+
+// ---- decide-hard-to-undo-by-layer-or-by-word -----------------------------------------------------
+
+test("the sheet marks hard to undo by the closed list alone: the root colour among the rows of the ledger, a question whose item the list names, and the question change --to asks", () => {
+  const dir = repo();
+  const rows = [
+    { id: "Q-kind", question: "Does the product get an inbox?", item: "pattern:inbox" },
+    { id: "Q-silent", question: "Which unit does the sample use for money?" },
+    { id: "Q-said", question: "A scale of four?", hard_to_undo: false, item: "decision:spacing" },
+  ].map((row) => ({ recommendation: "Keep it", ...row }));
+  put(dir, WAITING_LIST, `${JSON.stringify({ version: 1, rows }, null, 2)}\n`);
+  const { questions } = decisionSheet(dir);
+  const of = (id) => questions.find((item) => item.id === id);
+  // A row of the ledger is hard to undo where the list names what it holds, whatever its layer.
+  const ledger = questions.filter((item) => item.source === "ledger");
+  for (const id of ["product-type", "conformance-level", "typeface"]) {
+    assert.equal(of(id).hard_to_undo, false, id);
+  }
+  assert.deepEqual(ids(ledger.filter((item) => item.hard_to_undo === true)), ["source-color"]);
+  // A question the list names is marked even where its row does not say; a row that says, says;
+  // silence about anything else is still not «easy to undo».
+  assert.equal(of("Q-kind").hard_to_undo, true);
+  assert.equal(of("Q-said").hard_to_undo, false);
+  assert.equal(of("Q-silent").hard_to_undo, null);
+  const printed = node("decide.mjs", "--target", dir).stdout;
+  assert.match(printed, /^hard to undo: 2 marked; 1 row\(s\) of the waiting list do not say$/m);
+  assert.match(printed, /^ {2}source-color \[hard to undo\]: /m);
+  assert.match(printed, /^ {2}typeface: /m);
+  // The question change --to puts to the owner carries the mark by the same list.
+  const change = (id, to) => {
+    const asked = node("change.mjs", id, "--to", to, "--why", "The owner said so", "--target", dir);
+    assert.notEqual(asked.status, EXIT.wrong, asked.stderr);
+    return readWaiting(dir).rows.find((row) => row.item === `decision:${id}`);
+  };
+  assert.equal(change("conformance-level", "AAA").hard_to_undo, false);
+  assert.equal(change("source-color", "#0a7f3f").hard_to_undo, true);
+});
+
+// ---- decide-ask-says-red-on-the-main-branch ------------------------------------------------------
+
+test("decide --ask says where the gate holds an owner's item: a branch that builds on it and work not yet committed, and not what the main branch has committed", () => {
+  const dir = repo();
+  git(dir, "checkout", "--quiet", "main");
+  const asked = node(
+    "decide.mjs",
+    ...["--target", dir, "--ask", "Does the product get an inbox?", "--item", "pattern:inbox"],
+    ...["--recommend", "A list", "--because", "the orders come in by mail", "--hard-to-undo"],
+    ...["--on", DAY],
+  );
+  assert.ok([EXIT.done, EXIT.work].includes(asked.status), asked.stderr);
+  const stop = asked.stdout.split("\n").find((line) => line.startsWith("stop: "));
+  assert.equal(
+    stop,
+    "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed",
+  );
+  // As the gate does: the question committed on the main branch, and open, turns nothing red.
+  commitAll(dir, "A question to the owner");
+  const red = runChecks(readState(dir, { fetch: false }))
+    .filter((item) => ["owner-calls", "decision-sheet"].includes(item.id) && item.problem)
+    .map((item) => item.problem);
+  assert.deepEqual(red, []);
 });

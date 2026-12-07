@@ -1,0 +1,28 @@
+✖ decide --ask says where the gate holds an owner's item: a branch that builds on it and work not yet committed, and not what the main branch has committed (5852.204875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6229.125041
+
+✖ failing tests:
+
+test at tests/test-answered-rows-kept.mjs:431:1
+✖ decide --ask says where the gate holds an owner's item: a branch that builds on it and work not yet committed, and not what the main branch has committed (5852.204875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red for it"
+  - "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed"
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:442:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red for it",
+    expected: "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
