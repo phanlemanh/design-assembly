@@ -1,0 +1,40 @@
+# Plan item 28.2, second pull request (spec 0031, the signed layer, mechanisms 3 and 4): the red run of its new test file,
+# on plugin 0.131.0 before any code
+# git 382f5ea (origin/main, plugin 0.131.0) with tests/test-owner-answers-signed.mjs and the read-only samples of a
+# security key (tests/fixtures/owner-keys-sk) alone; ssh-keygen of OpenSSH 10.2 here, so no part was skipped; command:
+# node --test plugins/design-assembly/tests/test-owner-answers-signed.mjs
+# Each test, then for each failing one the first thing it said. Two are green already and stay as guards: a repository with
+# no keys on its main branch takes the default layer's answer as 0.131.0 does, unsigned, and its status names no key.
+
+✖ the owner's keys are written once by decide --owner-key: the code of the repository, the key, and its own signature
+    design-assembly: --owner-key is not a flag of this command
+✖ the owner's keys are written on a branch that carries no answer
+    the decision sheet is green on design/owner-keys written beside an answer (no match for /design\/owner-keys: .*answers/)
+✖ the owner's keys change only under a key of the main branch
+    design-assembly: --owner-key is not a flag of this command
+✖ where the main branch holds the owner's keys, a branch cannot take them away, empty them, drop their signature or change the code
+    taken away: the decision sheet is green on a branch that removes design/owner-keys
+✖ in a signed repository decide signs the answers with the key of the person who answered
+    the files of answers are [2026-12-06-1.json]: no 2026-12-06-1.json.sig, and no repo in the file
+✖ in a signed repository an answer that cannot be signed writes nothing, and the question still waits
+    decide ends with 1 («answers recorded: 1, by Owner on 2026-12-06») where the owner's key is not on the machine
+✖ in a signed repository an unsigned answer is refused, and every way of forging one
+    ENOENT: <repo>/design/answers/2026-12-06-1.json.sig (decide writes no signature to take away)
+✖ a signature of a security key without the touch is refused, and with it taken
+    the decision sheet is green on an answer signed by a security key without the touch (no match for /without a touch/)
+✖ in a signed repository every command that writes an answer signs it: the four sources of the sheet, the scope gate, change
+    ENOENT: <repo>/design/answers/2026-12-06-1.json.sig (the answer to a question of the waiting list is not signed)
+✖ in a signed repository core --settle signs the reason it writes for the owner
+    core --settle ends with 0 («family core Tidewater Lantern Suite at 7146b1d1ae2a: 5 answers») where the key is not on the machine
+✖ where ssh-keygen is missing or older than OpenSSH 8.2, a signed repository says so plainly and is red
+    the decision sheet is green with no ssh-keygen on the PATH (no match for /ssh-keygen is not on this machine.*cannot be checked/)
+✔ a repository with no keys on its main branch takes the default layer's answer as before, unsigned
+✖ status says what kind of key holds the answers: a key that may ask for no touch
+    answers.layer is "default", expected "signed"
+✖ status reads the touch of a security key's signatures
+    TypeError: Cannot read properties of undefined (reading 'keys') (status --json has no owner_key)
+✖ status says when ssh-keygen is missing and the signatures cannot be checked here
+    the answers line says the default layer (no match for /^answers: signed: .*ssh-keygen is not on this machine/m)
+✔ status of a repository with no keys says the default layer and names no key
+
+tests 16, pass 2, fail 14

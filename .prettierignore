@@ -15,3 +15,5 @@ _acceptance/**/review-findings.md
 _acceptance/**/usage-report.md
 _acceptance/**/s4-args*.json
 _acceptance/**/evidence-page.html
+# Signed bytes: a sample of a security key signs these files as they are
+plugins/design-assembly/tests/fixtures/owner-keys-sk/
