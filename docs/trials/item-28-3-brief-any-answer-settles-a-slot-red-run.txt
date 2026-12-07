@@ -1,0 +1,26 @@
+✖ a refusal with nothing said in its place does not settle a slot: the slot is open, says the refusal, and is settled once the owner says what to build (2758.410625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3242.361791
+
+✖ failing tests:
+
+test at tests/test-answered-rows-kept.mjs:303:1
+✖ a refusal with nothing said in its place does not settle a slot: the slot is open, says the refusal, and is settled once the owner says what to build (2758.410625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'settled' !== 'open'
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:310:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'settled',
+    expected: 'open',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

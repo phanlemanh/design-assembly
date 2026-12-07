@@ -1,0 +1,26 @@
+✖ the status document says nothing waits only of what it read: the ledgers and the waiting list (13823.175875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14231.860208
+
+✖ failing tests:
+
+test at tests/test-answered-rows-kept.mjs:280:1
+✖ the status document says nothing waits only of what it read: the ledgers and the waiting list (13823.175875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /nothing waits on its owner in the ledgers or the waiting list/. Input:
+  
+  'The repository has reached the tier audit; nothing waits on its owner.'
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:291:12)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'The repository has reached the tier audit; nothing waits on its owner.',
+    expected: /nothing waits on its owner in the ledgers or the waiting list/,
+    operator: 'match',
+    diff: 'simple'
+  }
