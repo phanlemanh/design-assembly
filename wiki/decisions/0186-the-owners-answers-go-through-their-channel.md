@@ -55,9 +55,11 @@ khớp không mở tường cho kiểu màn mới.
 
 Bốn điều máy chọn khi dựng, khai ra ở đây (anh gạch được):
 
-- Lời được nhận diện bằng bộ bốn (lời, người, ngày, loại đáp) cùng `of`, điều lời ấy đáp (sửa sau lượt soát, xem dưới). Để
-  một bản nâng viết lại cách máy giữ dòng mà không hỏi lại anh, `of` của dòng sổ quyết định chỉ băm `id`, `layer`, `kind`,
-  `source` (giá trị anh đáp), không băm `check` hay ghi chú.
+- Lời được nhận diện bằng bộ bốn (lời, người, ngày, loại đáp) cùng `of`, điều lời ấy đáp (sửa sau hai lượt soát, xem dưới).
+  `of` của dòng sổ quyết định băm `id`, `layer`, `kind`, `source` (giá trị anh đáp) và chữ của ghi chú trước dấu lời anh (điều
+  dòng nói anh đáp). **Lệch khỏi đề bài:** đề bài nói «mọi khoá của dòng trừ ghi chú»; máy bỏ thêm `check` và `serves` (các
+  màn dòng phục vụ), vì đó là cách máy giữ dòng chứ không phải điều anh đáp: một bản nâng plugin viết lại hai khoá ấy thì không
+  phải hỏi lại anh. Anh gạch được.
 - Dòng sổ quyết định mà hướng dẫn (`apply`) chép từ bản thiết kế («answered by X on D», nguồn bắt đầu bằng
   `design/blueprint.json`, không lời) là bản chép của lời ở chính lựa chọn của dòng ấy trong bản thiết kế (`source-color` là
   `source_color`, `typeface` là `text_font`): nó đứng khi lời ấy đứng, cùng người và ngày.
@@ -108,7 +110,7 @@ mới sửa:
   tệp lời đáp, mỗi người và ngày một tệp. `core --leave` không ghi tệp: người đã chốt lựa chọn thừa kế là lời của lõi, đứng
   trên lõi nhánh gốc đã ghim, để repo đã rời vẫn in như repo song sinh chưa từng vào họ.
 - **Nhánh thiết lập đầu tiên không được đọc.** Nay nhánh có nhánh gốc chưa có sổ quyết định vẫn đọc lời chủ repo và câu
-  hỏi ngoài hàng chờ; chỉ lời ở bản thiết kế không bị xét, vì bước đầu của hướng dẫn viết tay khi anh trả lời trong phiên.
+  hỏi ngoài hàng chờ (lượt soát thứ hai bỏ nốt chỗ miễn cho lời ở bản thiết kế, xem dưới).
 - Bộ dò bắt thêm «Chủ kho cần quyết việc này», «chờ chủ kho xem rồi chốt», đọc chú thích của Go, Java, Kotlin, Swift, Rust,
   PHP, C, C++, C#, Scala, Dart và HTML, và bỏ mọi thư mục `docs/` (kể cả `docs/wiki/entities/`), `_acceptance/`,
   `.acceptance-runs/`.
@@ -116,8 +118,25 @@ mới sửa:
 Những bản chép còn được miễn được kể ở năm dòng giới hạn mức nặng, vẫn mở.
 
 Cái giá của luật lõi đã ghim: một nhánh vừa vào họ vừa rời họ mà nhánh gốc chưa ghim lõi thì đỏ ở dòng mang dấu họ, vì không
-còn lõi nào giữ lời ấy; anh đáp lại qua `decide`. Bài `test-core-blocks.mjs` («after leaving, the gate … is green») nay ghi
-việc vào họ lên nhánh gốc trước khi rẽ nhánh.
+còn lõi nào giữ lời ấy; anh đáp lại qua `decide`. Bài `test-core-blocks.mjs` («after leaving, the gate … is green») ghi việc
+vào họ lên nhánh gốc trước khi rẽ nhánh; kịch bản cũ có bài riêng sau lượt soát thứ hai (xem dưới).
+
+### Sau lượt soát thứ hai («duyệt kèm sửa», PR 309)
+
+Ba điểm; mỗi điểm có bài kiểm đỏ trước, chung một commit ([lượt đỏ](../../docs/trials/item-28-2-review-tests-red-run.txt)):
+
+- **Chữ mô tả trước dấu lời nằm ngoài `of`.** Nhánh đổi «xưng hô trang trọng, ngôi thứ hai» thành «thân mật, ngôi thứ nhất» mà
+  giữ dấu lời anh thì từng xanh. Nay `of` băm cả chữ ấy, `decide` và cổng tính cùng một hàm (`decisionOf`), nên lời cũ không
+  đứng trên mô tả mới và cổng nói hỏi lại. Phần còn hẹp (`check`, `serves`) là lệch khỏi đề bài, nêu ở trên.
+- **Nhánh thiết lập đầu tiên miễn lời ở bản thiết kế.** Bỏ hẳn chỗ miễn: trong phiên, lời anh vào bản thiết kế chỉ qua `decide`
+  (cơ chế 2 của đề bài 0030), mà `decide` ghi tệp lời đáp. Lời viết tay vào `answered` của bản thiết kế trên nhánh ấy nay đỏ;
+  cùng lời qua `decide --answers` thì xanh.
+- **Kịch bản vào rồi rời họ trên một nhánh mất bài kiểm.** Bài mới giữ đúng kịch bản cũ (nhánh gốc chưa từng ghim lõi): cổng đỏ
+  ở `decision:source-color`, rồi anh đáp «keep» qua `decide --answers` thì xanh. Để vậy, `decide` nay đưa lên tờ câu hỏi mọi
+  dòng sổ quyết định mà cổng thấy lời không có tệp lời đáp giữ (`branchAnswers` của `owner-calls.mjs`, đọc nhánh gốc như cổng):
+  câu trả lời thay lời dòng mang và ghi tệp lời đáp. Khi dựng bài này lộ một lỗi: máy đọc dấu của họ đã rời sai kiểu, nên dòng ấy
+  không được coi là bản chép, và `core --leave` ghi tệp lời đáp đứng tên người của lõi (Ana Reyes) cho nó, tức máy viết lời của
+  người khác vào kênh. Nay đọc đúng ghim, `core --leave` không ghi tệp cho dòng ấy nữa.
 
 ## Consequences
 

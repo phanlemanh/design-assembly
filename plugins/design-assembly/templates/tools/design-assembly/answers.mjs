@@ -127,7 +127,6 @@ function pinnedCore(read) {
 // choice's key with dashes for underscores: the typeface row says the text typeface first (the
 // first key of ROW_CHOICES of the plugin's apply.mjs).
 const BLUEPRINT_KEY = { typeface: "text_font" };
-const PIN_OF_ONCE = new RegExp(`the family core at ([0-9a-f]{${PIN_DIGITS}})`);
 
 // Whether the words of a row of the decision ledger are a copy of a word that lives elsewhere, and
 // is read there (the review of 0.131.0 closed the ways a builder wrote one by hand):
@@ -149,7 +148,8 @@ function copyOf(row, stamped, core) {
     return held?.by === stamped[2] && held?.on === stamped[3] ? { kind: "core" } : null;
   }
   if (marked.left) {
-    const pin = PIN_OF_ONCE.exec(String(marked.left.once ?? ""))?.[1];
+    // The mark the row carried in the family, read: its pin names the core the word came from.
+    const pin = marked.left.once?.pin;
     return pin ? { kind: "left", pin } : null;
   }
   if (!String(row.source ?? "").startsWith(BLUEPRINT)) return null;
@@ -158,12 +158,25 @@ function copyOf(row, stamped, core) {
 }
 
 // What a word of the owner is about, the same for the gate and for the commands that write the
-// file of answers: a row of the decision ledger by its id, layer, kind and source (the value the
-// owner answered), not by its note or by how the machine holds it, so that a new version of the
-// plugin that writes the row's check again does not ask the owner again; a row of the structure
-// ledger by every key but the words.
+// file of answers: a row of the decision ledger by its id, layer, kind, source (the value the owner
+// answered) and the words of its note before the owner's mark (what the row says the owner
+// answered); a row of the structure ledger by every key but the words. The spec says every key of
+// the row but the note; how the machine holds a row (its check, the screens it serves) is left out
+// on purpose, so that a new version of the plugin that writes them again does not ask the owner
+// again (decision 0186).
+const describedBy = (note) => {
+  const text = String(note ?? "");
+  const stamped = STAMP.exec(text);
+  return (stamped ? text.slice(0, stamped.index) : text) || null;
+};
 export const decisionOf = (row) =>
-  hashOf({ id: row?.id, layer: row?.layer, kind: row?.kind, source: row?.source });
+  hashOf({
+    id: row?.id,
+    layer: row?.layer,
+    kind: row?.kind,
+    source: row?.source,
+    described: describedBy(row?.note),
+  });
 export const structureOf = (row) => hashOf(without(row ?? {}, "decided"));
 
 // Each word of the owner a repository holds at the five places, by its place. `read(file)` gives a
@@ -398,10 +411,7 @@ function mismatch(word, entries, before = null) {
 // What a branch does to the channel and to the owner's words, judged: `base` and `now` are readers
 // as for ownerWords, of the main branch where this branch left it and of the branch. Gives the
 // problems, one line each, and the places whose words this branch writes and no answer holds.
-// `guided` is the branch where the repository meets the plugin: the blueprint's words are the
-// guide's, written in the session as the person answers, and are not judged (a gap the signed layer
-// is to close).
-export function judgeAnswers({ base, now, guided = false }) {
+export function judgeAnswers({ base, now }) {
   const problems = [];
   const filesBase = answerTexts(base);
   const filesNow = answerTexts(now);
@@ -479,8 +489,7 @@ export function judgeAnswers({ base, now, guided = false }) {
     (word.copy?.kind === "left" &&
       cores.has(word.copy.pin) &&
       (!word.copy.settled || settledThere(word)));
-  const guides = (word) => guided && word.where.startsWith("blueprint:");
-  for (const word of changed.filter((item) => !item.copy && !guides(item))) judge(word);
+  for (const word of changed.filter((item) => !item.copy)) judge(word);
   for (const word of changed.filter((item) => item.copy && item.copy.kind !== "blueprint")) {
     if (!copied(word)) judge(word);
   }

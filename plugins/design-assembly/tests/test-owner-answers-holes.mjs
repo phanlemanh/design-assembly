@@ -18,6 +18,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { readState, runChecks } from "../templates/tools/design-assembly/check.mjs";
+import { stampText } from "../scripts/stamp.mjs";
 import { branchRepository, briefRepository, FILES, git } from "./helpers/brief-repo.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -228,7 +229,8 @@ function firstSetup() {
   git(dir, "commit", "--quiet", "--message", "before the setup");
   git(dir, "checkout", "--quiet", "-b", "setup");
   for (const [file, text] of Object.entries(saved)) put(dir, file, text);
-  put(dir, "design/tool-stamp.json", json({ version: "0.131.0" }));
+  // A stamp decide reads, as the setup writes it.
+  put(dir, "design/tool-stamp.json", stampText());
   git(dir, "add", "--all");
   git(dir, "commit", "--quiet", "--message", "setup");
   return dir;

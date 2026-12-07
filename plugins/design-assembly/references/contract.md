@@ -1116,7 +1116,8 @@ core marks, and what `core --leave` keeps of a family left (`checks.md` says whe
 holds `n`, `by` (who answered), `on` (the day), `entries` and `mark`. Each entry has `where`, the
 place (`decision:<id>`, `waiting:<id>`, `structure:<entity>/<task>`, `escape:<day> <first words>`
 or `blueprint:<key>`), `of`, the first sixteen hexadecimal digits of the hash of what was answered
-(a row of the decisions ledger by its id, layer, kind and source, the question's filed mark, the
+(a row of the decisions ledger by its id, layer, kind, source and the words of its note before the
+owner's mark, the question's filed mark, the
 row of the structure ledger but its `decided`, the line of the record, the choice's value), `answer` (`keep`, `refuse` or `other`) and `said`, the owner's words or null. `mark` is
 the first sixteen hexadecimal digits of the sha256 of the other keys, in a fixed order with the
 empty ones left out, and a fixed word: it says that a command of the plugin wrote the file as it

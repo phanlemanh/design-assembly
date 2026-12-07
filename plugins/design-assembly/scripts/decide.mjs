@@ -78,7 +78,7 @@ import {
 import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
 import { actionRulesOf, ruleLine, withSameSection } from "./action-rules.mjs";
 import { RULES_TITLE } from "./lengths.mjs";
-import { branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
+import { branchAnswers, branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { filed } from "./filed.mjs";
 import { branchOf, namedMain } from "./brief-branch.mjs";
@@ -125,6 +125,8 @@ const ANSWER_OF = Object.fromEntries(Object.entries(VERBS).map(([answer, verb]) 
 const THEME_FILE = "design/theme.json";
 // The layers every other layer is built on: an answer there is hard to undo.
 const BASE_LAYERS = ["context", "foundations"];
+// Where the channel of answers names a row of the decision ledger, before the row's id.
+const DECISION_PLACE = "decision:";
 
 const read = (root, file) =>
   existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), "utf8") : null;
@@ -138,13 +140,22 @@ export function readState(root) {
     root,
     rows.map((row) => String(row.id)),
   );
-  return { rows, waiting, list, blueprint: existsSync(path.join(root, BLUEPRINT)) };
+  // The rows whose answered words no answer of the owner holds on this branch, as the gate judges
+  // them (a family's words once the repository left a core no branch pins, words written by hand):
+  // asked again, so the owner's answer goes through the channel (spec 0031, mechanism 2).
+  const judged = branchAnswers(root, { main: namedMain(root) });
+  const askAgain = new Set(
+    (judged?.unmatched ?? [])
+      .filter((where) => where.startsWith(DECISION_PLACE))
+      .map((where) => where.slice(DECISION_PLACE.length)),
+  );
+  return { rows, waiting, list, blueprint: existsSync(path.join(root, BLUEPRINT)), askAgain };
 }
 
 // The sheet of a repository as it is now. `questions` take an answer here. `elsewhere` wait on the
 // owner too, and another command records their answer. `permissions` are the owner's to give, step
 // by step: no answer settles one, so they are listed and never counted.
-function sheetOf({ rows, waiting, list, blueprint = false }) {
+function sheetOf({ rows, waiting, list, blueprint = false, askAgain = new Set() }) {
   const rowOf = (id) => rows.find((row) => String(row.id) === id);
   const questions = [];
   const elsewhere = [];
@@ -208,6 +219,21 @@ function sheetOf({ rows, waiting, list, blueprint = false }) {
   for (const row of rows) {
     const stamped = STAMP.exec(row.note ?? "");
     if (!stamped || UNCONFIRMED.test(row.note)) continue;
+    if (askAgain.has(String(row.id))) {
+      questions.push({
+        id: String(row.id),
+        source: "ledger",
+        group: null,
+        question: `the ledger says ${stamped[2]} answered this on ${stamped[3]}, but no answer of the owner holds these words on this branch: does the owner keep them?`,
+        recommendation: "keep, if the row says what the owner wants",
+        basis: row.note,
+        hard_to_undo: BASE_LAYERS.includes(row.layer),
+        where: LEDGER,
+        if_refused: null,
+        asked_again: true,
+      });
+      continue;
+    }
     answered.push({
       id: String(row.id),
       source: "ledger",
@@ -396,8 +422,9 @@ function noteValue(written) {
 }
 
 // The ledger with the note of one row rewritten. Only that line changes: every other byte of the
-// file, the rest of the row included, stays as it is.
-function restamp(text, id, stamp) {
+// file, the rest of the row included, stays as it is. A row asked again (`again`) gives up the
+// answer it carried for the new one: the words before it stay.
+function restamp(text, id, stamp, { again = false } = {}) {
   const lines = text.split("\n");
   const isRow = (line) => /^\s*-\s+id:/.test(line);
   const idOf = (line) =>
@@ -425,7 +452,11 @@ function restamp(text, id, stamp) {
       `${id}: a note of the ledger cannot keep a double quote or a backslash; say it without`,
     );
   }
-  const note = answeredNote(String(before), stamp);
+  const carried = again ? STAMP.exec(String(before)) : null;
+  const note = answeredNote(
+    carried ? String(before).slice(0, carried.index) : String(before),
+    stamp,
+  );
   if (UNCONFIRMED.test(note)) {
     throw new Error(
       `${id}: with these words the row would still read as not confirmed; say it in other words`,
@@ -745,7 +776,9 @@ function recordAnswers(root, state, answers, { by, on, only }) {
         say(LEDGER, `${answer.id}: a row is written in ${row.layer}, its note "${row.note}"`);
         continue;
       }
-      const stamped = restamp(text, answer.id, stampOf(answer, by, on));
+      const stamped = restamp(text, answer.id, stampOf(answer, by, on), {
+        again: find("questions", answer.id).asked_again === true,
+      });
       text = stamped.text;
       say(LEDGER, `${answer.id}: the note becomes "${stamped.note}"`);
       if (answer.answer !== "keep") continue;
@@ -822,9 +855,11 @@ export function report(result) {
   let group;
   for (const item of questions) {
     const heading =
-      item.source === "ledger"
-        ? `from the ledger, ${LEDGER}: a row nobody confirmed`
-        : (item.group ?? "from the waiting list");
+      item.source !== "ledger"
+        ? (item.group ?? "from the waiting list")
+        : item.asked_again
+          ? `from the ledger, ${LEDGER}: words no file of answers holds, asked again`
+          : `from the ledger, ${LEDGER}: a row nobody confirmed`;
     if (heading !== group) lines.push("", heading);
     group = heading;
     lines.push(

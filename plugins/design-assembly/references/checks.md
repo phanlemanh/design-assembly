@@ -1100,7 +1100,8 @@ or `origin/master`, the first git knows), with what is not committed yet.
   commands that carry out words the owner said elsewhere write such a file too: `change` once the
   owner kept a change, and `core --settle` where a reason closes a question. Words a branch adds or
   changes at one of the five places (their answer, words, person or day differ from the base, or
-  what they are about does: a row of the decision ledger by its id, layer, kind and source, a row
+  what they are about does: a row of the decision ledger by its id, layer, kind, source and the
+  words of its note before the owner's mark (not its check nor the screens it serves), a row
   of the structure ledger by every key but its words, a question by its mark, a choice of the
   blueprint by its value) fail unless the newest entry for that place, by day and then by number,
   in a file whose mark is right, holds the same answer, words and day, the same person where the
@@ -1122,7 +1123,9 @@ or `origin/master`, the first git knows), with what is not committed yet.
   from it (`core --leave` names who settled it), stand only where the main branch or the branch
   pins the core whose pin the mark names (for the choice, where that core holds an answer by the
   same person on the same day). A family mark in a repository that pins no such core is no copy.
-  What is not caught: an agent that runs `decide --answers` itself, under the owner's name, and an
+  A row of the decision ledger whose words fail so is a question again on the sheet of `decide`
+  (a branch that joins a family and leaves it again, no branch pinning its core): the owner's
+  answer replaces the words the row carried and writes their file of answers. What is not caught: an agent that runs `decide --answers` itself, under the owner's name, and an
   agent that computes a file's mark by hand or changes the repository's copy of the tool (limits
   `decide-cannot-tell-who-wrote-the-answers`, `decision-sheet-trusts-the-note`).
 - **`decision-sheet`: a question to the owner is asked in the waiting list only** (spec 0031). On a
@@ -1175,8 +1178,9 @@ or `origin/master`, the first git knows), with what is not committed yet.
 - **What is not compared.** Outside git, nothing: both pass, and the gate prints that it did not
   compare. A branch whose base has no decision ledger is where the repository meets the plugin,
   with the person, in the guide or while adopting: nothing it writes is compared but the owner's
-  words and the questions to the owner, read as above, the words of the blueprint left out (the
-  guide writes them in the session as the person answers); nothing is compared in a repository
+  words and the questions to the owner, read as above, the words of the blueprint with them (in the
+  session the owner's word reaches the blueprint only through `decide`, which writes its file of
+  answers); nothing is compared in a repository
   with no commit yet. Git that is
   there and cannot name a main branch fails both, rather than let a new kind of screen through
   unseen. A shallow checkout, as continuous integration makes one, fetches what it lacks from the

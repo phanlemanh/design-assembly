@@ -564,6 +564,21 @@ function baseReader(git, base, atBase) {
   };
 }
 
+// The owner's words this branch carries, judged against the channel of answers as the gate judges
+// them: { problems, unmatched }, or null where nothing can be compared (outside git, no commit yet,
+// or git cannot say). decide reads it to ask again the words no answer holds (spec 0031).
+export function branchAnswers(root, { main = null } = {}) {
+  const found = branchBase(root, { main, fetch: false });
+  if (found === null || found.unborn || found.problem) return null;
+  const atBase = (file) => fileAtBase(found.git, found.base, file);
+  try {
+    return judgeAnswers({ base: baseReader(found.git, found.base, atBase), now: diskReader(root) });
+  } catch {
+    // A file git cannot read at the base: the gate names it; decide asks nothing again for it.
+    return null;
+  }
+}
+
 // The files this branch writes, committed or not, new ones included; or { problem }.
 function filesChanged(git, base) {
   const diffed = git("diff", "--name-only", "-z", base);
@@ -577,19 +592,15 @@ function filesChanged(git, base) {
 // The branch where the repository meets the plugin, the main branch with no decision ledger: the
 // guide or the adoption runs there with the person who answers, so nothing it writes is compared
 // (unborn), but the owner's words that came through no answer and the questions to the owner written
-// outside the waiting list are read as on any branch that runs the setup. The blueprint's words are
-// the guide's, written as the person answers in the session (the guide's first step writes them by
-// hand): they are not judged, and a row the guide writes from the blueprint stands on them.
+// outside the waiting list are read as on any branch that runs the setup, the blueprint's words
+// with them: in a setup the owner's word reaches the blueprint only through decide (spec 0030,
+// mechanism 2), which writes its file of answers.
 function firstSetup({ root, git, base, main, atBase }) {
   const changed = filesChanged(git, base);
   if (!Array.isArray(changed)) return changed;
   return {
     ...unborn(base, main),
-    answers: judgeAnswers({
-      base: baseReader(git, base, atBase),
-      now: diskReader(root),
-      guided: true,
-    }),
+    answers: judgeAnswers({ base: baseReader(git, base, atBase), now: diskReader(root) }),
     questions: branchQuestions({ root, git, base, atBase, changed }),
   };
 }
