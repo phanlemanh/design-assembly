@@ -139,8 +139,13 @@ Lớp mặc định, ở mọi repo:
 
 1. **Kênh lời đáp** (tiêu chí 1, 2). `decide --answers` và `structure-record --said`, hai lối duy nhất mang lời anh vào sổ,
    viết mỗi lần đáp thành một tệp `design/answers/<ngày>-<n>.json` với `n`, `by`, `on`, `entries` và `mark`. Mỗi entry có
-   `where` (chỗ lời ấy đi tới: `decision:<id>`, `waiting:<id>`, `structure:<thực thể>/<việc>`, `escape:<ngày> <vài chữ đầu>`,
-   `blueprint:<khoá>`), `of` (mã băm của điều được đáp: dấu `filed` của câu hỏi, hay các khoá của dòng sổ trừ ghi chú),
+   `where` (chỗ lời ấy đi tới: `decision:<id>`, `waiting:<id>`, `structure:<thực thể>/<việc>`, `escape:<ngày> <khoá>`,
+   `blueprint:<khoá>`; sửa 2026-12-07 theo lượt soát PR 309: sáu chữ đầu không phân biệt hai dòng cùng ngày; khoá là mã băm
+   của cả dòng), `of` (mã băm của điều được đáp: dấu `filed` của câu hỏi ở hàng chờ; ở dòng sổ quyết định, `id`, `layer`,
+   `kind`, `source` và chữ của ghi chú trước dấu lời anh, không băm `check` và `serves`; ở dòng sổ cấu trúc, các khoá trừ
+   `decided`; ở dòng sổ lỗi lọt, cả dòng, ô cuối bỏ lời chấp nhận; ở lựa chọn của bản thiết kế, giá trị đã chọn; sửa
+   2026-12-07 theo lượt soát PR 309: «các khoá của dòng sổ trừ ghi chú» không bắt được lời đổi khi chữ ghi chú đổi dưới nó, và
+   không nói sổ lỗi lọt hay bản thiết kế),
    `answer` (`keep`, `refuse` hay `other`) và `said`, lời anh nói, nguyên văn. `mark` là mã băm của các byte còn lại cộng một
    chữ cố định, như `filed` của 0177. Tệp không bao giờ bị sửa; đáp lại là một tệp mới. Với mỗi chỗ, chỉ entry mới nhất (theo
    `on`, rồi `n`) là lời đáp; hai tệp cùng `on` và `n` thì đỏ. Lệnh vẫn ghi lời vào sổ, hàng chờ, sổ lỗi lọt, sổ cấu trúc như

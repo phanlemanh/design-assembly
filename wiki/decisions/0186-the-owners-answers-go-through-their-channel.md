@@ -182,8 +182,9 @@ Bản soát lối ghi ấy (ở 370105f) nói CHẶN, bốn điều, đã sửa 
 - Đổi phần còn lại của ô cuối mà vẫn giữ lời chấp nhận. Nay ô cuối, bỏ lời chấp nhận, nằm trong khoá và trong `of`.
 - Máy chọn (anh gạch được): hai dòng giống hệt nhau từng chữ có chung khoá, nên tờ hỏi một lần và lời chấp nhận ghi vào cả
   hai; hai dòng ấy nói cùng một điều.
-- Lệch khỏi đề bài 0031 (đã duyệt, không sửa ở đây): đề bài ghi chỗ của sổ lỗi lọt là `escape:<ngày> <vài chữ đầu>`; chỗ nay
-  là `escape:<ngày> <khoá>`, theo bản soát.
+- Đề bài 0031 sửa tại chỗ, theo tiền lệ đề bài 0030 ở mục 27.5, mỗi chỗ một ghi chú có ngày: chỗ của sổ lỗi lọt là
+  `escape:<ngày> <khoá>` (trước là `escape:<ngày> <vài chữ đầu>`), và `of` của từng chỗ như đã dựng. Trạng thái và mọi chỗ
+  khác của đề bài giữ nguyên.
 
 ## Consequences
 
