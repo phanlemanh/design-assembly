@@ -7,6 +7,7 @@ links:
   - docs/scoreboard/blind-verdicts.md
   - docs/trials/item-28-2-scoreboard-tests-red-run.txt
   - docs/trials/item-28-2-scoreboard-review-tests-red-run.txt
+  - docs/trials/item-28-2-scoreboard-order-tests-red-run.txt
 sources:
   - tools/scoreboard_verdicts.mjs
   - tools/scoreboard_run.mjs
@@ -68,9 +69,22 @@ Bốn điều máy chọn, khai ra ở đây (anh gạch được):
   màn mà không lời, màn không thuộc lượt đo, một màn hai lần, thiếu `--by`, ngày sai, hay lượt đo đã xong; nó không bao giờ viết
   đè một tệp có sẵn.
 - **Mỗi tờ một tệp.** Lượt sửa thứ hai (M2 đếm lượt) là một tờ mới, một tệp mới cùng ngày thì `n` tăng; mỗi lời anh trên tờ
-  sau cũng cần lời chấm dưới cả hai nhãn, kể cả nhãn đã nhận ở lượt trước (M2 đọc lần nhận đầu, nên lời chấm thêm ấy không đổi
-  số). Lời chấm của tệp lượt đo vẫn do người chuyển lời ghi, kèm nhãn A, B và nhận hay chưa; phép kiểm so chữ, ngày, câu, không
+  sau cũng cần lời chấm dưới cả hai nhãn, kể cả nhãn đã nhận ở lượt trước. **Nhãn đã nhận mà anh không nhắc lại** ở tờ sau
+  ghi một cách, luôn một cách: **nhận** (`accepted: true`), với lời của tờ sau. Anh đã nhận nó, và tờ sau không rút lại; M2 đọc
+  lần nhận đầu, nên lời chấm thêm ấy không đổi số. Lời chấm của tệp lượt đo vẫn do người chuyển lời ghi, kèm nhãn A, B và nhận hay chưa; phép kiểm so chữ, ngày, câu, không
   đọc nghĩa. Công cụ từ chối lượt đo chưa niêm bảng nhãn, vì `of` cần dấu ấy.
+
+**Lời chấm theo thứ tự lời anh** (sửa sau khi lượt soát PR 312 duyệt 303272e). Bản trước chỉ hỏi mỗi lời chấm có một lời
+anh nào giữ: hai lượt của một màn cùng ngày, cùng chữ, thì lượt sau không ghi được (lời thứ hai bị coi là đếm hai lần), và đảo
+thứ tự lời chấm của một nhãn làm M2 đổi mà phép kiểm vẫn xanh. Nay phép kiểm ghép theo thứ tự: lời anh trên mỗi màn xếp theo
+ngày rồi theo số tệp trong ngày; lời chấm của mỗi nhãn của màn ấy giữ thứ tự trong tệp lượt đo; lời chấm thứ i của nhãn phải là
+lời anh thứ i của màn (cùng màn, câu, ngày, chữ). Thiếu, thừa hay lệch một cặp là đỏ. Đảo hai dòng A, B của cùng một lượt thì
+vẫn xanh, vì thứ tự của mỗi nhãn và M2 không đổi. Luật «nhánh gốc có» cũng theo thứ tự: lời chấm của một nhãn mà `origin/main`
+có phải đứng đầu nhãn ấy, đúng thứ tự trên `main`; đổi chỗ chúng trên nhánh là lời chấm `main` không có, nên đi qua kênh. Sáu
+lượt đo đã ghi có tối đa một lời chấm dưới mỗi nhãn của mỗi màn, nên không lượt nào trên `main` lệch thứ tự, và không lượt nào
+phải sửa. **Trên GitHub Actions, không có `origin/main` là đỏ** cho mỗi lượt đo có lời chấm, không quay về luật ngày: CI phải
+lấy lịch sử của `main` (`fetch-depth: 0`, như `ci.yml` đang làm). Bài kiểm đỏ trước:
+[lượt đỏ](../../docs/trials/item-28-2-scoreboard-order-tests-red-run.txt).
 
 **Lớp ký đi qua cùng hàm.** Công cụ gọi `judgeAnswers({ base, now })` với hai bộ đọc cùng đọc kho này (nhánh `origin/main`
 khi git biết nó, không thì đĩa), trừ thư mục `design/answers/`: bộ đọc «nhánh gốc» thấy thư mục lời chấm của lượt đo như

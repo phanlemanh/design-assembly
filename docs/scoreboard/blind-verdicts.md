@@ -120,6 +120,9 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
   đi, và mọi lời chấm mà tệp lượt đo trên `main` chưa có, phải khớp một lời của anh trong thư mục ấy (màn, câu, ngày, lời, của
   đúng lượt đo và bảng nhãn ấy); tệp của thư mục mà `main` đã có thì không được sửa hay xoá; không thì `make scoreboard-check`
   đỏ. Lời chấm đã ở `main` trước ngày ấy giữ như cũ.
+  Lời chấm của mỗi nhãn theo đúng thứ tự lời anh trên màn ấy (theo ngày, rồi theo số tệp trong ngày): lời chấm thứ nhất dưới A
+  là lời thứ nhất của anh trên màn, thứ hai là lời thứ hai, dù hai lượt cùng ngày và cùng chữ. Ở tờ sau, **nhãn đã nhận mà anh
+  không nhắc lại ghi «nhận»** (`accepted: true`) với lời của tờ ấy, luôn như vậy; M2 đọc lần nhận đầu nên số không đổi.
 - M2 của một bản: 0 nếu được nhận ngay. Chưa nhận thì danh sách sửa của chủ repo là một lượt; một phiên mới của nhánh ấy
   sửa, rồi trình lại dưới cùng nhãn; đếm tới khi nhận, tối đa ba lượt; chưa nhận sau ba lượt ghi 4.
 - Lỗi lọt: mỗi điều trong danh sách sửa trên một bản dựng mà cổng của nhánh P xanh. Báo động giả: mỗi dòng đỏ của cổng trên

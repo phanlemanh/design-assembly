@@ -10,7 +10,8 @@
 // A verdict given on CHANNEL_DAY or after, or of a run whose day is, and any verdict the run's file on
 // the main branch does not hold, is read only through such a file: its screen, day and words must be
 // the owner's answer on that screen's question, of this run under its sealed labels, in one of the
-// run's files; and each answer there is one verdict under each label of its screen. The files are
+// run's files; and each answer there is one verdict under each label of its screen, the verdicts of
+// a label following his answers on it in order (by day, then by file). The files are
 // judged by the plugin's own judgeAnswers (answers.mjs), the one place that reads the owner's
 // answers: a file written by hand or changed after is red, a file the main branch holds is never
 // changed or taken away, and where this repository's main branch holds the owner's keys (the signed
@@ -142,7 +143,12 @@ const answersOf = (root, run, listed) =>
       const text = readFileSync(path.join(root, folderOf(run), name), "utf8");
       const file = readAnswersFile(name, text);
       if (file.problems.length > 0) return [];
-      return file.data.entries.map((entry) => ({ ...entry, on: file.data.on, name }));
+      return file.data.entries.map((entry) => ({
+        ...entry,
+        on: file.data.on,
+        n: Number(NAME.exec(name)[2]),
+        name,
+      }));
     });
 
 const holds = (run, answer, verdict) =>
@@ -151,9 +157,6 @@ const holds = (run, answer, verdict) =>
   answer.on === verdict.on &&
   (answer.said ?? null) === (verdict.words ?? null);
 
-// The verdicts read through the channel: those given since its day, and every verdict the run's file
-// on the main branch does not hold, whatever its day (finding 3 of the review of PR 312). Where git
-// does not know the main branch, the day alone says.
 // The verdicts of the run's file on the main branch: none where it has no such file, or one that
 // cannot be read.
 const verdictsOnMain = (file, main) => {
@@ -165,57 +168,119 @@ const verdictsOnMain = (file, main) => {
     return [];
   }
 };
-const throughChannel = (run, file, main) => {
-  const left = verdictsOnMain(file, main).map(hashOf);
-  return (run?.verdicts ?? []).filter((verdict) => {
-    const at = left.indexOf(hashOf(verdict));
-    if (at >= 0) left.splice(at, 1);
-    return datedSince(run, verdict) || (main.known && at < 0);
+
+const labelKey = (verdict) => `${verdict.screen}\u0000${verdict.label}`;
+
+// Each verdict of the run, in the run file's order, with whether the main branch holds it: the
+// verdicts of one label of one screen, as the main branch lists them, are the first of that label
+// here, in the same order (M2 counts them in that order). A verdict changed, moved before another of
+// its label, or added is one the main branch does not hold.
+const readVerdicts = (run, file, main) => {
+  const before = new Map();
+  for (const verdict of verdictsOnMain(file, main)) {
+    before.set(labelKey(verdict), [...(before.get(labelKey(verdict)) ?? []), hashOf(verdict)]);
+  }
+  const at = new Map();
+  const broken = new Set();
+  return (run?.verdicts ?? []).map((verdict) => {
+    const key = labelKey(verdict);
+    const index = at.get(key) ?? 0;
+    at.set(key, index + 1);
+    if ((before.get(key) ?? [])[index] !== hashOf(verdict)) broken.add(key);
+    return { verdict, onMain: main.known && !broken.has(key) };
   });
 };
 
-// Each answer is one verdict under each label of its screen: none left out, none counted twice.
-const labelProblems = (run, answers, verdicts, folder) =>
-  answers.flatMap((answer) => {
+// The verdicts read through the channel: those given since its day, and every verdict the main branch
+// does not hold, whatever its day (finding 3 of the review of PR 312). Where git does not know the
+// main branch, the day alone says.
+const throughChannel = (run, read, main) =>
+  read.filter(({ verdict, onMain }) => datedSince(run, verdict) || (main.known && !onMain));
+
+// The owner's answers on each screen, in the order he gave them: by day, then by the number of the
+// file of that day.
+const answersByScreen = (answers) => {
+  const by = new Map();
+  for (const answer of answers) {
     const screen = answer.where.startsWith(PLACE) ? answer.where.slice(PLACE.length) : answer.where;
-    const at = `${folder}/${answer.name} (${answer.on}, «${answer.said}»)`;
-    return LABELS.flatMap((label) => {
-      const under = verdicts.filter(
-        (verdict) => verdict.label === label && holds(run, answer, verdict),
-      ).length;
-      if (under === 1) return [];
-      return [
-        under === 0
-          ? `${run.id}: the owner's answer on ${screen} in ${at} has no verdict under ${screen} ${label}: each label of a judged screen takes its verdict, and a verdict is never left out or changed`
-          : `${run.id}: the verdicts on ${screen} ${label} count the owner's answer in ${at} ${under === 2 ? "twice" : `${under} times`}: one answer is one verdict per label`,
-      ];
-    });
-  });
+    by.set(screen, [...(by.get(screen) ?? []), answer]);
+  }
+  for (const list of by.values()) {
+    list.sort((a, b) => (a.on === b.on ? a.n - b.n : a.on < b.on ? -1 : 1));
+  }
+  return by;
+};
+
+// The verdicts of each label of each screen pair with the owner's answers on that screen, in order:
+// the first verdict with his first answer, and so on, one verdict per label for each answer. So two
+// rounds in the very same words are two pairs, and a later round listed first is not his order (the
+// approval of PR 312). A verdict of before the channel (the main branch holds it, it is dated before
+// CHANNEL_DAY, and no answer of its screen says its words on its day) pairs with none.
+// The line for verdict i + 1 of a label that is not the owner's answer i + 1 on its screen.
+const pairLine = ({ run, screen, label, theirs, folder }, i, answer, verdict) => {
+  const said = answer && `${folder}/${answer.name} (${answer.on}, «${answer.said}»)`;
+  const stated = verdict && `(${verdict.on}, «${verdict.words}»)`;
+  if (answer && verdict) {
+    return `${run.id}: verdict ${i + 1} on ${screen} ${label} ${stated} is not the owner's answer ${i + 1} on ${screen}, in ${said}: the verdicts of a label follow his answers in order, one verdict per label for each answer`;
+  }
+  if (answer) {
+    return `${run.id}: the owner's answer on ${screen} in ${said} has no verdict under ${screen} ${label}: each label of a judged screen takes its verdict, and a verdict is never left out or changed`;
+  }
+  if (theirs.some((one) => holds(run, one, verdict))) {
+    return `${run.id}: the verdicts on ${screen} ${label} count an answer of the owner twice ${stated}: one answer is one verdict per label`;
+  }
+  return `${run.id}: the verdict on ${screen} ${label} ${stated} is held by no answer of the owner in ${folder}/: ${WAY_IN}`;
+};
+
+const pairProblems = (run, read, given, answers, folder) => {
+  const byScreen = answersByScreen(answers);
+  const saysIt = (verdict) =>
+    (byScreen.get(verdict.screen) ?? []).some((answer) => holds(run, answer, verdict));
+  const paired = read
+    .filter((item) => given.includes(item) || saysIt(item.verdict))
+    .map(({ verdict }) => verdict);
+  const screens = [...new Set([...byScreen.keys(), ...paired.map((verdict) => verdict.screen)])];
+  return screens.flatMap((screen) =>
+    LABELS.flatMap((label) => {
+      const theirs = byScreen.get(screen) ?? [];
+      const verdicts = paired.filter(
+        (verdict) => verdict.screen === screen && verdict.label === label,
+      );
+      const where = { run, screen, label, theirs, folder };
+      return Array.from({ length: Math.max(theirs.length, verdicts.length) }, (_, i) => i)
+        .filter((i) => !(theirs[i] && verdicts[i] && holds(run, theirs[i], verdicts[i])))
+        .map((i) => pairLine(where, i, theirs[i], verdicts[i]));
+    }),
+  );
+};
 
 // What is wrong with the verdicts of one run, as read through the channel; none for a run whose
 // verdicts all came before it and that has no file of verdicts, here or on the main branch. `file`
-// is the run file's path in the repository.
+// is the run file's path in the repository. On GitHub Actions the main branch must be known: the
+// day alone is never the rule there.
 export function verdictChannelProblems(
   root,
   run,
-  { file = `docs/scoreboard/runs/${run?.id}.json` } = {},
+  { file = `docs/scoreboard/runs/${run?.id}.json`, env = process.env } = {},
 ) {
   const main = mainBranch(root);
-  const given = throughChannel(run, file, main);
-  const { listed, held, base, now } = channelReaders(root, run, main);
-  if (given.length === 0 && listed.length === 0 && held.length === 0) return [];
-  const folder = folderOf(run);
-  const found = judgeAnswers({ base, now }).problems.map(
-    (line) => `${run.id}: ${line.replaceAll(`${ANSWERS_FOLDER}/`, `${folder}/`)}`,
-  );
-  const answers = answersOf(root, run, listed);
-  for (const verdict of given) {
-    if (answers.some((answer) => holds(run, answer, verdict))) continue;
+  const found = [];
+  if (env.GITHUB_ACTIONS === "true" && !main.known && (run?.verdicts ?? []).length > 0) {
     found.push(
-      `${run.id}: the verdict on ${verdict.screen} ${verdict.label} (${verdict.on}, «${verdict.words}») is held by no answer of the owner in ${folder}/: ${WAY_IN}`,
+      `${run.id}: git does not know origin/main here, on GitHub Actions: the verdicts are read against the main branch, never by their day alone; check out with the history of main (fetch-depth: 0)`,
     );
   }
-  found.push(...labelProblems(run, answers, run?.verdicts ?? [], folder));
+  const read = readVerdicts(run, file, main);
+  const given = throughChannel(run, read, main);
+  const { listed, held, base, now } = channelReaders(root, run, main);
+  if (given.length === 0 && listed.length === 0 && held.length === 0) return found;
+  const folder = folderOf(run);
+  found.push(
+    ...judgeAnswers({ base, now }).problems.map(
+      (line) => `${run.id}: ${line.replaceAll(`${ANSWERS_FOLDER}/`, `${folder}/`)}`,
+    ),
+  );
+  found.push(...pairProblems(run, read, given, answersOf(root, run, listed), folder));
   return found;
 }
 

@@ -28,7 +28,7 @@ import { readRuns, verdictQuestion } from "./scoreboard_run.mjs";
 import {
   CHANNEL_DAY,
   VERDICTS_FOLDER,
-  verdictChannelProblems,
+  verdictChannelProblems as channelProblems,
   writeVerdictAnswers,
 } from "./scoreboard_verdicts.mjs";
 
@@ -40,6 +40,10 @@ const temp = (name) => {
   made.push(dir);
   return dir;
 };
+// The check of one run, read outside GitHub Actions: these tests make repositories of their own, most
+// with no main branch, and the test that asks for GitHub Actions says so.
+const verdictChannelProblems = (root, run, options = {}) =>
+  channelProblems(root, run, { env: {}, ...options });
 const NEW_DAY = "2026-12-08";
 const RECORDED = [
   "2026-12-02-first",
