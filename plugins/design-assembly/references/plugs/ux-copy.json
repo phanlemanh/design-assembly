@@ -15,5 +15,18 @@
       "read_on": "2026-11-29",
       "read_from": "https://github.com/anthropics/knowledge-work-plugins/tree/main/design"
     }
-  ]
+  ],
+  "measured": {
+    "content": {
+      "record": "d0161",
+      "beats_plugin": false
+    }
+  },
+  "recommended_by_owner": {
+    "content": {
+      "record": "d0188",
+      "said": "tôi muốn đưa /design:ux-copy vào kiểm tra khi các màn",
+      "on": "2026-12-07"
+    }
+  }
 }

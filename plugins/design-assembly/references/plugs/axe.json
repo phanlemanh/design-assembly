@@ -15,5 +15,15 @@
   ],
   "detect": {
     "package": "@axe-core/playwright"
+  },
+  "measured": {
+    "design-review": {
+      "record": "d0161",
+      "beats_plugin": false
+    },
+    "accessibility-report": {
+      "record": "d0161",
+      "beats_plugin": true
+    }
   }
 }
