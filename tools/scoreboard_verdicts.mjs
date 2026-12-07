@@ -22,7 +22,15 @@
 // person who passes them on, and an agent that runs this tool in the owner's name is not stopped (the
 // default layer of spec 0031).
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,7 +42,10 @@ import {
   judgeAnswers,
   readAnswersFile,
 } from "../plugins/design-assembly/templates/tools/design-assembly/answers.mjs";
-import { OWNER_KEYS } from "../plugins/design-assembly/templates/tools/design-assembly/signatures.mjs";
+import {
+  OWNER_KEYS,
+  SIG,
+} from "../plugins/design-assembly/templates/tools/design-assembly/signatures.mjs";
 import { judgedOf } from "./scoreboard_case_run.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,6 +57,9 @@ export const CHANNEL_DAY = "2026-12-07";
 // places the plugin reads, so its reading takes the file as it is.
 const PLACE = "waiting:";
 const NAME = /^(\d{4}-\d{2}-\d{2})-(\d+)\.json$/;
+// A file of the folder that holds a number of its day: a file of answers or its signature, one left
+// there alone too (the review of 286d784).
+const NUMBERED = /^(\d{4}-\d{2}-\d{2})-(\d+)\.json(\.sig)?$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const WAY_IN = "verdicts come in only through node tools/scoreboard_verdicts.mjs --answers";
 
@@ -326,11 +340,12 @@ const parseSheet = (text, screens) => {
   return answers;
 };
 
-// The file of answers of one sheet: { file, data }, numbered after the files of its day.
+// The file of answers of one sheet: { file, data }, numbered after the files of its day and their
+// signatures, so a new file never stands beside a signature that is not its own.
 const sheetFile = (root, run, { answers, by, on }) => {
   const folder = path.join(root, folderOf(run));
   const taken = (existsSync(folder) ? readdirSync(folder) : [])
-    .map((name) => NAME.exec(name))
+    .map((name) => NUMBERED.exec(name))
     .filter((named) => named && named[1] === on)
     .map((named) => Number(named[2]));
   const n = taken.length === 0 ? 1 : Math.max(...taken) + 1;
@@ -354,6 +369,22 @@ const ownerKeys = (root) => {
   return { main: branch.known ? branch.show(OWNER_KEYS) : disk, disk };
 };
 
+// Writes each file new, or none: one that cannot be written takes away those written before it.
+const writeAll = (root, files) => {
+  const written = [];
+  try {
+    for (const [file, text] of Object.entries(files)) {
+      const at = path.join(root, file);
+      mkdirSync(path.dirname(at), { recursive: true });
+      writeFileSync(at, text, { flag: "wx" });
+      written.push(at);
+    }
+  } catch (error) {
+    written.forEach((at) => rmSync(at, { force: true }));
+    throw refused(error.message);
+  }
+};
+
 // Writes the owner's words of one grading sheet as one file of answers, or refuses and writes
 // nothing: without the owner's words, as decide --answers refuses. Where the main branch holds the
 // owner's keys, the file names the repository's code and comes with its signature, made by the
@@ -375,19 +406,17 @@ export function writeVerdictAnswers({ root = ROOT, runFile, answers, by, on, dry
   const screens = judgedOf(run).map((screen) => screen.id);
   const sheet = parseSheet(readFileSync(answers, "utf8"), screens);
   const sheetOfFile = sheetFile(root, run, { answers: sheet, by: who, on });
+  const there = [sheetOfFile.file, `${sheetOfFile.file}${SIG}`].filter((file) =>
+    existsSync(path.join(root, file)),
+  );
+  if (there.length > 0) throw refused(`${there.join(" and ")} is there already`);
   let made;
   try {
     made = channelWrites(root, [sheetOfFile], { keysOf: () => ownerKeys(root), dryRun });
   } catch (error) {
     throw refused(error.message);
   }
-  if (!dryRun) {
-    for (const [file, text] of Object.entries(made.files)) {
-      const at = path.join(root, file);
-      mkdirSync(path.dirname(at), { recursive: true });
-      writeFileSync(at, text, { flag: "wx" });
-    }
-  }
+  if (!dryRun) writeAll(root, made.files);
   return { ...made.channels[0], signed: Object.keys(made.files).length > 1 };
 }
 
