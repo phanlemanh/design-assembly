@@ -1250,11 +1250,17 @@ or `origin/master`, the first git knows), with what is not committed yet.
   never the one the branch writes. The default branch is the remote's `HEAD` as the checkout keeps
   it (`origin/HEAD`); else, where the check may fetch, as `origin` says it (`git ls-remote --symref
 origin HEAD`), fetched where the checkout lacks it, a shallow one included; else `main` or
-  `master`, of `origin` or here. A remote `HEAD` that is neither `main` nor `master` is taken where
-  the `design/theme.json` it holds names it, or where the branch names it; otherwise the remote's
-  `main` or `master`, for the `HEAD` of a working folder used as a remote is the branch being worked
-  on. A fetch or a question to `origin` that fails, in a shallow checkout, fails both with what git
-  said. A branch whose own `design/theme.json` names another main branch than the one the default
+  `master`, of `origin` or here. Where any of the remote's `HEAD`, `main` and `master` holds
+  `design/owner-keys`, only those that hold it may be the default branch: a keyless branch is never
+  taken over one with the keys. Otherwise a remote `HEAD` that is neither `main` nor `master` is
+  taken where the `design/theme.json` it holds names it, or, in a repository that shows no sign of
+  the signed layer, where the branch names it; otherwise the remote's `main` or `master`, for the
+  `HEAD` of a working folder used as a remote is the branch being worked on. A fetch or a question
+  to `origin` that fails fails both with what git said, in a shallow checkout, and in any checkout
+  of a repository that shows the signed layer (a remote out of reach, or one that asks for
+  credentials the checkout does not keep): set `origin/HEAD` with `git remote set-head origin
+--auto` where the remote cannot be asked. Only a repository with no sign of the signed layer
+  falls back, then, to `main` or `master`. A branch whose own `design/theme.json` names another main branch than the one the default
   branch holds, or than the default branch itself where it holds no `design/theme.json` yet (the
   setup's first branch), fails both, whatever the branch is named and detached or not: a branch
   never chooses what it is compared with. `HEAD`, a commit's id and revision syntax (`~`, `^`, `@`,

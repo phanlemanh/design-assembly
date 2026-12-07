@@ -132,6 +132,24 @@ nhánh nào trong danh sách ấy. Bài đỏ trước ở `plugins/design-assem
   trên đĩa, hay `design/owner-keys` ở bất kỳ lịch sử nào git có) thì đỏ; repo không có dấu ấy giữ cách cũ (các bài cài
   đặt của `test-setup-other-shapes.mjs` vẫn xanh).
 
+Bản sửa ấy khai bốn chỗ lệch so với yêu cầu; bản duyệt lần ba (ở 7d5a704) xét từng chỗ:
+
+- **(a) Máy chủ mà `HEAD` trỏ vào chính nhánh đang kiểm**: nhận là giới hạn (đoạn dưới).
+- **(b) `HEAD` máy chủ không phải `main`/`master` được nhận khi nhánh gọi tên nó**: mở lại lỗ (bài tái hiện e12 phần b:
+  khoá ở `main`, `HEAD` máy chủ là `develop` chưa có `design/theme.json`, nhánh bỏ khoá và ghi `"main": "develop"`, CI
+  xanh). Đã đóng: lời của nhánh không bao giờ chọn nhánh gốc khi repo có dấu lớp ký; và trong `HEAD`, `main`, `master`
+  của máy chủ, nhánh nào giữ `design/owner-keys` thì chỉ những nhánh ấy được làm nhánh mặc định, không bao giờ lấy nhánh
+  không khoá thay.
+- **(c) Bản sao đủ hỏi máy chủ hỏng thì dùng `main`/`master` có sẵn**: mở lỗ (e13: khoá ở `develop`, một `main` cũ không
+  khoá, máy chủ không hỏi được, như khi mất mạng hay repo riêng với `persist-credentials: false`; CI xanh). Đã đóng: repo
+  có dấu lớp ký thì đỏ, nói điều git nói và lối ra (`git remote set-head origin --auto`); chỉ repo không có dấu ấy mới lùi
+  về `main`/`master`.
+- **(d) Repo `develop` có khoá mà không có `origin`** thì đỏ cả với lời đáp thật: nhận là giới hạn; bản sao thật có
+  `origin/HEAD`.
+
+Bài đỏ trước cho (b) và (c) nằm thêm trong `plugins/design-assembly/tests/test-owner-answers-signed-default.mjs` (bản sao
+đủ và nông), lượt đỏ ở `docs/trials/item-28-2-signed-deviations-red-run.txt`.
+
 Còn hở, ghi vào năm dòng giới hạn: máy chủ mà `HEAD` trỏ vào chính nhánh đang kiểm (một thư mục làm việc hay bản sao trần
 làm từ nó, như bài tái hiện e11 của bản duyệt tạo ra) thì nhánh ấy là nhánh mặc định, và được so với chính nó. Trên dịch vụ
 lưu trữ, `HEAD` là nhánh mặc định do chủ repo đặt. Với `HEAD` đặt đúng nhánh gốc, bài của e11 đỏ ở cả hai cách lấy về.

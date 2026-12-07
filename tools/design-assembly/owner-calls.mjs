@@ -324,12 +324,31 @@ function fetchBranch(git, name) {
     : { problem: `git could not fetch ${name}, the default branch, from ${REMOTE}: ${said(run)}` };
 }
 
-// The default branch as the remote says it, asked of the remote: { ref, name, fetched? }, null
-// where the remote names none this branch cannot have chosen, or { problem }. The remote's HEAD is
-// taken where it is main or master, where the design/theme.json it holds names it, or where this
-// branch names it; otherwise main or master of the remote, for the HEAD of a working folder used
-// as a remote is the branch being worked on.
-function askRemote(git, { claimed }) {
+// Of the branches that may be the default one, in order, the remote's HEAD marked `head`: the
+// default branch, or null. Where any of them holds the owner's keys, only those may be: a keyless
+// branch is never taken over one that holds them. Else the remote's HEAD is taken where it is main
+// or master, where the design/theme.json it holds names it, or, in a repository that shows no sign
+// of the signed layer (`signs`), where this branch names it; otherwise main or master, for the HEAD
+// of a working folder used as a remote is the branch being worked on.
+function pickDefault(git, candidates, { claimed, signs }) {
+  const keyed = candidates.filter((one) => textAt(git, one.ref, OWNER_KEYS) !== null);
+  if (keyed.length > 0) {
+    return (
+      keyed.find((one) => one.head) ?? keyed.find((one) => USUAL.includes(one.name)) ?? keyed[0]
+    );
+  }
+  const head = candidates.find((one) => one.head);
+  const named =
+    head &&
+    (USUAL.includes(head.name) ||
+      themeMainOf(textAt(git, head.ref, THEME_FILE)) === head.name ||
+      (claimed !== null && bare(claimed) === head.name && !signs()));
+  return named ? head : (candidates.find((one) => USUAL.includes(one.name)) ?? null);
+}
+
+// The branches the remote says may be the default one, fetched where this checkout lacks them:
+// { candidates } or { problem }, with what git said.
+function askRemote(git) {
   const run = git.timed(
     NETWORK_MS,
     "ls-remote",
@@ -339,41 +358,63 @@ function askRemote(git, { claimed }) {
     "refs/heads/main",
     "refs/heads/master",
   );
-  if (!ok(run))
+  if (!ok(run)) {
     return { problem: `git could not fetch the default branch from ${REMOTE}: ${said(run)}` };
-  const head = /^ref: refs\/heads\/(\S+)\tHEAD$/m.exec(run.stdout)?.[1] ?? null;
-  const usual = USUAL.find((name) => new RegExp(`\\trefs/heads/${name}$`, "m").test(run.stdout));
-  const take = (name) => {
-    if (isBranchRef(git, `${REMOTE}/${name}`)) return { ref: `${REMOTE}/${name}`, name };
-    const got = fetchBranch(git, name);
-    return got.problem ? got : { ...got, name };
-  };
-  if (head !== null && !USUAL.includes(head)) {
-    if (claimed !== null && bare(claimed) === head) return take(head);
-    const got = take(head);
-    if (got.problem) return got;
-    if (themeMainOf(textAt(git, got.ref, THEME_FILE)) === head) return got;
-    return usual ? take(usual) : null;
   }
-  return head !== null ? take(head) : usual ? take(usual) : null;
+  const head = /^ref: refs\/heads\/(\S+)\tHEAD$/m.exec(run.stdout)?.[1] ?? null;
+  const names = [
+    ...new Set(
+      [
+        head,
+        ...USUAL.filter((name) => new RegExp(`\\trefs/heads/${name}$`, "m").test(run.stdout)),
+      ].filter(Boolean),
+    ),
+  ];
+  const candidates = [];
+  for (const name of names) {
+    const known = isBranchRef(git, `${REMOTE}/${name}`);
+    const got = known ? { ref: `${REMOTE}/${name}` } : fetchBranch(git, name);
+    if (got.problem) return got;
+    candidates.push({ ...got, name, head: name === head });
+  }
+  return { candidates };
 }
 
 // The default branch, { ref, name } with `fetched` where it was fetched, null where git cannot tell
-// it, or { problem }: the remote's HEAD as this checkout keeps it; else, where things may be
-// fetched, as the remote says it; else main or master, of the remote or here.
-function defaultBranch(git, { claimed = null, fetch = false } = {}) {
+// it, or { problem } (pickDefault chooses among the branches each step finds): the remote's HEAD
+// as this checkout keeps it, with the remote's main and master; else, where things may be
+// fetched, as the remote says it; else main or master, of the remote or here. A remote that cannot
+// be asked is a problem in a shallow checkout, and in any that shows the signed layer.
+function defaultBranch(git, { claimed = null, fetch = false, signs = () => false } = {}) {
+  const how = { claimed, signs };
+  const remoteRefs = USUAL.map((name) => ({ ref: `${REMOTE}/${name}`, name })).filter((one) =>
+    isBranchRef(git, one.ref),
+  );
   const kept = git("symbolic-ref", "--quiet", "--short", `refs/remotes/${REMOTE}/HEAD`);
   const pointed = kept.status === 0 ? kept.stdout.trim() : "";
-  if (pointed !== "" && isBranchRef(git, pointed)) return { ref: pointed, name: bare(pointed) };
-  if (fetch && ok(git("remote", "get-url", REMOTE))) {
-    const asked = askRemote(git, { claimed });
-    // A shallow checkout cannot do without the remote; a whole one reads its own refs instead.
-    if (asked && !(asked.problem && !isShallow(git))) return asked;
+  if (pointed !== "" && isBranchRef(git, pointed)) {
+    const head = { ref: pointed, name: bare(pointed), head: true };
+    const found = pickDefault(git, [head, ...remoteRefs.filter((one) => one.ref !== pointed)], how);
+    if (found) return found;
   }
-  const ref = [...USUAL.map((name) => `${REMOTE}/${name}`), ...USUAL].find((name) =>
-    isBranchRef(git, name),
+  if (fetch && ok(git("remote", "get-url", REMOTE))) {
+    const asked = askRemote(git);
+    if (asked.problem) {
+      if (isShallow(git)) return asked;
+      if (signs()) {
+        return {
+          problem: `${asked.problem}; this repository signs the owner's answers, so the main branch is never guessed: let git ask ${REMOTE} (its address and credentials), or keep its default branch with git remote set-head ${REMOTE} --auto`,
+        };
+      }
+    } else {
+      const found = pickDefault(git, asked.candidates, how);
+      if (found) return found;
+    }
+  }
+  const local = USUAL.map((name) => ({ ref: name, name })).filter((one) =>
+    isBranchRef(git, one.ref),
   );
-  return ref ? { ref, name: bare(ref) } : null;
+  return pickDefault(git, [...remoteRefs, ...local], how);
 }
 
 // Whether the repository shows the signed layer anywhere git or the disk holds it: the owner's
@@ -397,7 +438,9 @@ function showsSignedLayer(root, git) {
 // branch, a repository that shows the signed layer is a problem too; one that does not takes the
 // branch's name, as before the signed layer.
 function chooseMain({ root, git, claimed, fetch }) {
-  const home = defaultBranch(git, { claimed, fetch });
+  let shows;
+  const signs = () => (shows ??= showsSignedLayer(root, git));
+  const home = defaultBranch(git, { claimed, fetch, signs });
   if (home?.problem) return { problem: home.problem };
   const naming = claimed === null ? "no main branch" : claimed;
   if (home) {
@@ -417,7 +460,7 @@ function chooseMain({ root, git, claimed, fetch }) {
     const why = mainNameProblem(chosen);
     return why ? { problem: why } : { name: chosen, fetched: home.fetched };
   }
-  if (showsSignedLayer(root, git)) {
+  if (signs()) {
     return {
       problem: `git cannot tell the default branch here (no ${REMOTE}/HEAD, no remote that names it, no main or master), and this repository signs the owner's answers, so the main branch is never one a branch names: fetch ${REMOTE}, or run where git knows the default branch`,
     };

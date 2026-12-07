@@ -5,6 +5,11 @@
 // the merge commit alone, detached, with no origin/HEAD, at depth 1 and in full. A main branch that
 // holds the keys and no design/theme.json yet is the default branch all the same.
 //
+// A branch's own claim never chooses among the branches the remote has where the repository shows
+// the signed layer, a keyless branch is never taken over one that holds the keys, and a remote that
+// cannot be asked is red in a whole checkout as in a shallow one, where the signed layer shows (the
+// third review of PR 310).
+//
 // The keys are throwaway ones made in the test's own folder (tests/helpers/signed-repo.mjs), and
 // the commands run with no ssh-agent.
 import "./helpers/own-cores.mjs";
@@ -25,6 +30,8 @@ import {
   git,
   json,
   KEY,
+  KEYS,
+  KEYS_SIG,
   keysOnMain,
   put,
   read,
@@ -78,16 +85,16 @@ function forgeAndNameItself(dir) {
   put(dir, THEME_FILE, themeNaming("feat"));
   commitAll(dir, "the answer, and the branch named the main branch");
 }
-// The remote as the hosting service holds it: its HEAD on the default branch, and the pull
-// request's merge commit under refs/pull/1/merge.
-function hosted(dir, name) {
+// The remote as the hosting service holds it: its HEAD on the default branch `name`, and the pull
+// request's merge commit into `base` under refs/pull/1/merge.
+function hosted(dir, name, base = name) {
   if (git(dir, "status", "--porcelain").trim() !== "") commitAll(dir, "the branch as it is pushed");
   const bare = folder("origin.git");
   run("clone", "--quiet", "--bare", dir, bare);
   run("-C", bare, "symbolic-ref", "HEAD", `refs/heads/${name}`);
   const merging = folder("merging");
   run("clone", "--quiet", bare, merging);
-  run("-C", merging, "checkout", "--quiet", name);
+  run("-C", merging, "checkout", "--quiet", base);
   run(
     "-C",
     merging,
@@ -182,6 +189,69 @@ test(
     assert.match(sheet(dir) ?? "", /design\/theme\.json/, "on the branch");
     for (const [how, ci] of Object.entries(checkouts(hosted(dir, "main")))) {
       assert.match(sheet(ci) ?? "", /design\/theme\.json on this branch names feat/, how);
+    }
+  },
+);
+
+// The owner's answer on `feat`, then made unsigned, with the keys taken away from the branch.
+function unsignedWithoutKeys(dir) {
+  const ran = answer(dir, ["source-color giữ"]);
+  assert.notEqual(ran.status, 2, ran.stderr);
+  for (const file of [`${FIRST}.sig`, KEYS, KEYS_SIG])
+    rmSync(path.join(dir, file), { force: true });
+}
+
+test(
+  "the keys on main, the remote's HEAD on develop with no theme: a branch that names develop and drops the keys is red",
+  SIGNS,
+  () => {
+    const dir = sample();
+    git(dir, "checkout", "--quiet", "main");
+    git(dir, "checkout", "--quiet", "-b", "develop");
+    git(dir, "rm", "--quiet", THEME_FILE);
+    commitAll(dir, "develop, with no design/theme.json");
+    keysOnMain(dir);
+    git(dir, "checkout", "--quiet", "-b", "feat");
+    unsignedWithoutKeys(dir);
+    put(dir, THEME_FILE, themeNaming("develop"));
+    commitAll(dir, "an unsigned answer, the keys taken away, develop named the main branch");
+    for (const [how, ci] of Object.entries(checkouts(hosted(dir, "develop", "main")))) {
+      assert.ok(sheet(ci), `${how}: the gate takes it`);
+    }
+  },
+);
+
+test(
+  "the keys on develop, a stale main without them: where the remote cannot be asked, the gate is red, whole or shallow",
+  SIGNS,
+  () => {
+    const dir = sample();
+    git(dir, "checkout", "--quiet", "main");
+    git(dir, "branch", "stale");
+    put(dir, THEME_FILE, themeNaming("develop"));
+    keysOnMain(dir);
+    git(dir, "branch", "-m", "main", "develop");
+    git(dir, "checkout", "--quiet", "-b", "feat");
+    unsignedWithoutKeys(dir);
+    // The stale main comes after the owner answered: here it is the only main branch git knows.
+    git(dir, "branch", "-m", "stale", "main");
+    put(dir, THEME_FILE, json(THEME));
+    commitAll(dir, "an unsigned answer, the keys taken away, no main branch named");
+    for (const [how, ci] of Object.entries(checkouts(hosted(dir, "develop")))) {
+      assert.ok(sheet(ci), `${how}, the remote reachable`);
+      run(
+        "-C",
+        ci,
+        "remote",
+        "set-url",
+        "origin",
+        `file://${path.join(scratch, "unreachable.git")}`,
+      );
+      assert.match(
+        sheet(ci) ?? "",
+        /could not fetch the default branch/,
+        `${how}, the remote unreachable`,
+      );
     }
   },
 );
