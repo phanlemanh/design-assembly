@@ -417,10 +417,14 @@ test("the sheet marks hard to undo by the closed list alone: the root colour amo
   assert.match(printed, /^ {2}source-color \[hard to undo\]: /m);
   assert.match(printed, /^ {2}typeface: /m);
   // The question change --to puts to the owner carries the mark by the same list.
+  const fresh = repo();
   const change = (id, to) => {
-    const asked = node("change.mjs", id, "--to", to, "--why", "The owner said so", "--target", dir);
+    const asked = node(
+      "change.mjs",
+      ...[id, "--to", to, "--why", "The owner said so", "--target", fresh],
+    );
     assert.notEqual(asked.status, EXIT.wrong, asked.stderr);
-    return readWaiting(dir).rows.find((row) => row.item === `decision:${id}`);
+    return readWaiting(fresh).rows.find((row) => row.item === `decision:${id}`);
   };
   assert.equal(change("conformance-level", "AAA").hard_to_undo, false);
   assert.equal(change("source-color", "#0a7f3f").hard_to_undo, true);

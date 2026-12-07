@@ -145,8 +145,9 @@ const VERBS = { keep: "confirmed", refuse: "refused", value: "answered" };
 const ANSWER_OF = Object.fromEntries(Object.entries(VERBS).map(([answer, verb]) => [verb, answer]));
 // Where the repository's theme names the stylesheet its values are read from.
 const THEME_FILE = "design/theme.json";
-// The layers every other layer is built on: an answer there is hard to undo.
-const BASE_LAYERS = ["context", "foundations"];
+// A row of the ledger, or a choice of the blueprint, is hard to undo where the closed list of the
+// waiting list names what it holds, whatever its layer: one rule for both (item 28.3).
+const rowHard = (id) => hardToUndo(`${String(id).replaceAll("_", "-")}:`);
 // Where the channel of answers names a row of the decision ledger, a question of the waiting list
 // and a choice of the blueprint, before the id or the key. A choice asked again on the sheet has the
 // place for its id.
@@ -252,7 +253,7 @@ function sheetOf({
         question: item.question,
         recommendation: item.recommendation,
         basis: item.basis,
-        hard_to_undo: BASE_LAYERS.includes(row.layer),
+        hard_to_undo: rowHard(row.id),
         where: LEDGER,
         if_refused: null,
       });
@@ -266,7 +267,7 @@ function sheetOf({
         question: item.question,
         recommendation: item.recommendation,
         basis: item.basis,
-        hard_to_undo: BASE_LAYERS.includes(PERSON_CALLS[item.id].layer),
+        hard_to_undo: rowHard(item.id),
         where: LEDGER,
         if_refused: null,
         new_row: true,
@@ -310,7 +311,7 @@ function sheetOf({
         question: `the ledger says ${stamped[2]} answered this on ${stamped[3]}, but no answer of the owner holds these words on this branch: does the owner keep them?`,
         recommendation: "keep, if the row says what the owner wants",
         basis: row.note,
-        hard_to_undo: BASE_LAYERS.includes(row.layer),
+        hard_to_undo: rowHard(row.id),
         where: LEDGER,
         if_refused: null,
         asked_again: true,
@@ -362,7 +363,7 @@ function sheetOf({
         // sheet says so, and where it gives no basis or does not say how hard it is to undo, null.
         recommendation: row.recommendation ?? "none given: the waiting list does not recommend one",
         basis: row.basis ?? null,
-        hard_to_undo: row.hard_to_undo ?? null,
+        hard_to_undo: row.hard_to_undo ?? (hardToUndo(row.item) || null),
         where: row.where ?? null,
         if_refused: row.if_refused ?? null,
         // A choice among named things: what the owner picks from, the recommended one first.
@@ -386,7 +387,7 @@ function sheetOf({
       question: `the blueprint says ${choice.by} answered ${choice.key} (${JSON.stringify(choice.value)}) on ${choice.on}, but no answer of the owner holds these words on this branch: does the owner keep the choice?`,
       recommendation: "keep, if the choice is what the owner wants",
       basis: `${BLUEPRINT}, layer ${choice.layer}`,
-      hard_to_undo: BASE_LAYERS.includes(choice.layer),
+      hard_to_undo: rowHard(choice.key),
       where: BLUEPRINT,
       if_refused: "the words are taken away; the choice stays, as the plugin's, not the owner's",
       asked_again: true,
@@ -1773,7 +1774,7 @@ function askReport(asked, written, dryRun) {
       ? "go on with your recommendation: the owner answers it on this sheet once, and the answer stays for the next time"
       : asked.conflict
         ? `stop: ${asked.conflict.join(" and ")} say two things, and which one stands is the owner's to say. Build on neither until the owner answers here`
-        : `stop: ${asked.item} is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red for it`,
+        : `stop: ${asked.item} is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed`,
   ];
   if (dryRun) lines.push(PREVIEW);
   return `${lines.join("\n")}\n\n`;

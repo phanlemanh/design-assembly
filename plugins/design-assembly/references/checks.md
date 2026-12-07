@@ -1572,8 +1572,10 @@ today.
 writes nothing. It reads two sources.
 
 - **A row nobody confirmed.** The same rows status lists, by the same rule, with the recommendation
-  and the basis status gives. A row is marked hard to undo when its layer is one every other layer
-  is built on: context or foundations.
+  and the basis status gives. A row is marked hard to undo where the closed list of `waiting.mjs`
+  names what it holds, whatever its layer: the root colour (`source-color`) among the rows the
+  guide writes. A question of the waiting list whose item the list names is marked too, where its
+  row does not say; and the question `change --to` asks carries the mark by the same list.
 - **The waiting list.** Questions that wait on the owner and are not rows of a design ledger, when
   the repository has them. It is not a ledger of the contract; the gate reads it only for the
   decision sheet and the wall (see "Questions only the owner answers"). It is kept in one of two

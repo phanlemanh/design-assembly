@@ -232,7 +232,8 @@ test("the machine gets the keys the specification lists: each question with its 
 
 test("a question that is hard to undo is marked, and one that is not is not", () => {
   const dir = repo();
-  // A row of a layer the others are built on is hard to undo; a row of a later layer is not.
+  // A row is hard to undo where the closed list names what it holds, the root colour, and not by
+  // its layer (item 28.3; tests/test-answered-rows-kept.mjs holds the rest).
   edit(dir, LEDGER, (ledger) =>
     ledger.replace(
       /(- id: checks-in-gate\n(?: {4}.*\n)*? {4}check: .*\n)/,
@@ -242,7 +243,7 @@ test("a question that is hard to undo is marked, and one that is not is not", ()
   const result = sheet(dir);
   const of = (id) => result.questions.find((item) => item.id === id);
   assert.equal(of("source-color").hard_to_undo, true);
-  assert.equal(of("product-type").hard_to_undo, true);
+  assert.equal(of("product-type").hard_to_undo, false);
   assert.equal(of("checks-in-gate").hard_to_undo, false);
   const printed = report(result);
   assert.match(printed, /^ {2}source-color \[hard to undo\]: /m);
@@ -253,7 +254,7 @@ test("a question that is hard to undo is marked, and one that is not is not", ()
   assert.ok(printed.includes("      if refused: Build the frame again\n"));
   assert.equal(printed.match(/^ {6}if refused: /gm).length, 1);
   // The sheet does not let silence read as "easy to undo".
-  assert.match(printed, /^hard to undo: 5 marked; 1 row\(s\) of the waiting list do not say$/m);
+  assert.match(printed, /^hard to undo: 2 marked; 1 row\(s\) of the waiting list do not say$/m);
 });
 
 test("--only narrows the sheet, the data and the exit code to the questions named", () => {

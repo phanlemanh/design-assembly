@@ -16,7 +16,7 @@ import { readSources, SOURCE_FOLDER } from "../templates/tools/design-assembly/g
 import { renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { BYPASS, VENDOR } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { notesWith, RELEASE_NOTES } from "../templates/tools/design-assembly/release-notes.mjs";
-import { questionFile } from "../templates/tools/design-assembly/waiting.mjs";
+import { hardToUndo, questionFile } from "../templates/tools/design-assembly/waiting.mjs";
 import { ROW_CHOICES } from "./apply.mjs";
 import { answerOf, questionFiles, rowOf, rowsOf, today } from "./asking.mjs";
 import { Refusal } from "./command.mjs";
@@ -25,8 +25,6 @@ import { VERSION } from "./stamp.mjs";
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LAYERS = JSON.parse(readFileSync(path.join(PLUGIN, "references/layers.json"), "utf8")).layers;
 const BLUEPRINT = "design/blueprint.json";
-// The layers every other layer is built on: a change there is hard to undo.
-const UNDERNEATH = ["context", "foundations"];
 
 const readJson = (root, file) => {
   try {
@@ -95,7 +93,8 @@ function questionOf(state, settled, to, why, impact) {
     question: `Change the decision ${settled.id} from ${settled.now} to ${to}?`,
     recommendation: `change it to ${to}`,
     basis: `${why}. Impact: ${impactWords(impact)}`,
-    hard_to_undo: UNDERNEATH.includes(settled.layer),
+    // Hard to undo by the closed list of the waiting list, as the sheet marks the row itself.
+    hard_to_undo: hardToUndo(`${settled.id}:`),
     where: BLUEPRINT,
     if_refused: `${settled.id} stays ${settled.now}`,
     item: `decision:${settled.id}`,

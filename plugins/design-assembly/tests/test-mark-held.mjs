@@ -373,7 +373,7 @@ test("decide --ask takes the item logo:<id>, and tells the agent to stop", () =>
   assert.equal(done.reached, "");
   assert.match(
     done.stdout,
-    /stop: logo:logo is the owner's call\. Do not build on it until the owner keeps it here; until then the gate is red for it/,
+    /stop: logo:logo is the owner's call\. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed/,
   );
   const rows = readWaiting(dir).rows;
   assert.deepEqual(
