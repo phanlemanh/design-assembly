@@ -50,10 +50,13 @@ Three sources, in this order:
 - **Rows of the ledger nobody confirmed.** A row of `design/decisions.yaml` whose note says a person
   has not confirmed it: the guide proposed the answer, or it was read off the repository. The
   recommendation and what it rests on are the ones status gives.
-- **Rows of the ledger whose answer no file of answers holds.** On a branch, a row whose note says
-  a person answered, where the gate finds no file of answers that holds those words (a family's
-  words once the repository left a core no branch pins, or words written by hand), is asked again.
-  The answer replaces the words the row carried, and is written with its file of answers.
+- **Answers no file of answers holds.** On a branch, a row whose note says a person answered, an
+  answered question of the waiting list, or a choice of the blueprint that says who answered it,
+  where the gate finds no file of answers that holds those words (words written by hand, or a
+  family's words once the repository left a core no branch pins), is asked again. The answer
+  replaces the words before it and is written with its file of answers. A choice of the blueprint
+  has the id `blueprint:<key>`: keep it, or refuse to take its words away; the choice itself
+  changes only with `change`.
 - **The waiting list.** `design/waiting/`, one file per question, or the older shared file
   `design/waiting-list.json`, when the repository has one: questions that are not rows of a design
   ledger, as data (`references/checks.md`, "What decide reads and writes"). They are printed under

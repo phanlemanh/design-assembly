@@ -380,6 +380,20 @@ const answerTexts = ({ read, names }) =>
 // What a word of the owner is, as the gate names it.
 const what = (word) => `${word.file} (${word.where})`;
 
+// The way out of words no answer holds, by place: a command that takes the owner's answer there,
+// never one that refuses it. decide puts the words of a row, a question or a choice on its sheet
+// again; the structure ledger takes the owner's words again at the scope gate; no command writes
+// an acceptance of the record of escapes.
+function wayOut(word) {
+  if (word.where.startsWith("structure:")) {
+    return "the owner's words come in only through structure-record --said at the scope gate, which writes the row's words again and the file of answers; an agent never writes them";
+  }
+  if (word.where.startsWith("escape:")) {
+    return "no command writes an acceptance yet, so an agent never writes one: take the acceptance away, and the line stays open until a check or a decision closes it";
+  }
+  return "the owner's words come in only through decide --answers, whose sheet asks these words again, and which writes them and the file of answers; an agent never writes them";
+}
+
 // Why a word does not match the newest answer for its place, or null. `before` is the word the main
 // branch has at the same place, if any.
 function mismatch(word, entries, before = null) {
@@ -391,8 +405,7 @@ function mismatch(word, entries, before = null) {
     (entry.said ?? null) === (word.said ?? null) &&
     (word.by === null || entry.by === word.by);
   if (latest && matches(latest)) return null;
-  const how =
-    "the owner's words come in only through decide --answers (or structure-record --said at the scope gate), which writes them and the file of answers; an agent never writes them";
+  const how = wayOut(word);
   if (!latest && sameSaying(word, before)) {
     return `${what(word)}: this branch changes what the owner answered on the main branch (the row or the question), and keeps the owner's words over it: the owner answered something else; ask again with decide --ask, and the owner answers with decide --answers`;
   }
@@ -532,9 +545,19 @@ export function diskReader(root, pending = {}) {
 // The file of answers a command writes for the words a call adds or changes, or null where the
 // call writes none: its path and its data, the mark in it. `before` and `after` are readers as for
 // ownerWords, of the repository before the call and as the call leaves it; `by` and `on` say who
-// answered and when. The number is the next free one of that day.
-export function answersFileFor({ before, after, by, on, names }) {
-  const words = changedWords(ownerWords(before), ownerWords(after));
+// answered and when. The number is the next free one of that day. `again` names the places the call
+// asked again (decide's sheet): their words enter the file even where the owner's answer reads as
+// the words written by hand before it, which no file held.
+export function answersFileFor({ before, after, by, on, names, again = [] }) {
+  const wordsAfter = ownerWords(after);
+  const changed = changedWords(ownerWords(before), wordsAfter);
+  const words = [
+    ...changed,
+    ...again
+      .filter((where) => !changed.some((word) => word.where === where))
+      .map((where) => wordsAfter.get(where))
+      .filter(Boolean),
+  ];
   if (words.length === 0) return null;
   return answersFile(names, { by, on, words });
 }

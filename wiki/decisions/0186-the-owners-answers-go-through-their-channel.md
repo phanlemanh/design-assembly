@@ -138,6 +138,20 @@ Ba điểm; mỗi điểm có bài kiểm đỏ trước, chung một commit ([l
   không được coi là bản chép, và `core --leave` ghi tệp lời đáp đứng tên người của lõi (Ana Reyes) cho nó, tức máy viết lời của
   người khác vào kênh. Nay đọc đúng ghim, `core --leave` không ghi tệp cho dòng ấy nữa.
 
+### Sau lượt soát thứ ba («duyệt kèm sửa», PR 309)
+
+Lời viết tay ở hàng chờ không có lối ra: cổng đỏ và bảo dùng `decide --answers`, mà `decide` từ chối («… does not change a
+recorded answer»). Bài kiểm đỏ trước (một bài đi qua cả năm chỗ) đỏ ở bốn chỗ; sổ cấu trúc đã có lối ra
+(`structure-record --said` ghi lại lời của dòng). Máy chọn lối thứ nhất của lượt soát: mở rộng «hỏi lại».
+
+- Câu trả lời ở hàng chờ và lựa chọn ở bản thiết kế mà không tệp lời đáp nào giữ lời nay lên lại tờ câu hỏi của `decide`,
+  như dòng sổ quyết định. Lựa chọn ở bản thiết kế có mã `blueprint:<khoá>`: giữ thì ghi người và ngày đáp mới, từ chối thì
+  bỏ lời ấy, lựa chọn vẫn là của plugin; đổi chính lựa chọn thì qua `change`.
+- Câu trả lời mới thay câu cũ, và tệp lời đáp ghi cả khi lời mới đọc giống hệt lời viết tay trước đó (trước kia `decide` thấy
+  không có gì đổi nên không ghi tệp, cổng vẫn đỏ).
+- Lời đỏ của cổng nay nói lối ra đúng từng chỗ: `decide --answers` cho dòng, câu hỏi, lựa chọn; `structure-record --said`
+  cho sổ cấu trúc; ở sổ lỗi lọt, nơi chưa lệnh nào ghi lời chấp nhận, bỏ dòng chấp nhận viết tay đi.
+
 ## Consequences
 
 - Lời chủ repo viết tay vào năm chỗ trên một nhánh nay đỏ ở `decision-sheet`, nêu chỗ. Lớp mặc định không chặn tác tử tự chạy

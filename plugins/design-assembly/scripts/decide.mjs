@@ -125,8 +125,12 @@ const ANSWER_OF = Object.fromEntries(Object.entries(VERBS).map(([answer, verb]) 
 const THEME_FILE = "design/theme.json";
 // The layers every other layer is built on: an answer there is hard to undo.
 const BASE_LAYERS = ["context", "foundations"];
-// Where the channel of answers names a row of the decision ledger, before the row's id.
+// Where the channel of answers names a row of the decision ledger, a question of the waiting list
+// and a choice of the blueprint, before the id or the key. A choice asked again on the sheet has the
+// place for its id.
 const DECISION_PLACE = "decision:";
+const WAITING_PLACE = "waiting:";
+const BLUEPRINT_PLACE = "blueprint:";
 
 const read = (root, file) =>
   existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), "utf8") : null;
@@ -140,22 +144,53 @@ export function readState(root) {
     root,
     rows.map((row) => String(row.id)),
   );
-  // The rows whose answered words no answer of the owner holds on this branch, as the gate judges
-  // them (a family's words once the repository left a core no branch pins, words written by hand):
-  // asked again, so the owner's answer goes through the channel (spec 0031, mechanism 2).
-  const judged = branchAnswers(root, { main: namedMain(root) });
-  const askAgain = new Set(
-    (judged?.unmatched ?? [])
-      .filter((where) => where.startsWith(DECISION_PLACE))
-      .map((where) => where.slice(DECISION_PLACE.length)),
+  // The owner's words no answer holds on this branch, as the gate judges them (a family's words
+  // once the repository left a core no branch pins, words written by hand), by their place: a row
+  // of the ledger, a question of the waiting list or a choice of the blueprint is asked again, so
+  // the owner's answer goes through the channel (spec 0031, mechanism 2).
+  const askAgain = new Set(branchAnswers(root, { main: namedMain(root) })?.unmatched ?? []);
+  return {
+    rows,
+    waiting,
+    list,
+    blueprint: existsSync(path.join(root, BLUEPRINT)),
+    askAgain,
+    choicesAgain: choicesAskedAgain(root, askAgain),
+  };
+}
+
+// The choices of the blueprint asked again: the key, its layer, the value chosen and who the
+// blueprint says answered it.
+function choicesAskedAgain(root, askAgain) {
+  const keys = [...askAgain]
+    .filter((where) => where.startsWith(BLUEPRINT_PLACE))
+    .map((where) => where.slice(BLUEPRINT_PLACE.length));
+  if (keys.length === 0) return [];
+  const layers = JSON.parse(read(root, BLUEPRINT) ?? "null")?.layers ?? {};
+  return keys.flatMap((key) =>
+    Object.entries(layers)
+      .filter(([, layer]) => layer?.answered?.[key])
+      .map(([layer, data]) => ({
+        key,
+        layer,
+        value: data.choice?.[key] ?? null,
+        by: data.answered[key].by ?? null,
+        on: data.answered[key].on ?? null,
+      })),
   );
-  return { rows, waiting, list, blueprint: existsSync(path.join(root, BLUEPRINT)), askAgain };
 }
 
 // The sheet of a repository as it is now. `questions` take an answer here. `elsewhere` wait on the
 // owner too, and another command records their answer. `permissions` are the owner's to give, step
 // by step: no answer settles one, so they are listed and never counted.
-function sheetOf({ rows, waiting, list, blueprint = false, askAgain = new Set() }) {
+function sheetOf({
+  rows,
+  waiting,
+  list,
+  blueprint = false,
+  askAgain = new Set(),
+  choicesAgain = [],
+}) {
   const rowOf = (id) => rows.find((row) => String(row.id) === id);
   const questions = [];
   const elsewhere = [];
@@ -219,7 +254,7 @@ function sheetOf({ rows, waiting, list, blueprint = false, askAgain = new Set() 
   for (const row of rows) {
     const stamped = STAMP.exec(row.note ?? "");
     if (!stamped || UNCONFIRMED.test(row.note)) continue;
-    if (askAgain.has(String(row.id))) {
+    if (askAgain.has(`${DECISION_PLACE}${row.id}`)) {
       questions.push({
         id: String(row.id),
         source: "ledger",
@@ -257,7 +292,7 @@ function sheetOf({ rows, waiting, list, blueprint = false, askAgain = new Set() 
         group: row.group ?? null,
         what: row.question,
       });
-    } else if (row.answer) {
+    } else if (row.answer && !askAgain.has(`${WAITING_PLACE}${row.id}`)) {
       // The owner's choice of a mark among the candidates its question offers: which one.
       const chosen = chosenCandidate(row);
       answered.push({
@@ -288,8 +323,26 @@ function sheetOf({ rows, waiting, list, blueprint = false, askAgain = new Set() 
         ...(row.exemptions ? { exemptions: row.exemptions } : {}),
         // The decided sources that say two things, where the question asks which stands.
         ...(row.conflict ? { conflict: row.conflict } : {}),
+        // An answer no file of answers holds: asked again, the new answer replaces it.
+        ...(row.answer ? { asked_again: true } : {}),
       });
     }
+  }
+  // A choice of the blueprint whose answer no file of answers holds: asked again, keep writes who
+  // answered it now, refuse takes the words away and leaves the choice as the plugin's.
+  for (const choice of choicesAgain) {
+    questions.push({
+      id: `${BLUEPRINT_PLACE}${choice.key}`,
+      source: "blueprint",
+      group: null,
+      question: `the blueprint says ${choice.by} answered ${choice.key} (${JSON.stringify(choice.value)}) on ${choice.on}, but no answer of the owner holds these words on this branch: does the owner keep the choice?`,
+      recommendation: "keep, if the choice is what the owner wants",
+      basis: `${BLUEPRINT}, layer ${choice.layer}`,
+      hard_to_undo: BASE_LAYERS.includes(choice.layer),
+      where: BLUEPRINT,
+      if_refused: "the words are taken away; the choice stays, as the plugin's, not the owner's",
+      asked_again: true,
+    });
   }
   // The lists of what a builder chose alone, with the owner's verdicts and the count of each kind:
   // no question, so they are counted apart, and only where the repository has some.
@@ -657,6 +710,7 @@ function recordQuestionsAndLists(root, state, answers, { by, on, only }) {
       ...listsPart(judged.lists),
     },
     moved: asked.moved,
+    again: asked.again,
     verdicts: judged.moved,
   };
 }
@@ -760,11 +814,12 @@ function recordAnswers(root, state, answers, { by, on, only }) {
   const rowOf = (id) => state.rows.find((row) => String(row.id) === id);
   const inLedger = answers.filter(({ id }) => find("questions", id).source === "ledger");
   const inList = answers.filter(({ id }) => find("questions", id).source === "waiting-list");
+  const inBlueprint = answers.filter(({ id }) => find("questions", id).source === "blueprint");
+  const blueprintText = read(root, BLUEPRINT);
+  const blueprint = blueprintText === null ? null : JSON.parse(blueprintText);
 
   if (inLedger.length > 0) {
     let text = read(root, LEDGER);
-    const blueprintText = read(root, BLUEPRINT);
-    const blueprint = blueprintText === null ? null : JSON.parse(blueprintText);
     for (const answer of inLedger) {
       if (find("questions", answer.id).role_words) {
         say(BLUEPRINT, roleWords(blueprint, answer, { by, on }));
@@ -786,14 +841,18 @@ function recordAnswers(root, state, answers, { by, on, only }) {
       if (confirmed) say(BLUEPRINT, confirmed);
     }
     if (inLedger.some((answer) => !find("questions", answer.id).role_words)) files[LEDGER] = text;
-    if (changes[BLUEPRINT]) files[BLUEPRINT] = renderJson(blueprint, lineWidth(root));
   }
+  for (const answer of inBlueprint) {
+    say(BLUEPRINT, choiceAskedAgain(blueprint, answer, { by, on }));
+  }
+  if (changes[BLUEPRINT]) files[BLUEPRINT] = renderJson(blueprint, lineWidth(root));
   if (inList.length > 0) {
     const rows = state.list.rows.map((row) => {
       const answer = inList.find((item) => item.id === row.id);
       if (!answer) return row;
       const { answer: kind, said } = answer;
-      return { ...row, answer: kind, ...(said ? { said } : {}), by, on };
+      // An answer asked again replaces the one before it, its words with it.
+      return { ...withoutKey(row, "said"), answer: kind, ...(said ? { said } : {}), by, on };
     });
     for (const answer of inList) {
       say(state.list.files[answer.id], `${answer.id}: ${stampOf(answer, by, on)}`);
@@ -826,8 +885,37 @@ function recordAnswers(root, state, answers, { by, on, only }) {
     questions: before.questions.filter((item) => !given(item)),
     answered: [...before.answered, ...moved].sort((a, b) => place(a) - place(b)),
   };
-  return { files, changes, after, moved };
+  // The places asked again that this call answers: their words enter the file of answers even where
+  // they read as the words written by hand before.
+  const placeOf = { ledger: DECISION_PLACE, "waiting-list": WAITING_PLACE, blueprint: "" };
+  const again = before.questions
+    .filter((item) => item.asked_again && given(item))
+    .map((item) => `${placeOf[item.source]}${item.id}`);
+  return { files, changes, after, moved, again };
 }
+
+// The answer to a choice of the blueprint asked again: keep writes who answered it now, refuse takes
+// the words away and leaves the choice as the plugin's. A value is no answer here: the choice
+// itself changes with change.
+function choiceAskedAgain(blueprint, { id, answer }, { by, on }) {
+  const key = id.slice(BLUEPRINT_PLACE.length);
+  if (answer === "value") {
+    throw new Error(
+      `${id}: the answer keeps the choice or refuses the words; to change the choice itself, run change ${key.replaceAll("_", "-")}`,
+    );
+  }
+  const layer = Object.values(blueprint?.layers ?? {}).find((item) => item?.answered?.[key]);
+  if (answer === "keep") {
+    layer.answered = { ...layer.answered, [key]: { by, on } };
+    return `${key}: answered by ${by} on ${on}`;
+  }
+  layer.answered = withoutKey(layer.answered, key);
+  return `${key}: the words that said who answered it are taken away`;
+}
+
+// An object with one key taken out.
+const withoutKey = (data, key) =>
+  Object.fromEntries(Object.entries(data).filter(([name]) => name !== key));
 
 const PREVIEW = "preview only: nothing was written; the sheet below is as it would be";
 const SAID = ANSWERS_SAID;
@@ -1909,7 +1997,7 @@ function recordCall(root, state, call, only) {
 // The answers as they are recorded, with the file of the owner's answers that says them (spec
 // 0031, mechanism 1): one new file of design/answers/ for the words this call writes at the five
 // places, which the gate reads. Never one where the call writes no such word.
-function withChannel(root, recorded, by, on) {
+function withChannel(root, { again = [], ...recorded }, by, on) {
   const before = diskReader(root);
   const channel = answersFileFor({
     before,
@@ -1917,6 +2005,7 @@ function withChannel(root, recorded, by, on) {
     by,
     on,
     names: before.names,
+    again,
   });
   if (!channel) return recorded;
   return {

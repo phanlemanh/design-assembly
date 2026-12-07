@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-07 — Plugin 0.131.0 sau lượt soát thứ ba của PR 309: câu trả lời ở hàng chờ và lựa chọn ở bản thiết kế mà không tệp lời đáp nào giữ lên lại tờ câu hỏi của `decide`, tệp lời đáp ghi cả khi lời giữ giống lời viết tay, lời đỏ của cổng nói lối ra đúng từng chỗ (sổ lỗi lọt: bỏ dòng chấp nhận viết tay) — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt).
 - 2026-12-07 — Plugin 0.131.0 sau lượt soát thứ hai («duyệt kèm sửa») của PR 309: `of` của dòng sổ quyết định băm cả chữ ghi chú trước dấu lời anh (lệch khỏi đề bài: không băm `check`, `serves`), nhánh thiết lập đầu tiên hết miễn lời ở bản thiết kế, `decide` hỏi lại dòng mà lời không có tệp lời đáp giữ, dấu của họ đã rời được đọc đúng ghim nên `core --leave` không còn ghi tệp lời đáp đứng tên người của lõi — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt).
 
 - 2026-12-07 — Plugin 0.131.0 sau lượt soát độc lập (BLOCK) của PR 309: bản chép tự miễn gắn đúng lựa chọn và đúng lõi đã ghim, lời đổi khi điều nó đáp đổi, `change` và `core --settle` ghi tệp lời đáp, nhánh thiết lập đầu tiên được đọc, bộ dò bắt thêm hai câu và chín thứ tiếng chú thích, bỏ mọi `docs/` — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt)

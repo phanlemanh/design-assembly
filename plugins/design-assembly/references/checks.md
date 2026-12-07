@@ -1107,7 +1107,10 @@ or `origin/master`, the first git knows), with what is not committed yet.
   in a file whose mark is right, holds the same answer, words and day, the same person where the
   place names one, and is about the same thing (`of`). Words the base has, kept over a row or a
   question the branch changes under them, fail too, and say to ask again. The failure names the
-  file and the place, and says the words come in only through those commands. A file
+  file and the place, and the way out that takes the owner's answer there: `decide --answers` for
+  a row, a question or a choice of the blueprint, `structure-record --said` for a row of the
+  structure ledger; at the record of escapes, where no command writes an acceptance, to take the
+  acceptance away. A file
   of answers the base has may not be changed or taken away; a new one needs its mark and a name
   that says its day and number; two files of one day and number fail, since which is newer cannot
   be told. Words the base has stand as they are and are never asked again: a repository that had
@@ -1123,9 +1126,12 @@ or `origin/master`, the first git knows), with what is not committed yet.
   from it (`core --leave` names who settled it), stand only where the main branch or the branch
   pins the core whose pin the mark names (for the choice, where that core holds an answer by the
   same person on the same day). A family mark in a repository that pins no such core is no copy.
-  A row of the decision ledger whose words fail so is a question again on the sheet of `decide`
-  (a branch that joins a family and leaves it again, no branch pinning its core): the owner's
-  answer replaces the words the row carried and writes their file of answers. What is not caught: an agent that runs `decide --answers` itself, under the owner's name, and an
+  Words that fail so at a row of the decision ledger, a question of the waiting list or a choice of
+  the blueprint are a question again on the sheet of `decide` (words written by hand; a branch that
+  joins a family and leaves it again, no branch pinning its core): the owner's answer replaces the
+  words they carried and writes their file of answers, even where it reads as the words before; a
+  choice of the blueprint is kept or its words taken away, and changes itself only with `change`.
+  What is not caught: an agent that runs `decide --answers` itself, under the owner's name, and an
   agent that computes a file's mark by hand or changes the repository's copy of the tool (limits
   `decide-cannot-tell-who-wrote-the-answers`, `decision-sheet-trusts-the-note`).
 - **`decision-sheet`: a question to the owner is asked in the waiting list only** (spec 0031). On a
