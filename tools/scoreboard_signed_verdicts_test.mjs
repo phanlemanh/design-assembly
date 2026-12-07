@@ -463,3 +463,137 @@ test("on GitHub Actions, a check that cannot read the main branch is red, not re
   const ci = { env: { GITHUB_ACTIONS: "true" } };
   assert.match(verdictChannelProblems(root, old, ci).join("\n"), /origin\/main/);
 });
+
+// ---- the signed layer (plugin 0.132.0, PR 310) ----------------------------------------------------
+
+// Throwaway keys only, made here: the owner's, in a home of the test's own, and a stranger's. Nothing
+// reads ~/.ssh or the ssh-agent of the person running the tests: every ssh-keygen and every run of
+// the tool goes without SSH_AUTH_SOCK, and the tool runs with HOME set to the test's home.
+const QUIET = Object.fromEntries(
+  Object.entries(process.env).filter(([name]) => name !== "SSH_AUTH_SOCK"),
+);
+const sshHere = () => {
+  const probe = spawnSync("ssh-keygen", ["-?"], { encoding: "utf8", env: QUIET });
+  return !probe.error && /-Y verify/.test(`${probe.stdout}${probe.stderr}`);
+};
+const SIGNS = sshHere() ? {} : { skip: "ssh-keygen of OpenSSH 8.2 or later is not here" };
+const CODE = "0123456789abcdef0123456789abcdef";
+const ANSWER_SPACE = "design-assembly-answer";
+const homeWithKey = (name) => {
+  const home = temp(`home-${name}`);
+  mkdirSync(path.join(home, ".ssh"));
+  const key = path.join(home, ".ssh", name);
+  const made = spawnSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-C", "", "-f", key], {
+    encoding: "utf8",
+    env: QUIET,
+  });
+  assert.equal(made.status, 0, made.stderr);
+  const pub = readFileSync(`${key}.pub`, "utf8").trim().split(" ").slice(0, 2).join(" ");
+  return { home, key, pub };
+};
+const signedBy = (text, key) => {
+  const ran = spawnSync("ssh-keygen", ["-Y", "sign", "-f", key, "-n", ANSWER_SPACE], {
+    input: text,
+    encoding: "utf8",
+    env: QUIET,
+  });
+  assert.equal(ran.status, 0, ran.stderr);
+  return ran.stdout;
+};
+const TOOL = path.join(ROOT, "tools/scoreboard_verdicts.mjs");
+// The tool as the person who passes the words on runs it, in `root`, with `home` as his home.
+const passOn = (root, runFile, home, text = SHEET) =>
+  spawnSync(
+    process.execPath,
+    [TOOL, "--root", root, "--run", runFile, "--answers", wordsFile(root, text)].concat([
+      "--by",
+      "owner",
+      "--on",
+      NEW_DAY,
+    ]),
+    { encoding: "utf8", env: { ...QUIET, HOME: home } },
+  );
+// A repository whose main branch holds the owner's keys, and a new run with its verdicts.
+const keyedRepository = (owner) => {
+  const root = repository("keyed");
+  mkdirSync(path.join(root, "design"));
+  writeFileSync(
+    path.join(root, "design/owner-keys"),
+    `# design-assembly repo ${CODE}\n"owner" ${owner.pub}\n`,
+  );
+  onMain(root, "the owner's keys");
+  return { root, ...newRun(root, VERDICTS) };
+};
+
+test(
+  "where the main branch holds the owner's keys, the tool signs the file of verdicts with the plugin's signer, and the check takes it",
+  SIGNS,
+  () => {
+    const owner = homeWithKey("owner");
+    const { root, run, file } = keyedRepository(owner);
+    const out = passOn(root, file, owner.home);
+    assert.equal(out.status, 0, out.stderr);
+    assert.deepEqual(filesOf(root, run), [`${NEW_DAY}-1.json`, `${NEW_DAY}-1.json.sig`]);
+    const json = path.join(folderOf(root, run), `${NEW_DAY}-1.json`);
+    assert.equal(JSON.parse(readFileSync(json, "utf8")).repo, CODE, "the code its keys name");
+    assert.deepEqual(verdictChannelProblems(root, run), []);
+  },
+);
+
+test(
+  "an unsigned, wrongly signed, or changed file of verdicts is red, and the line names this tool",
+  SIGNS,
+  () => {
+    const owner = homeWithKey("owner");
+    const stranger = homeWithKey("stranger");
+    const { root, run, file } = keyedRepository(owner);
+    assert.equal(passOn(root, file, owner.home).status, 0);
+    const json = path.join(folderOf(root, run), `${NEW_DAY}-1.json`);
+    const sig = `${json}.sig`;
+    const [text, signature] = [readFileSync(json, "utf8"), readFileSync(sig, "utf8")];
+    const red = (why) => {
+      const lines = verdictChannelProblems(root, run).join("\n");
+      assert.match(lines, why);
+      assert.match(lines, /tools\/scoreboard_verdicts\.mjs/);
+      assert.doesNotMatch(lines, /decide/);
+    };
+    // No signature: through make scoreboard-check too.
+    rmSync(sig);
+    red(/no signature/);
+    const check = spawnSync(
+      process.execPath,
+      [path.join(ROOT, "tools/scoreboard_run.mjs"), "--check", "--root", root],
+      { encoding: "utf8", env: QUIET },
+    );
+    assert.equal(check.status, 1);
+    assert.match(check.stderr, new RegExp(`${run.id}: .*no signature.*scoreboard_verdicts\\.mjs`));
+    // Signed by a key the main branch does not hold for the person who answered.
+    writeFileSync(sig, signedBy(text, stranger.key));
+    red(/not signed by/);
+    // Changed after it was signed, its mark made again and the verdicts changed to match.
+    const data = JSON.parse(text);
+    const said = "Chọn A";
+    const entries = data.entries.map((entry, at) => (at === 0 ? { ...entry, said } : entry));
+    const { mark, ...rest } = { ...data, entries };
+    void mark;
+    writeFileSync(json, `${JSON.stringify({ ...rest, mark: answersMark(rest) }, null, 2)}\n`);
+    writeFileSync(sig, signature);
+    saved(root, {
+      ...run,
+      verdicts: run.verdicts.map((one) =>
+        one.screen === "a-customers" ? { ...one, words: said } : one,
+      ),
+    });
+    red(/does not check/);
+  },
+);
+
+test("where the person who answered has no key on this machine, nothing is written", SIGNS, () => {
+  const owner = homeWithKey("owner");
+  const { root, run, file } = keyedRepository(owner);
+  const out = passOn(root, file, temp("empty-home"));
+  assert.equal(out.status, 2);
+  assert.match(out.stderr, /could not be signed/);
+  assert.match(out.stderr, /Nothing was written/);
+  assert.deepEqual(filesOf(root, run), []);
+});
