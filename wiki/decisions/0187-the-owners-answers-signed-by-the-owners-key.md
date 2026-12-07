@@ -171,8 +171,31 @@ Còn hở dưới luật này, ghi vào năm dòng giới hạn:
   trữ, `HEAD` là nhánh mặc định do chủ repo đặt, và pull request có `GITHUB_BASE_REF`.
 - **(d)** Repo có dấu lớp ký mà git không biết nhánh gốc (không có `origin`, không có `origin/HEAD`) thì đỏ cả với lời đáp
   thật; bản sao thật có `origin/HEAD`, và lối ra là `git remote set-head origin --auto`.
-- Lượt chạy không có `GITHUB_BASE_REF` (một lần đẩy, hay máy của một người) so với nhánh mặc định, không với nhánh mà pull
-  request sẽ vào; cổng chặn là lượt chạy của pull request.
+- Lượt chạy không có `GITHUB_BASE_REF` trên máy của một người so với nhánh mặc định, không với nhánh mà pull request sẽ
+  vào; cổng chặn là lượt chạy của pull request.
+
+Bản duyệt lần năm (ở 4aa6b8a) thấy luật một nhánh gốc đứng vững trước mọi bài tái hiện cũ, pull request từ fork, các loại
+sự kiện khác, mẹo với `GITHUB_BASE_REF` và biến môi trường của git; còn một lỗ chặn và một chỗ nên sửa:
+
+- **Thẻ tên `origin/main` đứng thay nhánh gốc (lỗ chặn).** Luật chọn đúng một nhánh gốc, nhưng rồi đưa git tên ngắn
+  `origin/main`; git đọc `refs/tags/origin/main` (và nhánh cục bộ `refs/heads/origin/main`) trước
+  `refs/remotes/origin/main`, và `actions/checkout` với `fetch-depth: 0` lấy mọi thẻ về. Tác tử đẩy một thẻ `origin/main`
+  ở đầu nhánh của nó, không hiện trong diff của pull request, thì lời đáp nó ký, hay không ký, đều xanh (bài tái hiện f1).
+  Đã đóng: nhánh gốc đọc bằng tên đầy đủ (`refs/remotes/origin/<tên>`, `symbolic-ref` không `--short`), một lần, thành một
+  commit (`rev-parse --verify --end-of-options <tên đầy đủ>^{commit}`), và commit ấy đi khắp nơi: chỗ rẽ, khoá, lịch sử
+  khoá; `keysOffBase` so tên đầy đủ. Đường cũ của repo không khoá (`origin/HEAD`, `main`, `master`) mang cùng lỗi từ trước
+  PR này, cũng đã đọc bằng tên đầy đủ; `affected.mjs` và hai bước cài đặt đọc `origin/HEAD` cũng vậy.
+- **Lượt đẩy và lượt pull request chung tên check (nên sửa).** Check bắt buộc đọc bộ check mới nhất của mỗi workflow trên
+  commit đầu; lượt đẩy (không có `GITHUB_BASE_REF`, so với nhánh mặc định) có thể che lượt pull request đỏ khi pull request
+  vào một nhánh khác nhánh mặc định. Đã sửa: ở repo có dấu lớp ký, lượt chạy trên CI (`GITHUB_ACTIONS`) của một lần đẩy
+  (`GITHUB_EVENT_NAME=push`) lên ref khác nhánh mặc định thì cổng đỏ, nói «the signed layer is checked on the pull request
+  run; run push only on the default branch». Workflow nên chạy push chỉ trên nhánh mặc định; plugin không phát workflow,
+  và kho này chạy push chỉ trên `main`.
+
+Bài đỏ trước ở `plugins/design-assembly/tests/test-owner-answers-signed-base-shadow.mjs`: thẻ `origin/main` ở bản sao đủ,
+nhánh cục bộ `origin/main`, thẻ `main` với `GITHUB_BASE_REF=main` (cả ở nhánh), repo không khoá với thẻ `origin/main`, và
+lượt đẩy một nhánh khác nhánh mặc định. Lượt đỏ (8 trên 8 bài đỏ trên 4aa6b8a) ở
+`docs/trials/item-28-2-signed-full-names-red-run.txt`.
 
 Thêm một giới hạn, không sửa mã: chữ ký không gắn với nhánh hay thời điểm. Một lời đáp đã ký thật trên một nhánh bị bỏ có
 thể chép nguyên, kèm chữ ký, sang nhánh khác cho cùng câu hỏi, và cổng xanh. Năm dòng giới hạn mức nặng ghi điều này.

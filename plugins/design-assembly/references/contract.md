@@ -1150,7 +1150,8 @@ on its main branch is on the default layer, as before.
 
 Where the main branch holds the keys now (a branch cut before they reached it included; the main
 branch is one ref no branch chooses: the pull request's base branch the hosting service names,
-`GITHUB_BASE_REF`, else the remote's default branch, else none and the gate is red), every command that writes a file of answers (`decide
+`GITHUB_BASE_REF`, else the remote's default branch, else none and the gate is red; read by its full
+name, once, as a commit), every command that writes a file of answers (`decide
 --answers`, `structure-record --said`, `change`, `core --settle`) writes it with `repo`, the code
 of the repository, and signs its bytes with `ssh-keygen -Y sign`, namespace
 `design-assembly-answer`, as the person `by` names, into `design/answers/<day>-<n>.json.sig`. It

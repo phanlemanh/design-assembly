@@ -42,39 +42,63 @@ export function pullRequests(scratch) {
     return bare;
   }
 
-  // The checkout of continuous integration, at depth 1 or with every branch fetched first.
-  function pullRequest(bare, { full }) {
-    const dir = folder(full ? "ci-full" : "ci-depth-1");
+  // The checkout of continuous integration, at depth 1 or with every branch and every tag fetched
+  // first (fetch-depth 0); for a pull request its merge commit, for a push the branch `pushed`.
+  function checkoutOf(bare, { full, pushed = null }) {
+    const dir = folder(`${pushed ? "push" : "ci"}-${full ? "full" : "depth-1"}`);
     run("init", "--quiet", dir);
     run("-C", dir, "remote", "add", "origin", `file://${bare}`);
     const fetch = ["-C", dir, "fetch", "--quiet", "--no-tags"];
-    if (full) run(...fetch, "origin", "+refs/heads/*:refs/remotes/origin/*");
-    const merge = "+refs/pull/1/merge:refs/remotes/pull/1/merge";
-    run(...fetch, ...(full ? [] : ["--depth=1"]), "origin", merge);
-    run("-C", dir, "checkout", "--quiet", "--force", "refs/remotes/pull/1/merge");
+    if (full)
+      run(...fetch, "origin", "+refs/heads/*:refs/remotes/origin/*", "+refs/tags/*:refs/tags/*");
+    const ref = pushed ? `refs/remotes/origin/${pushed}` : "refs/remotes/pull/1/merge";
+    const from = pushed ? `refs/heads/${pushed}` : "refs/pull/1/merge";
+    run(...fetch, ...(full ? [] : ["--depth=1"]), "origin", `+${from}:${ref}`);
+    run("-C", dir, "checkout", "--quiet", "--force", ref);
     return dir;
   }
+  const pullRequest = (bare, { full }) => checkoutOf(bare, { full });
+  const pushOf = (bare, pushed, { full }) => checkoutOf(bare, { full, pushed });
   const checkouts = (bare) => ({
     "at depth 1": pullRequest(bare, { full: false }),
     "in full": pullRequest(bare, { full: true }),
   });
 
-  return { checkouts, folder, hosted, pullRequest };
+  return { checkouts, folder, hosted, pullRequest, pushOf };
 }
 
-// The decision sheet of a checkout of continuous integration, with GITHUB_BASE_REF as the hosting
-// service sets it for a pull request into `baseRef` (null: not set), and GITHUB_REPOSITORY.
-export function ciSheet(dir, baseRef) {
-  const before = { GITHUB_BASE_REF: env.GITHUB_BASE_REF, GITHUB_REPOSITORY: env.GITHUB_REPOSITORY };
-  if (baseRef === null) delete env.GITHUB_BASE_REF;
-  else env.GITHUB_BASE_REF = baseRef;
-  env.GITHUB_REPOSITORY = REPOSITORY;
-  try {
-    return sheet(dir);
-  } finally {
-    for (const [name, value] of Object.entries(before)) {
+// The variables the hosting service sets for a run, as a run of a pull request into `baseRef` sets
+// them (null: none), or, with `pushed`, as a run of a push of that branch does.
+function runOf(baseRef, pushed) {
+  const push = pushed !== null && pushed !== undefined;
+  return {
+    GITHUB_ACTIONS: "true",
+    GITHUB_REPOSITORY: REPOSITORY,
+    GITHUB_BASE_REF: baseRef ?? undefined,
+    GITHUB_EVENT_NAME: push ? "push" : baseRef ? "pull_request" : undefined,
+    GITHUB_REF: push ? `refs/heads/${pushed}` : undefined,
+  };
+}
+
+// A check read with the run's variables set, and the process's own put back after.
+function inRun(read, dir, set) {
+  const before = Object.fromEntries(Object.keys(set).map((name) => [name, env[name]]));
+  const put = (values) => {
+    for (const [name, value] of Object.entries(values)) {
       if (value === undefined) delete env[name];
       else env[name] = value;
     }
+  };
+  put(set);
+  try {
+    return read(dir);
+  } finally {
+    put(before);
   }
 }
+
+// The decision sheet of a checkout of continuous integration, with GITHUB_BASE_REF as the hosting
+// service sets it for a pull request into `baseRef` (null: not set), and GITHUB_REPOSITORY; with
+// `pushed`, as the run of a push of that branch.
+export const ciSheet = (dir, baseRef, { pushed = null } = {}) =>
+  inRun(sheet, dir, runOf(baseRef, pushed));

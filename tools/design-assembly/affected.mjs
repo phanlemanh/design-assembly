@@ -296,11 +296,13 @@ function changedFiles(root, base) {
   }
   let from = base;
   if (from === undefined) {
-    const main = ["origin/HEAD", "main", "master"].find(
-      (name) => git("rev-parse", "--verify", "--quiet", name).status === 0,
+    // By full names: a tag or a branch named origin/HEAD or main never stands for the main branch.
+    const ref = ["refs/remotes/origin/HEAD", "refs/heads/main", "refs/heads/master"].find(
+      (name) => git("rev-parse", "--verify", "--quiet", `${name}^{commit}`).status === 0,
     );
-    if (!main) throw new Refusal("no main branch to measure from: give --base or --files");
-    from = git("merge-base", "HEAD", main).stdout.trim();
+    if (!ref) throw new Refusal("no main branch to measure from: give --base or --files");
+    const main = ref.replace(/^refs\/(?:heads|remotes)\//, "");
+    from = git("merge-base", "HEAD", ref).stdout.trim();
     if (!from) throw new Refusal(`this branch shares no history with ${main}: give --base`);
   } else if (
     from.startsWith("-") ||

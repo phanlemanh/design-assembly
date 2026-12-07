@@ -1173,8 +1173,9 @@ with what is not committed yet.
   branch never merged can be carried, with its signature, to another branch for the same question;
   a remote whose `HEAD` is the very branch under check (a working folder used as a remote), which
   is then the default branch, so the branch is compared with itself; a run with no
-  `GITHUB_BASE_REF` (a push, or a person's own machine), which compares with the default branch
-  and not with the branch a pull request goes into;
+  `GITHUB_BASE_REF` (a person's own machine; a push's run on continuous integration is red but on
+  the default branch), which compares with the default branch and not with the branch a pull
+  request goes into;
   and a branch that changes the repository's copy of the tool (limits
   `decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
   `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`,
@@ -1260,7 +1261,15 @@ with what is not committed yet.
 set-head origin --auto`. A fetch or a question to `origin` that fails fails both with what git
   said. The check never chooses among `main`, `master` or any branch by its name, by where this
   branch left it or by whether it holds keys; it compares with that one ref and reads the keys at
-  its tip only. Where the tip holds no keys, the default layer applies where the base never held
+  its tip only. Each branch is read by its full name (`refs/remotes/origin/main`, `refs/heads/main`),
+  once, as the commit it is at, and that commit is what is compared and read: a tag or a local
+  branch named `origin/main` or `main`, which git takes before the remote's branch of a short name,
+  never stands for it, with the signed layer or without. On continuous integration, a run of a
+  push (`GITHUB_EVENT_NAME` push) of another ref than the default branch fails both where the signed
+  layer shows: the check of a push's run and of a pull request's run share a name, and the push's,
+  compared with the default branch, could stand for a red pull request into another branch. The
+  signed layer is checked on the pull request run; a workflow runs push only on the default
+  branch. Where the tip holds no keys, the default layer applies where the base never held
   them or where its own history shows them taken away: the owner takes his keys away only by a
   commit of his own on the base branch, never by a branch. A base that never held
   `design/owner-keys` while another branch git keeps holds them fails both, naming those branches
