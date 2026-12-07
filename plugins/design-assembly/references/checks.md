@@ -1170,6 +1170,8 @@ or `origin/master`, the first git knows), with what is not committed yet.
   too; a touch given without reading the lines `decide` printed; the first keys, which nothing
   older signs; a signature, which is bound to no branch and no time, so that a signed answer of a
   branch never merged can be carried, with its signature, to another branch for the same question;
+  a remote whose `HEAD` is the very branch under check (a working folder used as a remote), which
+  is then the default branch, so the branch is compared with itself;
   and a branch that changes the repository's copy of the tool (limits
   `decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
   `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`,
@@ -1244,15 +1246,22 @@ or `origin/master`, the first git knows), with what is not committed yet.
   `"main": "<name>"` on either check; the remote's branch of that name (`origin/<name>`) and a local
   one are both taken where git knows them, and the base is the newer fork point, as below; the
   setup writes it on every check that compares a branch where the default branch is not `main` or
-  `master`. Since 0.132.0 the name is the one `design/theme.json` holds on the main branch itself,
-  the first of `origin/HEAD`, `origin/main`, `origin/master`, `main` and `master` git knows: a
-  branch whose own `design/theme.json` names another main branch, or names one where that file
-  names none, fails both, for a branch never chooses what it is compared with. The name must be a
-  branch git keeps, here or of a remote: `HEAD`, a commit's id, revision syntax (`~`, `^`, `@`,
-  `:`) and the branch the checkout is on fail both, unless that branch is the default branch git
-  knows. Only where git knows none of those branches, or the main branch has no
-  `design/theme.json` yet (the setup's first branch), is the branch's own name taken; where git
-  knows none, nothing tells the main branch from another, and a branch may name itself. Of several main branches git knows, the base is the newest place this branch left one, so
+  `master`. Since 0.132.0 the name is the one `design/theme.json` holds on the default branch,
+  never the one the branch writes. The default branch is the remote's `HEAD` as the checkout keeps
+  it (`origin/HEAD`); else, where the check may fetch, as `origin` says it (`git ls-remote --symref
+origin HEAD`), fetched where the checkout lacks it, a shallow one included; else `main` or
+  `master`, of `origin` or here. A remote `HEAD` that is neither `main` nor `master` is taken where
+  the `design/theme.json` it holds names it, or where the branch names it; otherwise the remote's
+  `main` or `master`, for the `HEAD` of a working folder used as a remote is the branch being worked
+  on. A fetch or a question to `origin` that fails, in a shallow checkout, fails both with what git
+  said. A branch whose own `design/theme.json` names another main branch than the one the default
+  branch holds, or than the default branch itself where it holds no `design/theme.json` yet (the
+  setup's first branch), fails both, whatever the branch is named and detached or not: a branch
+  never chooses what it is compared with. `HEAD`, a commit's id and revision syntax (`~`, `^`, `@`,
+  `:`) are never a main branch. Where git cannot tell the default branch at all (no `origin/HEAD`,
+  no remote that names one, no `main` or `master`), a repository that shows the signed layer (the
+  owner's keys or a signature of a file of answers here, or the keys anywhere in the history git
+  has) fails both; one that does not takes the name the branch gives, as before. Of several main branches git knows, the base is the newest place this branch left one, so
   a local `main` that was not pulled does not count what was merged since as this branch's. A file
   git cannot read at the base fails both; only a file the base does not have is an absence. An
   unreadable waiting list fails both. A person's answer to a judgment is read from the note of its

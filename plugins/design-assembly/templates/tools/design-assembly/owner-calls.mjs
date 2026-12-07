@@ -200,7 +200,7 @@ export function branchBase(root, { main: claimed = null, history = HISTORY, fetc
   if (git("rev-parse", "--verify", "--quiet", "HEAD").status !== 0) return { unborn: true };
   // The main branch the tool data names, as the main branch's own design/theme.json names it: a
   // branch never chooses what it is compared with (the review of PR 310).
-  const chosen = chooseMain({ root, git, claimed: claimed ?? diskMain(root), fetch, history });
+  const chosen = chooseMain({ root, git, claimed: claimed ?? diskMain(root), fetch });
   if (chosen.problem) return { problem: chosen.problem };
   const named = chosen.name;
   const isMain = (name) =>
@@ -280,41 +280,21 @@ function isBranchRef(git, name) {
   return refs.some((ref) => git("show-ref", "--verify", "--quiet", ref).status === 0);
 }
 
-// The branch this checkout is on, as a name with no prefix, or null where it is on none.
-const currentBranch = (git) => {
-  const said = git("symbolic-ref", "--quiet", "--short", "HEAD");
-  return said.status === 0 ? said.stdout.trim() : null;
-};
 const bare = (name) => name.replace(/^refs\/heads\/|^refs\/remotes\/[^/]+\/|^origin\//, "");
+// The usual names of a main branch, which the tool data need not name.
+const USUAL = ["main", "master"];
 
 // Why a name cannot be the main branch, or null: HEAD, a commit's id and revision syntax are never
-// the main branch, and a name the branch itself gives (`own`) is never the branch this checkout is
-// on, unless that is the default branch git knows (`home`): there the setup runs before its first
-// branch, and nothing is compared. Where git knows no default branch, nothing tells the main
-// branch from another, and the name is taken (limit in d0187). The main branch's own name, held on
-// the main branch, is its own.
-function mainNameProblem(git, name, { own = false, home = null } = {}) {
-  const why =
-    /^(?:refs\/remotes\/[^/]+\/|origin\/)?HEAD$/.test(name) || /(?:^|\/)HEAD$/.test(name)
-      ? "HEAD is the branch itself"
-      : /[~^:@\\\s]|\.\.|^-/.test(name)
-        ? "it is revision syntax, not the name of a branch"
-        : /^[0-9a-f]{4,40}$/i.test(name)
-          ? "it is a commit, not a branch"
-          : own && home !== null && bare(name) === currentBranch(git) && bare(name) !== home
-            ? "it is the branch this checkout is on"
-            : null;
+// the main branch.
+function mainNameProblem(name) {
+  const why = /(?:^|\/)HEAD$/.test(name)
+    ? "HEAD is the branch itself"
+    : /[~^:@\\\s]|\.\.|^-/.test(name)
+      ? "it is revision syntax, not the name of a branch"
+      : /^[0-9a-f]{4,40}$/i.test(name)
+        ? "it is a commit, not a branch"
+        : null;
   return why ? `design/theme.json names ${name} as the main branch, and ${why}: ${NO_MAIN}` : null;
-}
-
-// The name of the default branch a ref of MAINS stands for (origin/HEAD the branch it points at),
-// with no prefix; null where git knows none.
-function homeOf(git, ref) {
-  if (ref === null) return null;
-  const pointed = /(?:^|\/)HEAD$/.test(ref)
-    ? git("symbolic-ref", "--quiet", "--short", `refs/remotes/${ref}`)
-    : null;
-  return bare(pointed && pointed.status === 0 ? pointed.stdout.trim() : ref);
 }
 
 // The text of a file of the tool data at a commit, or null where it has none.
@@ -323,37 +303,128 @@ function textAt(git, ref, file) {
   return run.status === 0 ? run.stdout : null;
 }
 
-// The main branch the branch is compared with: { name } (null for the usual names, MAINS), with
-// `fetched` where a shallow checkout fetched the main branch to read it, or { problem }. The name
-// is the one design/theme.json holds on the first main branch git knows; a branch whose own
-// design/theme.json names another (`claimed`) is a problem, for the branch would choose what it is
-// compared with. Only where git knows no main branch, or the main branch has no design/theme.json
-// yet (the setup's first branch), is the name the branch's own, and then it must be a branch.
-function chooseMain({ git, claimed, fetch, history }) {
-  let ref = MAINS.find((name) => isBranchRef(git, name)) ?? null;
-  let fetched;
-  if (ref === null && fetch && isShallow(git)) {
-    const got = fetchMain(git, null, history);
-    if (!got.problem) {
-      ref = got.ref;
-      fetched = got.fetched;
-    }
+// Fetch a branch of the remote under its remote ref, its tip alone in a shallow checkout (the
+// history back to where this branch left it is fetched after, as for any main branch) and all of
+// it otherwise: { ref, fetched } or { problem }, with what git said.
+function fetchBranch(git, name) {
+  const ref = `refs/remotes/${REMOTE}/${name}`;
+  const run = git.timed(
+    NETWORK_MS,
+    "fetch",
+    ...QUIET,
+    ...(isShallow(git) ? ["--depth=1"] : []),
+    REMOTE,
+    `+refs/heads/${name}:${ref}`,
+  );
+  return ok(run)
+    ? {
+        ref: `${REMOTE}/${name}`,
+        fetched: `${name}, the default branch, was fetched from ${REMOTE} to read the main branch`,
+      }
+    : { problem: `git could not fetch ${name}, the default branch, from ${REMOTE}: ${said(run)}` };
+}
+
+// The default branch as the remote says it, asked of the remote: { ref, name, fetched? }, null
+// where the remote names none this branch cannot have chosen, or { problem }. The remote's HEAD is
+// taken where it is main or master, where the design/theme.json it holds names it, or where this
+// branch names it; otherwise main or master of the remote, for the HEAD of a working folder used
+// as a remote is the branch being worked on.
+function askRemote(git, { claimed }) {
+  const run = git.timed(
+    NETWORK_MS,
+    "ls-remote",
+    "--symref",
+    REMOTE,
+    "HEAD",
+    "refs/heads/main",
+    "refs/heads/master",
+  );
+  if (!ok(run))
+    return { problem: `git could not fetch the default branch from ${REMOTE}: ${said(run)}` };
+  const head = /^ref: refs\/heads\/(\S+)\tHEAD$/m.exec(run.stdout)?.[1] ?? null;
+  const usual = USUAL.find((name) => new RegExp(`\\trefs/heads/${name}$`, "m").test(run.stdout));
+  const take = (name) => {
+    if (isBranchRef(git, `${REMOTE}/${name}`)) return { ref: `${REMOTE}/${name}`, name };
+    const got = fetchBranch(git, name);
+    return got.problem ? got : { ...got, name };
+  };
+  if (head !== null && !USUAL.includes(head)) {
+    if (claimed !== null && bare(claimed) === head) return take(head);
+    const got = take(head);
+    if (got.problem) return got;
+    if (themeMainOf(textAt(git, got.ref, THEME_FILE)) === head) return got;
+    return usual ? take(usual) : null;
   }
-  const held = ref === null ? null : textAt(git, ref, THEME_FILE);
-  if (held !== null) {
-    const name = themeMainOf(held);
-    if ((claimed ?? null) !== name) {
+  return head !== null ? take(head) : usual ? take(usual) : null;
+}
+
+// The default branch, { ref, name } with `fetched` where it was fetched, null where git cannot tell
+// it, or { problem }: the remote's HEAD as this checkout keeps it; else, where things may be
+// fetched, as the remote says it; else main or master, of the remote or here.
+function defaultBranch(git, { claimed = null, fetch = false } = {}) {
+  const kept = git("symbolic-ref", "--quiet", "--short", `refs/remotes/${REMOTE}/HEAD`);
+  const pointed = kept.status === 0 ? kept.stdout.trim() : "";
+  if (pointed !== "" && isBranchRef(git, pointed)) return { ref: pointed, name: bare(pointed) };
+  if (fetch && ok(git("remote", "get-url", REMOTE))) {
+    const asked = askRemote(git, { claimed });
+    // A shallow checkout cannot do without the remote; a whole one reads its own refs instead.
+    if (asked && !(asked.problem && !isShallow(git))) return asked;
+  }
+  const ref = [...USUAL.map((name) => `${REMOTE}/${name}`), ...USUAL].find((name) =>
+    isBranchRef(git, name),
+  );
+  return ref ? { ref, name: bare(ref) } : null;
+}
+
+// Whether the repository shows the signed layer anywhere git or the disk holds it: the owner's
+// keys or a signature of a file of answers here, or the keys in any history git has.
+function showsSignedLayer(root, git) {
+  if (existsSync(path.join(root, OWNER_KEYS))) return true;
+  const answers = path.join(root, "design/answers");
+  if (existsSync(answers) && readdirSync(answers).some((name) => name.endsWith(".json.sig"))) {
+    return true;
+  }
+  const logged = git("log", "--all", "-n1", "--format=%H", "--", OWNER_KEYS);
+  return logged.status !== 0 || logged.stdout.trim() !== "";
+}
+
+// The main branch the branch is compared with: { name } (null for main or master unnamed), with
+// `fetched` where the default branch was fetched to read it, or { problem }. The default branch is
+// the one the remote names (defaultBranch); the name is the one design/theme.json holds there, or
+// the default branch itself where it holds none yet (the setup's first branch). A branch whose own
+// design/theme.json (`claimed`) names another is a problem: a branch never chooses what it is
+// compared with, whatever it is named, and detached or not. Where git cannot tell the default
+// branch, a repository that shows the signed layer is a problem too; one that does not takes the
+// branch's name, as before the signed layer.
+function chooseMain({ root, git, claimed, fetch }) {
+  const home = defaultBranch(git, { claimed, fetch });
+  if (home?.problem) return { problem: home.problem };
+  const naming = claimed === null ? "no main branch" : claimed;
+  if (home) {
+    const held = textAt(git, home.ref, THEME_FILE);
+    const name = held !== null ? themeMainOf(held) : USUAL.includes(home.name) ? null : home.name;
+    const mine = claimed === null ? null : bare(claimed);
+    const theirs = name === null ? null : bare(name);
+    // Where the default branch holds no design/theme.json yet, the branch may name it or nothing.
+    const same = mine === theirs || (held === null && (mine === null || mine === home.name));
+    if (!same) {
       return {
-        problem: `design/theme.json on this branch names ${claimed === null ? "no main branch" : claimed} as the main branch, and on the main branch (${ref}) ${name === null ? "names none" : `names ${name}`}: the main branch is named on the main branch, never by a branch; put the main branch's "main" back`,
+        problem: `design/theme.json on this branch names ${naming} as the main branch, and the default branch (${home.ref}) ${held === null ? `is ${home.name}` : name === null ? "names none" : `names ${name}`}: the main branch is named on the main branch, never by a branch; put the main branch's "main" back`,
       };
     }
-    if (name === null) return { name: null, fetched };
-    const why = mainNameProblem(git, name);
-    return why ? { problem: why } : { name, fetched };
+    const chosen = held === null ? (claimed ?? name) : name;
+    if (chosen === null) return { name: null, fetched: home.fetched };
+    const why = mainNameProblem(chosen);
+    return why ? { problem: why } : { name: chosen, fetched: home.fetched };
   }
-  if (claimed === null) return { name: null, fetched };
-  const why = mainNameProblem(git, claimed, { own: true, home: homeOf(git, ref) });
-  return why ? { problem: why } : { name: claimed, fetched };
+  if (showsSignedLayer(root, git)) {
+    return {
+      problem: `git cannot tell the default branch here (no ${REMOTE}/HEAD, no remote that names it, no main or master), and this repository signs the owner's answers, so the main branch is never one a branch names: fetch ${REMOTE}, or run where git knows the default branch`,
+    };
+  }
+  if (claimed === null) return { name: null };
+  const why = mainNameProblem(claimed);
+  return why ? { problem: why } : { name: claimed };
 }
 
 // Git that leaves the repository's git folder as it found it, for a reader that must: it never
@@ -714,9 +785,9 @@ export function ownerKeysOnMain(root) {
   if (found.problem) {
     const quiet = readOnlyGit(root, { ...env, GIT_TERMINAL_PROMPT: "0" });
     const git = (...args) => quiet(undefined, args);
-    const ref = MAINS.find((name) => isBranchRef(git, name));
-    if (!ref) return { main: disk, base: disk, disk };
-    const held = textAt(git, ref, OWNER_KEYS);
+    const home = defaultBranch(git);
+    if (!home) return { main: disk, base: disk, disk };
+    const held = textAt(git, home.ref, OWNER_KEYS);
     return { main: held, base: held, disk };
   }
   return {

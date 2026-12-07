@@ -105,17 +105,36 @@ sẵn; lần chạy đỏ ở `docs/trials/item-28-2-signed-review-tests-red-run
   gốc giữ (nhánh đầu tiên git biết trong `origin/HEAD`, `origin/main`, `origin/master`, `main`, `master`); nhánh ghi tên
   khác thì cổng đỏ. Tên phải là một nhánh git giữ (`refs/heads/` hay `refs/remotes/`): `HEAD`, mã commit, cú pháp sửa
   đổi (`~ ^ @ :`) và nhánh đang đứng đều bị từ chối. Chỉ khi git không biết nhánh gốc nào, hay nhánh gốc chưa có
-  `design/theme.json` (nhánh cài đặt đầu tiên), mới lấy tên trên đĩa. Tên của chính nhánh đang đứng được nhận ở hai chỗ:
-  khi nhánh đang đứng chính là nhánh mặc định git biết (lệnh cài đặt chạy cổng ở đó trước khi tách nhánh, bài
-  `test-setup-other-shapes.mjs`), và khi git không biết nhánh mặc định nào (không `origin/HEAD`, `main`, `master`): khi ấy
-  không gì phân biệt nhánh gốc với nhánh khác. Chỗ thứ hai là giới hạn: ở repo như thế một nhánh vẫn tự gọi mình là nhánh
-  gốc được; CI luôn có `origin`, nên cổng ở CI không rơi vào đây. Ba bản chép cách đọc tên (`brief-branch.mjs`,
+  `design/theme.json` (nhánh cài đặt đầu tiên), mới lấy tên trên đĩa. Ba bản chép cách đọc tên (`brief-branch.mjs`,
   `structure-first.mjs`, `themeMain` trong `owner-calls.mjs`) đã bỏ; `decide`, `status` và cổng dùng chung hàm ấy.
 - **Nhánh cắt trước khi khoá vào nhánh gốc cũng bị ký.** Cổng và `decide` đọc khoá ở đầu nhánh gốc hiện giờ, không ở chỗ
   nhánh rời đi; nhánh cũ phải ký như nhánh mới. `decide` vẫn từ chối khi chính nhánh viết hay bỏ khoá (so khoá trên đĩa
   với khoá ở chỗ nhánh rời đi).
 - **`status` nói như cổng.** Lớp và khoá đọc từ nhánh gốc bằng cùng hàm, không từ đĩa; `answers_signed` chỉ đếm chữ ký
   kiểm qua được trên đúng tệp của nó, bằng khoá của người tệp ấy nêu.
+
+Bản duyệt lần hai (ở 8b8115e) tìm lại lỗ thứ nhất ở repo có nhánh gốc không tên `main` hay `master` (`develop`, `trunk`:
+đúng những repo cần trường `main`). Danh sách nhánh gốc chỉ có `main`/`master`, nên ở CI (commit gộp, HEAD rời, không có
+`origin/HEAD`) git không biết nhánh gốc, cổng lấy tên nhánh tự ghi, và phép kiểm «tên chính nhánh» dựa vào `symbolic-ref
+HEAD`, rỗng khi HEAD rời. Câu trước đây «CI luôn có `origin` nên không rơi vào đây» là sai: CI có `origin` nhưng không có
+nhánh nào trong danh sách ấy. Bài đỏ trước ở `plugins/design-assembly/tests/test-owner-answers-signed-default.mjs`, lượt đỏ
+ở `docs/trials/item-28-2-signed-default-branch-red-run.txt`. Sửa:
+
+- **Nhánh mặc định hỏi từ máy chủ.** Thứ tự: `origin/HEAD` nếu bản sao giữ; nếu không, khi được phép lấy về, hỏi `origin`
+  (`git ls-remote --symref origin HEAD`) rồi lấy nhánh ấy về nếu thiếu, kể cả bản sao nông; nếu không nữa, `main` hay
+  `master` của `origin` hay tại chỗ. `HEAD` của máy chủ không phải `main`/`master` được nhận khi `design/theme.json` của nó
+  gọi tên nó, hay khi nhánh gọi tên nó; không thì lấy `main`/`master` của máy chủ (HEAD của một thư mục làm việc dùng làm
+  remote là nhánh đang làm). Lấy về hay hỏi máy chủ hỏng thì bản sao nông đỏ, nói điều git nói; không im lặng bỏ qua.
+- **Tên do nhánh ghi phải đúng nhánh mặc định**, bất kể nhánh tên gì, HEAD rời hay không: khác tên mà `design/theme.json`
+  của nhánh mặc định giữ, hay khác chính tên nhánh mặc định khi nó chưa có tệp ấy, thì đỏ. Phép kiểm không còn dựa vào tên
+  nhánh đang đứng hay `symbolic-ref`.
+- **Không biết nhánh mặc định thì không để nhánh chọn**: repo có dấu lớp ký (`design/owner-keys` hay chữ ký `.json.sig`
+  trên đĩa, hay `design/owner-keys` ở bất kỳ lịch sử nào git có) thì đỏ; repo không có dấu ấy giữ cách cũ (các bài cài
+  đặt của `test-setup-other-shapes.mjs` vẫn xanh).
+
+Còn hở, ghi vào năm dòng giới hạn: máy chủ mà `HEAD` trỏ vào chính nhánh đang kiểm (một thư mục làm việc hay bản sao trần
+làm từ nó, như bài tái hiện e11 của bản duyệt tạo ra) thì nhánh ấy là nhánh mặc định, và được so với chính nó. Trên dịch vụ
+lưu trữ, `HEAD` là nhánh mặc định do chủ repo đặt. Với `HEAD` đặt đúng nhánh gốc, bài của e11 đỏ ở cả hai cách lấy về.
 
 Thêm một giới hạn, không sửa mã: chữ ký không gắn với nhánh hay thời điểm. Một lời đáp đã ký thật trên một nhánh bị bỏ có
 thể chép nguyên, kèm chữ ký, sang nhánh khác cho cùng câu hỏi, và cổng xanh. Năm dòng giới hạn mức nặng ghi điều này.
