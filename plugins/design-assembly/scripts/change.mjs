@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 
 import { affectedBy, aliasesOf, screensOf } from "../templates/tools/design-assembly/affected.mjs";
 import { withAnswersFiles } from "../templates/tools/design-assembly/answers.mjs";
+import { ownerKeysOnMain } from "../templates/tools/design-assembly/owner-calls.mjs";
 import {
   importsOf,
   readSources,
@@ -560,7 +561,11 @@ async function main(args) {
       : decisionCall(root, state, options);
     // The change the owner kept writes the owner's word into the blueprint: with the file of
     // answers that holds it (spec 0031), as decide wrote one for the answer.
-    const lines = writeFiles(root, withAnswersFiles(root, writes), dryRun);
+    const lines = writeFiles(
+      root,
+      withAnswersFiles(root, writes, { keysOf: () => ownerKeysOnMain(root), dryRun }),
+      dryRun,
+    );
     const answer = { ...result, files: writtenFiles(lines), dry_run: dryRun };
     finish({
       json: call.json,
@@ -575,7 +580,11 @@ async function main(args) {
   }
   const state = readStore(root, { since: QUESTIONS_SINCE, none: false });
   const { writes, work, ...result } = changeCall(root, state, options);
-  const lines = writeFiles(root, withAnswersFiles(root, writes), dryRun);
+  const lines = writeFiles(
+    root,
+    withAnswersFiles(root, writes, { keysOf: () => ownerKeysOnMain(root), dryRun }),
+    dryRun,
+  );
   const files = writtenFiles(lines);
   const answer = { ...result, files, dry_run: dryRun };
   const handed = await handOver(asked, root, (origin) => documentOf(answer, origin));

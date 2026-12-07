@@ -134,7 +134,7 @@ export async function start(url, main) {
     await main(argv.slice(2));
   } catch (error) {
     refuse(
-      error instanceof Refusal
+      error instanceof Refusal || error?.name === "SignRefusal"
         ? error.message
         : `this repository cannot be read: ${error.message.split("\n")[0]}`,
     );
