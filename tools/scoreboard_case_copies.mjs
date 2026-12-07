@@ -184,10 +184,38 @@ const pluginAt = (lab, tag, notes) => {
   return path.join(into, PLUGIN);
 };
 
+// The owner's keys of a repository that turned on the signed layer (spec 0031): design/owner-keys
+// and its signature, beside each design/ folder the plugin uses. A copy carries none (choice M9): its
+// main branch then holds no key, so it runs the default layer, and nobody writes keys for a copy
+// thrown away. They go in the commit the copy starts from, never on the branch a builder works on.
+const OWNER_KEYS = /(^|\/)design\/owner-keys(\.sig)?$/;
+const ownerKeysIn = (dir) =>
+  git(dir, "ls-files")
+    .split("\n")
+    .filter((file) => OWNER_KEYS.test(file));
+
 const startRepository = (dir) => {
   run("git", ["init", "-q", "-b", "main", dir]);
   git(dir, "add", "-A");
+  const keys = ownerKeysIn(dir);
+  if (keys.length > 0) git(dir, "rm", "-q", "-f", "--", ...keys);
   git(dir, ...BUILDER, "commit", "-q", "-m", "start");
+  return git(dir, "rev-parse", "HEAD");
+};
+
+// A clone's keys go in one commit on top of the commit the case set read, dated as that commit, so
+// both copies start from one base: the base every count of a build reads from.
+const withoutOwnerKeys = (dir) => {
+  const keys = ownerKeysIn(dir);
+  if (keys.length === 0) return git(dir, "rev-parse", "HEAD");
+  const day = git(dir, "show", "-s", "--format=%cI", "HEAD");
+  git(dir, "rm", "-q", "--", ...keys);
+  const done = spawnSync(
+    "git",
+    ["-C", dir, ...BUILDER, "commit", "-q", "-m", "chore: the copy carries no keys of the owner"],
+    { encoding: "utf8", env: { ...process.env, GIT_AUTHOR_DATE: day, GIT_COMMITTER_DATE: day } },
+  );
+  if (done.status !== 0) throw new Error(`git commit: ${done.stderr}`);
   return git(dir, "rev-parse", "HEAD");
 };
 
@@ -252,9 +280,9 @@ const layFloors = (dirs, floor, notes, twin = false) => {
 };
 
 // The real repository, cloned into each folder at the commit pinned; the clone's remote goes so
-// nothing is pushed back.
-const cloneSource = (dirs, source, commit) =>
-  dirs.map((dir) => {
+// nothing is pushed back. Gives the commit read and each copy's base, without the owner's keys.
+const cloneSource = (dirs, source, commit) => {
+  const read = dirs.map((dir) => {
     run("git", ["clone", "--local", "--quiet", source, dir]);
     git(dir, "remote", "remove", "origin");
     if (commit) {
@@ -264,6 +292,8 @@ const cloneSource = (dirs, source, commit) =>
     }
     return git(dir, "rev-parse", "HEAD");
   });
+  return { read: read[0], bases: dirs.map(withoutOwnerKeys), ports: [] };
+};
 
 // A struck choice: what the plugin left, gone from branch C in a commit after the base.
 const dropFromC = (dir, paths) => {
@@ -400,11 +430,15 @@ export function prepareCaseCopies(options) {
     if (!existsSync(dir) && !dirs.includes(dir)) dirs.push(dir);
   }
   let made;
+  // The commit the case set read, where the copies are clones of a real repository.
+  let read;
   try {
-    const { bases, ports } =
+    const laid =
       spec.from === "floor"
         ? layFloors(dirs, floor, notes, twin)
-        : { bases: cloneSource(dirs, spec.source, spec.commit), ports: [] };
+        : cloneSource(dirs, spec.source, spec.commit);
+    const { bases, ports } = laid;
+    read = laid.read ?? null;
     made = branches.map((branch, i) => ({
       branch,
       dir: dirs[i],
@@ -429,7 +463,7 @@ export function prepareCaseCopies(options) {
     plugin,
     settings,
     cores,
-    ...(spec.source ? { source: spec.source, commit: made[0].base } : {}),
+    ...(spec.source ? { source: spec.source, commit: read } : {}),
     ...(spec.design_file ? { design_file: spec.design_file } : {}),
     licence: line !== null,
     ...(twin ? { twin: true } : {}),

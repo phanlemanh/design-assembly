@@ -50,6 +50,7 @@ import {
   snapshotLedgers,
 } from "./scoreboard_copies.mjs";
 import { caseCommand } from "./scoreboard_case_copies.mjs";
+import { verdictChannelProblems, verdictQuestion } from "./scoreboard_verdicts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BOARD = path.join(ROOT, "docs/scoreboard");
@@ -142,9 +143,9 @@ const SEALED_CASE_CELLS = ["D1", "D2", "D3"].flatMap((id) => [`${id}-counted`, i
 const sealedCaseCellsOf = (run) =>
   thirdMethod(run) && caseCellsFor(run?.definition_version).length > 0 ? SEALED_CASE_CELLS : [];
 
-// What the owner is asked on one screen: both builds may be taken, or neither.
-export const verdictQuestion = (screenId) =>
-  `Màn ${screenId}: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?`;
+// What the owner is asked on one screen (both builds may be taken, or neither) lives with the
+// channel his verdicts go through.
+export { verdictQuestion };
 // A method-2 verdict answers the very words of its screen's question.
 const ASKS_EACH = (question, screenId) => question.trim() === verdictQuestion(screenId);
 
@@ -699,8 +700,8 @@ const taskSetsProblems = (versions, mainVersions) => {
   return { found, sets };
 };
 
-// The task sets, with their versions, and every run: its cells, verdicts and seal, and the finished
-// runs of the main branch left as they were.
+// The task sets, with their versions, and every run: its cells, verdicts and seal, the verdicts given
+// since the answers channel read through it, and the finished runs of the main branch left as they were.
 export const checkProblems = () => {
   const versions = readJson(path.join(BOARD, "versions.json"));
   const mainVersions = JSON.parse(onMain("docs/scoreboard/versions.json") ?? "{}");
@@ -711,6 +712,7 @@ export const checkProblems = () => {
       found.push(`${run.id} was built from a task set this repository does not have`);
     } else found.push(...runFileProblems(run, readTasks(run.task_set_version)));
     found.push(...sealedProblems(ROOT, file, run));
+    found.push(...verdictChannelProblems(ROOT, run));
   }
   const mainRuns = git(ROOT, "ls-tree", "--name-only", "origin/main", "docs/scoreboard/runs/");
   const finished = (mainRuns.status === 0 ? mainRuns.stdout.split("\n") : [])
