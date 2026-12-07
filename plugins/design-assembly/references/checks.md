@@ -1149,8 +1149,9 @@ or `origin/master`, the first git knows), with what is not committed yet.
   0.132.0). In a repository whose main branch holds `design/owner-keys` (see `contract.md`, "The
   signed layer: the owner's keys"), each file of answers a branch adds needs
   `<day>-<n>.json.sig`, an SSH signature of its bytes in the namespace `design-assembly-answer` by
-  the key of the person it names in `by`, as the main branch holds that key (a key the branch
-  adds does not count), and its `repo` must be the code of the main branch's keys; a signature of
+  the key of the person it names in `by`, as the main branch holds that key now (a branch cut
+  before the keys reached the main branch is judged with them too; a key the branch adds does not
+  count), and its `repo` must be the code of the main branch's keys; a signature of
   a security key (`sk-`) must carry the flag that the owner touched it. A file that fails is not
   taken, and the words it carried fail as words written by hand, naming the file and why: no
   signature, not signed by that person's key on the main branch, another repository's code, a
@@ -1167,7 +1168,9 @@ or `origin/master`, the first git knows), with what is not committed yet.
   A repository with no `design/owner-keys` on its main branch is judged as before. What is still
   not caught: a key that asks for no touch signs for any process of the machine it is on, an agent
   too; a touch given without reading the lines `decide` printed; the first keys, which nothing
-  older signs; and a branch that changes the repository's copy of the tool (limits
+  older signs; a signature, which is bound to no branch and no time, so that a signed answer of a
+  branch never merged can be carried, with its signature, to another branch for the same question;
+  and a branch that changes the repository's copy of the tool (limits
   `decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
   `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`,
   `new-kind-decided-at-gate-trusts-written-words`).
@@ -1241,7 +1244,15 @@ or `origin/master`, the first git knows), with what is not committed yet.
   `"main": "<name>"` on either check; the remote's branch of that name (`origin/<name>`) and a local
   one are both taken where git knows them, and the base is the newer fork point, as below; the
   setup writes it on every check that compares a branch where the default branch is not `main` or
-  `master`. Of several main branches git knows, the base is the newest place this branch left one, so
+  `master`. Since 0.132.0 the name is the one `design/theme.json` holds on the main branch itself,
+  the first of `origin/HEAD`, `origin/main`, `origin/master`, `main` and `master` git knows: a
+  branch whose own `design/theme.json` names another main branch, or names one where that file
+  names none, fails both, for a branch never chooses what it is compared with. The name must be a
+  branch git keeps, here or of a remote: `HEAD`, a commit's id, revision syntax (`~`, `^`, `@`,
+  `:`) and the branch the checkout is on fail both, unless that branch is the default branch git
+  knows. Only where git knows none of those branches, or the main branch has no
+  `design/theme.json` yet (the setup's first branch), is the branch's own name taken; where git
+  knows none, nothing tells the main branch from another, and a branch may name itself. Of several main branches git knows, the base is the newest place this branch left one, so
   a local `main` that was not pulled does not count what was merged since as this branch's. A file
   git cannot read at the base fails both; only a file the base does not have is an absence. An
   unreadable waiting list fails both. A person's answer to a judgment is read from the note of its
@@ -1388,8 +1399,9 @@ things of its own.
 
 - **The owner's answers and the questions outside the waiting list** (spec 0031). The line
   `answers:` says which layer holds the owner's answers and what it means: the default layer, an
-  answer written through decide is taken, whoever ran it; or, since 0.132.0 where the repository
-  holds `design/owner-keys`, signed, an answer is taken only with a signature of a key the file
+  answer written through decide is taken, whoever ran it; or, since 0.132.0 where the main branch
+  the gate compares with holds `design/owner-keys` (read there, as the gate reads it, whatever this
+  branch holds), signed, an answer is taken only with a signature of a key the file
   holds on the main branch, and where `ssh-keygen` of OpenSSH 8.2 or later is not on the machine,
   that the signatures cannot be checked here. It counts the
   files of `design/answers/` and the owner's words that stand at the five places with no file for
@@ -1398,16 +1410,17 @@ things of its own.
 waiting list:` counts the questions to the owner in the four places the decision sheet reads (the
   files git keeps, and the messages of the last 5000 commits), names the first five, and says what
   it does not read: pull requests, conversations, `docs/` and other pages of the wiki. It never
-  fails on them. A line `owner key:` for each key of `design/owner-keys`, only where the
-  repository holds the file, gives the person, the kind of key and its fingerprint; for a security
+  fails on them. A line `owner key:` for each key of `design/owner-keys` on that main branch, only
+  where it holds the file, gives the person, the kind of key and its fingerprint; for a security
   key (`sk-`) it says that the key asks for a touch, and whether every answer was signed with a
   touch or how many were not; for another key, that the plugin cannot tell whether it asks for a
   touch. With `--json` they are `answers` (`layer`, `default` or `signed`, `answered`, `words`,
   `before`, `tool_changed`, and on the signed layer `ssh`, why the signatures cannot be checked
   here or null), `questions_outside` (`count`, `read`, `places`) and, only where the repository
-  holds the keys, `owner_key` (`keys`, each `name`, `type`, `fingerprint` and `touch`, true for a
+  holds the keys on the main branch, `owner_key` (`keys`, each `name`, `type`, `fingerprint` and `touch`, true for a
   security key and null where the plugin cannot tell; `answers_signed`, the files of answers on
-  disk signed by one of the keys; `without_touch`, those a security key signed without a touch).
+  disk whose signature checks over the file by the key of the person it names, as the gate checks
+  it; `without_touch`, those a security key signed without a touch).
 
 Status ends with `0` when nothing waits, `1` when something waits on a person, the tool differs, or
 a decision is failing or bypassed, and `2` on a wrong call or a repository it cannot read.

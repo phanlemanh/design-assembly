@@ -93,6 +93,33 @@ Chữ ký chép từ một `of` khác cũng rơi vào dòng «chép chữ ký»:
   `allowed_signers`.
 - **Thêm người khi nhánh gốc chưa có khoá** (khoá đầu và người thứ hai trên cùng nhánh): ký bằng khoá mới, như khoá đầu.
 
+### Sửa sau bản duyệt độc lập của PR 310
+
+Bản duyệt độc lập tìm ba lỗ; mỗi lỗ có bài thử viết trước, đỏ trên 1448edd (5 trên 6 bài đỏ, bài thứ sáu là bài canh, xanh
+sẵn; lần chạy đỏ ở `docs/trials/item-28-2-signed-review-tests-red-run.txt`), bài ở
+`plugins/design-assembly/tests/test-owner-answers-signed-base.mjs`.
+
+- **Nhánh không chọn được nhánh gốc.** Trước đây cổng đọc `main` trong `design/theme.json` của chính nhánh, nên một nhánh
+  ghi `"main": "HEAD"`, tên của chính nó, hay mã một commit cũ thì so với chính nó (hay với lúc chưa có khoá), và cổng
+  xanh. Nay `branchBase` trong `owner-calls.mjs` là chỗ duy nhất chọn nhánh gốc: tên đọc từ `design/theme.json` mà nhánh
+  gốc giữ (nhánh đầu tiên git biết trong `origin/HEAD`, `origin/main`, `origin/master`, `main`, `master`); nhánh ghi tên
+  khác thì cổng đỏ. Tên phải là một nhánh git giữ (`refs/heads/` hay `refs/remotes/`): `HEAD`, mã commit, cú pháp sửa
+  đổi (`~ ^ @ :`) và nhánh đang đứng đều bị từ chối. Chỉ khi git không biết nhánh gốc nào, hay nhánh gốc chưa có
+  `design/theme.json` (nhánh cài đặt đầu tiên), mới lấy tên trên đĩa. Tên của chính nhánh đang đứng được nhận ở hai chỗ:
+  khi nhánh đang đứng chính là nhánh mặc định git biết (lệnh cài đặt chạy cổng ở đó trước khi tách nhánh, bài
+  `test-setup-other-shapes.mjs`), và khi git không biết nhánh mặc định nào (không `origin/HEAD`, `main`, `master`): khi ấy
+  không gì phân biệt nhánh gốc với nhánh khác. Chỗ thứ hai là giới hạn: ở repo như thế một nhánh vẫn tự gọi mình là nhánh
+  gốc được; CI luôn có `origin`, nên cổng ở CI không rơi vào đây. Ba bản chép cách đọc tên (`brief-branch.mjs`,
+  `structure-first.mjs`, `themeMain` trong `owner-calls.mjs`) đã bỏ; `decide`, `status` và cổng dùng chung hàm ấy.
+- **Nhánh cắt trước khi khoá vào nhánh gốc cũng bị ký.** Cổng và `decide` đọc khoá ở đầu nhánh gốc hiện giờ, không ở chỗ
+  nhánh rời đi; nhánh cũ phải ký như nhánh mới. `decide` vẫn từ chối khi chính nhánh viết hay bỏ khoá (so khoá trên đĩa
+  với khoá ở chỗ nhánh rời đi).
+- **`status` nói như cổng.** Lớp và khoá đọc từ nhánh gốc bằng cùng hàm, không từ đĩa; `answers_signed` chỉ đếm chữ ký
+  kiểm qua được trên đúng tệp của nó, bằng khoá của người tệp ấy nêu.
+
+Thêm một giới hạn, không sửa mã: chữ ký không gắn với nhánh hay thời điểm. Một lời đáp đã ký thật trên một nhánh bị bỏ có
+thể chép nguyên, kèm chữ ký, sang nhánh khác cho cùng câu hỏi, và cổng xanh. Năm dòng giới hạn mức nặng ghi điều này.
+
 ### Số đo trên năm repo
 
 Đọc tệp, không ghi gì. Không repo nào trong năm (ứng dụng mẫu, CRM, Inventory, floorplanstudio, kho này) có
@@ -105,7 +132,8 @@ chúng cho tới khi anh tự ghi khoá. Máy này có OpenSSH 10.2.
   `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`,
   `new-kind-decided-at-gate-trusts-written-words`) vẫn mở (M10), thu hẹp thêm: lớp ký chặn tệp không chữ ký và mọi cách giả ở
   bảng trên; còn mở là khoá không đòi chạm (ký cho mọi tiến trình trên máy, tác tử cũng vậy), chạm mà không đọc, khoá đầu
-  (không gì cũ hơn ký nó), và bản chép công cụ mà nhánh sửa được.
+  (không gì cũ hơn ký nó), chữ ký không gắn với nhánh hay thời điểm (lời đáp ký trên nhánh bị bỏ chép được sang nhánh
+  khác cho cùng câu hỏi), và bản chép công cụ mà nhánh sửa được.
 - Không ai ngoài anh ghi khoá: trang luật và skill `decide` nói tác tử không bao giờ chạy `--owner-key`, không viết
   `design/owner-keys` hay chữ ký. Máy không tạo khoá cho anh.
 - Bật lớp ký ở một repo có vòng delivery-loop thì lối nối `structure-record --said` có thêm một lý do kết 2 (không ký được)

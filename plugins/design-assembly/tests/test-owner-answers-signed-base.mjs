@@ -100,6 +100,8 @@ test(
 test("a main branch the main branch's own theme names stays the one compared with", SIGNS, () => {
   const dir = sample({ [THEME_FILE]: themeNaming("main") });
   keysOnMain(dir);
+  // On the main branch itself, the name it holds is its own: nothing to compare, nothing red.
+  assert.equal(sheet(dir), null);
   git(dir, "checkout", "--quiet", "-b", "answers");
   const ran = answer(dir, ["source-color giữ"]);
   assert.notEqual(ran.status, 2, ran.stderr);

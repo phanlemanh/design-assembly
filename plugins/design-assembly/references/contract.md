@@ -1148,7 +1148,8 @@ after that by a key the file holds on the main branch; a person named again has 
 replaced in place. The owner merges that branch himself. A repository with no `design/owner-keys`
 on its main branch is on the default layer, as before.
 
-Where the main branch holds the keys, every command that writes a file of answers (`decide
+Where the main branch holds the keys now (a branch cut before they reached it included, and the
+main branch is the one its own `design/theme.json` names, never one a branch names), every command that writes a file of answers (`decide
 --answers`, `structure-record --said`, `change`, `core --settle`) writes it with `repo`, the code
 of the repository, and signs its bytes with `ssh-keygen -Y sign`, namespace
 `design-assembly-answer`, as the person `by` names, into `design/answers/<day>-<n>.json.sig`. It

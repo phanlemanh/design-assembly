@@ -23,7 +23,6 @@ import {
   readPublicKey,
   signText,
 } from "../templates/tools/design-assembly/signatures.mjs";
-import { namedMain } from "./brief-branch.mjs";
 import { Refusal } from "./command.mjs";
 
 // The machine's advice, said each time a key is written (spec 0031, M3).
@@ -33,7 +32,7 @@ export const ADVICE =
 // The files of answers this branch adds or changes against the main branch, committed or not; on a
 // repository git cannot compare, every file of answers on disk.
 function answersCarried(root) {
-  const found = branchBase(root, { main: namedMain(root), fetch: false });
+  const found = branchBase(root, { fetch: false });
   if (found === null || found.unborn || found.problem) {
     const folder = path.join(root, ANSWERS_FOLDER);
     return existsSync(folder) && statSync(folder).isDirectory() ? [ANSWERS_FOLDER] : [];

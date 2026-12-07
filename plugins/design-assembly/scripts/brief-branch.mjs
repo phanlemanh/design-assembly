@@ -6,8 +6,6 @@
 // files differ. Nothing is fetched and nothing is written. Outside git, with no commit, or with
 // no main branch git knows, nothing is compared, and the sheet says so instead of failing.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { env } from "node:process";
 
 import { branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
@@ -19,7 +17,6 @@ import {
   SCREEN_LEDGER,
 } from "../templates/tools/design-assembly/screen-ledger.mjs";
 
-const THEME = "design/theme.json";
 // Why nothing was compared, in the sheet's own words.
 const NOT_GIT = "this folder is not a git repository";
 const NO_COMMIT = "the repository has no commit yet";
@@ -31,21 +28,6 @@ const ON_MAIN = (main) =>
 const QUIET = { ...env, GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1" };
 
 const uncompared = (why) => ({ compared: false, main: null, on_main: false, why });
-
-// The main branch the tool data names, where the repository's has another name; null otherwise.
-export function namedMain(target) {
-  const file = path.join(target, THEME);
-  if (!existsSync(file)) return null;
-  try {
-    const checks = JSON.parse(readFileSync(file, "utf8"))?.checks;
-    const found = Object.values(checks && typeof checks === "object" ? checks : {})
-      .flat()
-      .find((check) => typeof check?.main === "string" && check.main !== "");
-    return found?.main ?? null;
-  } catch {
-    return null;
-  }
-}
 
 // The files of a commit under some paths, each with its text, in one call of git for the list and
 // one for the texts. Paths are named from the target. Throws where git cannot say.
@@ -178,7 +160,7 @@ export function rowWritten(before, now) {
 export function branchOf(target) {
   let found;
   try {
-    found = branchBase(target, { main: namedMain(target), fetch: false });
+    found = branchBase(target, { fetch: false });
   } catch (error) {
     return uncompared(`git could not say where this branch left the main one (${error.message})`);
   }

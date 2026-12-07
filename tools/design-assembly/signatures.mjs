@@ -230,20 +230,28 @@ function verifyProblem({ text, signature, keysText, principal, namespace }) {
   });
 }
 
-// Why `signature` is no signature of `text` by `who`, one of the people of `keysText`, or null:
-// read, checked by ssh-keygen, and for a security key, touched. `names` says whose key it must be.
-function signedProblem({ text, signature, keysText, namespace, people, names }) {
+// Whether `signature` is a signature of `text` by one of `people`, of `keysText`: { why } where it
+// is not (read, its namespace, whose key, checked by ssh-keygen), else { why: null, signer,
+// touched }, touched as readSignature says it. `names` says whose key it must be.
+function signatureCheck({ text, signature, keysText, namespace, people, names }) {
   const read = readSignature(signature);
-  if (!read) return "its signature cannot be read as an SSH signature";
+  if (!read) return { why: "its signature cannot be read as an SSH signature" };
   if (read.namespace !== namespace) {
-    return `its signature is for ${read.namespace}, not ${namespace}`;
+    return { why: `its signature is for ${read.namespace}, not ${namespace}` };
   }
   const signer = people.find((person) => person.type === read.type && person.key === read.key);
-  if (!signer) return `not signed by ${names}`;
+  if (!signer) return { why: `not signed by ${names}` };
   const why = verifyProblem({ text, signature, keysText, principal: signer.name, namespace });
-  if (why) return why;
-  if (asksTouch(signer.type) && read.touched !== true) {
-    return `signed by ${signer.name}'s security key without a touch: a key that asks for a touch signs an answer only once the owner touches it`;
+  return why ? { why } : { why: null, signer, touched: read.touched };
+}
+
+// Why `signature` is no signature of `text` by one of `people`, or null: checked, and for a
+// security key, touched.
+function signedProblem(args) {
+  const checked = signatureCheck(args);
+  if (checked.why) return checked.why;
+  if (asksTouch(checked.signer.type) && checked.touched !== true) {
+    return `signed by ${checked.signer.name}'s security key without a touch: a key that asks for a touch signs an answer only once the owner touches it`;
   }
   return null;
 }
@@ -319,20 +327,37 @@ export function judgeKeys({ base, now, addsAnswers }) {
 // Why a file of answers a branch adds is not signed as a repository with keys on its main branch
 // takes it, or null. `keysText` is design/owner-keys on the main branch.
 export function answerSignatureProblem({ file, text, data, signature, keysText }) {
-  const keys = readOwnerKeys(keysText);
   const how =
     "the owner's answers come in only through decide --answers or structure-record --said, which sign them with the key of the person who answered";
-  if (signature === null) {
-    return `${file}: this repository's answers are signed (design/owner-keys on the main branch), and this file has no signature, ${path.posix.basename(file)}${SIG}: ${how}`;
+  const checked = answerSignature({ file, text, data, signature, keysText });
+  if (checked.why) return `${file}: ${checked.why}${checked.how === false ? " " : "; "}${how}`;
+  const { signer, touched } = checked;
+  if (asksTouch(signer.type) && touched !== true) {
+    return `${file}: signed by ${signer.name}'s security key without a touch: a key that asks for a touch signs an answer only once the owner touches it; ${how}`;
   }
-  if (data.repo !== keys.code) {
-    return `${file}: its repo is ${data.repo ?? "not named"}, and the code of the repository in design/owner-keys on the main branch is ${keys.code}: an answer of another repository, or of none; ${how}`;
+  return null;
+}
+
+// Whether a file of answers carries a signature the gate checks over its bytes, the touch aside:
+// { why } where it does not, else { why: null, signer, touched }. status counts with it.
+export function answerSignature({ file, text, data, signature, keysText }) {
+  const keys = readOwnerKeys(keysText);
+  if (signature === null) {
+    return {
+      why: `this repository's answers are signed (design/owner-keys on the main branch), and this file has no signature, ${path.posix.basename(file)}${SIG}:`,
+      how: false,
+    };
+  }
+  if (data?.repo !== keys.code) {
+    return {
+      why: `its repo is ${data?.repo ?? "not named"}, and the code of the repository in design/owner-keys on the main branch is ${keys.code}: an answer of another repository, or of none`,
+    };
   }
   const mine = keys.people.filter((person) => person.name === data.by);
   if (mine.length === 0) {
-    return `${file}: ${data.by} has no key in design/owner-keys on the main branch: ${how}`;
+    return { why: `${data.by} has no key in design/owner-keys on the main branch:`, how: false };
   }
-  const why = signedProblem({
+  return signatureCheck({
     text,
     signature,
     keysText,
@@ -340,7 +365,6 @@ export function answerSignatureProblem({ file, text, data, signature, keysText }
     people: mine,
     names: `${data.by}'s key on the main branch`,
   });
-  return why ? `${file}: ${why}; ${how}` : null;
 }
 
 // ---- signing -------------------------------------------------------------------------------------

@@ -174,7 +174,7 @@ const isPage = (name) => name.endsWith(".md") && !NOT_A_KIND.includes(name);
 // the main branch where it has another name. `history` is how a shallow checkout's history is
 // fetched, as for HISTORY; with `fetch` false nothing is fetched, and a shallow checkout that
 // lacks the main branch is a problem, said as such.
-export function branchBase(root, { main: named = null, history = HISTORY, fetch = true } = {}) {
+export function branchBase(root, { main: claimed = null, history = HISTORY, fetch = true } = {}) {
   // Never waits on a prompt for a password or a passphrase: a fetch that needs one fails, and
   // says so. `timed` also gives up after a while, for a call that goes to the remote.
   const quiet = { ...env, GIT_TERMINAL_PROMPT: "0", ...sshOverride(root) };
@@ -198,12 +198,20 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
     return { problem: said.split("\n")[0] || "git gave no reason" };
   }
   if (git("rev-parse", "--verify", "--quiet", "HEAD").status !== 0) return { unborn: true };
-  const known = (name) => git("rev-parse", "--verify", "--quiet", `${name}^{commit}`).status === 0;
+  // The main branch the tool data names, as the main branch's own design/theme.json names it: a
+  // branch never chooses what it is compared with (the review of PR 310).
+  const chosen = chooseMain({ root, git, claimed: claimed ?? diskMain(root), fetch, history });
+  if (chosen.problem) return { problem: chosen.problem };
+  const named = chosen.name;
+  const isMain = (name) =>
+    named === null
+      ? git("rev-parse", "--verify", "--quiet", `${name}^{commit}`).status === 0
+      : isBranchRef(git, name);
   // Each main branch git knows, with where this branch left it. The newest of those is the base: a
   // fork point every other one is an ancestor of.
   const forksOf = (names) =>
     names
-      .filter(known)
+      .filter(isMain)
       .map((name) => ({ name, base: git("merge-base", "HEAD", name).stdout.trim() }))
       .filter((fork) => fork.base !== "");
   // A branch the tool data names is looked for on the remote first, as MAINS are: a checkout of
@@ -211,7 +219,7 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
   let names = named === null ? MAINS : [`${REMOTE}/${named}`, named];
   // A shallow checkout, as continuous integration makes one, lacks the history: it is fetched, and
   // the main branch is then the one fetched.
-  let fetched;
+  let fetched = chosen.fetched;
   if (forksOf(names).length === 0 && isShallow(git)) {
     if (!fetch) {
       return {
@@ -224,14 +232,14 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
     fetched = got.fetched;
     names = named === null ? [...new Set([...MAINS, got.ref])] : [got.ref];
   }
-  if (named !== null && !names.some(known)) {
+  if (named !== null && !names.some(isMain)) {
     return {
       problem: `the main branch the tool data names, ${named}, is not one git knows: ${NO_MAIN}`,
     };
   }
   const forks = forksOf(names);
   if (forks.length === 0) {
-    const tried = names.filter(known);
+    const tried = names.filter(isMain);
     return {
       problem:
         tried.length === 0
@@ -243,6 +251,109 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
   const { name: main, base } =
     forks.find((fork) => forks.every((other) => isAncestor(other.base, fork.base))) ?? forks[0];
   return { git, base, main, ...(fetched ? { fetched } : {}) };
+}
+
+// The file of the tool data, where the main branch is named when it has another name.
+const THEME_FILE = "design/theme.json";
+
+// The main branch a text of design/theme.json names on one of its checks, or null.
+export function themeMainOf(text) {
+  try {
+    const checks = JSON.parse(text ?? "null")?.checks;
+    const named = Object.values(checks && typeof checks === "object" ? checks : {})
+      .flat()
+      .find((check) => typeof check?.main === "string" && check.main !== "");
+    return named?.main ?? null;
+  } catch {
+    return null;
+  }
+}
+// The main branch the repository's design/theme.json on disk names, or null.
+const diskMain = (root) => {
+  const file = path.join(root, THEME_FILE);
+  return existsSync(file) ? themeMainOf(readFileSync(file, "utf8")) : null;
+};
+
+// Whether a name is a branch git keeps, here or of a remote: never a commit, a tag or HEAD.
+function isBranchRef(git, name) {
+  const refs = name.startsWith("refs/") ? [name] : [`refs/heads/${name}`, `refs/remotes/${name}`];
+  return refs.some((ref) => git("show-ref", "--verify", "--quiet", ref).status === 0);
+}
+
+// The branch this checkout is on, as a name with no prefix, or null where it is on none.
+const currentBranch = (git) => {
+  const said = git("symbolic-ref", "--quiet", "--short", "HEAD");
+  return said.status === 0 ? said.stdout.trim() : null;
+};
+const bare = (name) => name.replace(/^refs\/heads\/|^refs\/remotes\/[^/]+\/|^origin\//, "");
+
+// Why a name cannot be the main branch, or null: HEAD, a commit's id and revision syntax are never
+// the main branch, and a name the branch itself gives (`own`) is never the branch this checkout is
+// on, unless that is the default branch git knows (`home`): there the setup runs before its first
+// branch, and nothing is compared. Where git knows no default branch, nothing tells the main
+// branch from another, and the name is taken (limit in d0187). The main branch's own name, held on
+// the main branch, is its own.
+function mainNameProblem(git, name, { own = false, home = null } = {}) {
+  const why =
+    /^(?:refs\/remotes\/[^/]+\/|origin\/)?HEAD$/.test(name) || /(?:^|\/)HEAD$/.test(name)
+      ? "HEAD is the branch itself"
+      : /[~^:@\\\s]|\.\.|^-/.test(name)
+        ? "it is revision syntax, not the name of a branch"
+        : /^[0-9a-f]{4,40}$/i.test(name)
+          ? "it is a commit, not a branch"
+          : own && home !== null && bare(name) === currentBranch(git) && bare(name) !== home
+            ? "it is the branch this checkout is on"
+            : null;
+  return why ? `design/theme.json names ${name} as the main branch, and ${why}: ${NO_MAIN}` : null;
+}
+
+// The name of the default branch a ref of MAINS stands for (origin/HEAD the branch it points at),
+// with no prefix; null where git knows none.
+function homeOf(git, ref) {
+  if (ref === null) return null;
+  const pointed = /(?:^|\/)HEAD$/.test(ref)
+    ? git("symbolic-ref", "--quiet", "--short", `refs/remotes/${ref}`)
+    : null;
+  return bare(pointed && pointed.status === 0 ? pointed.stdout.trim() : ref);
+}
+
+// The text of a file of the tool data at a commit, or null where it has none.
+function textAt(git, ref, file) {
+  const run = git("show", `${ref}:./${file}`);
+  return run.status === 0 ? run.stdout : null;
+}
+
+// The main branch the branch is compared with: { name } (null for the usual names, MAINS), with
+// `fetched` where a shallow checkout fetched the main branch to read it, or { problem }. The name
+// is the one design/theme.json holds on the first main branch git knows; a branch whose own
+// design/theme.json names another (`claimed`) is a problem, for the branch would choose what it is
+// compared with. Only where git knows no main branch, or the main branch has no design/theme.json
+// yet (the setup's first branch), is the name the branch's own, and then it must be a branch.
+function chooseMain({ git, claimed, fetch, history }) {
+  let ref = MAINS.find((name) => isBranchRef(git, name)) ?? null;
+  let fetched;
+  if (ref === null && fetch && isShallow(git)) {
+    const got = fetchMain(git, null, history);
+    if (!got.problem) {
+      ref = got.ref;
+      fetched = got.fetched;
+    }
+  }
+  const held = ref === null ? null : textAt(git, ref, THEME_FILE);
+  if (held !== null) {
+    const name = themeMainOf(held);
+    if ((claimed ?? null) !== name) {
+      return {
+        problem: `design/theme.json on this branch names ${claimed === null ? "no main branch" : claimed} as the main branch, and on the main branch (${ref}) ${name === null ? "names none" : `names ${name}`}: the main branch is named on the main branch, never by a branch; put the main branch's "main" back`,
+      };
+    }
+    if (name === null) return { name: null, fetched };
+    const why = mainNameProblem(git, name);
+    return why ? { problem: why } : { name, fetched };
+  }
+  if (claimed === null) return { name: null, fetched };
+  const why = mainNameProblem(git, claimed, { own: true, home: homeOf(git, ref) });
+  return why ? { problem: why } : { name: claimed, fetched };
 }
 
 // Git that leaves the repository's git folder as it found it, for a reader that must: it never
@@ -506,7 +617,11 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
   // The owner's words this branch adds or changes, each against the channel of answers (spec 0031,
   // mechanism 2), and the questions to the owner it writes outside the waiting list, on a branch
   // that builds a screen or runs the setup (mechanism 5).
-  const answers = judgeAnswers({ base: baseReader(git, base, atBase), now: diskReader(root) });
+  const answers = judgeAnswers({
+    base: baseReader(git, base, atBase),
+    now: diskReader(root),
+    keys: fileAtBase(git, main, OWNER_KEYS),
+  });
   const questions = screenBranch({ root, screens, atBase, changed: sourcesChanged })
     ? branchQuestions({ root, git, base, atBase, changed: sourcesChanged })
     : null;
@@ -573,36 +688,42 @@ export function branchAnswers(root, { main = null } = {}) {
   if (found === null || found.unborn || found.problem) return null;
   const atBase = (file) => fileAtBase(found.git, found.base, file);
   try {
-    return judgeAnswers({ base: baseReader(found.git, found.base, atBase), now: diskReader(root) });
+    return judgeAnswers({
+      base: baseReader(found.git, found.base, atBase),
+      now: diskReader(root),
+      keys: fileAtBase(found.git, found.main, OWNER_KEYS),
+    });
   } catch {
     // A file git cannot read at the base: the gate names it; decide asks nothing again for it.
     return null;
   }
 }
 
-// The owner's keys (spec 0031, the signed layer) on the main branch where this branch left it, and
-// on disk: { main, disk }, each a text or null. Outside git, before the first commit, or where git
-// cannot say, the main branch is read as the disk: there is nothing to compare, as the gate says.
-// The main branch is the one the tool data names, as the gate reads it.
+// The owner's keys (spec 0031, the signed layer): { main, base, disk }, each a text or null. `main`
+// is design/owner-keys on the main branch as it is now, the keys every answer is signed and judged
+// with, a branch cut before they came included (the review of PR 310); `base` is the file where
+// this branch left the main branch, against which a branch that changes the keys is judged; `disk`
+// is the file here. The main branch is the one branchBase chooses, as the gate does. Where git
+// cannot compare, the first main branch git knows stands for both; outside git, before the first
+// commit, or where git knows no main branch, the disk does.
 export function ownerKeysOnMain(root) {
   const full = path.join(root, OWNER_KEYS);
   const disk = existsSync(full) ? readFileSync(full, "utf8") : null;
-  const found = branchBase(root, { main: themeMain(root), fetch: false });
-  if (found === null || found.unborn || found.problem) return { main: disk, disk };
-  return { main: fileAtBase(found.git, found.base, OWNER_KEYS), disk };
-}
-
-// The main branch the tool data names, where the repository's has another name; null otherwise.
-function themeMain(root) {
-  try {
-    const checks = JSON.parse(readFileSync(path.join(root, "design/theme.json"), "utf8"))?.checks;
-    const named = Object.values(checks && typeof checks === "object" ? checks : {})
-      .flat()
-      .find((check) => typeof check?.main === "string" && check.main !== "");
-    return named?.main ?? null;
-  } catch {
-    return null;
+  const found = branchBase(root, { fetch: false });
+  if (found === null || found.unborn) return { main: disk, base: disk, disk };
+  if (found.problem) {
+    const quiet = readOnlyGit(root, { ...env, GIT_TERMINAL_PROMPT: "0" });
+    const git = (...args) => quiet(undefined, args);
+    const ref = MAINS.find((name) => isBranchRef(git, name));
+    if (!ref) return { main: disk, base: disk, disk };
+    const held = textAt(git, ref, OWNER_KEYS);
+    return { main: held, base: held, disk };
   }
+  return {
+    main: fileAtBase(found.git, found.main, OWNER_KEYS),
+    base: fileAtBase(found.git, found.base, OWNER_KEYS),
+    disk,
+  };
 }
 
 // The files this branch writes, committed or not, new ones included; or { problem }.
@@ -626,7 +747,11 @@ function firstSetup({ root, git, base, main, atBase }) {
   if (!Array.isArray(changed)) return changed;
   return {
     ...unborn(base, main),
-    answers: judgeAnswers({ base: baseReader(git, base, atBase), now: diskReader(root) }),
+    answers: judgeAnswers({
+      base: baseReader(git, base, atBase),
+      now: diskReader(root),
+      keys: fileAtBase(git, main, OWNER_KEYS),
+    }),
     questions: branchQuestions({ root, git, base, atBase, changed }),
   };
 }

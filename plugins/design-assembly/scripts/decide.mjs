@@ -102,7 +102,7 @@ import {
 } from "../templates/tools/design-assembly/governance.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { filed } from "./filed.mjs";
-import { branchOf, namedMain } from "./brief-branch.mjs";
+import { branchOf } from "./brief-branch.mjs";
 import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
 import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
 import { readFromReport, recordReadFrom } from "./read-from.mjs";
@@ -170,7 +170,7 @@ export function readState(root) {
   // once the repository left a core no branch pins, words written by hand), by their place: a row
   // of the ledger, a question of the waiting list or a choice of the blueprint is asked again, so
   // the owner's answer goes through the channel (spec 0031, mechanism 2).
-  const askAgain = new Set(branchAnswers(root, { main: namedMain(root) })?.unmatched ?? []);
+  const askAgain = new Set(branchAnswers(root)?.unmatched ?? []);
   return {
     rows,
     waiting,
@@ -1966,7 +1966,7 @@ function setupChosenCall(root, state, call, refused) {
 function conventionTexts(root, where) {
   const file = String(where).slice(0, String(where).lastIndexOf(":"));
   const now = fileInside(root, file);
-  const found = branchBase(root, { main: namedMain(root), fetch: false });
+  const found = branchBase(root, { fetch: false });
   if (found === null || found.unborn) return { now, base: undefined };
   if (found.problem)
     throw new Refusal(

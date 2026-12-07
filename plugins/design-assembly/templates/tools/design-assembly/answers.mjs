@@ -457,9 +457,12 @@ function mismatch(word, entries, before = null) {
 }
 
 // What a branch does to the channel and to the owner's words, judged: `base` and `now` are readers
-// as for ownerWords, of the main branch where this branch left it and of the branch. Gives the
+// as for ownerWords, of the main branch where this branch left it and of the branch. `keys` is the
+// text of the owner's keys on the main branch as it is now, or null where it has none: the keys a
+// file of answers this branch adds is judged with, a branch cut before they came included (the
+// review of PR 310); left out, the keys where this branch left the main branch. Gives the
 // problems, one line each, and the places whose words this branch writes and no answer holds.
-export function judgeAnswers({ base, now }) {
+export function judgeAnswers({ base, now, keys }) {
   const problems = [];
   const filesBase = answerTexts(base);
   const filesNow = answerTexts(now);
@@ -469,7 +472,7 @@ export function judgeAnswers({ base, now }) {
   // only with its signature.
   const added = [...filesNow.keys()].filter((name) => !filesBase.has(name));
   problems.push(...judgeKeys({ base, now, addsAnswers: added.length > 0 }));
-  const keysBase = base.read(OWNER_KEYS);
+  const keysMain = keys === undefined ? base.read(OWNER_KEYS) : keys;
   for (const name of signatureNames(base)) {
     const file = `${ANSWERS_FOLDER}/${name}`;
     const text = now.read(file);
@@ -497,13 +500,13 @@ export function judgeAnswers({ base, now }) {
     const file = readAnswersFile(name, text);
     problems.push(...file.problems);
     if (file.problems.length > 0) continue;
-    if (keysBase !== null) {
+    if (keysMain !== null) {
       const why = answerSignatureProblem({
         file: file.file,
         text,
         data: file.data,
         signature: now.read(`${file.file}${SIG}`),
-        keysText: keysBase,
+        keysText: keysMain,
       });
       if (why) {
         problems.push(why);
@@ -681,13 +684,16 @@ export function answersFilesFor({ before, after, by = null, on = null }) {
 // (spec 0031, the signed layer), each file names the code of the repository and comes with its
 // signature, by a key of the person who answered, made here: nothing is given where one cannot be
 // made (a SignRefusal is thrown), so the command writes nothing. `keysOf()` gives the owner's keys
-// on the main branch and on disk, { main, disk }, each a text or null (ownerKeysOnMain of
-// owner-calls.mjs); it is read only where there is a file to write. With `dryRun` nothing is
+// { main, base, disk }, each a text or null (ownerKeysOnMain of owner-calls.mjs): on the main
+// branch as it is now, the keys each file is signed with; where this branch left it; and on disk.
+// A branch whose keys on disk are not those where it left the main branch writes the keys, and
+// carries no answer. It is read only where there is a file to write. With `dryRun` nothing is
 // signed, and the signature is named as it would be written.
 export function channelWrites(root, channels, { keysOf, dryRun = false, say = sayOnStderr }) {
   if (channels.length === 0) return { files: {}, channels };
   const keys = keysOf();
-  if ((keys.main ?? null) !== (keys.disk ?? null)) {
+  const left = keys.base === undefined ? keys.main : keys.base;
+  if ((left ?? null) !== (keys.disk ?? null)) {
     throw new SignRefusal(
       `this branch ${keys.disk === null ? "takes away" : "writes"} design/owner-keys, so it carries no answer: the keys go on a branch of their own, and the owner answers once they are on the main branch`,
     );

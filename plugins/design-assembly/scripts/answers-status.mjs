@@ -10,13 +10,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { ANSWERS_FOLDER, channelCounts } from "../templates/tools/design-assembly/answers.mjs";
+import { ownerKeysOnMain } from "../templates/tools/design-assembly/owner-calls.mjs";
 import {
+  answerSignature,
   asksTouch,
   fingerprintOf,
   kindOf,
   OWNER_KEYS,
   readOwnerKeys,
-  readSignature,
   SIG,
   sshKeygen,
 } from "../templates/tools/design-assembly/signatures.mjs";
@@ -34,11 +35,13 @@ const COMMITS_READ = 5000;
 export const NOT_READ = "pull requests, conversations, docs/ and other wiki pages are not read";
 
 // The layer, the counts and, where the repository's copy of the tool is no release's tool, that the
-// gate this repository runs may say anything of the answers.
+// gate this repository runs may say anything of the answers. The layer is the gate's: signed where
+// the main branch the gate compares with holds the owner's keys, whatever this branch holds (the
+// review of PR 310).
 export function answersState(root, tool) {
   const counts = channelCounts(root);
   const changed = tool?.copy != null && tool.copy !== tool.installed?.tree && !releaseOf(tool.copy);
-  if (readText(root, OWNER_KEYS) === null) {
+  if (ownerKeysOnMain(root).main === null) {
     return { layer: "default", ...counts, tool_changed: changed };
   }
   const ssh = sshKeygen();
@@ -50,24 +53,39 @@ const readText = (root, file) => {
   return existsSync(full) && statSync(full).isFile() ? readFileSync(full, "utf8") : null;
 };
 
-// The owner's keys, only where the repository holds them: each key's name, type and fingerprint,
-// whether it asks for a touch (true for a security key; null where the plugin cannot tell), and of
-// the files of answers on disk, how many carry a signature of one of these keys and how many of
-// those a security key made without a touch.
+// Whether a file of answers on disk carries a signature the gate takes, by the owner's keys on the
+// main branch: the signature as read, or null.
+function checkedSignature(root, name, keysText) {
+  const file = `${ANSWERS_FOLDER}/${name}`;
+  const text = readText(root, file);
+  const signature = readText(root, `${file}${SIG}`);
+  if (text === null || signature === null) return null;
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const checked = answerSignature({ file, text, data, signature, keysText });
+  return checked.why === null ? checked : null;
+}
+
+// The owner's keys, only where the main branch the gate compares with holds them: each key's name,
+// type and fingerprint, whether it asks for a touch (true for a security key; null where the plugin
+// cannot tell), and of the files of answers on disk, how many carry a signature that checks over
+// the file by one of these keys, as the gate checks it, and how many of those a security key made
+// without a touch.
 export function ownerKeyState(root) {
-  const text = readText(root, OWNER_KEYS);
+  const text = ownerKeysOnMain(root).main;
   if (text === null) return null;
   const { people } = readOwnerKeys(text);
   const folder = path.join(root, ANSWERS_FOLDER);
   const signatures =
     existsSync(folder) && statSync(folder).isDirectory()
       ? readdirSync(folder)
-          .filter((name) => name.endsWith(`.json${SIG}`))
-          .map((name) => readSignature(readFileSync(path.join(folder, name), "utf8")))
-          .filter(
-            (read) =>
-              read && people.some((person) => person.type === read.type && person.key === read.key),
-          )
+          .filter((name) => name.endsWith(".json"))
+          .map((name) => checkedSignature(root, name, text))
+          .filter(Boolean)
       : [];
   return {
     keys: people.map((person) => ({
