@@ -125,11 +125,14 @@ const answeredChoice = (by, day) => (text) => {
   data.layers.foundations.answered = { source_color: { by, on: day } };
   return json(data);
 };
+// The place of a line of the record of escapes, as far as a test names it: its day. What follows
+// the day says which line it is.
+const ESCAPE_PLACE = "escape:2026-12-01 ";
 const BY_HAND = {
   "decision:terms": (dir) =>
     put(dir, LEDGER, note(`confirmed by Owner on ${DAY}`)(read(dir, LEDGER))),
   "waiting:pattern-board": (dir) => put(dir, QUESTION_FILE, answeredByHand()),
-  "escape:2026-12-01 A list lost its empty state": (dir) =>
+  [ESCAPE_PLACE]: (dir) =>
     put(dir, ESCAPES, `${TABLE}${escape("A list lost its empty state", DAY, "we live with it")}`),
   "structure:Order/view": (dir) =>
     put(dir, STRUCTURE, decided("a page, as drawn", DAY)(read(dir, STRUCTURE))),
@@ -158,13 +161,17 @@ test("an answer the agent wrote is refused: at each of the five places, by its p
     write(dir);
     const red = sheet(dir);
     assert.ok(red, `${where}: the decision sheet is green on words nobody answered through decide`);
-    assert.ok(red.includes(`(${where})`), `${where}: ${red}`);
+    assert.ok(red.includes(`(${where}`), `${where}: ${red}`);
     assert.match(red, /came through no file of design\/answers\//, where);
   }
 });
 
-// The line of the record of escapes on decide's sheet: its day, and which line of that day it is.
-const ESCAPE_ID = "escape:2026-12-01/1";
+// The id decide's sheet gives the line of the record of escapes where `what` slipped, or null.
+const escapeId = (dir, what) =>
+  JSON.parse(decide(dir, "--json").stdout).questions.find(
+    (item) => item.source === "escapes" && item.question.includes(`«${what}»`),
+  )?.id ?? null;
+const SLIPPED = "A list lost its empty state";
 // The way out each place's red message names, taken: where decide is named, the words are a
 // question on its sheet again and its answer is taken (the owner's acceptance of an escape, with
 // his words, since the owner's answer of 2026-12-07); the structure ledger takes its words again
@@ -194,10 +201,10 @@ const WAY_OUT = {
         DAY,
       ),
   },
-  "escape:2026-12-01 A list lost its empty state": {
+  [ESCAPE_PLACE]: {
     says: /decide --answers/,
-    asked: ESCAPE_ID,
-    line: `${ESCAPE_ID} keep we live with it`,
+    slipped: SLIPPED,
+    words: "we live with it",
   },
 };
 
@@ -206,15 +213,18 @@ function wayOutProblem(where, write) {
   const dir = sample();
   write(dir);
   const red = sheet(dir) ?? "";
-  const line = red.split("\n").find((item) => item.includes(`(${where})`)) ?? red;
+  const line = red.split("\n").find((item) => item.includes(`(${where}`)) ?? red;
   const way = WAY_OUT[where];
   if (!way.says.test(line)) return `the message names no way out: ${line}`;
   let ran;
-  if (way.asked) {
+  const id = way.slipped ? escapeId(dir, way.slipped) : way.asked;
+  if (id) {
     const shown = JSON.parse(decide(dir, "--json").stdout);
-    const asked = shown.questions.find((item) => item.id === way.asked);
-    if (asked?.asked_again !== true) return `${way.asked} is not asked again on decide's sheet`;
-    ran = answer(dir, [way.line ?? `${way.asked} keep`]);
+    const asked = shown.questions.find((item) => item.id === id);
+    if (asked?.asked_again !== true) return `${id} is not asked again on decide's sheet`;
+    ran = answer(dir, [way.words ? `${id} keep ${way.words}` : `${id} keep`]);
+  } else if (way.slipped) {
+    return `the line of «${way.slipped}» is not on decide's sheet`;
   } else {
     ran = way.take(dir);
   }
@@ -232,58 +242,128 @@ test("the red message of words by hand names a way out that takes the answer, at
 });
 
 // A line of the record of escapes that nothing closes yet.
-const OPEN_ESCAPE = "| 2026-12-01 | A list lost its empty state | screens | Not ours |\n";
+const OPEN_ESCAPE = `| 2026-12-01 | ${SLIPPED} | screens | Not ours |\n`;
+const openLine = (what, done = "Not ours") => `| 2026-12-01 | ${what} | screens | ${done} |\n`;
 
 test("an acceptance of an escape through decide is taken: on the sheet, written in the record with its file, and the gate is green", () => {
   const dir = sample();
   put(dir, ESCAPES, `${TABLE}${OPEN_ESCAPE}`);
   assert.match(escapes(dir) ?? "", /is not closed/);
-  const shown = JSON.parse(decide(dir, "--json").stdout);
-  const asked = shown.questions.find((item) => item.id === ESCAPE_ID);
-  assert.ok(asked, `${ESCAPE_ID} is not on decide's sheet`);
-  const ran = answer(dir, [`${ESCAPE_ID} keep we live with it`]);
+  const id = escapeId(dir, SLIPPED);
+  assert.ok(id, "the line is not on decide's sheet");
+  const ran = answer(dir, [`${id} keep we live with it`]);
   assert.notEqual(ran.status, 2, ran.stderr);
   assert.equal(
     read(dir, ESCAPES),
-    `${TABLE}| 2026-12-01 | A list lost its empty state | screens | Not ours \`accepted:${DAY}\` «we live with it» |\n`,
+    `${TABLE}| 2026-12-01 | ${SLIPPED} | screens | Not ours \`accepted:${DAY}\` «we live with it» |\n`,
   );
   const files = answersFiles(dir);
   assert.equal(files.length, 1, files.join(", "));
   const written = JSON.parse(read(dir, `${ANSWERS}/${files[0]}`));
+  assert.equal(written.entries.length, 1);
+  assert.ok(written.entries[0].where.startsWith(ESCAPE_PLACE), written.entries[0].where);
   assert.deepEqual(
-    written.entries.map((entry) => [entry.where, entry.answer, entry.said]),
-    [["escape:2026-12-01 A list lost its empty state", "keep", "we live with it"]],
+    [written.entries[0].answer, written.entries[0].said],
+    ["keep", "we live with it"],
   );
   assert.equal(written.by, "Owner");
   assert.equal(sheet(dir), null);
   assert.equal(escapes(dir), null);
-  // An acceptance is the owner's words: an answer with none is refused, and nothing is written.
-  const bare = sample();
-  put(bare, ESCAPES, `${TABLE}${OPEN_ESCAPE}`);
-  const refused = answer(bare, [`${ESCAPE_ID} keep`]);
-  assert.equal(refused.status, 2);
-  assert.match(refused.stderr, /words/);
-  assert.deepEqual(answersFiles(bare), []);
+  // The owner's word for keep, in Vietnamese, is taken the same way.
+  const giu = sample();
+  put(giu, ESCAPES, `${TABLE}${OPEN_ESCAPE}`);
+  const kept = answer(giu, [`${escapeId(giu, SLIPPED)} giữ sống chung được`]);
+  assert.notEqual(kept.status, 2, kept.stderr);
+  assert.match(read(giu, ESCAPES), /`accepted:2026-12-06` «sống chung được» \|/);
+});
+
+test("only keep and the owner's words accept a line: a refusal in words, a bare value or keep alone is refused and writes nothing", () => {
+  for (const words of [
+    "không, sửa ngay đi",
+    "chưa chấp nhận",
+    "we can live with it",
+    "refuse",
+    "keep",
+  ]) {
+    const dir = sample();
+    put(dir, ESCAPES, `${TABLE}${OPEN_ESCAPE}`);
+    const ran = answer(dir, [`${escapeId(dir, SLIPPED)} ${words}`]);
+    assert.equal(ran.status, 2, `«${words}» was taken: ${read(dir, ESCAPES)}`);
+    assert.match(ran.stderr, /keep <words>/, words);
+    assert.match(ran.stderr, /giữ <lời>/, words);
+    assert.equal(read(dir, ESCAPES), `${TABLE}${OPEN_ESCAPE}`, words);
+    assert.deepEqual(answersFiles(dir), [], words);
+  }
 });
 
 test("an accepted line of the record of escapes changed under the owner's words is asked again", () => {
   const dir = sample();
   put(dir, ESCAPES, `${TABLE}${OPEN_ESCAPE}`);
-  assert.notEqual(answer(dir, [`${ESCAPE_ID} keep we live with it`]).status, 2);
+  assert.notEqual(answer(dir, [`${escapeId(dir, SLIPPED)} keep we live with it`]).status, 2);
   assert.equal(sheet(dir), null);
   // The branch says another layer should have caught it, and keeps the acceptance over it.
   put(dir, ESCAPES, read(dir, ESCAPES).replace("| screens |", "| components |"));
-  assert.match(sheet(dir) ?? "", /escape:2026-12-01 A list lost its empty state/);
+  assert.match(sheet(dir) ?? "", /design\/escapes\.md \(escape:2026-12-01 /);
   assert.notEqual(escapes(dir), null);
+  const id = escapeId(dir, SLIPPED);
   const shown = JSON.parse(decide(dir, "--json").stdout);
-  const asked = shown.questions.find((item) => item.id === ESCAPE_ID);
-  assert.equal(asked?.asked_again, true, `${ESCAPE_ID} is not asked again`);
-  const again = answer(dir, [`${ESCAPE_ID} keep we live with it, in components too`]);
+  assert.equal(shown.questions.find((item) => item.id === id)?.asked_again, true);
+  const again = answer(dir, [`${id} keep we live with it, in components too`]);
   assert.notEqual(again.status, 2, again.stderr);
   assert.match(read(dir, ESCAPES), /«we live with it, in components too» \|\n$/);
   assert.doesNotMatch(read(dir, ESCAPES), /«we live with it» /);
   assert.equal(sheet(dir), null);
   assert.equal(escapes(dir), null);
+});
+
+test("what the last cell says beside the acceptance is part of what was accepted: changing it asks again", () => {
+  const dir = sample();
+  put(dir, ESCAPES, `${TABLE}${OPEN_ESCAPE}`);
+  assert.notEqual(answer(dir, [`${escapeId(dir, SLIPPED)} keep we live with it`]).status, 2);
+  assert.equal(sheet(dir), null);
+  put(dir, ESCAPES, read(dir, ESCAPES).replace("Not ours `accepted", "Fixed in a week `accepted"));
+  assert.match(sheet(dir) ?? "", /design\/escapes\.md \(escape:2026-12-01 /);
+  assert.notEqual(escapes(dir), null);
+});
+
+test("two lines of one day that start with the same words are two places: the owner's acceptance of one does not stand for a hand-written one on the other", () => {
+  const orders = "A list lost its empty state on Orders";
+  const customers = "A list lost its empty state on Customers";
+  const dir = sample();
+  put(dir, ESCAPES, `${TABLE}${openLine(orders)}${openLine(customers)}`);
+  const customersId = escapeId(dir, customers);
+  put(dir, ESCAPES, read(dir, ESCAPES).replace("Not ours |", `Not ours \`accepted:${DAY}\` «x» |`));
+  assert.notEqual(sheet(dir), null);
+  assert.notEqual(answer(dir, [`${customersId} keep we live with Customers`]).status, 2);
+  assert.match(
+    read(dir, ESCAPES),
+    /on Customers \| screens \| Not ours `accepted:2026-12-06` «we live with Customers» \|/,
+  );
+  assert.match(sheet(dir) ?? "", /escapes\.md \(escape:2026-12-01 /);
+  assert.match(escapes(dir) ?? "", /on Orders/);
+});
+
+test("the id of a line on decide's sheet stays with its line: a line put above it moves nothing, and a changed line refuses an old id", () => {
+  const board = "The board drops a column";
+  const refunds = "Refunds post twice";
+  const dir = sample();
+  put(dir, ESCAPES, `${TABLE}${openLine(board)}`);
+  const id = escapeId(dir, board);
+  put(dir, ESCAPES, `${TABLE}${openLine(refunds)}${openLine(board)}`);
+  assert.notEqual(answer(dir, [`${id} keep the board can wait`]).status, 2);
+  assert.match(read(dir, ESCAPES), /Refunds post twice \| screens \| Not ours \|/);
+  assert.match(
+    read(dir, ESCAPES),
+    /drops a column \| screens \| Not ours `accepted:2026-12-06` «the board can wait» \|/,
+  );
+  // The line changed after the sheet was read: the old id finds nothing, and nothing is written.
+  const changed = sample();
+  put(changed, ESCAPES, `${TABLE}${openLine(board)}`);
+  const old = escapeId(changed, board);
+  put(changed, ESCAPES, `${TABLE}${openLine(`${board} on Orders`)}`);
+  const refused = answer(changed, [`${old} keep the board can wait`]);
+  assert.equal(refused.status, 2);
+  assert.doesNotMatch(read(changed, ESCAPES), /accepted/);
 });
 
 test("an answer the agent wrote is refused: a file of answers with a wrong mark, or changed after decide wrote it", async () => {
@@ -377,7 +457,7 @@ test("an answer the agent wrote is refused: the wall stays shut and the record o
   );
   const open = sample();
   assert.equal(escapes(open), null);
-  BY_HAND["escape:2026-12-01 A list lost its empty state"](open);
+  BY_HAND[ESCAPE_PLACE](open);
   assert.match(escapes(open), /came through no answer of design\/answers\//);
 });
 

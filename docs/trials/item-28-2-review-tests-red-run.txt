@@ -92,3 +92,19 @@ tests/test-owner-answers-channel.mjs (two new tests, one changed)
   escape:2026-12-01/1 is not on decide's sheet
 ✖ an accepted line of the record of escapes changed under the owner's words is asked again
   decide refuses the acceptance (exit 2): it has no such question
+
+# The review of the escapes route at 370105f (BLOCK, four findings). The red run of its tests, on git 370105f
+# before the fix; from plugins/design-assembly: node --test tests/test-owner-answers-channel.mjs (15 pass, 4 fail)
+
+tests/test-owner-answers-channel.mjs (four new tests; the two escape tests find the line's id on the sheet)
+✖ only keep and the owner's words accept a line: a refusal in words, a bare value or keep alone is refused and
+  writes nothing
+  «không, sửa ngay đi» was taken: decide wrote `accepted:2026-12-06` «không, sửa ngay đi» at the end of the line
+✖ what the last cell says beside the acceptance is part of what was accepted: changing it asks again
+  «Not ours» changed to «Fixed in a week» under the acceptance: the sheet stays green
+✖ two lines of one day that start with the same words are two places: the owner's acceptance of one does not
+  stand for a hand-written one on the other
+  after the owner accepts the line on Customers, the hand-written acceptance on Orders is green
+✖ the id of a line on decide's sheet stays with its line: a line put above it moves nothing, and a changed line
+  refuses an old id
+  the id read before «Refunds post twice» was put above accepts Refunds, not the board
