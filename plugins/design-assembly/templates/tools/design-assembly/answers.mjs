@@ -24,7 +24,10 @@
 // Words the main branch already has are taken as they are, and never asked again (the machine's
 // choice M4), unless the branch changes what they answered under them. The wall, the record of escapes and the structure ledger read only words that match.
 // What the default layer does not hold: an agent that runs decide itself, in the owner's name, or
-// that computes the mark. The signed layer (a later version) is where a repository holds more.
+// that computes the mark. The signed layer (signatures.mjs) is where a repository holds more: where
+// its main branch holds design/owner-keys, a file a branch adds names the code of the repository
+// (`repo`) and is taken only with a signature beside it, <name>.sig, by a key of the person it
+// names in the keys on the main branch.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -34,6 +37,16 @@ import { readSlips, slipOf, slipPlace, SLIPS_FILE } from "./governance.mjs";
 import { lineWidth, renderJson } from "./json.mjs";
 import { LEDGER, parseLedger } from "./ledger.mjs";
 import { STRUCTURE_FOLDER, STRUCTURE_LEDGER, structureOfText } from "./screen-ledger.mjs";
+import {
+  answerSignatureProblem,
+  judgeKeys,
+  OWNER_KEYS,
+  readOwnerKeys,
+  sayOnStderr,
+  SIG,
+  signAnswers,
+  SignRefusal,
+} from "./signatures.mjs";
 import { filedMark, isDay, STAMP, UNCONFIRMED, WAITING_FOLDER, WAITING_LIST } from "./waiting.mjs";
 
 export const ANSWERS_FOLDER = "design/answers";
@@ -324,6 +337,13 @@ const sameSaying = (one, other) =>
   (one.on ?? null) === (other.on ?? null);
 const sameWords = (one, other) => sameSaying(one, other) && one.of === other.of;
 
+// The words of `base` that `trusted` has the same, all of them where `trusted` is null: the words a
+// base carries that the default branch has too.
+const agreed = (base, trusted) =>
+  trusted === null
+    ? base
+    : new Map([...base].filter(([key, word]) => sameWords(word, trusted.get(key) ?? {})));
+
 // The words of `after` that are not in `before`, or not the same there: what a branch, or a call of
 // a command, adds or changes.
 export const changedWords = (before, after) =>
@@ -392,6 +412,9 @@ const answerTexts = ({ read, names }) =>
       .filter((name) => name.endsWith(".json"))
       .map((name) => [name, read(`${ANSWERS_FOLDER}/${name}`)]),
   );
+// The names of the signatures of files of answers in a folder listing.
+const signatureNames = ({ names }) =>
+  names(ANSWERS_FOLDER).filter((name) => name.endsWith(`.json${SIG}`));
 
 // What a word of the owner is, as the gate names it.
 const what = (word) => `${word.file} (${word.where})`;
@@ -441,13 +464,41 @@ function mismatch(word, entries, before = null) {
 }
 
 // What a branch does to the channel and to the owner's words, judged: `base` and `now` are readers
-// as for ownerWords, of the main branch where this branch left it and of the branch. Gives the
-// problems, one line each, and the places whose words this branch writes and no answer holds.
-export function judgeAnswers({ base, now }) {
+// as for ownerWords, of the main branch where this branch left it and of the branch. `keys` is the
+// text of the owner's keys on the main branch as it is now, or null where it has none: the keys a
+// file of answers this branch adds is judged with, a branch cut before they came included (the
+// review of PR 310); left out, the keys where this branch left the main branch. `trusted`, a reader
+// of the default branch as it is now, is given where the pull request goes into another base: what
+// that base carries and the default branch does not, a file of answers or the owner's words, is
+// judged as this branch's own, as if the base were the default branch, so a base the person who
+// opens the pull request may edit never carries in an answer the keys would not take (the review of
+// PR 310 at 05537bd). Gives the problems, one line each, and the places whose words this branch
+// writes and no answer holds.
+export function judgeAnswers({ base, now, keys, trusted = null }) {
   const problems = [];
   const filesBase = answerTexts(base);
   const filesNow = answerTexts(now);
   const taken = [];
+  // A file of answers the base has, as it is on the default branch too: one this branch did not
+  // bring.
+  const old = (name) =>
+    filesBase.has(name) &&
+    (trusted === null || trusted.read(`${ANSWERS_FOLDER}/${name}`) === filesBase.get(name));
+  // The signed layer (spec 0031, mechanisms 3 and 4): the owner's keys change only under a key of
+  // the main branch, and where the main branch holds them, a file of answers a branch adds is taken
+  // only with its signature.
+  const added = [...filesNow.keys()].filter((name) => !old(name));
+  problems.push(...judgeKeys({ base, now, addsAnswers: added.length > 0 }));
+  const keysMain = keys === undefined ? base.read(OWNER_KEYS) : keys;
+  for (const name of signatureNames(base)) {
+    const file = `${ANSWERS_FOLDER}/${name}`;
+    const text = now.read(file);
+    if (text !== base.read(file)) {
+      problems.push(
+        `${file}: this branch ${text === null ? "takes away" : "changes"} the signature of a file of answers the main branch has; such a file is never changed: the owner answers again with decide, which writes a new file`,
+      );
+    }
+  }
   for (const [name, text] of filesBase) {
     if (!filesNow.has(name)) {
       problems.push(
@@ -458,14 +509,29 @@ export function judgeAnswers({ base, now }) {
         `${ANSWERS_FOLDER}/${name}: this branch changes a file of answers the main branch has; such a file is never changed: the owner answers again with decide, which writes a new file`,
       );
     }
+    if (!old(name)) continue;
     const file = readAnswersFile(name, text, { mark: false });
     if (file.data && file.problems.length === 0) taken.push(file);
   }
   for (const [name, text] of filesNow) {
-    if (filesBase.has(name)) continue;
+    if (old(name)) continue;
     const file = readAnswersFile(name, text);
     problems.push(...file.problems);
-    if (file.problems.length === 0) taken.push(file);
+    if (file.problems.length > 0) continue;
+    if (keysMain !== null) {
+      const why = answerSignatureProblem({
+        file: file.file,
+        text,
+        data: file.data,
+        signature: now.read(`${file.file}${SIG}`),
+        keysText: keysMain,
+      });
+      if (why) {
+        problems.push(why);
+        continue;
+      }
+    }
+    taken.push(file);
   }
   // Each place's entries, oldest first; two files of the same day and number cannot be ordered.
   const places = new Map();
@@ -488,7 +554,7 @@ export function judgeAnswers({ base, now }) {
   for (const list of places.values()) {
     list.sort((a, b) => (a.on === b.on ? a.n - b.n : a.on < b.on ? -1 : 1));
   }
-  const wordsBase = ownerWords(base);
+  const wordsBase = agreed(ownerWords(base), trusted === null ? null : ownerWords(trusted));
   const wordsNow = ownerWords(now);
   const changed = changedWords(wordsBase, wordsNow);
   const unmatched = [];
@@ -631,20 +697,62 @@ export function answersFilesFor({ before, after, by = null, on = null }) {
   return files;
 }
 
+// The texts a command writes for its files of answers (`channels`, each { file, data } as
+// answersFileFor gives it), by path. In a repository whose main branch holds the owner's keys
+// (spec 0031, the signed layer), each file names the code of the repository and comes with its
+// signature, by a key of the person who answered, made here: nothing is given where one cannot be
+// made (a SignRefusal is thrown), so the command writes nothing. `keysOf()` gives the owner's keys
+// { main, base, disk }, each a text or null (ownerKeysOnMain of owner-calls.mjs): on the main
+// branch as it is now, the keys each file is signed with; where this branch left it; and on disk.
+// A branch whose keys on disk are not those where it left the main branch writes the keys, and
+// carries no answer. It is read only where there is a file to write. With `dryRun` nothing is
+// signed, and the signature is named as it would be written.
+export function channelWrites(root, channels, { keysOf, dryRun = false, say = sayOnStderr }) {
+  if (channels.length === 0) return { files: {}, channels };
+  const keys = keysOf();
+  const left = keys.base === undefined ? keys.main : keys.base;
+  if ((left ?? null) !== (keys.disk ?? null)) {
+    throw new SignRefusal(
+      `this branch ${keys.disk === null ? "takes away" : "writes"} design/owner-keys, so it carries no answer: the keys go on a branch of their own, and the owner answers once they are on the main branch`,
+    );
+  }
+  const width = lineWidth(root);
+  if (keys.main === null) {
+    return {
+      files: Object.fromEntries(
+        channels.map((channel) => [channel.file, renderJson(channel.data, width)]),
+      ),
+      channels,
+    };
+  }
+  const { code } = readOwnerKeys(keys.main);
+  const files = {};
+  const signedChannels = channels.map((channel) => {
+    const { mark, ...rest } = channel.data;
+    void mark;
+    const unmarked = { ...rest, repo: code };
+    const data = { ...unmarked, mark: answersMark(unmarked) };
+    const text = renderJson(data, width);
+    files[channel.file] = text;
+    files[`${channel.file}${SIG}`] = dryRun
+      ? "(signed when it is written)\n"
+      : signAnswers({ file: channel.file, text, data, keysText: keys.main, say });
+    return { ...channel, data };
+  });
+  return { files, channels: signedChannels };
+}
+
 // The files a command writes, with the files of answers for the owner's words they carry: `writes`
-// maps each file to its text (null where it is taken away), as writeFiles takes it.
-export function withAnswersFiles(root, writes, { by = null, on = null } = {}) {
+// maps each file to its text (null where it is taken away), as writeFiles takes it. `keysOf` and
+// `dryRun` as for channelWrites: every caller names where the keys are read.
+export function withAnswersFiles(root, writes, { by = null, on = null, keysOf, dryRun = false }) {
   const files = answersFilesFor({
     before: diskReader(root),
     after: diskReader(root, writes),
     by,
     on,
   });
-  const width = lineWidth(root);
-  return {
-    ...writes,
-    ...Object.fromEntries(files.map((file) => [file.file, renderJson(file.data, width)])),
-  };
+  return { ...writes, ...channelWrites(root, files, { keysOf, dryRun }).files };
 }
 
 // What the channel holds in a repository on disk, for the status: how many times the owner answered

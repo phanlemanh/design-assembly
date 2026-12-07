@@ -1,0 +1,26 @@
+# Plan item 28.2, second pull request (PR 310), after the third independent review ("changes"): the red run
+# of the tests of its two blocking findings, on the branch's head before the fix
+# git 7d5a704 (plugin 0.132.0), its plugin folder taken with git archive, with
+# tests/test-owner-answers-signed-default.mjs as it now stands added alone; ssh-keygen of OpenSSH 10.2 here,
+# so no part was skipped; throwaway keys, no ssh-agent; command:
+# node --test plugins/design-assembly/tests/test-owner-answers-signed-default.mjs
+# Each test, then for each failing one the first thing it said. The first three are those of the second
+# review, green on 7d5a704 and kept.
+
+✔ a default branch named develop: an honest signed answer is green as a pull request is checked out
+✔ a default branch named develop: a branch that names itself the main branch is red, here and as a pull request
+✔ a main branch with the keys and no design/theme.json yet: a branch that names itself is red, detached too
+
+# Finding 1 (blocking, deviation b): a branch's own claim chooses the remote's HEAD.
+✖ the keys on main, the remote's HEAD on develop with no theme: a branch that names develop and drops the keys is red
+    at depth 1: the gate takes it (the decision sheet is green, null, with an unsigned answer and the keys
+    taken away, once the branch's design/theme.json names "main": "develop": the remote's HEAD, develop,
+    was taken on the branch's word, and develop holds no keys)
+
+# Finding 2 (blocking, deviation c): a whole checkout that cannot ask the remote falls back to main.
+✖ the keys on develop, a stale main without them: where the remote cannot be asked, the gate is red, whole or shallow
+    in full, the remote unreachable: the decision sheet is green ('') with an unsigned answer and the keys
+    taken away: the stale main, which holds no keys, was taken for the default branch (at depth 1 it was
+    red already, the shallow checkout failing on the remote)
+
+tests 5, pass 3, fail 2

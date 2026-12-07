@@ -1,0 +1,30 @@
+# Plan item 28.2, second pull request (PR 310), after the independent review ("changes"): the red run of
+# the tests of its three findings, on the branch's head before any fix
+# git 1448edd (plugin 0.132.0) with tests/test-owner-answers-signed-base.mjs and tests/helpers/signed-repo.mjs
+# alone; ssh-keygen of OpenSSH 10.2 here, so no part was skipped; throwaway keys, no ssh-agent; command:
+# node --test plugins/design-assembly/tests/test-owner-answers-signed-base.mjs
+# Each test, then for each failing one the first thing it said. One is green already and stays as a guard: a
+# main branch the main branch's own theme names is the one compared with, and a signed answer there is taken.
+
+# Finding 1 (blocking): the branch chooses which main branch the gate reads the keys from.
+✖ a branch cannot name the main branch the gate reads the owner's keys from
+    HEAD: the gate takes it (an answer signed by the agent's key is green once the branch's design/theme.json
+    names "main": "HEAD"; the branch's own name, a commit of main before the keys and another branch cut before
+    the keys do the same)
+✖ a branch that names an older main and drops the keys gets no unsigned answer past the gate
+    decide ends with 1 («answers recorded: 1, by Owner on 2026-12-06») with no key of the owner on the machine:
+    it reads the keys from the commit the branch names, which has none
+✔ a main branch the main branch's own theme names stays the one compared with
+
+# Finding 2: a branch cut before the keys reached the main branch runs the default layer.
+✖ a branch cut before the keys reached the main branch is signed and judged with them
+    decide ends with 1 («answers recorded: 1, by Owner on 2026-12-06») with no key of the owner on the machine:
+    the keys are read where the branch left the main branch, which had none
+
+# Finding 3: status disagrees with the gate.
+✖ status reads the layer and the keys from the main branch, as the gate does
+    answers.layer is "default", expected "signed", on a branch that takes the keys away (the gate stays signed)
+✖ status counts only the signatures that check over their file
+    answers_signed is 1, expected 0, for a signature of the owner's key over other bytes
+
+tests 6, pass 1, fail 5

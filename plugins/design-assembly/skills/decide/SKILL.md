@@ -30,6 +30,14 @@ of answers holds, and the wall does not open on them. `change`, once the owner k
 `core --settle`, with a reason a person gave, carry out such words and write their file the same
 way; keeping the owner's words over a row or a question you change asks again.
 
+**The owner's keys are the owner's.** Never run `--owner-key`, never write `design/owner-keys`,
+`design/owner-keys.sig` or a `.json.sig` under `design/answers/`, and never sign anything with
+`ssh-keygen`. In a repository whose main branch holds `design/owner-keys`, an answer is taken only
+with a signature of the answering person's key: the run prints the file and its lines, then asks
+the key, which may ask the owner for a touch. Tell the owner to read the lines before touching.
+Where it cannot sign (no key of that person on the machine, no touch, a branch that writes the
+keys), it writes nothing and ends with `2`: repeat the reason, never work around it.
+
 ## 1. Print the sheet
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo>`. Without `--target` it reads the
@@ -178,7 +186,20 @@ What it writes:
   adds or changes: the place of each, what it is about, the answer and the words, who and when,
   and the plugin's mark. It is never changed afterwards; a later answer is a later file. The gate
   takes the owner's words a branch writes only where such a file holds them. A run that changes no
-  words writes none.
+  words writes none. Where the main branch holds the owner's keys, the file also carries `repo`,
+  the code of the repository, and its signature `<day>-<n>.json.sig` is written beside it; `--by`
+  must then name a person of `design/owner-keys`, and `--dry-run` signs nothing.
+
+## The owner turns on the signed layer
+
+Only when the owner asks, and only the owner runs it, on a branch that carries no answer:
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo> --owner-key <their key>.pub --by
+"<their name>"`. It writes `design/owner-keys` (the code of the repository and the key) and its
+signature, and prints the key's kind, its fingerprint, whether it asks for a touch, and the
+advice: a key of its own for the answers, a security key that asks for a touch
+(`ssh-keygen -t ed25519-sk`), never the key that pushes code. The owner commits the two files
+alone and merges that branch himself. A later call adds a person or replaces a key, signed by a
+key already on the main branch. The signed layer needs `ssh-keygen` of OpenSSH 8.2 or later.
 
 One answer that cannot be taken refuses the whole file: an id the sheet does not have, a
 permission, a call with no row, a question answered before, a line with no answer, a list already

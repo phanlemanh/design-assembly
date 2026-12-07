@@ -15,6 +15,7 @@
 //                        [--on DATE]]
 //                        [--chosen --screen ID [--choice JSON ...] [--on DATE]]
 //                        [--read-from FILE [--on DATE]]
+//                        [--owner-key FILE [--by NAME]]
 //                        [--split] [--dry-run] [--json]
 // Exit: 0 no question waits; 1 questions wait on the owner; 2 a wrong call, answers that cannot be
 // taken, or a repository that cannot be read. On 2 nothing is written. The call is read and ended
@@ -26,7 +27,13 @@ import path from "node:path";
 import { env, execPath, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
-import { answersFileFor, diskReader } from "../templates/tools/design-assembly/answers.mjs";
+import {
+  answersFileFor,
+  channelWrites,
+  diskReader,
+} from "../templates/tools/design-assembly/answers.mjs";
+import { fingerprintOf, OWNER_KEYS, SIG } from "../templates/tools/design-assembly/signatures.mjs";
+import { ownerKeyCall, ownerKeyReport } from "./owner-key.mjs";
 import { LEDGERS, newerLedgers } from "../templates/tools/design-assembly/contract.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { LEDGER, mergeLedger, readLedger } from "../templates/tools/design-assembly/ledger.mjs";
@@ -78,7 +85,11 @@ import {
 import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
 import { actionRulesOf, ruleLine, withSameSection } from "./action-rules.mjs";
 import { RULES_TITLE } from "./lengths.mjs";
-import { branchAnswers, branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
+import {
+  branchAnswers,
+  branchBase,
+  ownerKeysOnMain,
+} from "../templates/tools/design-assembly/owner-calls.mjs";
 import {
   acceptanceMark,
   closingTail,
@@ -91,7 +102,7 @@ import {
 } from "../templates/tools/design-assembly/governance.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { filed } from "./filed.mjs";
-import { branchOf, namedMain } from "./brief-branch.mjs";
+import { branchOf } from "./brief-branch.mjs";
 import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
 import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
 import { readFromReport, recordReadFrom } from "./read-from.mjs";
@@ -159,7 +170,7 @@ export function readState(root) {
   // once the repository left a core no branch pins, words written by hand), by their place: a row
   // of the ledger, a question of the waiting list or a choice of the blueprint is asked again, so
   // the owner's answer goes through the channel (spec 0031, mechanism 2).
-  const askAgain = new Set(branchAnswers(root, { main: namedMain(root) })?.unmatched ?? []);
+  const askAgain = new Set(branchAnswers(root)?.unmatched ?? []);
   return {
     rows,
     waiting,
@@ -1240,6 +1251,7 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
                        [--shot FILE --shot FILE] [--on DATE]]
                       [--convention ID --where FILE:LINE]
                       [--read-from FILE [--on DATE]]
+                      [--owner-key FILE [--by NAME]]
                       [--split] [--dry-run] [--json]
 
   --only     Narrow the sheet, the data and the exit code to these questions.
@@ -1247,6 +1259,13 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
              file, read as bring-in reads it): its values go into the blueprint's foundations as
              read from it (read_from, read), never as anyone's answer, and the guide applies them.
              The decision sheet does not ask them again.
+  --owner-key  The owner turns on the signed layer, or changes its keys: FILE is the public key
+             (.pub) of the person --by names. Writes design/owner-keys, the code of the repository
+             on its first line and one line per key, and its signature, design/owner-keys.sig: the
+             first time by that key, after that by a key the file holds on the main branch. Only on
+             a branch that carries no answer; the owner merges that branch himself. From then on
+             every answer is signed with the key of the person who answered (ssh-keygen of OpenSSH
+             8.2 or later), and nothing is written where it cannot be. An agent never runs it.
   --answers  A file a person's answers were written to, one line per answer:
                ID giữ            keep it as it is recommended (or: keep)
                ID bác SENTENCE   refuse it; the sentence says what to change (or: refuse)
@@ -1351,6 +1370,7 @@ const FLAGS = {
   "--convention": "value",
   "--where": "value",
   "--read-from": "value",
+  "--owner-key": "value",
   "--dry-run": "switch",
   [LIMITS_FLAG]: "switch",
 };
@@ -1946,7 +1966,7 @@ function setupChosenCall(root, state, call, refused) {
 function conventionTexts(root, where) {
   const file = String(where).slice(0, String(where).lastIndexOf(":"));
   const now = fileInside(root, file);
-  const found = branchBase(root, { main: namedMain(root), fetch: false });
+  const found = branchBase(root, { fetch: false });
   if (found === null || found.unborn) return { now, base: undefined };
   if (found.problem)
     throw new Refusal(
@@ -2118,7 +2138,17 @@ function recordCall(root, state, call, only) {
   try {
     const answers = parseAnswers(readFileSync(file, "utf8"));
     if (answers.length === 0) throw new Error(`${named} holds no answer`);
-    return { by, on, ...withChannel(root, record(root, state, answers, { by, on, only }), by, on) };
+    return {
+      by,
+      on,
+      ...withChannel(
+        root,
+        record(root, state, answers, { by, on, only }),
+        by,
+        on,
+        call.flags["--dry-run"] === true,
+      ),
+    };
   } catch (error) {
     throw refused(error.message);
   }
@@ -2127,7 +2157,10 @@ function recordCall(root, state, call, only) {
 // The answers as they are recorded, with the file of the owner's answers that says them (spec
 // 0031, mechanism 1): one new file of design/answers/ for the words this call writes at the five
 // places, which the gate reads. Never one where the call writes no such word.
-function withChannel(root, { again = [], ...recorded }, by, on) {
+// In a repository whose main branch holds the owner's keys (the signed layer), the file names the
+// code of the repository and is signed with the key of the person who answered, said on the error
+// stream first; where it cannot be signed, nothing is written.
+function withChannel(root, { again = [], ...recorded }, by, on, dryRun) {
   const before = diskReader(root);
   const channel = answersFileFor({
     before,
@@ -2138,14 +2171,19 @@ function withChannel(root, { again = [], ...recorded }, by, on) {
     again,
   });
   if (!channel) return recorded;
+  const written = channelWrites(root, [channel], { keysOf: () => ownerKeysOnMain(root), dryRun });
+  const signature = `${channel.file}${SIG}`;
   return {
     ...recorded,
-    files: { ...recorded.files, [channel.file]: renderJson(channel.data, lineWidth(root)) },
+    files: { ...recorded.files, ...written.files },
     changes: {
       ...recorded.changes,
       [channel.file]: [
         `the owner's answers, as the gate reads them: ${channel.data.entries.map((entry) => entry.where).join(", ")}`,
       ],
+      ...(written.files[signature] === undefined
+        ? {}
+        : { [signature]: [`its signature, by ${by}'s key in ${OWNER_KEYS} on the main branch`] }),
     },
   };
 }
@@ -2187,6 +2225,48 @@ function main(args) {
       result,
       text: readFromReport(result),
       work: result.applied === false,
+    });
+  }
+  // The owner turns on the signed layer, or changes its keys (spec 0031, mechanism 3).
+  if (call.flags["--owner-key"] !== undefined) {
+    const strays = [answering, asking, splitting, choosing, proposing, recording].some(Boolean);
+    if (strays || call.flags["--on"] !== undefined || call.flags["--only"] !== undefined) {
+      return refuse(
+        "--owner-key writes the owner's keys: give it alone, with --by NAME (and --dry-run, --json)",
+        USAGE,
+      );
+    }
+    const root = toolHome(call.target);
+    const by = (call.flags["--by"] ?? nameFromGit(root) ?? "").trim();
+    if (by === "") {
+      return refuse(
+        "nobody is named as the person whose key it is: say who with --by NAME, the name the answers give",
+        USAGE,
+      );
+    }
+    const dryRun = call.flags["--dry-run"] === true;
+    const made = ownerKeyCall(root, { file: call.flags["--owner-key"], by, dryRun });
+    const lines = writeFiles(root, made.files, dryRun);
+    return finish({
+      json: call.json,
+      result: {
+        dry_run: dryRun,
+        owner_key: {
+          name: made.written.name,
+          type: made.written.type,
+          fingerprint: fingerprintOf(made.written.key),
+          first: made.first,
+          signed_by: made.signer,
+          unchanged: made.unchanged === true,
+        },
+        files: writtenFiles(lines),
+      },
+      text: ownerKeyReport(
+        made,
+        lines.filter((line) => !line.startsWith("unchanged")),
+        dryRun,
+      ),
+      work: false,
     });
   }
   if ([answering, asking, splitting, choosing, proposing, recording].filter(Boolean).length > 1) {

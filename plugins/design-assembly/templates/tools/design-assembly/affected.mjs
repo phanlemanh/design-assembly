@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 
 import { adapterOf } from "./adapters/index.mjs";
 import { importClosure, readSources, SOURCE_FOLDER } from "./governance.mjs";
+import { AS_IT_IS } from "./owner-calls.mjs";
 import { REGISTRY } from "./patterns.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
@@ -278,7 +279,11 @@ function grepOf(screens) {
 // `base`, with what is not committed and what git does not know yet.
 function changedFiles(root, base) {
   const git = (...args) =>
-    spawnSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 1 << 30 });
+    spawnSync("git", ["-C", root, ...args], {
+      encoding: "utf8",
+      maxBuffer: 1 << 30,
+      env: { ...process.env, ...AS_IT_IS },
+    });
   // A list git could not give whole is refused, never read as fewer changes.
   const listed = (...args) => {
     const run = git(...args);
@@ -296,11 +301,13 @@ function changedFiles(root, base) {
   }
   let from = base;
   if (from === undefined) {
-    const main = ["origin/HEAD", "main", "master"].find(
-      (name) => git("rev-parse", "--verify", "--quiet", name).status === 0,
+    // By full names: a tag or a branch named origin/HEAD or main never stands for the main branch.
+    const ref = ["refs/remotes/origin/HEAD", "refs/heads/main", "refs/heads/master"].find(
+      (name) => git("rev-parse", "--verify", "--quiet", `${name}^{commit}`).status === 0,
     );
-    if (!main) throw new Refusal("no main branch to measure from: give --base or --files");
-    from = git("merge-base", "HEAD", main).stdout.trim();
+    if (!ref) throw new Refusal("no main branch to measure from: give --base or --files");
+    const main = ref.replace(/^refs\/(?:heads|remotes)\//, "");
+    from = git("merge-base", "HEAD", ref).stdout.trim();
     if (!from) throw new Refusal(`this branch shares no history with ${main}: give --base`);
   } else if (
     from.startsWith("-") ||

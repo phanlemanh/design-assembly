@@ -45,15 +45,18 @@ export function headOf(root) {
 
 // The default branch where the session does not say: the one the remote's HEAD names, or none.
 export function remoteDefault(root) {
-  const ran = git(root, ["symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD"]);
-  return ran.status === 0 ? ran.stdout.trim().replace(/^origin\//, "") : null;
+  const ran = git(root, ["symbolic-ref", "-q", "refs/remotes/origin/HEAD"]);
+  const ref = ran.status === 0 ? ran.stdout.trim() : "";
+  return /^refs\/(?:remotes\/origin|heads)\//.test(ref)
+    ? ref.replace(/^refs\/(?:remotes\/origin|heads)\//, "")
+    : null;
 }
 
 // The names the gate takes for the default branch where nothing names it, as its checks look for
 // them (origin/HEAD is the remote's own word, read above).
 const MAINS = ["main", "master"];
 const knownBranch = (root, name) =>
-  [name, `origin/${name}`].some(
+  [`refs/heads/${name}`, `refs/remotes/origin/${name}`].some(
     (ref) => git(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).status === 0,
   );
 

@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 
 import { withAnswersFiles } from "../templates/tools/design-assembly/answers.mjs";
+import { ownerKeysOnMain } from "../templates/tools/design-assembly/owner-calls.mjs";
 import {
   CORE,
   COPIED_PARTS,
@@ -549,7 +550,16 @@ export function settleCore(root, { by, on, why = {}, dryRun }) {
   const exports = Object.keys(held.files).length > 0 ? exportsBehind(root, held.files) : null;
   // A reason given here closes a question with the owner's word: written with its file of answers
   // (spec 0031).
-  const written = writeFiles(root, withAnswersFiles(root, held.files, { by, on }), dryRun);
+  const written = writeFiles(
+    root,
+    withAnswersFiles(root, held.files, {
+      by,
+      on,
+      keysOf: () => ownerKeysOnMain(root),
+      dryRun,
+    }),
+    dryRun,
+  );
   return {
     family: pinned.family,
     pin: pinned.label,

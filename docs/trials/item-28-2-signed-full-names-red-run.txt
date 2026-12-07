@@ -1,0 +1,34 @@
+# Plan item 28.2, second pull request (PR 310), after the fifth independent review ("changes"): the red run
+# of the tests of its blocking finding (a tag or a local branch named origin/main stands for the base) and
+# of its should-fix (a push's run on another branch than the default one), on the branch's head before the
+# fix: git 4aa6b8a (plugin 0.132.0), the worktree with only these test files changed:
+# tests/test-owner-answers-signed-base-shadow.mjs (new), tests/helpers/pull-request.mjs (a full checkout now
+# fetches every tag, as actions/checkout does with fetch-depth 0, and a push's checkout and run),
+# tests/helpers/signed-repo.mjs; ssh-keygen of OpenSSH 10.2 here, so no part was skipped; throwaway keys, no
+# ssh-agent; command:
+# node --test plugins/design-assembly/tests/test-owner-answers-signed-base-shadow.mjs
+# Each test, then for each failing one the first thing it said.
+
+# Blocking: the base handed to git by its short name.
+✖ a tag origin/main the agent pushes at its branch never stands for the base: an answer signed by the agent is red
+    in full, main GITHUB_BASE_REF: the gate takes it: green, null (refs/tags/origin/main, at the branch's own
+    tip, came before refs/remotes/origin/main)
+✖ a local branch origin/main at the branch never stands for the base: an answer signed by the agent is red
+    a clone with a local branch origin/main: green, null (refs/heads/origin/main came first)
+✖ a tag main never stands for the base: an answer signed by the agent is red, GITHUB_BASE_REF main and here
+    on the branch, with a tag main: red for a wrong reason, "what this branch writes cannot be compared: git
+    cannot tell the base branch here (no remote named origin) ...": symbolic-ref --short said heads/main
+✖ a tag origin/main the agent pushes at its branch never stands for the base: an answer unsigned is red
+    in full, main GITHUB_BASE_REF: green, null
+✖ a local branch origin/main at the branch never stands for the base: an answer unsigned is red
+    a clone with a local branch origin/main: green, null
+✖ a tag main never stands for the base: an answer unsigned is red, GITHUB_BASE_REF main and here
+    on the branch, with a tag main: red for a wrong reason, as above
+✖ with no sign of the signed layer, a tag origin/main still never stands for the main branch
+    the base was the branch's own tip (c06c579...), not where it left refs/remotes/origin/main (99d39d4...)
+
+# Should fix: a push's run and a pull request's run share the check's name.
+✖ a run of a push of a branch that is not the default one is red where the signed layer shows
+    at depth 1: green ('') where it should say the signed layer is checked on the pull request run
+
+tests 8, pass 0, fail 8

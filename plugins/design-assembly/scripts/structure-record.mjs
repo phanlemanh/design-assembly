@@ -97,7 +97,7 @@ if (argv[1] && realpathSync(argv[1]) === realpathSync(fileURLToPath(import.meta.
     process.exitCode = main(argv.slice(2));
   } catch (error) {
     stderr.write(
-      `design-assembly: ${error instanceof Refusal ? error.message : `this repository cannot be read: ${String(error.message).split("\n")[0]}`}\n`,
+      `design-assembly: ${error instanceof Refusal || error?.name === "SignRefusal" ? error.message : `this repository cannot be read: ${String(error.message).split("\n")[0]}`}\n`,
     );
     process.exitCode = 2;
   }
