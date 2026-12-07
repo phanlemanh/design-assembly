@@ -2601,9 +2601,9 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0043"],
+      "where": ["d0043", "d0190"],
       "status": "open",
-      "note": "Decide does not read a departure that asks to be made an exception, and writes none into the record of departures on purpose, so an exception is still granted outside the sheet and without a name or a date.",
+      "note": "Decide does not read a departure written beside the rule it goes against. Narrowed by d0190: since plugin 0.122.0 a builder can ask to go against a rule on the decision sheet, decide --propose, and the owner's answer is recorded with a name and a day, taken or refused (d0171; tests/test-propose.mjs, criteria 3 and 4). What is left: the three departures on purpose the audit counts, a lint exception with its reason, a screen excused from the states and a file left out of a kind of screen, are still written by the builder alone, on no sheet and with no name or day, and the rules page still allows them (tests/test-answered-rows-kept.mjs, «what is left of the exceptions»); nothing holds that such a departure went through a proposal the owner took.",
       "slice": "answers-kept-in-the-ledger"
     },
     {
@@ -2613,9 +2613,9 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0043", "d0157"],
+      "where": ["d0043", "d0157", "d0190"],
       "status": "open",
-      "note": "Who answered a row of the ledger and when is written into the wording of its note, because the ledger has no key for it, so a note edited by hand can lose the name or read as an answer nobody gave. The same holds where adopt writes a row as a person's answer, where status reads a confirmation from the wording of a note, and where deleting the note that says nobody confirmed a row turns nothing red (rows merged here by d0157).",
+      "note": "Who answered a row of the ledger and when is written into the wording of its note, because the ledger has no key for it. Narrowed by d0190: since plugin 0.131.0 a note a branch writes by hand to read as an answer is red, and so is a judgment whose note loses the owner's name or is taken away (tests/test-answered-rows-kept.mjs, «a judgment whose note loses the owner's name or is taken away is red»; tests/test-owner-answers-channel.mjs, «an answer the agent wrote is refused»); since plugin 0.133.0 the guide run again leaves the note of an answered row as it is (limit decide-guide-rewrites-an-answered-row, closed). What is left: on a row that is no judgment, taking away the note that says nobody confirmed it turns nothing red and the row stops waiting (tests/test-answered-rows-kept.mjs, «what is left of the answer kept in the note»); adopt writes a person's call given by a flag as a row with no name, no day and no file of answers; and the words the main branch held before the channel are read from the note as it is written (limit decision-sheet-trusts-the-note).",
       "slice": "answers-kept-in-the-ledger"
     },
     {
@@ -2625,10 +2625,11 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0043"],
-      "status": "open",
+      "where": ["d0043", "d0190"],
+      "status": "closed",
       "note": "The guide writes again the rows it derives from the blueprint, so on its next run a kept answer loses the name and the date from its row, and a refusal or another answer is replaced by the note of a proposal and comes back as a question.",
-      "slice": "answers-kept-in-the-ledger"
+      "closed": "2026-12-08",
+      "closed_by": "item 28.3 (plugin 0.133.0): where the guide writes again the very row the owner answered, the same layer, kind and source and the words the owner answered, the note stays as the answer left it (scripts/answered-rows.mjs): the name, the day and the words stay, a refusal or the owner's own words do not come back as a question, and the gate reads the same word. The guide's own row stands once the blueprint holds the owner's answer, as change --to writes it. Held by tests/test-answered-rows-kept.mjs, seen red before the code (docs/trials/item-28-3-decide-guide-rewrites-an-answered-row-red-run.txt). What it does not hold: a row whose words the guide draws from the repository as it stands (the record panel's check, the count of kinds of screen) is the guide's again once those words change, so a kept answer there loses its name and its day; and a value changed by hand in the blueprint under an answered row keeps the answer, because the row names the blueprint and not the value (limit decide-records-a-refusal-and-changes-nothing says what a refusal changes)"
     },
     {
       "id": "decide-records-a-refusal-and-changes-nothing",
@@ -2637,9 +2638,9 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0043"],
+      "where": ["d0043", "d0190"],
       "status": "open",
-      "note": "A refusal or another answer is recorded where the question lives and nothing else changes, so the repository keeps the refused value and the audit still counts the row until someone changes it by hand or through the guide.",
+      "note": "A refusal or another answer is recorded where the question lives and nothing else changes, so the repository keeps the refused value. Narrowed by d0190: since plugin 0.133.0 the status names each row of the decision ledger the owner refused or answered in words of their own, with the words, who and when, and the source the row still names, and says that no command changed the value (tests/test-answered-rows-kept.mjs, «the status names each answer no command carried out»); the guide run again no longer turns the refusal back into a proposal. What is left: no command carries the answer out, so the value stays until someone runs change --to, which asks the owner once more, or edits the blueprint by hand; the audit still counts the row as answered; the status ends as before and names no next step for it; and a refused question of the waiting list is named only by the decision sheet.",
       "slice": "answers-kept-in-the-ledger"
     },
     {
@@ -2696,9 +2697,9 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0041", "d0046"],
+      "where": ["d0041", "d0046", "d0190"],
       "status": "open",
-      "note": "Status counts what waits in the ledgers and in the waiting list, so a question that waits somewhere else, such as a pull request, a conversation or a page of prose, is not counted and the report can say nothing waits while something does.",
+      "note": "Status counts what waits in the ledgers and in the waiting list. Narrowed by d0190: since plugin 0.131.0 it also counts the questions to the owner in pages of wiki/entities/, CONTEXT.md, comments of code and commit messages, and says what it does not read (tests/test-questions-in-one-channel.mjs, «status counts the old questions outside the waiting list»); since plugin 0.133.0 the status document says that nothing waits only of the ledgers and the waiting list (tests/test-answered-rows-kept.mjs, «the status document says nothing waits only of what it read»). What is left: a question that waits in a pull request, a conversation, docs/ or another page of the wiki is counted nowhere; the count of the four places never changes how the status ends; and the status document carries no such count.",
       "slice": "answers-kept-in-the-ledger"
     },
     {
@@ -4174,9 +4175,9 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-21",
-      "where": ["spec", "d0075"],
+      "where": ["spec", "d0075", "d0190"],
       "status": "open",
-      "note": "A slot the owner answered is settled whatever the answer. A refusal with no words in its place tells a builder what not to do and not what to do; a kept recommendation that says to write the answer into a ledger first is settled before the ledger says it; and no command asks a slot a second time.",
+      "note": "A slot the owner answered is settled by the answer, and the answer can say less than a builder needs. Narrowed by d0190: since plugin 0.133.0 a refusal with no words in its place settles nothing, the slot stays open with the refusal on it and says to ask the user (tests/test-answered-rows-kept.mjs, «a refusal with nothing said in its place does not settle a slot»). What is left: a kept recommendation that says to write the answer into a ledger first is settled before the ledger says it; and no command asks a slot a second time, nor does the decision sheet take a second answer to the same question, so a slot refused with no words is settled only once the repository itself says what stands there.",
       "slice": "answers-kept-in-the-ledger"
     },
     {

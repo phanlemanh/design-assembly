@@ -81,6 +81,10 @@ It ends with:
 - Always say the one thing this report cannot know: it reads the ledgers and the waiting list, so
   a question that waits somewhere else (a pull request, a conversation, a page of prose) is not
   counted. "Nothing in the ledgers or the waiting list" is not "nothing waits".
+- A line `answers not carried out:` names rows the owner refused, or answered in words of their
+  own, whose value the repository still holds. Say each to the person with their words: the owner
+  said no and nothing changed yet. A choice of the blueprint changes with
+  `/design-assembly:change ID --to VALUE`, which asks the owner once more; do not change it by hand.
 - A decision that is failing or bypassed does not wait on the owner's answer: status names the
   audit as the next command, and ends with `1`, because something is left to fix. Run the audit
   for the places.

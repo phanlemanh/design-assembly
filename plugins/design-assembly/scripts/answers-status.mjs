@@ -9,7 +9,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { ANSWERS_FOLDER, channelCounts } from "../templates/tools/design-assembly/answers.mjs";
+import {
+  ANSWERS_FOLDER,
+  channelCounts,
+  diskReader,
+  ownerWords,
+} from "../templates/tools/design-assembly/answers.mjs";
+import { readLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import { ownerKeysOnMain } from "../templates/tools/design-assembly/owner-calls.mjs";
 import {
   answerSignature,
@@ -22,6 +28,7 @@ import {
   sshKeygen,
 } from "../templates/tools/design-assembly/signatures.mjs";
 import { placeOf, standingQuestions } from "../templates/tools/design-assembly/questions.mjs";
+import { STAMP } from "../templates/tools/design-assembly/waiting.mjs";
 import { releaseOf } from "./stamp.mjs";
 
 // The default layer, as the status says it.
@@ -39,13 +46,38 @@ export const NOT_READ = "pull requests, conversations, docs/ and other wiki page
 // the main branch the gate compares with holds the owner's keys, whatever this branch holds (the
 // review of PR 310).
 export function answersState(root, tool) {
-  const counts = channelCounts(root);
+  const refused = notCarriedOut(root);
+  const counts = {
+    ...channelCounts(root),
+    ...(refused.length ? { not_carried_out: refused } : {}),
+  };
   const changed = tool?.copy != null && tool.copy !== tool.installed?.tree && !releaseOf(tool.copy);
   if (ownerKeysOnMain(root).main === null) {
     return { layer: "default", ...counts, tool_changed: changed };
   }
   const ssh = sshKeygen();
   return { layer: "signed", ...counts, tool_changed: changed, ssh: ssh.ok ? null : ssh.why };
+}
+
+// The rows of the decision ledger whose proposal the owner refused, or answered in words of their
+// own, and that no command carried out (limit decide-records-a-refusal-and-changes-nothing): the
+// repository holds the value still, where the row's source names it, and the audit counts the row
+// as answered. A row whose note is the answer alone proposed no value (a proposal to go against a
+// rule, taken or refused), and is not one of these.
+function notCarriedOut(root) {
+  let ledger;
+  try {
+    ledger = readLedger(root) ?? [];
+  } catch {
+    return [];
+  }
+  const rows = new Map(ledger.map((row) => [`decision:${row.id}`, row]));
+  return [...ownerWords(diskReader(root)).values()].flatMap(({ where, answer, said, by, on }) => {
+    const row = rows.get(where);
+    const kept = answer === "keep" || (answer === "other" && said === null);
+    if (!row || kept || !(STAMP.exec(String(row.note ?? ""))?.index > 0)) return [];
+    return [{ id: String(row.id), answer, said, by, on, source: String(row.source ?? "") }];
+  });
 }
 
 const readText = (root, file) => {
@@ -145,6 +177,15 @@ export function answersLines(answers, questions, ownerKey = null) {
     const signed = answers.layer === "signed";
     lines.push(
       `answers: ${signed ? SIGNED_LAYER : DEFAULT_LAYER}; ${answers.answered} answered through design/answers/, ${answers.before} word(s) of the owner from before the channel${signed && answers.ssh ? `; ${answers.ssh}, so the signatures cannot be checked here: the signed layer needs ssh-keygen of OpenSSH 8.2 or later` : ""}${answers.tool_changed ? "; the copy of the tool here is no release's tool, so the gate it runs may say anything of the answers" : ""}`,
+    );
+  }
+  if (answers?.not_carried_out) {
+    const rows = answers.not_carried_out.map(
+      (row) =>
+        `${row.id} (${row.answer === "refuse" ? "refused" : "answered"} by ${row.by} on ${row.on}${row.said ? `: ${row.said}` : ""}; the row names ${row.source})`,
+    );
+    lines.push(
+      `answers not carried out: ${rows.join(", ")}; no command changed the value, and the audit counts each row as answered. A choice of the blueprint changes with /design-assembly:change ID --to VALUE, which asks the owner once more (limit decide-records-a-refusal-and-changes-nothing)`,
     );
   }
   for (const key of ownerKey?.keys ?? []) {

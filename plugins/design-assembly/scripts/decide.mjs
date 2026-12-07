@@ -82,6 +82,7 @@ import {
   WAITING_FOLDER,
   WAITING_LIST,
 } from "../templates/tools/design-assembly/waiting.mjs";
+import { answeredNote } from "./answered-rows.mjs";
 import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
 import { actionRulesOf, ruleLine, withSameSection } from "./action-rules.mjs";
 import { RULES_TITLE } from "./lengths.mjs";
@@ -522,20 +523,6 @@ export function parseAnswers(text) {
 
 const stampOf = ({ answer, said }, by, on) =>
   `${VERBS[answer]} by ${by} on ${on}${said ? `: ${said}` : ""}`;
-
-// The note of a row with the clause that says nobody confirmed it taken out, and the answer put
-// last. Whatever else the note says is kept.
-function answeredNote(note, stamp) {
-  const parts = note.split(/(; |\. )/);
-  for (let index = 0; index < parts.length; index += 2) {
-    if (!UNCONFIRMED.test(parts[index])) continue;
-    // The clause goes with the separator before it, or the one after it when it comes first.
-    parts.splice(index === 0 ? 0 : index - 1, 2);
-    index -= 2;
-  }
-  const rest = parts.join("").trim();
-  return rest === "" ? stamp : `${rest}; ${stamp}`;
-}
 
 // The value of a `note:` line as it is written in the file, with its quoting undone.
 function noteValue(written) {

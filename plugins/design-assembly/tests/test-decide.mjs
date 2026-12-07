@@ -497,11 +497,16 @@ test("a kept answer stays kept when the guide runs again", () => {
     !waiting.includes("product-type"),
     "the guide turned a person's answer back into a proposal",
   );
-  // What the guide does not keep is a limit, written down: the refusal is a question again.
-  assert.ok(waiting.includes("source-color"));
+  // The refusal stays a refusal, with the name and the day: the guide keeps the row the owner
+  // answered (item 28.3; tests/test-answered-rows-kept.mjs holds the rest).
+  assert.ok(!waiting.includes("source-color"), "the guide turned a refusal back into a question");
+  assert.equal(
+    noteOf(dir, "source-color"),
+    '"proposed by the guide; refused by Test Person on 2026-11-15"',
+  );
   assert.ok(
     reference("limits.json").limits.some(
-      (limit) => limit.id === "decide-guide-rewrites-an-answered-row" && limit.status === "open",
+      (limit) => limit.id === "decide-guide-rewrites-an-answered-row" && limit.status === "closed",
     ),
   );
 });

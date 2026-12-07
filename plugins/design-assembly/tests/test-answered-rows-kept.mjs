@@ -23,7 +23,7 @@ import { status } from "../scripts/status.mjs";
 import { readState, runChecks } from "../templates/tools/design-assembly/check.mjs";
 import { withoutBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { passingFloor, roleWords } from "./helpers/answered-roles.mjs";
-import { BUILT, briefRepository, commitAll, git } from "./helpers/brief-repo.mjs";
+import { BUILT, briefRepository, commitAll, FILES, git } from "./helpers/brief-repo.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -33,6 +33,7 @@ const LAYERS = reference("layers.json").layers;
 const limitOf = (id) => reference("limits.json").limits.find((limit) => limit.id === id);
 const LEDGER = "design/decisions.yaml";
 const BLUEPRINT = "design/blueprint.json";
+const STRUCTURE = "design/structure.yaml";
 const OWNER = "Owner Of The Sample";
 const DAY = "2026-12-06";
 
@@ -44,7 +45,7 @@ after(() => {
 });
 // The small repository the brief reads, with the layout slot open: no ledger of structure.
 const briefSample = () => {
-  const sample = briefRepository({ "design/structure.yaml": null });
+  const sample = briefRepository({ [STRUCTURE]: null });
   removals.push(sample.remove);
   return sample.dir;
 };
@@ -230,8 +231,9 @@ test("an answer is kept only on the very row it was given to", async () => {
     kept({ ...row, note: confirmed }, { ...row, note: "it holds no more" }).note,
     "it holds no more",
   );
-  // A row a family core marks is the core's to write.
-  const marked = `inherited from the family core at 0123456789ab; answered by ${OWNER} on ${DAY}`;
+  // A row a family core marks is the core's to write: its note is not the guide's words.
+  const marked = `inherited from the family core at 0123456789ab; proposed by the guide; confirmed by ${OWNER} on ${DAY}`;
+  assert.equal(kept({ ...row, note: marked }, { ...row, note: proposal }).note, proposal);
   assert.equal(kept({ ...row, note: marked }, row).note, undefined);
 });
 
@@ -254,8 +256,9 @@ test("the status names each answer no command carried out: the row, the words, w
   assert.ok(!line.includes("product-type"), line);
   assert.match(line, /no command changed the value/);
   assert.match(line, /\/design-assembly:change ID --to VALUE/);
-  const data = JSON.parse(node("status.mjs", "--target", dir, "--json").stdout).answers;
-  assert.deepEqual(ids(data.not_carried_out), ["conformance-level", "source-color"].sort());
+  const answersOf = (where) =>
+    JSON.parse(node("status.mjs", "--target", where, "--json").stdout).answers;
+  assert.deepEqual(ids(answersOf(dir).not_carried_out), ["conformance-level", "source-color"]);
   // Carried out through change --to, the row is the guide's again and leaves the line.
   const settled = settledChoice(dir, "conformance-level");
   put(
@@ -264,11 +267,11 @@ test("the status names each answer no command carried out: the row, the words, w
     JSON.stringify(blueprintWithChoice(settled, "AAA", { by: OWNER, on: "2026-12-07" })),
   );
   guide(dir);
-  assert.deepEqual(ids(status(dir).answers.not_carried_out), ["source-color"]);
+  assert.deepEqual(ids(answersOf(dir).not_carried_out), ["source-color"]);
   // A repository where nothing was refused has no such line and no such key.
   const quiet = repo();
   assert.doesNotMatch(node("status.mjs", "--target", quiet).stdout, /answers not carried out/);
-  assert.equal(status(quiet).answers.not_carried_out, undefined);
+  assert.equal(answersOf(quiet).not_carried_out, undefined);
   // What is left is a limit, written down: the audit still counts the row as answered.
   const counted = audit(dir).decisions.find((item) => item.id === "source-color");
   assert.equal(counted.state, "recorded");
@@ -300,7 +303,7 @@ const brief = (dir, ...more) => {
   return JSON.parse(called.stdout);
 };
 
-test("a refusal with nothing said in its place does not settle a slot: the slot is open, says the refusal, and is settled once the owner says what to build", () => {
+test("a refusal with nothing said in its place does not settle a slot: the slot is open, says the refusal, and is settled once the repository says what stands there", () => {
   const dir = briefSample();
   const [asked] = brief(dir, "--queue").asked;
   assert.equal(asked.id, "layout");
@@ -315,15 +318,21 @@ test("a refusal with nothing said in its place does not settle a slot: the slot 
     slot.answer.at(-1).says,
     /refused the recommendation .* and said nothing in its place/,
   );
-  assert.match(slot.cannot_ask, /refused the recommendation and said nothing in its place/);
-  assert.ok(slot.cannot_ask.includes(`${asked.asked.id} `), slot.cannot_ask);
+  assert.ok(
+    slot.cannot_ask.startsWith(
+      `the owner refused the recommendation (${asked.asked.id}) and said nothing in its place`,
+    ),
+    slot.cannot_ask,
+  );
+  assert.match(slot.cannot_ask, /ask the user what to build/);
   assert.ok(ids(sheet.open).includes("layout"));
   assert.equal(node("brief.mjs", BUILT, "--target", dir).status, EXIT.work);
-  // The owner says what to build, as an answer to the same question: the slot is settled by it.
-  answer(dir, [`${asked.asked.id} One page a record, opened from the list`], { on: "2026-12-07" });
+  // The decision sheet does not take a second answer to the question: the slot is settled once
+  // the repository says what stands there, here the ledger of structure.
+  put(dir, STRUCTURE, FILES[STRUCTURE]);
   const told = brief(dir).slots.find((item) => item.id === "layout");
   assert.equal(told.state, "settled");
-  assert.ok(told.answer.at(-1).says.includes("One page a record, opened from the list"));
+  assert.equal(told.cannot_ask, undefined);
   // A refusal with words in its place settles the slot, as before.
   const worded = briefSample();
   const [again] = brief(worded, "--queue").asked;
