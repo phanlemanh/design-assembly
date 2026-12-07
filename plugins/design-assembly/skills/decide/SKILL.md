@@ -63,8 +63,10 @@ Four sources, in this order:
   the heading each row gives as its `group`, in the order of their ids.
 - **The record of escapes.** A line of `design/escapes.md` that nothing closes, or whose
   acceptance no file of answers holds: the owner may accept not to hold it. Its id is its day and
-  which line of that day it is, `escape:2026-12-01/1`. Close it with a check or a decision where
-  one holds it; an acceptance is the owner's alone, answered `keep` and the owner's words.
+  a key of the line, `escape:2026-12-01/1a2b3c4d`: a line changed since the sheet was read has a new
+  id, and the old one is refused. Close it with a check or a decision where one holds it; an
+  acceptance is the owner's alone, only `keep` (or `giữ`) and the owner's words, and any other
+  answer to it is refused.
 
 Each question has an id, a `recommendation`, a `because`, and where the list gives them a `where`
 and an `if refused`. `[hard to undo]` marks a row of the ledger in a layer every other layer is

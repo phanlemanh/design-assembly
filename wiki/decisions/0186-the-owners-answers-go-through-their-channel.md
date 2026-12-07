@@ -161,13 +161,29 @@ Theo lời «Duyệt, thêm lối ghi», `decide --answers` nay ghi lời chấp
 commit riêng.
 
 - Dòng chưa gì đóng, và dòng có lời chấp nhận mà không tệp lời đáp nào giữ, lên tờ câu hỏi của `decide`. Mã của dòng là ngày
-  và thứ tự của dòng trong ngày ấy (`escape:2026-12-01/1`), vì mã trên tờ không có dấu cách.
+  và khoá của dòng (`escape:2026-12-01/1a2b3c4d`), vì mã trên tờ không có dấu cách; chỗ của lời trong kênh là
+  `escape:<ngày> <khoá>`. Khoá là mã băm ngắn của cả dòng, ô cuối bỏ lời chấp nhận (sau bản soát lần năm, xem dưới).
 - Anh đáp `keep` kèm lời của anh; `decide` viết `` `accepted:<ngày>` «lời» `` cuối ô cuối của dòng (lời chấp nhận cũ của dòng
-  nhường chỗ), và ghi tệp lời đáp. `of` là dòng như đang có (ngày, điều lọt, lớp), nên dòng bị đổi dưới lời thì hỏi lại.
+  nhường chỗ), và ghi tệp lời đáp. `of` là cả dòng như đang có, ô cuối bỏ lời chấp nhận, nên dòng bị đổi dưới lời, ở bất
+  cứ ô nào, thì hỏi lại.
 - Máy chọn (anh gạch được): đáp không kèm lời, hay từ chối, thì bị từ chối và không ghi gì; dòng vẫn mở tới khi một kiểm tra
   hay một quyết định đóng nó, vì sổ không có chỗ ghi lời từ chối. Lời của anh không được chứa «, », | hay dấu huyền ngược, vì
   sẽ làm hỏng dòng.
 - Lời đỏ của cổng cho sổ lỗi lọt nay chỉ `decide --answers`.
+
+Bản soát lối ghi ấy (ở 370105f) nói CHẶN, bốn điều, đã sửa (bài kiểm đỏ trước, commit riêng):
+
+- Lời từ chối bằng chữ («không, sửa ngay đi», «chưa chấp nhận») bị ghi thành lời chấp nhận. Nay chỉ `keep`/`giữ` kèm lời mới
+  là chấp nhận; mọi câu khác bị từ chối, không ghi gì, và lời từ chối chỉ cách viết («keep <words>» / «giữ <lời>»).
+- Hai dòng cùng ngày, sáu chữ đầu giống nhau, chung một chỗ, nên lời anh cho dòng này làm xanh lời viết tay ở dòng kia. Nay
+  chỗ là ngày và khoá của cả dòng, không còn sáu chữ đầu.
+- Mã `escape:<ngày>/<n>` trượt khi chèn dòng mới lên trên. Nay mã là ngày và khoá: chèn dòng không dời mã, dòng đã đổi thì mã
+  cũ không tìm thấy gì và bị từ chối.
+- Đổi phần còn lại của ô cuối mà vẫn giữ lời chấp nhận. Nay ô cuối, bỏ lời chấp nhận, nằm trong khoá và trong `of`.
+- Máy chọn (anh gạch được): hai dòng giống hệt nhau từng chữ có chung khoá, nên tờ hỏi một lần và lời chấp nhận ghi vào cả
+  hai; hai dòng ấy nói cùng một điều.
+- Lệch khỏi đề bài 0031 (đã duyệt, không sửa ở đây): đề bài ghi chỗ của sổ lỗi lọt là `escape:<ngày> <vài chữ đầu>`; chỗ nay
+  là `escape:<ngày> <khoá>`, theo bản soát.
 
 ## Consequences
 

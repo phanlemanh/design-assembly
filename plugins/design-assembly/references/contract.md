@@ -1106,7 +1106,7 @@ words of a row of the structure ledger, and the `answered` choices of `design/bl
 commands write them there: `decide --answers`, and, at the scope gate, `structure-record --said`
 (the plugin's script and the tool's copy alike). `decide --answers` writes the owner's acceptance
 of a line of the record of escapes too (the owner's answer of 2026-12-07): `` `accepted:DAY`
-«words» `` at the end of the line's last cell, its `of` the line's day, what slipped and layer. Two more carry out words the owner said
+«words» `` at the end of the line's last cell, its `of` the whole line, the last cell without the acceptance. Two more carry out words the owner said
 elsewhere: `change`, which writes the value the owner kept into the blueprint, and `core --settle`,
 which closes a question with the reason a person gave. Each call that adds or changes words writes
 with them a file of `design/answers/` (`change` and `core --settle` one per person and day the
@@ -1116,7 +1116,7 @@ core marks, and what `core --leave` keeps of a family left (`checks.md` says whe
 
 `design/answers/<day>-<n>.json`, the day the owner answered and the next free number of that day,
 holds `n`, `by` (who answered), `on` (the day), `entries` and `mark`. Each entry has `where`, the
-place (`decision:<id>`, `waiting:<id>`, `structure:<entity>/<task>`, `escape:<day> <first words>`
+place (`decision:<id>`, `waiting:<id>`, `structure:<entity>/<task>`, `escape:<day> <key>`, the key a hash of the line without its acceptance,
 or `blueprint:<key>`), `of`, the first sixteen hexadecimal digits of the hash of what was answered
 (a row of the decisions ledger by its id, layer, kind, source and the words of its note before the
 owner's mark, the question's filed mark, the

@@ -1022,18 +1022,20 @@ Two rules about the system, and one about how it is bent on purpose.
   `` `accepted:YYYY-MM-DD` «the owner's words» ``, the owner's acceptance not to hold it, the
   words in «» directly after the mark, on a real day not later than today. A mark among the words
   of the cell, or in another cell, closes nothing, and the gate says where a closing mark stands. A
-  line with no closing mark fails, named by its day and its first words; a check or a decision that
+  line with no closing mark fails, named by its day and what slipped; a check or a decision that
   does not exist is said as such, and an acceptance needs its day and words. Since 0.131.0 an
   acceptance a branch adds or changes closes its line only where the newest file of
-  `design/answers/` for it (`escape:<day> <first words>`) holds the same day and words (see "Questions only the
+  `design/answers/` for it (`escape:<day> <key>`, the key a hash of the whole line without its acceptance) holds the same day and words (see "Questions only the
   owner answers", the owner's words); an acceptance the main branch has stands as it is. `decide
 --answers` writes an acceptance (the owner's answer of 2026-12-07): a line nothing closes, and a
   line whose acceptance no file of answers holds, is a question on its sheet, its id the line's
-  day and which line of that day it is (`escape:2026-12-01/1`); the owner answers `keep` and his
-  words, and decide ends the line's last cell with `` `accepted:DAY` «words» `` (an acceptance it
-  carried gives way) and writes the file of answers, about the line's day, what slipped and layer
-  (`of`), so a line changed under the words is asked again. An acceptance with no words, or a
-  refusal, is refused, and the line stays open. An agent that writes a file of answers with its
+  day and its key (`escape:2026-12-01/1a2b3c4d`), so a line put above it moves no id, and an id
+  read before its line changed finds nothing and is refused. Only `keep` (or `giữ`) and the owner's
+  words accept a line: decide ends the line's last cell with `` `accepted:DAY` «words» `` (an
+  acceptance it carried gives way) and writes the file of answers, about the whole line, the last
+  cell without its acceptance included (`of`), so a line changed under the words, in any cell, is
+  asked again. Any other answer, a refusal in words, a bare value or `keep` alone, is refused,
+  writes nothing, says how to write an acceptance, and the line stays open. An agent that writes a file of answers with its
   mark computed by hand is not caught (limit
   `escapes-acceptance-trusts-written-words`). The guide and adopt lay the row only
   where the record has lines and every one is already closed, and say an open line under

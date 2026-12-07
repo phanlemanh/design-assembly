@@ -7,8 +7,8 @@
 //
 // `where` is the place the words go: decision:<id> (the note of a row of the decision ledger),
 // waiting:<id> (the answer of a question of the waiting list), structure:<entity>/<task> (the
-// decided of a row of the structure ledger), escape:<day> <first words> (an acceptance in the
-// record of escapes) or blueprint:<key> (who answered a choice of the blueprint). `of` is a hash of
+// decided of a row of the structure ledger), escape:<day> <key> (an acceptance in the
+// record of escapes, its key a hash of the line without it) or blueprint:<key> (who answered a choice of the blueprint). `of` is a hash of
 // what was answered: the question's words as filed, or the row (decisionOf, structureOf). `answer` is
 // keep, refuse or other, and `said` the owner's words as said. `mark` is a hash of the other keys'
 // values with a fixed word, as the mark of what decide files to the waiting list: anyone who reads
@@ -28,7 +28,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { coreMarkOf, PINNED_CORE } from "./contract.mjs";
-import { firstWords, readSlips, SLIPS_FILE } from "./governance.mjs";
+import { readSlips, slipOf, slipPlace, SLIPS_FILE } from "./governance.mjs";
 import { lineWidth, renderJson } from "./json.mjs";
 import { LEDGER, parseLedger } from "./ledger.mjs";
 import { STRUCTURE_FOLDER, STRUCTURE_LEDGER, structureOfText } from "./screen-ledger.mjs";
@@ -232,13 +232,12 @@ export function ownerWords({ read, names }) {
   }
   // The record of escapes: the owner's acceptance not to hold a fault.
   for (const cells of readSlips(read(SLIPS_FILE))) {
-    const [date = "", what = "", layer = ""] = cells;
     const last = cells.length > 3 ? cells.at(-1) : "";
     for (const [, day, said] of last.matchAll(ACCEPTED)) {
       put({
-        where: `escape:${date} ${firstWords(what)}`,
+        where: slipPlace(cells),
         file: SLIPS_FILE,
-        of: hashOf([date, what, layer]),
+        of: slipOf(cells),
         answer: "keep",
         said,
         by: null,

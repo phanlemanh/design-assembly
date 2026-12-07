@@ -85,6 +85,9 @@ import {
   firstWords,
   readSlips,
   SLIPS_FILE,
+  slipKey,
+  slipPlace,
+  withoutAcceptance,
 } from "../templates/tools/design-assembly/governance.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { filed } from "./filed.mjs";
@@ -170,18 +173,21 @@ export function readState(root) {
 
 // The lines of the record of escapes the owner can accept on the sheet (the owner's answer of
 // 2026-12-07): a line nothing closes, and a line whose acceptance no file of answers holds, asked
-// again. Each has an id of its day and which line of that day it is, and its place in the channel.
+// again. Each has an id of its day and its key, a hash of the line without its acceptance: a line
+// put above it moves no id, and a line changed since the sheet was read has another, so the old
+// one is refused. Its place in the channel is its day and its key too. Lines the same word for word
+// share a key, and are asked once.
 function escapesToAccept(text, askAgain) {
-  const seen = new Map();
+  const asked = new Set();
   return readSlips(text).flatMap((cells) => {
     const [date = "", what = "", layer = ""] = cells;
-    const count = (seen.get(date) ?? 0) + 1;
-    seen.set(date, count);
     const last = cells.length > 3 ? cells.at(-1) : "";
-    const place = `${ESCAPE_PLACE}${date} ${firstWords(what)}`;
+    const place = slipPlace(cells);
     const again = askAgain.has(place);
-    if (!again && closingTail(last) !== null) return [];
-    return [{ id: `${ESCAPE_PLACE}${date}/${count}`, date, what, layer, place, again, count }];
+    if ((!again && closingTail(last) !== null) || asked.has(place)) return [];
+    asked.add(place);
+    const key = slipKey(cells);
+    return [{ id: `${ESCAPE_PLACE}${date}/${key}`, date, what, layer, place, again, key }];
   });
 }
 
@@ -383,7 +389,7 @@ function sheetOf({
         : `«${line.what}» (${line.date}, ${line.layer}) slipped past the checks and nothing closes it: does the owner accept not to hold it?`,
       recommendation:
         "close it with a check or a decision where one holds it; accept, with the owner's words, only what the owner chooses to live with",
-      basis: `${SLIPS_FILE}, line ${line.count} of ${line.date}`,
+      basis: `${SLIPS_FILE}, the line of ${line.date} «${firstWords(line.what)}»`,
       hard_to_undo: false,
       where: SLIPS_FILE,
       if_refused: "the line stays open: a check or a decision closes it",
@@ -951,19 +957,20 @@ function recordAnswers(root, state, answers, { by, on, only }) {
   return { files, changes, after, moved, again };
 }
 
-// The owner's words that accept a line of the record of escapes: the words after keep, or the
-// whole answer. An acceptance without them, or a refusal, is refused: the line keeps the owner's
-// words, and a line nobody accepts stays open until a check or a decision closes it.
+// The owner's words that accept a line of the record of escapes: only the words after keep (or
+// giữ). Any other answer, a refusal in words, a bare value or keep alone, is refused and writes
+// nothing: a line nobody accepts stays open until a check or a decision closes it.
+const ACCEPT_FORM = "answer «keep <words>» (or «giữ <lời>»), the owner's own words after it";
 function acceptanceWords({ id, answer, said }) {
+  const words = answer === "keep" ? String(said ?? "").trim() : "";
   if (answer === "refuse") {
     throw new Error(
-      `${id}: a line of the record of escapes is accepted or left open; a refusal writes nothing there, so leave it off the answers`,
+      `${id}: a line of the record of escapes is accepted or left open, and a refusal writes nothing there: leave it off the answers, or, to accept it, ${ACCEPT_FORM}`,
     );
   }
-  const words = String(said ?? "").trim();
   if (words === "") {
     throw new Error(
-      `${id}: an acceptance keeps the owner's words: answer keep, then the owner's words`,
+      `${id}: only an acceptance in the owner's words closes a line of the record of escapes: ${ACCEPT_FORM}; an answer that is not one writes nothing, and the line stays open`,
     );
   }
   if (/[«»|`\n]/.test(words)) {
@@ -972,34 +979,38 @@ function acceptanceWords({ id, answer, said }) {
   return words;
 }
 
-// The record of escapes with one line accepted: an acceptance it carried gives way to the new one,
-// which ends its last cell. Every other line stays as it is.
+// The record of escapes with one line accepted, found by its key (and every line the same word for
+// word with it): an acceptance it carried gives way to the new one, which ends its last cell. Every
+// other line stays as it is.
 function accepted(text, line, words, on) {
-  const lines = text.split("\n");
   const cellsOf = (row) => readSlips(`|-|\n${row}`)[0] ?? null;
-  // The lines of the table as readSlips reads them: the header and the rule under it left out.
-  const table = lines.map((row, index) => ({ row, index })).filter(({ row }) => /^\s*\|/.test(row));
-  const ofDay = table
-    .slice(1)
-    .filter(({ row }) => cellsOf(row) !== null && cellsOf(row)[0] === line.date);
-  const found = ofDay[line.count - 1];
-  if (!found) throw new Error(`${line.id}: the line cannot be found in ${SLIPS_FILE}`);
-  const raw = found.row.trimEnd();
   const mark = acceptanceMark(on, words);
+  // The lines of the table as readSlips reads them: the header and the rule under it left out.
+  const table = text
+    .split("\n")
+    .map((row, index) => ({ row, index }))
+    .filter(({ row }) => /^\s*\|/.test(row))
+    .slice(1);
+  const found = new Set(
+    table
+      .filter(({ row }) => cellsOf(row) !== null && slipKey(cellsOf(row)) === line.key)
+      .map(({ index }) => index),
+  );
+  if (found.size === 0) throw new Error(`${line.id}: the line cannot be found in ${SLIPS_FILE}`);
+  return text
+    .split("\n")
+    .map((row, index) => (found.has(index) ? withMark(row.trimEnd(), mark, cellsOf) : row))
+    .join("\n");
+}
+
+// A line of the record that ends with `mark`: a line with no cell for what was done gets one;
+// otherwise its last cell, without the acceptance it carried, ends with the mark.
+function withMark(raw, mark, cellsOf) {
+  if (cellsOf(raw).length <= 3) return `${raw} ${mark} |`;
   const end = raw.lastIndexOf("|");
-  // A line with no cell for what was done gets one; otherwise its last cell ends with the mark.
-  if (cellsOf(raw).length <= 3) {
-    lines[found.index] = `${raw} ${mark} |`;
-    return lines.join("\n");
-  }
   const start = raw.lastIndexOf("|", end - 1);
-  const kept = raw
-    .slice(start + 1, end)
-    .replace(/\s*`accepted:[^`\s]*`\s*«[^«»]*»/g, "")
-    .trim();
-  lines[found.index] =
-    `${raw.slice(0, start + 1)} ${kept === "" ? mark : `${kept} ${mark}`} ${raw.slice(end)}`;
-  return lines.join("\n");
+  const kept = withoutAcceptance(raw.slice(start + 1, end));
+  return `${raw.slice(0, start + 1)} ${kept === "" ? mark : `${kept} ${mark}`} ${raw.slice(end)}`;
 }
 
 // The answer to a choice of the blueprint asked again: keep writes who answered it now, refuse takes
