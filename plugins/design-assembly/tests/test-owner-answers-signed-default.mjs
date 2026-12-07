@@ -5,16 +5,14 @@
 // the merge commit alone, detached, with no origin/HEAD, at depth 1 and in full. A main branch that
 // holds the keys and no design/theme.json yet is the default branch all the same.
 //
-// A branch's own claim never chooses among the branches the remote has where the repository shows
-// the signed layer, a keyless branch is never taken over one that holds the keys, and a remote that
-// cannot be asked is red in a whole checkout as in a shallow one, where the signed layer shows (the
-// third review of PR 310).
+// A branch's own claim never chooses the base branch, and a remote that cannot be asked is red in a
+// whole checkout as in a shallow one, where the signed layer shows (the third review of PR 310); the
+// pull request's base branch, as the hosting service names it, is the base (the fourth review).
 //
 // The keys are throwaway ones made in the test's own folder (tests/helpers/signed-repo.mjs), and
 // the commands run with no ssh-agent.
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -29,6 +27,7 @@ import {
   DAY,
   git,
   json,
+  keepOriginHead,
   KEY,
   KEYS,
   KEYS_SIG,
@@ -42,6 +41,7 @@ import {
   THEME,
   THEME_FILE,
 } from "./helpers/signed-repo.mjs";
+import { ciSheet, pullRequests, run } from "./helpers/pull-request.mjs";
 
 const scratch = mkdtempSync(path.join(tmpdir(), "design-signed-default-"));
 after(() => {
@@ -50,12 +50,7 @@ after(() => {
 });
 
 const FIRST = `${ANSWERS}/${DAY}-1.json`;
-let folders = 0;
-const folder = (name) => path.join(scratch, `${name}-${(folders += 1)}`);
-const run = (...args) => {
-  const ran = spawnSync("git", args, { encoding: "utf8" });
-  assert.equal(ran.status, 0, `git ${args.join(" ")}: ${ran.stderr}`);
-};
+const { checkouts, hosted } = pullRequests(scratch);
 // The theme with the main branch named on every check.
 const themeNaming = (main) =>
   json({
@@ -85,73 +80,12 @@ function forgeAndNameItself(dir) {
   put(dir, THEME_FILE, themeNaming("feat"));
   commitAll(dir, "the answer, and the branch named the main branch");
 }
-// The remote as the hosting service holds it: its HEAD on the default branch `name`, and the pull
-// request's merge commit into `base` under refs/pull/1/merge.
-function hosted(dir, name, base = name) {
-  if (git(dir, "status", "--porcelain").trim() !== "") commitAll(dir, "the branch as it is pushed");
-  const bare = folder("origin.git");
-  run("clone", "--quiet", "--bare", dir, bare);
-  run("-C", bare, "symbolic-ref", "HEAD", `refs/heads/${name}`);
-  const merging = folder("merging");
-  run("clone", "--quiet", bare, merging);
-  run("-C", merging, "checkout", "--quiet", base);
-  run(
-    "-C",
-    merging,
-    "-c",
-    "user.name=Host",
-    "-c",
-    "user.email=host@example.com",
-    "merge",
-    "--quiet",
-    "--no-ff",
-    "--no-edit",
-    "origin/feat",
-  );
-  run("-C", merging, "push", "--quiet", "origin", "HEAD:refs/pull/1/merge");
-  return bare;
-}
-// The pull request as the checkout action of continuous integration makes it: the merge commit,
-// detached, no origin/HEAD; at depth 1, or with every branch fetched first.
-function pullRequest(bare, { full }) {
-  const dir = folder(full ? "ci-full" : "ci-depth-1");
-  run("init", "--quiet", dir);
-  run("-C", dir, "remote", "add", "origin", `file://${bare}`);
-  if (full) {
-    run(
-      "-C",
-      dir,
-      "fetch",
-      "--quiet",
-      "--no-tags",
-      "origin",
-      "+refs/heads/*:refs/remotes/origin/*",
-    );
-  }
-  run(
-    "-C",
-    dir,
-    "fetch",
-    "--quiet",
-    "--no-tags",
-    ...(full ? [] : ["--depth=1"]),
-    "origin",
-    "+refs/pull/1/merge:refs/remotes/pull/1/merge",
-  );
-  run("-C", dir, "checkout", "--quiet", "--force", "refs/remotes/pull/1/merge");
-  return dir;
-}
-const checkouts = (bare) => ({
-  "at depth 1": pullRequest(bare, { full: false }),
-  "in full": pullRequest(bare, { full: true }),
-});
-
 test(
   "a default branch named develop: an honest signed answer is green as a pull request is checked out",
   SIGNS,
   () => {
     const dir = onDefault("develop");
-    for (const [how, ci] of Object.entries(checkouts(hosted(dir, "develop")))) {
+    for (const [how, ci] of Object.entries(checkouts(hosted(dir, { head: "develop" })))) {
       assert.equal(sheet(ci), null, how);
     }
   },
@@ -165,7 +99,7 @@ test(
     forgeAndNameItself(dir);
     // Here git knows no default branch, and the keys are in the history: the branch names none.
     assert.match(sheet(dir) ?? "", /default branch/, "on the branch");
-    for (const [how, ci] of Object.entries(checkouts(hosted(dir, "develop")))) {
+    for (const [how, ci] of Object.entries(checkouts(hosted(dir, { head: "develop" })))) {
       assert.match(sheet(ci) ?? "", /design\/theme\.json on this branch names feat/, how);
     }
   },
@@ -187,7 +121,7 @@ test(
     forgeAndNameItself(dir);
     // On the branch it was red before; detached, as continuous integration runs, it was not.
     assert.match(sheet(dir) ?? "", /design\/theme\.json/, "on the branch");
-    for (const [how, ci] of Object.entries(checkouts(hosted(dir, "main")))) {
+    for (const [how, ci] of Object.entries(checkouts(hosted(dir, { head: "main" })))) {
       assert.match(sheet(ci) ?? "", /design\/theme\.json on this branch names feat/, how);
     }
   },
@@ -215,9 +149,22 @@ test(
     unsignedWithoutKeys(dir);
     put(dir, THEME_FILE, themeNaming("develop"));
     commitAll(dir, "an unsigned answer, the keys taken away, develop named the main branch");
-    for (const [how, ci] of Object.entries(checkouts(hosted(dir, "develop", "main")))) {
-      assert.ok(sheet(ci), `${how}: the gate takes it`);
+    for (const [how, ci] of Object.entries(
+      checkouts(hosted(dir, { head: "develop", base: "main" })),
+    )) {
+      // The pull request's base branch is main, as the hosting service says: never develop.
+      assert.ok(ciSheet(ci, "main"), `${how}: the gate takes it`);
     }
+    // Without it the base is develop, which never held the keys; main holds them, and this branch,
+    // which has main in its history, took them away: red where git has main (at depth 1 it has
+    // only the merge commit, and the pull request's base branch is what the gate reads).
+    const whole = checkouts(hosted(dir, { head: "develop", base: "main" }))["in full"];
+    assert.match(
+      ciSheet(whole, null) ?? "",
+      /develop, the default branch of origin, has never held/,
+    );
+    keepOriginHead(dir, "develop");
+    assert.match(sheet(dir) ?? "", /develop, the default branch of origin, has never held/);
   },
 );
 
@@ -237,7 +184,7 @@ test(
     git(dir, "branch", "-m", "stale", "main");
     put(dir, THEME_FILE, json(THEME));
     commitAll(dir, "an unsigned answer, the keys taken away, no main branch named");
-    for (const [how, ci] of Object.entries(checkouts(hosted(dir, "develop")))) {
+    for (const [how, ci] of Object.entries(checkouts(hosted(dir, { head: "develop" })))) {
       assert.ok(sheet(ci), `${how}, the remote reachable`);
       run(
         "-C",
@@ -245,13 +192,9 @@ test(
         "remote",
         "set-url",
         "origin",
-        `file://${path.join(scratch, "unreachable.git")}`,
+        `file://${path.join(scratch, "unreachable", "acme", "shop.git")}`,
       );
-      assert.match(
-        sheet(ci) ?? "",
-        /could not fetch the default branch/,
-        `${how}, the remote unreachable`,
-      );
+      assert.match(sheet(ci) ?? "", /could not (?:ask|fetch)/, `${how}, the remote unreachable`);
     }
   },
 );

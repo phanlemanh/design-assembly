@@ -124,8 +124,14 @@ export const QUESTION = {
 export const QUESTION_FILE = `${WAITING_FOLDER}/${QUESTION.id}.json`;
 const filed = (row) => json({ ...row, filed: filedMark(row) });
 
+// The remote's default branch as a clone keeps it, origin/HEAD, pointed at the local main so it
+// follows what the test commits there: the signed layer compares with that one branch (spec 0031),
+// and a repository with no remote and no origin/HEAD has no base the gate can tell.
+export function keepOriginHead(dir, branch = "main") {
+  git(dir, "symbolic-ref", "refs/remotes/origin/HEAD", `refs/heads/${branch}`);
+}
 // The sample of the brief on a branch of its own, with the three checks, an empty record of escapes
-// and a question asked on the main branch.
+// and a question asked on the main branch, whose default branch is main.
 export function sample(change = {}) {
   const made = branchRepository({
     [THEME_FILE]: json(THEME),
@@ -134,6 +140,7 @@ export function sample(change = {}) {
     ...change,
   });
   removals.push(made.remove);
+  keepOriginHead(made.dir);
   return made.dir;
 }
 // The owner's keys committed on the main branch as the owner writes them there.

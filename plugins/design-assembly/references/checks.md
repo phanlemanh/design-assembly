@@ -1063,7 +1063,8 @@ components, queues what they do not settle on the decision sheet, and goes on wi
 recommendation; a new kind of screen and the brand colour wait for the owner. Two rows of the
 governance layer hold this, and the guide and adopting write both. What a branch adds is read from
 git: against where the branch left the main branch (`origin/HEAD`, `main`, `master`, `origin/main`
-or `origin/master`, the first git knows), with what is not committed yet.
+or `origin/master`, the first git knows; where the signed layer shows, the one base branch below),
+with what is not committed yet.
 
 - **`decision-sheet`: the total comparison.** It fails on a judgment row the branch adds or changes
   that no person answered and no question asks. A row is answered when its note carries what the
@@ -1171,7 +1172,9 @@ or `origin/master`, the first git knows), with what is not committed yet.
   older signs; a signature, which is bound to no branch and no time, so that a signed answer of a
   branch never merged can be carried, with its signature, to another branch for the same question;
   a remote whose `HEAD` is the very branch under check (a working folder used as a remote), which
-  is then the default branch, so the branch is compared with itself;
+  is then the default branch, so the branch is compared with itself; a run with no
+  `GITHUB_BASE_REF` (a push, or a person's own machine), which compares with the default branch
+  and not with the branch a pull request goes into;
   and a branch that changes the repository's copy of the tool (limits
   `decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
   `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`,
@@ -1246,28 +1249,25 @@ or `origin/master`, the first git knows), with what is not committed yet.
   `"main": "<name>"` on either check; the remote's branch of that name (`origin/<name>`) and a local
   one are both taken where git knows them, and the base is the newer fork point, as below; the
   setup writes it on every check that compares a branch where the default branch is not `main` or
-  `master`. Since 0.132.0 the name is the one `design/theme.json` holds on the default branch,
-  never the one the branch writes. The default branch is the remote's `HEAD` as the checkout keeps
-  it (`origin/HEAD`); else, where the check may fetch, as `origin` says it (`git ls-remote --symref
-origin HEAD`), fetched where the checkout lacks it, a shallow one included; else `main` or
-  `master`, of `origin` or here. Where any of the remote's `HEAD`, `main` and `master` holds
-  `design/owner-keys`, only those that hold it may be the default branch: a keyless branch is never
-  taken over one with the keys. Otherwise a remote `HEAD` that is neither `main` nor `master` is
-  taken where the `design/theme.json` it holds names it, or, in a repository that shows no sign of
-  the signed layer, where the branch names it; otherwise the remote's `main` or `master`, for the
-  `HEAD` of a working folder used as a remote is the branch being worked on. A fetch or a question
-  to `origin` that fails fails both with what git said, in a shallow checkout, and in any checkout
-  of a repository that shows the signed layer (a remote out of reach, or one that asks for
-  credentials the checkout does not keep): set `origin/HEAD` with `git remote set-head origin
---auto` where the remote cannot be asked. Only a repository with no sign of the signed layer
-  falls back, then, to `main` or `master`. A branch whose own `design/theme.json` names another main branch than the one the default
-  branch holds, or than the default branch itself where it holds no `design/theme.json` yet (the
-  setup's first branch), fails both, whatever the branch is named and detached or not: a branch
-  never chooses what it is compared with. `HEAD`, a commit's id and revision syntax (`~`, `^`, `@`,
-  `:`) are never a main branch. Where git cannot tell the default branch at all (no `origin/HEAD`,
-  no remote that names one, no `main` or `master`), a repository that shows the signed layer (the
-  owner's keys or a signature of a file of answers here, or the keys anywhere in the history git
-  has) fails both; one that does not takes the name the branch gives, as before. Of several main branches git knows, the base is the newest place this branch left one, so
+  `master`. Since 0.132.0, in a repository that shows the signed layer (the owner's keys or a signature of a
+  file of answers here, or the keys anywhere in the history git has), the base branch is exactly
+  one ref, and no branch steers it: on continuous integration for a pull request, the pull
+  request's base branch as the hosting service names it (`GITHUB_BASE_REF`, read where `origin` is
+  the run's repository, `GITHUB_REPOSITORY`), fetched where the checkout lacks it, a shallow one
+  included; otherwise the remote's default branch, as the checkout keeps it (`origin/HEAD`) or,
+  where the check may fetch, as `origin` says it (`git ls-remote --symref origin HEAD`), fetched
+  where missing; otherwise the base is unknown and both fail, with the way out: `git remote
+set-head origin --auto`. A fetch or a question to `origin` that fails fails both with what git
+  said. The check never chooses among `main`, `master` or any branch by its name, by where this
+  branch left it or by whether it holds keys; it compares with that one ref and reads the keys at
+  its tip only. Where the tip holds no keys, the default layer applies where the base never held
+  them or where its own history shows them taken away: the owner takes his keys away only by a
+  commit of his own on the base branch, never by a branch. A base that never held
+  `design/owner-keys` while another branch git keeps holds them fails both, naming those branches
+  (a branch that brings the keys to the base with `decide --owner-key` is not counted against
+  itself). `"main"` in `design/theme.json` only names the base: where it names another branch, both
+  fail; it never chooses it. A repository with no sign of the signed layer finds its main branch
+  as before, from the name it gives or `origin/HEAD`, `main` and `master`. Of several main branches git knows, the base is the newest place this branch left one, so
   a local `main` that was not pulled does not count what was merged since as this branch's. A file
   git cannot read at the base fails both; only a file the base does not have is an absence. An
   unreadable waiting list fails both. A person's answer to a judgment is read from the note of its

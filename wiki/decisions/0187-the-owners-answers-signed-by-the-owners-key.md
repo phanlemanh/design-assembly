@@ -132,27 +132,47 @@ nhánh nào trong danh sách ấy. Bài đỏ trước ở `plugins/design-assem
   trên đĩa, hay `design/owner-keys` ở bất kỳ lịch sử nào git có) thì đỏ; repo không có dấu ấy giữ cách cũ (các bài cài
   đặt của `test-setup-other-shapes.mjs` vẫn xanh).
 
-Bản sửa ấy khai bốn chỗ lệch so với yêu cầu; bản duyệt lần ba (ở 7d5a704) xét từng chỗ:
+Bản sửa ấy còn đoán nhánh gốc từ tên nhánh (`main`, `master`, nhánh nào giữ khoá, chỗ rẽ mới nhất); bản duyệt lần ba
+(ở 7d5a704; lượt đỏ của nó ở `docs/trials/item-28-2-signed-deviations-red-run.txt`) và lần bốn (ở d30ca71) đều tìm được lỗ mới ở chính chỗ đoán ấy. Lỗ của lần bốn nặng nhất: ở một repo `main`
+thường, tác tử đẩy một nhánh tên `master` rẽ từ `main`, kèm khoá của nó hay không kèm khoá, và mọi lời đáp giả đều xanh,
+ở máy và ở CI, cả bản sao đủ lẫn nông (bài tái hiện e15); cùng loại, `HEAD` máy chủ là `develop` không khoá, khoá ở
+`master`, tác tử đẩy một `main` có khoá của nó, và thứ tự tên cho `main` thắng (e14 (i)). Cái sai là đoán, nên không vá
+tiếp mà thay bằng một luật, đã đặt trong `branchBase` và `chooseBase` của `owner-calls.mjs`, chung cho cổng, `decide` và
+`status`:
 
-- **(a) Máy chủ mà `HEAD` trỏ vào chính nhánh đang kiểm**: nhận là giới hạn (đoạn dưới).
-- **(b) `HEAD` máy chủ không phải `main`/`master` được nhận khi nhánh gọi tên nó**: mở lại lỗ (bài tái hiện e12 phần b:
-  khoá ở `main`, `HEAD` máy chủ là `develop` chưa có `design/theme.json`, nhánh bỏ khoá và ghi `"main": "develop"`, CI
-  xanh). Đã đóng: lời của nhánh không bao giờ chọn nhánh gốc khi repo có dấu lớp ký; và trong `HEAD`, `main`, `master`
-  của máy chủ, nhánh nào giữ `design/owner-keys` thì chỉ những nhánh ấy được làm nhánh mặc định, không bao giờ lấy nhánh
-  không khoá thay.
-- **(c) Bản sao đủ hỏi máy chủ hỏng thì dùng `main`/`master` có sẵn**: mở lỗ (e13: khoá ở `develop`, một `main` cũ không
-  khoá, máy chủ không hỏi được, như khi mất mạng hay repo riêng với `persist-credentials: false`; CI xanh). Đã đóng: repo
-  có dấu lớp ký thì đỏ, nói điều git nói và lối ra (`git remote set-head origin --auto`); chỉ repo không có dấu ấy mới lùi
-  về `main`/`master`.
-- **(d) Repo `develop` có khoá mà không có `origin`** thì đỏ cả với lời đáp thật: nhận là giới hạn; bản sao thật có
-  `origin/HEAD`.
+- **Nhánh gốc là đúng một ref, theo thứ tự này, ngoài ra không gì khác.** (1) Ở CI cho một pull request:
+  `GITHUB_BASE_REF`, do GitHub đặt chứ không do nhánh, chỉ đọc khi `origin` đúng là repo của lượt chạy
+  (`GITHUB_REPOSITORY`); thiếu thì lấy về, ở bản sao đủ hay nông; lấy về hỏng thì cổng đỏ. (2) Không thì nhánh mặc định
+  của máy chủ: `origin/HEAD` nếu có, không thì `git ls-remote --symref origin HEAD`, thiếu thì lấy về. (3) Không thì không
+  biết nhánh gốc.
+- **Không bao giờ chọn giữa các nhánh** theo chỗ rẽ, theo thứ tự tên hay theo nhánh nào giữ khoá: các cách ấy đã xoá.
+  Biết nhánh gốc thì chỉ so với ref ấy, và chỉ đọc khoá ở đầu ref ấy. Đầu ref không có khoá thì lớp mặc định chỉ áp khi
+  chính lịch sử của nhánh gốc cho thấy khoá đã bị gỡ (anh gỡ bằng commit thẳng trên nhánh gốc), hay chưa từng có khoá.
+- **Nhánh gốc chưa từng có khoá mà ref khác có `design/owner-keys`** thì cổng đỏ và nêu tên các ref ấy. Nhánh mang khoá
+  lên nhánh gốc (`decide --owner-key`) không bị tính là ref khác; một ref nằm trong lịch sử của nhánh đang kiểm chỉ được
+  bỏ qua khi nhánh ấy còn giữ khoá.
+- **`main` trong `design/theme.json` chỉ để đối chiếu**: gọi tên khác nhánh gốc thì đỏ, không bao giờ chọn nhánh gốc.
+- **Repo có dấu lớp ký mà không biết nhánh gốc thì đỏ**, kèm lối ra `git remote set-head origin --auto`; lời báo nói rõ
+  khoá có trong lịch sử (lớp ký, hay khoá anh đã gỡ), không còn nói «repo này ký lời đáp» khi anh đã gỡ khoá.
+- **Repo không có dấu lớp ký** (không có khoá hay `.json.sig` trên đĩa, không có khoá trong `git log --all`) giữ đúng cách
+  cũ, kể cả các bài cài đặt và «remote là thư mục làm việc đứng trên nhánh tính năng».
 
-Bài đỏ trước cho (b) và (c) nằm thêm trong `plugins/design-assembly/tests/test-owner-answers-signed-default.mjs` (bản sao
-đủ và nông), lượt đỏ ở `docs/trials/item-28-2-signed-deviations-red-run.txt`.
+Bài đỏ trước ở `plugins/design-assembly/tests/test-owner-answers-signed-base-ref.mjs`: e15 hai biến thể, e14 (i), (iii),
+(iv), `GITHUB_BASE_REF` trỏ vào nhánh có khoá trong khi `HEAD` máy chủ là nhánh khác, `GITHUB_BASE_REF` trỏ vào nhánh không
+lấy về được, và khoá anh gỡ trên nhánh gốc; mỗi ca ở nhánh và ở CI kiểu `actions/checkout`, nông và đủ, có và không có
+`GITHUB_BASE_REF`. Lượt đỏ ở `docs/trials/item-28-2-signed-one-base-red-run.txt` (7 trên 8 bài đỏ trên d30ca71; bài
+`GITHUB_BASE_REF` trỏ vào nhánh có khoá xanh sẵn, giữ làm bài canh). Bài cũ của bản sao mặc định (`develop`) đổi theo luật:
+pull request vào `main` đọc `GITHUB_BASE_REF`.
 
-Còn hở, ghi vào năm dòng giới hạn: máy chủ mà `HEAD` trỏ vào chính nhánh đang kiểm (một thư mục làm việc hay bản sao trần
-làm từ nó, như bài tái hiện e11 của bản duyệt tạo ra) thì nhánh ấy là nhánh mặc định, và được so với chính nó. Trên dịch vụ
-lưu trữ, `HEAD` là nhánh mặc định do chủ repo đặt. Với `HEAD` đặt đúng nhánh gốc, bài của e11 đỏ ở cả hai cách lấy về.
+Còn hở dưới luật này, ghi vào năm dòng giới hạn:
+
+- **(a)** Máy chủ mà `HEAD` trỏ vào chính nhánh đang kiểm (một thư mục làm việc hay bản sao trần làm từ nó, như bài tái
+  hiện e11 tạo ra), khi không có `GITHUB_BASE_REF`: nhánh ấy là nhánh mặc định, và được so với chính nó. Trên dịch vụ lưu
+  trữ, `HEAD` là nhánh mặc định do chủ repo đặt, và pull request có `GITHUB_BASE_REF`.
+- **(d)** Repo có dấu lớp ký mà git không biết nhánh gốc (không có `origin`, không có `origin/HEAD`) thì đỏ cả với lời đáp
+  thật; bản sao thật có `origin/HEAD`, và lối ra là `git remote set-head origin --auto`.
+- Lượt chạy không có `GITHUB_BASE_REF` (một lần đẩy, hay máy của một người) so với nhánh mặc định, không với nhánh mà pull
+  request sẽ vào; cổng chặn là lượt chạy của pull request.
 
 Thêm một giới hạn, không sửa mã: chữ ký không gắn với nhánh hay thời điểm. Một lời đáp đã ký thật trên một nhánh bị bỏ có
 thể chép nguyên, kèm chữ ký, sang nhánh khác cho cùng câu hỏi, và cổng xanh. Năm dòng giới hạn mức nặng ghi điều này.

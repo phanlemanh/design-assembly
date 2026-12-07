@@ -215,6 +215,8 @@ function sample(change = {}) {
     ...change,
   });
   removals.push(made.remove);
+  // The remote's default branch as a clone keeps it, following the local main (see signed-repo.mjs).
+  git(made.dir, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/heads/main");
   return made.dir;
 }
 // The sample with the owner's keys on its main branch, as the owner wrote them there, and a branch
@@ -661,6 +663,8 @@ test("in a signed repository core --settle signs the reason it writes for the ow
   put(dir, KEYS_SIG, signed(keys, KEY.owner, KEYS_SPACE));
   family.git(dir, "add", "-A");
   family.git(dir, "commit", "-q", "-m", "adopted, with the owner's keys");
+  // The base branch the signed layer reads: the default branch, as a clone keeps it.
+  family.git(dir, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/heads/main");
   family.git(dir, "checkout", "-q", "-b", "join-the-family");
   assert.equal(family.join(dir, place, list).status, 1);
   const settle = [

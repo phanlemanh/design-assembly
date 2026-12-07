@@ -1,0 +1,57 @@
+# Plan item 28.2, second pull request (PR 310), after the fourth independent review ("changes"): the red run
+# of the tests of the one base branch, on the branch's head before the fix
+# git d30ca71 (plugin 0.132.0), its plugin folder taken with git archive, with
+# tests/test-owner-answers-signed-base-ref.mjs, tests/helpers/pull-request.mjs and
+# tests/helpers/signed-repo.mjs as they now stand added (test files only); ssh-keygen of OpenSSH 10.2 here,
+# so no part was skipped; throwaway keys, no ssh-agent; command:
+# node --test plugins/design-assembly/tests/test-owner-answers-signed-base-ref.mjs
+# Each test, then for each failing one the first thing it said. Each test reads the branch first, then the
+# pull request as actions/checkout makes it (the merge commit, detached, no origin/HEAD), at depth 1 and in
+# full, with GITHUB_BASE_REF and without. A second run with the reading on the branch left out says the
+# first thing each test said on continuous integration.
+
+# e15: in a plain main repository the agent pushes a branch named master off main.
+✖ an agent's branch named master off main, with its own keys: a forged answer is red
+    on the branch: the gate takes it (the decision sheet is green, null: the agent's master was taken for
+    the base, its keys read, the answer the agent signed taken)
+    on continuous integration: at depth 1, main GITHUB_BASE_REF: green, null
+✖ an agent's branch named master off main, with no keys: a forged answer is red
+    on the branch: green, null (master, with no keys, was the base: the default layer, an unsigned answer)
+    on continuous integration: at depth 1, main GITHUB_BASE_REF: green, null
+
+# e14 (i), (iii), (iv): the owner's keys on one branch, the agent's own main or master with its keys.
+✖ the default branch develop without keys, the keys on master, the agent's main: an answer the agent signed is red
+    on the branch: green, null; on continuous integration: at depth 1, master GITHUB_BASE_REF: green, null
+✖ the default branch main with the keys, the agent's master: an answer the agent signed is red
+    on the branch: green, null; on continuous integration: at depth 1, main GITHUB_BASE_REF: green, null
+✖ the default branch develop without keys, the keys on main, the agent's master: an answer the agent signed is red
+    on the branch: green, null; on continuous integration: at depth 1, main GITHUB_BASE_REF: green, null
+
+# GITHUB_BASE_REF on the keyed branch while the remote's HEAD is another: green on d30ca71 already (the
+# keyed master was preferred), kept as the guard that the pull request's base is read.
+✔ GITHUB_BASE_REF on the keyed branch while the remote's HEAD is another: it is the base, at depth 1 and in full
+
+# e16: keys the owner took away by a commit on main; then git cannot tell the base branch.
+✖ keys the owner took away by a commit on the base: the default layer, and a base unknown says so
+    green where git cannot tell the base branch (''), where it should be red and say the keys are in the
+    history, with git remote set-head origin --auto
+
+# GITHUB_BASE_REF naming a branch that cannot be fetched.
+✖ GITHUB_BASE_REF naming a branch that cannot be fetched is red, at depth 1 and in full
+    at depth 1: green ('') where the fetch of release fails
+
+tests 8, pass 1, fail 7
+
+# The same d30ca71 with tests/test-owner-answers-signed-default.mjs as it now stands: its fourth test also
+# reads, with no GITHUB_BASE_REF, that develop, the remote's default branch, never held the keys that main
+# holds and the branch took away. On d30ca71 that case was red with another reason (design/theme.json on
+# this branch names develop ... the default branch (origin/main) names none): main was taken for the base by
+# its keys, which the one base branch no longer does.
+✔ a default branch named develop: an honest signed answer is green as a pull request is checked out
+✔ a default branch named develop: a branch that names itself the main branch is red, here and as a pull request
+✔ a main branch with the keys and no design/theme.json yet: a branch that names itself is red, detached too
+✖ the keys on main, the remote's HEAD on develop with no theme: a branch that names develop and drops the keys is red
+    did not match /develop, the default branch of origin, has never held/
+✔ the keys on develop, a stale main without them: where the remote cannot be asked, the gate is red, whole or shallow
+
+tests 5, pass 4, fail 1
