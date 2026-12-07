@@ -63,3 +63,17 @@ tests/test-core-blocks.mjs (one new test, the scenario the first fix moved away 
   owner answers through decide
   The gate is red at decision:source-color, as it should be; then decide refuses: «source-color was answered by Ana
   Reyes on 2026-11-25; this command does not change a recorded answer. Nothing was written»
+
+# The third review (approve with fixes): the red run of its one test, on git aa27eba before the fix; from
+# plugins/design-assembly: node --test --test-name-pattern "names a way out" tests/test-owner-answers-channel.mjs
+
+tests/test-owner-answers-channel.mjs (one new test, the five places in one run)
+✖ the red message of words by hand names a way out that takes the answer, at each of the five places
+  - decision:terms: still red after the way out: the owner keeps the words the agent wrote, decide writes the same
+    note again and no file of answers, since nothing changed
+  - waiting:pattern-board: pattern-board is not asked again on decide's sheet (decide --answers refuses: «… does not
+    change a recorded answer»)
+  - escape:2026-12-01 A list lost its empty state: the message names no way out (it sends to decide --answers, which
+    writes no acceptance)
+  - blueprint:source_color: blueprint:source_color is not asked again on decide's sheet
+  structure:Order/view already has its way out: structure-record --said writes the row's words again and the file.

@@ -163,6 +163,73 @@ test("an answer the agent wrote is refused: at each of the five places, by its p
   }
 });
 
+// The way out each place's red message names, taken: where decide is named, the words are a
+// question on its sheet again and its answer is taken; at the record of escapes no command writes
+// an acceptance, so the way out is to take the words away.
+const WAY_OUT = {
+  "decision:terms": { says: /decide --answers/, asked: "terms" },
+  "waiting:pattern-board": { says: /decide --answers/, asked: "pattern-board" },
+  "blueprint:source_color": { says: /decide --answers/, asked: "blueprint:source_color" },
+  "structure:Order/view": {
+    says: /structure-record --said/,
+    take: (dir) =>
+      node(
+        RECORD,
+        "--target",
+        dir,
+        "--entity",
+        "Order",
+        "--task",
+        "view",
+        "--surface",
+        "page",
+        "--mode",
+        "read",
+        "--said",
+        "a page, as drawn",
+        "--on",
+        DAY,
+      ),
+  },
+  "escape:2026-12-01 A list lost its empty state": {
+    says: /take the acceptance away/,
+    take: (dir) => {
+      put(dir, ESCAPES, TABLE);
+      return { status: 0, stderr: "" };
+    },
+  },
+};
+
+// What goes wrong at one place on the way out, or null.
+function wayOutProblem(where, write) {
+  const dir = sample();
+  write(dir);
+  const red = sheet(dir) ?? "";
+  const line = red.split("\n").find((item) => item.includes(`(${where})`)) ?? red;
+  const way = WAY_OUT[where];
+  if (!way.says.test(line)) return `the message names no way out: ${line}`;
+  let ran;
+  if (way.asked) {
+    const shown = JSON.parse(decide(dir, "--json").stdout);
+    const asked = shown.questions.find((item) => item.id === way.asked);
+    if (asked?.asked_again !== true) return `${way.asked} is not asked again on decide's sheet`;
+    ran = answer(dir, [`${way.asked} keep`]);
+  } else {
+    ran = way.take(dir);
+  }
+  if (ran.status === 2) return `the way out refuses: ${ran.stderr.trim()}`;
+  const after = sheet(dir);
+  return after === null ? null : `still red after the way out: ${after}`;
+}
+
+test("the red message of words by hand names a way out that takes the answer, at each of the five places", () => {
+  const problems = Object.entries(BY_HAND)
+    .map(([where, write]) => [where, wayOutProblem(where, write)])
+    .filter(([, problem]) => problem !== null)
+    .map(([where, problem]) => `${where}: ${problem}`);
+  assert.deepEqual(problems, []);
+});
+
 test("an answer the agent wrote is refused: a file of answers with a wrong mark, or changed after decide wrote it", async () => {
   const { hashOf } = await channel();
   // Written by hand: the words, and a file of answers whose mark is not the plugin's.
