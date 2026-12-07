@@ -189,9 +189,10 @@ const pluginAt = (lab, tag, notes) => {
 // main branch then holds no key, so it runs the default layer, and nobody writes keys for a copy
 // thrown away. They go in the commit the copy starts from, never on the branch a builder works on.
 const OWNER_KEYS = /(^|\/)design\/owner-keys(\.sig)?$/;
+// Read with -z, so a path outside ASCII comes as it is, never quoted (review of PR 312).
 const ownerKeysIn = (dir) =>
-  git(dir, "ls-files")
-    .split("\n")
+  git(dir, "ls-files", "-z")
+    .split("\0")
     .filter((file) => OWNER_KEYS.test(file));
 
 const startRepository = (dir) => {

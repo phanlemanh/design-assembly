@@ -7,6 +7,8 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-07 — Mục 28.2, PR 3 sau lượt soát độc lập («changes»): phép kiểm của mỗi lượt đo là một hàm nhận gốc của kho, có bài kiểm chạy `--check --root`; lời chấm mà `main` chưa có đi qua kênh dù ghi ngày nào; `of` gắn lượt đo và bảng nhãn, mỗi lời anh đúng một lời chấm dưới mỗi nhãn; tệp lời chấm đã gộp không được sửa hay xoá; bản sao bỏ khoá ở cả đường dẫn ngoài ASCII — [0188](decisions/0188-the-scoreboard-reads-the-owners-verdicts-through-the-answers-channel.md), [lượt đỏ](../docs/trials/item-28-2-scoreboard-review-tests-red-run.txt).
+
 - 2026-12-07 — Mục 28.2, PR 3 (công cụ của kho, không đổi plugin): tờ điểm đọc lời chấm kín M2 của lượt đo mới (ngày từ 2026-12-07) qua một tệp lời đáp có dấu cho cả tờ chấm, viết bằng `tools/scoreboard_verdicts.mjs` và xét bằng `judgeAnswers` của plugin; bản sao của ca bỏ `design/owner-keys` trong commit gốc của nó — [0188](decisions/0188-the-scoreboard-reads-the-owners-verdicts-through-the-answers-channel.md), [lượt đỏ](../docs/trials/item-28-2-scoreboard-tests-red-run.txt).
 
 - 2026-12-07 — Plugin 0.131.0 sau bản soát ở 4788910 của PR 309: mỗi dòng sổ lỗi lọt được so riêng với lời đáp (cả lời và `of`), lời chấp nhận cho các dòng giống hệt giữ số dòng anh thấy (`count` trong tệp lời đáp, tờ câu hỏi nói một lời ghi mấy dòng, dòng thêm sau bị hỏi lại); đề bài 0031 sửa tại chỗ chỗ của sổ lỗi lọt và `of` như đã dựng — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt).

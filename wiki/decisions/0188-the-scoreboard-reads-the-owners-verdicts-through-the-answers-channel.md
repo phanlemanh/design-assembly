@@ -6,6 +6,7 @@ links:
   - wiki/decisions/0186-the-owners-answers-go-through-their-channel.md
   - docs/scoreboard/blind-verdicts.md
   - docs/trials/item-28-2-scoreboard-tests-red-run.txt
+  - docs/trials/item-28-2-scoreboard-review-tests-red-run.txt
 sources:
   - tools/scoreboard_verdicts.mjs
   - tools/scoreboard_run.mjs
@@ -37,21 +38,25 @@ muốn lời chấm của một lượt đo mới là một tệp lời đáp c�
 
 **Lời chấm đi qua kênh** (tiêu chí 10). Mỗi tờ chấm là một tệp
 `docs/scoreboard/verdicts/<id lượt đo>/<ngày>-<n>.json`, đúng khuôn tệp lời đáp của plugin: `n`, `by`, `on`, `entries`,
-`mark`. Mỗi màn là một entry: `where` là `waiting:<màn>`, `of` là mã băm câu hỏi của màn (`--question`), `answer` là
-`other`, `said` là lời anh nguyên văn. Dấu tính bằng `answersMark` của plugin. `make scoreboard-check` (qua
+`mark`. Mỗi màn là một entry: `where` là `waiting:<màn>`, `of` là mã băm của id lượt đo, dấu bảng nhãn đã niêm
+(`labels_hash`) và câu hỏi của màn (`--question`), `answer` là `other`, `said` là lời anh nguyên văn. Dấu tính bằng `answersMark` của plugin. `make scoreboard-check` (qua
 `node tools/scoreboard_run.mjs --check`) đọc thư mục ấy bằng `judgeAnswers` của plugin (`answers.mjs`), chỗ duy nhất đọc lời
-anh: tệp viết tay hay sửa sau là đỏ, hai tệp cùng ngày và số là đỏ. Rồi mỗi lời chấm mới phải khớp một entry (cùng màn, câu,
-ngày, lời), và mỗi entry phải có trong ít nhất một lời chấm: bỏ một lời hay sửa một chữ của anh (kể cả sửa chữ hoa «CHọn»)
-đều đỏ. Mã ở [`tools/scoreboard_verdicts.mjs`](../../tools/scoreboard_verdicts.mjs).
+anh: tệp viết tay hay sửa sau là đỏ, hai tệp cùng ngày và số là đỏ, và tệp mà `main` đã có thì không được sửa hay xoá. Rồi mỗi
+lời chấm mới phải khớp một entry (cùng màn, câu, ngày, lời, cùng lượt đo và bảng nhãn), và mỗi entry là đúng một lời chấm dưới
+mỗi nhãn A, B của màn: bỏ một lời, đếm một lời hai lần dưới một nhãn, bỏ một nhãn, chép tờ của lượt đo khác, hay sửa một chữ của
+anh (kể cả sửa chữ hoa «CHọn») đều đỏ. Mã ở [`tools/scoreboard_verdicts.mjs`](../../tools/scoreboard_verdicts.mjs).
 
 Bốn điều máy chọn, khai ra ở đây (anh gạch được):
 
-- **Lượt đo mới nhận ra bằng ngày nó mang, không bằng đồng hồ.** Một lời chấm đọc qua kênh khi `on` của nó, hay `day` của
-  lượt đo, là 2026-12-07 trở đi: ngày PR 309 (plugin 0.131.0, kênh lời đáp) vào `main`. Sáu lượt đo đã có (lời chấm muộn nhất
-  2026-12-05) giữ như cũ và xanh. Không chọn `plugin_version`, vì lượt đo có thể đo một bản plugin cũ để so; không chọn thêm
-  `method_version`, vì một lượt đo mới chọn cách đo cũ là thoát được. Lùi ngày để thoát thì phép kiểm niêm phong đã có bắt: commit
-  niêm mang ngày không muộn hơn lời chấm đầu. Lối hở còn lại: một lượt đo cũ chưa xong mà nhận thêm lời chấm ghi lùi về trước
-  2026-12-07.
+- **Lời chấm mới nhận ra bằng điều nhánh gốc đã có, và bằng ngày nó mang; không bằng đồng hồ.** Một lời chấm đọc qua kênh
+  khi tệp lượt đo ấy trên `origin/main` không có nó (thêm hay đổi trên nhánh), dù nó ghi ngày nào; và khi `on` của nó, hay
+  `day` của lượt đo, là 2026-12-07 trở đi: ngày PR 309 (plugin 0.131.0, kênh lời đáp) vào `main`. Luật ngày giữ lời chấm mới
+  sau khi đã gộp; luật nhánh gốc chặn lùi ngày. Sáu lượt đo đã có (lời chấm muộn nhất 2026-12-05, đều đã ở `main`) giữ như cũ
+  và xanh. Không chọn `plugin_version`, vì lượt đo có thể đo một bản plugin cũ để so; không chọn thêm `method_version`, vì một
+  lượt đo mới chọn cách đo cũ là thoát được. **Sửa sau lượt soát PR 312:** bản đầu nói phép kiểm niêm phong bắt việc lùi ngày;
+  sai: commit niêm mang ngày do người viết commit đặt (`GIT_COMMITTER_DATE`), và một lượt đo cũ chưa xong nhận thêm lời chấm ghi
+  ngày 2026-12-06 thì không gì bắt. Nay cả hai đỏ vì nhánh gốc không có lời chấm ấy. Ở nơi git không biết `origin/main`, chỉ
+  luật ngày áp dụng (CI lấy đủ lịch sử, `fetch-depth: 0`).
 - **Chỗ của lời là `waiting:<màn>`.** Plugin chỉ nhận năm chỗ (`decision`, `waiting`, `structure`, `escape`, `blueprint`), và
   thêm chỗ `verdict:` là đổi plugin. Câu hỏi của tờ chấm là câu chờ anh, nên `waiting:` đúng nghĩa trong thư mục của lượt đo;
   thư mục ấy không phải hàng chờ `design/waiting/` của kho này, và cổng của plugin không đọc nó.
@@ -62,25 +67,32 @@ Bốn điều máy chọn, khai ra ở đây (anh gạch được):
   «màn lời». Như `decide --answers`, công cụ từ chối và không viết gì khi thiếu tệp lời, tệp không có lời nào, một dòng chỉ có
   màn mà không lời, màn không thuộc lượt đo, một màn hai lần, thiếu `--by`, ngày sai, hay lượt đo đã xong; nó không bao giờ viết
   đè một tệp có sẵn.
-- **Mỗi tờ một tệp.** Lượt sửa thứ hai (M2 đếm lượt) là một tờ mới, một tệp mới cùng ngày thì `n` tăng. Lời chấm của tệp lượt
-  đo vẫn do người chuyển lời ghi, kèm nhãn A, B và nhận hay chưa; phép kiểm so chữ, ngày, câu, không đọc nghĩa.
+- **Mỗi tờ một tệp.** Lượt sửa thứ hai (M2 đếm lượt) là một tờ mới, một tệp mới cùng ngày thì `n` tăng; mỗi lời anh trên tờ
+  sau cũng cần lời chấm dưới cả hai nhãn, kể cả nhãn đã nhận ở lượt trước (M2 đọc lần nhận đầu, nên lời chấm thêm ấy không đổi
+  số). Lời chấm của tệp lượt đo vẫn do người chuyển lời ghi, kèm nhãn A, B và nhận hay chưa; phép kiểm so chữ, ngày, câu, không
+  đọc nghĩa. Công cụ từ chối lượt đo chưa niêm bảng nhãn, vì `of` cần dấu ấy.
 
 **Lớp ký đi qua cùng hàm.** Công cụ gọi `judgeAnswers({ base, now })` với hai bộ đọc cùng đọc kho này (nhánh `origin/main`
-khi git biết nó, không thì đĩa), trừ thư mục `design/answers/`: bộ đọc «nhánh gốc» không có tệp nào, bộ đọc «bây giờ» thấy thư
-mục lời chấm của lượt đo. Mỗi tệp lời chấm vì thế được xét như tệp một nhánh thêm. Ở PR 310, `judgeAnswers` không có `keys` thì
+khi git biết nó, không thì đĩa), trừ thư mục `design/answers/`: bộ đọc «nhánh gốc» thấy thư mục lời chấm của lượt đo như
+`origin/main` có, bộ đọc «bây giờ» thấy nó như trên đĩa. Nên tệp mà `main` đã có thì không được sửa hay xoá, và tệp nhánh thêm
+được xét dấu (sửa sau lượt soát PR 312: bản đầu cho nhánh gốc không có tệp nào, nên sửa rồi tính lại dấu một tệp đã gộp, hay xoá
+nó cùng các lời chấm, vẫn xanh). Ở PR 310, `judgeAnswers` không có `keys` thì
 đọc `design/owner-keys` qua bộ đọc nhánh gốc: khi kho này ghi khoá lên `main`, tệp lời chấm không chữ ký sẽ đỏ, không sửa gì ở
 đây. Còn thiếu: công cụ viết chưa ký; ngày kho này bật lớp ký, nó phải ký qua `channelWrites` của PR 310 (việc sau, đã ghi ở mô
 tả PR).
 
 **Bản sao không mang khoá** (M9). `tools/scoreboard_case_copies.mjs` bỏ mọi `design/owner-keys` và `design/owner-keys.sig`
-(cạnh bất kỳ thư mục `design/` nào) ngay trong commit gốc của bản sao: với sàn dựng mới, trong commit «start»; với repo thật,
+(cạnh bất kỳ thư mục `design/` nào, kể cả tên thư mục ngoài ASCII như `gói/`, đọc bằng `git ls-files -z` sau lượt soát PR 312)
+ngay trong commit gốc của bản sao: với sàn dựng mới, trong commit «start»; với repo thật,
 trong một commit trên đúng commit bộ ca đọc, ghi ngày của commit ấy nên hai bản P và C có cùng một gốc. Commit ấy là `base` của
 mỗi bản sao, nơi mọi phép đếm của lượt dựng bắt đầu, nên nó không nằm trên nhánh chạy; `copies.json` vẫn ghi `commit` là commit
 bộ ca đọc. Repo không có khoá thì không có commit nào thêm, như trước.
 
 Thử tay trên kho này (không commit): chép lượt đo 2026-12-05-rerun-268 thành một lượt ngày 2026-12-08, `--check` nói 16 lời
 chấm không có lời đáp nào giữ; viết tệp lời bằng công cụ thì không còn dòng nào của kênh; sửa «CHọn cả 2» thành «Chọn cả 2» ở
-lượt đo thì đỏ ba dòng (hai lời chấm, một lời đáp không lời chấm nào mang).
+lượt đo thì đỏ ba dòng (hai lời chấm, một lời đáp không lời chấm nào mang). Sau lượt soát PR 312, bài kiểm chạy đúng lối ấy:
+`node tools/scoreboard_run.mjs --check --root <bản chép>` trên một bản chép của tờ điểm có thêm một lượt đo mới; phép kiểm của
+mỗi lượt đo là một hàm nhận gốc của kho (`runProblems`), và bỏ dòng gọi kênh trong hàm ấy làm bài kiểm đỏ.
 
 ## Consequences
 

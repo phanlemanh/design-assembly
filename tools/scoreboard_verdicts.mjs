@@ -7,11 +7,13 @@
 //     written as one file of answers for the whole sheet:
 //     docs/scoreboard/verdicts/<run id>/<day>-<n>.json, marked as the plugin marks the owner's answers
 //
-// A verdict given on CHANNEL_DAY or after, or of a run whose day is, is read only through such a
-// file: its screen, day and words must be the owner's answer on that screen's question in one of the
-// run's files, and each answer there must be in a verdict. The files are judged by the plugin's own
-// judgeAnswers (answers.mjs), the one place that reads the owner's answers: a file written by hand or
-// changed after is red, and where this repository's main branch holds the owner's keys (the signed
+// A verdict given on CHANNEL_DAY or after, or of a run whose day is, and any verdict the run's file on
+// the main branch does not hold, is read only through such a file: its screen, day and words must be
+// the owner's answer on that screen's question, of this run under its sealed labels, in one of the
+// run's files; and each answer there is one verdict under each label of its screen. The files are
+// judged by the plugin's own judgeAnswers (answers.mjs), the one place that reads the owner's
+// answers: a file written by hand or changed after is red, a file the main branch holds is never
+// changed or taken away, and where this repository's main branch holds the owner's keys (the signed
 // layer), the same function asks for their signature. Verdicts given before stay as they were read.
 // What the channel does not hold: which label the words take (accepted) is read from the words by the
 // person who passes them on, and an agent that runs this tool in the owner's name is not stopped (the
@@ -50,59 +52,89 @@ const WAY_IN = "verdicts come in only through node tools/scoreboard_verdicts.mjs
 export const verdictQuestion = (screenId) =>
   `Màn ${screenId}: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?`;
 
-// A verdict read through the channel: given on the channel's day or after, or of a run whose day is.
-const throughChannel = (run, verdict) =>
+// The labels of a judged screen: each answer of the owner on it is one verdict under each (finding 4
+// of the review of PR 312).
+const LABELS = ["A", "B"];
+
+// What an answer is about: the question, of this run, under the labels sealed for it. An answer of
+// another run, or of the same run with its labels sealed again, is about something else.
+export const aboutOf = (run, question) =>
+  hashOf({
+    run: run?.id ?? null,
+    labels_hash: run?.labels_hash ?? null,
+    question: question ?? null,
+  });
+
+// A verdict read on its date: given on the channel's day or after, or of a run whose day is.
+const datedSince = (run, verdict) =>
   String(run?.day ?? "") >= CHANNEL_DAY || String(verdict?.on ?? "") >= CHANNEL_DAY;
 
 const folderOf = (run) => `${VERDICTS_FOLDER}/${run.id}`;
 
-// This repository as the gate reads it: the main branch where git knows it, else the disk. The
-// owner's keys, when there are any, come from it.
-const repositoryReader = (root) => {
-  const main = spawnSync("git", ["-C", root, "rev-parse", "--verify", "--quiet", "origin/main"], {
-    encoding: "utf8",
-  });
+// This repository's main branch, as the gate reads it, where git knows origin/main: a file's text
+// there, or null; and the names of a folder's files there.
+const mainBranch = (root) => {
+  const call = (...args) => spawnSync("git", ["-C", root, ...args], { encoding: "utf8" });
+  const known = call("rev-parse", "--verify", "--quiet", "origin/main").status === 0;
   const cache = new Map();
-  return (file) => {
+  const show = (file) => {
+    if (!known) return null;
     if (!cache.has(file)) {
-      const shown =
-        main.status === 0
-          ? spawnSync("git", ["-C", root, "show", `origin/main:${file}`], { encoding: "utf8" })
-          : null;
-      const onDisk = path.join(root, file);
-      cache.set(
-        file,
-        shown?.status === 0
-          ? shown.stdout
-          : !shown && existsSync(onDisk) && statSync(onDisk).isFile()
-            ? readFileSync(onDisk, "utf8")
-            : null,
-      );
+      const shown = call("show", `origin/main:${file}`);
+      cache.set(file, shown.status === 0 ? shown.stdout : null);
     }
     return cache.get(file);
   };
+  const list = (folder) => {
+    if (!known) return [];
+    const listed = call("ls-tree", "-z", "--name-only", "origin/main", `${folder}/`);
+    if (listed.status !== 0) return [];
+    return listed.stdout
+      .split("\0")
+      .filter(Boolean)
+      .map((file) => path.posix.basename(file))
+      .sort();
+  };
+  return { known, show, list };
 };
 
-// Readers as judgeAnswers takes them: both see this repository the same, and the run's folder of
-// verdicts as the folder of answers; the main branch side holds none of its files, so each is judged
-// as a file a branch adds (its mark, and its signature where the keys ask for one).
-const channelReaders = (root, run, readRepository) => {
-  const folder = path.join(root, folderOf(run));
-  const listed = existsSync(folder) ? readdirSync(folder).sort() : [];
+// The rest of this repository, the same on both sides: the main branch where git knows it, else the
+// disk. The owner's keys, when there are any, come from it.
+const repositoryReader = (root, main) => (file) => {
+  if (main.known) return main.show(file);
+  const onDisk = path.join(root, file);
+  return existsSync(onDisk) && statSync(onDisk).isFile() ? readFileSync(onDisk, "utf8") : null;
+};
+
+// Readers as judgeAnswers takes them, the run's folder of verdicts standing for the folder of answers:
+// on the main branch side, the folder as origin/main holds it; on this side, as it is on the disk. So
+// a file the main branch holds is never changed or taken away, and a file a branch adds is judged
+// with its mark (and its signature, where the owner's keys ask for one), as the plugin judges the
+// owner's answers (finding 5 of the review of PR 312).
+const channelReaders = (root, run, main) => {
+  const folder = folderOf(run);
+  const onDisk = path.join(root, folder);
+  const listed = existsSync(onDisk) ? readdirSync(onDisk).sort() : [];
+  const held = main.list(folder);
+  const repository = repositoryReader(root, main);
   const inFolder = (file) => file.startsWith(`${ANSWERS_FOLDER}/`);
+  const named = (file) => file.slice(ANSWERS_FOLDER.length + 1);
   const read = (file) => {
-    if (!inFolder(file)) return readRepository(file);
-    const at = path.join(folder, file.slice(ANSWERS_FOLDER.length + 1));
+    if (!inFolder(file)) return repository(file);
+    const at = path.join(onDisk, named(file));
     return existsSync(at) ? readFileSync(at, "utf8") : null;
   };
+  const readMain = (file) =>
+    inFolder(file) ? main.show(`${folder}/${named(file)}`) : repository(file);
   return {
     listed,
-    base: { read: (file) => (inFolder(file) ? null : read(file)), names: () => [] },
+    held,
+    base: { read: readMain, names: (name) => (name === ANSWERS_FOLDER ? held : []) },
     now: { read, names: (name) => (name === ANSWERS_FOLDER ? listed : []) },
   };
 };
 
-// The answers of the run's files that are taken, each with its day and file.
+// The answers of the run's files on the disk that are taken, each with its day and file.
 const answersOf = (root, run, listed) =>
   listed
     .filter((name) => NAME.test(name))
@@ -113,36 +145,77 @@ const answersOf = (root, run, listed) =>
       return file.data.entries.map((entry) => ({ ...entry, on: file.data.on, name }));
     });
 
-const holds = (answer, verdict) =>
+const holds = (run, answer, verdict) =>
   answer.where === `${PLACE}${verdict.screen}` &&
-  answer.of === hashOf(verdict.question ?? null) &&
+  answer.of === aboutOf(run, verdict.question) &&
   answer.on === verdict.on &&
   (answer.said ?? null) === (verdict.words ?? null);
 
+// The verdicts read through the channel: those given since its day, and every verdict the run's file
+// on the main branch does not hold, whatever its day (finding 3 of the review of PR 312). Where git
+// does not know the main branch, the day alone says.
+// The verdicts of the run's file on the main branch: none where it has no such file, or one that
+// cannot be read.
+const verdictsOnMain = (file, main) => {
+  const before = main.known ? main.show(file) : null;
+  if (before === null) return [];
+  try {
+    return JSON.parse(before).verdicts ?? [];
+  } catch {
+    return [];
+  }
+};
+const throughChannel = (run, file, main) => {
+  const left = verdictsOnMain(file, main).map(hashOf);
+  return (run?.verdicts ?? []).filter((verdict) => {
+    const at = left.indexOf(hashOf(verdict));
+    if (at >= 0) left.splice(at, 1);
+    return datedSince(run, verdict) || (main.known && at < 0);
+  });
+};
+
+// Each answer is one verdict under each label of its screen: none left out, none counted twice.
+const labelProblems = (run, answers, verdicts, folder) =>
+  answers.flatMap((answer) => {
+    const screen = answer.where.startsWith(PLACE) ? answer.where.slice(PLACE.length) : answer.where;
+    const at = `${folder}/${answer.name} (${answer.on}, «${answer.said}»)`;
+    return LABELS.flatMap((label) => {
+      const under = verdicts.filter(
+        (verdict) => verdict.label === label && holds(run, answer, verdict),
+      ).length;
+      if (under === 1) return [];
+      return [
+        under === 0
+          ? `${run.id}: the owner's answer on ${screen} in ${at} has no verdict under ${screen} ${label}: each label of a judged screen takes its verdict, and a verdict is never left out or changed`
+          : `${run.id}: the verdicts on ${screen} ${label} count the owner's answer in ${at} ${under === 2 ? "twice" : `${under} times`}: one answer is one verdict per label`,
+      ];
+    });
+  });
+
 // What is wrong with the verdicts of one run, as read through the channel; none for a run whose
-// verdicts all came before it and that has no file of verdicts.
-export function verdictChannelProblems(root, run, { read = repositoryReader(root) } = {}) {
-  const given = (run?.verdicts ?? []).filter((verdict) => throughChannel(run, verdict));
-  const { listed, base, now } = channelReaders(root, run, read);
-  if (given.length === 0 && listed.length === 0) return [];
+// verdicts all came before it and that has no file of verdicts, here or on the main branch. `file`
+// is the run file's path in the repository.
+export function verdictChannelProblems(
+  root,
+  run,
+  { file = `docs/scoreboard/runs/${run?.id}.json` } = {},
+) {
+  const main = mainBranch(root);
+  const given = throughChannel(run, file, main);
+  const { listed, held, base, now } = channelReaders(root, run, main);
+  if (given.length === 0 && listed.length === 0 && held.length === 0) return [];
   const folder = folderOf(run);
   const found = judgeAnswers({ base, now }).problems.map(
     (line) => `${run.id}: ${line.replaceAll(`${ANSWERS_FOLDER}/`, `${folder}/`)}`,
   );
   const answers = answersOf(root, run, listed);
   for (const verdict of given) {
-    if (answers.some((answer) => holds(answer, verdict))) continue;
+    if (answers.some((answer) => holds(run, answer, verdict))) continue;
     found.push(
       `${run.id}: the verdict on ${verdict.screen} ${verdict.label} (${verdict.on}, «${verdict.words}») is held by no answer of the owner in ${folder}/: ${WAY_IN}`,
     );
   }
-  for (const answer of answers) {
-    if (given.some((verdict) => holds(answer, verdict))) continue;
-    const screen = answer.where.startsWith(PLACE) ? answer.where.slice(PLACE.length) : answer.where;
-    found.push(
-      `${run.id}: the owner's answer on ${screen} in ${folder}/${answer.name} (${answer.on}, «${answer.said}») is in no verdict of the run: a verdict is never left out or changed`,
-    );
-  }
+  found.push(...labelProblems(run, answers, run?.verdicts ?? [], folder));
   return found;
 }
 
@@ -180,7 +253,7 @@ const sheetFile = (root, run, { answers, by, on }) => {
   const n = taken.length === 0 ? 1 : Math.max(...taken) + 1;
   const entries = answers.map(({ screen, words }) => ({
     where: `${PLACE}${screen}`,
-    of: hashOf(verdictQuestion(screen)),
+    of: aboutOf(run, verdictQuestion(screen)),
     answer: "other",
     said: words,
   }));
@@ -201,6 +274,8 @@ export function writeVerdictAnswers({ root = ROOT, runFile, answers, by, on, dry
   if (!DAY.test(String(on ?? ""))) throw refused(`--on takes a day written YYYY-MM-DD, not ${on}`);
   const run = JSON.parse(readFileSync(runFile, "utf8"));
   if (run.finished === true) throw refused(`${run.id} is finished: a later run adds a file`);
+  if (typeof run.labels_hash !== "string" || run.labels_hash === "")
+    throw refused(`${run.id} has no sealed labels: seal the labels before the first verdict`);
   const screens = judgedOf(run).map((screen) => screen.id);
   const sheet = parseSheet(readFileSync(answers, "utf8"), screens);
   const written = sheetFile(root, run, { answers: sheet, by: who, on });
