@@ -117,3 +117,17 @@ tests/test-owner-answers-channel.mjs (one new test)
 ✖ two lines the same word for word are asked once, and one acceptance closes both
   the sheet asks the same id twice (2 !== 1); an acceptance would write only the first line, and the second could
   never be closed through decide
+
+# The review at 4788910 («approve with fixes»): identical lines. The red run of its tests, on git 7f74835 before the
+# fix; from plugins/design-assembly: node --test --test-name-pattern "record of escapes|last cell|same words|word for
+# word|lines the owner saw|stays with its line|keep and the owner" tests/test-owner-answers-channel.mjs (6 pass, 3 fail)
+
+tests/test-owner-answers-channel.mjs (two new tests, one more assertion; three tests now pin the exact key, and pass)
+✖ two lines the same word for word are asked once, and one acceptance closes both
+  (changed) the question says nothing of how many lines one answer writes, and the file of answers holds no count
+✖ each of two lines the same word for word is held by the answer: words changed by hand on one of them are red
+  the upper line's words changed by hand to «owner said it is fine forever»: the sheet stays green, since only the
+  lower line is judged
+✖ one acceptance holds the lines the owner saw: a copy of an accepted line is asked again, and the sheet says how
+  many lines one answer writes
+  a third line copied from an accepted one, its acceptance with it: the sheet stays green

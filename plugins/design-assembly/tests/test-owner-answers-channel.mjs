@@ -9,6 +9,7 @@
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { execPath } from "node:process";
@@ -172,6 +173,14 @@ const escapeId = (dir, what) =>
     (item) => item.source === "escapes" && item.question.includes(`«${what}»`),
   )?.id ?? null;
 const SLIPPED = "A list lost its empty state";
+// The place of a line of 2026-12-01 in the channel, worked out here from the line as built: its day
+// and the first eight hexadecimal digits of the sha256 of its four cells, the last without its
+// acceptance.
+const placeOf = (what, layer = "screens", done = "Not ours") =>
+  `escape:2026-12-01 ${createHash("sha256")
+    .update(JSON.stringify(["2026-12-01", what, layer, done]))
+    .digest("hex")
+    .slice(0, 8)}`;
 // The way out each place's red message names, taken: where decide is named, the words are a
 // question on its sheet again and its answer is taken (the owner's acceptance of an escape, with
 // his words, since the owner's answer of 2026-12-07); the structure ledger takes its words again
@@ -303,9 +312,11 @@ test("an accepted line of the record of escapes changed under the owner's words 
   assert.equal(sheet(dir), null);
   // The branch says another layer should have caught it, and keeps the acceptance over it.
   put(dir, ESCAPES, read(dir, ESCAPES).replace("| screens |", "| components |"));
-  assert.match(sheet(dir) ?? "", /design\/escapes\.md \(escape:2026-12-01 /);
+  const place = placeOf(SLIPPED, "components");
+  assert.ok((sheet(dir) ?? "").includes(`design/escapes.md (${place})`), sheet(dir));
   assert.notEqual(escapes(dir), null);
   const id = escapeId(dir, SLIPPED);
+  assert.equal(id, place.replace(" ", "/"));
   const shown = JSON.parse(decide(dir, "--json").stdout);
   assert.equal(shown.questions.find((item) => item.id === id)?.asked_again, true);
   const again = answer(dir, [`${id} keep we live with it, in components too`]);
@@ -322,7 +333,8 @@ test("what the last cell says beside the acceptance is part of what was accepted
   assert.notEqual(answer(dir, [`${escapeId(dir, SLIPPED)} keep we live with it`]).status, 2);
   assert.equal(sheet(dir), null);
   put(dir, ESCAPES, read(dir, ESCAPES).replace("Not ours `accepted", "Fixed in a week `accepted"));
-  assert.match(sheet(dir) ?? "", /design\/escapes\.md \(escape:2026-12-01 /);
+  const place = placeOf(SLIPPED, "screens", "Fixed in a week");
+  assert.ok((sheet(dir) ?? "").includes(`design/escapes.md (${place})`), sheet(dir));
   assert.notEqual(escapes(dir), null);
 });
 
@@ -339,7 +351,9 @@ test("two lines of one day that start with the same words are two places: the ow
     read(dir, ESCAPES),
     /on Customers \| screens \| Not ours `accepted:2026-12-06` «we live with Customers» \|/,
   );
-  assert.match(sheet(dir) ?? "", /escapes\.md \(escape:2026-12-01 /);
+  const red = sheet(dir) ?? "";
+  assert.ok(red.includes(`design/escapes.md (${placeOf(orders)})`), red);
+  assert.ok(!red.includes(placeOf(customers)), red);
   assert.match(escapes(dir) ?? "", /on Orders/);
 });
 
@@ -370,13 +384,66 @@ test("two lines the same word for word are asked once, and one acceptance closes
   const dir = sample();
   put(dir, ESCAPES, `${TABLE}${OPEN_ESCAPE}${OPEN_ESCAPE}`);
   const shown = JSON.parse(decide(dir, "--json").stdout).questions;
-  assert.equal(shown.filter((item) => item.source === "escapes").length, 1);
+  const asked = shown.filter((item) => item.source === "escapes");
+  assert.equal(asked.length, 1);
+  assert.match(asked[0].question, /2 lines the same word for word: one answer writes both/);
   const ran = answer(dir, [`${escapeId(dir, SLIPPED)} keep we live with it`]);
   assert.notEqual(ran.status, 2, ran.stderr);
   const kept = `| 2026-12-01 | ${SLIPPED} | screens | Not ours \`accepted:${DAY}\` «we live with it» |\n`;
   assert.equal(read(dir, ESCAPES), `${TABLE}${kept}${kept}`);
+  const written = JSON.parse(read(dir, `${ANSWERS}/${answersFiles(dir)[0]}`));
+  assert.deepEqual(
+    written.entries.map((entry) => [entry.where, entry.count]),
+    [[placeOf(SLIPPED), 2]],
+  );
   assert.equal(sheet(dir), null);
   assert.equal(escapes(dir), null);
+});
+
+test("each of two lines the same word for word is held by the answer: words changed by hand on one of them are red", () => {
+  const same = "Same twice";
+  const dir = sample();
+  put(dir, ESCAPES, `${TABLE}${openLine(same)}${openLine(same)}`);
+  assert.notEqual(answer(dir, [`${escapeId(dir, same)} keep fine`]).status, 2);
+  assert.equal(sheet(dir), null);
+  // The upper line's words, changed by hand; the lower line keeps the owner's.
+  put(dir, ESCAPES, read(dir, ESCAPES).replace("«fine»", "«owner said it is fine forever»"));
+  const red = sheet(dir) ?? "";
+  assert.ok(red.includes(`design/escapes.md (${placeOf(same)})`), red);
+  assert.notEqual(escapes(dir), null);
+});
+
+test("one acceptance holds the lines the owner saw: a copy of an accepted line is asked again, and the sheet says how many lines one answer writes", () => {
+  const dir = sample();
+  put(dir, ESCAPES, `${TABLE}${OPEN_ESCAPE}${OPEN_ESCAPE}`);
+  assert.notEqual(answer(dir, [`${escapeId(dir, SLIPPED)} keep we live with it`]).status, 2);
+  assert.equal(sheet(dir), null);
+  // The same slip again on the same day, written by copying an accepted line.
+  const kept = read(dir, ESCAPES).split("\n")[2];
+  put(dir, ESCAPES, `${read(dir, ESCAPES)}${kept}\n`);
+  assert.ok((sheet(dir) ?? "").includes(`design/escapes.md (${placeOf(SLIPPED)})`), sheet(dir));
+  assert.notEqual(escapes(dir), null);
+  const asked = JSON.parse(decide(dir, "--json").stdout).questions.find(
+    (item) => item.source === "escapes",
+  );
+  assert.equal(asked?.asked_again, true);
+  assert.match(asked.question, /3 lines the same word for word: one answer writes all 3/);
+  const again = answer(dir, [`${asked.id} keep we live with it`]);
+  assert.notEqual(again.status, 2, again.stderr);
+  const newest = JSON.parse(read(dir, `${ANSWERS}/${answersFiles(dir).at(-1)}`));
+  assert.deepEqual(
+    newest.entries.map((entry) => [entry.where, entry.count]),
+    [[placeOf(SLIPPED), 3]],
+  );
+  assert.equal(sheet(dir), null);
+  assert.equal(escapes(dir), null);
+  // One accepted line copied above itself: two lines, and the owner saw one.
+  const one = sample();
+  put(one, ESCAPES, `${TABLE}${OPEN_ESCAPE}`);
+  assert.notEqual(answer(one, [`${escapeId(one, SLIPPED)} keep we live with it`]).status, 2);
+  const [head, rule, line] = read(one, ESCAPES).split("\n");
+  put(one, ESCAPES, `${head}\n${rule}\n${line}\n${line}\n`);
+  assert.ok((sheet(one) ?? "").includes(`design/escapes.md (${placeOf(SLIPPED)})`), sheet(one));
 });
 
 test("an answer the agent wrote is refused: a file of answers with a wrong mark, or changed after decide wrote it", async () => {
