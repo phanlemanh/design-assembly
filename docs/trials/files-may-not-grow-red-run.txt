@@ -1,0 +1,13 @@
+# Files may not grow (decision 0190): tools/file_size_test.mjs at commit 6ce313e, run before the code
+# (no tools/file_size.mjs, no tools/file_size.json: every run of the tool ends with "Cannot find module")
+# node --test tools/file_size_test.mjs, result lines only
+✖ a file under the ceiling, and one at it, are green without a row
+✖ a new file over the ceiling is red, in each folder the rule reads
+✖ a listed file at its count is green, and one line more is red
+✖ a slack count, a row of a small file and a row of a missing file name --update
+✖ --update lowers a count and drops a row, and never raises a count or adds a row
+✖ test files, the copy of the plugin's tool and files that are not code are not read
+✖ this repository holds: no code file grew past the ceiling or past its row
+ℹ tests 7
+ℹ pass 0
+ℹ fail 7

@@ -1,0 +1,27 @@
+{
+  "about": "Code files that were over 800 lines when the rule came (decision 0190), each with the line count it may not pass. Lower a count with make file-size-update; a higher count or a new row is a hand edit, seen in the pull request. Checked by tools/file_size.mjs.",
+  "files": {
+    "plugins/design-assembly/scripts/adopt.mjs": 1633,
+    "plugins/design-assembly/scripts/apply.mjs": 3549,
+    "plugins/design-assembly/scripts/audit.mjs": 1144,
+    "plugins/design-assembly/scripts/book.mjs": 1815,
+    "plugins/design-assembly/scripts/brief-readers.mjs": 1472,
+    "plugins/design-assembly/scripts/bring-in.mjs": 1048,
+    "plugins/design-assembly/scripts/capabilities.mjs": 904,
+    "plugins/design-assembly/scripts/decide.mjs": 2462,
+    "plugins/design-assembly/scripts/init.mjs": 951,
+    "plugins/design-assembly/scripts/intake.mjs": 1177,
+    "plugins/design-assembly/scripts/inventory.mjs": 920,
+    "plugins/design-assembly/scripts/release-parts.mjs": 954,
+    "plugins/design-assembly/scripts/specimen.mjs": 1109,
+    "plugins/design-assembly/scripts/status.mjs": 1324,
+    "plugins/design-assembly/scripts/upgrade.mjs": 1034,
+    "plugins/design-assembly/templates/tools/design-assembly/check.mjs": 2279,
+    "plugins/design-assembly/templates/tools/design-assembly/components.mjs": 801,
+    "plugins/design-assembly/templates/tools/design-assembly/contract.mjs": 2396,
+    "plugins/design-assembly/templates/tools/design-assembly/owner-calls.mjs": 1890,
+    "plugins/design-assembly/templates/tools/design-assembly/sources-ledger.mjs": 973,
+    "plugins/design-assembly/templates/tools/design-assembly/waiting.mjs": 1042,
+    "tools/scoreboard_run.mjs": 831
+  }
+}
