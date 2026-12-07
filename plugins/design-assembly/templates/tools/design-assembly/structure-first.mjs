@@ -6,8 +6,6 @@
 // its entity and task, read as `structure-facts.mjs` reads them, and the gate is red until the
 // structure ledger has a row for the pair with a surface and a mode from the approved lists. What
 // the main branch has is not held to it, so a repository never turns red by upgrading.
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
 
 import { branchBase } from "./owner-calls.mjs";
 import { MODEL, modelOfFiles, offersOf, structureRowProblems } from "./screen-actions.mjs";
@@ -327,26 +325,11 @@ function baseStructure(files) {
   return file === undefined ? null : structureOfText(files[file], file);
 }
 
-// The main branch the tool data names, where the repository's has another name; null otherwise.
-function namedMain(root) {
-  const file = path.join(root, "design/theme.json");
-  if (!existsSync(file)) return null;
-  try {
-    const checks = JSON.parse(readFileSync(file, "utf8"))?.checks;
-    const found = Object.values(object(checks) ? checks : {})
-      .flat()
-      .find((check) => typeof check?.main === "string" && check.main !== "");
-    return found?.main ?? null;
-  } catch {
-    return null;
-  }
-}
-
 // Whether the row holds in the repository at `root` as it stands, for the guide and adopt, which
 // lay it only where it does: what is wrong, in the gate's own line, or null. `screens`, `model` and
 // `structure` are what the repository has now; `said` as for structureUndecided.
 export function structureFirstToday(root, { screens, model, structure, said = [] }) {
-  const branch = readStructureBranch(root, STRUCTURE_FIRST_CHECK, namedMain(root));
+  const branch = readStructureBranch(root, STRUCTURE_FIRST_CHECK);
   if (branch.problem) return unreadLine(branch.problem);
   if (!branch.base) return null;
   return structureFirstProblem({ base: branch.base, screens, model, structure, said });

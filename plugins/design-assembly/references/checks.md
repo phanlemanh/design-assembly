@@ -1063,7 +1063,8 @@ components, queues what they do not settle on the decision sheet, and goes on wi
 recommendation; a new kind of screen and the brand colour wait for the owner. Two rows of the
 governance layer hold this, and the guide and adopting write both. What a branch adds is read from
 git: against where the branch left the main branch (`origin/HEAD`, `main`, `master`, `origin/main`
-or `origin/master`, the first git knows), with what is not committed yet.
+or `origin/master`, the first git knows; where the signed layer shows, the one base branch below),
+with what is not committed yet.
 
 - **`decision-sheet`: the total comparison.** It fails on a judgment row the branch adds or changes
   that no person answered and no question asks. A row is answered when its note carries what the
@@ -1142,9 +1143,43 @@ or `origin/master`, the first git knows), with what is not committed yet.
   joins a family and leaves it again, no branch pinning its core): the owner's answer replaces the
   words they carried and writes their file of answers, even where it reads as the words before; a
   choice of the blueprint is kept or its words taken away, and changes itself only with `change`.
-  What is not caught: an agent that runs `decide --answers` itself, under the owner's name, and an
-  agent that computes a file's mark by hand or changes the repository's copy of the tool (limits
-  `decide-cannot-tell-who-wrote-the-answers`, `decision-sheet-trusts-the-note`).
+  What is not caught on the default layer: an agent that runs `decide --answers` itself, under the
+  owner's name, and an agent that computes a file's mark by hand or changes the repository's copy
+  of the tool (limits `decide-cannot-tell-who-wrote-the-answers`, `decision-sheet-trusts-the-note`).
+- **`decision-sheet`: the owner's keys and the signatures of the answers** (spec 0031, plugin
+  0.132.0). In a repository whose main branch holds `design/owner-keys` (see `contract.md`, "The
+  signed layer: the owner's keys"), each file of answers a branch adds needs
+  `<day>-<n>.json.sig`, an SSH signature of its bytes in the namespace `design-assembly-answer` by
+  the key of the person it names in `by`, as the main branch holds that key now (a branch cut
+  before the keys reached the main branch is judged with them too; a key the branch adds does not
+  count), and its `repo` must be the code of the main branch's keys; a signature of
+  a security key (`sk-`) must carry the flag that the owner touched it. A file that fails is not
+  taken, and the words it carried fail as words written by hand, naming the file and why: no
+  signature, not signed by that person's key on the main branch, another repository's code, a
+  signature that does not check over the file's bytes (a file changed after it was signed, or a
+  signature carried over from another answer), or a security key's signature without a touch. A
+  signature of a file the base has may not be changed or taken away. The keys themselves: a branch
+  that writes `design/owner-keys` carries no file of answers; it may not take the main branch's keys
+  away, empty them, drop or change their signature unsigned, or change the code of the repository;
+  a change is signed, in the namespace `design-assembly-owner-keys`, by a key the main branch's file
+  holds, and the first keys by a key they hold. Each fails naming `design/owner-keys` or its
+  signature. The checks run `ssh-keygen -Y verify` and need `ssh-keygen` of OpenSSH 8.2 or later:
+  where it is missing or older, the check says so and fails, since the signatures cannot be
+  checked; `ssh-keygen` does not judge the touch, so the flag is read from the signature itself.
+  A repository with no `design/owner-keys` on its main branch is judged as before. What is still
+  not caught: a key that asks for no touch signs for any process of the machine it is on, an agent
+  too; a touch given without reading the lines `decide` printed; the first keys, which nothing
+  older signs; a signature, which is bound to no branch and no time, so that a signed answer of a
+  branch never merged can be carried, with its signature, to another branch for the same question;
+  a remote whose `HEAD` is the very branch under check (a working folder used as a remote), which
+  is then the default branch, so the branch is compared with itself; a run with no
+  `GITHUB_BASE_REF` on a person's own machine, which compares with the default branch and not
+  with the branch a pull request goes into; keys kept only on another branch than the default one,
+  which the signed layer does not support;
+  and a branch that changes the repository's copy of the tool (limits
+  `decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
+  `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`,
+  `new-kind-decided-at-gate-trusts-written-words`).
 - **`decision-sheet`: a question to the owner is asked in the waiting list only** (spec 0031). On a
   branch that builds a screen or sets the repository up (it adds or changes a row of the ledger of
   screens or of the structure ledger, a source file the ledger of screens names, a file of
@@ -1215,7 +1250,51 @@ or `origin/master`, the first git knows), with what is not committed yet.
   `"main": "<name>"` on either check; the remote's branch of that name (`origin/<name>`) and a local
   one are both taken where git knows them, and the base is the newer fork point, as below; the
   setup writes it on every check that compares a branch where the default branch is not `main` or
-  `master`. Of several main branches git knows, the base is the newest place this branch left one, so
+  `master`. Since 0.132.0, in a repository that shows the signed layer (the owner's keys or a signature of a
+  file of answers here, or the keys anywhere in the history git has), the base branch is exactly
+  one ref, and no branch steers it: on continuous integration for a pull request, the pull
+  request's base branch as the hosting service names it (`GITHUB_BASE_REF`, read where `origin` is
+  the run's repository, `GITHUB_REPOSITORY`), fetched where the checkout lacks it, a shallow one
+  included; otherwise the remote's default branch, as the checkout keeps it (`origin/HEAD`) or,
+  where the check may fetch, as `origin` says it (`git ls-remote --symref origin HEAD`), fetched
+  where missing; otherwise the base is unknown and both fail, with the way out: `git remote
+set-head origin --auto`. A fetch or a question to `origin` that fails fails both with what git
+  said. The check never chooses among `main`, `master` or any branch by its name, by where this
+  branch left it or by whether it holds keys; it compares with that one ref. The keys, and with
+  them whether the signed layer is on, are read at the tip of the default branch only, whatever the
+  pull request's base is: the person who opens a pull request can edit its base, so a base other
+  than the default branch is taken only where its `design/owner-keys` and `design/owner-keys.sig`
+  are the default branch's byte for byte, and otherwise both fail, naming both branches (a default
+  branch with no keys under a base with keys included). What such a base carries and the default
+  branch does not, a file of answers or the owner's words, is judged as the branch's own, as if the
+  base were the default branch: an answer the agent signed, put on the base first, fails both, and
+  the owner's own answers there stand. A workflow lists `pull_request: types: [opened,
+synchronize, reopened, edited]`, so a base edited back runs the gate again (a required check
+  reads the latest run on the head commit); the gate does not hang on it. Each branch is read by its full name (`refs/remotes/origin/main`, `refs/heads/main`),
+  once, as the commit it is at, and that commit is what is compared and read: a tag or a local
+  branch named `origin/main` or `main`, which git takes before the remote's branch of a short name,
+  never stands for it, with the signed layer or without. Git reads each commit as it is: a replacement
+  object (`refs/replace/`) or a graft never stands for the base's commit (`GIT_NO_REPLACE_OBJECTS`,
+  and no graft file). On continuous integration (`GITHUB_ACTIONS`, for the run's repository), where
+  the signed layer shows, a run is judged only where it names the pull request's base branch
+  (`GITHUB_BASE_REF`; for a review or a comment of a pull request, which has none, the base its
+  event file holds, `pull_request.base.ref`) or where it is of the default branch itself
+  (`GITHUB_REF` `refs/heads/<default>`); any other run (a push of another branch, a merge queue, a
+  deployment, a run started by hand) fails both: its check shares its name with the pull request's
+  run's, and one compared with the default branch could stand for a red one. The signed layer is
+  checked on the pull request run; a workflow runs push only on the default branch. It guards pull
+  requests into the server's default branch, and the keys belong there: a run of a push of the
+  default branch compares it with itself, so it never stands in for the pull request's run, and
+  keys kept only on another branch than the default one are not supported (a shallow checkout
+  cannot see them). Where the tip holds no keys, the default layer applies where the base never held
+  them or where its own history shows them taken away: the owner takes his keys away only by a
+  commit of his own on the base branch, never by a branch. A base that never held
+  `design/owner-keys` while another branch git keeps holds them fails both, naming those branches
+  (a branch that brings the keys to the base with `decide --owner-key` is not counted against
+  itself: the commit checked out, or the pull request's branch of a merge commit into the base, and
+  what came before it; a merge commit of anything else hides no branch with the keys). `"main"` in `design/theme.json` only names the base: where it names another branch, both
+  fail; it never chooses it. A repository with no sign of the signed layer finds its main branch
+  as before, from the name it gives or `origin/HEAD`, `main` and `master`. Of several main branches git knows, the base is the newest place this branch left one, so
   a local `main` that was not pulled does not count what was merged since as this branch's. A file
   git cannot read at the base fails both; only a file the base does not have is an absence. An
   unreadable waiting list fails both. A person's answer to a judgment is read from the note of its
@@ -1361,16 +1440,29 @@ things of its own.
   `references/releases.json`.
 
 - **The owner's answers and the questions outside the waiting list** (spec 0031). The line
-  `answers:` says which layer holds the owner's answers, in this version always the default layer,
-  and what it means: an answer written through decide is taken, whoever ran it. It counts the
+  `answers:` says which layer holds the owner's answers and what it means: the default layer, an
+  answer written through decide is taken, whoever ran it; or, since 0.132.0 where the main branch
+  the gate compares with holds `design/owner-keys` (read there, as the gate reads it, whatever this
+  branch holds), signed, an answer is taken only with a signature of a key the file
+  holds on the main branch, and where `ssh-keygen` of OpenSSH 8.2 or later is not on the machine,
+  that the signatures cannot be checked here. It counts the
   files of `design/answers/` and the owner's words that stand at the five places with no file for
   them, from before the channel, and says when the repository's copy of the tool is no release's
   tool, so that the gate it runs may say anything of the answers. The line `questions outside the
 waiting list:` counts the questions to the owner in the four places the decision sheet reads (the
   files git keeps, and the messages of the last 5000 commits), names the first five, and says what
   it does not read: pull requests, conversations, `docs/` and other pages of the wiki. It never
-  fails on them. With `--json` they are `answers` (`layer`, `answered`, `words`, `before`,
-  `tool_changed`) and `questions_outside` (`count`, `read`, `places`).
+  fails on them. A line `owner key:` for each key of `design/owner-keys` on that main branch, only
+  where it holds the file, gives the person, the kind of key and its fingerprint; for a security
+  key (`sk-`) it says that the key asks for a touch, and whether every answer was signed with a
+  touch or how many were not; for another key, that the plugin cannot tell whether it asks for a
+  touch. With `--json` they are `answers` (`layer`, `default` or `signed`, `answered`, `words`,
+  `before`, `tool_changed`, and on the signed layer `ssh`, why the signatures cannot be checked
+  here or null), `questions_outside` (`count`, `read`, `places`) and, only where the repository
+  holds the keys on the main branch, `owner_key` (`keys`, each `name`, `type`, `fingerprint` and `touch`, true for a
+  security key and null where the plugin cannot tell; `answers_signed`, the files of answers on
+  disk whose signature checks over the file by the key of the person it names, as the gate checks
+  it; `without_touch`, those a security key signed without a touch).
 
 Status ends with `0` when nothing waits, `1` when something waits on a person, the tool differs, or
 a decision is failing or bypassed, and `2` on a wrong call or a repository it cannot read.
@@ -1509,6 +1601,20 @@ its question lives, with the name of the person and the date.
   day, with its mark (see `contract.md`, "Not a ledger: the owner's answers"). A call that changes
   no words writes none. It is listed in `files` (`create`) and in `recorded.changes`, and
   `--dry-run` names it. The gate takes words a branch writes only where such a file holds them.
+  Since 0.132.0, where the main branch holds `design/owner-keys`, the file carries `repo` and is
+  signed, `<day>-<n>.json.sig`, by the key of the person `--by` names, who must be in the keys:
+  decide prints the file and its entries, then signs (a security key asks for a touch). Where it
+  cannot sign it writes nothing and ends with 2; `--dry-run` signs nothing.
+
+**The owner's keys.** `--owner-key FILE [--by NAME]`, alone, writes `design/owner-keys` and its
+signature (see `contract.md`, "The signed layer: the owner's keys"): `FILE` is the public key of
+the person `--by` names (git's `user.name` without it). The first call draws the code of the
+repository and signs with that key; a later one adds the person, or replaces their key, and signs
+with a key the main branch's file holds. It refuses, writing nothing, a file that is no public key,
+a name the file cannot hold, a branch that carries answers, and keys it cannot sign. It prints the
+key's kind and fingerprint, whether it asks for a touch, what to commit and merge, and the advice:
+a key of its own for the answers, a security key that asks for a touch, never the key that pushes
+code. An agent never runs it.
 
 **Asking.** A building agent that meets a question nobody answered asks it with `--ask QUESTION`,
 `--recommend TEXT`, `--because TEXT` and one of `--hard-to-undo` or `--easy-to-undo`; `--item`

@@ -25,7 +25,7 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { devNull, tmpdir } from "node:os";
 import path from "node:path";
 import { env } from "node:process";
 
@@ -42,6 +42,7 @@ import {
 } from "./screen-ledger.mjs";
 import { NOT_A_KIND, screenFiles } from "./screens.mjs";
 import { commitQuestions, newQuestions, placeOf, questionLine } from "./questions.mjs";
+import { OWNER_KEYS, OWNER_KEYS_SIG } from "./signatures.mjs";
 import { ICON_SET_KIND, LOGO_KIND, SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
   choiceSaid,
@@ -167,16 +168,15 @@ function sameKind(was, text, from, to) {
 }
 const isPage = (name) => name.endsWith(".md") && !NOT_A_KIND.includes(name);
 
-// Where this branch left the main one, read from git: the commit they share (`base`), the name
-// of the main branch, and git itself for what is read next. Null outside git. With `problem` when
-// git is there and cannot say. With `unborn` when the repository has no commit yet. `main` names
-// the main branch where it has another name. `history` is how a shallow checkout's history is
-// fetched, as for HISTORY; with `fetch` false nothing is fetched, and a shallow checkout that
-// lacks the main branch is a problem, said as such.
-export function branchBase(root, { main: named = null, history = HISTORY, fetch = true } = {}) {
-  // Never waits on a prompt for a password or a passphrase: a fetch that needs one fails, and
-  // says so. `timed` also gives up after a while, for a call that goes to the remote.
-  const quiet = { ...env, GIT_TERMINAL_PROMPT: "0", ...sshOverride(root) };
+// Git for a reader of branchBase: it never waits on a prompt for a password or a passphrase (a
+// fetch that needs one fails, and says so), and `timed` gives up after a while, for a call that goes
+// to the remote. With `fetch` false it leaves the git folder as it found it (readOnlyGit). It reads
+// each commit as it is: never a replacement object (refs/replace/) or a graft in its place, which a
+// branch's author could leave in a checkout for the main branch's commit (the sixth review of PR
+// 310).
+export const AS_IT_IS = Object.freeze({ GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: devNull });
+function quietGit(root, { fetch }) {
+  const quiet = { ...env, GIT_TERMINAL_PROMPT: "0", ...AS_IT_IS, ...sshOverride(root) };
   const run = fetch
     ? (timeout, args) =>
         spawnSync("git", ["-C", root, ...args], {
@@ -186,9 +186,25 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
           env: quiet,
         })
     : readOnlyGit(root, quiet);
-  const git = Object.assign((...args) => run(undefined, args), {
+  return Object.assign((...args) => run(undefined, args), {
     timed: (timeout, ...args) => run(timeout, args),
   });
+}
+
+// Where this branch left the main one, read from git: the commit they share (`base`), the name
+// of the main branch (`main`, said to people), the commit it is at (`tip`, which git reads), and
+// git itself for what is read next. Null outside git. With `problem` when git is there and cannot
+// say. With `unborn` when the repository has no commit yet. `main` names the main branch where it
+// has another name. `history` is how a shallow checkout's history is fetched, as for HISTORY; with
+// `fetch` false nothing is fetched, and a shallow checkout that lacks the main branch is a problem,
+// said as such. In a repository that shows the signed layer (spec 0031), the main branch is
+// exactly the one ref chooseBase gives, and `main` is only checked against it; elsewhere it is
+// found as before the signed layer. A branch is read by its full name only, once, as a commit: a
+// tag or a local branch named origin/main never stands for the remote's branch (the fifth review of
+// PR 310). `keysTip` is the commit the owner's keys are read at: the default branch's tip, whatever
+// the pull request's base is (the final review of PR 310); `tip` where the signed layer does not show.
+export function branchBase(root, { main: claimed = null, history = HISTORY, fetch = true } = {}) {
+  const git = quietGit(root, { fetch });
   const inside = git("rev-parse", "--is-inside-work-tree");
   if (inside.error) return null;
   if (inside.status !== 0) {
@@ -197,21 +213,70 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
     return { problem: said.split("\n")[0] || "git gave no reason" };
   }
   if (git("rev-parse", "--verify", "--quiet", "HEAD").status !== 0) return { unborn: true };
-  const known = (name) => git("rev-parse", "--verify", "--quiet", `${name}^{commit}`).status === 0;
+  const named = claimed ?? diskMain(root);
+  const chosen = chooseBase(root, git, { fetch });
+  if (chosen.problem) return { problem: chosen.problem };
+  if (chosen.legacy) {
+    const found = forkOf(git, { named, history, fetch });
+    return found.problem ? found : { ...found, keysTip: found.tip };
+  }
+  if (named !== null && bare(named) !== chosen.name) {
+    return {
+      problem: `design/theme.json on this branch names ${named} as the main branch, and the base branch is ${chosen.name} (${chosen.how}): "main" in design/theme.json only names the base branch, never chooses it; put ${chosen.name} back, or take "main" out`,
+    };
+  }
+  const found = forkOf(git, {
+    named: chosen.name,
+    only: { tip: chosen.tip, label: shortOf(chosen.ref) },
+    fetched: chosen.fetched,
+    history,
+    fetch,
+  });
+  return found.problem ? found : { ...found, keysTip: chosen.keysTip };
+}
+
+// The full names of the main branches git may know, in the order of MAINS.
+const MAIN_REFS = [
+  "refs/remotes/origin/HEAD",
+  "refs/remotes/origin/main",
+  "refs/remotes/origin/master",
+  "refs/heads/main",
+  "refs/heads/master",
+];
+// The full names a main branch the tool data names stands for, the remote's first.
+function refsOfName(named) {
+  if (named.startsWith("refs/")) return [named];
+  if (named.startsWith(`${REMOTE}/`)) return [`refs/remotes/${named}`];
+  return [`refs/remotes/${REMOTE}/${named}`, `refs/heads/${named}`];
+}
+// A branch's full name as people say it: origin/main, main.
+const shortOf = (ref) => ref.replace(/^refs\/(?:heads|remotes)\//, "");
+// The commit a full name or a commit's id is at, or null where git knows none.
+function tipOf(git, ref) {
+  const run = git("rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`);
+  return run.status === 0 ? run.stdout.trim() : null;
+}
+
+// Where this branch left the main branch: with `only`, that one commit (the signed layer, its
+// `label` said to people); else each main branch git knows (MAIN_REFS, or the ones `named`
+// stands for), the base the newest place this branch left one, as before the signed layer.
+function forkOf(git, { named, only = null, fetched: before, history, fetch }) {
+  const candidates = (refs) =>
+    refs.map((ref) => ({ ref, tip: tipOf(git, ref) })).filter((one) => one.tip !== null);
   // Each main branch git knows, with where this branch left it. The newest of those is the base: a
   // fork point every other one is an ancestor of.
-  const forksOf = (names) =>
-    names
-      .filter(known)
-      .map((name) => ({ name, base: git("merge-base", "HEAD", name).stdout.trim() }))
+  const forksOf = (refs) =>
+    candidates(refs)
+      .map((one) => ({ ...one, base: git("merge-base", "HEAD", one.tip).stdout.trim() }))
       .filter((fork) => fork.base !== "");
   // A branch the tool data names is looked for on the remote first, as MAINS are: a checkout of
   // continuous integration keeps the remote's branch and no local one of that name (item 27.3).
-  let names = named === null ? MAINS : [`${REMOTE}/${named}`, named];
+  let refs = only !== null ? [only.tip] : named === null ? MAIN_REFS : refsOfName(named);
+  let label = only?.label ?? null;
   // A shallow checkout, as continuous integration makes one, lacks the history: it is fetched, and
   // the main branch is then the one fetched.
-  let fetched;
-  if (forksOf(names).length === 0 && isShallow(git)) {
+  let fetched = before;
+  if (forksOf(refs).length === 0 && isShallow(git)) {
     if (!fetch) {
       return {
         problem:
@@ -221,16 +286,17 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
     const got = fetchMain(git, named, history);
     if (got.problem) return { problem: got.problem };
     fetched = got.fetched;
-    names = named === null ? [...new Set([...MAINS, got.ref])] : [got.ref];
+    refs = only !== null || named !== null ? [got.ref] : [...new Set([...MAIN_REFS, got.ref])];
+    label = null;
   }
-  if (named !== null && !names.some(known)) {
+  if (named !== null && candidates(refs).length === 0) {
     return {
       problem: `the main branch the tool data names, ${named}, is not one git knows: ${NO_MAIN}`,
     };
   }
-  const forks = forksOf(names);
+  const forks = forksOf(refs);
   if (forks.length === 0) {
-    const tried = names.filter(known);
+    const tried = candidates(refs).map((one) => label ?? shortOf(one.ref));
     return {
       problem:
         tried.length === 0
@@ -239,9 +305,253 @@ export function branchBase(root, { main: named = null, history = HISTORY, fetch 
     };
   }
   const isAncestor = (a, b) => git("merge-base", "--is-ancestor", a, b).status === 0;
-  const { name: main, base } =
+  const { ref, tip, base } =
     forks.find((fork) => forks.every((other) => isAncestor(other.base, fork.base))) ?? forks[0];
-  return { git, base, main, ...(fetched ? { fetched } : {}) };
+  const main = label ?? shortOf(ref);
+  return { git, base, main, tip, ...(fetched ? { fetched } : {}) };
+}
+
+// The file of the tool data, where the main branch is named when it has another name.
+const THEME_FILE = "design/theme.json";
+
+// The main branch a text of design/theme.json names on one of its checks, or null.
+export function themeMainOf(text) {
+  try {
+    const checks = JSON.parse(text ?? "null")?.checks;
+    const named = Object.values(checks && typeof checks === "object" ? checks : {})
+      .flat()
+      .find((check) => typeof check?.main === "string" && check.main !== "");
+    return named?.main ?? null;
+  } catch {
+    return null;
+  }
+}
+// The main branch the repository's design/theme.json on disk names, or null.
+const diskMain = (root) => {
+  const file = path.join(root, THEME_FILE);
+  return existsSync(file) ? themeMainOf(readFileSync(file, "utf8")) : null;
+};
+
+// Whether a full name is a branch git keeps, here or of a remote: never a tag, a commit or HEAD.
+function isBranchRef(git, ref) {
+  if (!/^refs\/(?:heads|remotes)\//.test(ref)) return false;
+  return git("show-ref", "--verify", "--quiet", ref).status === 0;
+}
+const bare = (name) => name.replace(/^refs\/heads\/|^refs\/remotes\/[^/]+\/|^origin\//, "");
+
+// The text of a file of the tool data at a commit (its id, or a full name), or null where it has
+// none.
+function textAt(git, commit, file) {
+  const run = git("show", `${commit}:./${file}`);
+  return run.status === 0 ? run.stdout : null;
+}
+
+// Fetch a branch of the remote under its remote ref, its tip alone in a shallow checkout (the
+// history back to where this branch left it is fetched after, as for any main branch) and all of
+// it otherwise: { ref, fetched } or { problem }, with what git said. `what` says which branch.
+function fetchBranch(git, name, what) {
+  const ref = `refs/remotes/${REMOTE}/${name}`;
+  const run = git.timed(
+    NETWORK_MS,
+    "fetch",
+    ...QUIET,
+    ...(isShallow(git) ? ["--depth=1"] : []),
+    REMOTE,
+    `+refs/heads/${name}:${ref}`,
+  );
+  return ok(run)
+    ? { ref, fetched: `${name}, ${what}, was fetched from ${REMOTE}` }
+    : { problem: `git could not fetch ${name}, ${what}, from ${REMOTE}: ${said(run)}` };
+}
+
+// Whether the remote is the repository the pull request of continuous integration belongs to:
+// GITHUB_REPOSITORY, which the hosting service sets, at the end of the remote's address.
+function remoteOfThisRun(git) {
+  const repository = env.GITHUB_REPOSITORY ?? "";
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) return false;
+  const url = git("remote", "get-url", REMOTE).stdout?.trim() ?? "";
+  const escaped = repository.replace(/[.]/g, "\\.");
+  return new RegExp(`[/:]${escaped}(?:\\.git)?/?$`).test(url);
+}
+
+// The pull request's base branch as the hosting service names it for this run: GITHUB_BASE_REF, or,
+// for a run of a review or a comment of a pull request, which has no GITHUB_BASE_REF, the base the
+// run's event file holds (pull_request.base.ref, written by the hosting service); or null.
+function pullBase() {
+  const set = env.GITHUB_BASE_REF ?? "";
+  if (set !== "") return { name: set, how: "the pull request's base branch, GITHUB_BASE_REF" };
+  if (!/^pull_request/.test(env.GITHUB_EVENT_NAME ?? "") || !env.GITHUB_EVENT_PATH) return null;
+  try {
+    const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
+    const name = event?.pull_request?.base?.ref;
+    return typeof name === "string" && name !== ""
+      ? { name, how: "the pull request's base branch, as the run's event names it" }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+// The base branch, one ref by its full name: { ref, name, how, pull?, fetched? }, { unknown } with
+// why, or { problem }. First the pull request's base branch the hosting service names
+// (GITHUB_BASE_REF, for a remote that is the run's repository), fetched where missing, with `pull`;
+// then the remote's default branch (defaultRef). Nothing a branch writes, no branch's name and no
+// fork point chooses it.
+function baseRef(git, { fetch }) {
+  const named = remoteOfThisRun(git) ? pullBase() : null;
+  if (named === null) return defaultRef(git, { fetch });
+  const { name: pull, how } = named;
+  const ref = `refs/remotes/${REMOTE}/${pull}`;
+  if (isBranchRef(git, ref)) return { ref, name: pull, how, pull: true };
+  if (!fetch) {
+    return {
+      problem: `${pull}, ${how}, is not fetched here, and nothing is fetched to read this`,
+    };
+  }
+  const got = fetchBranch(git, pull, how);
+  return got.problem ? got : { ...got, name: pull, how, pull: true };
+}
+
+// The remote's default branch, one ref by its full name: { ref, name, how, fetched? }, { unknown }
+// with why, or { problem }; as the checkout keeps it (origin/HEAD) or, where things may be fetched,
+// as the remote says it, fetched where missing.
+function defaultRef(git, { fetch }) {
+  const how = `the default branch of ${REMOTE}`;
+  const kept = git("symbolic-ref", "--quiet", `refs/remotes/${REMOTE}/HEAD`);
+  const pointed = kept.status === 0 ? kept.stdout.trim() : "";
+  if (isBranchRef(git, pointed)) return { ref: pointed, name: bare(pointed), how };
+  if (!fetch) return { unknown: `no ${REMOTE}/HEAD here` };
+  if (!ok(git("remote", "get-url", REMOTE))) return { unknown: `no remote named ${REMOTE}` };
+  const asked = git.timed(NETWORK_MS, "ls-remote", "--symref", REMOTE, "HEAD");
+  if (!ok(asked)) {
+    return { unknown: `git could not ask ${REMOTE} for its default branch: ${said(asked)}` };
+  }
+  const head = /^ref: refs\/heads\/(\S+)\tHEAD$/m.exec(asked.stdout)?.[1] ?? null;
+  if (head === null) return { unknown: `${REMOTE} names no default branch` };
+  const ref = `refs/remotes/${REMOTE}/${head}`;
+  if (isBranchRef(git, ref)) return { ref, name: head, how };
+  const got = fetchBranch(git, head, how);
+  return got.problem ? got : { ...got, name: head, how };
+}
+
+// Whether the repository shows the signed layer anywhere git or the disk holds it: the owner's
+// keys or a signature of a file of answers here, or the keys in any history git has.
+function showsSignedLayer(root, git) {
+  if (existsSync(path.join(root, OWNER_KEYS))) return true;
+  const answers = path.join(root, "design/answers");
+  if (existsSync(answers) && readdirSync(answers).some((name) => name.endsWith(".json.sig"))) {
+    return true;
+  }
+  const logged = git("log", "--all", "-n1", "--format=%H", "--", OWNER_KEYS);
+  return logged.status !== 0 || logged.stdout.trim() !== "";
+}
+
+// The branches git keeps, other than the base `base` (a full name, at the commit `tip`), whose tip
+// holds the owner's keys: the keys off the base branch, by their full names, said short. Where this
+// checkout holds the keys, the branch under check itself, which brings them to the base (decide
+// --owner-key), is not counted: the commit checked out, or the pull request's branch of a merge
+// commit whose first parent is the base, and what came before it. A merge commit of anything else
+// counts every branch: its history never hides a branch with the keys (the sixth review of PR 310).
+function keysOffBase(git, base, tip) {
+  const own = textAt(git, "HEAD", OWNER_KEYS) === null ? null : branchUnderCheck(git, tip);
+  const listed = git(
+    "for-each-ref",
+    "--format=%(refname)%09%(symref)",
+    "refs/heads",
+    "refs/remotes",
+  );
+  if (listed.status !== 0) return [];
+  return listed.stdout
+    .split("\n")
+    .map((line) => line.split("\t"))
+    .filter(([ref, symref]) => ref && !symref && ref !== base)
+    .map(([ref]) => ref)
+    .filter((ref) => textAt(git, ref, OWNER_KEYS) !== null)
+    .filter((ref) => own === null || git("merge-base", "--is-ancestor", ref, own).status !== 0)
+    .map(shortOf);
+}
+// The commit of the branch under check: HEAD; for the merge commit of a pull request into the base
+// (its first parent the base's tip), the pull request's branch; null for any other merge commit.
+function branchUnderCheck(git, tip) {
+  const parents = git("rev-list", "--parents", "-n1", "HEAD").stdout.trim().split(" ").slice(1);
+  if (parents.length <= 1) return "HEAD";
+  return parents.length === 2 && parents[0] === tip ? parents[1] : null;
+}
+
+// A run of continuous integration that the signed layer does not judge: on the run's repository,
+// one with no pull request's base branch is judged only where it is of the default branch itself
+// (GITHUB_REF refs/heads/<default>), which then compares with itself. A push of another branch, a
+// merge queue, a deployment, a run started by hand: the check of each shares its name with the
+// pull request's run, and one compared with the default branch may stand for a red one.
+function runElsewhere(git, found) {
+  if (env.GITHUB_ACTIONS !== "true" || !remoteOfThisRun(git) || pullBase() !== null) return null;
+  if (env.GITHUB_REF === `refs/heads/${found.name}`) return null;
+  const what = `${env.GITHUB_EVENT_NAME || "a run"} of ${env.GITHUB_REF || "a ref the run does not name"}`;
+  return {
+    problem: `this run, ${what}, names no pull request's base branch and is not of ${found.name}, ${found.how}: the signed layer is checked on the pull request run (pull_request, with GITHUB_BASE_REF) or on the default branch itself; run push only on the default branch`,
+  };
+}
+
+// The commit the owner's keys are read at, and with them whether the signed layer is on: the tip of
+// the default branch, whatever the pull request's base is (the final review of PR 310). The person
+// who opens a pull request may edit its base, and a base that holds the agent's keys would judge the
+// agent's answers by them; editing it back starts no run of the default pull_request types. A base
+// other than the default branch is taken only where its keys and their signature are the default
+// branch's, byte for byte; the base still says what the branch changes. { tip } or { problem }.
+function keysCommit(git, found, tip, { fetch }) {
+  if (!found.pull) return { tip };
+  const home = defaultRef(git, { fetch });
+  if (home.problem) return home;
+  if (home.unknown) {
+    return {
+      problem: `git cannot tell the default branch of ${REMOTE} here (${home.unknown}), and the keys are read on the default branch only, whatever the pull request's base (${found.name}) is: run where git knows it`,
+    };
+  }
+  if (home.name === found.name) return { tip };
+  const at = tipOf(git, home.ref);
+  if (at === null) return { problem: `git cannot read ${home.name}, ${home.how}` };
+  const differs = [OWNER_KEYS, OWNER_KEYS_SIG].filter(
+    (file) => textAt(git, at, file) !== textAt(git, tip, file),
+  );
+  if (differs.length === 0) return { tip: at };
+  return {
+    problem: `${found.name}, ${found.how}, holds ${differs.join(" and ")} other than ${home.name}, ${home.how}, does: the keys are read on the default branch only, and a pull request into another branch is judged only where that branch holds them byte for byte; merge ${home.name} into ${found.name}, or open the pull request into ${home.name}`,
+  };
+}
+
+// The base branch the signed layer compares with (spec 0031, the fourth review of PR 310): { ref,
+// name, how, tip, keysTip, fetched? }, `tip` the commit its full name `ref` is at, read once,
+// `keysTip` the commit the owner's keys are read at (keysCommit); { legacy } in
+// a repository that shows no sign of the signed layer, which finds its main branch as before; or
+// { problem }. Where the signed layer shows, a base that cannot be told is a problem; and a base
+// that never held the owner's keys while another ref holds them is one too: the keys are on the
+// base branch, removed there by the owner's own commit, or nowhere.
+function chooseBase(root, git, { fetch }) {
+  const found = baseRef(git, { fetch });
+  if (!showsSignedLayer(root, git)) return { legacy: true };
+  if (found.problem) return found;
+  if (found.unknown) {
+    return {
+      problem: `git cannot tell the base branch here (${found.unknown}), and design/owner-keys is in what git or the disk holds here (the signed layer, or keys the owner took away since), so the base is never guessed: keep the remote's default branch with git remote set-head ${REMOTE} --auto, or run where git knows it`,
+    };
+  }
+  const elsewhere = runElsewhere(git, found);
+  if (elsewhere) return elsewhere;
+  const tip = tipOf(git, found.ref);
+  if (tip === null) return { problem: `git cannot read ${found.name}, ${found.how}` };
+  const keys = keysCommit(git, found, tip, { fetch });
+  if (keys.problem) return keys;
+  const held = textAt(git, tip, OWNER_KEYS) !== null;
+  const had = git("log", "-n1", "--format=%H", tip, "--", OWNER_KEYS).stdout?.trim();
+  if (!held && !had) {
+    const off = keysOffBase(git, found.ref, tip);
+    if (off.length > 0) {
+      return {
+        problem: `${found.name}, ${found.how}, has never held design/owner-keys, and ${off.join(", ")} ${off.length === 1 ? "holds" : "hold"} them: the owner's keys are on the base branch or nowhere, and keys on another branch are never taken; merge them into ${found.name}, or take them away`,
+      };
+    }
+  }
+  return { ...found, tip, keysTip: keys.tip };
 }
 
 // Git that leaves the repository's git folder as it found it, for a reader that must: it never
@@ -304,10 +614,22 @@ export function branchFacts(
   // No commit yet: the repository starts here, with the person who answers, and there is nothing
   // before it to compare with.
   if (found.unborn) return unborn(null, null);
-  const { git, base, main, fetched } = found;
+  const { git, base, main, tip, keysTip, fetched } = found;
   const atBase = (file) => fileAtBase(git, base, file);
+  const trusted = trustedReader(git, tip, keysTip);
   try {
-    const facts = compare({ root, git, base, main, pages, stylesheet, ledger, atBase });
+    const facts = compare({
+      root,
+      git,
+      base,
+      main,
+      keysTip,
+      trusted,
+      pages,
+      stylesheet,
+      ledger,
+      atBase,
+    });
     return fetched && !facts.problem ? { ...facts, fetched } : facts;
   } catch (error) {
     return { problem: error.message };
@@ -398,13 +720,13 @@ function fetchMain(git, named, { step, rounds }) {
   const short = deepenUntilMet(git, remote, { ref, spec, step, rounds });
   if (short) return short;
   return {
-    ref: `${REMOTE}/${branch.name}`,
+    ref,
     fetched: `a shallow checkout: ${branch.name} and the history back to where this branch left it were fetched from ${REMOTE}`,
   };
 }
 
 // What the branch adds, once its base is known.
-function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
+function compare({ root, git, base, main, keysTip, trusted, pages, stylesheet, ledger, atBase }) {
   const read = (file) =>
     existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), "utf8") : null;
 
@@ -460,7 +782,7 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
   // No ledger at the base: this branch is where the repository meets the plugin, in the guide or
   // while adopting, with the person who answers. Nothing it writes is compared but the owner's words
   // and the questions to the owner (spec 0031): see firstSetup.
-  if (baseLedger === null) return firstSetup({ root, git, base, main, atBase });
+  if (baseLedger === null) return firstSetup({ root, git, base, main, keysTip, trusted, atBase });
   const was = new Map(rowsAt(baseLedger).map((row) => [String(row.id), row]));
   const judgments = rowsAt(read(ledger))
     .filter((row) => row.kind === "judgment")
@@ -505,7 +827,12 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
   // The owner's words this branch adds or changes, each against the channel of answers (spec 0031,
   // mechanism 2), and the questions to the owner it writes outside the waiting list, on a branch
   // that builds a screen or runs the setup (mechanism 5).
-  const answers = judgeAnswers({ base: baseReader(git, base, atBase), now: diskReader(root) });
+  const answers = judgeAnswers({
+    base: baseReader(git, base, atBase),
+    now: diskReader(root),
+    keys: fileAtBase(git, keysTip, OWNER_KEYS),
+    trusted,
+  });
   const questions = screenBranch({ root, screens, atBase, changed: sourcesChanged })
     ? branchQuestions({ root, git, base, atBase, changed: sourcesChanged })
     : null;
@@ -564,6 +891,13 @@ function baseReader(git, base, atBase) {
   };
 }
 
+// A reader of the default branch as it is now, its tip `keysTip`, where the base branch, at `tip`, is
+// another commit: what the base carries is judged against it (judgeAnswers); null where they are one.
+function trustedReader(git, tip, keysTip) {
+  if (!keysTip || keysTip === tip) return null;
+  return baseReader(git, keysTip, (file) => fileAtBase(git, keysTip, file));
+}
+
 // The owner's words this branch carries, judged against the channel of answers as the gate judges
 // them: { problems, unmatched }, or null where nothing can be compared (outside git, no commit yet,
 // or git cannot say). decide reads it to ask again the words no answer holds (spec 0031).
@@ -572,11 +906,46 @@ export function branchAnswers(root, { main = null } = {}) {
   if (found === null || found.unborn || found.problem) return null;
   const atBase = (file) => fileAtBase(found.git, found.base, file);
   try {
-    return judgeAnswers({ base: baseReader(found.git, found.base, atBase), now: diskReader(root) });
+    return judgeAnswers({
+      base: baseReader(found.git, found.base, atBase),
+      now: diskReader(root),
+      keys: fileAtBase(found.git, found.keysTip, OWNER_KEYS),
+      trusted: trustedReader(found.git, found.tip, found.keysTip),
+    });
   } catch {
     // A file git cannot read at the base: the gate names it; decide asks nothing again for it.
     return null;
   }
+}
+
+// The owner's keys (spec 0031, the signed layer): { main, base, disk }, each a text or null. `main`
+// is design/owner-keys on the main branch as it is now, the keys every answer is signed and judged
+// with, a branch cut before they came included (the review of PR 310); `base` is the file where
+// this branch left the main branch, against which a branch that changes the keys is judged; `disk`
+// is the file here. The main branch is the one branchBase chooses, as the gate does, and `main` is
+// read at its keysTip, the default branch's tip whatever the pull request's base is. Where git
+// cannot compare, the base branch chooseBase gives stands for it; outside git, before the first
+// commit, or where git cannot tell the base branch, the disk does.
+export function ownerKeysOnMain(root) {
+  const full = path.join(root, OWNER_KEYS);
+  const disk = existsSync(full) ? readFileSync(full, "utf8") : null;
+  const found = branchBase(root, { fetch: false });
+  if (found === null || found.unborn) return { main: disk, base: disk, disk };
+  if (found.problem) {
+    // The base branch is still the one ref chooseBase gives, where it gives one: what a branch
+    // writes in design/theme.json never moves the keys.
+    const git = quietGit(root, { fetch: false });
+    const chosen = chooseBase(root, git, { fetch: false });
+    if (!chosen.tip) return { main: disk, base: disk, disk };
+    const left = git("merge-base", "HEAD", chosen.tip).stdout.trim();
+    const main = textAt(git, chosen.keysTip, OWNER_KEYS);
+    return { main, base: left === "" ? main : textAt(git, left, OWNER_KEYS), disk };
+  }
+  return {
+    main: fileAtBase(found.git, found.keysTip, OWNER_KEYS),
+    base: fileAtBase(found.git, found.base, OWNER_KEYS),
+    disk,
+  };
 }
 
 // The files this branch writes, committed or not, new ones included; or { problem }.
@@ -595,12 +964,17 @@ function filesChanged(git, base) {
 // outside the waiting list are read as on any branch that runs the setup, the blueprint's words
 // with them: in a setup the owner's word reaches the blueprint only through decide (spec 0030,
 // mechanism 2), which writes its file of answers.
-function firstSetup({ root, git, base, main, atBase }) {
+function firstSetup({ root, git, base, main, keysTip, trusted, atBase }) {
   const changed = filesChanged(git, base);
   if (!Array.isArray(changed)) return changed;
   return {
     ...unborn(base, main),
-    answers: judgeAnswers({ base: baseReader(git, base, atBase), now: diskReader(root) }),
+    answers: judgeAnswers({
+      base: baseReader(git, base, atBase),
+      now: diskReader(root),
+      keys: fileAtBase(git, keysTip, OWNER_KEYS),
+      trusted,
+    }),
     questions: branchQuestions({ root, git, base, atBase, changed }),
   };
 }

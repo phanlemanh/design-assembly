@@ -1,0 +1,13 @@
+{
+  "id": "pattern-board",
+  "question": "Do returns get a board, a kind of screen of their own?",
+  "recommendation": "A board",
+  "basis": "returns move through stages",
+  "hard_to_undo": true,
+  "item": "pattern:board",
+  "asked_on": "2026-12-01",
+  "answer": "keep",
+  "by": "Owner",
+  "on": "2026-12-06",
+  "filed": "163c4a8319cc7ef5"
+}
