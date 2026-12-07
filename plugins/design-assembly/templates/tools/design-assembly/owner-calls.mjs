@@ -614,10 +614,22 @@ export function branchFacts(
   // No commit yet: the repository starts here, with the person who answers, and there is nothing
   // before it to compare with.
   if (found.unborn) return unborn(null, null);
-  const { git, base, main, keysTip, fetched } = found;
+  const { git, base, main, tip, keysTip, fetched } = found;
   const atBase = (file) => fileAtBase(git, base, file);
+  const trusted = trustedReader(git, tip, keysTip);
   try {
-    const facts = compare({ root, git, base, main, keysTip, pages, stylesheet, ledger, atBase });
+    const facts = compare({
+      root,
+      git,
+      base,
+      main,
+      keysTip,
+      trusted,
+      pages,
+      stylesheet,
+      ledger,
+      atBase,
+    });
     return fetched && !facts.problem ? { ...facts, fetched } : facts;
   } catch (error) {
     return { problem: error.message };
@@ -714,7 +726,7 @@ function fetchMain(git, named, { step, rounds }) {
 }
 
 // What the branch adds, once its base is known.
-function compare({ root, git, base, main, keysTip, pages, stylesheet, ledger, atBase }) {
+function compare({ root, git, base, main, keysTip, trusted, pages, stylesheet, ledger, atBase }) {
   const read = (file) =>
     existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), "utf8") : null;
 
@@ -770,7 +782,7 @@ function compare({ root, git, base, main, keysTip, pages, stylesheet, ledger, at
   // No ledger at the base: this branch is where the repository meets the plugin, in the guide or
   // while adopting, with the person who answers. Nothing it writes is compared but the owner's words
   // and the questions to the owner (spec 0031): see firstSetup.
-  if (baseLedger === null) return firstSetup({ root, git, base, main, keysTip, atBase });
+  if (baseLedger === null) return firstSetup({ root, git, base, main, keysTip, trusted, atBase });
   const was = new Map(rowsAt(baseLedger).map((row) => [String(row.id), row]));
   const judgments = rowsAt(read(ledger))
     .filter((row) => row.kind === "judgment")
@@ -819,6 +831,7 @@ function compare({ root, git, base, main, keysTip, pages, stylesheet, ledger, at
     base: baseReader(git, base, atBase),
     now: diskReader(root),
     keys: fileAtBase(git, keysTip, OWNER_KEYS),
+    trusted,
   });
   const questions = screenBranch({ root, screens, atBase, changed: sourcesChanged })
     ? branchQuestions({ root, git, base, atBase, changed: sourcesChanged })
@@ -878,6 +891,13 @@ function baseReader(git, base, atBase) {
   };
 }
 
+// A reader of the default branch as it is now, its tip `keysTip`, where the base branch, at `tip`, is
+// another commit: what the base carries is judged against it (judgeAnswers); null where they are one.
+function trustedReader(git, tip, keysTip) {
+  if (!keysTip || keysTip === tip) return null;
+  return baseReader(git, keysTip, (file) => fileAtBase(git, keysTip, file));
+}
+
 // The owner's words this branch carries, judged against the channel of answers as the gate judges
 // them: { problems, unmatched }, or null where nothing can be compared (outside git, no commit yet,
 // or git cannot say). decide reads it to ask again the words no answer holds (spec 0031).
@@ -890,6 +910,7 @@ export function branchAnswers(root, { main = null } = {}) {
       base: baseReader(found.git, found.base, atBase),
       now: diskReader(root),
       keys: fileAtBase(found.git, found.keysTip, OWNER_KEYS),
+      trusted: trustedReader(found.git, found.tip, found.keysTip),
     });
   } catch {
     // A file git cannot read at the base: the gate names it; decide asks nothing again for it.
@@ -943,7 +964,7 @@ function filesChanged(git, base) {
 // outside the waiting list are read as on any branch that runs the setup, the blueprint's words
 // with them: in a setup the owner's word reaches the blueprint only through decide (spec 0030,
 // mechanism 2), which writes its file of answers.
-function firstSetup({ root, git, base, main, keysTip, atBase }) {
+function firstSetup({ root, git, base, main, keysTip, trusted, atBase }) {
   const changed = filesChanged(git, base);
   if (!Array.isArray(changed)) return changed;
   return {
@@ -952,6 +973,7 @@ function firstSetup({ root, git, base, main, keysTip, atBase }) {
       base: baseReader(git, base, atBase),
       now: diskReader(root),
       keys: fileAtBase(git, keysTip, OWNER_KEYS),
+      trusted,
     }),
     questions: branchQuestions({ root, git, base, atBase, changed }),
   };

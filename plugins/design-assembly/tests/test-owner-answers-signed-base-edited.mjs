@@ -5,6 +5,10 @@
 // pull_request types. The pull request's base still says what the branch changed; the keys, and
 // whether the signed layer is on, are read on the default branch. A base other than the default
 // branch is taken only where its keys and their signature are the default branch's, byte for byte.
+// And what such a base carries that the default branch does not, a file of
+// answers or the owner's words, is judged as the branch's own, as if the base were the default
+// branch: a pull request needs no run of the edited type to keep an answer the agent signed, put on
+// a base first, out (the review of PR 310 at 05537bd).
 //
 // The keys are throwaway ones made in the test's own folder (tests/helpers/signed-repo.mjs), and
 // the commands run with no ssh-agent.
@@ -144,3 +148,55 @@ test(
     }
   },
 );
+
+// The owner's keys on main, the default branch; `stage`, main with an answer on it, signed by the
+// agent's key where `forged`, or with only the words the answer wrote where `wordsOnly`; and `feat`,
+// stage with a change that is no answer.
+function answerOnStage({ forged = false, wordsOnly = false }) {
+  const dir = sample();
+  keysOnMain(dir);
+  git(dir, "checkout", "--quiet", "-b", "stage");
+  const ran = answer(dir, ["source-color giữ"]);
+  assert.notEqual(ran.status, 2, ran.stderr);
+  if (forged) put(dir, `${FIRST}.sig`, signed(read(dir, FIRST), KEY.agent, ANSWER_SPACE));
+  if (wordsOnly) {
+    rmSync(path.join(dir, FIRST));
+    rmSync(path.join(dir, `${FIRST}.sig`));
+  }
+  commitAll(dir, "an answer on stage");
+  git(dir, "checkout", "--quiet", "-b", "feat");
+  put(dir, "notes.md", "# A change that is no answer\n");
+  commitAll(dir, "a change that is no answer");
+  return hosted(dir, { head: "main", base: "stage" });
+}
+
+test(
+  "an answer the agent signed, put on a base other than the default branch first, is still red",
+  SIGNS,
+  () => {
+    const intoStage = answerOnStage({ forged: true });
+    for (const full of DEPTHS) {
+      const said = ciSheet(pullRequest(intoStage, { full }), "stage") ?? "";
+      assert.match(said, /not signed by/, depth(full));
+      assert.match(said, new RegExp(FIRST.replace(/[.]/g, "\\.")), depth(full));
+    }
+  },
+);
+
+test(
+  "the owner's words put on a base other than the default branch with no answer are still red",
+  SIGNS,
+  () => {
+    const intoStage = answerOnStage({ wordsOnly: true });
+    for (const full of DEPTHS) {
+      assert.notEqual(ciSheet(pullRequest(intoStage, { full }), "stage"), null, depth(full));
+    }
+  },
+);
+
+test("the owner's own answers on a base other than the default branch stay green", SIGNS, () => {
+  const intoStage = answerOnStage({});
+  for (const full of DEPTHS) {
+    assert.equal(ciSheet(pullRequest(intoStage, { full }), "stage"), null, depth(full));
+  }
+});

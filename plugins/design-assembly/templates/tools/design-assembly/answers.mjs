@@ -337,6 +337,13 @@ const sameSaying = (one, other) =>
   (one.on ?? null) === (other.on ?? null);
 const sameWords = (one, other) => sameSaying(one, other) && one.of === other.of;
 
+// The words of `base` that `trusted` has the same, all of them where `trusted` is null: the words a
+// base carries that the default branch has too.
+const agreed = (base, trusted) =>
+  trusted === null
+    ? base
+    : new Map([...base].filter(([key, word]) => sameWords(word, trusted.get(key) ?? {})));
+
 // The words of `after` that are not in `before`, or not the same there: what a branch, or a call of
 // a command, adds or changes.
 export const changedWords = (before, after) =>
@@ -460,17 +467,27 @@ function mismatch(word, entries, before = null) {
 // as for ownerWords, of the main branch where this branch left it and of the branch. `keys` is the
 // text of the owner's keys on the main branch as it is now, or null where it has none: the keys a
 // file of answers this branch adds is judged with, a branch cut before they came included (the
-// review of PR 310); left out, the keys where this branch left the main branch. Gives the
-// problems, one line each, and the places whose words this branch writes and no answer holds.
-export function judgeAnswers({ base, now, keys }) {
+// review of PR 310); left out, the keys where this branch left the main branch. `trusted`, a reader
+// of the default branch as it is now, is given where the pull request goes into another base: what
+// that base carries and the default branch does not, a file of answers or the owner's words, is
+// judged as this branch's own, as if the base were the default branch, so a base the person who
+// opens the pull request may edit never carries in an answer the keys would not take (the review of
+// PR 310 at 05537bd). Gives the problems, one line each, and the places whose words this branch
+// writes and no answer holds.
+export function judgeAnswers({ base, now, keys, trusted = null }) {
   const problems = [];
   const filesBase = answerTexts(base);
   const filesNow = answerTexts(now);
   const taken = [];
+  // A file of answers the base has, as it is on the default branch too: one this branch did not
+  // bring.
+  const old = (name) =>
+    filesBase.has(name) &&
+    (trusted === null || trusted.read(`${ANSWERS_FOLDER}/${name}`) === filesBase.get(name));
   // The signed layer (spec 0031, mechanisms 3 and 4): the owner's keys change only under a key of
   // the main branch, and where the main branch holds them, a file of answers a branch adds is taken
   // only with its signature.
-  const added = [...filesNow.keys()].filter((name) => !filesBase.has(name));
+  const added = [...filesNow.keys()].filter((name) => !old(name));
   problems.push(...judgeKeys({ base, now, addsAnswers: added.length > 0 }));
   const keysMain = keys === undefined ? base.read(OWNER_KEYS) : keys;
   for (const name of signatureNames(base)) {
@@ -492,11 +509,12 @@ export function judgeAnswers({ base, now, keys }) {
         `${ANSWERS_FOLDER}/${name}: this branch changes a file of answers the main branch has; such a file is never changed: the owner answers again with decide, which writes a new file`,
       );
     }
+    if (!old(name)) continue;
     const file = readAnswersFile(name, text, { mark: false });
     if (file.data && file.problems.length === 0) taken.push(file);
   }
   for (const [name, text] of filesNow) {
-    if (filesBase.has(name)) continue;
+    if (old(name)) continue;
     const file = readAnswersFile(name, text);
     problems.push(...file.problems);
     if (file.problems.length > 0) continue;
@@ -536,7 +554,7 @@ export function judgeAnswers({ base, now, keys }) {
   for (const list of places.values()) {
     list.sort((a, b) => (a.on === b.on ? a.n - b.n : a.on < b.on ? -1 : 1));
   }
-  const wordsBase = ownerWords(base);
+  const wordsBase = agreed(ownerWords(base), trusted === null ? null : ownerWords(trusted));
   const wordsNow = ownerWords(now);
   const changed = changedWords(wordsBase, wordsNow);
   const unmatched = [];

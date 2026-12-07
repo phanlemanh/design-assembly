@@ -1,0 +1,25 @@
+# Plan item 28.2, second pull request (PR 310), after the review at 05537bd (approved, one should-fix
+# item: the gate must not hang on the workflow listing `edited`): the red run of its tests on the
+# branch's head before the fix, git 05537bd (plugin 0.132.0), the worktree with only this test file
+# changed: tests/test-owner-answers-signed-base-edited.mjs (three tests added); ssh-keygen of OpenSSH
+# 10.2 here, so no part was skipped; throwaway keys, no ssh-agent; command:
+# node --test plugins/design-assembly/tests/test-owner-answers-signed-base-edited.mjs
+# Each test, then for each failing one the first thing it said. The repository of the last three: the
+# owner's keys on main, the default branch; stage, main with an answer on it (signed by the agent's
+# key; or its words in the ledger with the file of answers taken away; or the owner's own); feat,
+# stage with a change that is no answer; the pull request of feat into stage, GITHUB_BASE_REF=stage.
+
+✔ a base edited to a branch with the agent's keys never judges the answers by them
+✔ a review's run with the base edited to a branch with the agent's keys is red
+✔ a pull request into a base other than the default branch, with its keys byte for byte, stays green
+✔ a pull request into a base with keys, where the default branch holds none, is red
+✖ an answer the agent signed, put on a base other than the default branch first, is still red
+    at depth 1: green ('')
+✖ the owner's words put on a base other than the default branch with no answer are still red
+    at depth 1: green (null)
+✔ the owner's own answers on a base other than the default branch stay green
+    (green before the fix as after it: kept as the guard that the fix takes no real answer away)
+
+ℹ tests 7
+ℹ pass 5
+ℹ fail 2

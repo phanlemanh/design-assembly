@@ -1153,8 +1153,9 @@ branch is one ref no branch chooses: the pull request's base branch the hosting 
 `GITHUB_BASE_REF` or the pull request in the run's event, else the remote's default branch, else
 none and the gate is red; read by its full name, once, as a commit, with git's replace objects and
 grafts off; in continuous integration a run that names no pull request is judged only on the
-default branch itself; the keys are read on the default branch whatever that base is, and another
-base is taken only where it holds them byte for byte), every command that writes a file of answers (`decide
+default branch itself; the keys are read on the default branch whatever that base is, another
+base is taken only where it holds them byte for byte, and what it carries that the default branch
+does not is judged as the branch's own), every command that writes a file of answers (`decide
 --answers`, `structure-record --said`, `change`, `core --settle`) writes it with `repo`, the code
 of the repository, and signs its bytes with `ssh-keygen -Y sign`, namespace
 `design-assembly-answer`, as the person `by` names, into `design/answers/<day>-<n>.json.sig`. It

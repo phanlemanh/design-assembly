@@ -246,6 +246,18 @@ request vào nhánh gốc khác nhánh mặc định có khoá giống từng by
 `test-owner-answers-signed-base-ref.mjs` (`GITHUB_BASE_REF` là `master` có khoá, nhánh mặc định `develop` không khoá) trước
 mong lời đáp thật của anh xanh; nay theo luật mới nó đỏ, cả lời đáp thật lẫn lời đáp giả, và bài đổi theo.
 
+Bản duyệt ở 05537bd duyệt, một chỗ nên sửa: cổng không được dựa vào việc workflow có `edited`. Tác tử đẩy `stage` = main cộng
+một lời đáp nó tự ký, khoá giữ nguyên từng byte; `feat` = stage cộng một thay đổi vô hại. Với nhánh gốc `stage`, lời đáp ấy
+nằm sẵn ở nhánh gốc nên bị coi là cũ, chữ ký không được kiểm, và cổng xanh ở cả hai độ sâu. Nay khi nhánh gốc của pull request
+khác nhánh mặc định, những gì nhánh gốc mang mà nhánh mặc định không có (tệp lời đáp, hay lời của anh trong sổ) được chấm như
+của chính nhánh, như thể nhánh gốc là nhánh mặc định: tệp lời đáp phải qua chữ ký với khoá của nhánh mặc định, lời trong sổ phải
+có lời đáp giữ. Lời đáp thật của anh trên nhánh gốc ấy vẫn xanh. Bài đỏ trước: ba bài thêm ở
+`plugins/design-assembly/tests/test-owner-answers-signed-base-edited.mjs` (đỏ 2 trên 05537bd; bài lời đáp thật trên nhánh gốc
+khác xanh sẵn, giữ làm bài canh), lượt đỏ ở `docs/trials/item-28-2-signed-base-carried-red-run.txt`.
+
+Đổi nhánh mặc định của repo cần quyền quản trị, mà quyền ấy cũng tắt được bảo vệ nhánh, nên việc đó nằm ngoài cổng, như giới
+hạn (a).
+
 Thêm một giới hạn, không sửa mã: chữ ký không gắn với nhánh hay thời điểm. Một lời đáp đã ký thật trên một nhánh bị bỏ có
 thể chép nguyên, kèm chữ ký, sang nhánh khác cho cùng câu hỏi, và cổng xanh. Năm dòng giới hạn mức nặng ghi điều này.
 
