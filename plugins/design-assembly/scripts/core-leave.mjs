@@ -19,6 +19,7 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { withAnswersFiles } from "../templates/tools/design-assembly/answers.mjs";
 import {
   CORE,
   COPIED_PARTS,
@@ -497,7 +498,9 @@ export function leaveCore(root, { core = null, by, why, on, dryRun }) {
     ...Object.fromEntries(gone.map((file) => [file, null])),
   });
 
-  const written = writeFiles(root, files, dryRun);
+  // Who settled each choice once inherited is the owner's word in the blueprint now: written with
+  // its file of answers (spec 0031).
+  const written = writeFiles(root, withAnswersFiles(root, files), dryRun);
   if (!dryRun) {
     for (const file of gone) unlinkSync(path.join(root, file));
     pruneFolders(root, gone);

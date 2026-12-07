@@ -19,6 +19,7 @@
 // design/release-notes.md, and keeps every byte of the entries below.
 // Ends with 0 once the row is written, and with 2 on a refusal, a wrong call, a ledger of a newer
 // shape, or a repository it cannot read.
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -31,6 +32,7 @@ import path from "node:path";
 import process, { argv, cwd, stderr, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { answersFileFor, diskReader } from "./answers.mjs";
 import { localDay } from "./governance.mjs";
 import { lineWidth, renderJson } from "./json.mjs";
 import { layoutOfRows, withRecordLayout } from "./patterns.mjs";
@@ -175,9 +177,20 @@ export function recordAnswer(root, call) {
     );
   }
   const made = answerText(root, call, on);
-  writeText(root, made.file, made.text);
+  // The file of the owner's answers that says the words (spec 0031, mechanism 1), made from the
+  // repository before and after the row is written; the gate reads it.
+  const before = diskReader(root);
   const follows = recordLayoutFollows(root, made.row);
+  const channel = answersFileFor({
+    before,
+    after: diskReader(root, { ...follows, [made.file]: made.text }),
+    by: whoSaid(root),
+    on,
+    names: before.names,
+  });
+  writeText(root, made.file, made.text);
   for (const [file, text] of Object.entries(follows)) writeText(root, file, text);
+  if (channel) writeText(root, channel.file, renderJson(channel.data, lineWidth(root)));
   const rule = `structure:${made.row.entity}/${made.row.task}`;
   writeText(
     root,
@@ -191,13 +204,25 @@ export function recordAnswer(root, call) {
       marker: { kind: "rule" },
     }),
   );
-  return {
+  const result = {
     version: STRUCTURE_RECORD_VERSION,
     file: made.file,
     row: made.row,
     replaced: made.replaced,
     ...(Object.keys(follows).length > 0 ? { follows: Object.keys(follows) } : {}),
   };
+  // The file of answers is no key of --json, whose shape the seam keeps (version 2): a caller of the
+  // plugin reads it here.
+  Object.defineProperty(result, "answers", { value: channel?.file ?? null, enumerable: false });
+  return result;
+}
+
+// Who said the words, for the file of answers: the structure ledger names nobody, so the file names
+// the person git knows for the repository, or the owner.
+function whoSaid(root) {
+  const named = spawnSync("git", ["-C", root, "config", "user.name"], { encoding: "utf8" });
+  const name = named.status === 0 ? named.stdout.trim() : "";
+  return name === "" ? "owner" : name;
 }
 
 const BLUEPRINT = "design/blueprint.json";

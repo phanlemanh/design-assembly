@@ -29,6 +29,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { env } from "node:process";
 
+import { diskReader, judgeAnswers } from "./answers.mjs";
 import { inLibrary, VENDOR } from "./components.mjs";
 import { importsOf, pastDay, resolveImport } from "./governance.mjs";
 import { parseLedger } from "./ledger.mjs";
@@ -40,6 +41,7 @@ import {
   SCREEN_LEDGER,
 } from "./screen-ledger.mjs";
 import { NOT_A_KIND, screenFiles } from "./screens.mjs";
+import { commitQuestions, newQuestions, placeOf, questionLine } from "./questions.mjs";
 import { ICON_SET_KIND, LOGO_KIND, SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
   choiceSaid,
@@ -456,8 +458,9 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
   };
   const baseLedger = atBase(ledger);
   // No ledger at the base: this branch is where the repository meets the plugin, in the guide or
-  // while adopting, with the person who answers. Nothing it writes is compared.
-  if (baseLedger === null) return unborn(base, main);
+  // while adopting, with the person who answers. Nothing it writes is compared but the owner's words
+  // and the questions to the owner (spec 0031): see firstSetup.
+  if (baseLedger === null) return firstSetup({ root, git, base, main, atBase });
   const was = new Map(rowsAt(baseLedger).map((row) => [String(row.id), row]));
   const judgments = rowsAt(read(ledger))
     .filter((row) => row.kind === "judgment")
@@ -496,17 +499,26 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
   const screens = screensTouched({ root, git, base });
   if (screens.problem) return { problem: screens.problem };
   const waitedBefore = waitingBefore({ root, git, base, atBase });
-  // The files this branch writes, committed or not, new ones included.
-  const diffed = git("diff", "--name-only", "-z", base);
-  const untracked = git("ls-files", "--others", "--exclude-standard", "-z");
-  if (diffed.status !== 0) return { problem: `git could not compare the files with ${base}` };
-  const sourcesChanged = [
-    ...new Set([...diffed.stdout.split("\0"), ...(untracked.stdout ?? "").split("\0")]),
-  ].filter(Boolean);
+  const sourcesChanged = filesChanged(git, base);
+  if (!Array.isArray(sourcesChanged)) return sourcesChanged;
+
+  // The owner's words this branch adds or changes, each against the channel of answers (spec 0031,
+  // mechanism 2), and the questions to the owner it writes outside the waiting list, on a branch
+  // that builds a screen or runs the setup (mechanism 5).
+  const answers = judgeAnswers({ base: baseReader(git, base, atBase), now: diskReader(root) });
+  const questions = screenBranch({ root, screens, atBase, changed: sourcesChanged })
+    ? branchQuestions({ root, git, base, atBase, changed: sourcesChanged })
+    : null;
 
   return {
     base,
     main,
+    // The owner's words against the channel: the problems, and the places whose words no answer
+    // holds, which the wall, the record of escapes and the structure ledger do not read.
+    answers,
+    // The questions to the owner this branch writes outside the waiting list; null on a branch that
+    // builds no screen and runs no setup.
+    questions,
     // The screens whose row of the ledger of screens this branch adds or changes, and the lists of
     // what a builder chose alone that the base had already, by their ids.
     screens_touched: screens.ids,
@@ -534,6 +546,137 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
     },
   };
 }
+
+// A reader of the main branch where this branch left it, as ownerWords reads one: a file's text, and
+// the names of the files directly in a folder.
+function baseReader(git, base, atBase) {
+  return {
+    read: atBase,
+    names: (folder) => {
+      const listed = git("ls-tree", "--name-only", "-z", base, "--", `${folder}/`);
+      if (listed.status !== 0) throw new Error(`git could not list ${folder} at ${base}`);
+      return listed.stdout
+        .split("\0")
+        .filter((file) => file !== "" && path.posix.dirname(file) === folder)
+        .map((file) => path.posix.basename(file))
+        .sort();
+    },
+  };
+}
+
+// The owner's words this branch carries, judged against the channel of answers as the gate judges
+// them: { problems, unmatched }, or null where nothing can be compared (outside git, no commit yet,
+// or git cannot say). decide reads it to ask again the words no answer holds (spec 0031).
+export function branchAnswers(root, { main = null } = {}) {
+  const found = branchBase(root, { main, fetch: false });
+  if (found === null || found.unborn || found.problem) return null;
+  const atBase = (file) => fileAtBase(found.git, found.base, file);
+  try {
+    return judgeAnswers({ base: baseReader(found.git, found.base, atBase), now: diskReader(root) });
+  } catch {
+    // A file git cannot read at the base: the gate names it; decide asks nothing again for it.
+    return null;
+  }
+}
+
+// The files this branch writes, committed or not, new ones included; or { problem }.
+function filesChanged(git, base) {
+  const diffed = git("diff", "--name-only", "-z", base);
+  const untracked = git("ls-files", "--others", "--exclude-standard", "-z");
+  if (diffed.status !== 0) return { problem: `git could not compare the files with ${base}` };
+  return [
+    ...new Set([...diffed.stdout.split("\0"), ...(untracked.stdout ?? "").split("\0")]),
+  ].filter(Boolean);
+}
+
+// The branch where the repository meets the plugin, the main branch with no decision ledger: the
+// guide or the adoption runs there with the person who answers, so nothing it writes is compared
+// (unborn), but the owner's words that came through no answer and the questions to the owner written
+// outside the waiting list are read as on any branch that runs the setup, the blueprint's words
+// with them: in a setup the owner's word reaches the blueprint only through decide (spec 0030,
+// mechanism 2), which writes its file of answers.
+function firstSetup({ root, git, base, main, atBase }) {
+  const changed = filesChanged(git, base);
+  if (!Array.isArray(changed)) return changed;
+  return {
+    ...unborn(base, main),
+    answers: judgeAnswers({ base: baseReader(git, base, atBase), now: diskReader(root) }),
+    questions: branchQuestions({ root, git, base, atBase, changed }),
+  };
+}
+
+// Whether this branch builds a screen or runs the setup (the machine's choice M6): it adds or
+// changes a row of the ledger of screens or of the structure ledger, a source file the ledger of
+// screens names, or a file of the waiting list, or it writes the tool stamp for the first time. A
+// branch that only brings a newer tool changes the stamp's version, and is none.
+function screenBranch({ root, screens, atBase, changed }) {
+  if ((screens.ids ?? []).length > 0) return true;
+  const ledgerParts = [SCREEN_LEDGER, `${fragmentsFolder(SCREEN_LEDGER)}/`];
+  const touches = (file) =>
+    file === "design/structure.yaml" ||
+    file.startsWith("design/structure/") ||
+    file === WAITING_LIST ||
+    file.startsWith(`${WAITING_FOLDER}/`) ||
+    ledgerParts.some((part) => file === part || file.startsWith(part));
+  if (changed.some(touches)) return true;
+  if (atBase(TOOL_STAMP) === null && existsSync(path.join(root, TOOL_STAMP))) return true;
+  const named = screenSourcesNamed(ledgerText(root));
+  return changed.some((file) => named.has(file));
+}
+
+// The source files the ledger of screens names: every value of a row that is the path of a file of
+// code.
+function screenSourcesNamed(text) {
+  const named = new Set();
+  let rows;
+  try {
+    rows = text === null ? [] : (readScreenLedger(text).screens ?? []);
+  } catch {
+    rows = [];
+  }
+  const walk = (value) => {
+    if (typeof value === "string" && /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/.test(value)) {
+      named.add(value.replace(/^\.\//, ""));
+    } else if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object") Object.values(value).forEach(walk);
+  };
+  walk(rows);
+  return named;
+}
+
+// The questions to the owner this branch writes outside the waiting list: in the files it adds or
+// changes, sentence by sentence against the same file on the main branch, and in its own commits.
+function branchQuestions({ root, git, base, atBase, changed }) {
+  const found = [];
+  for (const file of changed) {
+    if (placeOf(file) === null) continue;
+    const full = path.join(root, file);
+    if (!existsSync(full) || !statSync(full).isFile()) continue;
+    found.push(...newQuestions(file, readFileSync(full, "utf8"), atBase(file)));
+  }
+  const logged = git("log", "--format=%H%x00%B%x01", `${base}..HEAD`);
+  if (logged.status !== 0) throw new Error(`git could not read the commits since ${base}`);
+  const commits = logged.stdout
+    .split("\x01")
+    .map((entry) => entry.replace(/^\n+/, ""))
+    .filter((entry) => entry.includes("\0"))
+    .map((entry) => {
+      const [commit, message] = entry.split("\0");
+      return { commit, message };
+    });
+  found.push(...commitQuestions(commits));
+  return found;
+}
+
+// What the decision sheet's check says of the owner's words and of the questions outside the
+// waiting list, on what this branch adds: one line each.
+export const channelProblems = (branch) => [
+  ...(branch?.answers?.problems ?? []),
+  ...(branch?.questions ?? []).map(questionLine),
+];
+
+// Whether this branch writes the owner's words at a place and no answer of the channel holds them.
+export const unmatched = (branch, where) => (branch?.answers?.unmatched ?? []).includes(where);
 
 // The tool stamp, and the first version whose writers mark what they file to the waiting list.
 const TOOL_STAMP = "design/tool-stamp.json";
@@ -892,6 +1035,8 @@ export function sheetProblem({
   if (unread) problems.push(unread);
   if (branch?.problem)
     problems.push(`what this branch writes cannot be compared: ${branch.problem}`);
+  // The owner's words that came through no answer, and the questions outside the waiting list.
+  problems.push(...channelProblems(branch));
   problems.push(...unfiled(branch, waiting));
   for (const id of branch?.judgments ?? []) {
     const row = rows.find((item) => String(item.id) === id);
@@ -1222,12 +1367,16 @@ const decidedAtGateRow = (value) => {
 // The row of the structure ledger in which the owner decided the template `name` at the scope gate,
 // or why none can be read: a row naming that template and keeping the owner's words and day. A
 // ledger with a fault opens nothing, whatever its rows say.
-export function decidedAtGate(structure, name) {
+export function decidedAtGate(structure, name, branch = null) {
   if (!structure) return { row: null };
   const faults = [...(structure.problem ? [structure.problem] : []), ...(structure.faults ?? [])];
   if (faults.length > 0) return { row: null, fault: faults.slice(0, 2).join("; ") };
+  // Words this branch writes that came through no answer open nothing (spec 0031, mechanism 2).
   const row = (structure.rows ?? []).find(
-    (item) => String(item?.pattern ?? "") === name && decidedAtGateRow(item?.decided),
+    (item) =>
+      String(item?.pattern ?? "") === name &&
+      decidedAtGateRow(item?.decided) &&
+      !unmatched(branch, `structure:${item?.entity}/${item?.task}`),
   );
   return { row: row ?? null };
 }
@@ -1247,7 +1396,15 @@ export function wallProblem({ branch, waiting, structure = null }) {
   for (const item of ownersItems(branch)) {
     const [kind, ...rest] = item.split(":");
     const what = WHAT[kind](rest.join(":"));
-    const asked = (waiting?.rows ?? []).filter((row) => row.item === item);
+    // An answer this branch writes that came through no answer of the channel is no answer: the
+    // question still waits (spec 0031, mechanism 2).
+    const asked = (waiting?.rows ?? [])
+      .filter((row) => row.item === item)
+      .map((row) =>
+        row.answer !== undefined && unmatched(branch, `waiting:${row.id}`)
+          ? { ...row, answer: undefined, said: undefined, unmatched: true }
+          : row,
+      );
     // A mark asked with candidates: the answer that chooses one, and the row of that candidate.
     const choice = kind === "logo" ? asked.find((row) => chosenCandidate(row) !== null) : null;
     if (choice) {
@@ -1259,7 +1416,8 @@ export function wallProblem({ branch, waiting, structure = null }) {
     const answered = asked.find((row) => row.answer);
     // A new kind of screen the owner decided at the scope gate is not asked again, unless the
     // waiting list holds the owner's other answer to it.
-    const gate = kind === "pattern" ? decidedAtGate(structure, rest.join(":")) : { row: null };
+    const gate =
+      kind === "pattern" ? decidedAtGate(structure, rest.join(":"), branch) : { row: null };
     if (gate.row && !answered) continue;
     const unread = gate.fault
       ? `; the structure ledger, where an answer at the scope gate is kept, cannot be read: ${gate.fault}`
@@ -1271,8 +1429,11 @@ export function wallProblem({ branch, waiting, structure = null }) {
         `${item}: ${what} is the owner's call, and the owner ${answered.answer === "refuse" ? "refused" : "answered otherwise"} in ${answered.id}${said}${none}`,
       );
     } else if (asked.length > 0) {
+      const written = asked.find((row) => row.unmatched);
       problems.push(
-        `${item}: ${what} is the owner's call; ${asked[0].id} waits on the owner's answer`,
+        written
+          ? `${item}: ${what} is the owner's call; the answer this branch writes in ${written.id} came through no answer of design/answers/, so ${written.id} still waits on the owner's answer through decide`
+          : `${item}: ${what} is the owner's call; ${asked[0].id} waits on the owner's answer`,
       );
     } else {
       problems.push(
@@ -1325,7 +1486,7 @@ export function gateLines({ branch, waiting, structure = null }) {
   return ownersItems(branch)
     .filter((item) => item.startsWith("pattern:"))
     .filter((item) => !(waiting?.rows ?? []).some((row) => row.item === item && row.answer))
-    .map((item) => [item, decidedAtGate(structure, item.slice("pattern:".length)).row])
+    .map((item) => [item, decidedAtGate(structure, item.slice("pattern:".length), branch).row])
     .filter(([, row]) => row)
     .map(
       ([item, row]) =>
@@ -1344,7 +1505,7 @@ export function branchNotes(branch) {
     : [
         branch.base === null
           ? "no commit yet: the repository starts here, so what it adds is not compared"
-          : "the main branch has no decision ledger: this branch is where the repository meets the plugin, so what it adds is not compared",
+          : "the main branch has no decision ledger: this branch is where the repository meets the plugin, so what it adds is not compared, but for the owner's words and the questions to the owner",
       ];
   return born;
 }

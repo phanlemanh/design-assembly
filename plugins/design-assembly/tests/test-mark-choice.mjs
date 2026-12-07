@@ -36,6 +36,7 @@ import { branchFacts, wallProblem } from "../templates/tools/design-assembly/own
 import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
 import { adopted, listIn, OWNER } from "./helpers/core-family.mjs";
 import { beforeReleaseNotes } from "./helpers/before-release-notes.mjs";
+import { throughChannel } from "./helpers/owner-answers.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -103,7 +104,11 @@ const question = ({ answer, words, candidates = CANDIDATES } = {}) => ({
   ...(answer ? { answer, by: OWNER, on: ANSWERED } : {}),
   ...(words !== undefined ? { said: words } : {}),
 });
-const ask = (dir, row) => put(dir, `${WAITING_FOLDER}/${row.id}.json`, pretty(row));
+// An answered question comes with its file of answers, as decide --answers leaves it (spec 0031).
+const ask = (dir, row) => {
+  put(dir, `${WAITING_FOLDER}/${row.id}.json`, pretty(row));
+  throughChannel(dir, [row]);
+};
 
 // A logo row, whole, saying which candidate its package holds where given.
 const logoRow = (candidate, file = "public/brand/mark.svg", bytes = FEATHERS_SVG) => ({

@@ -1,5 +1,6 @@
 // Rules about the system itself, read from source: which part of the code may import which, and
 // the record of what slipped past the checks.
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -317,6 +318,10 @@ const TAIL = new RegExp(`(?:^|\\s)((?:${ONE})(?:\\s+(?:${ONE}))*)\\s*$`);
 const MARK = /`(check|decision):([^`\s]*)`|`accepted:([^`\s]*)`\s*«([^«»]*)»/g;
 const ANY_MARK = /`(?:check|decision|accepted):/;
 const LOOSE_ACCEPTED = /`accepted:[^`]*`(?!\s*«[^«»]*»)/;
+// The marks that close a line, at the end of its last cell, or null where none closes it.
+export const closingTail = (last) => String(last ?? "").match(TAIL)?.[1] ?? null;
+// The owner's acceptance as the record writes it.
+export const acceptanceMark = (day, words) => `\`accepted:${day}\` «${words}»`;
 
 // Today, written YYYY-MM-DD, as the clock of the place the command runs says it: the day a person
 // speaks there, which in Vietnam from 00:00 to 07:00 is a day after the one in UTC.
@@ -335,16 +340,45 @@ export function pastDay(day, today = localDay()) {
 export const CLOSE_WAYS =
   "`check:NAME` (a check of the gate), `decision:ID` (a row of the decision ledger) or `accepted:YYYY-MM-DD` «the owner's words»";
 
+// A line of the record as the owner accepts it: its cells, at least four, the last without the
+// acceptances it carries. Whatever else changes in the line changes what was accepted.
+const ACCEPTANCE = /\s*`accepted:[^`\s]*`\s*«[^«»]*»/g;
+export const withoutAcceptance = (last) =>
+  String(last ?? "")
+    .replace(ACCEPTANCE, "")
+    .trim();
+const acceptedCells = (cells) => {
+  const padded = [...cells, ...Array(Math.max(0, 4 - cells.length)).fill("")];
+  return [...padded.slice(0, -1), withoutAcceptance(padded.at(-1))];
+};
+// The key of a line: a short hash of the line as the owner accepts it. Two lines of one day that
+// share their first words have two keys, a line put above another moves no key, and a line changed
+// under its acceptance has a new one. `slipOf` is the longer hash a file of answers keeps as `of`.
+export const slipOf = (cells) =>
+  createHash("sha256")
+    .update(JSON.stringify(acceptedCells(cells)))
+    .digest("hex")
+    .slice(0, 16);
+export const slipKey = (cells) => slipOf(cells).slice(0, 8);
+// The place in the channel of the owner's acceptance of a line (spec 0031): its day and its key.
+export const slipPlace = (cells) => `escape:${cells[0] ?? ""} ${slipKey(cells)}`;
+
 // The first words of what slipped, to name a line by.
-const firstWords = (what) => {
+export const firstWords = (what) => {
   const words = what.split(/\s+/).filter(Boolean);
   return `${words.slice(0, 6).join(" ")}${words.length > 6 ? "…" : ""}`;
 };
 
 // Why a line of the record is not closed one of the three ways, or null. `gate` is the tool data's
 // checks, row by row; `ledger` the rows of the decision ledger. The names a check may go by are the
-// rows of the gate and the kinds of check they hold.
-export function slipsClosedProblem(text, { gate = {}, ledger = [] } = {}, file = SLIPS_FILE) {
+// rows of the gate and the kinds of check they hold. `unmatched` names the places whose owner's words
+// a branch writes and no answer of design/answers/ holds (spec 0031, mechanism 2): an acceptance
+// there closes nothing.
+export function slipsClosedProblem(
+  text,
+  { gate = {}, ledger = [], unmatched = [] } = {},
+  file = SLIPS_FILE,
+) {
   if (text === null || text === undefined) return `${file} is missing`;
   const checks = new Set([
     ...Object.keys(gate ?? {}),
@@ -358,8 +392,9 @@ export function slipsClosedProblem(text, { gate = {}, ledger = [] } = {}, file =
   for (const cells of readSlips(text)) {
     const [date = "", what = ""] = cells;
     const last = cells.length > 3 ? cells.at(-1) : "";
-    const line = `${file}, the line of ${date || "no date"} «${firstWords(what)}»`;
-    const tail = last.match(TAIL)?.[1] ?? null;
+    // Named by all it says slipped: two lines of a day may share their first words.
+    const line = `${file}, the line of ${date || "no date"} «${what}»`;
+    const tail = closingTail(last);
     if (tail === null) {
       if (LOOSE_ACCEPTED.test(last)) {
         found.push(`${line} is accepted without «the owner's words» directly after its mark`);
@@ -387,6 +422,10 @@ export function slipsClosedProblem(text, { gate = {}, ledger = [] } = {}, file =
         );
       } else if (way === undefined && !words.trim()) {
         found.push(`${line} is accepted without the owner's words in «»`);
+      } else if (way === undefined && unmatched.includes(slipPlace(cells))) {
+        found.push(
+          `${line} is accepted with words this branch writes that came through no answer of design/answers/: only the owner accepts not to hold a fault, and the words come in through decide --answers, whose sheet asks it; never write that line yourself`,
+        );
       }
     }
   }

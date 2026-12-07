@@ -39,6 +39,7 @@ import {
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { adopted, listIn } from "./helpers/core-family.mjs";
 import { beforeReleaseNotes } from "./helpers/before-release-notes.mjs";
+import { throughChannel } from "./helpers/owner-answers.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(PLUGIN, "../..");
@@ -404,20 +405,20 @@ const facts = (dir) =>
   });
 const waiting = (dir) => ({ rows: readWaiting(dir)?.rows ?? [] });
 const wall = (dir) => wallProblem({ branch: facts(dir), waiting: waiting(dir) });
-const answer = (dir, item, verdict = "keep") =>
-  put(
-    dir,
-    `${WAITING_FOLDER}/mark.json`,
-    pretty({
-      id: "mark",
-      kind: "question",
-      question: "Which mark?",
-      item,
-      answer: verdict,
-      by: "The Owner",
-      on: "2026-11-26",
-    }),
-  );
+// The owner's answer, with its file of answers as decide --answers leaves it (spec 0031).
+const answer = (dir, item, verdict = "keep") => {
+  const row = {
+    id: "mark",
+    kind: "question",
+    question: "Which mark?",
+    item,
+    answer: verdict,
+    by: "The Owner",
+    on: "2026-11-26",
+  };
+  put(dir, `${WAITING_FOLDER}/mark.json`, pretty(row));
+  throughChannel(dir, [row]);
+};
 
 test("a branch that adds a logo row is red until the waiting list holds the owner's answer that keeps logo:<id>", () => {
   const dir = onGit();

@@ -1276,6 +1276,10 @@ test("after leaving, the gate of a repository that took a block in is green, the
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "-m", "adopted");
   assert.equal(join(dir, place, list).status, 0);
+  // The join is on the main branch: a row a family marks stands, once the repository left, on the
+  // core the main branch pinned (spec 0031, the review of 0.131.0).
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "joined");
   git(dir, "checkout", "-q", "-b", "take-and-leave");
   assert.equal(intake(dir, list, "--need", "many-rows").status, 1);
   assert.equal(answerSheet(dir, "intake-many-rows keep", list).status <= 1, true);
@@ -1294,6 +1298,32 @@ test("after leaving, the gate of a repository that took a block in is green, the
     [row.from, row.source, row.file, row.conform],
     ["core", "many-rows", MAIN, RECORD],
   );
+});
+
+test("a branch that joins and leaves while the main branch never pinned the core: the family's words are red until the owner answers through decide", () => {
+  const dir = adopted();
+  const place = coreFolder({ colour: read(dir, "design/tokens.json").color.primary.$value });
+  const list = listIn();
+  git(dir, "init", "-q", "-b", "main");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "adopted");
+  // The join is not on the main branch: once the repository left, no core holds the family's words.
+  assert.equal(join(dir, place, list).status, 0);
+  git(dir, "checkout", "-q", "-b", "take-and-leave");
+  assert.equal(intake(dir, list, "--need", "many-rows").status, 1);
+  assert.equal(answerSheet(dir, "intake-many-rows keep", list).status <= 1, true);
+  assert.equal(take(dir, list, "many-rows").status, 0);
+  assert.equal(intake(dir, list, "--need", "many-rows", "--file", MAIN).status, 0);
+  assert.equal(manifest(dir).status, 0);
+  const left = leave(dir, list, "--core", place);
+  assert.equal(left.status, 0, left.stdout + left.stderr);
+  const red = gate(dir);
+  assert.match(red.stderr + red.stdout, /decision-sheet: .*\(decision:source-color\)/);
+  // The owner keeps the colour on the sheet: decide writes the words and their file.
+  const kept = answerSheet(dir, "source-color keep", list);
+  assert.notEqual(kept.status, 2, kept.stderr);
+  const green = gate(dir);
+  assert.equal(green.status, 0, green.stdout + green.stderr);
 });
 
 // ---- criterion 1: a repository of no family -------------------------------------------------------

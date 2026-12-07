@@ -1542,7 +1542,12 @@ const KINDS = {
     run(state, check) {
       return slipsClosedProblem(
         state.files?.[check.file],
-        { gate: state.theme?.checks, ledger: state.ledger },
+        {
+          gate: state.theme?.checks,
+          ledger: state.ledger,
+          // An acceptance this branch writes that came through no answer closes nothing.
+          unmatched: state.branch?.answers?.unmatched ?? [],
+        },
         check.file,
       );
     },
@@ -1738,8 +1743,9 @@ const emptyBranch = () => ({
   judgments: [],
 });
 
-// The checks that read what a branch adds, and the waiting list.
-const BRANCH_KINDS = ["decision-sheet", "owner-calls"];
+// The checks that read what a branch adds, and the waiting list: the record of escapes reads which
+// acceptances a branch writes came through the owner's answers (spec 0031).
+const BRANCH_KINDS = ["decision-sheet", "owner-calls", "slips-closed"];
 
 // The family core the repository pinned and how it holds each answer, with the questions that wait
 // on the owner, so that a locked answer held otherwise names the question about it. A waiting list

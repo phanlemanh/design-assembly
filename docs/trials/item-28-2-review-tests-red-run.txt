@@ -1,0 +1,133 @@
+# Plan item 28.2, first pull request (PR 309), after the independent review that said BLOCK: the red run of the tests
+# written for each hole it found, on the branch's head before any fix
+# git ce7285b (claude/stage-28-2-default-layer, plugin 0.131.0) with these test files alone; command, from
+# plugins/design-assembly:
+# node --test tests/test-owner-answers-holes.mjs tests/test-core-join.mjs tests/test-core-leave.mjs tests/test-questions-in-one-channel.mjs
+# Each new test, then the first thing it said. The other tests of the four files are green and stay so.
+
+tests/test-owner-answers-holes.mjs (new)
+✖ a row the guide writes from the blueprint stands only on the answer of its own choice
+  The input did not match the regular expression /decision:brand-tone/ (a new judgment row, source "blueprint", a
+  hand note with the day of another choice's answer: green)
+✖ a family mark is no copy in a repository that pins no core
+  The input did not match the regular expression /decision:terms/ (a mark «changed from the family core at …» in a
+  repository of no family: green)
+✖ words the main branch has do not stand for a row the branch changes under them
+  The input did not match the regular expression /decision:terms/ (the branch changes the source of a row the owner
+  confirmed on the main branch, the note kept: green)
+✖ a decided row of the structure ledger on the main branch opens no wall for a kind the branch points it at
+  The input did not match the regular expression /pattern:board/ (the branch adds `pattern: board` to a row decided
+  on the main branch: the wall of the new kind opens)
+✖ change carries out the change the owner kept, and the gate stays green
+  Expected null, got «design/blueprint.json (blueprint:source_color): the owner's words this branch writes came
+  through no file of design/answers/ …» (change writes the answer outside the channel)
+✖ the first setup branch is read: questions outside the waiting list, and the owner's words by hand
+  The input did not match the regular expression /CONTEXT\.md:3/ (a branch whose main branch has no ledger is not read)
+
+tests/test-core-join.mjs (one new test)
+✖ a reason given with --settle on a branch closes the question through the owner's channel, and the gate stays green
+  ENOENT: no such file or directory, scandir '…/member-app/design/answers' (core --settle writes no file of answers)
+
+tests/test-core-leave.mjs (one new test)
+✖ leaving on a branch: who settled each inherited choice comes with its file of answers, and the gate stays green
+  no file of design/answers (core --leave writes the settler of each inherited choice outside the channel)
+
+tests/test-questions-in-one-channel.mjs (nine new entries of tests/fixtures/owner-questions.json)
+✖ the detector takes the real questions and leaves the mentions
+  not caught: Chủ kho cần quyết việc này. (the first new entry; the test stops at the first one)
+
+Two tests changed while the fix was written, each run again on the code of the red run (git a141b9e) and red there for
+the same hole:
+- the leaving test asks for no file of design/answers any more: who settled an inherited choice is the family core's
+  word, a copy that stands on the core the main branch pinned (the same rule as a row of a family left), so that a
+  repository that left still prints what a twin that never joined prints. Red at a141b9e: «decision-sheet:
+  design/blueprint.json (blueprint:source_color): the owner's words this branch writes came through no file of
+  design/answers/ …». It also writes a choice marked as once inherited from a pin neither branch holds: red.
+- the first setup test amends an empty commit with --allow-empty (git refused the amend). Red at a141b9e as before:
+  /CONTEXT\.md:3/ not matched.
+
+# The second review (approve with fixes): the red run of its three tests, on git 3bec4dd before the fix; from
+# plugins/design-assembly: node --test tests/test-owner-answers-holes.mjs, and node --test --test-name-pattern
+# "joins and leaves while" tests/test-core-blocks.mjs
+
+tests/test-owner-answers-holes.mjs (two new tests)
+✖ words the main branch has do not stand for a note whose description the branch changes under them
+  The input did not match the regular expression /decision:terms/ (the note's words before the mark are outside `of`)
+✖ on the first setup branch the owner's colour written by hand into the blueprint is refused, and kept through decide
+  it stands
+  The input did not match the regular expression /blueprint:source_color/ (the first setup branch excused the
+  blueprint)
+
+tests/test-core-blocks.mjs (one new test, the scenario the first fix moved away from)
+✖ a branch that joins and leaves while the main branch never pinned the core: the family's words are red until the
+  owner answers through decide
+  The gate is red at decision:source-color, as it should be; then decide refuses: «source-color was answered by Ana
+  Reyes on 2026-11-25; this command does not change a recorded answer. Nothing was written»
+
+# The third review (approve with fixes): the red run of its one test, on git aa27eba before the fix; from
+# plugins/design-assembly: node --test --test-name-pattern "names a way out" tests/test-owner-answers-channel.mjs
+
+tests/test-owner-answers-channel.mjs (one new test, the five places in one run)
+✖ the red message of words by hand names a way out that takes the answer, at each of the five places
+  - decision:terms: still red after the way out: the owner keeps the words the agent wrote, decide writes the same
+    note again and no file of answers, since nothing changed
+  - waiting:pattern-board: pattern-board is not asked again on decide's sheet (decide --answers refuses: «… does not
+    change a recorded answer»)
+  - escape:2026-12-01 A list lost its empty state: the message names no way out (it sends to decide --answers, which
+    writes no acceptance)
+  - blueprint:source_color: blueprint:source_color is not asked again on decide's sheet
+  structure:Order/view already has its way out: structure-record --said writes the row's words again and the file.
+
+# The owner's answer of 2026-12-07 («Duyệt, thêm lối ghi»): the route that writes an acceptance of the record of
+# escapes. The red run of its tests, on git 13e2647 before the route; from plugins/design-assembly:
+# node --test --test-name-pattern "names a way out|acceptance of an escape|accepted line of the record"
+# tests/test-owner-answers-channel.mjs
+
+tests/test-owner-answers-channel.mjs (two new tests, one changed)
+✖ the red message of words by hand names a way out that takes the answer, at each of the five places
+  (changed: the record of escapes now has decide as its way out) escape:2026-12-01 A list lost its empty state: the
+  message names no way out (it says to take the acceptance away)
+✖ an acceptance of an escape through decide is taken: on the sheet, written in the record with its file, and the
+  gate is green
+  escape:2026-12-01/1 is not on decide's sheet
+✖ an accepted line of the record of escapes changed under the owner's words is asked again
+  decide refuses the acceptance (exit 2): it has no such question
+
+# The review of the escapes route at 370105f (BLOCK, four findings). The red run of its tests, on git 370105f
+# before the fix; from plugins/design-assembly: node --test tests/test-owner-answers-channel.mjs (15 pass, 4 fail)
+
+tests/test-owner-answers-channel.mjs (four new tests; the two escape tests find the line's id on the sheet)
+✖ only keep and the owner's words accept a line: a refusal in words, a bare value or keep alone is refused and
+  writes nothing
+  «không, sửa ngay đi» was taken: decide wrote `accepted:2026-12-06` «không, sửa ngay đi» at the end of the line
+✖ what the last cell says beside the acceptance is part of what was accepted: changing it asks again
+  «Not ours» changed to «Fixed in a week» under the acceptance: the sheet stays green
+✖ two lines of one day that start with the same words are two places: the owner's acceptance of one does not
+  stand for a hand-written one on the other
+  after the owner accepts the line on Customers, the hand-written acceptance on Orders is green
+✖ the id of a line on decide's sheet stays with its line: a line put above it moves nothing, and a changed line
+  refuses an old id
+  the id read before «Refunds post twice» was put above accepts Refunds, not the board
+
+# Found while fixing the line's key: two lines the same word for word share a key. The red run of its test, on the
+# key-based fix before the change for it; from plugins/design-assembly:
+# node --test --test-name-pattern "word for word" tests/test-owner-answers-channel.mjs
+
+tests/test-owner-answers-channel.mjs (one new test)
+✖ two lines the same word for word are asked once, and one acceptance closes both
+  the sheet asks the same id twice (2 !== 1); an acceptance would write only the first line, and the second could
+  never be closed through decide
+
+# The review at 4788910 («approve with fixes»): identical lines. The red run of its tests, on git 7f74835 before the
+# fix; from plugins/design-assembly: node --test --test-name-pattern "record of escapes|last cell|same words|word for
+# word|lines the owner saw|stays with its line|keep and the owner" tests/test-owner-answers-channel.mjs (6 pass, 3 fail)
+
+tests/test-owner-answers-channel.mjs (two new tests, one more assertion; three tests now pin the exact key, and pass)
+✖ two lines the same word for word are asked once, and one acceptance closes both
+  (changed) the question says nothing of how many lines one answer writes, and the file of answers holds no count
+✖ each of two lines the same word for word is held by the answer: words changed by hand on one of them are red
+  the upper line's words changed by hand to «owner said it is fine forever»: the sheet stays green, since only the
+  lower line is judged
+✖ one acceptance holds the lines the owner saw: a copy of an accepted line is asked again, and the sheet says how
+  many lines one answer writes
+  a third line copied from an accepted one, its acceptance with it: the sheet stays green

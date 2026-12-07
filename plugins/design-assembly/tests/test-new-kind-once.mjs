@@ -17,6 +17,7 @@ import { runChecks } from "../templates/tools/design-assembly/check.mjs";
 import { branchFacts } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { readStructure } from "../templates/tools/design-assembly/screen-ledger.mjs";
 import { readWaiting, WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
+import { throughChannel } from "./helpers/owner-answers.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RECORD = path.join(PLUGIN, "templates/tools/design-assembly/structure-record.mjs");
@@ -136,18 +137,16 @@ test("a structure ledger that cannot be read opens nothing, and the wall says it
 test("the owner's refusal in the waiting list stands over a row of the structure ledger", () => {
   const dir = repo();
   assert.equal(record(dir, "--pattern", "board", "--said", "a board").status, 0);
-  put(
-    dir,
-    `${WAITING_FOLDER}/pattern-board.json`,
-    JSON.stringify({
-      id: "pattern-board",
-      question: "Add a board?",
-      item: "pattern:board",
-      answer: "refuse",
-      by: "Owner",
-      on: "2026-01-03",
-    }),
-  );
+  const refused = {
+    id: "pattern-board",
+    question: "Add a board?",
+    item: "pattern:board",
+    answer: "refuse",
+    by: "Owner",
+    on: "2026-01-03",
+  };
+  put(dir, `${WAITING_FOLDER}/pattern-board.json`, JSON.stringify(refused));
+  throughChannel(dir, [refused]);
   assert.match(wall(dir).problem, /refused/);
 });
 

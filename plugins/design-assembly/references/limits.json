@@ -2649,9 +2649,9 @@
       "severity": "high",
       "plan": "keep",
       "opened": "2026-11-15",
-      "where": ["d0043", "d0154"],
+      "where": ["d0043", "d0154", "d0186"],
       "status": "open",
-      "note": "Decide cannot tell whether a person wrote the answers file it is given, so an agent that writes the file itself records answers under a person's name, and only the rule in the skill stands against it. Kept on the owner's word (d0154): this plugin cannot tell an answers file a person wrote from one an agent wrote, and only a channel an agent cannot write to could; reopened when such a channel exists, such as answers carried by a commit the owner signs or a form of the app."
+      "note": "Decide cannot tell whether a person wrote the answers file it is given, so an agent that writes the file itself records answers under a person's name, and only the rule in the skill stands against it. Narrowed by d0186: since plugin 0.131.0 the owner's words reach the five places only through decide --answers or structure-record --said, each with a marked file of design/answers/, and words a branch writes by hand at their place are red (tests/test-owner-answers-channel.mjs, «an answer the agent wrote is refused»). What is left: an agent that runs decide --answers (or structure-record --said) itself, under the owner's name, writes words and a file of answers the gate takes; and an agent that computes the mark of a file of answers by hand, or edits the repository's copy of the tool, passes too. The words the gate takes as copies of a word kept elsewhere, which an agent can still write by hand where it holds: a row the guide writes from the blueprint, standing on the word of its own choice there; a row a family core marks, in a repository that pins that core; and a row or a choice of a family left, where the main branch or the branch pins the core its mark names (the review of PR 309 closed the copies that stood on another choice's word or on a core nobody pinned). Only a layer an agent cannot write to closes it (the signed layer of spec 0031, the next change of item 28.2)."
     },
     {
       "id": "decide-does-not-record-a-call-without-a-row",
@@ -3232,9 +3232,9 @@
       "severity": "high",
       "plan": "keep",
       "opened": "2026-11-17",
-      "where": ["d0054", "spec"],
+      "where": ["d0054", "spec", "d0186"],
       "status": "open",
-      "note": "The wall opens on an answered question of the waiting list, and cannot tell whether the owner or an agent wrote that answer: the file is data, like the answers file of the decision sheet (limit decide-cannot-tell-who-wrote-the-answers). The rules page forbids an agent to answer, and nothing holds it. No other repository asks the owner on the hosting service before such a pull request merges, so the row is kept here until several repositories and several people answer."
+      "note": "The wall opens on an answered question of the waiting list. Narrowed by d0186: since plugin 0.131.0 it opens only on an answer that a marked file of design/answers/ holds, so an answer written by hand into the question's file leaves it shut (tests/test-owner-answers-channel.mjs, «the wall stays shut and the record of escapes stays open»). What is left: an agent that runs decide --answers (or structure-record --said) itself, under the owner's name, writes words and a file of answers the gate takes; and an agent that computes the mark of a file of answers by hand, or edits the repository's copy of the tool, passes too. The words the gate takes as copies of a word kept elsewhere, which an agent can still write by hand where it holds: a row the guide writes from the blueprint, standing on the word of its own choice there; a row a family core marks, in a repository that pins that core; and a row or a choice of a family left, where the main branch or the branch pins the core its mark names (the review of PR 309 closed the copies that stood on another choice's word or on a core nobody pinned). Only a layer an agent cannot write to closes it (the signed layer of spec 0031, the next change of item 28.2). No other repository asks the owner on the hosting service before such a pull request merges."
     },
     {
       "id": "decision-sheet-reads-what-a-branch-writes",
@@ -3300,9 +3300,9 @@
       "severity": "high",
       "plan": "keep",
       "opened": "2026-11-17",
-      "where": ["d0054", "spec"],
+      "where": ["d0054", "spec", "d0186"],
       "status": "open",
-      "note": "The total comparison reads a person's answer to a judgment from the row's own note: an agent that writes 'confirmed by NAME on DATE' into a row it wrote itself passes, and nobody was asked. The ledger has no other place for who answered (limit decide-answer-kept-in-the-note), and the rules page forbids an agent to answer; nothing holds it."
+      "note": "The total comparison reads a person's answer to a judgment from the row's own note (limit decide-answer-kept-in-the-note). Narrowed by d0186: since plugin 0.131.0 a note a branch adds or changes with 'confirmed by', 'refused by' or 'answered by' is red unless a marked file of design/answers/ holds the same words (tests/test-owner-answers-channel.mjs, «at each of the five places, by its place»). What is left: an agent that runs decide --answers (or structure-record --said) itself, under the owner's name, writes words and a file of answers the gate takes; and an agent that computes the mark of a file of answers by hand, or edits the repository's copy of the tool, passes too. The words the gate takes as copies of a word kept elsewhere, which an agent can still write by hand where it holds: a row the guide writes from the blueprint, standing on the word of its own choice there; a row a family core marks, in a repository that pins that core; and a row or a choice of a family left, where the main branch or the branch pins the core its mark names (the review of PR 309 closed the copies that stood on another choice's word or on a core nobody pinned). Only a layer an agent cannot write to closes it (the signed layer of spec 0031, the next change of item 28.2)."
     },
     {
       "id": "decision-sheet-audit-proofs-not-read",
@@ -8617,9 +8617,9 @@
       "severity": "high",
       "plan": "keep",
       "opened": "2026-12-01",
-      "where": ["spec 0021", "checks.md, escapes-closed"],
+      "where": ["spec 0021", "checks.md, escapes-closed", "d0186"],
       "status": "open",
-      "note": "A line of the record of escapes closed by `accepted:YYYY-MM-DD` «words» passes on any words with a real past day: the check cannot tell whether the owner or an agent wrote them, as the wall cannot for an answered question (owner-calls-trusts-a-written-answer). The rules page forbids an agent to write the owner's acceptance, and nothing holds it."
+      "note": "A line of the record of escapes closed by `accepted:YYYY-MM-DD` «words» passed on any words with a real past day. Narrowed by d0186: since plugin 0.131.0 an acceptance a branch writes closes its line only where a marked file of design/answers/ holds it (tests/test-owner-answers-channel.mjs, «the wall stays shut and the record of escapes stays open»), and decide --answers writes the owner's acceptance with its file (the owner's answer recorded by d0186). What is left: an agent that runs decide --answers (or structure-record --said) itself, under the owner's name, writes words and a file of answers the gate takes; and an agent that computes the mark of a file of answers by hand, or edits the repository's copy of the tool, passes too. The words the gate takes as copies of a word kept elsewhere, which an agent can still write by hand where it holds: a row the guide writes from the blueprint, standing on the word of its own choice there; a row a family core marks, in a repository that pins that core; and a row or a choice of a family left, where the main branch or the branch pins the core its mark names (the review of PR 309 closed the copies that stood on another choice's word or on a core nobody pinned). Only a layer an agent cannot write to closes it (the signed layer of spec 0031, the next change of item 28.2)."
     },
     {
       "id": "new-kind-decided-at-gate-trusts-written-words",
@@ -8628,9 +8628,9 @@
       "severity": "high",
       "plan": "keep",
       "opened": "2026-12-01",
-      "where": ["spec 0021", "checks.md, owner-calls", "structure-record"],
+      "where": ["spec 0021", "checks.md, owner-calls", "structure-record", "d0186"],
       "status": "open",
-      "note": "The wall owner-calls opens for a new kind of screen on a row of the structure ledger whose pattern names it and whose decided keeps words and a real past day in the form structure-record writes; a row written by hand in that form opens it too: the check cannot tell whether the owner's words reached the ledger through structure-record at the scope gate. Like owner-calls-trusts-a-written-answer, the rules page forbids an agent to write the owner's words, and nothing holds it."
+      "note": "The wall owner-calls opens for a new kind of screen on a row of the structure ledger whose pattern names it and whose decided keeps the owner's words and day. Narrowed by d0186: since plugin 0.131.0 such a row a branch adds or changes opens it only where structure-record --said wrote its marked file of design/answers/ (tests/test-owner-answers-channel.mjs, «at each of the five places, by its place»); a row written by hand in that form leaves it shut. What is left: an agent that runs decide --answers (or structure-record --said) itself, under the owner's name, writes words and a file of answers the gate takes; and an agent that computes the mark of a file of answers by hand, or edits the repository's copy of the tool, passes too. The words the gate takes as copies of a word kept elsewhere, which an agent can still write by hand where it holds: a row the guide writes from the blueprint, standing on the word of its own choice there; a row a family core marks, in a repository that pins that core; and a row or a choice of a family left, where the main branch or the branch pins the core its mark names (the review of PR 309 closed the copies that stood on another choice's word or on a core nobody pinned). Only a layer an agent cannot write to closes it (the signed layer of spec 0031, the next change of item 28.2)."
     },
     {
       "id": "escapes-closed-waits-for-every-line",
@@ -9097,6 +9097,21 @@
       "where": ["d0177", "templates/tools/design-assembly/owner-calls.mjs"],
       "status": "open",
       "note": "On a branch whose main branch predates the mark, what an earlier plugin filed is not judged up to the commit that brings the tool that marks; where that tool is brought and not committed yet, only what the last commit holds is spared, so a question an earlier plugin filed and nobody committed before the upgrade is judged as written by hand: commit it before upgrading, or ask it again through decide."
+    },
+    {
+      "id": "escapes-count-taken-when-decide-runs",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-07",
+      "where": [
+        "d0186",
+        "scripts/decide.mjs, escapesToAccept",
+        "templates/tools/design-assembly/answers.mjs"
+      ],
+      "status": "open",
+      "note": "An acceptance of lines of the record of escapes the same word for word keeps how many such lines it holds (count, recorded by d0186), counted when decide runs, not when the owner read the sheet: if the sheet showed one line and a line word for word the same is added before the answer, the answer writes both and count is 2, with no question asked about the second. The added line is word for word the same as the one the owner accepted. A fix would put the count into the sheet's id, so an id read for one line finds nothing once there are two."
     }
   ]
 }

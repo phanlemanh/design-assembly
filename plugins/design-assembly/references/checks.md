@@ -21,7 +21,7 @@ Read this when you build (step 6 of the guide) or explain a failing check.
 | `design/patterns/<kind>.md`          | One page per kind of screen: its main task, the files of its screens, its reference screen                                                            | A person. The scripts write none                                           |
 | `design/screen-sizes.json`           | The widths every page is checked at                                                                                                                   | A person                                                                   |
 | `design/parts.json`                  | The parts of the code, from the top down: which may import which                                                                                      | A person                                                                   |
-| `design/escapes.md`                  | One line per fault that every check let through, and the layer that should have caught it                                                             | A person, and the agent that finds one                                     |
+| `design/escapes.md`                  | One line per fault that every check let through, and the layer that should have caught it                                                             | A person, and the agent that finds one; the owner's acceptance, `decide`   |
 | `tests/e2e/templates.spec.ts`        | The browser test of every page at those widths. Installed once, then the repository's own                                                             | The repository                                                             |
 | `tests/screens-ledger.test.ts`       | The test that the ledger of screens and the code list the same titles and states, read while the code runs. Installed once, then the repository's own | The repository                                                             |
 | The typed table parts and their test | Table parts that apply the column type. Installed once, then the repository's own                                                                     | The repository                                                             |
@@ -1022,9 +1022,25 @@ Two rules about the system, and one about how it is bent on purpose.
   `` `accepted:YYYY-MM-DD` «the owner's words» ``, the owner's acceptance not to hold it, the
   words in «» directly after the mark, on a real day not later than today. A mark among the words
   of the cell, or in another cell, closes nothing, and the gate says where a closing mark stands. A
-  line with no closing mark fails, named by its day and its first words; a check or a decision that
-  does not exist is said as such, and an acceptance needs its day and words. That the words are the
-  owner's own is not checked: an agent never writes them. The guide and adopt lay the row only
+  line with no closing mark fails, named by its day and what slipped; a check or a decision that
+  does not exist is said as such, and an acceptance needs its day and words. Since 0.131.0 an
+  acceptance a branch adds or changes closes its line only where the newest file of
+  `design/answers/` for it (`escape:<day> <key>`, the key a hash of the whole line without its acceptance) holds the same day and words (see "Questions only the
+  owner answers", the owner's words); an acceptance the main branch has stands as it is. `decide
+--answers` writes an acceptance (the owner's answer of 2026-12-07): a line nothing closes, and a
+  line whose acceptance no file of answers holds, is a question on its sheet, its id the line's
+  day and its key (`escape:2026-12-01/1a2b3c4d`), so a line put above it moves no id, and an id
+  read before its line changed finds nothing and is refused. Only `keep` (or `giữ`) and the owner's
+  words accept a line: decide ends the line's last cell with `` `accepted:DAY` «words» `` (an
+  acceptance it carried gives way) and writes the file of answers, about the whole line, the last
+  cell without its acceptance included (`of`), so a line changed under the words, in any cell, is
+  asked again. Any other answer, a refusal in words, a bare value or `keep` alone, is refused,
+  writes nothing, says how to write an acceptance, and the line stays open. Lines the same word for
+  word share a key: the sheet asks them once and says how many lines its answer writes, and the
+  file of answers keeps that `count`. Each line is held by the answer on its own, its words and its
+  `of`, and a line beyond the count the owner saw is asked again. An agent that writes a file of answers with its
+  mark computed by hand is not caught (limit
+  `escapes-acceptance-trusts-written-words`). The guide and adopt lay the row only
   where the record has lines and every one is already closed, and say an open line under
   `failing`; an upgrade lays nothing, and an empty record gets no row, so those repositories hold
   nothing here yet.
@@ -1084,6 +1100,70 @@ or `origin/master`, the first git knows), with what is not committed yet.
   the screens that use it, and a component the manifest has for the same need where there is one;
   it is green once the component is in the library, recorded in the intake ledger and in the
   manifest (`make design-components`).
+- **`decision-sheet`: the owner's words come through their channel** (spec 0031, plugin 0.131.0).
+  The owner's words stand at five places: the note of a row of the decision ledger (`confirmed by`,
+  `refused by`, `answered by`), the answer of a question of the waiting list (`answer`, `said`,
+  `by`, `on`), an acceptance of the record of escapes (`` `accepted:YYYY-MM-DD` «words» ``), the
+  `decided` words of a row of the structure ledger, and an `answered` choice of
+  `design/blueprint.json`. Each enters only through `decide --answers` or, at the scope gate,
+  `structure-record --said`, which write it there and write with it one file of answers,
+  `design/answers/<day>-<n>.json` (see `contract.md`, "Not a ledger: the owner's answers"); two
+  commands that carry out words the owner said elsewhere write such a file too: `change` once the
+  owner kept a change, and `core --settle` where a reason closes a question. Words a branch adds or
+  changes at one of the five places (their answer, words, person or day differ from the base, or
+  what they are about does: a row of the decision ledger by its id, layer, kind, source and the
+  words of its note before the owner's mark (not its check nor the screens it serves), a row
+  of the structure ledger by every key but its words, a question by its mark, a choice of the
+  blueprint by its value) fail unless the newest entry for that place, by day and then by number,
+  in a file whose mark is right, holds the same answer, words and day, the same person where the
+  place names one, and is about the same thing (`of`). Words the base has, kept over a row or a
+  question the branch changes under them, fail too, and say to ask again. The failure names the
+  file and the place, and the way out that takes the owner's answer there: `decide --answers` for
+  a row, a question, an acceptance of the record of escapes or a choice of the blueprint,
+  `structure-record --said` for a row of the structure ledger. A file
+  of answers the base has may not be changed or taken away; a new one needs its mark and a name
+  that says its day and number; two files of one day and number fail, since which is newer cannot
+  be told. Words the base has stand as they are and are never asked again: a repository that had
+  the owner's words before the channel stays green. Three kinds of word are copies of words that
+  stand elsewhere and are not judged as new words. A row the guide writes from the blueprint
+  (`answered by NAME on DAY`, no words, its source starting with `design/blueprint.json`) stands
+  where the blueprint holds the word of that row's own choice (`source-color` is `source_color`,
+  `typeface` is `text_font`), standing, by the same person on the same day; the word of another
+  choice is no word for it. A row a family core marks stands only in a repository that pins that
+  same core (its pin is the one the mark names), where `answered by NAME on DAY` is the pinned
+  core's answer (read through the pin's hash) or the mark's own; it is held by the check of the
+  family core. A row of a family the repository left, and a choice of the blueprint once inherited
+  from it (`core --leave` names who settled it), stand only where the main branch or the branch
+  pins the core whose pin the mark names (for the choice, where that core holds an answer by the
+  same person on the same day). A family mark in a repository that pins no such core is no copy.
+  Words that fail so at a row of the decision ledger, a question of the waiting list, an acceptance
+  of the record of escapes or a choice of the blueprint are a question again on the sheet of
+  `decide` (words written by hand; a branch that
+  joins a family and leaves it again, no branch pinning its core): the owner's answer replaces the
+  words they carried and writes their file of answers, even where it reads as the words before; a
+  choice of the blueprint is kept or its words taken away, and changes itself only with `change`.
+  What is not caught: an agent that runs `decide --answers` itself, under the owner's name, and an
+  agent that computes a file's mark by hand or changes the repository's copy of the tool (limits
+  `decide-cannot-tell-who-wrote-the-answers`, `decision-sheet-trusts-the-note`).
+- **`decision-sheet`: a question to the owner is asked in the waiting list only** (spec 0031). On a
+  branch that builds a screen or sets the repository up (it adds or changes a row of the ledger of
+  screens or of the structure ledger, a source file the ledger of screens names, a file of
+  `design/waiting/`, or writes `design/tool-stamp.json` the first time), a question to the owner of
+  the repository in a page of `wiki/entities/`, in `CONTEXT.md`, in a comment of code, or in the
+  message of a commit of the branch fails, naming the file and line (or the commit) and the two
+  right ways: `decide --ask` where it is on the closed list, or the builder's own choice declared
+  with `--chosen`. A sentence the file had at the base is not read again, even where the branch
+  changes other words of its line. The detector is `asksOwnerIn` of `waiting.mjs`, reading text: it
+  takes a sentence that asks the owner, the repository's owner or the warehouse owner to decide,
+  confirm or answer, or that waits on them (up to two words between: «chờ chủ kho xem rồi chốt»;
+  the owner named first: «Chủ kho cần quyết việc này»), and leaves a sentence that only names them or a state
+  of approval («Bản nháp, chờ chủ repo duyệt», "to be confirmed"); in the message of a commit a line
+  that ends with a question mark is a question too. A comment is read in a file of JavaScript,
+  TypeScript, CSS and its dialects, Vue, Svelte, Astro, Go, Java, Kotlin, Swift, Rust, PHP, C, C++,
+  C#, Scala and Dart (`//` and `/* */`), Python, Ruby and the shells (`#`), and HTML (`<!-- -->`).
+  It reads no file under `tools/design-assembly/`, `design/`, `.claude/rules/` or
+  `plugins/design-assembly/`, nor any under a folder `docs/`, `_acceptance/` or `.acceptance-runs/`
+  (a `docs/wiki/entities/` page included), nor other pages of the wiki. Status counts what the main branch already holds, and never fails on it.
 - **`owner-calls`: the wall.** It fails on a page under `design/patterns` that the branch adds,
   on a root colour line (the last `--primary` of a top-level `:root` block of the stylesheet, as
   written) that differs from the base, on a logo row of `design/sources/` that the branch adds
@@ -1099,19 +1179,26 @@ or `origin/master`, the first git knows), with what is not committed yet.
   a pass the wall says which candidate the owner chose, by whom and when. A row of another
   candidate, or one that names none for a candidate after the first, fails and says which. A
   question asked and not answered, or answered with a refusal or other words, leaves it failing
-  and says so. Raising a pull request's rank on the hosting service is not this tool's.
+  and says so. An answer this branch writes opens the wall only where the channel holds it (the
+  part above): one written by hand into the question's file leaves it shut, and the wall says the
+  question still waits on the owner's answer through decide. Raising a pull request's rank on the
+  hosting service is not this tool's.
 - **A new kind of screen the owner decided at the scope gate is not asked again.** Where the
   waiting list holds no answer for `pattern:NAME`, a row of the structure ledger whose `pattern` is
   NAME and whose `decided` keeps the owner's words and day, as `structure-record.mjs` writes them
   (`«words», YYYY-MM-DD`, the words holding no « or », the day a real one not later than today), opens the wall for that kind, and on a pass the wall says the words, the
   day and the ledger. A row of another template, a row with no words, or a structure ledger that
-  cannot be read opens nothing, and the fault is said; a refusal or other words in the waiting list
+  cannot be read opens nothing, and the fault is said; nor does a row this branch adds or changes
+  whose words no file of answers holds; a refusal or other words in the waiting list
   stand over the row. The root colour, a mark and an icon set are held as before. The plugin reads
   its own ledger only, never a file of a delivery loop.
 - **What is not compared.** Outside git, nothing: both pass, and the gate prints that it did not
   compare. A branch whose base has no decision ledger is where the repository meets the plugin,
-  with the person, in the guide or while adopting: nothing it writes is compared, and nor is
-  anything in a repository with no commit yet. Git that is
+  with the person, in the guide or while adopting: nothing it writes is compared but the owner's
+  words and the questions to the owner, read as above, the words of the blueprint with them (in the
+  session the owner's word reaches the blueprint only through `decide`, which writes its file of
+  answers); nothing is compared in a repository
+  with no commit yet. Git that is
   there and cannot name a main branch fails both, rather than let a new kind of screen through
   unseen. A shallow checkout, as continuous integration makes one, fetches what it lacks from the
   remote named `origin`: the main branch (`main`, else `master`, or the one named; never the branch
@@ -1132,7 +1219,9 @@ or `origin/master`, the first git knows), with what is not committed yet.
   a local `main` that was not pulled does not count what was merged since as this branch's. A file
   git cannot read at the base fails both; only a file the base does not have is an absence. An
   unreadable waiting list fails both. A person's answer to a judgment is read from the note of its
-  row: an agent that writes one in is not caught (limit `decision-sheet-trusts-the-note`).
+  row, and since 0.131.0 a note a branch writes is taken only where a file of answers holds it: an
+  agent that writes one in by hand is caught; one that runs decide itself under the owner's name
+  is not (limit `decision-sheet-trusts-the-note`).
 
 ## A row that has no check
 
@@ -1248,7 +1337,7 @@ Visual regression and design lint for components are not in this version.
 
 ## What status reads
 
-`scripts/status.mjs` writes nothing in the repository. It reads what the audit reads, and three
+`scripts/status.mjs` writes nothing in the repository. It reads what the audit reads, and four
 things of its own.
 
 - **A row nobody confirmed.** A row of the ledger whose `note` says `a person has not confirmed it`
@@ -1270,6 +1359,18 @@ things of its own.
   before stamps, status still compares the two folders by the same hash computed from the files,
   says `no stamp`, and names the version only when the copy is exactly the tool of a release in
   `references/releases.json`.
+
+- **The owner's answers and the questions outside the waiting list** (spec 0031). The line
+  `answers:` says which layer holds the owner's answers, in this version always the default layer,
+  and what it means: an answer written through decide is taken, whoever ran it. It counts the
+  files of `design/answers/` and the owner's words that stand at the five places with no file for
+  them, from before the channel, and says when the repository's copy of the tool is no release's
+  tool, so that the gate it runs may say anything of the answers. The line `questions outside the
+waiting list:` counts the questions to the owner in the four places the decision sheet reads (the
+  files git keeps, and the messages of the last 5000 commits), names the first five, and says what
+  it does not read: pull requests, conversations, `docs/` and other pages of the wiki. It never
+  fails on them. With `--json` they are `answers` (`layer`, `answered`, `words`, `before`,
+  `tool_changed`) and `questions_outside` (`count`, `read`, `places`).
 
 Status ends with `0` when nothing waits, `1` when something waits on a person, the tool differs, or
 a decision is failing or bypassed, and `2` on a wrong call or a repository it cannot read.
@@ -1403,6 +1504,11 @@ its question lives, with the name of the person and the date.
   its layer in `design/blueprint.json`, where the guide reads it.
 - **In the waiting list,** the row gains `answer` (`keep`, `refuse`, `value`), `said`, `by` and
   `on`, and stays. In a folder only the files of the answered questions are written.
+- **In `design/answers/`** (since 0.131.0, spec 0031), one new file for the words the call adds or
+  changes at the five places, `<day>-<n>.json`, the day of `--on` and the next free number of that
+  day, with its mark (see `contract.md`, "Not a ledger: the owner's answers"). A call that changes
+  no words writes none. It is listed in `files` (`create`) and in `recorded.changes`, and
+  `--dry-run` names it. The gate takes words a branch writes only where such a file holds them.
 
 **Asking.** A building agent that meets a question nobody answered asks it with `--ask QUESTION`,
 `--recommend TEXT`, `--because TEXT` and one of `--hard-to-undo` or `--easy-to-undo`; `--item`

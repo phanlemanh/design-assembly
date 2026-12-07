@@ -46,6 +46,7 @@ import {
   text,
 } from "./helpers/core-family.mjs";
 import { beforeReleaseNotes } from "./helpers/before-release-notes.mjs";
+import { throughChannel } from "./helpers/owner-answers.mjs";
 
 after(cleanup);
 
@@ -113,24 +114,25 @@ function withIcons({ installed = { license: "ISC" }, make = floor } = {}) {
   return dir;
 }
 // The owner's answer about the icon set, as the decision sheet writes it back.
-const answered = (dir, answer = "keep", more = {}) =>
-  put(
-    dir,
-    ICONS_QUESTION,
-    json({
-      id: `icon-set-${ICONS_ID}`,
-      question: `Does the product take the icon set ${ICONS}?`,
-      recommendation: `Keep ${ICONS}.`,
-      basis: "The owner was asked before the row was written.",
-      hard_to_undo: true,
-      item: ICONS_ITEM,
-      asked_on: "2026-11-27",
-      answer,
-      by: OWNER,
-      on: ON,
-      ...more,
-    }),
-  );
+// The question, and the owner's answer on it with its file of answers as decide --answers leaves
+// it (spec 0031).
+const answered = (dir, answer = "keep", more = {}) => {
+  const row = {
+    id: `icon-set-${ICONS_ID}`,
+    question: `Does the product take the icon set ${ICONS}?`,
+    recommendation: `Keep ${ICONS}.`,
+    basis: "The owner was asked before the row was written.",
+    hard_to_undo: true,
+    item: ICONS_ITEM,
+    asked_on: "2026-11-27",
+    answer,
+    by: OWNER,
+    on: ON,
+    ...more,
+  };
+  put(dir, ICONS_QUESTION, json(row));
+  throughChannel(dir, [row]);
+};
 const questions = (dir) =>
   existsSync(path.join(dir, waiting.WAITING_FOLDER))
     ? readdirSync(path.join(dir, waiting.WAITING_FOLDER)).sort()
@@ -169,18 +171,15 @@ const MARK_ASKED = {
   item: "logo:logo",
   asked_on: "2026-11-27",
 };
-const markKept = (dir) =>
+const markKept = (dir) => {
+  const row = { ...MARK_ASKED, answer: "keep", by: OWNER, on: ON };
   put(
     dir,
     `${waiting.WAITING_FOLDER}/mark-heron.json`,
-    json({
-      ...MARK_ASKED,
-      filed: waiting.filedMark(MARK_ASKED),
-      answer: "keep",
-      by: OWNER,
-      on: ON,
-    }),
+    json({ ...row, filed: waiting.filedMark(MARK_ASKED) }),
   );
+  throughChannel(dir, [row]);
+};
 // A logo row as the package path writes it.
 const builtRow = (more = {}) => ({
   version: 1,
@@ -857,12 +856,13 @@ test("the wall reads a kind of screen, the brand colour and a mark exactly as th
       licence: "Ours, everywhere.",
     }),
   );
-  const ask = (id, item, more = {}) =>
-    put(
-      dir,
-      `${waiting.WAITING_FOLDER}/${id}.json`,
-      json({ id, question: `About ${item}?`, item, ...more }),
-    );
+  // An answered question comes with its file of answers (spec 0031), which the tool of 0.78.0
+  // does not read.
+  const ask = (id, item, more = {}) => {
+    const row = { id, question: `About ${item}?`, item, ...more };
+    put(dir, `${waiting.WAITING_FOLDER}/${id}.json`, json(row));
+    throughChannel(dir, [row]);
+  };
   ask("q-board", "pattern:board", { answer: "keep", by: OWNER, on: ON });
   ask("q-inbox", "pattern:inbox", { recommendation: "a list", hard_to_undo: true });
   ask("q-colour", "source-color:oklch(0.6 0.2 30)", {

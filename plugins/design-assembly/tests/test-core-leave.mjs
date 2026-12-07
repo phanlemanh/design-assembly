@@ -632,6 +632,47 @@ test("the guide on a repository that left: the choices it inherited stay a perso
   assert.equal(back.own.type_scale.once, "changed");
 });
 
+test("leaving on a branch: who settled each inherited choice stands on the core the main branch pinned, and the gate stays green", () => {
+  const dir = floor();
+  const place = coreFolder();
+  const list = listIn();
+  const start = blueprint();
+  delete start.layers.foundations.choice.source_color;
+  put(dir, BLUEPRINT, json(start));
+  assert.equal(join(dir, place, list).status, 0);
+  assert.notEqual(core(["--target", dir, "--inherit"], list).status, 2);
+  const built = run("apply.mjs", ["--target", dir], list);
+  assert.equal(built.status, 0, built.stderr);
+  spawnSync(execPath, [path.join(dir, "tools/design-assembly/exports.mjs"), "--write"], {
+    cwd: dir,
+  });
+  git(dir, "init", "-q", "-b", "main");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "a member");
+  git(dir, "checkout", "-q", "-b", "leave-the-family");
+  const done = leave(dir, list);
+  assert.equal(done.status, 0, done.stderr);
+  assert.deepEqual(read(dir, BLUEPRINT).layers.foundations.answered.source_color, {
+    by: OWNER,
+    on: BUILT_ON,
+  });
+  spawnSync(execPath, [path.join(dir, "tools/design-assembly/exports.mjs"), "--write"], {
+    cwd: dir,
+  });
+  const checked = gate(dir);
+  assert.doesNotMatch(checked.stderr, /decision-sheet/, checked.stderr);
+  // A choice marked as once inherited from a core neither branch pinned is no copy: written by hand.
+  const forged = read(dir, BLUEPRINT);
+  const context = forged.layers.context;
+  context.answered = { ...context.answered, product_type: { by: OWNER, on: BUILT_ON } };
+  context.own = {
+    ...context.own,
+    product_type: { since: LEFT_ON, by: MEMBER, why: WHY, once: "inherited", pin: "0123456789ab" },
+  };
+  put(dir, BLUEPRINT, json(forged));
+  assert.match(gate(dir).stderr, /blueprint:product_type/);
+});
+
 // ---- exceptions, changed defaults, rows the join added, questions ---------------------------------
 
 test("an exception and a changed default keep their reason; a waiting question is taken off and named; a row the join added stays", () => {

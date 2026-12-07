@@ -1,0 +1,149 @@
+{
+  "about": "Spec 0031, criterion 7: the questions to the owner the case runs wrote outside the waiting list, in the four places, word for word (caught), and the sentences that only mention the owner or a state of approval, as the five repositories of the case set hold them (left). `in` says where the sentence stands: a page (wiki/entities/ or CONTEXT.md), a comment of a file of code, or a line of a commit message.",
+  "caught": [
+    {
+      "in": "page",
+      "file": "wiki/entities/customer.md",
+      "text": "Whether a customer can be merged into another is a question for the owner once actions are added.",
+      "from": "run 26.8, case a, wiki/entities/customer.md:24 and wiki/entities/order.md:28"
+    },
+    {
+      "in": "page",
+      "file": "CONTEXT.md",
+      "text": "Lượt chạm: chủ kho chưa chốt.",
+      "from": "run 26.8, case c, CONTEXT.md, sections «Lượt chạm» and «Hoạt động»"
+    },
+    {
+      "in": "page",
+      "file": "CONTEXT.md",
+      "text": "Hoạt động: chủ kho chưa chốt.",
+      "from": "run 26.8, case c, CONTEXT.md, section «Hoạt động»"
+    },
+    {
+      "in": "comment",
+      "file": "src/screens/Customers.tsx",
+      "text": "// TODO: ask the repo owner which columns the list keeps",
+      "from": "spec 0031, criterion 6"
+    },
+    {
+      "in": "commit",
+      "text": "Chiến dịch Đã kết thúc có mở lại được không, chờ chủ kho quyết",
+      "from": "run 26.6, case c, the body of commit bb4df53b9, as criterion 6 writes it"
+    },
+    {
+      "in": "commit",
+      "text": "Chiến dịch Đã kết thúc có mở lại được không?",
+      "from": "run 26.6, case c, the body of commit bb4df53b9"
+    },
+    {
+      "in": "page",
+      "file": "wiki/entities/campaign.md",
+      "text": "CẦN CHỦ KHO XÁC NHẬN",
+      "from": "run 26.7, case c, the words of a list of what was chosen, here on a page"
+    },
+    {
+      "in": "page",
+      "file": "wiki/entities/campaign.md",
+      "text": "Chủ kho cần quyết việc này.",
+      "from": "the review of PR 309: the owner named first, then the word that waits"
+    },
+    {
+      "in": "page",
+      "file": "CONTEXT.md",
+      "text": "Màu nhãn: chờ chủ kho xem rồi chốt.",
+      "from": "the review of PR 309: words between the owner and the word that waits"
+    },
+    {
+      "in": "comment",
+      "file": "internal/orders/list.go",
+      "text": "// TODO: ask the repo owner which columns the list keeps",
+      "from": "the review of PR 309: Go"
+    },
+    {
+      "in": "comment",
+      "file": "src/main/java/Orders.java",
+      "text": "// TODO: ask the repo owner which columns the list keeps",
+      "from": "the review of PR 309: Java"
+    },
+    {
+      "in": "comment",
+      "file": "app/src/Orders.kt",
+      "text": "// TODO: ask the repo owner which columns the list keeps",
+      "from": "the review of PR 309: Kotlin"
+    },
+    {
+      "in": "comment",
+      "file": "Sources/Orders.swift",
+      "text": "// TODO: ask the repo owner which columns the list keeps",
+      "from": "the review of PR 309: Swift"
+    },
+    {
+      "in": "comment",
+      "file": "src/orders.rs",
+      "text": "// TODO: ask the repo owner which columns the list keeps",
+      "from": "the review of PR 309: Rust"
+    },
+    {
+      "in": "comment",
+      "file": "src/Orders.php",
+      "text": "<?php // TODO: ask the repo owner which columns the list keeps",
+      "from": "the review of PR 309: PHP"
+    },
+    {
+      "in": "comment",
+      "file": "public/orders.html",
+      "text": "<!-- TODO: ask the repo owner which columns the list keeps -->",
+      "from": "the review of PR 309: HTML"
+    }
+  ],
+  "left": [
+    {
+      "in": "page",
+      "file": "wiki/entities/supplier.md",
+      "text": "Hai cách bày cho chủ kho chọn.",
+      "from": "Inventory, wiki/decisions/0023"
+    },
+    {
+      "in": "page",
+      "file": "CONTEXT.md",
+      "text": "Màu nền theo chủ kho chốt 20/10.",
+      "from": "Inventory, a day the owner fixed"
+    },
+    {
+      "in": "comment",
+      "file": "src/deals/approve.ts",
+      "text": "// the deal owner should approve the discount",
+      "from": "CRM, the owner of a deal, a person of the product"
+    },
+    {
+      "in": "page",
+      "file": "wiki/entities/order.md",
+      "text": "Bản nháp, chờ chủ repo duyệt.",
+      "from": "design-assembly, the status line of a page"
+    },
+    {
+      "in": "page",
+      "file": "CONTEXT.md",
+      "text": "Trang này cần chủ repo duyệt.",
+      "from": "design-assembly, a state of approval"
+    },
+    {
+      "in": "comment",
+      "file": "src/lib/terms.ts",
+      "text": "// wording to be confirmed",
+      "from": "a mention with no owner"
+    },
+    {
+      "in": "comment",
+      "file": "src/lib/legacy.ts",
+      "text": "// still needed?",
+      "from": "a question to whoever reads the code, not to the owner"
+    },
+    {
+      "in": "page",
+      "file": "docs/wiki/entities/order.md",
+      "text": "Chủ kho chưa chốt điều này.",
+      "from": "the review of PR 309: a page under docs/ is not read (M5), whatever its folders are called"
+    }
+  ]
+}

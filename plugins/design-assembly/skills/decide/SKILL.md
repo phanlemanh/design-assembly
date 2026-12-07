@@ -20,6 +20,16 @@ from what "they would surely say". Do not answer a question the person skipped. 
 tell who wrote the answers file: this rule is the only thing that keeps a name off an answer nobody
 gave.
 
+**The owner's words go in only through this command** (or, at the scope gate, `structure-record
+--said`). Never write them by hand at the place they stand: a note `confirmed by`, `refused by` or
+`answered by` in `design/decisions.yaml`, `answer`, `said`, `by` or `on` in a file of
+`design/waiting/`, an `accepted:` line of `design/escapes.md`, the words of `decided` in the
+structure ledger, or `answered` in `design/blueprint.json`. Never write or copy a file of
+`design/answers/`. The gate (`decision-sheet`) fails on words a branch writes there that no file
+of answers holds, and the wall does not open on them. `change`, once the owner kept a change, and
+`core --settle`, with a reason a person gave, carry out such words and write their file the same
+way; keeping the owner's words over a row or a question you change asks again.
+
 ## 1. Print the sheet
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/decide.mjs --target <repo>`. Without `--target` it reads the
@@ -35,15 +45,28 @@ It ends with:
 
 ## 2. What is on the sheet
 
-Two sources, in this order:
+Four sources, in this order:
 
 - **Rows of the ledger nobody confirmed.** A row of `design/decisions.yaml` whose note says a person
   has not confirmed it: the guide proposed the answer, or it was read off the repository. The
   recommendation and what it rests on are the ones status gives.
+- **Answers no file of answers holds.** On a branch, a row whose note says a person answered, an
+  answered question of the waiting list, or a choice of the blueprint that says who answered it,
+  where the gate finds no file of answers that holds those words (words written by hand, or a
+  family's words once the repository left a core no branch pins), is asked again. The answer
+  replaces the words before it and is written with its file of answers. A choice of the blueprint
+  has the id `blueprint:<key>`: keep it, or refuse to take its words away; the choice itself
+  changes only with `change`.
 - **The waiting list.** `design/waiting/`, one file per question, or the older shared file
   `design/waiting-list.json`, when the repository has one: questions that are not rows of a design
   ledger, as data (`references/checks.md`, "What decide reads and writes"). They are printed under
   the heading each row gives as its `group`, in the order of their ids.
+- **The record of escapes.** A line of `design/escapes.md` that nothing closes, or whose
+  acceptance no file of answers holds: the owner may accept not to hold it. Its id is its day and
+  a key of the line, `escape:2026-12-01/1a2b3c4d`: a line changed since the sheet was read has a new
+  id, and the old one is refused. Close it with a check or a decision where one holds it; an
+  acceptance is the owner's alone, only `keep` (or `giữ`) and the owner's words, and any other
+  answer to it is refused.
 
 Each question has an id, a `recommendation`, a `because`, and where the list gives them a `where`
 and an `if refused`. `[hard to undo]` marks a row of the ledger in a layer every other layer is
@@ -148,6 +171,14 @@ What it writes:
 - **A list of what was chosen alone:** it gains `verdict`, `said`, `by` and `on`, and each choice
   its own `verdict`. Not taken, the row of the reading is written too, in the structure ledger or
   the decisions ledger. No row is ever written without the owner's words.
+- **A line of the record of escapes:** its last cell ends with `` `accepted:DATE` «WORDS» ``, the
+  owner's words; an acceptance it carried gives way. An acceptance with no words, or a refusal, is
+  refused: the line stays open until a check or a decision closes it.
+- **The file of answers:** one new file, `design/answers/<day>-<n>.json`, for the words this run
+  adds or changes: the place of each, what it is about, the answer and the words, who and when,
+  and the plugin's mark. It is never changed afterwards; a later answer is a later file. The gate
+  takes the owner's words a branch writes only where such a file holds them. A run that changes no
+  words writes none.
 
 One answer that cannot be taken refuses the whole file: an id the sheet does not have, a
 permission, a call with no row, a question answered before, a line with no answer, a list already
@@ -271,6 +302,13 @@ More flags of `--ask`:
 
 Asking is not answering: never ask and answer the same question, and never write `answer`, `by`
 or `on` into a question's file by hand.
+
+**A question to the owner lives in the waiting list only.** Never write one in a page of
+`wiki/entities/`, in `CONTEXT.md`, in a comment of code or in a commit message («chờ chủ kho
+chốt», "a question for the owner", `// TODO: ask the repo owner`): on a branch that builds a
+screen or sets the repository up, the gate (`decision-sheet`) fails on it, with the file and line.
+Ask it with `--ask` where it is on the closed list, or choose it yourself and declare it with
+`--chosen`.
 
 ### The rules every screen follows
 

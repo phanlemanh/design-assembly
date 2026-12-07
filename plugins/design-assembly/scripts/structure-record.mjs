@@ -37,7 +37,12 @@ export function recordAndApply(call) {
   if (call.waiting !== undefined)
     return { result: recordWaiting(call.target, call), applied: null };
   const result = recordAnswer(call.target, call);
-  noteWritten(call.target, [result.file, ...(result.follows ?? [])]);
+  // The file of the owner's answers the call wrote is the setup's too, where one is open.
+  noteWritten(call.target, [
+    result.file,
+    ...(result.follows ?? []),
+    ...(result.answers ? [result.answers] : []),
+  ]);
   if (!result.follows || !existsSync(path.join(call.target, BLUEPRINT))) {
     return { result, applied: null };
   }

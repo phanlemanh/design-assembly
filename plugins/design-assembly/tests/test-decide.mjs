@@ -523,12 +523,14 @@ test("--dry-run writes nothing, and names exactly the files the real run then wr
   );
   const named = (out) =>
     [...out.matchAll(/^ {2}(create|update) +(\S+?):/gm)].map((found) => found[2]);
-  // Answers that change a rule add an entry on top of the release notes (spec 0029).
+  // Answers that change a rule add an entry on top of the release notes (spec 0029), and every
+  // answer a file of the owner's answers (spec 0031).
   assert.deepEqual(named(preview.stdout), [
     LEDGER,
     BLUEPRINT,
     WAITING_LIST,
     "design/release-notes.md",
+    "design/answers/2026-11-15-1.json",
   ]);
   // What changes in each file is said, row by row.
   assert.match(preview.stdout, /design\/decisions\.yaml: .*product-type/);
@@ -536,7 +538,10 @@ test("--dry-run writes nothing, and names exactly the files the real run then wr
 
   const real = cli("--target", dir, ...WHO, "--answers", answers);
   assert.equal(real.status, 1, real.stderr);
-  const touched = changed(before, snapshot(dir)).map((line) => line.split(" ")[0]);
+  // A folder the run makes (design/answers/) is no file of its own.
+  const touched = changed(before, snapshot(dir))
+    .map((line) => line.split(" ")[0])
+    .filter((file) => !file.endsWith("/"));
   assert.deepEqual(touched.sort(), named(preview.stdout).sort());
   assert.deepEqual(named(real.stdout), named(preview.stdout));
   // The preview is the real run's output, but for the two lines that say nothing was written.
@@ -606,11 +611,20 @@ test("a malformed answers file, an unknown id or an answer the sheet cannot take
       .stdout,
   );
   assert.equal(told.dry_run, true);
-  assert.deepEqual(told.files, [{ path: WAITING_LIST, change: "update" }]);
+  // The answer goes in a file of the owner's answers too (spec 0031), the next of its day.
+  assert.deepEqual(told.files, [
+    { path: WAITING_LIST, change: "update" },
+    { path: "design/answers/2026-11-15-2.json", change: "create" },
+  ]);
   assert.deepEqual(told.recorded, {
     by: "Test Person",
     on: "2026-11-15",
-    changes: { [WAITING_LIST]: ["Q2: confirmed by Test Person on 2026-11-15"] },
+    changes: {
+      [WAITING_LIST]: ["Q2: confirmed by Test Person on 2026-11-15"],
+      "design/answers/2026-11-15-2.json": [
+        "the owner's answers, as the gate reads them: waiting:Q2",
+      ],
+    },
   });
   assert.ok(told.answered.some((item) => item.id === "Q2"));
   assert.deepEqual(snapshot(dir), before);

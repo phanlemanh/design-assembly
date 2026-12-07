@@ -136,6 +136,49 @@ export function asksOwner(entry) {
   return null;
 }
 
+// The detector in its mode for prose (spec 0031, mechanism 5; the machine's choice M7): a question
+// to the owner written in a page, a comment or a commit message instead of the waiting list. It is
+// narrower than the rules above, which read a list of choices: a sentence must name the owner of
+// the repository (chủ repo, chủ kho, chủ dự án, chủ sản phẩm, the repository owner, the owner of
+// the repo; the owner alone only in «a question for the owner») together with words that wait on a
+// decision. Read with the accents kept, so that «chờ» (waits) is not «cho» (for): «bày cho chủ kho
+// chọn» lays choices out for the owner and asks nothing. Words of approval (duyệt, approve, review)
+// are a repository's own process, its pages and pull requests approved where they are, and are
+// not read; nor «to be confirmed» without the owner, nor «hỏi chủ …», nor a line that ends with a
+// question mark, except in a commit message, where nobody answers one either.
+const OWNER_VI = String.raw`chủ\s+(?:repo|kho|dự\s+án|sản\s+phẩm)|chu\s+(?:repo|kho|du\s+an|san\s+pham)`;
+const OWNER_EN = String.raw`(?:the\s+)?(?:repository|repo)\s+owner|(?:the\s+)?owner\s+of\s+(?:the\s+|this\s+)?(?:repo|repository)`;
+const DECIDE_VI = String.raw`xác\s+nhận|quyết|trả\s+lời|chốt|chọn|xac\s+nhan|quyet|tra\s+loi|chot|chon`;
+const ASKS_IN_PROSE = [
+  // «chờ chủ kho chốt», and with up to two words before the decision: «chờ chủ kho xem rồi chốt».
+  new RegExp(
+    String.raw`(?:^|[^\p{L}])(?:cần|chờ|đợi|can|doi)\s+(?:${OWNER_VI})(?:\s+\p{L}+){0,2}?\s+(?:${DECIDE_VI})`,
+    "u",
+  ),
+  new RegExp(String.raw`(?:${OWNER_VI})\s+(?:chưa|chua)\s+(?:${DECIDE_VI})`, "u"),
+  // The owner named first: «Chủ kho cần quyết việc này», «chủ repo phải chọn».
+  new RegExp(String.raw`(?:${OWNER_VI})\s+(?:cần|phải|can|phai)\s+(?:${DECIDE_VI})`, "u"),
+  new RegExp(
+    String.raw`\b(?:needs?|awaits?|waiting\s+(?:on|for)|asks?|asking)\s+(?:${OWNER_EN})`,
+    "u",
+  ),
+  new RegExp(
+    String.raw`(?:${OWNER_EN})\s+(?:must|should|has\s+to|needs?\s+to)\s+(?:confirm|decide|answer|choose)`,
+    "u",
+  ),
+  /\ba\s+question\s+for\s+the\s+owner\b/u,
+];
+const proseWords = (text) => String(text).normalize("NFC").toLowerCase().replace(/\s+/g, " ");
+// The words of a line of prose that put a question to the owner, or null. `commit` says the line
+// is one of a commit message, where a line that ends with a question mark asks too.
+export function asksOwnerIn(line, { commit = false } = {}) {
+  const words = proseWords(line);
+  const found = ASKS_IN_PROSE.map((rule) => rule.exec(words)).find(Boolean);
+  if (found) return found[0].replace(/^[^\p{L}]+/u, "");
+  if (commit && words.trim().endsWith("?")) return words.trim();
+  return null;
+}
+
 // The rules every screen of a repository follows that the owner, or the repository's own written
 // rule, settles once (item 26.8, the owner's words on the campaign sheet of 2026-12-05): where the
 // main action sits, and what a control does for an action the person may not take. Each is a row of

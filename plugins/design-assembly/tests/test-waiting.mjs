@@ -239,7 +239,7 @@ test("a waiting list kept as one shared file is not added to: it is split first"
   assert.deepEqual(snapshot(dir), before);
 });
 
-test("an answer is written into the question's own file, and no other file changes", () => {
+test("an answer is written into the question's own file and the file of answers, and no other file changes", () => {
   const dir = folderRepo();
   const before = snapshot(dir);
   const answers = path.join(empty(), "answers.txt");
@@ -247,9 +247,14 @@ test("an answer is written into the question's own file, and no other file chang
   const run = cli("--target", dir, ...WHO, "--answers", answers, "--json");
   // A1 still waits.
   assert.equal(run.status, 1, run.stderr);
-  assert.deepEqual(files(changed(before, snapshot(dir))), [`${WAITING_FOLDER}/A10.json`]);
+  // Since 0.131.0 decide writes the file of answers beside the answer (spec 0031).
+  assert.deepEqual(files(changed(before, snapshot(dir))), [
+    "design/answers/2026-11-17-1.json",
+    `${WAITING_FOLDER}/A10.json`,
+  ]);
   assert.deepEqual(JSON.parse(run.stdout).files, [
     { path: `${WAITING_FOLDER}/A10.json`, change: "update" },
+    { path: "design/answers/2026-11-17-1.json", change: "create" },
   ]);
   const row = data(dir, `${WAITING_FOLDER}/A10.json`);
   assert.equal(row.answer, "keep");
