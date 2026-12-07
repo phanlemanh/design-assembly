@@ -169,7 +169,7 @@ for (const [label, shape] of [
 }
 
 test(
-  "GITHUB_BASE_REF on the keyed branch while the remote's HEAD is another: it is the base, at depth 1 and in full",
+  "GITHUB_BASE_REF on the keyed branch while the remote's HEAD, with no keys, is another: red, the keys are read on the default branch only",
   SIGNS,
   () => {
     const build = (forge) => {
@@ -189,11 +189,18 @@ test(
     };
     const honest = build(false);
     const forged = build(true);
+    // The final review of PR 310: the keys and whether the signed layer is on come from the default
+    // branch only, so keys kept on master alone are not taken, even for the owner's own answer.
     for (const full of [false, true]) {
       const how = full ? "in full" : "at depth 1";
-      assert.equal(ciSheet(pullRequest(honest, { full }), "master"), null, `${how}: the owner's`);
-      const said = ciSheet(pullRequest(forged, { full }), "master") ?? "";
-      assert.match(said, /not signed by/, `${how}: the agent's`);
+      for (const [who, bare] of [
+        ["the owner's", honest],
+        ["the agent's", forged],
+      ]) {
+        const said = ciSheet(pullRequest(bare, { full }), "master") ?? "";
+        assert.match(said, /the keys are read on the default branch only/, `${how}: ${who}`);
+        assert.match(said, /develop, the default branch of origin/, `${how}: ${who}`);
+      }
     }
   },
 );

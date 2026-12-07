@@ -1260,8 +1260,15 @@ with what is not committed yet.
   where missing; otherwise the base is unknown and both fail, with the way out: `git remote
 set-head origin --auto`. A fetch or a question to `origin` that fails fails both with what git
   said. The check never chooses among `main`, `master` or any branch by its name, by where this
-  branch left it or by whether it holds keys; it compares with that one ref and reads the keys at
-  its tip only. Each branch is read by its full name (`refs/remotes/origin/main`, `refs/heads/main`),
+  branch left it or by whether it holds keys; it compares with that one ref. The keys, and with
+  them whether the signed layer is on, are read at the tip of the default branch only, whatever the
+  pull request's base is: the person who opens a pull request can edit its base, so a base other
+  than the default branch is taken only where its `design/owner-keys` and `design/owner-keys.sig`
+  are the default branch's byte for byte, and otherwise both fail, naming both branches (a default
+  branch with no keys under a base with keys included). A workflow lists `pull_request: types:
+[opened, synchronize, reopened, edited]`: a base edited back starts no run of the default types,
+  and a required check reads the latest run on the head commit, so without `edited` a green run
+  made against another base would stand. Each branch is read by its full name (`refs/remotes/origin/main`, `refs/heads/main`),
   once, as the commit it is at, and that commit is what is compared and read: a tag or a local
   branch named `origin/main` or `main`, which git takes before the remote's branch of a short name,
   never stands for it, with the signed layer or without. Git reads each commit as it is: a replacement

@@ -26,8 +26,8 @@ export function pullRequests(scratch) {
   let folders = 0;
   const folder = (name) => path.join(scratch, `${name}-${(folders += 1)}`);
 
-  // The remote: its HEAD on `head`, the pull request of `feat` into `base` merged.
-  function hosted(dir, { head, base = head }) {
+  // The remote: its HEAD on `head`, the pull request of `from` into `base` merged.
+  function hosted(dir, { head, base = head, from = "feat" }) {
     if (git(dir, "status", "--porcelain").trim() !== "") commitAll(dir, "the branch as pushed");
     const bare = path.join(folder("host"), `${REPOSITORY}.git`);
     mkdirSync(path.dirname(bare), { recursive: true });
@@ -37,7 +37,7 @@ export function pullRequests(scratch) {
     run("clone", "--quiet", bare, merging);
     run("-C", merging, "checkout", "--quiet", base);
     const who = ["-c", "user.name=Host", "-c", "user.email=host@example.com"];
-    run("-C", merging, ...who, "merge", "--quiet", "--no-ff", "--no-edit", "origin/feat");
+    run("-C", merging, ...who, "merge", "--quiet", "--no-ff", "--no-edit", `origin/${from}`);
     run("-C", merging, "push", "--quiet", "origin", "HEAD:refs/pull/1/merge");
     return bare;
   }

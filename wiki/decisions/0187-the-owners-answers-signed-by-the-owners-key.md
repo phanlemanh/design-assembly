@@ -224,6 +224,28 @@ hỗ trợ; ở bản sao nông cổng không thấy chúng. Bài đỏ trước
 có GITHUB_BASE_REF giờ đỏ vì nhánh mặc định chưa từng giữ khoá (khoá chỉ ở nhánh khác), nên bài chỉ còn cấm câu «không biết
 nhánh gốc».
 
+Bản duyệt cuối (ở 5cd2f5a) đòi sửa một lỗ chặn: **người mở pull request sửa được nhánh gốc của nó** (`gh pr edit --base`).
+Tác tử đẩy `stage` = main cộng khoá của chính nó; `feat` = main cộng một lời đáp tác tử ký. Đổi nhánh gốc sang `stage`, lượt
+synchronize (`GITHUB_BASE_REF=stage`) và lượt review (`pull_request.base.ref` là `stage`) đều xanh ở cả hai độ sâu, vì cổng đọc
+khoá ở đầu nhánh gốc. Đổi nhánh gốc về main thì sự kiện `edited` không nằm trong các loại mặc định của `pull_request`, không lượt
+mới nào chạy, và lượt xanh vẫn là lượt mới nhất trên commit đầu.
+
+Đã sửa, theo đúng giới hạn đã khai «khoá thuộc về nhánh mặc định»:
+
+- Ở repo có lớp ký, khoá (và việc lớp ký có bật hay không) luôn đọc ở đầu nhánh mặc định của máy chủ, nhánh gốc của pull
+  request là gì cũng vậy. Nhánh gốc của pull request vẫn quyết định nhánh đã đổi gì (điểm rẽ, lời đáp nào mới).
+- Nhánh gốc khác nhánh mặc định mà `design/owner-keys` hay `design/owner-keys.sig` của nó không giống từng byte với nhánh mặc
+  định thì cổng đỏ, nêu tên cả hai; nhánh mặc định không có khoá mà nhánh gốc có cũng đỏ.
+- `decide` và `status` đọc khoá qua cùng một chỗ (`ownerKeysOnMain`, `branchAnswers`), nên cũng đọc ở nhánh mặc định.
+- Workflow phải khai `pull_request: types: [opened, synchronize, reopened, edited]`, để mỗi lần sửa nhánh gốc cổng chạy lại:
+  check bắt buộc đọc lượt mới nhất trên commit đầu.
+
+Bài đỏ trước ở `plugins/design-assembly/tests/test-owner-answers-signed-base-edited.mjs` (4 bài, đỏ 3 trên 5cd2f5a; bài pull
+request vào nhánh gốc khác nhánh mặc định có khoá giống từng byte, với lời đáp thật, xanh sẵn và giữ làm bài canh), lượt đỏ ở
+`docs/trials/item-28-2-signed-base-edited-red-run.txt`. Một bài cũ ở
+`test-owner-answers-signed-base-ref.mjs` (`GITHUB_BASE_REF` là `master` có khoá, nhánh mặc định `develop` không khoá) trước
+mong lời đáp thật của anh xanh; nay theo luật mới nó đỏ, cả lời đáp thật lẫn lời đáp giả, và bài đổi theo.
+
 Thêm một giới hạn, không sửa mã: chữ ký không gắn với nhánh hay thời điểm. Một lời đáp đã ký thật trên một nhánh bị bỏ có
 thể chép nguyên, kèm chữ ký, sang nhánh khác cho cùng câu hỏi, và cổng xanh. Năm dòng giới hạn mức nặng ghi điều này.
 
