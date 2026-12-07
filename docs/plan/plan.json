@@ -1376,7 +1376,7 @@
       "done_when": [
         "Bài kiểm cho thấy một lời đáp tác tử viết tay vào sổ, không qua lệnh và không có tệp lời đáp có dấu, bị từ chối",
         "Trên nhánh dựng màn hay thiết lập, một câu gửi chủ repo viết ngoài kênh câu hỏi (wiki/entities/, CONTEXT.md, chú thích mã, lời commit) làm cổng đỏ",
-        "Lát answers-kept-in-the-ledger không còn dòng báo sai nào mở"
+        "Tám dòng báo sai của lát answers-kept-in-the-ledger mà phép thử của N3 giữ lại (quyết định 0190) không còn dòng nào mở; bốn dòng kia ở mục gác lại của kế hoạch, nơi nói khi nào mở lại"
       ],
       "needs_owner": ["Duyệt đề bài 28.1", "Lời đóng giai đoạn"],
       "items": [
@@ -1388,15 +1388,15 @@
         },
         {
           "id": "28.2",
-          "state": "doing",
+          "state": "done",
           "what": "Dựng hai kênh ấy; decide, owner-calls, tờ quyết, sổ lỗi lọt và tờ điểm đọc lời qua nó",
-          "ref": "Gồm mục 24.2 của kế hoạch bản 1. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Gồm mục 24.2 của kế hoạch bản 1. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Xong ngày 2026-12-08 qua ba PR: lớp mặc định (PR 309, plugin 0.131.0, quyết định 0186), lớp ký (PR 310, plugin 0.132.0, quyết định 0187, chủ repo duyệt đổi hợp đồng ngày 2026-12-08: «Duyệt, gộp») và tờ điểm đọc lời chấm qua kênh (PR 312, quyết định 0189)."
         },
         {
           "id": "28.3",
           "state": "todo",
           "what": "Lát answers-kept-in-the-ledger: 23 dòng, 12 dòng báo sai",
-          "ref": "Gồm mục 24.3 của kế hoạch bản 1. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Gồm mục 24.3 của kế hoạch bản 1. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Chủ repo ngày 2026-12-08: «Làm cả hai», đáp câu «Lọc 28.3 và thêm chốt chặn phình mã vào make check?». Lát hôm nay có 22 dòng, 12 dòng báo sai; máy lọc rồi khai, chủ repo gạch được: tám dòng giữ, bốn dòng gác, bảng ở quyết định 0190 (wiki/decisions/0190-after-the-charter-review-item-28-3-is-filtered-and-files-may-not-grow.md)."
         }
       ]
     },
@@ -1835,6 +1835,13 @@
       "what": "Bài kiểm «the reference repository: upgrade previews read-only, and its tree is unchanged» (plugins/design-assembly/tests/test-upgrade.mjs:689-704) chập chờn: nó đọc git status và HEAD của repo kiểm chứng đang sống (~/dev/onehub-inventory, mặc định REFERENCE_LEDGER ở mk/plugin.mk:14) trước và sau bản xem trước của upgrade, nên đỏ khi một phiên khác commit ở repo ấy giữa lượt chạy. Hướng sửa: chỉ so các đường dẫn mà upgrade sẽ viết, hay chạy trên một bản sao ghim.",
       "stage": 30,
       "why_not_now": "Mức nhẹ, không chặn dòng «xong khi» nào của giai đoạn 28: chạy lại make plugin-test thì xanh, và upgrade không viết gì ở repo kiểm chứng. Thấy ở mục 28.1 ngày 2026-12-06, khi một phiên khác commit ở Inventory lúc make check đang chạy; lượt soát PR 307 đề nghị gác lại ở giai đoạn 30 «Ngừng báo sai».",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-08",
+      "what": "Bốn dòng báo sai của lát answers-kept-in-the-ledger mà phép thử của N3 không giữ lại ở mục 28.3 (bảng ở quyết định 0190; máy lọc rồi khai, chủ repo gạch được): guide-skips-record-question, decide-item-refusal-misnames-the-cause, decide-lists-inherited-answers-as-refused, decide-ask-needs-a-recommendation-for-the-owners-words. Chúng vẫn mở ở plugins/design-assembly/references/limits.json.",
+      "stage": 30,
+      "why_not_now": "Không dòng nào khiến chủ repo hay người dựng bị báo sai về lời chủ repo ở một ca đã đo: dòng đầu là điều đường hướng bảo máy chọn rồi khai (N1), và gu về cách một bản ghi mở là việc của giai đoạn 29; dòng thứ hai là một câu báo lỗi gọi sai nguyên nhân, thấy một lần ở lượt thử màn 14; dòng thứ ba chỉ ở repo của một họ, và các lệnh core đóng băng; dòng thứ tư mới thấy ở một ca, chữ của logo, phần đóng băng. Chủ repo ngày 2026-12-08: «Làm cả hai», đáp câu «Lọc 28.3 và thêm chốt chặn phình mã vào make check?». Mở lại khi giai đoạn 29 cho thấy cách một bản ghi mở cần một câu hỏi chứ không chỉ một lời khai, khi một lượt đo thấy lại câu báo lỗi ấy dẫn sai một người dựng, khi một câu hỏi ngoài logo cần chính chữ của chủ repo mà không có khuyến nghị, hay khi phần đóng băng được mở (K1 và K2 đạt ngưỡng ở một repo thật).",
       "group": "small"
     }
   ]
