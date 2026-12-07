@@ -77,3 +77,18 @@ tests/test-owner-answers-channel.mjs (one new test, the five places in one run)
     writes no acceptance)
   - blueprint:source_color: blueprint:source_color is not asked again on decide's sheet
   structure:Order/view already has its way out: structure-record --said writes the row's words again and the file.
+
+# The owner's answer of 2026-12-07 («Duyệt, thêm lối ghi»): the route that writes an acceptance of the record of
+# escapes. The red run of its tests, on git 13e2647 before the route; from plugins/design-assembly:
+# node --test --test-name-pattern "names a way out|acceptance of an escape|accepted line of the record"
+# tests/test-owner-answers-channel.mjs
+
+tests/test-owner-answers-channel.mjs (two new tests, one changed)
+✖ the red message of words by hand names a way out that takes the answer, at each of the five places
+  (changed: the record of escapes now has decide as its way out) escape:2026-12-01 A list lost its empty state: the
+  message names no way out (it says to take the acceptance away)
+✖ an acceptance of an escape through decide is taken: on the sheet, written in the record with its file, and the
+  gate is green
+  escape:2026-12-01/1 is not on decide's sheet
+✖ an accepted line of the record of escapes changed under the owner's words is asked again
+  decide refuses the acceptance (exit 2): it has no such question
