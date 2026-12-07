@@ -1,0 +1,21 @@
+# Plan item 28.2, third pull request (PR 312), after the approval at 303272e: the two items to fix and the optional
+# third, the red run of their tests on 303272e with the tests alone; command:
+# node --test tools/scoreboard_signed_verdicts_test.mjs
+# Each failing test, then the first thing it said. The nine tests that were there stay green.
+
+✖ two rounds of one screen on one day, in the very same words, are two answers and two verdicts per label
+  AssertionError: Expected values to be strictly deep-equal: expected []
+    actual: "… the verdicts on a-orders A count the owner's answer in …/2026-12-08-1.json (2026-12-08, «Sửa lại bộ
+    lọc») twice: one answer is one verdict per label", and the same for B and for 2026-12-08-2.json
+  (each verdict matched both answers, so two honest rounds read as a double count)
+✖ the verdicts of a label follow the owner's answers in order, so M2 reads them as he said them
+  AssertionError: The input did not match the regular expression /a-orders A.*in order/. actual: ''
+  (the second round listed first gives M2 of A 0 rounds, not 1, and the check was green)
+✖ the verdicts of a label on the main branch keep their order on a branch
+  AssertionError: The input did not match the regular expression /a-orders A/. actual: ''
+  (the verdicts of the main branch were matched as a bag, so the rounds of one label swapped on a branch were green)
+✖ on GitHub Actions, a check that cannot read the main branch is red, not read by the day alone
+  AssertionError: The input did not match the regular expression /origin\/main/. actual: ''
+  (with no origin/main, the check fell back to the day of each verdict, on CI too)
+
+tests 13, pass 9, fail 4

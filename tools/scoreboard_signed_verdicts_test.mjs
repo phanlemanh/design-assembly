@@ -377,3 +377,85 @@ test("a file of verdicts the main branch holds is never changed or taken away (r
   const none = saved(root, { ...run, verdicts: [] });
   assert.match(verdictChannelProblems(root, none).join("\n"), /takes away a file of answers/);
 });
+
+// ---- after the approval of PR 312: the verdicts follow the owner's answers in order -------------------
+
+test("two rounds of one screen on one day, in the very same words, are two answers and two verdicts per label", () => {
+  const root = temp("same-words");
+  const first = VERDICTS.slice(0, 2);
+  const round = (accepted) => [
+    verdict("a-orders", "A", accepted, "Sửa lại bộ lọc"),
+    verdict("a-orders", "B", false, "Sửa lại bộ lọc"),
+  ];
+  const { file } = newRun(root, [...first, ...round(false)]);
+  write(root, file, "a-customers Chọn B\na-orders Sửa lại bộ lọc\n");
+  const { run } = newRun(root, [...first, ...round(false), ...round(true)]);
+  write(root, file, "a-orders Sửa lại bộ lọc\n");
+  assert.deepEqual(verdictChannelProblems(root, run), []);
+});
+
+test("the verdicts of a label follow the owner's answers in order, so M2 reads them as he said them", () => {
+  const root = temp("order");
+  const LATER = "2026-12-09";
+  const round1 = [
+    verdict("a-orders", "A", false, "Sửa bộ lọc của A"),
+    verdict("a-orders", "B", true, "Sửa bộ lọc của A"),
+  ];
+  const round2 = [
+    verdict("a-orders", "A", true, "Nhận A", LATER),
+    verdict("a-orders", "B", true, "Nhận A", LATER),
+  ];
+  const { file } = newRun(root, [...VERDICTS.slice(0, 2), ...round1]);
+  write(root, file, "a-customers Chọn B\na-orders Sửa bộ lọc của A\n");
+  const { run } = newRun(root, [...VERDICTS.slice(0, 2), ...round1, ...round2]);
+  write(root, file, "a-orders Nhận A\n", { on: LATER });
+  assert.deepEqual(verdictChannelProblems(root, run), []);
+  // The second round listed first: M2 of A would read 0 rounds, not 1. Red.
+  const swapped = { ...run, verdicts: [...VERDICTS.slice(0, 2), ...round2, ...round1] };
+  assert.match(verdictChannelProblems(root, swapped).join("\n"), /a-orders A.*in order/);
+});
+
+test("the verdicts of a label on the main branch keep their order on a branch", () => {
+  const root = repository("main-order");
+  mkdirSync(path.join(root, "docs/scoreboard/runs"), { recursive: true });
+  const twoRounds = [
+    verdict("a-orders", "A", false, "Sửa bộ lọc", OLD_DAY),
+    verdict("a-orders", "B", true, "Sửa bộ lọc", OLD_DAY),
+    verdict("a-orders", "A", true, "Nhận", OLD_DAY),
+    verdict("a-orders", "B", true, "Nhận", OLD_DAY),
+  ];
+  const old = saved(root, {
+    id: `${OLD_DAY}-rounds`,
+    day: OLD_DAY,
+    screens: [{ id: "a-orders" }],
+    labels_hash: "5".repeat(64),
+    verdicts: twoRounds,
+  });
+  onMain(root, "an old run with two rounds");
+  assert.deepEqual(verdictChannelProblems(root, old), []);
+  // The A and B lines of one round swapped: no label's order changes, nor M2. Green.
+  const sides = saved(root, {
+    ...old,
+    verdicts: [twoRounds[1], twoRounds[0], ...twoRounds.slice(2)],
+  });
+  assert.deepEqual(verdictChannelProblems(root, sides), []);
+  // The rounds of label A swapped: red.
+  const swapped = saved(root, {
+    ...old,
+    verdicts: [twoRounds[2], twoRounds[1], twoRounds[0], twoRounds[3]],
+  });
+  assert.match(verdictChannelProblems(root, swapped).join("\n"), /a-orders A/);
+});
+
+test("on GitHub Actions, a check that cannot read the main branch is red, not read by the day alone", () => {
+  const root = temp("ci");
+  const old = {
+    id: `${OLD_DAY}-old`,
+    day: OLD_DAY,
+    screens: [{ id: "a-customers" }],
+    verdicts: [verdict("a-customers", "A", true, "Chọn A", OLD_DAY)],
+  };
+  assert.deepEqual(verdictChannelProblems(root, old), []);
+  const ci = { env: { GITHUB_ACTIONS: "true" } };
+  assert.match(verdictChannelProblems(root, old, ci).join("\n"), /origin\/main/);
+});
