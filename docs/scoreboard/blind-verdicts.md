@@ -112,6 +112,12 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
   câu. Lời chấm của bản 2 mà câu không đúng chữ của `--question` cho màn ấy là đỏ.
 - Mỗi lời chấm ghi nguyên văn kèm ngày và câu hỏi nó đáp. Lời đi qua phiên điều phối, chép nguyên văn; kênh ấy chưa chống
   được giả (câu hỏi mở 4), và tệp lượt đo nói thẳng điều đó.
+- **Từ 2026-12-07, qua kênh lời đáp** (đề bài 0031, tiêu chí 10; [quyết định 0188](../../wiki/decisions/0188-the-scoreboard-reads-the-owners-verdicts-through-the-answers-channel.md)).
+  Lời anh của mỗi tờ chấm, mỗi dòng «màn lời» nguyên văn, vào một tệp lời đáp có dấu cho cả tờ:
+  `node tools/scoreboard_verdicts.mjs --run runs/<id>.json --answers <tệp lời> --by <tên> --on <ngày>` viết
+  `verdicts/<id>/<ngày>-<n>.json`; tờ sau là tệp mới. Rồi các lời chấm vào tệp lượt đo như trên. Lời chấm có `on`, hay lượt
+  đo có `day`, từ 2026-12-07 trở đi phải khớp một lời của anh trong thư mục ấy (màn, câu, ngày, lời), và mỗi lời của anh phải
+  có trong một lời chấm; không thì `make scoreboard-check` đỏ. Lời chấm trước ngày ấy giữ như cũ.
 - M2 của một bản: 0 nếu được nhận ngay. Chưa nhận thì danh sách sửa của chủ repo là một lượt; một phiên mới của nhánh ấy
   sửa, rồi trình lại dưới cùng nhãn; đếm tới khi nhận, tối đa ba lượt; chưa nhận sau ba lượt ghi 4.
 - Lỗi lọt: mỗi điều trong danh sách sửa trên một bản dựng mà cổng của nhánh P xanh. Báo động giả: mỗi dòng đỏ của cổng trên
