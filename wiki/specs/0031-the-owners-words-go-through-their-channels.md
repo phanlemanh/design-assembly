@@ -146,10 +146,13 @@ Lớp mặc định, ở mọi repo:
    `decided`; ở dòng sổ lỗi lọt, cả dòng, ô cuối bỏ lời chấp nhận; ở lựa chọn của bản thiết kế, giá trị đã chọn; sửa
    2026-12-07 theo lượt soát PR 309: «các khoá của dòng sổ trừ ghi chú» không bắt được lời đổi khi chữ ghi chú đổi dưới nó, và
    không nói sổ lỗi lọt hay bản thiết kế),
-   `answer` (`keep`, `refuse` hay `other`) và `said`, lời anh nói, nguyên văn. `mark` là mã băm của các byte còn lại cộng một
+   `answer` (`keep`, `refuse` hay `other`), `said`, lời anh nói, nguyên văn, và `count` khi có (số dòng sổ lỗi lọt giống hệt
+   từng chữ mà một lời chấp nhận giữ, tức số dòng anh thấy, từ 2; một dòng thì bỏ trống; sửa 2026-12-07 theo lượt soát PR 309:
+   hai dòng giống hệt có chung khoá, và một dòng chép thêm sau lời phải bị hỏi lại). `mark` là mã băm của các byte còn lại cộng một
    chữ cố định, như `filed` của 0177. Tệp không bao giờ bị sửa; đáp lại là một tệp mới. Với mỗi chỗ, chỉ entry mới nhất (theo
-   `on`, rồi `n`) là lời đáp; hai tệp cùng `on` và `n` thì đỏ. Lệnh vẫn ghi lời vào sổ, hàng chờ, sổ lỗi lọt, sổ cấu trúc như
-   hôm nay.
+   `on`, rồi `n`) là lời đáp; hai tệp cùng `on` và `n` thì đỏ. Lệnh vẫn ghi lời vào sổ, hàng chờ, sổ cấu trúc như hôm nay, và
+   `decide --answers` ghi lời chấp nhận của anh vào sổ lỗi lọt (sửa 2026-12-07 theo lượt soát PR 309: trước đó không lệnh nào
+   ghi `accepted:` vào sổ lỗi lọt; anh muốn có lối ghi ấy, lời «Duyệt, thêm lối ghi» ngày 2026-12-07).
 2. **Cổng đọc lời qua kênh** (tiêu chí 1, 2, 5). Phép kiểm `decision-sheet` có thêm một phần: mọi lời chủ repo mà nhánh thêm
    hay đổi, ở năm chỗ đã kể (danh sách đóng), phải khớp lời mới nhất cho chỗ ấy trong một tệp lời đáp có dấu đúng: cùng `of`,
    cùng ngày, cùng lời; người là `by` (sổ cấu trúc không ghi tên người). Không khớp, dấu sai, `of` không còn khớp điều được
@@ -372,7 +375,8 @@ Không đổi `ontology/` của kho này: lời đáp, khoá, hàng chờ là kh
 (`references/contract.md`, `references/checks.md`) đổi ở bảy chỗ, đều cần chủ repo duyệt cùng đề bài:
 
 1. Thư mục mới `design/answers/`, ở mọi repo: một tệp mỗi lần đáp (`n`, `by`, `on`, `entries` với `where`, `of`, `answer`,
-   `said`, và `mark`; thêm `repo` và chữ ký `.json.sig` ở repo bật lớp ký). Một mục «Not a ledger: the owner's answers» ở
+   `said`, `count` khi có, và `mark`; thêm `repo` và chữ ký `.json.sig` ở repo bật lớp ký; `count` sửa 2026-12-07 theo lượt
+   soát PR 309). Một mục «Not a ledger: the owner's answers» ở
    `contract.md`.
 2. Tệp mới `design/owner-keys` (khuôn `allowed_signers`, dòng đầu mang mã repo) và chữ ký `design/owner-keys.sig`, chỉ ở repo
    bật lớp ký; chỉ `decide --owner-key` viết.

@@ -9097,6 +9097,21 @@
       "where": ["d0177", "templates/tools/design-assembly/owner-calls.mjs"],
       "status": "open",
       "note": "On a branch whose main branch predates the mark, what an earlier plugin filed is not judged up to the commit that brings the tool that marks; where that tool is brought and not committed yet, only what the last commit holds is spared, so a question an earlier plugin filed and nobody committed before the upgrade is judged as written by hand: commit it before upgrading, or ask it again through decide."
+    },
+    {
+      "id": "escapes-count-taken-when-decide-runs",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-07",
+      "where": [
+        "d0186",
+        "scripts/decide.mjs, escapesToAccept",
+        "templates/tools/design-assembly/answers.mjs"
+      ],
+      "status": "open",
+      "note": "An acceptance of lines of the record of escapes the same word for word keeps how many such lines it holds (count, recorded by d0186), counted when decide runs, not when the owner read the sheet: if the sheet showed one line and a line word for word the same is added before the answer, the answer writes both and count is 2, with no question asked about the second. The added line is word for word the same as the one the owner accepted. A fix would put the count into the sheet's id, so an id read for one line finds nothing once there are two."
     }
   ]
 }
