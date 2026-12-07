@@ -153,7 +153,7 @@ const answersOf = (root, run, listed) =>
 
 // The plugin's lines name its own commands; a file of verdicts comes in only through this tool.
 const THIS_TOOL = "node tools/scoreboard_verdicts.mjs --answers";
-const OWN_WAY = [
+export const OWN_WAY = [
   [
     "the owner's answers come in only through decide --answers or structure-record --said, which sign them with the key of the person who answered",
     `verdicts come in only through ${THIS_TOOL}, which signs them with the key of the person who answered`,

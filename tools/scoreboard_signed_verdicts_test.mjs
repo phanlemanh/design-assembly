@@ -27,6 +27,7 @@ import {
 import { readRuns, verdictQuestion } from "./scoreboard_run.mjs";
 import {
   CHANNEL_DAY,
+  OWN_WAY,
   VERDICTS_FOLDER,
   verdictChannelProblems as channelProblems,
   writeVerdictAnswers,
@@ -42,8 +43,13 @@ const temp = (name) => {
 };
 // The check of one run, read outside GitHub Actions: these tests make repositories of their own, most
 // with no main branch, and the test that asks for GitHub Actions says so.
-const verdictChannelProblems = (root, run, options = {}) =>
-  channelProblems(root, run, { env: {}, ...options });
+// Every line it says is kept, for the test of the tool's own words at the end of this file.
+const SAID = [];
+const verdictChannelProblems = (root, run, options = {}) => {
+  const found = channelProblems(root, run, { env: {}, ...options });
+  SAID.push(...found);
+  return found;
+};
 const NEW_DAY = "2026-12-08";
 const RECORDED = [
   "2026-12-02-first",
@@ -572,6 +578,7 @@ test(
       { encoding: "utf8", env: QUIET },
     );
     assert.equal(check.status, 1);
+    SAID.push(...check.stderr.split("\n").filter(Boolean));
     assert.match(check.stderr, new RegExp(`${run.id}: .*no signature.*scoreboard_verdicts\\.mjs`));
     // Signed by a key the main branch does not hold for the person who answered.
     writeFileSync(sig, signedBy(text, stranger.key));
@@ -602,4 +609,100 @@ test("where the person who answered has no key on this machine, nothing is writt
   assert.match(out.stderr, /could not be signed/);
   assert.match(out.stderr, /Nothing was written/);
   assert.deepEqual(filesOf(root, run), []);
+});
+
+// ---- after the review of 286d784 -------------------------------------------------------------------
+
+test(
+  "a signature left on disk with no file of its own is never paired with a new file: the next number is taken",
+  SIGNS,
+  () => {
+    const owner = homeWithKey("owner");
+    const { root, run, file } = keyedRepository(owner);
+    const folder = folderOf(root, run);
+    mkdirSync(folder, { recursive: true });
+    const orphan = path.join(folder, `${NEW_DAY}-1.json.sig`);
+    writeFileSync(orphan, "left here\n");
+    const out = passOn(root, file, owner.home);
+    assert.equal(out.status, 0, out.stderr);
+    assert.deepEqual(filesOf(root, run), [
+      `${NEW_DAY}-1.json.sig`,
+      `${NEW_DAY}-2.json`,
+      `${NEW_DAY}-2.json.sig`,
+    ]);
+    assert.equal(readFileSync(orphan, "utf8"), "left here\n", "the file left there is not touched");
+    // With no keys too, the number after the signature left there.
+    const bare = temp("orphan-bare");
+    const plain = newRun(bare, VERDICTS);
+    mkdirSync(folderOf(bare, plain.run), { recursive: true });
+    writeFileSync(path.join(folderOf(bare, plain.run), `${NEW_DAY}-1.json.sig`), "left here\n");
+    assert.equal(
+      write(bare, plain.file).file,
+      `${VERDICTS_FOLDER}/${plain.run.id}/${NEW_DAY}-2.json`,
+    );
+  },
+);
+
+test(
+  "a branch whose owner's keys on disk are not those of the main branch writes no verdicts",
+  SIGNS,
+  () => {
+    const owner = homeWithKey("owner");
+    const stranger = homeWithKey("stranger");
+    const { root, run, file } = keyedRepository(owner);
+    writeFileSync(
+      path.join(root, "design/owner-keys"),
+      `# design-assembly repo ${CODE}\n"owner" ${owner.pub}\n"stranger" ${stranger.pub}\n`,
+    );
+    assert.throws(() => write(root, file), /carries no answer.*Nothing was written/s);
+    assert.deepEqual(filesOf(root, run), []);
+  },
+);
+
+test(
+  "--dry-run where the owner's keys are on the main branch writes no file and signs nothing",
+  SIGNS,
+  () => {
+    const owner = homeWithKey("owner");
+    const { root, run, file } = keyedRepository(owner);
+    const out = spawnSync(
+      process.execPath,
+      [TOOL, "--root", root, "--run", file, "--answers", wordsFile(root, SHEET)].concat([
+        "--by",
+        "owner",
+        "--on",
+        NEW_DAY,
+        "--dry-run",
+      ]),
+      { encoding: "utf8", env: { ...QUIET, HOME: temp("dry-home") } },
+    );
+    assert.equal(out.status, 0, out.stderr);
+    assert.match(out.stdout, /would write/);
+    assert.deepEqual(filesOf(root, run), []);
+  },
+);
+
+test("every phrase of the plugin this tool says in its own words is still the plugin's", () => {
+  const plugin = path.join(ROOT, "plugins/design-assembly/templates/tools/design-assembly");
+  const source = ["answers.mjs", "signatures.mjs"]
+    .map((name) => readFileSync(path.join(plugin, name), "utf8"))
+    .join("\n");
+  assert.ok(OWN_WAY.length > 0);
+  for (const [from] of OWN_WAY)
+    assert.ok(source.includes(from), `the plugin no longer says: ${from}`);
+});
+
+// Last, after every red case of this file: none of their lines sends the owner's words to a command
+// of the plugin.
+test("no red line about a file of verdicts names decide --answers or structure-record", () => {
+  const kinds = [/mark/, /changes a file of answers/, /takes away a file of answers/];
+  const signed = SIGNS.skip ? [] : [/no signature/, /not signed by/, /does not check/];
+  for (const kind of [...kinds, ...signed]) {
+    assert.ok(
+      SAID.some((line) => kind.test(line)),
+      `no red line ${kind} was gathered`,
+    );
+  }
+  const named = SAID.filter((line) => /decide --answers|structure-record/.test(line));
+  assert.deepEqual(named, []);
 });

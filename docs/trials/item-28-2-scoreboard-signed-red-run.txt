@@ -18,3 +18,22 @@
 ℹ tests 16
 ℹ pass 13
 ℹ fail 3
+
+# After the review of 286d784 (approved, three small findings): the red run of the five new tests on 286d784 with
+# the tests alone (and OWN_WAY exported, no change of behaviour); command:
+# node --test tools/scoreboard_signed_verdicts_test.mjs
+# Only the half-written file (finding 1) changes behaviour; the four other new tests (keys on disk that are not
+# those of main, --dry-run with keys, the plugin's phrases still there, no red line names decide --answers or
+# structure-record) pass as they are, and say so from now on. The sixteen tests that were there stay green.
+
+✖ a signature left on disk with no file of its own is never paired with a new file: the next number is taken
+  AssertionError: 2 !== 0
+  design-assembly: signing docs/scoreboard/verdicts/2026-12-08-next/2026-12-08-1.json as owner, …
+  scoreboard_verdicts: EEXIST: file already exists, open '…/docs/scoreboard/verdicts/2026-12-08-next/2026-12-08-1.json.sig'
+  (the number counted .json files only: 2026-12-08-1.json was written beside the signature left there, then
+  its own signature failed, so a file stood with a signature that is not its own, and the refusal did not say
+  that nothing was written)
+
+ℹ tests 21
+ℹ pass 20
+ℹ fail 1
