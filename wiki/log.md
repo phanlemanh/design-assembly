@@ -7,6 +7,8 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-07 — Lượt đo ba phích ngày 2026-12-02 (ux-copy, accessibility-review, axe) vào main, ngoài kế hoạch, bước 1 của đề bài 0032 (PR 311): ba tệp phích có `measured` trỏ về 0161, hai dòng giới hạn mới của `review`; cùng lúc tệp phích `ux-copy` ghi lời chủ repo ở ổ chữ («tôi muốn đưa /design:ux-copy vào kiểm tra khi các màn»), nên `init` khai plugin `design` làm khuyến nghị và ux-copy dẫn đầu câu hỏi của ổ ấy; số đo không đổi, không lên bản plugin — [0161](decisions/0161-ux-copy-accessibility-review-and-axe-measured.md), [0188](decisions/0188-the-owner-names-ux-copy-at-the-content-socket.md), [số đo](../docs/trials/ux-copy-accessibility-review-and-axe-measured.md)
+
 - 2026-12-07 — Plugin 0.131.0 sau bản soát ở 4788910 của PR 309: mỗi dòng sổ lỗi lọt được so riêng với lời đáp (cả lời và `of`), lời chấp nhận cho các dòng giống hệt giữ số dòng anh thấy (`count` trong tệp lời đáp, tờ câu hỏi nói một lời ghi mấy dòng, dòng thêm sau bị hỏi lại); đề bài 0031 sửa tại chỗ chỗ của sổ lỗi lọt và `of` như đã dựng — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt).
 
 - 2026-12-07 — Plugin 0.131.0 sau bản soát lối ghi sổ lỗi lọt (CHẶN) của PR 309: chỉ `keep`/`giữ` kèm lời mới là chấp nhận, lời từ chối bằng chữ bị từ chối và không ghi gì; dòng sổ lỗi lọt có chỗ và mã theo ngày và khoá băm cả dòng (ô cuối bỏ lời chấp nhận), không còn theo sáu chữ đầu hay thứ tự trong ngày; hai dòng giống hệt nhau hỏi một lần, ghi cả hai — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt).

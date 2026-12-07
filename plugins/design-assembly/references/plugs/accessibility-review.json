@@ -15,5 +15,11 @@
       "read_on": "2026-11-29",
       "read_from": "https://github.com/anthropics/knowledge-work-plugins/tree/main/design"
     }
-  ]
+  ],
+  "measured": {
+    "accessibility-report": {
+      "record": "d0161",
+      "beats_plugin": false
+    }
+  }
 }
