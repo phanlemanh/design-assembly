@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Phích đã chọn chạy trong vòng — mỗi phích một vai, mắt nào nhìn cũng để lại lời khai, vòng đọc qua cửa nó đã dùng
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -40,12 +40,12 @@ sources:
   - "chủ repo, 2026-12-07, gõ ở phiên: «tôi muốn đưa /design:ux-copy vào kiểm tra khi các màn»"
   - "chủ repo, 2026-12-07, gõ ở phiên: «Kiểm tra thử các ổ cắm và phích cắm còn lại nguyên tắc kiến trúc nào để delievery loop giữ và thực thi như là một cách nhiều rộng ra để giải quyết trọn vẹn»"
   - "chủ repo, 2026-12-07: «Viết đề bài», đáp câu «Viết đề bài cho bốn nguyên tắc nối ổ cắm với vòng giao hàng, ngoài kế hoạch?»"
+  - "chủ repo, 2026-12-07: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?»"
 ---
 
 # 0032 Phích đã chọn chạy trong vòng
 
-Máy viết ngày 2026-12-07, ngoài kế hoạch, theo lời chủ repo «Viết đề bài». Chờ chủ repo duyệt. Đề bài chỉ là chữ: PR này
-không đổi mã, sổ hay kế hoạch nào.
+Máy viết ngày 2026-12-07, ngoài kế hoạch, theo lời chủ repo «Viết đề bài». **Chủ repo duyệt ngày 2026-12-07: «Theo khuyến nghị»**, đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?»: đề bài, ba câu theo 1a, 2a, 3a, và bảy điều máy chọn M1 đến M7, không gạch điều nào. Theo 2a, phần dựng là mục 29.5 của kế hoạch; riêng bước 1 (đưa lượt đo ba phích lên main) làm ngay, ngoài kế hoạch.
 
 ## Intent
 
@@ -291,3 +291,11 @@ Ba câu, mỗi câu có khuyến nghị đứng đầu. Một lời «Theo khuy�
    - 3a. Có: ghi lời anh vào tệp phích (`recommended_by_owner`), cùng PR với bước 1 vì lời ấy chỉ có hiệu lực ở phích đã
      đo. Bước chọn phích đặt nó đứng đầu ở ổ «chữ», và `init` khuyến nghị khai plugin `design` ở mọi repo.
    - 3b. Không: nó là một phích đã đo, được hỏi mà không đứng đầu; anh chọn ở từng repo.
+
+### Lời chủ repo
+
+«Theo khuyến nghị», ngày 2026-12-07, đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?»:
+
+- **1a.** Lượt soát của mắt là một điều trong danh sách đã khai của màn; không thêm sổ.
+- **2a.** Phần dựng thành mục 29.5 của giai đoạn 29, bắt đầu được sau mục 29.1; bước 1 làm ngay, ngoài kế hoạch.
+- **3a.** Lời «tôi muốn đưa /design:ux-copy vào kiểm tra khi các màn» là lời nêu tên `ux-copy` ở ổ «chữ» cho mọi repo; nó được ghi vào tệp phích cùng PR với bước 1.

@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-07 — Chủ repo duyệt đề bài 0032 («Theo khuyến nghị»: 1a, 2a, 3a, M1–M7 không gạch). Kế hoạch thêm mục 29.5 (dựng đề bài 0032, bắt đầu được sau mục 29.1) và một dòng «xong khi» cho nó; việc đưa lượt đo ba phích lên main làm ngay, ngoài kế hoạch — [spec 0032](specs/0032-a-chosen-plug-runs-in-the-loop.md).
 - 2026-12-07 — Đề bài 0032, ngoài kế hoạch, chờ chủ repo duyệt: phích đã chọn chạy trong vòng giao hàng. Rà hai mươi ổ và mười một tệp phích trên main: phích lúc dựng và soát màn hở ở bốn chỗ (năm tệp chưa đo, lệnh soát màn chỉ trao ảnh cho mắt của một ổ, cổng không đòi gì ở mắt, lệnh đọc màn mà kit gọi không nói phích nào đã chọn). Chỉ là chữ, không đổi mã hay sổ — [spec 0032](specs/0032-a-chosen-plug-runs-in-the-loop.md).
 - 2026-12-07 — Plugin 0.131.0 sau bản soát ở 4788910 của PR 309: mỗi dòng sổ lỗi lọt được so riêng với lời đáp (cả lời và `of`), lời chấp nhận cho các dòng giống hệt giữ số dòng anh thấy (`count` trong tệp lời đáp, tờ câu hỏi nói một lời ghi mấy dòng, dòng thêm sau bị hỏi lại); đề bài 0031 sửa tại chỗ chỗ của sổ lỗi lọt và `of` như đã dựng — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt).
 
