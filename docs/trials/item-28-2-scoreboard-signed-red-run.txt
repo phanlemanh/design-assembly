@@ -1,0 +1,39 @@
+# Plan item 28.2, third pull request (PR 312), after PR 310 (the signed layer, plugin 0.132.0) merged: the
+# verdicts are signed. The red run of the three new tests on a94d27d (main merged in) with the tests alone;
+# command: node --test tools/scoreboard_signed_verdicts_test.mjs
+# Throwaway ed25519 keys made by ssh-keygen in temporary homes, SSH_AUTH_SOCK unset; ~/.ssh is never read.
+# Each failing test, then the first thing it said. The thirteen tests that were there stay green.
+
+✖ where the main branch holds the owner's keys, the tool signs the file of verdicts with the plugin's signer, and the check takes it
+  AssertionError: Expected values to be strictly deep-equal
+    actual: [], expected: [ '2026-12-08-1.json', '2026-12-08-1.json.sig' ]
+  (the tool took no --root and wrote no signature: the file went to this repository, unsigned)
+✖ an unsigned, wrongly signed, or changed file of verdicts is red, and the line names this tool
+  Error: ENOENT: no such file or directory, open '…/scoreboard-verdicts-keyed-…/docs/scoreboard/verdicts/2026-12-08-next/2026-12-08-1.json'
+  (the first step, the tool writing a signed file in the keyed repository, did not happen)
+✖ where the person who answered has no key on this machine, nothing is written
+  AssertionError: Expected values to be strictly equal: actual 0, expected 2
+  (the tool wrote the file with no key at all: nothing asked for a signature)
+
+ℹ tests 16
+ℹ pass 13
+ℹ fail 3
+
+# After the review of 286d784 (approved, three small findings): the red run of the five new tests on 286d784 with
+# the tests alone (and OWN_WAY exported, no change of behaviour); command:
+# node --test tools/scoreboard_signed_verdicts_test.mjs
+# Only the half-written file (finding 1) changes behaviour; the four other new tests (keys on disk that are not
+# those of main, --dry-run with keys, the plugin's phrases still there, no red line names decide --answers or
+# structure-record) pass as they are, and say so from now on. The sixteen tests that were there stay green.
+
+✖ a signature left on disk with no file of its own is never paired with a new file: the next number is taken
+  AssertionError: 2 !== 0
+  design-assembly: signing docs/scoreboard/verdicts/2026-12-08-next/2026-12-08-1.json as owner, …
+  scoreboard_verdicts: EEXIST: file already exists, open '…/docs/scoreboard/verdicts/2026-12-08-next/2026-12-08-1.json.sig'
+  (the number counted .json files only: 2026-12-08-1.json was written beside the signature left there, then
+  its own signature failed, so a file stood with a signature that is not its own, and the refusal did not say
+  that nothing was written)
+
+ℹ tests 21
+ℹ pass 20
+ℹ fail 1

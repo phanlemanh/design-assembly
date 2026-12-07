@@ -24,7 +24,8 @@
 //     a setup trial (item 27.4): two copies with the plugin from one base commit, and the command each
 //     copy's setup session runs, with the same words
 //   node tools/scoreboard_run.mjs --trend              one line per run, in the order of their days
-//   node tools/scoreboard_run.mjs --check              the task sets and the runs are in order
+//   node tools/scoreboard_run.mjs --check [--root DIR] the task sets and the runs are in order, of
+//     this repository or of the copy DIR names
 import { spawnSync } from "node:child_process";
 import { randomBytes, randomInt } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -50,9 +51,12 @@ import {
   snapshotLedgers,
 } from "./scoreboard_copies.mjs";
 import { caseCommand } from "./scoreboard_case_copies.mjs";
+import { verdictChannelProblems, verdictQuestion } from "./scoreboard_verdicts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const BOARD = path.join(ROOT, "docs/scoreboard");
+// The scoreboard of a repository: this one, or the copy --check --root names.
+const boardOf = (root) => path.join(root, "docs/scoreboard");
+const BOARD = boardOf(ROOT);
 
 export const BRANCHES = ["P", "C"];
 // The cells of each branch of each screen of a run measured by definition 1 or 2.
@@ -142,9 +146,9 @@ const SEALED_CASE_CELLS = ["D1", "D2", "D3"].flatMap((id) => [`${id}-counted`, i
 const sealedCaseCellsOf = (run) =>
   thirdMethod(run) && caseCellsFor(run?.definition_version).length > 0 ? SEALED_CASE_CELLS : [];
 
-// What the owner is asked on one screen: both builds may be taken, or neither.
-export const verdictQuestion = (screenId) =>
-  `Màn ${screenId}: anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?`;
+// What the owner is asked on one screen (both builds may be taken, or neither) lives with the
+// channel his verdicts go through.
+export { verdictQuestion };
 // A method-2 verdict answers the very words of its screen's question.
 const ASKS_EACH = (question, screenId) => question.trim() === verdictQuestion(screenId);
 
@@ -651,8 +655,8 @@ export const trend = (runs) =>
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 
-export const readRuns = () => {
-  const folder = path.join(BOARD, "runs");
+export const readRuns = (board = BOARD) => {
+  const folder = path.join(board, "runs");
   if (!existsSync(folder)) return [];
   return readdirSync(folder)
     .filter((name) => name.endsWith(".json"))
@@ -663,26 +667,27 @@ export const readRuns = () => {
     }));
 };
 
-export const readTasks = (version) => readJson(path.join(BOARD, `tasks/v${version}.json`));
+export const readTasks = (version, board = BOARD) =>
+  readJson(path.join(board, `tasks/v${version}.json`));
 // The case set a task set of cases is built on (docs/scoreboard/cases/); none for task set 1.
-const readCaseSet = (version) => readJson(path.join(BOARD, `cases/v${version}.json`));
-function caseSetOf(tasks) {
-  return Array.isArray(tasks?.cases) ? readCaseSet(tasks.case_set_version ?? 1) : null;
+const readCaseSet = (version, board) => readJson(path.join(board, `cases/v${version}.json`));
+function caseSetOf(tasks, board = BOARD) {
+  return Array.isArray(tasks?.cases) ? readCaseSet(tasks.case_set_version ?? 1, board) : null;
 }
 
-const onMain = (file) => {
-  if (git(ROOT, "rev-parse", "--verify", "--quiet", "origin/main").status !== 0) return null;
-  const shown = git(ROOT, "show", `origin/main:${file}`);
+const onMain = (file, root = ROOT) => {
+  if (git(root, "rev-parse", "--verify", "--quiet", "origin/main").status !== 0) return null;
+  const shown = git(root, "show", `origin/main:${file}`);
   return shown.status === 0 ? shown.stdout : null;
 };
 
-const taskSetsProblems = (versions, mainVersions) => {
+const taskSetsProblems = (versions, mainVersions, board) => {
   const found = [];
-  const sets = readdirSync(path.join(BOARD, "tasks")).filter((name) => /^v\d+\.json$/.test(name));
+  const sets = readdirSync(path.join(board, "tasks")).filter((name) => /^v\d+\.json$/.test(name));
   for (const name of sets) {
-    const tasks = readJson(path.join(BOARD, "tasks", name));
+    const tasks = readJson(path.join(board, "tasks", name));
     const shape = Array.isArray(tasks.cases)
-      ? caseTaskSetProblems(tasks, caseSetOf(tasks))
+      ? caseTaskSetProblems(tasks, caseSetOf(tasks, board))
       : taskSetProblems(tasks);
     found.push(...shape.map((line) => `${name}: ${line}`));
     if (name !== `v${tasks.version}.json`)
@@ -699,23 +704,36 @@ const taskSetsProblems = (versions, mainVersions) => {
   return { found, sets };
 };
 
-// The task sets, with their versions, and every run: its cells, verdicts and seal, and the finished
-// runs of the main branch left as they were.
-export const checkProblems = () => {
-  const versions = readJson(path.join(BOARD, "versions.json"));
-  const mainVersions = JSON.parse(onMain("docs/scoreboard/versions.json") ?? "{}");
-  const { found, sets } = taskSetsProblems(versions, mainVersions);
-  const runs = readRuns();
-  for (const { file, run } of runs) {
-    if (!sets.includes(`v${run.task_set_version}.json`)) {
-      found.push(`${run.id} was built from a task set this repository does not have`);
-    } else found.push(...runFileProblems(run, readTasks(run.task_set_version)));
-    found.push(...sealedProblems(ROOT, file, run));
+// Everything one run is held to: its cells and verdicts against its task set, its seal, and the
+// verdicts given since the answers channel, read through it (decision 0189). `root` is the
+// repository the run file lies in, and `file` its path there.
+export const runProblems = (root, file, run, sets) => {
+  const board = boardOf(root);
+  const found = [];
+  if (!sets.includes(`v${run.task_set_version}.json`)) {
+    found.push(`${run.id} was built from a task set this repository does not have`);
+  } else {
+    const tasks = readTasks(run.task_set_version, board);
+    found.push(...runFileProblems(run, tasks, caseSetOf(tasks, board)));
   }
-  const mainRuns = git(ROOT, "ls-tree", "--name-only", "origin/main", "docs/scoreboard/runs/");
+  found.push(...sealedProblems(root, file, run));
+  found.push(...verdictChannelProblems(root, run, { file }));
+  return found;
+};
+
+// The task sets, with their versions, and every run (runProblems), and the finished runs of the main
+// branch left as they were; of this repository, or of the one `root` names.
+export const checkProblems = (root = ROOT) => {
+  const board = boardOf(root);
+  const versions = readJson(path.join(board, "versions.json"));
+  const mainVersions = JSON.parse(onMain("docs/scoreboard/versions.json", root) ?? "{}");
+  const { found, sets } = taskSetsProblems(versions, mainVersions, board);
+  const runs = readRuns(board);
+  for (const { file, run } of runs) found.push(...runProblems(root, file, run, sets));
+  const mainRuns = git(root, "ls-tree", "--name-only", "origin/main", "docs/scoreboard/runs/");
   const finished = (mainRuns.status === 0 ? mainRuns.stdout.split("\n") : [])
     .filter((file) => file.endsWith(".json"))
-    .map((file) => JSON.parse(onMain(file) ?? "{}"));
+    .map((file) => JSON.parse(onMain(file, root) ?? "{}"));
   found.push(
     ...frozenProblems(
       finished,
@@ -792,13 +810,13 @@ const main = (args) => {
       const lines = trend(readRuns().map((r) => r.run));
       console.log(lines.length > 0 ? lines.join("\n") : "no run yet");
     } else if (flag === "--check") {
-      const found = checkProblems();
+      const found = checkProblems(path.resolve(option(args, "--root", ROOT)));
       for (const line of found) console.error(`scoreboard_run: ${line}`);
       if (found.length === 0) console.log("scoreboard_run: task sets and runs in order");
       return found.length === 0 ? 0 : 1;
     } else {
       throw new Error(
-        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] [--case ID] | --labels SCREEN,...|judged [--run FILE] [--version N] | --question SCREEN [--version N] | --prepare [--case ID [--twin]] --tag TAG --notes DIR [--root DIR] [--repo-setup DIR] | --setup --case ID --notes DIR --words FILE | --snapshot (--from DIR --into DIR | --case ID --notes DIR --screen SCREEN) | --builder --case ID --notes DIR --screen SCREEN | (--m1|--deviation) --case ID --notes DIR --screen SCREEN --branch P|C --range BASE..HEAD [--since REV] | --case-file --case ID --notes DIR | --remove [--case ID] --notes DIR --into FILE | --trend | --check",
+        "usage: node tools/scoreboard_run.mjs --prompt SCREEN --branch P|C [--version N] [--case ID] | --labels SCREEN,...|judged [--run FILE] [--version N] | --question SCREEN [--version N] | --prepare [--case ID [--twin]] --tag TAG --notes DIR [--root DIR] [--repo-setup DIR] | --setup --case ID --notes DIR --words FILE | --snapshot (--from DIR --into DIR | --case ID --notes DIR --screen SCREEN) | --builder --case ID --notes DIR --screen SCREEN | (--m1|--deviation) --case ID --notes DIR --screen SCREEN --branch P|C --range BASE..HEAD [--since REV] | --case-file --case ID --notes DIR | --remove [--case ID] --notes DIR --into FILE | --trend | --check [--root DIR]",
       );
     }
     return 0;

@@ -112,6 +112,18 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
   câu. Lời chấm của bản 2 mà câu không đúng chữ của `--question` cho màn ấy là đỏ.
 - Mỗi lời chấm ghi nguyên văn kèm ngày và câu hỏi nó đáp. Lời đi qua phiên điều phối, chép nguyên văn; kênh ấy chưa chống
   được giả (câu hỏi mở 4), và tệp lượt đo nói thẳng điều đó.
+- **Từ 2026-12-07, qua kênh lời đáp** (đề bài 0031, tiêu chí 10; [quyết định 0189](../../wiki/decisions/0189-the-scoreboard-reads-the-owners-verdicts-through-the-answers-channel.md)).
+  Lời anh của mỗi tờ chấm, mỗi dòng «màn lời» nguyên văn, vào một tệp lời đáp có dấu cho cả tờ:
+  `node tools/scoreboard_verdicts.mjs --run runs/<id>.json --answers <tệp lời> --by <tên> --on <ngày>` viết
+  `verdicts/<id>/<ngày>-<n>.json`; tờ sau là tệp mới. Kho có `design/owner-keys` trên `main` thì công cụ ký tệp bằng
+  khoá của người đáp (`<tệp>.sig`), và tệp không chữ ký, ký sai hay sửa sau khi ký là đỏ. Lượt đo phải đã niêm bảng nhãn. Rồi các lời chấm vào tệp lượt đo như
+  trên, mỗi lời của anh đúng một lời chấm dưới mỗi nhãn A, B của màn. Lời chấm có `on`, hay lượt đo có `day`, từ 2026-12-07 trở
+  đi, và mọi lời chấm mà tệp lượt đo trên `main` chưa có, phải khớp một lời của anh trong thư mục ấy (màn, câu, ngày, lời, của
+  đúng lượt đo và bảng nhãn ấy); tệp của thư mục mà `main` đã có thì không được sửa hay xoá; không thì `make scoreboard-check`
+  đỏ. Lời chấm đã ở `main` trước ngày ấy giữ như cũ.
+  Lời chấm của mỗi nhãn theo đúng thứ tự lời anh trên màn ấy (theo ngày, rồi theo số tệp trong ngày): lời chấm thứ nhất dưới A
+  là lời thứ nhất của anh trên màn, thứ hai là lời thứ hai, dù hai lượt cùng ngày và cùng chữ. Ở tờ sau, **nhãn đã nhận mà anh
+  không nhắc lại ghi «nhận»** (`accepted: true`) với lời của tờ ấy, luôn như vậy; M2 đọc lần nhận đầu nên số không đổi.
 - M2 của một bản: 0 nếu được nhận ngay. Chưa nhận thì danh sách sửa của chủ repo là một lượt; một phiên mới của nhánh ấy
   sửa, rồi trình lại dưới cùng nhãn; đếm tới khi nhận, tối đa ba lượt; chưa nhận sau ba lượt ghi 4.
 - Lỗi lọt: mỗi điều trong danh sách sửa trên một bản dựng mà cổng của nhánh P xanh. Báo động giả: mỗi dòng đỏ của cổng trên
