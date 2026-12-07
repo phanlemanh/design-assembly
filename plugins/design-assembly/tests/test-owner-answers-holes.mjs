@@ -146,6 +146,17 @@ test("words the main branch has do not stand for a row the branch changes under 
   assert.match(sheet(dir) ?? "", /decision:terms/);
 });
 
+test("words the main branch has do not stand for a note whose description the branch changes under them", () => {
+  const dir = sample({
+    [LEDGER]: withNote(
+      `the terms are formal, second person; confirmed by Owner on ${BEFORE_THE_CHANNEL}`,
+    ),
+  });
+  assert.equal(sheet(dir), null);
+  put(dir, LEDGER, read(dir, LEDGER).replace("formal, second person", "casual, first person"));
+  assert.match(sheet(dir) ?? "", /decision:terms/);
+});
+
 test("a decided row of the structure ledger on the main branch opens no wall for a kind the branch points it at", () => {
   const dir = sample({
     [STRUCTURE]: (text) =>
@@ -200,11 +211,12 @@ test("change carries out the change the owner kept, and the gate stays green", (
 
 // ---- the first setup branch ----------------------------------------------------------------------
 
-test("the first setup branch is read: questions outside the waiting list, and the owner's words by hand", () => {
+// A repository on a branch `setup` whose main branch holds none of its design ledgers: the branch
+// where it meets the plugin, as the setup leaves it, committed.
+function firstSetup() {
   const made = briefRepository({ "design/theme.json": json(THEME) });
   removals.push(made.remove);
   const dir = made.root;
-  // The main branch holds the repository before the setup: none of its design ledgers.
   const designed = [
     ...Object.keys(FILES).filter((file) => file.startsWith("design/")),
     "design/theme.json",
@@ -219,6 +231,11 @@ test("the first setup branch is read: questions outside the waiting list, and th
   put(dir, "design/tool-stamp.json", json({ version: "0.131.0" }));
   git(dir, "add", "--all");
   git(dir, "commit", "--quiet", "--message", "setup");
+  return dir;
+}
+
+test("the first setup branch is read: questions outside the waiting list, and the owner's words by hand", () => {
+  const dir = firstSetup();
   // The setup alone, as the guide leaves it: green.
   assert.equal(sheet(dir), null);
   put(dir, "CONTEXT.md", "# Context\n\nLượt chạm: chủ kho chưa chốt.\n");
@@ -236,4 +253,43 @@ test("the first setup branch is read: questions outside the waiting list, and th
   git(dir, "commit", "--quiet", "--amend", "--allow-empty", "--message", "setup");
   put(dir, LEDGER, withNote(`confirmed by Owner on ${DAY}`)(read(dir, LEDGER)));
   assert.match(sheet(dir) ?? "", /decision:terms/);
+});
+
+test("on the first setup branch the owner's colour written by hand into the blueprint is refused, and kept through decide it stands", () => {
+  // Case 26.7 b: the setup writes a colour as the owner's, in the blueprint and in its row, and the
+  // owner never answered.
+  const byHand = firstSetup();
+  const data = JSON.parse(read(byHand, BLUEPRINT));
+  data.layers.foundations.choice.source_color = "#ff0000";
+  data.layers.foundations.answered = { source_color: { by: "Owner", on: DAY } };
+  put(byHand, BLUEPRINT, json(data));
+  addRow(byHand, [
+    "  - id: source-color",
+    "    layer: foundations",
+    "    kind: judgment",
+    '    source: "design/blueprint.json"',
+    `    note: "answered by Owner on ${DAY}"`,
+  ]);
+  assert.match(sheet(byHand) ?? "", /blueprint:source_color/);
+  // The same colour, kept by the owner on the sheet: decide writes the words and their file.
+  const through = firstSetup();
+  const chosen = JSON.parse(read(through, BLUEPRINT));
+  chosen.layers.foundations.choice.source_color = "#ff0000";
+  put(through, BLUEPRINT, json(chosen));
+  const answers = path.join(through, "..", "answers-colour.txt");
+  writeFileSync(answers, "source-color giữ\n");
+  const kept = node(
+    DECIDE,
+    "--target",
+    through,
+    "--answers",
+    answers,
+    "--by",
+    "Owner",
+    "--on",
+    DAY,
+  );
+  assert.notEqual(kept.status, 2, kept.stderr);
+  assert.equal(answersFiles(through).length, 1);
+  assert.equal(sheet(through), null);
 });

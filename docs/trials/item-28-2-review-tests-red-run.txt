@@ -45,3 +45,21 @@ the same hole:
   design/answers/ …». It also writes a choice marked as once inherited from a pin neither branch holds: red.
 - the first setup test amends an empty commit with --allow-empty (git refused the amend). Red at a141b9e as before:
   /CONTEXT\.md:3/ not matched.
+
+# The second review (approve with fixes): the red run of its three tests, on git 3bec4dd before the fix; from
+# plugins/design-assembly: node --test tests/test-owner-answers-holes.mjs, and node --test --test-name-pattern
+# "joins and leaves while" tests/test-core-blocks.mjs
+
+tests/test-owner-answers-holes.mjs (two new tests)
+✖ words the main branch has do not stand for a note whose description the branch changes under them
+  The input did not match the regular expression /decision:terms/ (the note's words before the mark are outside `of`)
+✖ on the first setup branch the owner's colour written by hand into the blueprint is refused, and kept through decide
+  it stands
+  The input did not match the regular expression /blueprint:source_color/ (the first setup branch excused the
+  blueprint)
+
+tests/test-core-blocks.mjs (one new test, the scenario the first fix moved away from)
+✖ a branch that joins and leaves while the main branch never pinned the core: the family's words are red until the
+  owner answers through decide
+  The gate is red at decision:source-color, as it should be; then decide refuses: «source-color was answered by Ana
+  Reyes on 2026-11-25; this command does not change a recorded answer. Nothing was written»
