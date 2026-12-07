@@ -115,7 +115,8 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
 - **Từ 2026-12-07, qua kênh lời đáp** (đề bài 0031, tiêu chí 10; [quyết định 0188](../../wiki/decisions/0188-the-scoreboard-reads-the-owners-verdicts-through-the-answers-channel.md)).
   Lời anh của mỗi tờ chấm, mỗi dòng «màn lời» nguyên văn, vào một tệp lời đáp có dấu cho cả tờ:
   `node tools/scoreboard_verdicts.mjs --run runs/<id>.json --answers <tệp lời> --by <tên> --on <ngày>` viết
-  `verdicts/<id>/<ngày>-<n>.json`; tờ sau là tệp mới. Lượt đo phải đã niêm bảng nhãn. Rồi các lời chấm vào tệp lượt đo như
+  `verdicts/<id>/<ngày>-<n>.json`; tờ sau là tệp mới. Kho có `design/owner-keys` trên `main` thì công cụ ký tệp bằng
+  khoá của người đáp (`<tệp>.sig`), và tệp không chữ ký, ký sai hay sửa sau khi ký là đỏ. Lượt đo phải đã niêm bảng nhãn. Rồi các lời chấm vào tệp lượt đo như
   trên, mỗi lời của anh đúng một lời chấm dưới mỗi nhãn A, B của màn. Lời chấm có `on`, hay lượt đo có `day`, từ 2026-12-07 trở
   đi, và mọi lời chấm mà tệp lượt đo trên `main` chưa có, phải khớp một lời của anh trong thư mục ấy (màn, câu, ngày, lời, của
   đúng lượt đo và bảng nhãn ấy); tệp của thư mục mà `main` đã có thì không được sửa hay xoá; không thì `make scoreboard-check`

@@ -15,7 +15,9 @@
 // judged by the plugin's own judgeAnswers (answers.mjs), the one place that reads the owner's
 // answers: a file written by hand or changed after is red, a file the main branch holds is never
 // changed or taken away, and where this repository's main branch holds the owner's keys (the signed
-// layer), the same function asks for their signature. Verdicts given before stay as they were read.
+// layer), the same function asks for their signature: there the tool signs each file it writes
+// with the plugin's own signer (channelWrites), by the key of the person who answered, and writes
+// nothing where no key of his signs. Verdicts given before stay as they were read.
 // What the channel does not hold: which label the words take (accepted) is read from the words by the
 // person who passes them on, and an agent that runs this tool in the owner's name is not stopped (the
 // default layer of spec 0031).
@@ -27,14 +29,12 @@ import { fileURLToPath } from "node:url";
 import {
   ANSWERS_FOLDER,
   answersMark,
+  channelWrites,
   hashOf,
   judgeAnswers,
   readAnswersFile,
 } from "../plugins/design-assembly/templates/tools/design-assembly/answers.mjs";
-import {
-  lineWidth,
-  renderJson,
-} from "../plugins/design-assembly/templates/tools/design-assembly/json.mjs";
+import { OWNER_KEYS } from "../plugins/design-assembly/templates/tools/design-assembly/signatures.mjs";
 import { judgedOf } from "./scoreboard_case_run.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -150,6 +150,24 @@ const answersOf = (root, run, listed) =>
         name,
       }));
     });
+
+// The plugin's lines name its own commands; a file of verdicts comes in only through this tool.
+const THIS_TOOL = "node tools/scoreboard_verdicts.mjs --answers";
+const OWN_WAY = [
+  [
+    "the owner's answers come in only through decide --answers or structure-record --said, which sign them with the key of the person who answered",
+    `verdicts come in only through ${THIS_TOOL}, which signs them with the key of the person who answered`,
+  ],
+  [
+    "the owner's words come in only through decide --answers or structure-record --said",
+    `verdicts come in only through ${THIS_TOOL}`,
+  ],
+  [
+    "the owner answers again with decide, which writes a new file",
+    `the owner answers again, and ${THIS_TOOL} writes a new file`,
+  ],
+];
+const inOwnWords = (line) => OWN_WAY.reduce((said, [from, to]) => said.replaceAll(from, to), line);
 
 const holds = (run, answer, verdict) =>
   answer.where === `${PLACE}${verdict.screen}` &&
@@ -277,7 +295,7 @@ export function verdictChannelProblems(
   const folder = folderOf(run);
   found.push(
     ...judgeAnswers({ base, now }).problems.map(
-      (line) => `${run.id}: ${line.replaceAll(`${ANSWERS_FOLDER}/`, `${folder}/`)}`,
+      (line) => `${run.id}: ${inOwnWords(line).replaceAll(`${ANSWERS_FOLDER}/`, `${folder}/`)}`,
     ),
   );
   found.push(...pairProblems(run, read, given, answersOf(root, run, listed), folder));
@@ -326,8 +344,21 @@ const sheetFile = (root, run, { answers, by, on }) => {
   return { file: `${folderOf(run)}/${on}-${n}.json`, data: { ...data, mark: answersMark(data) } };
 };
 
+// The owner's keys as channelWrites reads them: on the main branch, as the check reads them (where
+// git knows origin/main, else on the disk), and on the disk. A branch whose keys on the disk are not
+// those of the main branch carries no answer, as the plugin says.
+const ownerKeys = (root) => {
+  const onDisk = path.join(root, OWNER_KEYS);
+  const disk = existsSync(onDisk) ? readFileSync(onDisk, "utf8") : null;
+  const branch = mainBranch(root);
+  return { main: branch.known ? branch.show(OWNER_KEYS) : disk, disk };
+};
+
 // Writes the owner's words of one grading sheet as one file of answers, or refuses and writes
-// nothing: without the owner's words, as decide --answers refuses.
+// nothing: without the owner's words, as decide --answers refuses. Where the main branch holds the
+// owner's keys, the file names the repository's code and comes with its signature, made by the
+// plugin's signer with a key of the person who answered; where no key of his signs, nothing is
+// written.
 export function writeVerdictAnswers({ root = ROOT, runFile, answers, by, on, dryRun = false }) {
   if (!runFile || !existsSync(runFile)) throw refused("--run names the run file the sheet judges");
   if (!answers || !existsSync(answers) || !statSync(answers).isFile())
@@ -343,13 +374,21 @@ export function writeVerdictAnswers({ root = ROOT, runFile, answers, by, on, dry
     throw refused(`${run.id} has no sealed labels: seal the labels before the first verdict`);
   const screens = judgedOf(run).map((screen) => screen.id);
   const sheet = parseSheet(readFileSync(answers, "utf8"), screens);
-  const written = sheetFile(root, run, { answers: sheet, by: who, on });
-  if (!dryRun) {
-    const at = path.join(root, written.file);
-    mkdirSync(path.dirname(at), { recursive: true });
-    writeFileSync(at, renderJson(written.data, lineWidth(root)), { flag: "wx" });
+  const sheetOfFile = sheetFile(root, run, { answers: sheet, by: who, on });
+  let made;
+  try {
+    made = channelWrites(root, [sheetOfFile], { keysOf: () => ownerKeys(root), dryRun });
+  } catch (error) {
+    throw refused(error.message);
   }
-  return written;
+  if (!dryRun) {
+    for (const [file, text] of Object.entries(made.files)) {
+      const at = path.join(root, file);
+      mkdirSync(path.dirname(at), { recursive: true });
+      writeFileSync(at, text, { flag: "wx" });
+    }
+  }
+  return { ...made.channels[0], signed: Object.keys(made.files).length > 1 };
 }
 
 const option = (args, name) => {
@@ -362,10 +401,11 @@ const main = (args) => {
   try {
     if (!args.includes("--answers") && !args.includes("--run")) {
       throw new Error(
-        "usage: node tools/scoreboard_verdicts.mjs --run RUN_FILE --answers FILE --by NAME [--on YYYY-MM-DD] [--dry-run]",
+        "usage: node tools/scoreboard_verdicts.mjs --run RUN_FILE --answers FILE --by NAME [--on YYYY-MM-DD] [--root DIR] [--dry-run]",
       );
     }
     const written = writeVerdictAnswers({
+      root: option(args, "--root") ? path.resolve(option(args, "--root")) : ROOT,
       runFile: option(args, "--run"),
       answers: option(args, "--answers"),
       by: option(args, "--by"),
@@ -374,7 +414,7 @@ const main = (args) => {
     });
     const said = written.data.entries.map((entry) => `  ${entry.where} «${entry.said}»`);
     console.log(
-      `${args.includes("--dry-run") ? "would write" : "wrote"} ${written.file}, by ${written.data.by} on ${written.data.on}:\n${said.join("\n")}`,
+      `${args.includes("--dry-run") ? "would write" : "wrote"} ${written.file}${written.signed ? " and its signature" : ""}, by ${written.data.by} on ${written.data.on}:\n${said.join("\n")}`,
     );
     return 0;
   } catch (error) {

@@ -4,10 +4,12 @@ title: "Tờ điểm đọc lời chấm kín của lượt đo mới qua kênh 
 links:
   - wiki/specs/0031-the-owners-words-go-through-their-channels.md
   - wiki/decisions/0186-the-owners-answers-go-through-their-channel.md
+  - wiki/decisions/0187-the-owners-answers-signed-by-the-owners-key.md
   - docs/scoreboard/blind-verdicts.md
   - docs/trials/item-28-2-scoreboard-tests-red-run.txt
   - docs/trials/item-28-2-scoreboard-review-tests-red-run.txt
   - docs/trials/item-28-2-scoreboard-order-tests-red-run.txt
+  - docs/trials/item-28-2-scoreboard-signed-red-run.txt
 sources:
   - tools/scoreboard_verdicts.mjs
   - tools/scoreboard_run.mjs
@@ -15,6 +17,7 @@ sources:
   - tools/scoreboard_signed_verdicts_test.mjs
   - tools/scoreboard_case_copies_test.mjs
   - plugins/design-assembly/templates/tools/design-assembly/answers.mjs
+  - plugins/design-assembly/templates/tools/design-assembly/signatures.mjs
   - "chủ repo, 2026-12-07: «Duyệt», đề bài 0031 (PR 307), cả M9"
 ---
 
@@ -23,8 +26,8 @@ sources:
 ## Status
 
 Đã dựng, 2026-12-07, mục 28.2, PR thứ ba trong bốn PR của đề bài 0031 (tiêu chí 10, M9, bài kiểm 12). Chỉ công cụ của kho
-này: không đổi tệp nào của plugin, không đổi hợp đồng. Lớp ký (PR 310, quyết định 0187) còn mở trên nhánh khác; PR này dựng
-trên `main` ở plugin 0.131.0.
+này: không đổi tệp nào của plugin, không đổi hợp đồng. Dựng trên `main` ở plugin 0.131.0; sau khi
+lớp ký (PR 310, quyết định 0187, plugin 0.132.0) vào `main`, nhánh này gộp `main` và ký tệp lời chấm.
 
 ## Context
 
@@ -92,8 +95,13 @@ khi git biết nó, không thì đĩa), trừ thư mục `design/answers/`: bộ
 được xét dấu (sửa sau lượt soát PR 312: bản đầu cho nhánh gốc không có tệp nào, nên sửa rồi tính lại dấu một tệp đã gộp, hay xoá
 nó cùng các lời chấm, vẫn xanh). Ở PR 310, `judgeAnswers` không có `keys` thì
 đọc `design/owner-keys` qua bộ đọc nhánh gốc: khi kho này ghi khoá lên `main`, tệp lời chấm không chữ ký sẽ đỏ, không sửa gì ở
-đây. Còn thiếu: công cụ viết chưa ký; ngày kho này bật lớp ký, nó phải ký qua `channelWrites` của PR 310 (việc sau, đã ghi ở mô
-tả PR).
+đây. **Lời chấm có chữ ký** (sau khi PR 310 vào `main`): công cụ viết tệp qua `channelWrites` của plugin, cùng đường mà
+`decide --answers` dùng, không bộ ký thứ hai. Ở kho có `design/owner-keys` trên `main`, tệp ghi mã của kho (`repo`), dấu tính
+lại, và chữ ký `<tệp>.sig` bằng khoá của người đáp (`--by`); không khoá nào của người ấy ký được thì không viết gì. Kho không có
+khoá thì như trước, không chữ ký. Tệp không chữ ký, chữ ký của khoá khác, hay sửa sau khi ký đều đỏ qua `judgeAnswers` của
+PR 310, và dòng đỏ chỉ về `node tools/scoreboard_verdicts.mjs --answers`, không về `decide`. Bài kiểm dùng khoá dùng một lần
+(`ssh-keygen` trong thư mục tạm, không `SSH_AUTH_SOCK`), đỏ trước:
+[lượt đỏ](../../docs/trials/item-28-2-scoreboard-signed-red-run.txt).
 
 **Bản sao không mang khoá** (M9). `tools/scoreboard_case_copies.mjs` bỏ mọi `design/owner-keys` và `design/owner-keys.sig`
 (cạnh bất kỳ thư mục `design/` nào, kể cả tên thư mục ngoài ASCII như `gói/`, đọc bằng `git ls-files -z` sau lượt soát PR 312)

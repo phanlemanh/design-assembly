@@ -513,9 +513,15 @@ const passOn = (root, runFile, home, text = SHEET) =>
     ]),
     { encoding: "utf8", env: { ...QUIET, HOME: home } },
   );
-// A repository whose main branch holds the owner's keys, and a new run with its verdicts.
-const keyedRepository = (owner) => {
+// A repository whose main branch holds the owner's keys, and a new run with its verdicts; with
+// `board`, the scoreboard of this repository too, so scoreboard_run.mjs --check reads it whole.
+const keyedRepository = (owner, { board = false } = {}) => {
   const root = repository("keyed");
+  if (board) {
+    cpSync(path.join(ROOT, "docs/scoreboard"), path.join(root, "docs/scoreboard"), {
+      recursive: true,
+    });
+  }
   mkdirSync(path.join(root, "design"));
   writeFileSync(
     path.join(root, "design/owner-keys"),
@@ -546,7 +552,7 @@ test(
   () => {
     const owner = homeWithKey("owner");
     const stranger = homeWithKey("stranger");
-    const { root, run, file } = keyedRepository(owner);
+    const { root, run, file } = keyedRepository(owner, { board: true });
     assert.equal(passOn(root, file, owner.home).status, 0);
     const json = path.join(folderOf(root, run), `${NEW_DAY}-1.json`);
     const sig = `${json}.sig`;
