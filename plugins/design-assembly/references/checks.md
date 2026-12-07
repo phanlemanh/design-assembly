@@ -1173,9 +1173,9 @@ with what is not committed yet.
   branch never merged can be carried, with its signature, to another branch for the same question;
   a remote whose `HEAD` is the very branch under check (a working folder used as a remote), which
   is then the default branch, so the branch is compared with itself; a run with no
-  `GITHUB_BASE_REF` (a person's own machine; a push's run on continuous integration is red but on
-  the default branch), which compares with the default branch and not with the branch a pull
-  request goes into;
+  `GITHUB_BASE_REF` on a person's own machine, which compares with the default branch and not
+  with the branch a pull request goes into; keys kept only on another branch than the default one,
+  which the signed layer does not support;
   and a branch that changes the repository's copy of the tool (limits
   `decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
   `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`,
@@ -1264,17 +1264,26 @@ set-head origin --auto`. A fetch or a question to `origin` that fails fails both
   its tip only. Each branch is read by its full name (`refs/remotes/origin/main`, `refs/heads/main`),
   once, as the commit it is at, and that commit is what is compared and read: a tag or a local
   branch named `origin/main` or `main`, which git takes before the remote's branch of a short name,
-  never stands for it, with the signed layer or without. On continuous integration, a run of a
-  push (`GITHUB_EVENT_NAME` push) of another ref than the default branch fails both where the signed
-  layer shows: the check of a push's run and of a pull request's run share a name, and the push's,
-  compared with the default branch, could stand for a red pull request into another branch. The
-  signed layer is checked on the pull request run; a workflow runs push only on the default
-  branch. Where the tip holds no keys, the default layer applies where the base never held
+  never stands for it, with the signed layer or without. Git reads each commit as it is: a replacement
+  object (`refs/replace/`) or a graft never stands for the base's commit (`GIT_NO_REPLACE_OBJECTS`,
+  and no graft file). On continuous integration (`GITHUB_ACTIONS`, for the run's repository), where
+  the signed layer shows, a run is judged only where it names the pull request's base branch
+  (`GITHUB_BASE_REF`; for a review or a comment of a pull request, which has none, the base its
+  event file holds, `pull_request.base.ref`) or where it is of the default branch itself
+  (`GITHUB_REF` `refs/heads/<default>`); any other run (a push of another branch, a merge queue, a
+  deployment, a run started by hand) fails both: its check shares its name with the pull request's
+  run's, and one compared with the default branch could stand for a red one. The signed layer is
+  checked on the pull request run; a workflow runs push only on the default branch. It guards pull
+  requests into the server's default branch, and the keys belong there: a run of a push of the
+  default branch compares it with itself, so it never stands in for the pull request's run, and
+  keys kept only on another branch than the default one are not supported (a shallow checkout
+  cannot see them). Where the tip holds no keys, the default layer applies where the base never held
   them or where its own history shows them taken away: the owner takes his keys away only by a
   commit of his own on the base branch, never by a branch. A base that never held
   `design/owner-keys` while another branch git keeps holds them fails both, naming those branches
   (a branch that brings the keys to the base with `decide --owner-key` is not counted against
-  itself). `"main"` in `design/theme.json` only names the base: where it names another branch, both
+  itself: the commit checked out, or the pull request's branch of a merge commit into the base, and
+  what came before it; a merge commit of anything else hides no branch with the keys). `"main"` in `design/theme.json` only names the base: where it names another branch, both
   fail; it never chooses it. A repository with no sign of the signed layer finds its main branch
   as before, from the name it gives or `origin/HEAD`, `main` and `master`. Of several main branches git knows, the base is the newest place this branch left one, so
   a local `main` that was not pulled does not count what was merged since as this branch's. A file

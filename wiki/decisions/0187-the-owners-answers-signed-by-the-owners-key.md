@@ -173,6 +173,7 @@ Còn hở dưới luật này, ghi vào năm dòng giới hạn:
   thật; bản sao thật có `origin/HEAD`, và lối ra là `git remote set-head origin --auto`.
 - Lượt chạy không có `GITHUB_BASE_REF` trên máy của một người so với nhánh mặc định, không với nhánh mà pull request sẽ
   vào; cổng chặn là lượt chạy của pull request.
+- Khoá chỉ giữ ở nhánh khác nhánh mặc định không được hỗ trợ (xem bản duyệt lần sáu bên dưới).
 
 Bản duyệt lần năm (ở 4aa6b8a) thấy luật một nhánh gốc đứng vững trước mọi bài tái hiện cũ, pull request từ fork, các loại
 sự kiện khác, mẹo với `GITHUB_BASE_REF` và biến môi trường của git; còn một lỗ chặn và một chỗ nên sửa:
@@ -196,6 +197,32 @@ Bài đỏ trước ở `plugins/design-assembly/tests/test-owner-answers-signed
 nhánh cục bộ `origin/main`, thẻ `main` với `GITHUB_BASE_REF=main` (cả ở nhánh), repo không khoá với thẻ `origin/main`, và
 lượt đẩy một nhánh khác nhánh mặc định. Lượt đỏ (8 trên 8 bài đỏ trên 4aa6b8a) ở
 `docs/trials/item-28-2-signed-full-names-red-run.txt`.
+
+Bản duyệt lần sáu (ở 067071c) duyệt, không còn lỗ chặn; hai chỗ nên sửa, đã sửa:
+
+- **Đối tượng thay thế và graft.** Một `refs/replace/<đầu main>` có trong bản sao, trỏ vào commit mang khoá của tác tử, làm
+  cổng xanh (ca 6d). Nay mọi lệnh git của lớp ký và của phép chọn nhánh gốc chạy với `GIT_NO_REPLACE_OBJECTS=1` và
+  `GIT_GRAFT_FILE` trỏ vào tệp rỗng; `brief-branch.mjs` và `affected.mjs`, hai chỗ đọc nội dung nhánh gốc bằng git riêng,
+  cũng vậy.
+- **Danh sách cho phép, không phải danh sách chặn.** Chỉ chặn `push` thì các lượt `pull_request_review`,
+  `pull_request_review_comment`, `deployment`, `merge_group`, `workflow_dispatch` trên commit gộp vẫn xanh. Nay ở repo có lớp
+  ký, trên CI của đúng repo này, lượt chạy chỉ được chấm khi có nhánh gốc của pull request (`GITHUB_BASE_REF`; lượt review hay
+  bình luận của pull request không có biến ấy thì đọc `pull_request.base.ref` trong tệp sự kiện GitHub ghi), hoặc khi
+  `GITHUB_REF` đúng là `refs/heads/<nhánh mặc định>`; mọi lượt khác đỏ, nói lượt nào kiểm lớp ký. `merge_group` vì thế đỏ:
+  repo dùng hàng đợi gộp không để check này làm check bắt buộc của hàng đợi.
+- **Lịch sử của commit gộp không giấu được nhánh có khoá.** Trước đây ref nằm trong lịch sử của commit đang kiểm được bỏ qua
+  khi commit ấy còn giữ khoá; ở bản sao đủ, commit gộp develop vào main mang khoá của main, nên `origin/main` bị bỏ qua. Nay
+  chỉ bỏ qua nhánh đang kiểm: commit đang đứng, hay nhánh của pull request khi commit gộp có cha thứ nhất là đầu nhánh gốc,
+  và những gì trước nó; commit gộp kiểu khác không giấu nhánh nào.
+
+Giới hạn khai thêm: lớp ký canh các pull request vào nhánh mặc định của máy chủ, và khoá thuộc về nhánh mặc định. Lượt đẩy
+nhánh mặc định so với chính nó, nên không đứng thay lượt pull request. Khoá chỉ giữ ở nhánh khác nhánh mặc định thì không được
+hỗ trợ; ở bản sao nông cổng không thấy chúng. Bài đỏ trước ở `plugins/design-assembly/tests/test-owner-answers-signed-runs.mjs`
+(9 bài, đỏ 8 trên 067071c; bài lượt đẩy nhánh mặc định với lời đáp thật xanh sẵn, giữ làm bài canh), lượt đỏ ở
+`docs/trials/item-28-2-signed-runs-red-run.txt`. Hai bài cũ đổi lời khớp theo đúng ý mới: bài lượt đẩy nhánh khác ở
+`test-owner-answers-signed-base-shadow.mjs` khớp câu báo mới, và ở `test-owner-answers-signed-base-ref.mjs` bản sao đủ không
+có GITHUB_BASE_REF giờ đỏ vì nhánh mặc định chưa từng giữ khoá (khoá chỉ ở nhánh khác), nên bài chỉ còn cấm câu «không biết
+nhánh gốc».
 
 Thêm một giới hạn, không sửa mã: chữ ký không gắn với nhánh hay thời điểm. Một lời đáp đã ký thật trên một nhánh bị bỏ có
 thể chép nguyên, kèm chữ ký, sang nhánh khác cho cùng câu hỏi, và cổng xanh. Năm dòng giới hạn mức nặng ghi điều này.

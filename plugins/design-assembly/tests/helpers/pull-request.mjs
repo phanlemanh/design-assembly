@@ -68,19 +68,36 @@ export function pullRequests(scratch) {
 }
 
 // The variables the hosting service sets for a run, as a run of a pull request into `baseRef` sets
-// them (null: none), or, with `pushed`, as a run of a push of that branch does.
+// them, or, with `pushed`, as a run of a push of that branch does; with neither, a run on a person's
+// machine, outside continuous integration.
 function runOf(baseRef, pushed) {
-  const push = pushed !== null && pushed !== undefined;
-  return {
-    GITHUB_ACTIONS: "true",
+  const none = {
+    GITHUB_ACTIONS: undefined,
+    GITHUB_BASE_REF: undefined,
+    GITHUB_EVENT_NAME: undefined,
+    GITHUB_EVENT_PATH: undefined,
+    GITHUB_REF: undefined,
     GITHUB_REPOSITORY: REPOSITORY,
-    GITHUB_BASE_REF: baseRef ?? undefined,
-    GITHUB_EVENT_NAME: push ? "push" : baseRef ? "pull_request" : undefined,
-    GITHUB_REF: push ? `refs/heads/${pushed}` : undefined,
+  };
+  if (pushed !== null && pushed !== undefined) {
+    return {
+      ...none,
+      GITHUB_ACTIONS: "true",
+      GITHUB_EVENT_NAME: "push",
+      GITHUB_REF: `refs/heads/${pushed}`,
+    };
+  }
+  if (baseRef === null || baseRef === undefined) return none;
+  return {
+    ...none,
+    GITHUB_ACTIONS: "true",
+    GITHUB_BASE_REF: baseRef,
+    GITHUB_EVENT_NAME: "pull_request",
+    GITHUB_REF: "refs/pull/1/merge",
   };
 }
 
-// A check read with the run's variables set, and the process's own put back after.
+// A check read with the run's variables set (undefined: not set), and the process's own put back.
 function inRun(read, dir, set) {
   const before = Object.fromEntries(Object.keys(set).map((name) => [name, env[name]]));
   const put = (values) => {
@@ -98,7 +115,17 @@ function inRun(read, dir, set) {
 }
 
 // The decision sheet of a checkout of continuous integration, with GITHUB_BASE_REF as the hosting
-// service sets it for a pull request into `baseRef` (null: not set), and GITHUB_REPOSITORY; with
-// `pushed`, as the run of a push of that branch.
+// service sets it for a pull request into `baseRef` (null: a person's machine), and
+// GITHUB_REPOSITORY; with `pushed`, as the run of a push of that branch.
 export const ciSheet = (dir, baseRef, { pushed = null } = {}) =>
   inRun(sheet, dir, runOf(baseRef, pushed));
+// The decision sheet as a run of continuous integration of the event `event` reads it, on `ref`,
+// with no GITHUB_BASE_REF, and the event's file at `eventPath` where one is given.
+export const eventSheet = (dir, { event, ref, eventPath }) =>
+  inRun(sheet, dir, {
+    ...runOf(null, null),
+    GITHUB_ACTIONS: "true",
+    GITHUB_EVENT_NAME: event,
+    GITHUB_REF: ref,
+    GITHUB_EVENT_PATH: eventPath,
+  });

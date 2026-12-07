@@ -73,10 +73,12 @@ const forgeSignature = (dir) =>
   put(dir, `${FIRST}.sig`, signed(read(dir, FIRST), KEY.agent, ANSWER_SPACE));
 const dropSignature = (dir) => rmSync(path.join(dir, `${FIRST}.sig`));
 
-// Red for what the branch writes against the base branch, never because nothing could be compared.
+// Red for what the branch writes against a base branch git knows, never because git cannot tell
+// the base. Without GITHUB_BASE_REF the base is the default branch, and keys kept only on another
+// branch are red as unsupported (d0187).
 function redOnTheBase(said, how) {
   assert.ok(said, `${how}: the gate takes it`);
-  assert.doesNotMatch(said, /cannot be compared/, how);
+  assert.doesNotMatch(said, /cannot tell the base branch/, how);
   assert.match(said, /design\/owner-keys|not signed by/, how);
 }
 

@@ -1,0 +1,35 @@
+# Plan item 28.2, second pull request (PR 310), after the sixth independent review (approved, two
+# should-fix items): the red run of their tests on the branch's head before the fix, git 067071c (plugin
+# 0.132.0), the worktree with only these test files changed: tests/test-owner-answers-signed-runs.mjs
+# (new) and tests/helpers/pull-request.mjs (a run of a pull request sets GITHUB_ACTIONS, the event and
+# GITHUB_REF; a run with no base branch named is a person's machine; a run of any event can be read);
+# ssh-keygen of OpenSSH 10.2 here, so no part was skipped; throwaway keys, no ssh-agent; command:
+# node --test plugins/design-assembly/tests/test-owner-answers-signed-runs.mjs
+# Each test, then for each failing one the first thing it said. The repository of the first seven: the
+# default branch develop never held keys, the owner's keys on main, an answer the agent signed
+# committed on develop itself, and the pull request of develop into main.
+
+# Should fix 2: runs with no pull request's base branch, judged against the default branch.
+✖ a pull_request_review run on a pull request's merge commit, with no base branch named, is red
+    at depth 1: green ('')
+✖ a pull_request_review_comment run on a pull request's merge commit, with no base branch named, is red
+    at depth 1: green ('')
+✖ a deployment run on a pull request's merge commit, with no base branch named, is red
+    at depth 1: green ('')
+✖ a merge_group run on a pull request's merge commit, with no base branch named, is red
+    at depth 1: green ('')
+✖ a workflow_dispatch run on a pull request's merge commit, with no base branch named, is red
+    at depth 1: green ('')
+✖ a review's run reads the pull request's base branch from the run's event, as GITHUB_BASE_REF
+    at depth 1: green ('')
+✖ a merge commit's history never hides the keys of another branch from a base that never held them
+    green (''): origin/main, with the keys, was skipped as part of the merge commit's history, which
+    holds the keys
+# The guard: a push of the default branch with the owner's answers on it.
+✔ a run of a push of the default branch, with the owner's answers on it, stays green
+
+# Should fix 1: a replacement object for the main branch's commit (case 6d of the review).
+✖ a replacement of the main branch's commit with the agent's keys never stands for it
+    the replacement in the checkout: green, null
+
+tests 9, pass 1, fail 8

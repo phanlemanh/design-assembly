@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 
 import { adapterOf } from "./adapters/index.mjs";
 import { importClosure, readSources, SOURCE_FOLDER } from "./governance.mjs";
+import { AS_IT_IS } from "./owner-calls.mjs";
 import { REGISTRY } from "./patterns.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
@@ -278,7 +279,11 @@ function grepOf(screens) {
 // `base`, with what is not committed and what git does not know yet.
 function changedFiles(root, base) {
   const git = (...args) =>
-    spawnSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 1 << 30 });
+    spawnSync("git", ["-C", root, ...args], {
+      encoding: "utf8",
+      maxBuffer: 1 << 30,
+      env: { ...process.env, ...AS_IT_IS },
+    });
   // A list git could not give whole is refused, never read as fewer changes.
   const listed = (...args) => {
     const run = git(...args);

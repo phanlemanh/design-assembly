@@ -8,7 +8,7 @@
 import { spawnSync } from "node:child_process";
 import { env } from "node:process";
 
-import { branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
+import { AS_IT_IS, branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { MODEL, modelOfFiles } from "../templates/tools/design-assembly/screen-actions.mjs";
 import {
   fragmentsFolder,
@@ -25,7 +25,7 @@ const ON_MAIN = (main) =>
 
 // Git as the sheet runs it: it never waits on a prompt, and never goes to a remote for an object
 // a partial clone left out. What it cannot read here is then said, not fetched.
-const QUIET = { ...env, GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1" };
+const QUIET = { ...env, GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1", ...AS_IT_IS };
 
 const uncompared = (why) => ({ compared: false, main: null, on_main: false, why });
 

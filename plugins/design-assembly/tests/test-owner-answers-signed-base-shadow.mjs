@@ -149,7 +149,7 @@ test(
       const how = full ? "in full" : "at depth 1";
       assert.match(
         ciSheet(pushOf(bare, "feat", { full }), null, { pushed: "feat" }) ?? "",
-        /the signed layer is checked on the pull request run; run push only on the default branch/,
+        /the signed layer is checked on the pull request run .*run push only on the default branch/,
         how,
       );
       assert.equal(

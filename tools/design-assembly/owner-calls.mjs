@@ -25,7 +25,7 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { devNull, tmpdir } from "node:os";
 import path from "node:path";
 import { env } from "node:process";
 
@@ -170,9 +170,13 @@ const isPage = (name) => name.endsWith(".md") && !NOT_A_KIND.includes(name);
 
 // Git for a reader of branchBase: it never waits on a prompt for a password or a passphrase (a
 // fetch that needs one fails, and says so), and `timed` gives up after a while, for a call that goes
-// to the remote. With `fetch` false it leaves the git folder as it found it (readOnlyGit).
+// to the remote. With `fetch` false it leaves the git folder as it found it (readOnlyGit). It reads
+// each commit as it is: never a replacement object (refs/replace/) or a graft in its place, which a
+// branch's author could leave in a checkout for the main branch's commit (the sixth review of PR
+// 310).
+export const AS_IT_IS = Object.freeze({ GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: devNull });
 function quietGit(root, { fetch }) {
-  const quiet = { ...env, GIT_TERMINAL_PROMPT: "0", ...sshOverride(root) };
+  const quiet = { ...env, GIT_TERMINAL_PROMPT: "0", ...AS_IT_IS, ...sshOverride(root) };
   const run = fetch
     ? (timeout, args) =>
         spawnSync("git", ["-C", root, ...args], {
@@ -365,6 +369,24 @@ function remoteOfThisRun(git) {
   return new RegExp(`[/:]${escaped}(?:\\.git)?/?$`).test(url);
 }
 
+// The pull request's base branch as the hosting service names it for this run: GITHUB_BASE_REF, or,
+// for a run of a review or a comment of a pull request, which has no GITHUB_BASE_REF, the base the
+// run's event file holds (pull_request.base.ref, written by the hosting service); or null.
+function pullBase() {
+  const set = env.GITHUB_BASE_REF ?? "";
+  if (set !== "") return { name: set, how: "the pull request's base branch, GITHUB_BASE_REF" };
+  if (!/^pull_request/.test(env.GITHUB_EVENT_NAME ?? "") || !env.GITHUB_EVENT_PATH) return null;
+  try {
+    const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
+    const name = event?.pull_request?.base?.ref;
+    return typeof name === "string" && name !== ""
+      ? { name, how: "the pull request's base branch, as the run's event names it" }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 // The base branch, one ref by its full name: { ref, name, how, fetched? }, { unknown } with why,
 // or { problem }. First the pull request's base branch the hosting service names (GITHUB_BASE_REF,
 // for a remote that is the run's repository), fetched where missing; then the remote's default
@@ -372,9 +394,9 @@ function remoteOfThisRun(git) {
 // says it, fetched where missing. Nothing a branch writes, no branch's name and no fork point
 // chooses it.
 function baseRef(git, { fetch }) {
-  const pull = env.GITHUB_BASE_REF ?? "";
-  if (pull !== "" && remoteOfThisRun(git)) {
-    const how = "the pull request's base branch, GITHUB_BASE_REF";
+  const named = remoteOfThisRun(git) ? pullBase() : null;
+  if (named !== null) {
+    const { name: pull, how } = named;
     const ref = `refs/remotes/${REMOTE}/${pull}`;
     if (isBranchRef(git, ref)) return { ref, name: pull, how };
     if (!fetch) {
@@ -415,12 +437,14 @@ function showsSignedLayer(root, git) {
   return logged.status !== 0 || logged.stdout.trim() !== "";
 }
 
-// The branches git keeps, other than the base `base` (a full name), whose tip holds the owner's
-// keys: the keys off the base branch, by their full names, said short. A branch this checkout has
-// merged counts only where this checkout took the keys away: a branch that brings the keys to the
-// base (decide --owner-key) is its own ref and its merge.
-function keysOffBase(git, base) {
-  const kept = textAt(git, "HEAD", OWNER_KEYS) !== null;
+// The branches git keeps, other than the base `base` (a full name, at the commit `tip`), whose tip
+// holds the owner's keys: the keys off the base branch, by their full names, said short. Where this
+// checkout holds the keys, the branch under check itself, which brings them to the base (decide
+// --owner-key), is not counted: the commit checked out, or the pull request's branch of a merge
+// commit whose first parent is the base, and what came before it. A merge commit of anything else
+// counts every branch: its history never hides a branch with the keys (the sixth review of PR 310).
+function keysOffBase(git, base, tip) {
+  const own = textAt(git, "HEAD", OWNER_KEYS) === null ? null : branchUnderCheck(git, tip);
   const listed = git(
     "for-each-ref",
     "--format=%(refname)%09%(symref)",
@@ -434,18 +458,28 @@ function keysOffBase(git, base) {
     .filter(([ref, symref]) => ref && !symref && ref !== base)
     .map(([ref]) => ref)
     .filter((ref) => textAt(git, ref, OWNER_KEYS) !== null)
-    .filter((ref) => !kept || git("merge-base", "--is-ancestor", ref, "HEAD").status !== 0)
+    .filter((ref) => own === null || git("merge-base", "--is-ancestor", ref, own).status !== 0)
     .map(shortOf);
 }
+// The commit of the branch under check: HEAD; for the merge commit of a pull request into the base
+// (its first parent the base's tip), the pull request's branch; null for any other merge commit.
+function branchUnderCheck(git, tip) {
+  const parents = git("rev-list", "--parents", "-n1", "HEAD").stdout.trim().split(" ").slice(1);
+  if (parents.length <= 1) return "HEAD";
+  return parents.length === 2 && parents[0] === tip ? parents[1] : null;
+}
 
-// Where continuous integration runs on a push of another ref than the base branch (the default
-// one, as a push has no pull request): the check of a pull request's run and of a push's share a
-// name, and the push's, compared with the default branch, may stand for the pull request's.
-function pushedElsewhere(git, found) {
-  if (env.GITHUB_ACTIONS !== "true" || env.GITHUB_EVENT_NAME !== "push") return null;
-  if (!remoteOfThisRun(git) || env.GITHUB_REF === `refs/heads/${found.name}`) return null;
+// A run of continuous integration that the signed layer does not judge: on the run's repository,
+// one with no pull request's base branch is judged only where it is of the default branch itself
+// (GITHUB_REF refs/heads/<default>), which then compares with itself. A push of another branch, a
+// merge queue, a deployment, a run started by hand: the check of each shares its name with the
+// pull request's run, and one compared with the default branch may stand for a red one.
+function runElsewhere(git, found) {
+  if (env.GITHUB_ACTIONS !== "true" || !remoteOfThisRun(git) || pullBase() !== null) return null;
+  if (env.GITHUB_REF === `refs/heads/${found.name}`) return null;
+  const what = `${env.GITHUB_EVENT_NAME || "a run"} of ${env.GITHUB_REF || "a ref the run does not name"}`;
   return {
-    problem: `this run is of a push of ${env.GITHUB_REF || "a ref the run does not name"}, not of ${found.name}, ${found.how}: the signed layer is checked on the pull request run; run push only on the default branch`,
+    problem: `this run, ${what}, names no pull request's base branch and is not of ${found.name}, ${found.how}: the signed layer is checked on the pull request run (pull_request, with GITHUB_BASE_REF) or on the default branch itself; run push only on the default branch`,
   };
 }
 
@@ -464,14 +498,14 @@ function chooseBase(root, git, { fetch }) {
       problem: `git cannot tell the base branch here (${found.unknown}), and design/owner-keys is in what git or the disk holds here (the signed layer, or keys the owner took away since), so the base is never guessed: keep the remote's default branch with git remote set-head ${REMOTE} --auto, or run where git knows it`,
     };
   }
-  const elsewhere = pushedElsewhere(git, found);
+  const elsewhere = runElsewhere(git, found);
   if (elsewhere) return elsewhere;
   const tip = tipOf(git, found.ref);
   if (tip === null) return { problem: `git cannot read ${found.name}, ${found.how}` };
   const held = textAt(git, tip, OWNER_KEYS) !== null;
   const had = git("log", "-n1", "--format=%H", tip, "--", OWNER_KEYS).stdout?.trim();
   if (!held && !had) {
-    const off = keysOffBase(git, found.ref);
+    const off = keysOffBase(git, found.ref, tip);
     if (off.length > 0) {
       return {
         problem: `${found.name}, ${found.how}, has never held design/owner-keys, and ${off.join(", ")} ${off.length === 1 ? "holds" : "hold"} them: the owner's keys are on the base branch or nowhere, and keys on another branch are never taken; merge them into ${found.name}, or take them away`,
