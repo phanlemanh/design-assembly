@@ -24,7 +24,10 @@
 // Words the main branch already has are taken as they are, and never asked again (the machine's
 // choice M4), unless the branch changes what they answered under them. The wall, the record of escapes and the structure ledger read only words that match.
 // What the default layer does not hold: an agent that runs decide itself, in the owner's name, or
-// that computes the mark. The signed layer (a later version) is where a repository holds more.
+// that computes the mark. The signed layer (signatures.mjs) is where a repository holds more: where
+// its main branch holds design/owner-keys, a file a branch adds names the code of the repository
+// (`repo`) and is taken only with a signature beside it, <name>.sig, by a key of the person it
+// names in the keys on the main branch.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -34,6 +37,16 @@ import { readSlips, slipOf, slipPlace, SLIPS_FILE } from "./governance.mjs";
 import { lineWidth, renderJson } from "./json.mjs";
 import { LEDGER, parseLedger } from "./ledger.mjs";
 import { STRUCTURE_FOLDER, STRUCTURE_LEDGER, structureOfText } from "./screen-ledger.mjs";
+import {
+  answerSignatureProblem,
+  judgeKeys,
+  OWNER_KEYS,
+  readOwnerKeys,
+  sayOnStderr,
+  SIG,
+  signAnswers,
+  SignRefusal,
+} from "./signatures.mjs";
 import { filedMark, isDay, STAMP, UNCONFIRMED, WAITING_FOLDER, WAITING_LIST } from "./waiting.mjs";
 
 export const ANSWERS_FOLDER = "design/answers";
@@ -392,6 +405,9 @@ const answerTexts = ({ read, names }) =>
       .filter((name) => name.endsWith(".json"))
       .map((name) => [name, read(`${ANSWERS_FOLDER}/${name}`)]),
   );
+// The names of the signatures of files of answers in a folder listing.
+const signatureNames = ({ names }) =>
+  names(ANSWERS_FOLDER).filter((name) => name.endsWith(`.json${SIG}`));
 
 // What a word of the owner is, as the gate names it.
 const what = (word) => `${word.file} (${word.where})`;
@@ -448,6 +464,21 @@ export function judgeAnswers({ base, now }) {
   const filesBase = answerTexts(base);
   const filesNow = answerTexts(now);
   const taken = [];
+  // The signed layer (spec 0031, mechanisms 3 and 4): the owner's keys change only under a key of
+  // the main branch, and where the main branch holds them, a file of answers a branch adds is taken
+  // only with its signature.
+  const added = [...filesNow.keys()].filter((name) => !filesBase.has(name));
+  problems.push(...judgeKeys({ base, now, addsAnswers: added.length > 0 }));
+  const keysBase = base.read(OWNER_KEYS);
+  for (const name of signatureNames(base)) {
+    const file = `${ANSWERS_FOLDER}/${name}`;
+    const text = now.read(file);
+    if (text !== base.read(file)) {
+      problems.push(
+        `${file}: this branch ${text === null ? "takes away" : "changes"} the signature of a file of answers the main branch has; such a file is never changed: the owner answers again with decide, which writes a new file`,
+      );
+    }
+  }
   for (const [name, text] of filesBase) {
     if (!filesNow.has(name)) {
       problems.push(
@@ -465,7 +496,21 @@ export function judgeAnswers({ base, now }) {
     if (filesBase.has(name)) continue;
     const file = readAnswersFile(name, text);
     problems.push(...file.problems);
-    if (file.problems.length === 0) taken.push(file);
+    if (file.problems.length > 0) continue;
+    if (keysBase !== null) {
+      const why = answerSignatureProblem({
+        file: file.file,
+        text,
+        data: file.data,
+        signature: now.read(`${file.file}${SIG}`),
+        keysText: keysBase,
+      });
+      if (why) {
+        problems.push(why);
+        continue;
+      }
+    }
+    taken.push(file);
   }
   // Each place's entries, oldest first; two files of the same day and number cannot be ordered.
   const places = new Map();
@@ -631,20 +676,59 @@ export function answersFilesFor({ before, after, by = null, on = null }) {
   return files;
 }
 
+// The texts a command writes for its files of answers (`channels`, each { file, data } as
+// answersFileFor gives it), by path. In a repository whose main branch holds the owner's keys
+// (spec 0031, the signed layer), each file names the code of the repository and comes with its
+// signature, by a key of the person who answered, made here: nothing is given where one cannot be
+// made (a SignRefusal is thrown), so the command writes nothing. `keysOf()` gives the owner's keys
+// on the main branch and on disk, { main, disk }, each a text or null (ownerKeysOnMain of
+// owner-calls.mjs); it is read only where there is a file to write. With `dryRun` nothing is
+// signed, and the signature is named as it would be written.
+export function channelWrites(root, channels, { keysOf, dryRun = false, say = sayOnStderr }) {
+  if (channels.length === 0) return { files: {}, channels };
+  const keys = keysOf();
+  if ((keys.main ?? null) !== (keys.disk ?? null)) {
+    throw new SignRefusal(
+      `this branch ${keys.disk === null ? "takes away" : "writes"} design/owner-keys, so it carries no answer: the keys go on a branch of their own, and the owner answers once they are on the main branch`,
+    );
+  }
+  const width = lineWidth(root);
+  if (keys.main === null) {
+    return {
+      files: Object.fromEntries(
+        channels.map((channel) => [channel.file, renderJson(channel.data, width)]),
+      ),
+      channels,
+    };
+  }
+  const { code } = readOwnerKeys(keys.main);
+  const files = {};
+  const signedChannels = channels.map((channel) => {
+    const { mark, ...rest } = channel.data;
+    void mark;
+    const unmarked = { ...rest, repo: code };
+    const data = { ...unmarked, mark: answersMark(unmarked) };
+    const text = renderJson(data, width);
+    files[channel.file] = text;
+    files[`${channel.file}${SIG}`] = dryRun
+      ? "(signed when it is written)\n"
+      : signAnswers({ file: channel.file, text, data, keysText: keys.main, say });
+    return { ...channel, data };
+  });
+  return { files, channels: signedChannels };
+}
+
 // The files a command writes, with the files of answers for the owner's words they carry: `writes`
-// maps each file to its text (null where it is taken away), as writeFiles takes it.
-export function withAnswersFiles(root, writes, { by = null, on = null } = {}) {
+// maps each file to its text (null where it is taken away), as writeFiles takes it. `keysOf` and
+// `dryRun` as for channelWrites: every caller names where the keys are read.
+export function withAnswersFiles(root, writes, { by = null, on = null, keysOf, dryRun = false }) {
   const files = answersFilesFor({
     before: diskReader(root),
     after: diskReader(root, writes),
     by,
     on,
   });
-  const width = lineWidth(root);
-  return {
-    ...writes,
-    ...Object.fromEntries(files.map((file) => [file.file, renderJson(file.data, width)])),
-  };
+  return { ...writes, ...channelWrites(root, files, { keysOf, dryRun }).files };
 }
 
 // What the channel holds in a repository on disk, for the status: how many times the owner answered

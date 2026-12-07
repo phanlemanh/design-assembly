@@ -1,0 +1,113 @@
+---
+type: decision
+title: "Lời đáp ký bằng khoá của chủ repo: lớp ký của đề bài 0031 (mục 28.2, PR 2)"
+links:
+  - wiki/specs/0031-the-owners-words-go-through-their-channels.md
+  - wiki/decisions/0186-the-owners-answers-go-through-their-channel.md
+  - docs/trials/item-28-2-signed-tests-red-run.txt
+sources:
+  - plugins/design-assembly/templates/tools/design-assembly/signatures.mjs
+  - plugins/design-assembly/templates/tools/design-assembly/answers.mjs
+  - plugins/design-assembly/templates/tools/design-assembly/owner-calls.mjs
+  - plugins/design-assembly/templates/tools/design-assembly/structure-record.mjs
+  - plugins/design-assembly/scripts/owner-key.mjs
+  - plugins/design-assembly/scripts/decide.mjs
+  - plugins/design-assembly/scripts/answers-status.mjs
+  - plugins/design-assembly/scripts/change.mjs
+  - plugins/design-assembly/scripts/core-join.mjs
+  - plugins/design-assembly/scripts/core-leave.mjs
+  - plugins/design-assembly/tests/test-owner-answers-signed.mjs
+  - plugins/design-assembly/tests/fixtures/owner-keys-sk/
+  - "chủ repo, 2026-12-07: «Duyệt», đề bài 0031 (PR 307)"
+---
+
+# 0187 Lời đáp ký bằng khoá của chủ repo
+
+## Status
+
+Đã dựng, 2026-12-07, mục 28.2, PR thứ hai trong bốn PR của đề bài 0031, plugin 0.132.0. Theo đề bài chủ repo đã duyệt
+(«Duyệt», 2026-12-07), M2 và M3 chưa gạch. PR đổi `references/contract.md` nên **chờ lời chủ repo**, không gộp theo quy tắc
+sáu điều. Tờ điểm là PR thứ ba.
+
+## Context
+
+Lớp mặc định (0186) chặn lời viết tay ở năm chỗ, nhưng không chặn tác tử tự chạy `decide --answers` đứng tên anh hay tự tính
+dấu `mark`: ai đọc `answers.mjs` cũng tính được. Đề bài 0031 cho anh một lớp thứ hai, tự bật ở repo nào anh muốn: mỗi lần đáp
+mang chữ ký SSH của khoá người đáp. Bài kiểm đỏ trước: 14 trên 16 bài đỏ ở 0.131.0, hai bài xanh sẵn giữ làm bài canh (repo
+không khoá vẫn như cũ) ([lượt đỏ](../../docs/trials/item-28-2-signed-tests-red-run.txt)).
+
+## Decision
+
+**Khoá của chủ repo** (cơ chế 3). `design/owner-keys` theo khuôn `allowed_signers` của OpenSSH: dòng đầu
+`# design-assembly repo <32 chữ số hex>`, mã repo rút một lần; mỗi dòng sau là `"<tên>" <loại> <khoá>`, tên là chữ ở `by`.
+`design/owner-keys.sig` là chữ ký của các byte ấy, không gian tên `design-assembly-owner-keys`. Chỉ
+`decide --owner-key <tệp .pub> --by <tên>` viết hai tệp, trên một nhánh không mang lời đáp: lần đầu ký bằng chính khoá ấy, các
+lần sau bằng một khoá có trong bản ở nhánh gốc; người đã có tên thì khoá được thay tại chỗ. Lệnh in loại khoá, dấu vân tay,
+khoá có đòi chạm không, việc phải làm tiếp (commit riêng hai tệp, anh tự gộp), và lời khuyên của M3. Mã ở
+`scripts/owner-key.mjs` và `templates/tools/design-assembly/signatures.mjs`.
+
+**Ký và kiểm chữ ký** (cơ chế 4). Khi nhánh gốc có khoá, mọi lệnh viết tệp lời đáp (`decide --answers`,
+`structure-record --said`, `change`, `core --settle`) thêm `repo` vào tệp, in đường dẫn và các dòng sẽ ký, rồi gọi
+`ssh-keygen -Y sign` (không gian tên `design-assembly-answer`) với khoá của người ở `by`, ra `<tên>.json.sig`. Khoá tìm ở
+`~/.ssh/*.pub` khớp khoá trong tệp, hay ở `ssh-agent` khi có. Ký không được thì không ghi tệp nào, kết 2, câu hỏi vẫn chờ.
+Cổng (`decision-sheet`) ở repo ấy: mỗi tệp lời đáp nhánh thêm phải có chữ ký của khoá người ở `by` như nhánh gốc giữ, `repo`
+đúng mã ở nhánh gốc, chữ ký kiểm qua trên đúng các byte của tệp; với khoá `sk-`, cờ có mặt. Tệp không qua thì không được nhận,
+và lời nó mang đỏ như lời viết tay, nêu tệp và lý do. Phần khoá: nhánh viết `design/owner-keys` không mang lời đáp; không được
+xoá, làm rỗng, bỏ hay thay chữ ký khi không có chữ ký của khoá nhánh gốc, hay đổi mã repo.
+
+**`status`** (cơ chế 6, phần khoá). `answers:` nói «signed: …» ở repo có khoá, và nói khi `ssh-keygen` thiếu hay cũ hơn
+OpenSSH 8.2. Dòng `owner key:` cho mỗi khoá, chỉ khi có tệp khoá; khoá `sk-` nói mọi lời đã ký có chạm hay bao nhiêu lời
+không; khoá khác nói plugin không biết khoá có đòi chạm không. `--json` có thêm `owner_key` chỉ khi có khoá.
+
+Repo không có `design/owner-keys` ở nhánh gốc chạy như 0.131.0 (bài 12 và 16, xanh sẵn).
+
+### Các cách giả đã đóng
+
+Mỗi cách là một phần của bài «in a signed repository an unsigned answer is refused, and every way of forging one» hay của bài
+khoá, đỏ trên 0.131.0:
+
+| Cách giả                                                     | Cổng nói                                               |
+| ------------------------------------------------------------ | ------------------------------------------------------ |
+| tệp lời đáp không chữ ký (kể cả tệp có dấu của lớp mặc định) | `…json: … no signature`                                |
+| ký bằng khoá của tác tử                                      | `not signed by Owner's key on the main branch`         |
+| nhánh thêm khoá của tác tử vào `design/owner-keys` rồi ký    | như trên (khoá nhánh thêm không tính), và phần khoá đỏ |
+| chữ ký của repo khác (mã khác)                               | nêu mã repo                                            |
+| sửa tệp sau khi ký, tính lại dấu                             | chữ ký không kiểm qua trên các byte                    |
+| chép chữ ký của lời đáp khác sang                            | chữ ký không kiểm qua; tường đóng lại                  |
+| xoá, làm rỗng, bỏ chữ ký, đổi mã của `design/owner-keys`     | nêu `design/owner-keys` hay chữ ký của nó              |
+| khoá bảo mật ký không chạm (chữ ký mẫu)                      | `without a touch`                                      |
+
+Chữ ký chép từ một `of` khác cũng rơi vào dòng «chép chữ ký»: chữ ký ký trên cả byte của tệp, `of` nằm trong đó.
+
+### Máy chọn khi dựng, khai ra (anh gạch được)
+
+- **Cờ có mặt đọc từ chính chữ ký.** `ssh-keygen -Y verify` nhận cả chữ ký `sk` không có cờ có mặt (đã thử trên OpenSSH
+  10.2: hai chữ ký mẫu, có và không cờ, đều «Good»). Đề bài nói cổng đòi cờ ấy; máy đọc cờ từ khối `SSHSIG` của chữ ký, sau
+  khi `ssh-keygen` đã kiểm chữ ký. Đây là chỗ đề bài không nói cách làm, không là chỗ sai.
+- **`structure-record --said` ký bằng ai.** Lệnh không có `--by`. Ở repo có khoá, máy lấy tên git (`user.name`) nếu tệp khoá
+  có tên ấy, không thì người duy nhất trong tệp; tệp có nhiều người mà không ai trùng tên git thì từ chối, không ghi gì.
+- **Lệnh từ chối ghi lời đáp trên nhánh đang viết `design/owner-keys`**, như cổng sẽ đỏ trên nhánh ấy, nên anh không phải ký
+  một lời mà cổng không nhận.
+- **`--dry-run` không ký.** Nó in tệp chữ ký sẽ viết, không gọi khoá, nên không đòi chạm.
+- **Tên trong tệp khoá** không chứa ngoặc kép, gạch chéo ngược, dấu phẩy, `*`, `?`, `!`: các ký tự ấy là mẫu trong khuôn
+  `allowed_signers`.
+- **Thêm người khi nhánh gốc chưa có khoá** (khoá đầu và người thứ hai trên cùng nhánh): ký bằng khoá mới, như khoá đầu.
+
+### Số đo trên năm repo
+
+Đọc tệp, không ghi gì. Không repo nào trong năm (ứng dụng mẫu, CRM, Inventory, floorplanstudio, kho này) có
+`design/owner-keys`, chữ ký `.json.sig` hay thư mục `design/answers/`: cả năm chạy lớp mặc định, và 0.132.0 không đổi gì ở
+chúng cho tới khi anh tự ghi khoá. Máy này có OpenSSH 10.2.
+
+## Consequences
+
+- Năm dòng giới hạn mức nặng (`decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
+  `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`,
+  `new-kind-decided-at-gate-trusts-written-words`) vẫn mở (M10), thu hẹp thêm: lớp ký chặn tệp không chữ ký và mọi cách giả ở
+  bảng trên; còn mở là khoá không đòi chạm (ký cho mọi tiến trình trên máy, tác tử cũng vậy), chạm mà không đọc, khoá đầu
+  (không gì cũ hơn ký nó), và bản chép công cụ mà nhánh sửa được.
+- Không ai ngoài anh ghi khoá: trang luật và skill `decide` nói tác tử không bao giờ chạy `--owner-key`, không viết
+  `design/owner-keys` hay chữ ký. Máy không tạo khoá cho anh.
+- Bật lớp ký ở một repo có vòng delivery-loop thì lối nối `structure-record --said` có thêm một lý do kết 2 (không ký được)
+  và chờ anh chạm; lời gọi, `--json` và mã kết giữ bản 2.
+- Lớp ký cần `ssh-keygen` của OpenSSH 8.2 trở lên ở máy ký và ở CI; thiếu thì lệnh và cổng nói thẳng, và cổng đỏ.

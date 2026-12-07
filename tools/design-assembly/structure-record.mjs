@@ -32,7 +32,9 @@ import path from "node:path";
 import process, { argv, cwd, stderr, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
-import { answersFileFor, diskReader } from "./answers.mjs";
+import { answersFileFor, channelWrites, diskReader } from "./answers.mjs";
+import { ownerKeysOnMain } from "./owner-calls.mjs";
+import { OWNER_KEYS, readOwnerKeys, SignRefusal } from "./signatures.mjs";
 import { localDay } from "./governance.mjs";
 import { lineWidth, renderJson } from "./json.mjs";
 import { layoutOfRows, withRecordLayout } from "./patterns.mjs";
@@ -181,16 +183,19 @@ export function recordAnswer(root, call) {
   // repository before and after the row is written; the gate reads it.
   const before = diskReader(root);
   const follows = recordLayoutFollows(root, made.row);
-  const channel = answersFileFor({
+  const keys = ownerKeysOnMain(root);
+  const found = answersFileFor({
     before,
     after: diskReader(root, { ...follows, [made.file]: made.text }),
-    by: whoSaid(root),
+    by: whoSaid(root, keys.main),
     on,
     names: before.names,
   });
+  // Signed before anything is written: where the key cannot sign, nothing is (spec 0031, M4).
+  const channel = found ? channelWrites(root, [found], { keysOf: () => keys }).files : {};
   writeText(root, made.file, made.text);
   for (const [file, text] of Object.entries(follows)) writeText(root, file, text);
-  if (channel) writeText(root, channel.file, renderJson(channel.data, lineWidth(root)));
+  for (const [file, text] of Object.entries(channel)) writeText(root, file, text);
   const rule = `structure:${made.row.entity}/${made.row.task}`;
   writeText(
     root,
@@ -213,16 +218,24 @@ export function recordAnswer(root, call) {
   };
   // The file of answers is no key of --json, whose shape the seam keeps (version 2): a caller of the
   // plugin reads it here.
-  Object.defineProperty(result, "answers", { value: channel?.file ?? null, enumerable: false });
+  Object.defineProperty(result, "answers", { value: found?.file ?? null, enumerable: false });
   return result;
 }
 
 // Who said the words, for the file of answers: the structure ledger names nobody, so the file names
-// the person git knows for the repository, or the owner.
-function whoSaid(root) {
+// the person git knows for the repository, or the owner. Where the answers are signed, a person
+// design/owner-keys holds on the main branch: the person git knows if listed, else the only one
+// listed; with several and none of them git's, the call cannot tell whose key signs, and refuses.
+function whoSaid(root, keysText = null) {
   const named = spawnSync("git", ["-C", root, "config", "user.name"], { encoding: "utf8" });
   const name = named.status === 0 ? named.stdout.trim() : "";
-  return name === "" ? "owner" : name;
+  if (keysText === null) return name === "" ? "owner" : name;
+  const people = [...new Set(readOwnerKeys(keysText).people.map((one) => one.name))];
+  if (people.includes(name)) return name;
+  if (people.length === 1) return people[0];
+  throw new SignRefusal(
+    `the answer could not be signed: ${OWNER_KEYS} on the main branch holds ${people.join(", ")}, and git names ${name === "" ? "nobody" : name}, so the call cannot tell whose answer it is; set git's user.name to the name of the person who said it. Nothing was written`,
+  );
 }
 
 const BLUEPRINT = "design/blueprint.json";
@@ -502,7 +515,7 @@ if (argv[1] && realpathSync(argv[1]) === realpathSync(fileURLToPath(import.meta.
     process.exitCode = main(argv.slice(2));
   } catch (error) {
     stderr.write(
-      `design-assembly: ${error instanceof Refusal ? error.message : `this repository cannot be read: ${String(error.message).split("\n")[0]}`}\n`,
+      `design-assembly: ${error instanceof Refusal || error?.name === "SignRefusal" ? error.message : `this repository cannot be read: ${String(error.message).split("\n")[0]}`}\n`,
     );
     process.exitCode = 2;
   }

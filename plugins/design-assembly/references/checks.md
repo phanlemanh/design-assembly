@@ -1142,9 +1142,35 @@ or `origin/master`, the first git knows), with what is not committed yet.
   joins a family and leaves it again, no branch pinning its core): the owner's answer replaces the
   words they carried and writes their file of answers, even where it reads as the words before; a
   choice of the blueprint is kept or its words taken away, and changes itself only with `change`.
-  What is not caught: an agent that runs `decide --answers` itself, under the owner's name, and an
-  agent that computes a file's mark by hand or changes the repository's copy of the tool (limits
-  `decide-cannot-tell-who-wrote-the-answers`, `decision-sheet-trusts-the-note`).
+  What is not caught on the default layer: an agent that runs `decide --answers` itself, under the
+  owner's name, and an agent that computes a file's mark by hand or changes the repository's copy
+  of the tool (limits `decide-cannot-tell-who-wrote-the-answers`, `decision-sheet-trusts-the-note`).
+- **`decision-sheet`: the owner's keys and the signatures of the answers** (spec 0031, plugin
+  0.132.0). In a repository whose main branch holds `design/owner-keys` (see `contract.md`, "The
+  signed layer: the owner's keys"), each file of answers a branch adds needs
+  `<day>-<n>.json.sig`, an SSH signature of its bytes in the namespace `design-assembly-answer` by
+  the key of the person it names in `by`, as the main branch holds that key (a key the branch
+  adds does not count), and its `repo` must be the code of the main branch's keys; a signature of
+  a security key (`sk-`) must carry the flag that the owner touched it. A file that fails is not
+  taken, and the words it carried fail as words written by hand, naming the file and why: no
+  signature, not signed by that person's key on the main branch, another repository's code, a
+  signature that does not check over the file's bytes (a file changed after it was signed, or a
+  signature carried over from another answer), or a security key's signature without a touch. A
+  signature of a file the base has may not be changed or taken away. The keys themselves: a branch
+  that writes `design/owner-keys` carries no file of answers; it may not take the main branch's keys
+  away, empty them, drop or change their signature unsigned, or change the code of the repository;
+  a change is signed, in the namespace `design-assembly-owner-keys`, by a key the main branch's file
+  holds, and the first keys by a key they hold. Each fails naming `design/owner-keys` or its
+  signature. The checks run `ssh-keygen -Y verify` and need `ssh-keygen` of OpenSSH 8.2 or later:
+  where it is missing or older, the check says so and fails, since the signatures cannot be
+  checked; `ssh-keygen` does not judge the touch, so the flag is read from the signature itself.
+  A repository with no `design/owner-keys` on its main branch is judged as before. What is still
+  not caught: a key that asks for no touch signs for any process of the machine it is on, an agent
+  too; a touch given without reading the lines `decide` printed; the first keys, which nothing
+  older signs; and a branch that changes the repository's copy of the tool (limits
+  `decide-cannot-tell-who-wrote-the-answers`, `owner-calls-trusts-a-written-answer`,
+  `decision-sheet-trusts-the-note`, `escapes-acceptance-trusts-written-words`,
+  `new-kind-decided-at-gate-trusts-written-words`).
 - **`decision-sheet`: a question to the owner is asked in the waiting list only** (spec 0031). On a
   branch that builds a screen or sets the repository up (it adds or changes a row of the ledger of
   screens or of the structure ledger, a source file the ledger of screens names, a file of
@@ -1361,16 +1387,27 @@ things of its own.
   `references/releases.json`.
 
 - **The owner's answers and the questions outside the waiting list** (spec 0031). The line
-  `answers:` says which layer holds the owner's answers, in this version always the default layer,
-  and what it means: an answer written through decide is taken, whoever ran it. It counts the
+  `answers:` says which layer holds the owner's answers and what it means: the default layer, an
+  answer written through decide is taken, whoever ran it; or, since 0.132.0 where the repository
+  holds `design/owner-keys`, signed, an answer is taken only with a signature of a key the file
+  holds on the main branch, and where `ssh-keygen` of OpenSSH 8.2 or later is not on the machine,
+  that the signatures cannot be checked here. It counts the
   files of `design/answers/` and the owner's words that stand at the five places with no file for
   them, from before the channel, and says when the repository's copy of the tool is no release's
   tool, so that the gate it runs may say anything of the answers. The line `questions outside the
 waiting list:` counts the questions to the owner in the four places the decision sheet reads (the
   files git keeps, and the messages of the last 5000 commits), names the first five, and says what
   it does not read: pull requests, conversations, `docs/` and other pages of the wiki. It never
-  fails on them. With `--json` they are `answers` (`layer`, `answered`, `words`, `before`,
-  `tool_changed`) and `questions_outside` (`count`, `read`, `places`).
+  fails on them. A line `owner key:` for each key of `design/owner-keys`, only where the
+  repository holds the file, gives the person, the kind of key and its fingerprint; for a security
+  key (`sk-`) it says that the key asks for a touch, and whether every answer was signed with a
+  touch or how many were not; for another key, that the plugin cannot tell whether it asks for a
+  touch. With `--json` they are `answers` (`layer`, `default` or `signed`, `answered`, `words`,
+  `before`, `tool_changed`, and on the signed layer `ssh`, why the signatures cannot be checked
+  here or null), `questions_outside` (`count`, `read`, `places`) and, only where the repository
+  holds the keys, `owner_key` (`keys`, each `name`, `type`, `fingerprint` and `touch`, true for a
+  security key and null where the plugin cannot tell; `answers_signed`, the files of answers on
+  disk signed by one of the keys; `without_touch`, those a security key signed without a touch).
 
 Status ends with `0` when nothing waits, `1` when something waits on a person, the tool differs, or
 a decision is failing or bypassed, and `2` on a wrong call or a repository it cannot read.
@@ -1509,6 +1546,20 @@ its question lives, with the name of the person and the date.
   day, with its mark (see `contract.md`, "Not a ledger: the owner's answers"). A call that changes
   no words writes none. It is listed in `files` (`create`) and in `recorded.changes`, and
   `--dry-run` names it. The gate takes words a branch writes only where such a file holds them.
+  Since 0.132.0, where the main branch holds `design/owner-keys`, the file carries `repo` and is
+  signed, `<day>-<n>.json.sig`, by the key of the person `--by` names, who must be in the keys:
+  decide prints the file and its entries, then signs (a security key asks for a touch). Where it
+  cannot sign it writes nothing and ends with 2; `--dry-run` signs nothing.
+
+**The owner's keys.** `--owner-key FILE [--by NAME]`, alone, writes `design/owner-keys` and its
+signature (see `contract.md`, "The signed layer: the owner's keys"): `FILE` is the public key of
+the person `--by` names (git's `user.name` without it). The first call draws the code of the
+repository and signs with that key; a later one adds the person, or replaces their key, and signs
+with a key the main branch's file holds. It refuses, writing nothing, a file that is no public key,
+a name the file cannot hold, a branch that carries answers, and keys it cannot sign. It prints the
+key's kind and fingerprint, whether it asks for a touch, what to commit and merge, and the advice:
+a key of its own for the answers, a security key that asks for a touch, never the key that pushes
+code. An agent never runs it.
 
 **Asking.** A building agent that meets a question nobody answered asks it with `--ask QUESTION`,
 `--recommend TEXT`, `--because TEXT` and one of `--hard-to-undo` or `--easy-to-undo`; `--item`

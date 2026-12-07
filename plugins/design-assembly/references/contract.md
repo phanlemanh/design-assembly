@@ -1131,8 +1131,38 @@ decision and the audit does not count it. The gate reads it for `decision-sheet`
 Words that stood before the channel need no file: the gate does not judge words the main branch
 has, and nothing is asked again, as long as what they answered stays as it was; a branch that
 changes it under them asks again. The mark is no signature: anyone who reads `answers.mjs` can
-compute it, and an agent that runs `decide` itself writes a file the gate takes. A layer that only
-the owner's key can write is later work of the same spec.
+compute it, and an agent that runs `decide` itself writes a file the gate takes. That is the
+default layer, in every repository; the signed layer below is the owner's to turn on.
+
+### The signed layer: the owner's keys
+
+Since plugin 0.132.0 (spec 0031, mechanisms 3 and 4) a repository may hold the owner's keys, and
+then an answer is taken only with a signature of one of them. `design/owner-keys`, beside the
+`design/` the plugin uses, is an `allowed_signers` file of OpenSSH: its first line is
+`# design-assembly repo <code>`, the code of the repository, thirty-two hexadecimal digits drawn
+once, then one line per person, `"<name>" <type> <key>`, the name the answers give in `by` (no
+quote, backslash, comma, `*`, `?` or `!`). `design/owner-keys.sig` is an SSH signature of those
+bytes, namespace `design-assembly-owner-keys`. Only `decide --owner-key FILE [--by NAME]` writes
+the two files, on a branch that carries no answer: the first time signed by the key it writes,
+after that by a key the file holds on the main branch; a person named again has their key
+replaced in place. The owner merges that branch himself. A repository with no `design/owner-keys`
+on its main branch is on the default layer, as before.
+
+Where the main branch holds the keys, every command that writes a file of answers (`decide
+--answers`, `structure-record --said`, `change`, `core --settle`) writes it with `repo`, the code
+of the repository, and signs its bytes with `ssh-keygen -Y sign`, namespace
+`design-assembly-answer`, as the person `by` names, into `design/answers/<day>-<n>.json.sig`. It
+prints the file and the entries it signs before the key is used; a security key asks for a touch
+then. `by` must be a person of `design/owner-keys` on the main branch (`structure-record` takes
+git's `user.name` where the file lists it, else the only person listed, and refuses where there
+are several and none is git's). Where no key of that person is on the machine (a `.pub` of
+`~/.ssh` or the ssh-agent), the owner does not touch, the signature does not check, or the branch
+itself writes or takes away `design/owner-keys`, the call writes nothing, ends with 2, and the
+question still waits. The signed layer needs `ssh-keygen` of OpenSSH 8.2 or later on the machine
+that signs and on the one that runs the gate; where it is missing, the call and the gate say so,
+and the gate is red. The default layer needs nothing. `checks.md` says what the gate takes
+("Questions only the owner answers"), and `status` says which layer holds the answers and what
+kind of key.
 
 ## Not a ledger: the release notes
 
@@ -1218,7 +1248,10 @@ writes one file of `design/answers/` with them (see "Not a ledger: the owner's a
 the lists of the structure ledger, a screen not in the ledger of screens, a name that is not one,
 words that are empty or not on one line, and a ledger of a newer shape. With `--json`: `version`
 (2), `file`, `row` (the keys of a row of the structure ledger) and `replaced` (how many rows it
-replaced). It ends with 0 once the row is written, and with 2 on a refusal or a wrong call.
+replaced). It ends with 0 once the row is written, and with 2 on a refusal or a wrong call; since
+0.132.0, in a repository whose main branch holds the owner's keys, also where the answer cannot be
+signed (see "The signed layer: the owner's keys"), and the call waits for the owner's touch where
+the key asks for one.
 
 `--entity "*"` writes the row for every entity of a task (`view`, `create`, `edit`, `remove` or
 `attach`), into `_shared.yaml` in a ledger kept as a folder, and raises the ledger's version to 2.

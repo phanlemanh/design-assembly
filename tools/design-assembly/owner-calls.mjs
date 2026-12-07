@@ -42,6 +42,7 @@ import {
 } from "./screen-ledger.mjs";
 import { NOT_A_KIND, screenFiles } from "./screens.mjs";
 import { commitQuestions, newQuestions, placeOf, questionLine } from "./questions.mjs";
+import { OWNER_KEYS } from "./signatures.mjs";
 import { ICON_SET_KIND, LOGO_KIND, SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
   choiceSaid,
@@ -575,6 +576,31 @@ export function branchAnswers(root, { main = null } = {}) {
     return judgeAnswers({ base: baseReader(found.git, found.base, atBase), now: diskReader(root) });
   } catch {
     // A file git cannot read at the base: the gate names it; decide asks nothing again for it.
+    return null;
+  }
+}
+
+// The owner's keys (spec 0031, the signed layer) on the main branch where this branch left it, and
+// on disk: { main, disk }, each a text or null. Outside git, before the first commit, or where git
+// cannot say, the main branch is read as the disk: there is nothing to compare, as the gate says.
+// The main branch is the one the tool data names, as the gate reads it.
+export function ownerKeysOnMain(root) {
+  const full = path.join(root, OWNER_KEYS);
+  const disk = existsSync(full) ? readFileSync(full, "utf8") : null;
+  const found = branchBase(root, { main: themeMain(root), fetch: false });
+  if (found === null || found.unborn || found.problem) return { main: disk, disk };
+  return { main: fileAtBase(found.git, found.base, OWNER_KEYS), disk };
+}
+
+// The main branch the tool data names, where the repository's has another name; null otherwise.
+function themeMain(root) {
+  try {
+    const checks = JSON.parse(readFileSync(path.join(root, "design/theme.json"), "utf8"))?.checks;
+    const named = Object.values(checks && typeof checks === "object" ? checks : {})
+      .flat()
+      .find((check) => typeof check?.main === "string" && check.main !== "");
+    return named?.main ?? null;
+  } catch {
     return null;
   }
 }

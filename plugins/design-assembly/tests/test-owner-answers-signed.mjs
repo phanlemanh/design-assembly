@@ -520,9 +520,12 @@ test(
     }
     // A signature carried over from another answer of the same repository.
     const two = signedRepo();
+    put(two, "design/patterns/board.md", "---\nmain_task: move a return\n---\n# Board\n");
+    assert.match(wall(two) ?? "", /pattern:board/);
     assert.notEqual(answer(two, ["source-color giữ"]).status, 2);
     assert.notEqual(answer(two, [`${QUESTION.id} giữ`]).status, 2);
     assert.equal(sheet(two), null);
+    assert.equal(wall(two), null);
     copyFileSync(
       path.join(two, `${ANSWERS}/${DAY}-1.json.sig`),
       path.join(two, `${ANSWERS}/${DAY}-2.json.sig`),
