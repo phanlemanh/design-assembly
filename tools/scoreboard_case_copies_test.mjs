@@ -1189,6 +1189,8 @@ const OWNER_KEYS = {
   "design/owner-keys.sig":
     "-----BEGIN SSH SIGNATURE-----\nthrowaway\n-----END SSH SIGNATURE-----\n",
   "packages/ui/design/owner-keys": "# design-assembly repo fedcba9876543210\n",
+  // A folder named outside ASCII, which git quotes unless asked not to (review of PR 312).
+  "gói/design/owner-keys": "# design-assembly repo 00112233445566aa\n",
 };
 const holdsKeys = (dir, at) =>
   Object.keys(OWNER_KEYS).filter(

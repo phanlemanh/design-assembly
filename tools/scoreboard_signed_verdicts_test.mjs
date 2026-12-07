@@ -4,7 +4,9 @@
 // it with no change here. The runs already recorded stay as they are.
 // Every test works in temporary folders. Run with `node --test tools/scoreboard_signed_verdicts_test.mjs`.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -18,7 +20,10 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { answersMark } from "../plugins/design-assembly/templates/tools/design-assembly/answers.mjs";
+import {
+  answersMark,
+  hashOf,
+} from "../plugins/design-assembly/templates/tools/design-assembly/answers.mjs";
 import { readRuns, verdictQuestion } from "./scoreboard_run.mjs";
 import {
   CHANNEL_DAY,
@@ -36,6 +41,14 @@ const temp = (name) => {
   return dir;
 };
 const NEW_DAY = "2026-12-08";
+const RECORDED = [
+  "2026-12-02-first",
+  "2026-12-02-second",
+  "2026-12-03-baseline",
+  "2026-12-04-rerun",
+  "2026-12-04-rerun-267",
+  "2026-12-05-rerun-268",
+];
 const OLD_DAY = "2026-12-05";
 
 // One verdict as the run file keeps it: the owner's words on a screen, under one label.
@@ -53,6 +66,7 @@ const newRun = (root, verdicts, more = {}) => {
     id: `${NEW_DAY}-next`,
     day: NEW_DAY,
     screens: [{ id: "a-customers" }, { id: "a-orders" }],
+    labels_hash: "5".repeat(64),
     verdicts,
     ...more,
   };
@@ -173,12 +187,18 @@ test("the verdicts are written only with the owner's words, as decide answers on
 });
 
 test("the runs already recorded stay as they are, and a verdict given since the channel is read through it", () => {
-  // Every run on record was judged before the channel: green with no file of verdicts.
-  for (const { run } of readRuns()) {
+  // The six runs on record were judged before the channel: green with no file of verdicts. A run
+  // recorded later reads its verdicts through the channel, and is green too.
+  const runs = readRuns();
+  for (const id of RECORDED) {
+    const { run } = runs.find((one) => one.run.id === id);
     assert.ok(
       (run.verdicts ?? []).every((given) => given.on < CHANNEL_DAY) && run.day < CHANNEL_DAY,
+      id,
     );
-    assert.deepEqual(verdictChannelProblems(ROOT, run), [], run.id);
+  }
+  for (const { file, run } of runs) {
+    assert.deepEqual(verdictChannelProblems(ROOT, run, { file }), [], run.id);
   }
   // An old run, by its day and its verdicts' days, reads its verdicts as before.
   const root = temp("old");
@@ -195,4 +215,165 @@ test("the runs already recorded stay as they are, and a verdict given since the 
     verdicts: [...old.verdicts, verdict("a-customers", "B", true, "B", CHANNEL_DAY)],
   };
   assert.match(verdictChannelProblems(root, later).join("\n"), /a-customers B/);
+});
+
+// ---- after the review of PR 312 ---------------------------------------------------------------------
+
+const gitIn = (dir, ...args) => {
+  const out = spawnSync("git", ["-C", dir, ...args], { encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr);
+  return out.stdout.trim();
+};
+// A repository whose main branch is what origin/main names, as in a pull request's run.
+const repository = (name) => {
+  const dir = temp(name);
+  gitIn(dir, "init", "-q", "-b", "main");
+  return dir;
+};
+const onMain = (dir, message) => {
+  gitIn(dir, "add", "-A");
+  gitIn(dir, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-qm", message);
+  gitIn(dir, "update-ref", "refs/remotes/origin/main", "HEAD");
+};
+const saved = (root, run) => {
+  const file = path.join(root, "docs/scoreboard/runs", `${run.id}.json`);
+  writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);
+  return run;
+};
+
+test("make scoreboard-check reads the verdicts of every run through the channel (review of PR 312, finding 1)", () => {
+  // A copy of the scoreboard with one new run: the run of 2026-12-05 judged again on 2026-12-08.
+  const root = temp("check");
+  cpSync(path.join(ROOT, "docs/scoreboard"), path.join(root, "docs/scoreboard"), {
+    recursive: true,
+  });
+  const runs = path.join(root, "docs/scoreboard/runs");
+  const run = JSON.parse(readFileSync(path.join(runs, "2026-12-05-rerun-268.json"), "utf8"));
+  run.id = `${NEW_DAY}-again`;
+  run.day = NEW_DAY;
+  run.verdicts = run.verdicts.map((given) => ({ ...given, on: NEW_DAY }));
+  const file = path.join(runs, `${run.id}.json`);
+  writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);
+  const check = () =>
+    spawnSync(
+      process.execPath,
+      [path.join(ROOT, "tools/scoreboard_run.mjs"), "--check", "--root", root],
+      {
+        encoding: "utf8",
+      },
+    );
+  const channel = (out) =>
+    out.stderr.split("\n").filter((line) => line.includes(`${run.id}: the verdict on`));
+  const red = check();
+  assert.equal(red.status, 1);
+  assert.equal(channel(red).length, run.verdicts.length, red.stderr);
+  // The owner's words of the sheet, through the tool: no line of the channel is left.
+  const said = new Map(run.verdicts.map((given) => [given.screen, given.words]));
+  writeVerdictAnswers({
+    root,
+    runFile: file,
+    answers: wordsFile(root, [...said].map(([screen, words]) => `${screen} ${words}\n`).join("")),
+    by: "owner",
+    on: NEW_DAY,
+  });
+  const after = check();
+  assert.deepEqual(channel(after), [], after.stderr);
+  assert.doesNotMatch(after.stderr, new RegExp(`${run.id}: the owner's answer`));
+});
+
+test("a verdict the main branch does not hold goes through the channel, whatever its day (review of PR 312, finding 3)", () => {
+  const root = repository("backdated");
+  // An old run on the main branch, not finished, judged before the channel: green as it is.
+  mkdirSync(path.join(root, "docs/scoreboard/runs"), { recursive: true });
+  const old = saved(root, {
+    id: `${OLD_DAY}-old`,
+    day: OLD_DAY,
+    screens: [{ id: "a-customers" }, { id: "a-orders" }],
+    labels_hash: "5".repeat(64),
+    verdicts: [
+      verdict("a-customers", "A", false, "Chọn B", OLD_DAY),
+      verdict("a-customers", "B", true, "Chọn B", OLD_DAY),
+    ],
+  });
+  onMain(root, "an old run");
+  assert.deepEqual(verdictChannelProblems(root, old), []);
+  // A verdict added by hand on a branch, dated the day before the channel: red.
+  const late = saved(root, {
+    ...old,
+    verdicts: [
+      ...old.verdicts,
+      verdict("a-orders", "A", true, "Cả hai", "2026-12-06"),
+      verdict("a-orders", "B", true, "Cả hai", "2026-12-06"),
+    ],
+  });
+  assert.match(verdictChannelProblems(root, late).join("\n"), /a-orders A/);
+  // A verdict of the main branch changed on a branch: red.
+  const changed = saved(root, {
+    ...old,
+    verdicts: [{ ...old.verdicts[0], accepted: true }, old.verdicts[1]],
+  });
+  assert.match(verdictChannelProblems(root, changed).join("\n"), /a-customers A/);
+  // A new run dated before the channel, whatever its seal says: red.
+  const backdated = saved(root, {
+    ...old,
+    id: "2026-12-06-backdated",
+    day: "2026-12-06",
+    verdicts: old.verdicts.map((given) => ({ ...given, on: "2026-12-06" })),
+  });
+  assert.match(verdictChannelProblems(root, backdated).join("\n"), /a-customers A/);
+});
+
+test("an answer holds one verdict per label, of its own run and its own sealed labels (review of PR 312, finding 4)", () => {
+  const root = temp("bound");
+  const { run, file } = newRun(root, VERDICTS);
+  const written = write(root, file);
+  assert.deepEqual(verdictChannelProblems(root, run), []);
+  // What an answer is about names the run, its sealed labels and the question.
+  const data = JSON.parse(readFileSync(path.join(root, written.file), "utf8"));
+  assert.notEqual(data.entries[0].of, hashOf(verdictQuestion("a-customers")));
+  // The same sheet copied into another run of the same day: red.
+  const other = { ...run, id: `${NEW_DAY}-other` };
+  mkdirSync(folderOf(root, other), { recursive: true });
+  cpSync(folderOf(root, run), folderOf(root, other), { recursive: true });
+  assert.match(verdictChannelProblems(root, other).join("\n"), /a-customers A/);
+  // The same run with its labels sealed again: red.
+  const resealed = { ...run, labels_hash: "6".repeat(64) };
+  assert.match(verdictChannelProblems(root, resealed).join("\n"), /a-customers A/);
+  // One answer counted twice under one label: red.
+  const twice = { ...run, verdicts: [...VERDICTS, VERDICTS[0]] };
+  assert.match(verdictChannelProblems(root, twice).join("\n"), /a-customers A.*twice/);
+  // A label of a judged screen left without its verdict: red.
+  const half = { ...run, verdicts: VERDICTS.slice(0, 3) };
+  assert.match(verdictChannelProblems(root, half).join("\n"), /a-orders B/);
+  // The sheet refuses a run whose labels are not sealed.
+  const { file: open } = newRun(root, [], { id: `${NEW_DAY}-open`, labels_hash: undefined });
+  assert.throws(() => write(root, open), /seal/);
+});
+
+test("a file of verdicts the main branch holds is never changed or taken away (review of PR 312, finding 5)", () => {
+  const root = repository("held");
+  const { run, file } = newRun(root, VERDICTS);
+  const written = write(root, file);
+  onMain(root, "a run judged through the channel");
+  assert.deepEqual(verdictChannelProblems(root, run), []);
+  // The words changed and the mark made again by hand, the verdicts changed to match: red.
+  const at = path.join(root, written.file);
+  const data = JSON.parse(readFileSync(at, "utf8"));
+  const { mark, ...rest } = data;
+  void mark;
+  const edited = { ...rest, entries: [{ ...rest.entries[0], said: "Chọn A" }, rest.entries[1]] };
+  writeFileSync(at, `${JSON.stringify({ ...edited, mark: answersMark(edited) }, null, 2)}\n`);
+  const flipped = saved(root, {
+    ...run,
+    verdicts: [
+      verdict("a-customers", "A", true, "Chọn A"),
+      verdict("a-customers", "B", false, "Chọn A"),
+      ...VERDICTS.slice(2),
+    ],
+  });
+  assert.match(verdictChannelProblems(root, flipped).join("\n"), /changes a file of answers/);
+  // The file taken away with its verdicts: red.
+  rmSync(at);
+  const none = saved(root, { ...run, verdicts: [] });
+  assert.match(verdictChannelProblems(root, none).join("\n"), /takes away a file of answers/);
 });

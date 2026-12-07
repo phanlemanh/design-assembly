@@ -1,0 +1,36 @@
+# Plan item 28.2, third pull request (PR 312), after the independent review ("changes": one blocking finding, five to
+# fix): the red run of the new tests, on the branch's code before the fix (60a4c28 and the tests alone); commands:
+# node --test tools/scoreboard_signed_verdicts_test.mjs
+# node --test --test-name-pattern="carries no keys" tools/scoreboard_case_copies_test.mjs
+# Each failing test, then the first thing it said. Finding 2 changes a test, not the code: test 5 now names the six runs
+# on record by id and holds every run of the repository green through the channel, so the first real new run does not
+# turn it red. The five tests that were there stay green.
+
+## tools/scoreboard_signed_verdicts_test.mjs
+
+✖ make scoreboard-check reads the verdicts of every run through the channel (review of PR 312, finding 1)
+  AssertionError: Expected values to be strictly equal: actual: 0, expected: 1
+  (node tools/scoreboard_run.mjs --check --root <a copy with one new run> read this repository, not the copy: the
+  check of every run was no function that takes the root, and no test ran it. The reviewer took the call out and all
+  248 scoreboard tests stayed green.)
+✖ a verdict the main branch does not hold goes through the channel, whatever its day (review of PR 312, finding 3)
+  AssertionError: The input did not match the regular expression /a-orders A/. actual: ''
+  (a verdict dated 2026-12-06, added by hand to an old run on a branch, was read as before)
+✖ an answer holds one verdict per label, of its own run and its own sealed labels (review of PR 312, finding 4)
+  AssertionError: Expected "actual" to be strictly unequal to: actual: 'bb0aba250d333573'
+  (what an answer is about was the question alone; the reviewer's script showed a sheet copied into another run, one
+  answer counted twice under one label, and a label left without its verdict all green)
+✖ a file of verdicts the main branch holds is never changed or taken away (review of PR 312, finding 5)
+  AssertionError: The input did not match the regular expression /changes a file of answers/. actual: ''
+  (the main branch side held no file, so a merged file changed and marked again by hand was green)
+
+tests 9, pass 5, fail 4
+
+## tools/scoreboard_case_copies_test.mjs (finding 6)
+
+✖ a case copy carries no keys of the owner: they go in the commit the copy starts from, never on the run branch (spec 0031, M9)
+  AssertionError: the base holds no key
+    actual: [ 'gói/design/owner-keys' ]
+  (git ls-files quoted the path outside ASCII, so it matched no key)
+
+tests 1, pass 0, fail 1
