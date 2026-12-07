@@ -62,20 +62,20 @@ Mã của plugin ở bản 0.132.0: 188 tệp công cụ, khoảng 77.000 dòng;
 **Mục 28.3 lọc bằng phép thử của N3.** Chỉ sửa dòng nào khiến chủ repo hay người dựng bị báo sai về lời chủ repo. Máy lọc rồi
 khai; chủ repo gạch được dòng nào ở bảng dưới.
 
-| Dòng của lát answers-kept-in-the-ledger                  | Mức  | Lọc                                                                                                                       |
-| -------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------- |
-| `decide-answer-kept-in-the-note`                         | vừa  | Giữ: xét lại trên 0.132.0, kênh lời đáp có thể đã đóng nó                                                                 |
-| `decide-guide-rewrites-an-answered-row`                  | vừa  | Giữ: lời đã đáp mất tên, mất ngày và quay lại thành câu hỏi (K1, G2)                                                      |
-| `decide-records-a-refusal-and-changes-nothing`           | vừa  | Giữ: lời bác của chủ repo không đổi gì, repo giữ giá trị bị bác (G3)                                                      |
-| `brief-any-answer-settles-a-slot`                        | vừa  | Giữ: lời bác không kèm lời thay vẫn «xong», người dựng phải đoán (K1, C1)                                                 |
-| `decide-exceptions-not-read`                             | vừa  | Giữ: ngoại lệ được nhận ngoài tờ, không tên, không ngày (G3, N8)                                                          |
-| `status-blind-outside-ledgers-and-waiting-list`          | vừa  | Giữ: xét lại, cổng của 0186 có thể đã thu hẹp nó                                                                          |
-| `decide-hard-to-undo-by-layer-or-by-word`                | vừa  | Giữ: tờ quyết đánh dấu «khó hoàn tác» theo tầng, cả cho điều dễ đổi; lượt 26.7 thấy chín câu như thế ở ca b (G2, C4)      |
-| `decide-ask-says-red-on-the-main-branch`                 | thấp | Giữ: câu «cổng đỏ cho tới khi chủ repo đáp» in cho mọi mục của chủ repo, cả khuôn màn và màu gốc; phần sửa là một câu chữ |
-| `guide-skips-record-question`                            | vừa  | Gác: đường hướng nói điều chưa quyết thì máy chọn rồi khai (N1); gu học ở giai đoạn 29                                    |
-| `decide-item-refusal-misnames-the-cause`                 | thấp | Gác: một câu báo lỗi gọi sai nguyên nhân, không báo sai về lời chủ repo                                                   |
-| `decide-lists-inherited-answers-as-refused`              | thấp | Gác: chỉ ở repo của một họ; các lệnh `core` đóng băng                                                                     |
-| `decide-ask-needs-a-recommendation-for-the-owners-words` | thấp | Gác: ca duy nhất đã thấy là chữ của logo; phần ấy đóng băng                                                               |
+| Dòng của lát answers-kept-in-the-ledger                  | Mức  | Lọc                                                                                                                         |
+| -------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------- |
+| `decide-answer-kept-in-the-note`                         | vừa  | Giữ: xét lại trên 0.132.0, kênh lời đáp có thể đã đóng nó                                                                   |
+| `decide-guide-rewrites-an-answered-row`                  | vừa  | Giữ: lời đã đáp mất tên, mất ngày và quay lại thành câu hỏi (K1, G2)                                                        |
+| `decide-records-a-refusal-and-changes-nothing`           | vừa  | Giữ: lời bác của chủ repo không đổi gì, repo giữ giá trị bị bác (G3)                                                        |
+| `brief-any-answer-settles-a-slot`                        | vừa  | Giữ: lời bác không kèm lời thay vẫn «xong», người dựng phải đoán (K1, C1)                                                   |
+| `decide-exceptions-not-read`                             | vừa  | Giữ: ngoại lệ được nhận ngoài tờ, không tên, không ngày (G3, N8)                                                            |
+| `status-blind-outside-ledgers-and-waiting-list`          | vừa  | Giữ: xét lại, cổng của 0186 có thể đã thu hẹp nó                                                                            |
+| `decide-hard-to-undo-by-layer-or-by-word`                | vừa  | Giữ: tờ quyết đánh dấu «khó hoàn tác» theo tầng, cả cho điều dễ đổi; lượt 26.7 thấy ít nhất tám câu như thế ở ca b (G2, C4) |
+| `decide-ask-says-red-on-the-main-branch`                 | thấp | Giữ: câu «cổng đỏ cho tới khi chủ repo đáp» in cho mọi mục của chủ repo, cả khuôn màn và màu gốc; phần sửa là một câu chữ   |
+| `guide-skips-record-question`                            | vừa  | Gác: đường hướng nói điều chưa quyết thì máy chọn rồi khai (N1); gu học ở giai đoạn 29                                      |
+| `decide-item-refusal-misnames-the-cause`                 | thấp | Gác: một câu báo lỗi gọi sai nguyên nhân, không báo sai về lời chủ repo                                                     |
+| `decide-lists-inherited-answers-as-refused`              | thấp | Gác: chỉ ở repo của một họ; các lệnh `core` đóng băng                                                                       |
+| `decide-ask-needs-a-recommendation-for-the-owners-words` | thấp | Gác: ca duy nhất đã thấy là chữ của logo; phần ấy đóng băng                                                                 |
 
 - Dòng giữ mà đã hết đúng trên 0.132.0 thì đóng bằng một bài kiểm cho thấy điều ấy, không viết mã mới. Dòng giữ còn đúng thì
   có bài kiểm đỏ trước rồi mới sửa. Một dòng mà phần sửa vượt khoảng 150 dòng mã công cụ thì dừng, nêu lại, không tự dựng.
