@@ -182,6 +182,11 @@ Bản soát lối ghi ấy (ở 370105f) nói CHẶN, bốn điều, đã sửa 
 - Đổi phần còn lại của ô cuối mà vẫn giữ lời chấp nhận. Nay ô cuối, bỏ lời chấp nhận, nằm trong khoá và trong `of`.
 - Máy chọn (anh gạch được): hai dòng giống hệt nhau từng chữ có chung khoá, nên tờ hỏi một lần và lời chấp nhận ghi vào cả
   hai; hai dòng ấy nói cùng một điều.
+- Bản soát ở 4788910 («duyệt kèm sửa»): với hai dòng giống hệt, chỉ dòng dưới được so với tệp lời đáp (lời gom theo chỗ,
+  dòng sau đè dòng trước), nên sửa tay lời ở dòng trên vẫn xanh. Nay mỗi dòng sổ lỗi lọt được so riêng với lời đáp, cả lời lẫn
+  `of`; nhờ vậy một dòng giả trùng khoá 8 chữ số cũng đỏ, vì `of` 16 chữ số không dò ra được. Lời chấp nhận cho các dòng giống
+  hệt nay giữ đúng số dòng anh thấy: tệp lời đáp ghi `count`, tờ câu hỏi nói một lời ghi mấy dòng, và dòng thêm sau đó (kể cả
+  chép nguyên dòng đã chấp nhận) bị hỏi lại.
 - Đề bài 0031 sửa tại chỗ, theo tiền lệ đề bài 0030 ở mục 27.5, mỗi chỗ một ghi chú có ngày: chỗ của sổ lỗi lọt là
   `escape:<ngày> <khoá>` (trước là `escape:<ngày> <vài chữ đầu>`), và `of` của từng chỗ như đã dựng. Trạng thái và mọi chỗ
   khác của đề bài giữ nguyên.

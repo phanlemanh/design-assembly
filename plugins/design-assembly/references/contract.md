@@ -1120,7 +1120,7 @@ place (`decision:<id>`, `waiting:<id>`, `structure:<entity>/<task>`, `escape:<da
 or `blueprint:<key>`), `of`, the first sixteen hexadecimal digits of the hash of what was answered
 (a row of the decisions ledger by its id, layer, kind, source and the words of its note before the
 owner's mark, the question's filed mark, the
-row of the structure ledger but its `decided`, the line of the record, the choice's value), `answer` (`keep`, `refuse` or `other`) and `said`, the owner's words or null. `mark` is
+row of the structure ledger but its `decided`, the line of the record, the choice's value), `answer` (`keep`, `refuse` or `other`), `said`, the owner's words or null, and, for an acceptance of lines of the record of escapes the same word for word, `count`, how many such lines the owner saw (from 2; left out for one). `mark` is
 the first sixteen hexadecimal digits of the sha256 of the other keys, in a fixed order with the
 empty ones left out, and a fixed word: it says that a command of the plugin wrote the file as it
 is. A file is never changed or removed; the owner answers again, and the newer file stands, by day

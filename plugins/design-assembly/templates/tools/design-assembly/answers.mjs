@@ -3,14 +3,16 @@
 // each time the owner answers, the command writes one file of design/answers/ (change and core
 // --settle, which carry out words the owner said there, write theirs through answersFilesFor):
 //
-//   design/answers/<day>-<n>.json   { n, by, on, entries: [{ where, of, answer, said }], mark }
+//   design/answers/<day>-<n>.json   { n, by, on, entries: [{ where, of, answer, said, count? }], mark }
 //
 // `where` is the place the words go: decision:<id> (the note of a row of the decision ledger),
 // waiting:<id> (the answer of a question of the waiting list), structure:<entity>/<task> (the
 // decided of a row of the structure ledger), escape:<day> <key> (an acceptance in the
 // record of escapes, its key a hash of the line without it) or blueprint:<key> (who answered a choice of the blueprint). `of` is a hash of
 // what was answered: the question's words as filed, or the row (decisionOf, structureOf). `answer` is
-// keep, refuse or other, and `said` the owner's words as said. `mark` is a hash of the other keys'
+// keep, refuse or other, and `said` the owner's words as said. `count`, only where it is more than
+// one, is how many lines of the record of escapes the same word for word one acceptance holds: the
+// lines the owner saw. `mark` is a hash of the other keys'
 // values with a fixed word, as the mark of what decide files to the waiting list: anyone who reads
 // the code can compute it, so it catches words written by hand and a file changed after, never a
 // builder who computes it. A file is never changed: answering again writes a new one. For each
@@ -40,7 +42,7 @@ export const ANSWER_KINDS = ["keep", "refuse", "other"];
 export const PLACES = ["decision", "waiting", "structure", "escape", "blueprint"];
 // `repo` is the signed layer's: the code of the repository its owner's keys name.
 const FILE_KEYS = ["n", "by", "on", "entries", "mark", "repo"];
-const ENTRY_KEYS = ["where", "of", "answer", "said"];
+const ENTRY_KEYS = ["where", "of", "answer", "said", "count"];
 const NAME = /^(\d{4}-\d{2}-\d{2})-(\d+)\.json$/;
 const HASH = /^[0-9a-f]{16}$/;
 const WHERE = new RegExp(`^(${PLACES.join("|")}):\\S`);
@@ -184,7 +186,7 @@ export const structureOf = (row) => hashOf(without(row ?? {}, "decided"));
 // cannot be read is another check's to say, and holds no words here.
 export function ownerWords({ read, names }) {
   const words = new Map();
-  const put = (word) => words.set(word.where, word);
+  const put = (word) => words.set(word.key ?? word.where, word);
   // The decision ledger: the note of a row a person answered on the sheet.
   let rows;
   try {
@@ -230,20 +232,30 @@ export function ownerWords({ read, names }) {
       on: row.on ?? null,
     });
   }
-  // The record of escapes: the owner's acceptance not to hold a fault.
-  for (const cells of readSlips(read(SLIPS_FILE))) {
-    const last = cells.length > 3 ? cells.at(-1) : "";
-    for (const [, day, said] of last.matchAll(ACCEPTED)) {
-      put({
-        where: slipPlace(cells),
-        file: SLIPS_FILE,
-        of: slipOf(cells),
-        answer: "keep",
-        said,
-        by: null,
-        on: day,
-      });
-    }
+  // The record of escapes: the owner's acceptance not to hold a fault, one word for each line. Lines
+  // the same word for word share a place; each is held by the answer on its own, and the answer says
+  // how many such lines the owner saw (`count`): a line beyond them is asked again.
+  const accepted = readSlips(read(SLIPS_FILE)).flatMap((cells) => {
+    const marks = [...(cells.length > 3 ? cells.at(-1) : "").matchAll(ACCEPTED)];
+    return marks.length === 0 ? [] : [{ cells, where: slipPlace(cells), mark: marks.at(-1) }];
+  });
+  const count = (where) => accepted.filter((line) => line.where === where).length;
+  const seen = new Map();
+  for (const { cells, where, mark } of accepted) {
+    const nth = (seen.get(where) ?? 0) + 1;
+    seen.set(where, nth);
+    put({
+      where,
+      key: nth === 1 ? where : `${where} #${nth}`,
+      file: SLIPS_FILE,
+      of: slipOf(cells),
+      answer: "keep",
+      said: mark[2],
+      by: null,
+      on: mark[1],
+      nth,
+      count: count(where),
+    });
   }
   // The structure ledger: the owner's words at the scope gate, in one file or a folder.
   const structureFiles = [
@@ -315,7 +327,7 @@ const sameWords = (one, other) => sameSaying(one, other) && one.of === other.of;
 // The words of `after` that are not in `before`, or not the same there: what a branch, or a call of
 // a command, adds or changes.
 export const changedWords = (before, after) =>
-  [...after.values()].filter((word) => !sameWords(word, before.get(word.where)));
+  [...after.values()].filter((word) => !sameWords(word, before.get(word.key ?? word.where)));
 
 // ---- the files of the channel --------------------------------------------------------------------
 
@@ -359,6 +371,11 @@ export function readAnswersFile(name, text, { mark = true } = {}) {
     if (entry?.said !== undefined && entry?.said !== null && typeof entry.said !== "string") {
       problems.push(`${at}: said is the owner's words, or null`);
     }
+    if (entry?.count !== undefined && !(Number.isInteger(entry.count) && entry.count >= 2)) {
+      problems.push(
+        `${at}: count is how many lines the same word for word one answer holds, from 2`,
+      );
+    }
   });
   if (mark && data.mark !== answersMark(data)) {
     problems.push(
@@ -394,14 +411,20 @@ function wayOut(word) {
 // branch has at the same place, if any.
 function mismatch(word, entries, before = null) {
   const latest = entries.at(-1);
-  const matches = (entry) =>
+  // A line of the record of escapes is one of the lines the same word for word the answer holds.
+  const holds = (entry) => (word.nth ?? 1) <= (entry.count ?? 1);
+  const same = (entry) =>
     entry.of === word.of &&
     entry.on === word.on &&
     entry.answer === word.answer &&
     (entry.said ?? null) === (word.said ?? null) &&
     (word.by === null || entry.by === word.by);
+  const matches = (entry) => same(entry) && holds(entry);
   if (latest && matches(latest)) return null;
   const how = wayOut(word);
+  if (latest && same(latest)) {
+    return `${what(word)}: the answer in ${latest.file} holds ${latest.count ?? 1} ${(latest.count ?? 1) === 1 ? "line" : "lines the same word for word"}, and this is line ${word.nth} of them: a line the owner did not see is asked again; ${how}`;
+  }
   if (!latest && sameSaying(word, before)) {
     return `${what(word)}: this branch changes what the owner answered on the main branch (the row or the question), and keeps the owner's words over it: the owner answered something else; ask again with decide --ask, and the owner answers with decide --answers`;
   }
@@ -471,7 +494,7 @@ export function judgeAnswers({ base, now }) {
   const unmatched = [];
   const judged = new Map();
   const judge = (word) => {
-    const why = mismatch(word, places.get(word.where) ?? [], wordsBase.get(word.where));
+    const why = mismatch(word, places.get(word.where) ?? [], wordsBase.get(word.key ?? word.where));
     judged.set(word.where, why);
     if (why) {
       problems.push(why);
@@ -563,6 +586,7 @@ const entryOf = (word) => ({
   of: word.of,
   answer: word.answer,
   said: word.said ?? null,
+  ...(word.count > 1 ? { count: word.count } : {}),
 });
 // One file of answers with its mark, numbered after the files of its day that `names` lists and
 // the numbers of that day in `more`.
@@ -573,7 +597,11 @@ function answersFile(names, { by, on, words }, more = []) {
     .map((named) => Number(named[2]))
     .concat(more);
   const n = taken.length === 0 ? 1 : Math.max(...taken) + 1;
-  const data = { n, by, on, entries: words.map(entryOf) };
+  // One entry per place: the lines of the record of escapes the same word for word share theirs.
+  const once = words.filter(
+    (word, index) => words.findIndex((other) => other.where === word.where) === index,
+  );
+  const data = { n, by, on, entries: once.map(entryOf) };
   return { file: `${ANSWERS_FOLDER}/${on}-${n}.json`, data: { ...data, mark: answersMark(data) } };
 }
 

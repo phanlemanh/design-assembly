@@ -176,9 +176,11 @@ export function readState(root) {
 // again. Each has an id of its day and its key, a hash of the line without its acceptance: a line
 // put above it moves no id, and a line changed since the sheet was read has another, so the old
 // one is refused. Its place in the channel is its day and its key too. Lines the same word for word
-// share a key, and are asked once.
+// share a key, and are asked once: the question says how many lines its answer writes, and the
+// file of answers keeps that count, so a line added after it is asked again.
 function escapesToAccept(text, askAgain) {
   const asked = new Set();
+  const lines = readSlips(text).map(slipPlace);
   return readSlips(text).flatMap((cells) => {
     const [date = "", what = "", layer = ""] = cells;
     const last = cells.length > 3 ? cells.at(-1) : "";
@@ -187,7 +189,8 @@ function escapesToAccept(text, askAgain) {
     if ((!again && closingTail(last) !== null) || asked.has(place)) return [];
     asked.add(place);
     const key = slipKey(cells);
-    return [{ id: `${ESCAPE_PLACE}${date}/${key}`, date, what, layer, place, again, key }];
+    const count = lines.filter((other) => other === place).length;
+    return [{ id: `${ESCAPE_PLACE}${date}/${key}`, date, what, layer, place, again, key, count }];
   });
 }
 
@@ -380,13 +383,17 @@ function sheetOf({
   // A line of the record of escapes the owner can accept not to hold: answered with keep and the
   // owner's words, which the line keeps after its mark (the owner's answer of 2026-12-07).
   for (const line of escapes) {
+    const many =
+      line.count > 1
+        ? ` (${line.count} lines the same word for word: one answer writes ${line.count === 2 ? "both" : `all ${line.count}`})`
+        : "";
     questions.push({
       id: line.id,
       source: "escapes",
       group: null,
       question: line.again
-        ? `«${line.what}» (${line.date}, ${line.layer}) is accepted with words no answer of the owner holds on this branch: does the owner accept not to hold it?`
-        : `«${line.what}» (${line.date}, ${line.layer}) slipped past the checks and nothing closes it: does the owner accept not to hold it?`,
+        ? `«${line.what}» (${line.date}, ${line.layer})${many} is accepted with words no answer of the owner holds on this branch: does the owner accept not to hold it?`
+        : `«${line.what}» (${line.date}, ${line.layer})${many} slipped past the checks and nothing closes it: does the owner accept not to hold it?`,
       recommendation:
         "close it with a check or a decision where one holds it; accept, with the owner's words, only what the owner chooses to live with",
       basis: `${SLIPS_FILE}, the line of ${line.date} «${firstWords(line.what)}»`,

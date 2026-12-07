@@ -7,6 +7,8 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-07 — Plugin 0.131.0 sau bản soát ở 4788910 của PR 309: mỗi dòng sổ lỗi lọt được so riêng với lời đáp (cả lời và `of`), lời chấp nhận cho các dòng giống hệt giữ số dòng anh thấy (`count` trong tệp lời đáp, tờ câu hỏi nói một lời ghi mấy dòng, dòng thêm sau bị hỏi lại); đề bài 0031 sửa tại chỗ chỗ của sổ lỗi lọt và `of` như đã dựng — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt).
+
 - 2026-12-07 — Plugin 0.131.0 sau bản soát lối ghi sổ lỗi lọt (CHẶN) của PR 309: chỉ `keep`/`giữ` kèm lời mới là chấp nhận, lời từ chối bằng chữ bị từ chối và không ghi gì; dòng sổ lỗi lọt có chỗ và mã theo ngày và khoá băm cả dòng (ô cuối bỏ lời chấp nhận), không còn theo sáu chữ đầu hay thứ tự trong ngày; hai dòng giống hệt nhau hỏi một lần, ghi cả hai — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt).
 
 - 2026-12-07 — Chủ repo duyệt PR 309 với lời «Duyệt, thêm lối ghi»; plugin 0.131.0: `decide --answers` ghi lời chấp nhận của anh cho dòng sổ lỗi lọt (`accepted:<ngày>` «lời») cùng tệp lời đáp, dòng chưa đóng lên tờ câu hỏi, dòng đổi dưới lời thì hỏi lại — [0186](decisions/0186-the-owners-answers-go-through-their-channel.md), [lượt đỏ](../docs/trials/item-28-2-review-tests-red-run.txt).

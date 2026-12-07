@@ -1035,7 +1035,10 @@ Two rules about the system, and one about how it is bent on purpose.
   acceptance it carried gives way) and writes the file of answers, about the whole line, the last
   cell without its acceptance included (`of`), so a line changed under the words, in any cell, is
   asked again. Any other answer, a refusal in words, a bare value or `keep` alone, is refused,
-  writes nothing, says how to write an acceptance, and the line stays open. An agent that writes a file of answers with its
+  writes nothing, says how to write an acceptance, and the line stays open. Lines the same word for
+  word share a key: the sheet asks them once and says how many lines its answer writes, and the
+  file of answers keeps that `count`. Each line is held by the answer on its own, its words and its
+  `of`, and a line beyond the count the owner saw is asked again. An agent that writes a file of answers with its
   mark computed by hand is not caught (limit
   `escapes-acceptance-trusts-written-words`). The guide and adopt lay the row only
   where the record has lines and every one is already closed, and say an open line under
