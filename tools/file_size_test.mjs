@@ -144,6 +144,42 @@ test("test files, the copy of the plugin's tool and files that are not code are 
   assert.equal(checked.status, 0, checked.stderr);
 });
 
+test("a ledger that cannot be read ends with 2, says why, and is left as it was", () => {
+  // Arrange
+  const cases = [
+    ["{ not json", /cannot read the repository: .*JSON/],
+    [
+      '{ "about": "No rows." }',
+      /cannot read the repository: tools\/file_size\.json has no "files"/,
+    ],
+    [`{ "files": { "${TOOL}": "900" } }`, /the count of tools\/plan\.mjs is not a whole number/],
+  ];
+
+  for (const [ledger, message] of cases) {
+    const dir = repository({ [TOOL]: OVER });
+    writeFileSync(path.join(dir, LEDGER), ledger);
+
+    // Act
+    const runs = [run(dir), run(dir, "--update")];
+
+    // Assert
+    for (const done of runs) {
+      assert.equal(done.status, 2);
+      assert.match(done.stderr, message);
+    }
+    assert.equal(readFileSync(path.join(dir, LEDGER), "utf8"), ledger);
+  }
+});
+
+test("--root without a folder is a wrong call: it ends with 2 and says how to call", () => {
+  // Act
+  const called = spawnSync(execPath, [SELF, "--root"], { encoding: "utf8" });
+
+  // Assert
+  assert.equal(called.status, 2);
+  assert.match(called.stderr, /^file size: --root needs a folder: node tools\/file_size\.mjs/);
+});
+
 test("this repository holds: no code file grew past the ceiling or past its row", () => {
   // Act
   const checked = spawnSync(execPath, [SELF], { encoding: "utf8" });
