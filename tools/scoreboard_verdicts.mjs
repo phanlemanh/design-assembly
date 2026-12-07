@@ -1,5 +1,5 @@
 // The owner's verdicts of a run go through the answers channel (spec 0031, criterion 10, choice M9;
-// decision 0188). This repository's own tool, not the plugin's contract.
+// decision 0189). This repository's own tool, not the plugin's contract.
 //
 //   node tools/scoreboard_verdicts.mjs --run docs/scoreboard/runs/<id>.json --answers FILE --by NAME
 //                                       [--on YYYY-MM-DD] [--dry-run]

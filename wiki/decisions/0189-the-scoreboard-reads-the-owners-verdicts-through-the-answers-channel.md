@@ -21,7 +21,7 @@ sources:
   - "chủ repo, 2026-12-07: «Duyệt», đề bài 0031 (PR 307), cả M9"
 ---
 
-# 0188 Tờ điểm đọc lời chấm kín của lượt đo mới qua kênh lời đáp
+# 0189 Tờ điểm đọc lời chấm kín của lượt đo mới qua kênh lời đáp
 
 ## Status
 

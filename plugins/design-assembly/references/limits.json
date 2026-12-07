@@ -9112,6 +9112,30 @@
       ],
       "status": "open",
       "note": "An acceptance of lines of the record of escapes the same word for word keeps how many such lines it holds (count, recorded by d0186), counted when decide runs, not when the owner read the sheet: if the sheet showed one line and a line word for word the same is added before the answer, the answer writes both and count is 2, with no question asked about the second. The added line is word for word the same as the one the owner accepted. A fix would put the count into the sheet's id, so an id read for one line finds nothing once there are two."
+    },
+    {
+      "id": "review-merges-a-place-across-states",
+      "area": "review",
+      "kind": "wrong-signal",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-02",
+      "where": ["d0161"],
+      "status": "open",
+      "note": "A break is one finding for every picture that shows it at the same place of the page, so two different texts that stand at that place in two states, as the faint description of the empty state and of the no-results state, are one finding that names only the first text: a reader of the review does not learn the second one is broken too.",
+      "slice": "reports-say-what-is-true"
+    },
+    {
+      "id": "review-text-under-another-box-unseen",
+      "area": "review",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-02",
+      "where": ["d0161"],
+      "status": "open",
+      "note": "The review measures a text its own box cuts off, not a text another box is drawn over: on the sample app at 320 pixels the sticky column of row actions covers the status column, the heading reads «Tìn» and the badges «Đa» and «Qu», and neither the review nor axe says so; an eye that reads the copy saw it.",
+      "slice": "reports-say-what-is-true"
     }
   ]
 }

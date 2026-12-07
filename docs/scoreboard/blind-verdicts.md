@@ -112,7 +112,7 @@ nghĩa nó ghi: lượt đo bản 1 và bản 2 điền các ô của định ng
   câu. Lời chấm của bản 2 mà câu không đúng chữ của `--question` cho màn ấy là đỏ.
 - Mỗi lời chấm ghi nguyên văn kèm ngày và câu hỏi nó đáp. Lời đi qua phiên điều phối, chép nguyên văn; kênh ấy chưa chống
   được giả (câu hỏi mở 4), và tệp lượt đo nói thẳng điều đó.
-- **Từ 2026-12-07, qua kênh lời đáp** (đề bài 0031, tiêu chí 10; [quyết định 0188](../../wiki/decisions/0188-the-scoreboard-reads-the-owners-verdicts-through-the-answers-channel.md)).
+- **Từ 2026-12-07, qua kênh lời đáp** (đề bài 0031, tiêu chí 10; [quyết định 0189](../../wiki/decisions/0189-the-scoreboard-reads-the-owners-verdicts-through-the-answers-channel.md)).
   Lời anh của mỗi tờ chấm, mỗi dòng «màn lời» nguyên văn, vào một tệp lời đáp có dấu cho cả tờ:
   `node tools/scoreboard_verdicts.mjs --run runs/<id>.json --answers <tệp lời> --by <tên> --on <ngày>` viết
   `verdicts/<id>/<ngày>-<n>.json`; tờ sau là tệp mới. Kho có `design/owner-keys` trên `main` thì công cụ ký tệp bằng

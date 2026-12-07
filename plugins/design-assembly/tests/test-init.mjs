@@ -25,6 +25,8 @@ const SETTINGS = ".claude/settings.json";
 const MCP = ".mcp.json";
 const QUESTION = "design/waiting/repo-declares.json";
 const SELF = "design-assembly@design-assembly";
+// The plugin that brings ux-copy, the plug the owner named at the content socket (decision 0188).
+const OWNER_NAMED = "design@knowledge-work-plugins";
 const data = (run) => {
   assert.notEqual(run.status, 2, run.stderr);
   return JSON.parse(run.stdout);
@@ -333,22 +335,27 @@ test("criterion 13: the choice is declared, not asked: the recommendation, an un
   assert.equal(result.declares.state, "declared");
   const row = text(dir, "design/decisions.yaml");
   assert.match(row, /- id: "?repo-declares"?$/m);
-  assert.match(row, new RegExp(`source: "?declares:${SELF.split("@")[0]}"?$`, "m"));
+  // This plugin, then the plug the owner named at a socket (decision 0188): ux-copy at content.
+  const caps = readCapabilities();
+  const names = [SELF.split("@")[0], ...recommendedPlugs(caps)];
+  assert.deepEqual(names, ["design-assembly", "ux-copy"]);
+  assert.match(row, new RegExp(`source: "?declares:${names.join(",")}"?$`, "m"));
   assert.ok(row.includes(DECLARED_NOTE));
   // Its line on the setup's list says what was chosen, on what, and how to change it.
   const line = setupLines(dir).find((each) => each.where === "decision:repo-declares");
   assert.ok(line, JSON.stringify(setupLines(dir)));
-  assert.match(line.what, /^the repository declares design-assembly /);
+  assert.match(line.what, /^the repository declares design-assembly, ux-copy /);
   assert.match(line.change, /run init\.mjs again$/);
-  const caps = readCapabilities();
   const unmeasured = caps.plugs.filter((plug) => !plug.measured).map((plug) => plug.id);
   assert.ok(unmeasured.length > 0);
   for (const id of unmeasured) {
     assert.ok(!line.what.includes(id), id);
     assert.equal(result.plugs.find((plug) => plug.id === id).recommended, false, id);
   }
-  // Declared, so merged: this plugin is in the settings.
-  assert.equal(JSON.parse(text(dir, SETTINGS)).enabledPlugins[SELF], true);
+  // Declared, so merged: this plugin is in the settings, and the plugin ux-copy comes in.
+  const enabled = JSON.parse(text(dir, SETTINGS)).enabledPlugins;
+  assert.equal(enabled[SELF], true);
+  assert.equal(enabled[OWNER_NAMED], true);
   // Run again: the row stands, and nothing changes.
   const before = snapshot(dir);
   const again = data(init(dir, ["--on", ON, "--json"]));
@@ -358,8 +365,15 @@ test("criterion 13: the choice is declared, not asked: the recommendation, an un
 
 test("criterion 13: only a plug whose measure beat the plugin's plug, or that the owner named, joins the recommendation", () => {
   const caps = readCapabilities();
-  assert.deepEqual(recommendedPlugs(caps), []);
+  // As shipped: no plug beat the plugin's plug by a plugin or a server, and the owner named one,
+  // ux-copy at the content socket (decision 0188).
+  assert.deepEqual(recommendedPlugs(caps), ["ux-copy"]);
   const copy = JSON.parse(JSON.stringify(caps));
+  // Its measure did not beat the plugin's plug: without the owner's word it is not recommended.
+  const named = copy.plugs.find((plug) => plug.id === "ux-copy");
+  assert.equal(named.measured.content.beats_plugin, false);
+  delete named.recommended_by_owner;
+  assert.deepEqual(recommendedPlugs(copy), []);
   copy.plugs.find((plug) => plug.id === "mobbin").measured.reference.beats_plugin = true;
   assert.deepEqual(recommendedPlugs(copy), ["mobbin"]);
   // An unmeasured plug is never recommended, whatever else its file says.
@@ -519,14 +533,20 @@ test("init: the draft names this plugin as declared by default, how to change it
   const run = init(dir, ["--dry-run", "--on", ON]);
   assert.match(
     run.stdout,
-    new RegExp(`^ {2}\\.claude/settings\\.json: ${SELF}, chosen by the machine and declared`, "m"),
+    new RegExp(
+      `^ {2}\\.claude/settings\\.json: ${SELF}, ${OWNER_NAMED}, chosen by the machine and declared`,
+      "m",
+    ),
   );
-  assert.match(run.stdout, /^ {2}the repository declares design-assembly .*; to change: /m);
+  assert.match(
+    run.stdout,
+    /^ {2}the repository declares design-assembly, ux-copy .*; to change: /m,
+  );
   assert.match(run.stdout, /^ {2}mobbin +absent, measured in d0109; next: /m);
-  assert.match(run.stdout, /^ {2}ux-copy +absent, unmeasured; next: /m);
+  assert.match(run.stdout, /^ {2}ux-copy +absent, measured in d0161; next: /m);
   // The JSON says the same, with this plugin's own way.
   const result = data(init(dir, ["--dry-run", "--json", "--on", ON]));
   assert.equal(result.declares.state, "declared");
-  assert.deepEqual(result.declares.plugins, [SELF]);
+  assert.deepEqual(result.declares.plugins, [SELF, OWNER_NAMED]);
   assert.deepEqual(result.declares.servers, []);
 });

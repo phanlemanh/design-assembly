@@ -705,7 +705,7 @@ const taskSetsProblems = (versions, mainVersions, board) => {
 };
 
 // Everything one run is held to: its cells and verdicts against its task set, its seal, and the
-// verdicts given since the answers channel, read through it (decision 0188). `root` is the
+// verdicts given since the answers channel, read through it (decision 0189). `root` is the
 // repository the run file lies in, and `file` its path there.
 export const runProblems = (root, file, run, sets) => {
   const board = boardOf(root);
