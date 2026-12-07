@@ -1,0 +1,24 @@
+# Plan item 28.2, second pull request (PR 310), after the final independent review (changes, one
+# blocking hole: the person who opens a pull request edits its base): the red run of its tests on the
+# branch's head before the fix, git 5cd2f5a (plugin 0.132.0), the worktree with only these test files
+# changed: tests/test-owner-answers-signed-base-edited.mjs (new) and tests/helpers/pull-request.mjs
+# (the remote's merge commit may be of a branch other than feat); ssh-keygen of OpenSSH 10.2 here, so
+# no part was skipped; throwaway keys, no ssh-agent; command:
+# node --test plugins/design-assembly/tests/test-owner-answers-signed-base-edited.mjs
+# Each test, then for each failing one the first thing it said. The repository of the first three:
+# the owner's keys on main, the default branch; stage, main with the agent's own keys signed by the
+# agent's key (the third: main with another file, the keys as main has them); feat, cut from main,
+# with an answer signed by the agent's key (the third: by the owner's).
+
+✖ a base edited to a branch with the agent's keys never judges the answers by them
+    at depth 1: synchronize, base stage: green ('')
+✖ a review's run with the base edited to a branch with the agent's keys is red
+    at depth 1: green ('')
+✔ a pull request into a base other than the default branch, with its keys byte for byte, stays green
+    (green before the fix as after it: kept as the guard that the fix takes no real answer away)
+✖ a pull request into a base with keys, where the default branch holds none, is red
+    at depth 1: green ('')
+
+ℹ tests 4
+ℹ pass 1
+ℹ fail 3

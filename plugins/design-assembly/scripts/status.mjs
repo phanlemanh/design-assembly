@@ -66,7 +66,7 @@ import { readStructure } from "../templates/tools/design-assembly/screen-ledger.
 import { memberLines, memberStatus, readMember } from "./core-marks.mjs";
 import { graduationLine, graduationsCopied, graduationsIn } from "./core-graduate.mjs";
 import { coreQuestionId, movedLines, movedOf } from "./core-moved.mjs";
-import { answersLines, answersState, questionsState } from "./answers-status.mjs";
+import { answersLines, answersState, ownerKeyState, questionsState } from "./answers-status.mjs";
 import { openSetup } from "./setup-journal.mjs";
 import { setupState, setupStateLines } from "./setup-marks.mjs";
 import {
@@ -836,8 +836,15 @@ export function fullStatus(root) {
     // list (spec 0031, mechanism 6).
     answers: answersState(root, read.tool),
     questions_outside: questionsState(root),
+    // The owner's keys, only where the repository holds them (spec 0031, mechanisms 3 and 6).
+    ...ownerKeyPart(root),
   };
 }
+
+const ownerKeyPart = (root) => {
+  const state = ownerKeyState(root);
+  return state ? { owner_key: state } : {};
+};
 
 // Whether the system is alive (spec 0029): the proposals to change a rule, raised, taken, refused
 // and waiting, and the complaints repeated, each a verdict not taken whose row replaces a row an
@@ -1032,7 +1039,7 @@ export function report(result) {
     );
   }
   // Which layer holds the owner's answers, and the questions outside the waiting list.
-  const said = answersLines(result.answers, result.questions_outside);
+  const said = answersLines(result.answers, result.questions_outside, result.owner_key);
   if (said.length > 0) lines.push("", ...said);
   lines.push("", `tool: ${tool.says}`);
   if (tool.differs && tool.copy !== null) {

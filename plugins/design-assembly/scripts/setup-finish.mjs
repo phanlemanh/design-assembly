@@ -106,8 +106,10 @@ export function currentBranch(root) {
 // remote's HEAD names, else main or master, or the default git starts new repositories on.
 function isDefault(root, branch, given = null) {
   if (given) return given === branch;
-  const remote = git(root, ["symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD"]);
-  if (remote.status === 0) return remote.stdout.trim().replace(/^origin\//, "") === branch;
+  const remote = git(root, ["symbolic-ref", "-q", "refs/remotes/origin/HEAD"]);
+  if (remote.status === 0) {
+    return [`refs/remotes/origin/${branch}`, `refs/heads/${branch}`].includes(remote.stdout.trim());
+  }
   const set = git(root, ["config", "init.defaultBranch"]).stdout.trim();
   return [...DEFAULTS, set].filter(Boolean).includes(branch);
 }
