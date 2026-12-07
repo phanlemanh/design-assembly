@@ -1,0 +1,26 @@
+# Plan item 28.2, third pull request (spec 0031, criterion 10 and M9, test 12): the red run of its tests, on
+# origin/main 382f5ea (plugin 0.131.0) with the test files alone, before any code; commands:
+# node --test tools/scoreboard_signed_verdicts_test.mjs
+# node --test tools/scoreboard_case_copies_test.mjs
+# Each failing test, then the first thing it said. The 32 tests of the copies that were there stay green.
+
+## tools/scoreboard_signed_verdicts_test.mjs (new, five tests)
+
+✖ tools/scoreboard_signed_verdicts_test.mjs
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'tools/scoreboard_verdicts.mjs'
+  imported from tools/scoreboard_signed_verdicts_test.mjs
+  No test of the file runs: nothing reads the owner's verdicts through the answers channel, and no tool writes them.
+  The five tests: a verdict of a new run is read through the answers channel; a file of verdicts changed by hand, or
+  written by hand, is red by the plugin's own reading; a second grading sheet of the same day is a new file; the
+  verdicts are written only with the owner's words; the runs already recorded stay as they are.
+
+tests 1, pass 0, fail 1
+
+## tools/scoreboard_case_copies_test.mjs (one new test)
+
+✖ a case copy carries no keys of the owner: they go in the commit the copy starts from, never on the run branch (spec 0031, M9)
+  AssertionError [ERR_ASSERTION]: the base holds no key
+    actual: [ 'design/owner-keys', 'design/owner-keys.sig', 'packages/ui/design/owner-keys' ],
+    expected: [],
+
+tests 33, pass 32, fail 1

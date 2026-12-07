@@ -1180,3 +1180,68 @@ test("--snapshot, --builder, --m1 and --deviation refuse twin copies: they run o
       twins,
     );
 });
+
+// The owner's keys of a repository that turned on the signed layer (spec 0031, M9): a throwaway
+// line, no real key.
+const OWNER_KEYS = {
+  "design/owner-keys":
+    "# design-assembly repo 0123456789abcdef\nowner ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIThrowawayKeyOfTheTestOnly\n",
+  "design/owner-keys.sig":
+    "-----BEGIN SSH SIGNATURE-----\nthrowaway\n-----END SSH SIGNATURE-----\n",
+  "packages/ui/design/owner-keys": "# design-assembly repo fedcba9876543210\n",
+};
+const holdsKeys = (dir, at) =>
+  Object.keys(OWNER_KEYS).filter(
+    (file) => spawnSync("git", ["-C", dir, "cat-file", "-e", `${at}:${file}`]).status === 0,
+  );
+
+test("a case copy carries no keys of the owner: they go in the commit the copy starts from, never on the run branch (spec 0031, M9)", () => {
+  const real = sampleReal();
+  write(real, OWNER_KEYS);
+  commitAll(real, "the owner's keys");
+  const head = git(real, "rev-parse", "HEAD");
+  const root = temp("root");
+  const notes = temp("notes");
+  const copies = prepare({
+    caseId: "d",
+    spec: { from: "clone", source: real, drop_in_C: ["design/tool-stamp.json"] },
+    root,
+    notes,
+  });
+  const [p, c] = ["P", "C"].map((branch) => copies.find((copy) => copy.branch === branch));
+  for (const copy of copies) {
+    assert.deepEqual(holdsKeys(copy.dir, copy.base), [], "the base holds no key");
+    assert.deepEqual(holdsKeys(copy.dir, "HEAD"), []);
+    for (const file of Object.keys(OWNER_KEYS)) {
+      assert.equal(existsSync(path.join(copy.dir, file)), false, file);
+    }
+    // The keys go in one commit on top of the commit the case set read, and that commit is the base.
+    assert.equal(git(copy.dir, "rev-parse", `${copy.base}^`), head);
+    assert.equal(git(copy.dir, "status", "--porcelain"), "");
+    assert.equal(existsSync(path.join(copy.dir, "design/patterns/grid.md")), true);
+  }
+  // Both copies start from one base; the struck choice of C comes after it, as before.
+  assert.equal(c.base, p.base);
+  assert.equal(git(p.dir, "rev-parse", "HEAD"), p.base);
+  assert.equal(git(c.dir, "rev-list", "--count", `${c.base}..HEAD`), "1");
+  const record = JSON.parse(readFileSync(path.join(caseNotes(notes, "d"), "copies.json"), "utf8"));
+  assert.equal(record.commit, head, "the record keeps the commit the case set read");
+  assert.equal(git(real, "rev-parse", "HEAD"), head, "the repository itself is left as it was");
+  // A floor that carries keys starts without them too, in its first commit.
+  const floorRoot = temp("root");
+  const floorCopies = prepare({
+    caseId: "a",
+    spec: { from: "floor" },
+    root: floorRoot,
+    notes: temp("notes"),
+    floor: (dir) => {
+      floor(dir);
+      write(dir, OWNER_KEYS);
+    },
+  });
+  for (const copy of floorCopies) {
+    assert.deepEqual(holdsKeys(copy.dir, copy.base), []);
+    assert.equal(git(copy.dir, "rev-list", "--count", "HEAD"), "1");
+    assert.equal(git(copy.dir, "status", "--porcelain"), "");
+  }
+});
