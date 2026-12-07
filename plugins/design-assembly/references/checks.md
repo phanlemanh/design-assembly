@@ -21,7 +21,7 @@ Read this when you build (step 6 of the guide) or explain a failing check.
 | `design/patterns/<kind>.md`          | One page per kind of screen: its main task, the files of its screens, its reference screen                                                            | A person. The scripts write none                                           |
 | `design/screen-sizes.json`           | The widths every page is checked at                                                                                                                   | A person                                                                   |
 | `design/parts.json`                  | The parts of the code, from the top down: which may import which                                                                                      | A person                                                                   |
-| `design/escapes.md`                  | One line per fault that every check let through, and the layer that should have caught it                                                             | A person, and the agent that finds one                                     |
+| `design/escapes.md`                  | One line per fault that every check let through, and the layer that should have caught it                                                             | A person, and the agent that finds one; the owner's acceptance, `decide`   |
 | `tests/e2e/templates.spec.ts`        | The browser test of every page at those widths. Installed once, then the repository's own                                                             | The repository                                                             |
 | `tests/screens-ledger.test.ts`       | The test that the ledger of screens and the code list the same titles and states, read while the code runs. Installed once, then the repository's own | The repository                                                             |
 | The typed table parts and their test | Table parts that apply the column type. Installed once, then the repository's own                                                                     | The repository                                                             |
@@ -1026,9 +1026,15 @@ Two rules about the system, and one about how it is bent on purpose.
   does not exist is said as such, and an acceptance needs its day and words. Since 0.131.0 an
   acceptance a branch adds or changes closes its line only where the newest file of
   `design/answers/` for it (`escape:<day> <first words>`) holds the same day and words (see "Questions only the
-  owner answers", the owner's words); an acceptance the main branch has stands as it is. No
-  command of this version writes an acceptance, so a branch does not close a line by acceptance; an
-  agent that writes a file of answers with its mark computed by hand is not caught (limit
+  owner answers", the owner's words); an acceptance the main branch has stands as it is. `decide
+--answers` writes an acceptance (the owner's answer of 2026-12-07): a line nothing closes, and a
+  line whose acceptance no file of answers holds, is a question on its sheet, its id the line's
+  day and which line of that day it is (`escape:2026-12-01/1`); the owner answers `keep` and his
+  words, and decide ends the line's last cell with `` `accepted:DAY` «words» `` (an acceptance it
+  carried gives way) and writes the file of answers, about the line's day, what slipped and layer
+  (`of`), so a line changed under the words is asked again. An acceptance with no words, or a
+  refusal, is refused, and the line stays open. An agent that writes a file of answers with its
+  mark computed by hand is not caught (limit
   `escapes-acceptance-trusts-written-words`). The guide and adopt lay the row only
   where the record has lines and every one is already closed, and say an open line under
   `failing`; an upgrade lays nothing, and an empty record gets no row, so those repositories hold
@@ -1108,9 +1114,8 @@ or `origin/master`, the first git knows), with what is not committed yet.
   place names one, and is about the same thing (`of`). Words the base has, kept over a row or a
   question the branch changes under them, fail too, and say to ask again. The failure names the
   file and the place, and the way out that takes the owner's answer there: `decide --answers` for
-  a row, a question or a choice of the blueprint, `structure-record --said` for a row of the
-  structure ledger; at the record of escapes, where no command writes an acceptance, to take the
-  acceptance away. A file
+  a row, a question, an acceptance of the record of escapes or a choice of the blueprint,
+  `structure-record --said` for a row of the structure ledger. A file
   of answers the base has may not be changed or taken away; a new one needs its mark and a name
   that says its day and number; two files of one day and number fail, since which is newer cannot
   be told. Words the base has stand as they are and are never asked again: a repository that had
@@ -1126,8 +1131,9 @@ or `origin/master`, the first git knows), with what is not committed yet.
   from it (`core --leave` names who settled it), stand only where the main branch or the branch
   pins the core whose pin the mark names (for the choice, where that core holds an answer by the
   same person on the same day). A family mark in a repository that pins no such core is no copy.
-  Words that fail so at a row of the decision ledger, a question of the waiting list or a choice of
-  the blueprint are a question again on the sheet of `decide` (words written by hand; a branch that
+  Words that fail so at a row of the decision ledger, a question of the waiting list, an acceptance
+  of the record of escapes or a choice of the blueprint are a question again on the sheet of
+  `decide` (words written by hand; a branch that
   joins a family and leaves it again, no branch pinning its core): the owner's answer replaces the
   words they carried and writes their file of answers, even where it reads as the words before; a
   choice of the blueprint is kept or its words taken away, and changes itself only with `change`.

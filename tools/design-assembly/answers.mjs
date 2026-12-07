@@ -382,14 +382,11 @@ const what = (word) => `${word.file} (${word.where})`;
 
 // The way out of words no answer holds, by place: a command that takes the owner's answer there,
 // never one that refuses it. decide puts the words of a row, a question or a choice on its sheet
-// again; the structure ledger takes the owner's words again at the scope gate; no command writes
-// an acceptance of the record of escapes.
+// again, and an acceptance of the record of escapes; the structure ledger takes the owner's words
+// again at the scope gate.
 function wayOut(word) {
   if (word.where.startsWith("structure:")) {
     return "the owner's words come in only through structure-record --said at the scope gate, which writes the row's words again and the file of answers; an agent never writes them";
-  }
-  if (word.where.startsWith("escape:")) {
-    return "no command writes an acceptance yet, so an agent never writes one: take the acceptance away, and the line stays open until a check or a decision closes it";
   }
   return "the owner's words come in only through decide --answers, whose sheet asks these words again, and which writes them and the file of answers; an agent never writes them";
 }

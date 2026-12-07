@@ -79,6 +79,13 @@ import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
 import { actionRulesOf, ruleLine, withSameSection } from "./action-rules.mjs";
 import { RULES_TITLE } from "./lengths.mjs";
 import { branchAnswers, branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
+import {
+  acceptanceMark,
+  closingTail,
+  firstWords,
+  readSlips,
+  SLIPS_FILE,
+} from "../templates/tools/design-assembly/governance.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { filed } from "./filed.mjs";
 import { branchOf, namedMain } from "./brief-branch.mjs";
@@ -131,6 +138,7 @@ const BASE_LAYERS = ["context", "foundations"];
 const DECISION_PLACE = "decision:";
 const WAITING_PLACE = "waiting:";
 const BLUEPRINT_PLACE = "blueprint:";
+const ESCAPE_PLACE = "escape:";
 
 const read = (root, file) =>
   existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), "utf8") : null;
@@ -156,7 +164,25 @@ export function readState(root) {
     blueprint: existsSync(path.join(root, BLUEPRINT)),
     askAgain,
     choicesAgain: choicesAskedAgain(root, askAgain),
+    escapes: escapesToAccept(read(root, SLIPS_FILE), askAgain),
   };
+}
+
+// The lines of the record of escapes the owner can accept on the sheet (the owner's answer of
+// 2026-12-07): a line nothing closes, and a line whose acceptance no file of answers holds, asked
+// again. Each has an id of its day and which line of that day it is, and its place in the channel.
+function escapesToAccept(text, askAgain) {
+  const seen = new Map();
+  return readSlips(text).flatMap((cells) => {
+    const [date = "", what = "", layer = ""] = cells;
+    const count = (seen.get(date) ?? 0) + 1;
+    seen.set(date, count);
+    const last = cells.length > 3 ? cells.at(-1) : "";
+    const place = `${ESCAPE_PLACE}${date} ${firstWords(what)}`;
+    const again = askAgain.has(place);
+    if (!again && closingTail(last) !== null) return [];
+    return [{ id: `${ESCAPE_PLACE}${date}/${count}`, date, what, layer, place, again, count }];
+  });
 }
 
 // The choices of the blueprint asked again: the key, its layer, the value chosen and who the
@@ -190,6 +216,7 @@ function sheetOf({
   blueprint = false,
   askAgain = new Set(),
   choicesAgain = [],
+  escapes = [],
 }) {
   const rowOf = (id) => rows.find((row) => String(row.id) === id);
   const questions = [];
@@ -342,6 +369,26 @@ function sheetOf({
       where: BLUEPRINT,
       if_refused: "the words are taken away; the choice stays, as the plugin's, not the owner's",
       asked_again: true,
+    });
+  }
+  // A line of the record of escapes the owner can accept not to hold: answered with keep and the
+  // owner's words, which the line keeps after its mark (the owner's answer of 2026-12-07).
+  for (const line of escapes) {
+    questions.push({
+      id: line.id,
+      source: "escapes",
+      group: null,
+      question: line.again
+        ? `«${line.what}» (${line.date}, ${line.layer}) is accepted with words no answer of the owner holds on this branch: does the owner accept not to hold it?`
+        : `«${line.what}» (${line.date}, ${line.layer}) slipped past the checks and nothing closes it: does the owner accept not to hold it?`,
+      recommendation:
+        "close it with a check or a decision where one holds it; accept, with the owner's words, only what the owner chooses to live with",
+      basis: `${SLIPS_FILE}, line ${line.count} of ${line.date}`,
+      hard_to_undo: false,
+      where: SLIPS_FILE,
+      if_refused: "the line stays open: a check or a decision closes it",
+      place: line.place,
+      ...(line.again ? { asked_again: true } : {}),
     });
   }
   // The lists of what a builder chose alone, with the owner's verdicts and the count of each kind:
@@ -815,6 +862,16 @@ function recordAnswers(root, state, answers, { by, on, only }) {
   const inLedger = answers.filter(({ id }) => find("questions", id).source === "ledger");
   const inList = answers.filter(({ id }) => find("questions", id).source === "waiting-list");
   const inBlueprint = answers.filter(({ id }) => find("questions", id).source === "blueprint");
+  const inEscapes = answers.filter(({ id }) => find("questions", id).source === "escapes");
+  if (inEscapes.length > 0) {
+    let text = read(root, SLIPS_FILE);
+    for (const answer of inEscapes) {
+      const line = state.escapes.find((item) => item.id === answer.id);
+      text = accepted(text, line, acceptanceWords(answer), on);
+      say(SLIPS_FILE, `${answer.id}: accepted on ${on}, «${acceptanceWords(answer)}»`);
+    }
+    files[SLIPS_FILE] = text;
+  }
   const blueprintText = read(root, BLUEPRINT);
   const blueprint = blueprintText === null ? null : JSON.parse(blueprintText);
 
@@ -890,8 +947,59 @@ function recordAnswers(root, state, answers, { by, on, only }) {
   const placeOf = { ledger: DECISION_PLACE, "waiting-list": WAITING_PLACE, blueprint: "" };
   const again = before.questions
     .filter((item) => item.asked_again && given(item))
-    .map((item) => `${placeOf[item.source]}${item.id}`);
+    .map((item) => item.place ?? `${placeOf[item.source]}${item.id}`);
   return { files, changes, after, moved, again };
+}
+
+// The owner's words that accept a line of the record of escapes: the words after keep, or the
+// whole answer. An acceptance without them, or a refusal, is refused: the line keeps the owner's
+// words, and a line nobody accepts stays open until a check or a decision closes it.
+function acceptanceWords({ id, answer, said }) {
+  if (answer === "refuse") {
+    throw new Error(
+      `${id}: a line of the record of escapes is accepted or left open; a refusal writes nothing there, so leave it off the answers`,
+    );
+  }
+  const words = String(said ?? "").trim();
+  if (words === "") {
+    throw new Error(
+      `${id}: an acceptance keeps the owner's words: answer keep, then the owner's words`,
+    );
+  }
+  if (/[«»|`\n]/.test(words)) {
+    throw new Error(`${id}: the owner's words cannot keep «, », | or a backtick in the record`);
+  }
+  return words;
+}
+
+// The record of escapes with one line accepted: an acceptance it carried gives way to the new one,
+// which ends its last cell. Every other line stays as it is.
+function accepted(text, line, words, on) {
+  const lines = text.split("\n");
+  const cellsOf = (row) => readSlips(`|-|\n${row}`)[0] ?? null;
+  // The lines of the table as readSlips reads them: the header and the rule under it left out.
+  const table = lines.map((row, index) => ({ row, index })).filter(({ row }) => /^\s*\|/.test(row));
+  const ofDay = table
+    .slice(1)
+    .filter(({ row }) => cellsOf(row) !== null && cellsOf(row)[0] === line.date);
+  const found = ofDay[line.count - 1];
+  if (!found) throw new Error(`${line.id}: the line cannot be found in ${SLIPS_FILE}`);
+  const raw = found.row.trimEnd();
+  const mark = acceptanceMark(on, words);
+  const end = raw.lastIndexOf("|");
+  // A line with no cell for what was done gets one; otherwise its last cell ends with the mark.
+  if (cellsOf(raw).length <= 3) {
+    lines[found.index] = `${raw} ${mark} |`;
+    return lines.join("\n");
+  }
+  const start = raw.lastIndexOf("|", end - 1);
+  const kept = raw
+    .slice(start + 1, end)
+    .replace(/\s*`accepted:[^`\s]*`\s*«[^«»]*»/g, "")
+    .trim();
+  lines[found.index] =
+    `${raw.slice(0, start + 1)} ${kept === "" ? mark : `${kept} ${mark}`} ${raw.slice(end)}`;
+  return lines.join("\n");
 }
 
 // The answer to a choice of the blueprint asked again: keep writes who answered it now, refuse takes
@@ -943,11 +1051,15 @@ export function report(result) {
   let group;
   for (const item of questions) {
     const heading =
-      item.source !== "ledger"
-        ? (item.group ?? "from the waiting list")
-        : item.asked_again
-          ? `from the ledger, ${LEDGER}: words no file of answers holds, asked again`
-          : `from the ledger, ${LEDGER}: a row nobody confirmed`;
+      item.source === "escapes"
+        ? `from the record of escapes, ${SLIPS_FILE}: accepted only with the owner's words`
+        : item.source === "blueprint"
+          ? `from the blueprint, ${BLUEPRINT}: words no file of answers holds, asked again`
+          : item.source !== "ledger"
+            ? (item.group ?? "from the waiting list")
+            : item.asked_again
+              ? `from the ledger, ${LEDGER}: words no file of answers holds, asked again`
+              : `from the ledger, ${LEDGER}: a row nobody confirmed`;
     if (heading !== group) lines.push("", heading);
     group = heading;
     lines.push(

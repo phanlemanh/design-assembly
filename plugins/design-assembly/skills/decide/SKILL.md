@@ -45,7 +45,7 @@ It ends with:
 
 ## 2. What is on the sheet
 
-Three sources, in this order:
+Four sources, in this order:
 
 - **Rows of the ledger nobody confirmed.** A row of `design/decisions.yaml` whose note says a person
   has not confirmed it: the guide proposed the answer, or it was read off the repository. The
@@ -61,6 +61,10 @@ Three sources, in this order:
   `design/waiting-list.json`, when the repository has one: questions that are not rows of a design
   ledger, as data (`references/checks.md`, "What decide reads and writes"). They are printed under
   the heading each row gives as its `group`, in the order of their ids.
+- **The record of escapes.** A line of `design/escapes.md` that nothing closes, or whose
+  acceptance no file of answers holds: the owner may accept not to hold it. Its id is its day and
+  which line of that day it is, `escape:2026-12-01/1`. Close it with a check or a decision where
+  one holds it; an acceptance is the owner's alone, answered `keep` and the owner's words.
 
 Each question has an id, a `recommendation`, a `because`, and where the list gives them a `where`
 and an `if refused`. `[hard to undo]` marks a row of the ledger in a layer every other layer is
@@ -165,6 +169,9 @@ What it writes:
 - **A list of what was chosen alone:** it gains `verdict`, `said`, `by` and `on`, and each choice
   its own `verdict`. Not taken, the row of the reading is written too, in the structure ledger or
   the decisions ledger. No row is ever written without the owner's words.
+- **A line of the record of escapes:** its last cell ends with `` `accepted:DATE` «WORDS» ``, the
+  owner's words; an acceptance it carried gives way. An acceptance with no words, or a refusal, is
+  refused: the line stays open until a check or a decision closes it.
 - **The file of answers:** one new file, `design/answers/<day>-<n>.json`, for the words this run
   adds or changes: the place of each, what it is about, the answer and the words, who and when,
   and the plugin's mark. It is never changed afterwards; a later answer is a later file. The gate

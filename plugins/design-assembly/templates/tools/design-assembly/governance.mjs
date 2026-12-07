@@ -317,6 +317,10 @@ const TAIL = new RegExp(`(?:^|\\s)((?:${ONE})(?:\\s+(?:${ONE}))*)\\s*$`);
 const MARK = /`(check|decision):([^`\s]*)`|`accepted:([^`\s]*)`\s*«([^«»]*)»/g;
 const ANY_MARK = /`(?:check|decision|accepted):/;
 const LOOSE_ACCEPTED = /`accepted:[^`]*`(?!\s*«[^«»]*»)/;
+// The marks that close a line, at the end of its last cell, or null where none closes it.
+export const closingTail = (last) => String(last ?? "").match(TAIL)?.[1] ?? null;
+// The owner's acceptance as the record writes it.
+export const acceptanceMark = (day, words) => `\`accepted:${day}\` «${words}»`;
 
 // Today, written YYYY-MM-DD, as the clock of the place the command runs says it: the day a person
 // speaks there, which in Vietnam from 00:00 to 07:00 is a day after the one in UTC.
@@ -365,7 +369,7 @@ export function slipsClosedProblem(
     const [date = "", what = ""] = cells;
     const last = cells.length > 3 ? cells.at(-1) : "";
     const line = `${file}, the line of ${date || "no date"} «${firstWords(what)}»`;
-    const tail = last.match(TAIL)?.[1] ?? null;
+    const tail = closingTail(last);
     if (tail === null) {
       if (LOOSE_ACCEPTED.test(last)) {
         found.push(`${line} is accepted without «the owner's words» directly after its mark`);
@@ -395,7 +399,7 @@ export function slipsClosedProblem(
         found.push(`${line} is accepted without the owner's words in «»`);
       } else if (way === undefined && unmatched.includes(`escape:${date} ${firstWords(what)}`)) {
         found.push(
-          `${line} is accepted with words this branch writes that came through no answer of design/answers/: only the owner accepts not to hold a fault, and the words come in through decide; never write that line yourself`,
+          `${line} is accepted with words this branch writes that came through no answer of design/answers/: only the owner accepts not to hold a fault, and the words come in through decide --answers, whose sheet asks it; never write that line yourself`,
         );
       }
     }

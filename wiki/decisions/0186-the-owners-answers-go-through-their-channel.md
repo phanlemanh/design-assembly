@@ -29,8 +29,10 @@ sources:
 ## Status
 
 Đã dựng, 2026-12-07, mục 28.2, PR thứ nhất trong bốn PR của đề bài 0031, plugin 0.131.0. Theo đề bài chủ repo đã duyệt
-(«Duyệt», 2026-12-07). PR đổi `references/contract.md` nên chờ lời chủ repo, không gộp theo quy tắc sáu điều. Lớp ký (cơ chế
-3, 4) là PR sau; tờ điểm là PR thứ ba.
+(«Duyệt», 2026-12-07). **Chủ repo đã duyệt ngày 2026-12-07 với lời «Duyệt, thêm lối ghi»**, đáp câu hỏi «Duyệt PR 309, và
+sổ lỗi lọt có lối ghi lời chấp nhận không?» (hai lựa chọn «Duyệt, thêm lối ghi» và «Duyệt, giữ nguyên»): anh duyệt các đổi
+hợp đồng của PR 309 và muốn lối ghi lời chấp nhận ở sổ lỗi lọt dựng ngay trong PR này (xem dưới). Lớp ký (cơ chế 3, 4) là
+PR sau; tờ điểm là PR thứ ba.
 
 ## Context
 
@@ -150,18 +152,32 @@ recorded answer»). Bài kiểm đỏ trước (một bài đi qua cả năm ch�
 - Câu trả lời mới thay câu cũ, và tệp lời đáp ghi cả khi lời mới đọc giống hệt lời viết tay trước đó (trước kia `decide` thấy
   không có gì đổi nên không ghi tệp, cổng vẫn đỏ).
 - Lời đỏ của cổng nay nói lối ra đúng từng chỗ: `decide --answers` cho dòng, câu hỏi, lựa chọn; `structure-record --said`
-  cho sổ cấu trúc; ở sổ lỗi lọt, nơi chưa lệnh nào ghi lời chấp nhận, bỏ dòng chấp nhận viết tay đi.
+  cho sổ cấu trúc; ở sổ lỗi lọt, nơi chưa lệnh nào ghi lời chấp nhận, bỏ dòng chấp nhận viết tay đi (lối này thay ngay
+  sau đó bằng `decide`, xem dưới).
+
+### Lối ghi lời chấp nhận ở sổ lỗi lọt (lời anh, 2026-12-07)
+
+Theo lời «Duyệt, thêm lối ghi», `decide --answers` nay ghi lời chấp nhận của anh cho một dòng sổ lỗi lọt; bài kiểm đỏ trước,
+commit riêng.
+
+- Dòng chưa gì đóng, và dòng có lời chấp nhận mà không tệp lời đáp nào giữ, lên tờ câu hỏi của `decide`. Mã của dòng là ngày
+  và thứ tự của dòng trong ngày ấy (`escape:2026-12-01/1`), vì mã trên tờ không có dấu cách.
+- Anh đáp `keep` kèm lời của anh; `decide` viết `` `accepted:<ngày>` «lời» `` cuối ô cuối của dòng (lời chấp nhận cũ của dòng
+  nhường chỗ), và ghi tệp lời đáp. `of` là dòng như đang có (ngày, điều lọt, lớp), nên dòng bị đổi dưới lời thì hỏi lại.
+- Máy chọn (anh gạch được): đáp không kèm lời, hay từ chối, thì bị từ chối và không ghi gì; dòng vẫn mở tới khi một kiểm tra
+  hay một quyết định đóng nó, vì sổ không có chỗ ghi lời từ chối. Lời của anh không được chứa «, », | hay dấu huyền ngược, vì
+  sẽ làm hỏng dòng.
+- Lời đỏ của cổng cho sổ lỗi lọt nay chỉ `decide --answers`.
 
 ## Consequences
 
 - Lời chủ repo viết tay vào năm chỗ trên một nhánh nay đỏ ở `decision-sheet`, nêu chỗ. Lớp mặc định không chặn tác tử tự chạy
   `decide` đứng tên anh, hay tự tính dấu: `status` nói đúng điều ấy, và năm dòng giới hạn mức nặng vẫn mở, thu hẹp về phần
   còn lại.
-- **Sổ lỗi lọt không có lối ghi lời qua lệnh.** Không lệnh nào của plugin viết `` `accepted:` `` vào `design/escapes.md`;
-  đề bài nói lệnh «vẫn ghi … sổ lỗi lọt như hôm nay», nhưng hôm nay không lệnh nào ghi. Theo tiêu chí 1, một dòng chấp nhận
-  viết tay trên nhánh nay đỏ, nên từ bản này một nhánh không đóng được dòng lỗi lọt bằng lời chấp nhận, kể cả khi anh nói lời
-  ấy; chỉ còn hai lối kia (`check:`, `decision:`) hay ghi trên nhánh gốc. Kho này có 14 dòng chấp nhận. Cần lời anh: thêm một
-  lối (như `decide --answers` nhận một dòng `escape:`), hay giữ như thế.
+- **Sổ lỗi lọt có lối ghi lời qua lệnh.** Lúc dựng, không lệnh nào của plugin viết `` `accepted:` `` vào `design/escapes.md`,
+  dù đề bài nói lệnh «vẫn ghi … sổ lỗi lọt như hôm nay». Anh đáp ngày 2026-12-07 «Duyệt, thêm lối ghi»: `decide --answers`
+  nay ghi lời chấp nhận cùng tệp lời đáp (mục trên). Dòng chấp nhận viết tay trên nhánh vẫn đỏ. 14 dòng chấp nhận đã có ở
+  nhánh gốc của kho này đứng nguyên, không bị hỏi lại.
 - Bài cũ khẳng định hành vi cũ (lời viết tay mở tường, `decide` chỉ ghi sổ, danh sách tệp công cụ, ảnh chụp `status`) đổi
   cùng PR: bài viết tay lời đáp nay viết kèm tệp lời đáp qua `tests/helpers/owner-answers.mjs`, như `decide --answers` để
   lại; từng bài được kê ở mô tả PR.

@@ -1104,7 +1104,9 @@ stand where they always stood, at five places: the note of a row of the decision
 answer of a question of the waiting list, an acceptance of the record of escapes, the `decided`
 words of a row of the structure ledger, and the `answered` choices of `design/blueprint.json`. Two
 commands write them there: `decide --answers`, and, at the scope gate, `structure-record --said`
-(the plugin's script and the tool's copy alike). Two more carry out words the owner said
+(the plugin's script and the tool's copy alike). `decide --answers` writes the owner's acceptance
+of a line of the record of escapes too (the owner's answer of 2026-12-07): `` `accepted:DAY`
+«words» `` at the end of the line's last cell, its `of` the line's day, what slipped and layer. Two more carry out words the owner said
 elsewhere: `change`, which writes the value the owner kept into the blueprint, and `core --settle`,
 which closes a question with the reason a person gave. Each call that adds or changes words writes
 with them a file of `design/answers/` (`change` and `core --settle` one per person and day the
