@@ -1104,15 +1104,20 @@ stand where they always stood, at five places: the note of a row of the decision
 answer of a question of the waiting list, an acceptance of the record of escapes, the `decided`
 words of a row of the structure ledger, and the `answered` choices of `design/blueprint.json`. Two
 commands write them there: `decide --answers`, and, at the scope gate, `structure-record --said`
-(the plugin's script and the tool's copy alike). Each call that adds or changes words writes with
-them one file of `design/answers/`, in every repository; a call that changes none writes none.
+(the plugin's script and the tool's copy alike). Two more carry out words the owner said
+elsewhere: `change`, which writes the value the owner kept into the blueprint, and `core --settle`,
+which closes a question with the reason a person gave. Each call that adds or changes words writes
+with them a file of `design/answers/` (`change` and `core --settle` one per person and day the
+words name), in every repository; a call that changes none writes none. A word that copies one
+kept elsewhere has no entry of its own: a row the guide writes from the blueprint, a row a family
+core marks, and what `core --leave` keeps of a family left (`checks.md` says where each stands).
 
 `design/answers/<day>-<n>.json`, the day the owner answered and the next free number of that day,
 holds `n`, `by` (who answered), `on` (the day), `entries` and `mark`. Each entry has `where`, the
 place (`decision:<id>`, `waiting:<id>`, `structure:<entity>/<task>`, `escape:<day> <first words>`
 or `blueprint:<key>`), `of`, the first sixteen hexadecimal digits of the hash of what was answered
-(the row but its note, the question's filed mark, the row but its `decided`, the line of the record,
-the choice), `answer` (`keep`, `refuse` or `other`) and `said`, the owner's words or null. `mark` is
+(a row of the decisions ledger by its id, layer, kind and source, the question's filed mark, the
+row of the structure ledger but its `decided`, the line of the record, the choice's value), `answer` (`keep`, `refuse` or `other`) and `said`, the owner's words or null. `mark` is
 the first sixteen hexadecimal digits of the sha256 of the other keys, in a fixed order with the
 empty ones left out, and a fixed word: it says that a command of the plugin wrote the file as it
 is. A file is never changed or removed; the owner answers again, and the newer file stands, by day
@@ -1121,7 +1126,8 @@ decision and the audit does not count it. The gate reads it for `decision-sheet`
 `escapes-closed`, and `checks.md` says how ("Questions only the owner answers").
 
 Words that stood before the channel need no file: the gate does not judge words the main branch
-has, and nothing is asked again. The mark is no signature: anyone who reads `answers.mjs` can
+has, and nothing is asked again, as long as what they answered stays as it was; a branch that
+changes it under them asks again. The mark is no signature: anyone who reads `answers.mjs` can
 compute it, and an agent that runs `decide` itself writes a file the gate takes. A layer that only
 the owner's key can write is later work of the same spec.
 

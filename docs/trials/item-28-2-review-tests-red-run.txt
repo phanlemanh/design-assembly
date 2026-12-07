@@ -35,3 +35,13 @@ tests/test-core-leave.mjs (one new test)
 tests/test-questions-in-one-channel.mjs (nine new entries of tests/fixtures/owner-questions.json)
 ✖ the detector takes the real questions and leaves the mentions
   not caught: Chủ kho cần quyết việc này. (the first new entry; the test stops at the first one)
+
+Two tests changed while the fix was written, each run again on the code of the red run (git a141b9e) and red there for
+the same hole:
+- the leaving test asks for no file of design/answers any more: who settled an inherited choice is the family core's
+  word, a copy that stands on the core the main branch pinned (the same rule as a row of a family left), so that a
+  repository that left still prints what a twin that never joined prints. Red at a141b9e: «decision-sheet:
+  design/blueprint.json (blueprint:source_color): the owner's words this branch writes came through no file of
+  design/answers/ …». It also writes a choice marked as once inherited from a pin neither branch holds: red.
+- the first setup test amends an empty commit with --allow-empty (git refused the amend). Red at a141b9e as before:
+  /CONTEXT\.md:3/ not matched.

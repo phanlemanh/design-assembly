@@ -150,11 +150,14 @@ const OWNER_VI = String.raw`chủ\s+(?:repo|kho|dự\s+án|sản\s+phẩm)|chu\s
 const OWNER_EN = String.raw`(?:the\s+)?(?:repository|repo)\s+owner|(?:the\s+)?owner\s+of\s+(?:the\s+|this\s+)?(?:repo|repository)`;
 const DECIDE_VI = String.raw`xác\s+nhận|quyết|trả\s+lời|chốt|chọn|xac\s+nhan|quyet|tra\s+loi|chot|chon`;
 const ASKS_IN_PROSE = [
+  // «chờ chủ kho chốt», and with up to two words before the decision: «chờ chủ kho xem rồi chốt».
   new RegExp(
-    String.raw`(?:^|[^\p{L}])(?:cần|chờ|đợi|can|doi)\s+(?:${OWNER_VI})\s+(?:${DECIDE_VI})`,
+    String.raw`(?:^|[^\p{L}])(?:cần|chờ|đợi|can|doi)\s+(?:${OWNER_VI})(?:\s+\p{L}+){0,2}?\s+(?:${DECIDE_VI})`,
     "u",
   ),
   new RegExp(String.raw`(?:${OWNER_VI})\s+(?:chưa|chua)\s+(?:${DECIDE_VI})`, "u"),
+  // The owner named first: «Chủ kho cần quyết việc này», «chủ repo phải chọn».
+  new RegExp(String.raw`(?:${OWNER_VI})\s+(?:cần|phải|can|phai)\s+(?:${DECIDE_VI})`, "u"),
   new RegExp(
     String.raw`\b(?:needs?|awaits?|waiting\s+(?:on|for)|asks?|asking)\s+(?:${OWNER_EN})`,
     "u",

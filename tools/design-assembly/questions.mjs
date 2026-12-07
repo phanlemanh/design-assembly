@@ -17,8 +17,10 @@ import { asksOwnerIn } from "./waiting.mjs";
 
 const ENTITY_PAGE = /(?:^|\/)wiki\/entities\/[^/]+\.md$/;
 const CONTEXT_PAGE = /(?:^|\/)CONTEXT\.md$/;
-const SLASHES = /\.(?:[cm]?[jt]sx?|[cm]ts|css|scss|sass|less|vue|svelte|astro)$/;
+const SLASHES =
+  /\.(?:[cm]?[jt]sx?|[cm]ts|css|scss|sass|less|vue|svelte|astro|go|java|kt|kts|swift|rs|php|c|h|cc|cpp|hpp|cs|scala|dart)$/;
 const HASHES = /\.(?:py|rb|sh|bash|zsh)$/;
+const MARKUP = /\.(?:html?)$/;
 // What the plugin writes, and the plugin's own source in its repository: never read.
 const WRITTEN_BY_PLUGIN = [
   /(?:^|\/)tools\/design-assembly\//,
@@ -26,48 +28,59 @@ const WRITTEN_BY_PLUGIN = [
   /(?:^|\/)\.claude\/rules\//,
   /^plugins\/design-assembly\//,
 ];
+// What the spec leaves out (M5), whatever its folders hold: docs/, and the folders of the
+// acceptance kit.
+const NOT_READ = [/(?:^|\/)docs\//, /(?:^|\/)_acceptance\//, /(?:^|\/)\.acceptance-runs\//];
 
 // What kind of place a file of the repository is, or null where none of the four is read.
 export function placeOf(file) {
-  if (WRITTEN_BY_PLUGIN.some((rule) => rule.test(file))) return null;
+  if ([...WRITTEN_BY_PLUGIN, ...NOT_READ].some((rule) => rule.test(file))) return null;
   if (ENTITY_PAGE.test(file) || CONTEXT_PAGE.test(file)) return "page";
   if (SLASHES.test(file)) return "slashes";
   if (HASHES.test(file)) return "hashes";
+  if (MARKUP.test(file)) return "markup";
   return null;
 }
 
+// How the comments of a kind of file are written: a block's opening and closing marks, and whether
+// two slashes open a comment to the end of the line.
+const SYNTAX = {
+  slashes: { opens: "/*", closes: "*/", line: true },
+  markup: { opens: "<!--", closes: "-->", line: false },
+};
+
 // The comments of one line of a file of code, with whether a block comment is still open after it.
-function commentsOfLine(line, open) {
+function commentsOfLine(line, open, syntax) {
   const said = [];
   let rest = line;
   let inBlock = open;
   while (rest.length > 0) {
     if (inBlock) {
-      const end = rest.indexOf("*/");
+      const end = rest.indexOf(syntax.closes);
       if (end === -1) {
         said.push(rest);
         rest = "";
       } else {
         said.push(rest.slice(0, end));
-        rest = rest.slice(end + 2);
+        rest = rest.slice(end + syntax.closes.length);
         inBlock = false;
       }
       continue;
     }
     // A line comment, not the two slashes of an address (https://).
-    const slashes = /(?:^|[^:\w])\/\//.exec(rest);
-    const block = rest.indexOf("/*");
+    const slashes = syntax.line ? /(?:^|[^:\w])\/\//.exec(rest) : null;
+    const block = rest.indexOf(syntax.opens);
     const at = slashes ? slashes.index + slashes[0].indexOf("//") : -1;
     if (at === -1 && block === -1) break;
     if (block !== -1 && (at === -1 || block < at)) {
-      rest = rest.slice(block + 2);
+      rest = rest.slice(block + syntax.opens.length);
       inBlock = true;
       continue;
     }
     said.push(rest.slice(at + 2));
     rest = "";
   }
-  return { said: said.join(" ").replace(/^[\s*!/]+/, ""), open: inBlock };
+  return { said: said.join(" ").replace(/^[\s*!/-]+/, ""), open: inBlock };
 }
 
 // The prose of a file, by line: the whole line of a page, the comments of a file of code.
@@ -84,7 +97,7 @@ export function proseOf(file, text) {
   const found = [];
   let open = false;
   lines.forEach((line, index) => {
-    const read = commentsOfLine(line, open);
+    const read = commentsOfLine(line, open, SYNTAX[place]);
     open = read.open;
     if (read.said.trim() !== "") found.push({ line: index + 1, said: read.said });
   });

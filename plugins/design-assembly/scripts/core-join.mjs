@@ -10,6 +10,7 @@ import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 
 import { createHash } from "node:crypto";
 import path from "node:path";
 
+import { withAnswersFiles } from "../templates/tools/design-assembly/answers.mjs";
 import {
   CORE,
   COPIED_PARTS,
@@ -546,7 +547,9 @@ export function settleCore(root, { by, on, why = {}, dryRun }) {
   const answered = closeAnswered(root, pinned, held.files[LEDGER] ?? read(root, LEDGER));
   Object.assign(held.files, answered.files);
   const exports = Object.keys(held.files).length > 0 ? exportsBehind(root, held.files) : null;
-  const written = writeFiles(root, held.files, dryRun);
+  // A reason given here closes a question with the owner's word: written with its file of answers
+  // (spec 0031).
+  const written = writeFiles(root, withAnswersFiles(root, held.files, { by, on }), dryRun);
   return {
     family: pinned.family,
     pin: pinned.label,

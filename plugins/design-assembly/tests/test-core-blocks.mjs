@@ -1276,6 +1276,10 @@ test("after leaving, the gate of a repository that took a block in is green, the
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "-m", "adopted");
   assert.equal(join(dir, place, list).status, 0);
+  // The join is on the main branch: a row a family marks stands, once the repository left, on the
+  // core the main branch pinned (spec 0031, the review of 0.131.0).
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "joined");
   git(dir, "checkout", "-q", "-b", "take-and-leave");
   assert.equal(intake(dir, list, "--need", "many-rows").status, 1);
   assert.equal(answerSheet(dir, "intake-many-rows keep", list).status <= 1, true);

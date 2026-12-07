@@ -26,7 +26,9 @@ gave.
 `design/waiting/`, an `accepted:` line of `design/escapes.md`, the words of `decided` in the
 structure ledger, or `answered` in `design/blueprint.json`. Never write or copy a file of
 `design/answers/`. The gate (`decision-sheet`) fails on words a branch writes there that no file
-of answers holds, and the wall does not open on them.
+of answers holds, and the wall does not open on them. `change`, once the owner kept a change, and
+`core --settle`, with a reason a person gave, carry out such words and write their file the same
+way; keeping the owner's words over a row or a question you change asks again.
 
 ## 1. Print the sheet
 

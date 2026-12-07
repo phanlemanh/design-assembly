@@ -1,6 +1,7 @@
 // The owner's answers channel (spec 0031, mechanisms 1 and 2; the default layer). The owner's words
 // reach the ledgers through two commands only, decide --answers and structure-record --said, and
-// each time the owner answers, the command writes one file of design/answers/:
+// each time the owner answers, the command writes one file of design/answers/ (change and core
+// --settle, which carry out words the owner said there, write theirs through answersFilesFor):
 //
 //   design/answers/<day>-<n>.json   { n, by, on, entries: [{ where, of, answer, said }], mark }
 //
@@ -8,7 +9,7 @@
 // waiting:<id> (the answer of a question of the waiting list), structure:<entity>/<task> (the
 // decided of a row of the structure ledger), escape:<day> <first words> (an acceptance in the
 // record of escapes) or blueprint:<key> (who answered a choice of the blueprint). `of` is a hash of
-// what was answered: the question's words as filed, or the row's keys but the words. `answer` is
+// what was answered: the question's words as filed, or the row (decisionOf, structureOf). `answer` is
 // keep, refuse or other, and `said` the owner's words as said. `mark` is a hash of the other keys'
 // values with a fixed word, as the mark of what decide files to the waiting list: anyone who reads
 // the code can compute it, so it catches words written by hand and a file changed after, never a
@@ -19,7 +20,7 @@
 // branch adds or changes at the five places must match the newest entry for that place, in a file
 // with its mark: the same `of`, day and words, and the same person where the place names one.
 // Words the main branch already has are taken as they are, and never asked again (the machine's
-// choice M4). The wall, the record of escapes and the structure ledger read only words that match.
+// choice M4), unless the branch changes what they answered under them. The wall, the record of escapes and the structure ledger read only words that match.
 // What the default layer does not hold: an agent that runs decide itself, in the owner's name, or
 // that computes the mark. The signed layer (a later version) is where a repository holds more.
 import { createHash } from "node:crypto";
@@ -28,6 +29,7 @@ import path from "node:path";
 
 import { coreMarkOf, PINNED_CORE } from "./contract.mjs";
 import { firstWords, readSlips, SLIPS_FILE } from "./governance.mjs";
+import { lineWidth, renderJson } from "./json.mjs";
 import { LEDGER, parseLedger } from "./ledger.mjs";
 import { STRUCTURE_FOLDER, STRUCTURE_LEDGER, structureOfText } from "./screen-ledger.mjs";
 import { filedMark, isDay, STAMP, UNCONFIRMED, WAITING_FOLDER, WAITING_LIST } from "./waiting.mjs";
@@ -96,41 +98,73 @@ const parsed = (text) => {
 };
 const without = (row, key) => Object.fromEntries(Object.entries(row).filter(([k]) => k !== key));
 
-// The answers of the family core a repository pinned, by id, read through the pin: a copy whose
-// answers are not the bytes the pin holds gives none.
+// The family core a repository pinned, read through the pin: its answers by id, and the pin as a
+// note names it (the first digits of the hash of the copied answers). A copy whose answers are not
+// the bytes the pin holds gives none, and no pin: a repository of no family has neither.
 const CORE_ANSWERS = "answers.json";
-function coreAnswers(read) {
+const PIN_DIGITS = 12;
+const NO_CORE = { answers: new Map(), pin: null };
+function pinnedCore(read) {
   const source = parsed(read(PINNED_CORE.file) ?? "null");
   const pinned = Array.isArray(source?.pin?.files)
     ? source.pin.files.find((entry) => entry?.file === CORE_ANSWERS)
     : null;
-  if (!pinned || typeof source.snapshot !== "string") return new Map();
+  if (!pinned || typeof source.snapshot !== "string") return NO_CORE;
   const text = read(path.posix.join(source.snapshot, CORE_ANSWERS));
   if (text === null || createHash("sha256").update(text).digest("hex") !== pinned.sha256) {
-    return new Map();
+    return NO_CORE;
   }
   const answers = parsed(text)?.answers;
-  return new Map((Array.isArray(answers) ? answers : []).map((item) => [String(item?.id), item]));
+  return {
+    answers: new Map(
+      (Array.isArray(answers) ? answers : []).map((item) => [String(item?.id), item]),
+    ),
+    pin: pinned.sha256.slice(0, PIN_DIGITS),
+  };
 }
 
+// The choice of the blueprint a row the guide writes from it says, where the row's id is not the
+// choice's key with dashes for underscores: the typeface row says the text typeface first (the
+// first key of ROW_CHOICES of the plugin's apply.mjs).
+const BLUEPRINT_KEY = { typeface: "text_font" };
+const PIN_OF_ONCE = new RegExp(`the family core at ([0-9a-f]{${PIN_DIGITS}})`);
+
 // Whether the words of a row of the decision ledger are a copy of a word that lives elsewhere, and
-// is read there: a row the guide writes from the blueprint says who answered it there; a row a
-// family core marks says who answered it in the core (the family's owner, for an answer inherited)
-// or who gave the reason to keep or change it, which the mark itself carries; a row of a family
-// left keeps that mark in its note. Gives "blueprint",
-// "core" (the core holds the same person and day), or null.
+// is read there (the review of 0.131.0 closed the ways a builder wrote one by hand):
+//   core       a row a family core marks, in a repository that pins that same core: the core holds
+//              who answered (the family's owner, for an answer inherited), or the mark carries who
+//              gave the reason to keep or change it
+//   left       a row of a family left, the mark it carried named in its note: judged against the
+//              core the main branch or the branch pins (see judgeAnswers)
+//   blueprint  a row the guide writes from the blueprint, its source the blueprint: judged against
+//              the word of its own choice there (see judgeAnswers)
+// Gives { kind, … } or null; a family mark in a repository that pins no core, or another core, is
+// no copy, nor a row that only names the blueprint somewhere in its source.
 function copyOf(row, stamped, core) {
   if (stamped[1] !== "answered" || stamped[4] !== undefined) return null;
   const marked = coreMarkOf(row.note);
   if (marked.mark) {
-    const held = marked.mark === "inherited" ? core().get(String(row.id)) : marked;
-    return held?.by === stamped[2] && held?.on === stamped[3] ? "core" : null;
+    if (marked.pin !== core().pin) return null;
+    const held = marked.mark === "inherited" ? core().answers.get(String(row.id)) : marked;
+    return held?.by === stamped[2] && held?.on === stamped[3] ? { kind: "core" } : null;
   }
-  // A repository that left its family keeps the family's words as its own, the mark it carried
-  // named in the note: the core is gone, and core --leave wrote the row.
-  if (marked.left) return "core";
-  return String(row.source ?? "").includes("blueprint") ? "blueprint" : null;
+  if (marked.left) {
+    const pin = PIN_OF_ONCE.exec(String(marked.left.once ?? ""))?.[1];
+    return pin ? { kind: "left", pin } : null;
+  }
+  if (!String(row.source ?? "").startsWith(BLUEPRINT)) return null;
+  const id = String(row.id);
+  return { kind: "blueprint", key: BLUEPRINT_KEY[id] ?? id.replaceAll("-", "_") };
 }
+
+// What a word of the owner is about, the same for the gate and for the commands that write the
+// file of answers: a row of the decision ledger by its id, layer, kind and source (the value the
+// owner answered), not by its note or by how the machine holds it, so that a new version of the
+// plugin that writes the row's check again does not ask the owner again; a row of the structure
+// ledger by every key but the words.
+export const decisionOf = (row) =>
+  hashOf({ id: row?.id, layer: row?.layer, kind: row?.kind, source: row?.source });
+export const structureOf = (row) => hashOf(without(row ?? {}, "decided"));
 
 // Each word of the owner a repository holds at the five places, by its place. `read(file)` gives a
 // file's text or null; `names(folder)` the names of the files directly in a folder. A file that
@@ -146,7 +180,7 @@ export function ownerWords({ read, names }) {
     rows = [];
   }
   let pinned = null;
-  const core = () => (pinned ??= coreAnswers(read));
+  const core = () => (pinned ??= pinnedCore(read));
   for (const row of rows) {
     const note = String(row?.note ?? "");
     const stamped = STAMP.exec(note);
@@ -154,7 +188,7 @@ export function ownerWords({ read, names }) {
     put({
       where: `decision:${row.id}`,
       file: LEDGER,
-      of: hashOf(without(row, "note")),
+      of: decisionOf(row),
       answer: VERB_ANSWER[stamped[1]],
       said: stamped[4] ?? null,
       by: stamped[2],
@@ -221,7 +255,7 @@ export function ownerWords({ read, names }) {
       put({
         where: `structure:${row.entity}/${row.task}`,
         file,
-        of: hashOf(without(row, "decided")),
+        of: structureOf(row),
         answer: "keep",
         said: found[1],
         by: null,
@@ -229,11 +263,14 @@ export function ownerWords({ read, names }) {
       });
     }
   }
-  // The blueprint: who answered a choice, layer by layer.
+  // The blueprint: who answered a choice, layer by layer. A choice once inherited from a family the
+  // repository left names who settled it in the core (core --leave writes it): a copy of the core's
+  // word, judged against the core of that pin (see judgeAnswers).
   const blueprint = parsed(read(BLUEPRINT) ?? "null");
   for (const layer of Object.values(blueprint?.layers ?? {})) {
     for (const [key, said] of Object.entries(layer?.answered ?? {})) {
       if (!said || typeof said !== "object") continue;
+      const own = layer?.own?.[key];
       put({
         where: `blueprint:${key}`,
         file: BLUEPRINT,
@@ -242,19 +279,26 @@ export function ownerWords({ read, names }) {
         said: null,
         by: said.by ?? null,
         on: said.on ?? null,
+        copy:
+          own?.once === "inherited" && typeof own.pin === "string"
+            ? { kind: "left", pin: own.pin, settled: true }
+            : null,
       });
     }
   }
   return words;
 }
 
-// The same words, as a person said them: the answer, the words, who and when.
-const sameWords = (one, other) =>
+// The same words, as a person said them, about the same thing: what was answered (`of`), the
+// answer, the words, who and when. Words kept over a row or a question that changed under them are
+// not the same words: the owner answered something else.
+const sameSaying = (one, other) =>
   Boolean(other) &&
   one.answer === other.answer &&
   (one.said ?? null) === (other.said ?? null) &&
   (one.by ?? null) === (other.by ?? null) &&
   (one.on ?? null) === (other.on ?? null);
+const sameWords = (one, other) => sameSaying(one, other) && one.of === other.of;
 
 // The words of `after` that are not in `before`, or not the same there: what a branch, or a call of
 // a command, adds or changes.
@@ -323,8 +367,9 @@ const answerTexts = ({ read, names }) =>
 // What a word of the owner is, as the gate names it.
 const what = (word) => `${word.file} (${word.where})`;
 
-// Why a word does not match the newest answer for its place, or null.
-function mismatch(word, entries) {
+// Why a word does not match the newest answer for its place, or null. `before` is the word the main
+// branch has at the same place, if any.
+function mismatch(word, entries, before = null) {
   const latest = entries.at(-1);
   const matches = (entry) =>
     entry.of === word.of &&
@@ -335,6 +380,9 @@ function mismatch(word, entries) {
   if (latest && matches(latest)) return null;
   const how =
     "the owner's words come in only through decide --answers (or structure-record --said at the scope gate), which writes them and the file of answers; an agent never writes them";
+  if (!latest && sameSaying(word, before)) {
+    return `${what(word)}: this branch changes what the owner answered on the main branch (the row or the question), and keeps the owner's words over it: the owner answered something else; ask again with decide --ask, and the owner answers with decide --answers`;
+  }
   if (!latest) {
     return `${what(word)}: the owner's words this branch writes came through no file of ${ANSWERS_FOLDER}/: ${how}`;
   }
@@ -350,7 +398,10 @@ function mismatch(word, entries) {
 // What a branch does to the channel and to the owner's words, judged: `base` and `now` are readers
 // as for ownerWords, of the main branch where this branch left it and of the branch. Gives the
 // problems, one line each, and the places whose words this branch writes and no answer holds.
-export function judgeAnswers({ base, now }) {
+// `guided` is the branch where the repository meets the plugin: the blueprint's words are the
+// guide's, written in the session as the person answers, and are not judged (a gap the signed layer
+// is to close).
+export function judgeAnswers({ base, now, guided = false }) {
   const problems = [];
   const filesBase = answerTexts(base);
   const filesNow = answerTexts(now);
@@ -400,28 +451,46 @@ export function judgeAnswers({ base, now }) {
   const changed = changedWords(wordsBase, wordsNow);
   const unmatched = [];
   const judged = new Map();
-  // A row a family core marks, whose words the pinned core holds (or the mark itself), is the core's
-  // word, held by the check of the family core: it is not judged here.
-  for (const word of changed.filter((item) => !item.copy)) {
-    const why = mismatch(word, places.get(word.where) ?? []);
+  const judge = (word) => {
+    const why = mismatch(word, places.get(word.where) ?? [], wordsBase.get(word.where));
     judged.set(word.where, why);
     if (why) {
       problems.push(why);
       unmatched.push(word.where);
     }
-  }
-  // A row the guide writes from the blueprint carries a word of the blueprint: it stands where the
-  // blueprint holds the same person and day for a choice whose word stands.
-  const standing = [...wordsNow.values()].filter(
-    (word) => word.where.startsWith("blueprint:") && !judged.get(word.where),
+  };
+  // A row a family core marks, in a repository that pins that core, is the core's word, held by the
+  // check of the family core: it is not judged here. A row of a family left stands on the core the
+  // main branch pinned, or the branch pins (a core that retired the answer): where neither pins the
+  // core its mark names, the mark was written by hand.
+  // A choice of the blueprint once inherited stands where that core holds an answer of the same
+  // person and day: who settled it there.
+  const cores = new Map(
+    [pinnedCore(base.read), pinnedCore(now.read)]
+      .filter((core) => core.pin)
+      .map((core) => [core.pin, core]),
   );
-  for (const word of changed.filter((item) => item.copy === "blueprint")) {
-    if (standing.some((held) => held.by === word.by && held.on === word.on)) continue;
-    const why = mismatch(word, places.get(word.where) ?? []);
-    if (why) {
-      problems.push(why);
-      unmatched.push(word.where);
-    }
+  const settledThere = (word) =>
+    [...(cores.get(word.copy.pin)?.answers.values() ?? [])].some(
+      (answer) => answer?.by === word.by && answer?.on === word.on,
+    );
+  const copied = (word) =>
+    word.copy?.kind === "core" ||
+    (word.copy?.kind === "left" &&
+      cores.has(word.copy.pin) &&
+      (!word.copy.settled || settledThere(word)));
+  const guides = (word) => guided && word.where.startsWith("blueprint:");
+  for (const word of changed.filter((item) => !item.copy && !guides(item))) judge(word);
+  for (const word of changed.filter((item) => item.copy && item.copy.kind !== "blueprint")) {
+    if (!copied(word)) judge(word);
+  }
+  // A row the guide writes from the blueprint carries the word of its own choice there: it stands
+  // where the blueprint holds that choice's word, standing, with the same person and day. A word of
+  // another choice is no word for it.
+  for (const word of changed.filter((item) => item.copy?.kind === "blueprint")) {
+    const held = wordsNow.get(`blueprint:${word.copy.key}`);
+    if (held && !judged.get(held.where) && held.by === word.by && held.on === word.on) continue;
+    judge(word);
   }
   return { problems, unmatched };
 }
@@ -458,19 +527,68 @@ export function diskReader(root, pending = {}) {
 export function answersFileFor({ before, after, by, on, names }) {
   const words = changedWords(ownerWords(before), ownerWords(after));
   if (words.length === 0) return null;
-  const entries = words.map((word) => ({
-    where: word.where,
-    of: word.of,
-    answer: word.answer,
-    said: word.said ?? null,
-  }));
+  return answersFile(names, { by, on, words });
+}
+
+const entryOf = (word) => ({
+  where: word.where,
+  of: word.of,
+  answer: word.answer,
+  said: word.said ?? null,
+});
+// One file of answers with its mark, numbered after the files of its day that `names` lists and
+// the numbers of that day in `more`.
+function answersFile(names, { by, on, words }, more = []) {
   const taken = names(ANSWERS_FOLDER)
     .map((name) => NAME.exec(name))
     .filter((named) => named && named[1] === on)
-    .map((named) => Number(named[2]));
+    .map((named) => Number(named[2]))
+    .concat(more);
   const n = taken.length === 0 ? 1 : Math.max(...taken) + 1;
-  const data = { n, by, on, entries };
+  const data = { n, by, on, entries: words.map(entryOf) };
   return { file: `${ANSWERS_FOLDER}/${on}-${n}.json`, data: { ...data, mark: answersMark(data) } };
+}
+
+// The files of answers a command writes that carries out words the owner said elsewhere (the
+// change the owner kept, a reason given at core --settle, who settled each choice a repository
+// that leaves its family inherited): one file per person and day the words name, `by` and `on`
+// standing in where a place names neither. `before` and `after` as for answersFileFor. Gives a
+// list, empty where the call writes no word of the owner.
+export function answersFilesFor({ before, after, by = null, on = null }) {
+  const groups = new Map();
+  // A row that copies a word kept elsewhere (a family core, the blueprint) is judged where the word
+  // lives, and has no entry of its own.
+  for (const word of changedWords(ownerWords(before), ownerWords(after))) {
+    if (word.copy) continue;
+    const who = word.by ?? by;
+    const day = word.on ?? on;
+    if (!who || !isDay(day)) continue;
+    const key = `${who}\u0000${day}`;
+    groups.set(key, [...(groups.get(key) ?? []), word]);
+  }
+  const files = [];
+  for (const [key, words] of groups) {
+    const [who, day] = key.split("\u0000");
+    const more = files.filter((file) => file.data.on === day).map((file) => file.data.n);
+    files.push(answersFile(before.names, { by: who, on: day, words }, more));
+  }
+  return files;
+}
+
+// The files a command writes, with the files of answers for the owner's words they carry: `writes`
+// maps each file to its text (null where it is taken away), as writeFiles takes it.
+export function withAnswersFiles(root, writes, { by = null, on = null } = {}) {
+  const files = answersFilesFor({
+    before: diskReader(root),
+    after: diskReader(root, writes),
+    by,
+    on,
+  });
+  const width = lineWidth(root);
+  return {
+    ...writes,
+    ...Object.fromEntries(files.map((file) => [file.file, renderJson(file.data, width)])),
+  };
 }
 
 // What the channel holds in a repository on disk, for the status: how many times the owner answered

@@ -233,7 +233,7 @@ test("the first setup branch is read: questions outside the waiting list, and th
     "setup\n\nCó mở lại được không, chờ chủ kho quyết",
   );
   assert.match(sheet(dir) ?? "", /chờ chủ kho quyết/);
-  git(dir, "commit", "--quiet", "--amend", "--message", "setup");
+  git(dir, "commit", "--quiet", "--amend", "--allow-empty", "--message", "setup");
   put(dir, LEDGER, withNote(`confirmed by Owner on ${DAY}`)(read(dir, LEDGER)));
   assert.match(sheet(dir) ?? "", /decision:terms/);
 });

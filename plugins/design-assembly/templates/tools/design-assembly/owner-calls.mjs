@@ -458,8 +458,9 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
   };
   const baseLedger = atBase(ledger);
   // No ledger at the base: this branch is where the repository meets the plugin, in the guide or
-  // while adopting, with the person who answers. Nothing it writes is compared.
-  if (baseLedger === null) return unborn(base, main);
+  // while adopting, with the person who answers. Nothing it writes is compared but the owner's words
+  // and the questions to the owner (spec 0031): see firstSetup.
+  if (baseLedger === null) return firstSetup({ root, git, base, main, atBase });
   const was = new Map(rowsAt(baseLedger).map((row) => [String(row.id), row]));
   const judgments = rowsAt(read(ledger))
     .filter((row) => row.kind === "judgment")
@@ -498,13 +499,8 @@ function compare({ root, git, base, main, pages, stylesheet, ledger, atBase }) {
   const screens = screensTouched({ root, git, base });
   if (screens.problem) return { problem: screens.problem };
   const waitedBefore = waitingBefore({ root, git, base, atBase });
-  // The files this branch writes, committed or not, new ones included.
-  const diffed = git("diff", "--name-only", "-z", base);
-  const untracked = git("ls-files", "--others", "--exclude-standard", "-z");
-  if (diffed.status !== 0) return { problem: `git could not compare the files with ${base}` };
-  const sourcesChanged = [
-    ...new Set([...diffed.stdout.split("\0"), ...(untracked.stdout ?? "").split("\0")]),
-  ].filter(Boolean);
+  const sourcesChanged = filesChanged(git, base);
+  if (!Array.isArray(sourcesChanged)) return sourcesChanged;
 
   // The owner's words this branch adds or changes, each against the channel of answers (spec 0031,
   // mechanism 2), and the questions to the owner it writes outside the waiting list, on a branch
@@ -565,6 +561,36 @@ function baseReader(git, base, atBase) {
         .map((file) => path.posix.basename(file))
         .sort();
     },
+  };
+}
+
+// The files this branch writes, committed or not, new ones included; or { problem }.
+function filesChanged(git, base) {
+  const diffed = git("diff", "--name-only", "-z", base);
+  const untracked = git("ls-files", "--others", "--exclude-standard", "-z");
+  if (diffed.status !== 0) return { problem: `git could not compare the files with ${base}` };
+  return [
+    ...new Set([...diffed.stdout.split("\0"), ...(untracked.stdout ?? "").split("\0")]),
+  ].filter(Boolean);
+}
+
+// The branch where the repository meets the plugin, the main branch with no decision ledger: the
+// guide or the adoption runs there with the person who answers, so nothing it writes is compared
+// (unborn), but the owner's words that came through no answer and the questions to the owner written
+// outside the waiting list are read as on any branch that runs the setup. The blueprint's words are
+// the guide's, written as the person answers in the session (the guide's first step writes them by
+// hand): they are not judged, and a row the guide writes from the blueprint stands on them.
+function firstSetup({ root, git, base, main, atBase }) {
+  const changed = filesChanged(git, base);
+  if (!Array.isArray(changed)) return changed;
+  return {
+    ...unborn(base, main),
+    answers: judgeAnswers({
+      base: baseReader(git, base, atBase),
+      now: diskReader(root),
+      guided: true,
+    }),
+    questions: branchQuestions({ root, git, base, atBase, changed }),
   };
 }
 
@@ -1468,7 +1494,7 @@ export function branchNotes(branch) {
     : [
         branch.base === null
           ? "no commit yet: the repository starts here, so what it adds is not compared"
-          : "the main branch has no decision ledger: this branch is where the repository meets the plugin, so what it adds is not compared",
+          : "the main branch has no decision ledger: this branch is where the repository meets the plugin, so what it adds is not compared, but for the owner's words and the questions to the owner",
       ];
   return born;
 }

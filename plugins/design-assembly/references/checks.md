@@ -1096,23 +1096,34 @@ or `origin/master`, the first git knows), with what is not committed yet.
   `decided` words of a row of the structure ledger, and an `answered` choice of
   `design/blueprint.json`. Each enters only through `decide --answers` or, at the scope gate,
   `structure-record --said`, which write it there and write with it one file of answers,
-  `design/answers/<day>-<n>.json` (see `contract.md`, "Not a ledger: the owner's answers"). Words a
-  branch adds or changes at one of the five places (their answer, words, person or day differ from
-  the base) fail unless the newest entry for that place, by day and then by number, in a file
-  whose mark is right, holds the same answer, words and day, the same person where the place names
-  one, and is about the same thing (`of`): the question or the row as it now reads. The failure
-  names the file and the place, and says the words come in only through those two commands. A file
+  `design/answers/<day>-<n>.json` (see `contract.md`, "Not a ledger: the owner's answers"); two
+  commands that carry out words the owner said elsewhere write such a file too: `change` once the
+  owner kept a change, and `core --settle` where a reason closes a question. Words a branch adds or
+  changes at one of the five places (their answer, words, person or day differ from the base, or
+  what they are about does: a row of the decision ledger by its id, layer, kind and source, a row
+  of the structure ledger by every key but its words, a question by its mark, a choice of the
+  blueprint by its value) fail unless the newest entry for that place, by day and then by number,
+  in a file whose mark is right, holds the same answer, words and day, the same person where the
+  place names one, and is about the same thing (`of`). Words the base has, kept over a row or a
+  question the branch changes under them, fail too, and say to ask again. The failure names the
+  file and the place, and says the words come in only through those commands. A file
   of answers the base has may not be changed or taken away; a new one needs its mark and a name
   that says its day and number; two files of one day and number fail, since which is newer cannot
   be told. Words the base has stand as they are and are never asked again: a repository that had
-  the owner's words before the channel stays green. Two kinds of row are copies of words that stand
-  elsewhere and are not judged as new words: a row the guide writes from the blueprint (`answered
-by NAME on DAY`, no words, its source the blueprint) stands where the blueprint holds a choice
-  answered by the same person on the same day whose words stand; a row a family core marks, whose
-  `answered by NAME on DAY` is the pinned core's answer (read through the pin's hash) or the mark's
-  own, or a row of a family the repository left, is held by the check of the family core. What is
-  not caught: an agent that runs `decide --answers` itself, under the owner's name, and an agent
-  that computes a file's mark by hand or changes the repository's copy of the tool (limits
+  the owner's words before the channel stays green. Three kinds of word are copies of words that
+  stand elsewhere and are not judged as new words. A row the guide writes from the blueprint
+  (`answered by NAME on DAY`, no words, its source starting with `design/blueprint.json`) stands
+  where the blueprint holds the word of that row's own choice (`source-color` is `source_color`,
+  `typeface` is `text_font`), standing, by the same person on the same day; the word of another
+  choice is no word for it. A row a family core marks stands only in a repository that pins that
+  same core (its pin is the one the mark names), where `answered by NAME on DAY` is the pinned
+  core's answer (read through the pin's hash) or the mark's own; it is held by the check of the
+  family core. A row of a family the repository left, and a choice of the blueprint once inherited
+  from it (`core --leave` names who settled it), stand only where the main branch or the branch
+  pins the core whose pin the mark names (for the choice, where that core holds an answer by the
+  same person on the same day). A family mark in a repository that pins no such core is no copy.
+  What is not caught: an agent that runs `decide --answers` itself, under the owner's name, and an
+  agent that computes a file's mark by hand or changes the repository's copy of the tool (limits
   `decide-cannot-tell-who-wrote-the-answers`, `decision-sheet-trusts-the-note`).
 - **`decision-sheet`: a question to the owner is asked in the waiting list only** (spec 0031). On a
   branch that builds a screen or sets the repository up (it adds or changes a row of the ledger of
@@ -1124,11 +1135,15 @@ by NAME on DAY`, no words, its source the blueprint) stands where the blueprint 
   with `--chosen`. A sentence the file had at the base is not read again, even where the branch
   changes other words of its line. The detector is `asksOwnerIn` of `waiting.mjs`, reading text: it
   takes a sentence that asks the owner, the repository's owner or the warehouse owner to decide,
-  confirm or answer, or that waits on them, and leaves a sentence that only names them or a state
+  confirm or answer, or that waits on them (up to two words between: «chờ chủ kho xem rồi chốt»;
+  the owner named first: «Chủ kho cần quyết việc này»), and leaves a sentence that only names them or a state
   of approval («Bản nháp, chờ chủ repo duyệt», "to be confirmed"); in the message of a commit a line
-  that ends with a question mark is a question too. It reads no file under `tools/design-assembly/`,
-  `design/`, `.claude/rules/` or `plugins/design-assembly/`, nor `docs/`, `_acceptance/` or other
-  pages of the wiki. Status counts what the main branch already holds, and never fails on it.
+  that ends with a question mark is a question too. A comment is read in a file of JavaScript,
+  TypeScript, CSS and its dialects, Vue, Svelte, Astro, Go, Java, Kotlin, Swift, Rust, PHP, C, C++,
+  C#, Scala and Dart (`//` and `/* */`), Python, Ruby and the shells (`#`), and HTML (`<!-- -->`).
+  It reads no file under `tools/design-assembly/`, `design/`, `.claude/rules/` or
+  `plugins/design-assembly/`, nor any under a folder `docs/`, `_acceptance/` or `.acceptance-runs/`
+  (a `docs/wiki/entities/` page included), nor other pages of the wiki. Status counts what the main branch already holds, and never fails on it.
 - **`owner-calls`: the wall.** It fails on a page under `design/patterns` that the branch adds,
   on a root colour line (the last `--primary` of a top-level `:root` block of the stylesheet, as
   written) that differs from the base, on a logo row of `design/sources/` that the branch adds
@@ -1159,8 +1174,10 @@ by NAME on DAY`, no words, its source the blueprint) stands where the blueprint 
   its own ledger only, never a file of a delivery loop.
 - **What is not compared.** Outside git, nothing: both pass, and the gate prints that it did not
   compare. A branch whose base has no decision ledger is where the repository meets the plugin,
-  with the person, in the guide or while adopting: nothing it writes is compared, and nor is
-  anything in a repository with no commit yet. Git that is
+  with the person, in the guide or while adopting: nothing it writes is compared but the owner's
+  words and the questions to the owner, read as above, the words of the blueprint left out (the
+  guide writes them in the session as the person answers); nothing is compared in a repository
+  with no commit yet. Git that is
   there and cannot name a main branch fails both, rather than let a new kind of screen through
   unseen. A shallow checkout, as continuous integration makes one, fetches what it lacks from the
   remote named `origin`: the main branch (`main`, else `master`, or the one named; never the branch

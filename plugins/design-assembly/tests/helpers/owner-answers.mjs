@@ -6,7 +6,7 @@
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { answersMark, hashOf } from "../../templates/tools/design-assembly/answers.mjs";
+import { answersMark, decisionOf } from "../../templates/tools/design-assembly/answers.mjs";
 import { filedMark } from "../../templates/tools/design-assembly/waiting.mjs";
 
 const FOLDER = "design/answers";
@@ -32,11 +32,13 @@ export function answered(dir, { by, on, entries }) {
 }
 
 // The entry of a file of answers for a row of the decision ledger the owner kept, refused or
-// answered in words: what it is about is the row but its note.
-export const decisionEntry = (row, answer, said = null) => {
-  const about = Object.fromEntries(Object.entries(row).filter(([key]) => key !== "note"));
-  return { where: `decision:${row.id}`, of: hashOf(about), answer, said };
-};
+// answered in words: what it is about is the row's id, layer, kind and source, as the gate reads it.
+export const decisionEntry = (row, answer, said = null) => ({
+  where: `decision:${row.id}`,
+  of: decisionOf(row),
+  answer,
+  said,
+});
 
 // Writes the file of answers for the answered questions `rows` (each as its file holds it), one file
 // per person and day. Gives the files written.

@@ -5,6 +5,7 @@ links:
   - wiki/specs/0031-the-owners-words-go-through-their-channels.md
   - wiki/decisions/0177-a-question-goes-through-decide-and-every-screen-follows-one-rule.md
   - docs/trials/item-28-2-tests-red-run.txt
+  - docs/trials/item-28-2-review-tests-red-run.txt
 sources:
   - plugins/design-assembly/templates/tools/design-assembly/answers.mjs
   - plugins/design-assembly/templates/tools/design-assembly/questions.mjs
@@ -16,6 +17,10 @@ sources:
   - plugins/design-assembly/scripts/answers-status.mjs
   - plugins/design-assembly/tests/test-owner-answers-channel.mjs
   - plugins/design-assembly/tests/test-questions-in-one-channel.mjs
+  - plugins/design-assembly/tests/test-owner-answers-holes.mjs
+  - plugins/design-assembly/scripts/change.mjs
+  - plugins/design-assembly/scripts/core-join.mjs
+  - plugins/design-assembly/scripts/core-leave.mjs
   - "chủ repo, 2026-12-07: «Duyệt», đề bài 0031 (PR 307)"
 ---
 
@@ -50,13 +55,15 @@ khớp không mở tường cho kiểu màn mới.
 
 Bốn điều máy chọn khi dựng, khai ra ở đây (anh gạch được):
 
-- Lời được nhận diện bằng bộ bốn (lời, người, ngày, loại đáp), không bằng `of`: một bản nâng viết lại khoá của dòng sổ thì
-  `of` đổi mà lời không đổi, nên lời cũ không thành đỏ.
-- Dòng sổ quyết định mà hướng dẫn (`apply`) chép từ bản thiết kế («answered by X on D», nguồn là bản thiết kế, không lời) là
-  bản chép của lời ở bản thiết kế: nó đứng khi bản thiết kế có lời đã khớp cùng người và ngày.
-- Dòng sổ quyết định mà `core --join` hay `core --leave` viết («answered by X on D» trên dòng có dấu lõi họ, hay dòng của họ
-  đã rời) là lời của lõi họ, không phải lời mới của anh: nó không bị phần lời đáp xét khi người và ngày khớp lời ở lõi đã ghim
-  (đọc qua mã băm của ghim) hay ở chính dấu lõi; phần kiểm lõi họ vẫn giữ nó như trước. Năm chỗ của đề bài không kể lối này.
+- Lời được nhận diện bằng bộ bốn (lời, người, ngày, loại đáp) cùng `of`, điều lời ấy đáp (sửa sau lượt soát, xem dưới). Để
+  một bản nâng viết lại cách máy giữ dòng mà không hỏi lại anh, `of` của dòng sổ quyết định chỉ băm `id`, `layer`, `kind`,
+  `source` (giá trị anh đáp), không băm `check` hay ghi chú.
+- Dòng sổ quyết định mà hướng dẫn (`apply`) chép từ bản thiết kế («answered by X on D», nguồn bắt đầu bằng
+  `design/blueprint.json`, không lời) là bản chép của lời ở chính lựa chọn của dòng ấy trong bản thiết kế (`source-color` là
+  `source_color`, `typeface` là `text_font`): nó đứng khi lời ấy đứng, cùng người và ngày.
+- Dòng sổ quyết định mà `core --join` viết (dấu lõi họ) là lời của lõi họ, không phải lời mới của anh: nó đứng chỉ ở repo ghim
+  đúng lõi mà dấu nêu, khi người và ngày khớp lời ở lõi đã ghim (đọc qua mã băm của ghim) hay ở chính dấu lõi. Dòng và lựa chọn
+  của họ đã rời (`core --leave`) đứng chỉ khi nhánh gốc hay nhánh ghim lõi mà dấu nêu. Năm chỗ của đề bài không kể lối này.
 - Tệp tên `<ngày>-01.json` vẫn đọc như số 1, nên hai tệp cùng ngày và số bị bắt là đỏ, không bị bỏ qua vì tên.
 
 **Một kênh câu hỏi** (cơ chế 5). Phần thứ hai của `decision-sheet`, chỉ trên nhánh dựng màn hay thiết lập (thêm hay đổi
@@ -87,6 +94,30 @@ lời commit (tối đa 5000 commit gần nhất, không luật dấu hỏi: đ�
 
 Không câu nào ở bốn chỗ trên tệp của năm repo; lời commit ở nhánh gốc chỉ được đếm. Một câu bắt nhầm ở kho này là câu tả
 chính bộ dò; nó chỉ đỏ nếu nằm trên commit của một nhánh dựng màn.
+
+### Sau lượt soát độc lập (BLOCK, PR 309)
+
+Lượt soát tìm bốn lỗ; mỗi lỗ có bài kiểm đỏ trước ([lượt đỏ](../../docs/trials/item-28-2-review-tests-red-run.txt)), rồi
+mới sửa:
+
+- **Bản chép tự miễn thành lối lách.** Dòng mới nguồn «blueprint» mượn ngày của lời một lựa chọn khác, hay dấu lõi họ giả ở
+  repo không họ, từng xanh. Nay bản chép bản thiết kế gắn đúng một lựa chọn; dấu lõi họ chỉ miễn ở repo ghim đúng lõi ấy.
+- **Lời cũ đứng trên dòng đã đổi.** Nhánh đổi `source` của dòng anh đã xác nhận ở nhánh gốc, hay thêm `pattern: board` vào
+  dòng sổ cấu trúc đã quyết, từng xanh và mở tường. Nay lời đổi khi `of` đổi, cùng một mã tính cả hai phía, và cổng nói hỏi lại.
+- **Lệnh mang lời anh viết ngoài kênh.** `change` (khi anh đã giữ thay đổi) và `core --settle` (lý do đóng câu hỏi) nay ghi
+  tệp lời đáp, mỗi người và ngày một tệp. `core --leave` không ghi tệp: người đã chốt lựa chọn thừa kế là lời của lõi, đứng
+  trên lõi nhánh gốc đã ghim, để repo đã rời vẫn in như repo song sinh chưa từng vào họ.
+- **Nhánh thiết lập đầu tiên không được đọc.** Nay nhánh có nhánh gốc chưa có sổ quyết định vẫn đọc lời chủ repo và câu
+  hỏi ngoài hàng chờ; chỉ lời ở bản thiết kế không bị xét, vì bước đầu của hướng dẫn viết tay khi anh trả lời trong phiên.
+- Bộ dò bắt thêm «Chủ kho cần quyết việc này», «chờ chủ kho xem rồi chốt», đọc chú thích của Go, Java, Kotlin, Swift, Rust,
+  PHP, C, C++, C#, Scala, Dart và HTML, và bỏ mọi thư mục `docs/` (kể cả `docs/wiki/entities/`), `_acceptance/`,
+  `.acceptance-runs/`.
+
+Những bản chép còn được miễn được kể ở năm dòng giới hạn mức nặng, vẫn mở.
+
+Cái giá của luật lõi đã ghim: một nhánh vừa vào họ vừa rời họ mà nhánh gốc chưa ghim lõi thì đỏ ở dòng mang dấu họ, vì không
+còn lõi nào giữ lời ấy; anh đáp lại qua `decide`. Bài `test-core-blocks.mjs` («after leaving, the gate … is green») nay ghi
+việc vào họ lên nhánh gốc trước khi rẽ nhánh.
 
 ## Consequences
 

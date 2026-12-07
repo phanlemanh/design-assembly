@@ -632,7 +632,7 @@ test("the guide on a repository that left: the choices it inherited stay a perso
   assert.equal(back.own.type_scale.once, "changed");
 });
 
-test("leaving on a branch: who settled each inherited choice comes with its file of answers, and the gate stays green", () => {
+test("leaving on a branch: who settled each inherited choice stands on the core the main branch pinned, and the gate stays green", () => {
   const dir = floor();
   const place = coreFolder();
   const list = listIn();
@@ -656,12 +656,21 @@ test("leaving on a branch: who settled each inherited choice comes with its file
     by: OWNER,
     on: BUILT_ON,
   });
-  assert.ok(existsSync(path.join(dir, "design/answers")), "no file of design/answers");
   spawnSync(execPath, [path.join(dir, "tools/design-assembly/exports.mjs"), "--write"], {
     cwd: dir,
   });
   const checked = gate(dir);
   assert.doesNotMatch(checked.stderr, /decision-sheet/, checked.stderr);
+  // A choice marked as once inherited from a core neither branch pinned is no copy: written by hand.
+  const forged = read(dir, BLUEPRINT);
+  const context = forged.layers.context;
+  context.answered = { ...context.answered, product_type: { by: OWNER, on: BUILT_ON } };
+  context.own = {
+    ...context.own,
+    product_type: { since: LEFT_ON, by: MEMBER, why: WHY, once: "inherited", pin: "0123456789ab" },
+  };
+  put(dir, BLUEPRINT, json(forged));
+  assert.match(gate(dir).stderr, /blueprint:product_type/);
 });
 
 // ---- exceptions, changed defaults, rows the join added, questions ---------------------------------
