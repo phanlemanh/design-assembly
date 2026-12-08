@@ -30,7 +30,8 @@ Máy chọn rồi khai, chủ repo gạch được:
 - việc một phần mà mục 29.1 không xếp được thì chờ chủ repo quyết lúc duyệt đề bài 29.2, máy không tự chuyển nó đi;
 - đánh giá rằng phần còn lại của ba dòng gác chưa thấy ở ca đã đo nào: máy chưa đọc lại bốn lượt đo để kiểm.
 
-Trang này không đóng giai đoạn 28: việc ấy chờ lời đóng của chủ repo.
+Trang này không đóng giai đoạn 28: việc ấy chờ lời đóng của chủ repo. Chủ repo nói lời ấy cùng ngày («Đóng giai đoạn 28»,
+đáp câu «Đóng giai đoạn 28?»); ngày và bằng chứng ở ô `closed` của giai đoạn 28 trong `docs/plan/plan.json`.
 
 ## Context
 
@@ -41,8 +42,8 @@ dòng, mỗi dòng bằng bài kiểm ở `plugins/design-assembly/tests/test-an
 quả: hai dòng đóng, sáu dòng còn mở.
 
 Sáu dòng còn mở không cùng một kiểu. Hai dòng chỉ sửa trọn được khi đổi hợp đồng. Một dòng đã thử sửa và bản sửa thêm một
-lời báo sai mới, nên bị gỡ. Ba dòng còn lại đã thu hẹp, và sổ giới hạn không ghi lượt thử nào làm nguồn của chúng (ô `where` của ba dòng không có
-`trials`).
+lời báo sai mới, nên bị gỡ. Ba dòng còn lại đã thu hẹp và không cần đổi hợp đồng. Ô `where` của sổ giới hạn không giúp tách hai nhóm: nó kê các bản
+ghi nói về giới hạn, không kê nơi giới hạn được thấy, và không dòng nào trong sáu dòng có `trials`.
 
 ## Decision
 
@@ -79,6 +80,13 @@ Mục 28.3 tính là xong ở mức PR 316 đạt. Sáu phần còn mở không 
   Hôm nay nó in hai dòng `closed`, ba dòng `[29]` và ba dòng `[30]`; một dòng in `[]` là một dòng mở mà kế hoạch không có
   chỗ cho.
 
+  Lệnh ấy chỉ cho thấy phần sau của câu. Phần trước, dòng nào đóng, thu hẹp hay để nguyên có lý do, nằm ở ô `status` và
+  `note` của mỗi dòng trong `limits.json`, và các bài của `plugins/design-assembly/tests/test-answered-rows-kept.mjs` giữ
+  điều ấy. Vế cuối, bốn dòng gác của quyết định 0190, được lệnh thứ hai cho thấy: nó in với mỗi dòng giai đoạn của mục gác
+  lại kê dòng ấy và mục ấy có nói «Mở lại khi» không; hôm nay cả bốn in `[(30, True)]`:
+
+  `python3 -I -c 'import json;ids=["guide-skips-record-question","decide-item-refusal-misnames-the-cause","decide-lists-inherited-answers-as-refused","decide-ask-needs-a-recommendation-for-the-owners-words"];P=json.load(open("docs/plan/plan.json"))["parked"];print({i:[(e["stage"],"Mở lại khi" in e["why_not_now"]) for e in P if i in e["what"]] for i in ids})'`
+
 - **Sổ giới hạn không đổi.** Sáu dòng vẫn `open` ở `limits.json`, với ghi chú nói đúng điều còn chưa giữ; plugin không đổi
   phiên bản.
 
@@ -88,7 +96,7 @@ Mục 28.3 tính là xong ở mức PR 316 đạt. Sáu phần còn mở không 
 - Đề bài 29.2 rộng thêm ba phần, hai trong đó chạm hợp đồng. Phần nào mục 29.1 không xếp được vào ba loại điều lệch thì
   chờ chủ repo quyết lúc duyệt đề bài 29.2.
 - Giai đoạn 28 đóng trong khi còn lời báo sai về lời chủ repo: một lời bác trên tờ quyết vẫn không đổi gì trong kho và
-  không báo cáo nào nói điều ấy cho tới giai đoạn 29.
+  không báo cáo nào nói điều ấy cho tới khi dòng ấy được sửa.
 - Khuyến nghị này sai khi chủ repo cần giai đoạn 28 chỉ đóng lúc không còn lời báo sai nào về lời mình, hay khi trong dùng
   thật chủ repo hay bác khuyến nghị trên tờ quyết và cần kho đổi theo ngay. Khi ấy dòng
   `decide-records-a-refusal-and-changes-nothing` nên được sửa trước, không chờ mục 29.1.
