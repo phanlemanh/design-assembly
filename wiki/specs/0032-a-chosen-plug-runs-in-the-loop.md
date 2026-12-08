@@ -45,6 +45,7 @@ sources:
   - "chủ repo, 2026-12-07: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?»"
   - "phiên chỉ đọc ở kho delivery-loop, 2026-12-08, kit 3.6.0 ở commit 52356fb7e: đối chiếu trang đề nghị với mã của kit; ghi chú của phiên ấy nằm ngoài kho, tóm ở quyết định 0193"
   - "chủ repo, 2026-12-08: «Sửa cả hai», đáp câu «Sửa trang đề nghị và soạn bản sửa đề bài 0032 theo lời kit?»"
+  - "chủ repo, 2026-12-08: «Duyệt, gộp khi xanh», đáp câu «Duyệt bản sửa đề bài 0032 theo quyết định 0193?»"
 ---
 
 # 0032 Phích đã chọn chạy trong vòng
@@ -53,8 +54,8 @@ Máy viết ngày 2026-12-07, ngoài kế hoạch, theo lời chủ repo «Viế
 
 **Sửa ngày 2026-12-08 sau khi phiên của kit đọc trang đề nghị** ([quyết định
 0193](../decisions/0193-after-the-kit-read-the-proposal-spec-0032-is-amended.md)): mắt nhìn trước commit được chấm, lời
-đáp cho vòng nói thêm, kit dựng sau plugin. Mỗi chỗ đổi mang dấu «sửa 0193». **Bản sửa chờ anh duyệt**; tới lúc ấy mục
-29.5 không dựng phần nào mang dấu ấy.
+đáp cho vòng nói thêm, kit dựng sau plugin. Mỗi chỗ đổi mang dấu «sửa 0193». **Anh duyệt bản sửa ngày
+2026-12-08** («Duyệt, gộp khi xanh»); mục 29.5 dựng theo đề bài đã sửa.
 
 ## Intent
 
@@ -345,9 +346,9 @@ Ba câu, mỗi câu có khuyến nghị đứng đầu. Một lời «Theo khuy�
 - **2a.** Phần dựng thành mục 29.5 của giai đoạn 29, bắt đầu được sau mục 29.1; bước 1 làm ngay, ngoài kế hoạch.
 - **3a.** Lời «tôi muốn đưa /design:ux-copy vào kiểm tra khi các màn» là lời nêu tên `ux-copy` ở ổ «chữ» cho mọi repo; nó được ghi vào tệp phích cùng PR với bước 1.
 
-### Bản sửa ngày 2026-12-08, chờ anh
+### Bản sửa ngày 2026-12-08, anh đã duyệt
 
-Một câu: **duyệt bản sửa theo [quyết định
-0193](../decisions/0193-after-the-kit-read-the-proposal-spec-0032-is-amended.md)?** Khuyến nghị: duyệt. Sai nếu anh muốn
-kit, không phải plugin, tính màn nào cần mắt nhìn (tiêu chí 14), hay không muốn câu của trang luật đổi ở repo đã chọn
-phích (M9).
+Câu đã hỏi: duyệt bản sửa theo [quyết định
+0193](../decisions/0193-after-the-kit-read-the-proposal-spec-0032-is-amended.md)? Anh đáp ngày 2026-12-08: «Duyệt, gộp
+khi xanh». Vậy plugin, không phải kit, tính màn nào cần mắt nhìn (tiêu chí 14), và câu của trang luật đổi ở repo đã chọn
+phích khi nâng bản (M9).

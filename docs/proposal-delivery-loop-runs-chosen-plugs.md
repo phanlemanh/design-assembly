@@ -170,7 +170,7 @@ Bản một của trang này gợi ý tiền lệ đầu; bản hai không gợi
 
 ## Thứ tự
 
-1. Chủ repo duyệt bản sửa đề bài 0032 (quyết định 0193).
+1. Chủ repo duyệt bản sửa đề bài 0032 (quyết định 0193). Đã xong ngày 2026-12-08: «Duyệt, gộp khi xanh».
 2. Kho này dựng mục 29.5 (sau mục 29.1 của kế hoạch), chốt hình ở `contract.md` và sửa trang này theo.
 3. Lượt đo của tiêu chí 12, ở kho này, trên một bản sao của onehub-inventory có chọn `ux-copy` ở ổ chữ. Nó ghi: người
    dựng của vòng có nhận dòng phích không (kể cả người dựng chỉ sửa chữ), mắt có chạy không, phát hiện đi đâu, lệnh kiểm

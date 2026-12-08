@@ -16,16 +16,17 @@ sources:
   - plugins/design-assembly/references/plugs/ux-copy.json
   - "phiên chỉ đọc ở kho delivery-loop, 2026-12-08, kit 3.6.0 ở commit 52356fb7e: ghi chú kit-doc-trang-de-nghi-phich-2026-12-08.md của phiên ấy, nằm ngoài kho"
   - "kho này kiểm lại ngày 2026-12-08 các chỗ phiên của kit trích ở kit: thuoc-vat.mjs dòng 408 đến 414, acceptance-verify.js dòng 224 đến 227, SKILL.md của feature-loop dòng 341, 447 và 475, gate-card.js dòng 924, tests/scripts/fixtures/so-man/nguon.json"
-  - "chủ repo, 2026-12-08: «Viết trang đề nghị cho kit ngay bây giờ», «Mở phiên ở kit», «Sửa cả hai» (đáp câu «Sửa trang đề nghị và soạn bản sửa đề bài 0032 theo lời kit?»)"
+  - "chủ repo, 2026-12-08: «Viết trang đề nghị cho kit ngay bây giờ», «Mở phiên ở kit», «Sửa cả hai» (đáp câu «Sửa trang đề nghị và soạn bản sửa đề bài 0032 theo lời kit?»), «Duyệt, gộp khi xanh» (đáp câu «Duyệt bản sửa đề bài 0032 theo quyết định 0193?»)"
 ---
 
 # 0193 Sau khi phiên của kit đọc trang đề nghị, đề bài 0032 được sửa
 
 ## Status
 
-Máy đề xuất, 2026-12-08, theo lời anh «Sửa cả hai». **Chờ anh duyệt**: trang này đổi lời của một đề bài anh đã duyệt
-([0032](../specs/0032-a-chosen-plug-runs-in-the-loop.md)), nên PR mang nó không gộp khi anh chưa nói. Tới lúc ấy, mục 29.5
-không dựng phần nào đề bài đánh dấu «sửa 0193».
+Accepted, 2026-12-08. Máy đề xuất theo lời anh «Sửa cả hai»; anh duyệt cùng ngày: «Duyệt, gộp khi xanh», đáp câu
+«Duyệt bản sửa đề bài 0032 theo quyết định 0193?». Trang này đổi lời của một đề bài anh đã duyệt
+([0032](../specs/0032-a-chosen-plug-runs-in-the-loop.md)); từ lời duyệt ấy, mục 29.5 dựng theo đề bài đã sửa, kể cả các
+chỗ mang dấu «sửa 0193».
 
 Việc ở kho của kit (nhận hay không nhận, lúc nào) không nằm ở trang này: đó là lời anh ở phiên của kho ấy.
 
