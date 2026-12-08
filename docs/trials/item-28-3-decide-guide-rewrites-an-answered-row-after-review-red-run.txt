@@ -1,0 +1,86 @@
+✖ the guide run again keeps what the owner answered in its row: the name, the day and the words stay, nothing is asked again, and the gate reads the same words (3594.778042ms)
+✖ an answer is not carried onto a value the owner never saw: the value changed by hand in the blueprint, the kept row says no name and the refused one is asked again (3218.980375ms)
+✖ an answer is carried only where an answer of the owner holds it: words written by hand on a branch are not, and words the main branch has from before the channel are (2354.844959ms)
+✖ an answer is kept only on the very row it was given to (0.937959ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9419.5475
+
+✖ failing tests:
+
+test at tests/test-answered-rows-kept.mjs:144:1
+✖ the guide run again keeps what the owner answered in its row: the name, the day and the words stay, nothing is asked again, and the gate reads the same words (3594.778042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '"proposed by the guide; confirmed by Owner Of The Sample on 2026-12-06"',
+  +   '"proposed by the guide; refused by Owner Of The Sample on 2026-12-06: Use our brand green"',
+  +   '"proposed by the guide; answered by Owner Of The Sample on 2026-12-06: AAA please"'
+  -   '"proposed by the guide; about product_type application; confirmed by Owner Of The Sample on 2026-12-06"',
+  -   '"proposed by the guide; about source_color #0246ff; refused by Owner Of The Sample on 2026-12-06: Use our brand green"',
+  -   '"proposed by the guide; about conformance_level AA; answered by Owner Of The Sample on 2026-12-06: AAA please"'
+    ]
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:149:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '"proposed by the guide; confirmed by Owner Of The Sample on 2026-12-06"', '"proposed by the guide; refused by Owner Of The Sample on 2026-12-06: Use our brand green"', '"proposed by the guide; answered by Owner Of The Sample on 2026-12-06: AAA please"' ],
+    expected: [ '"proposed by the guide; about product_type application; confirmed by Owner Of The Sample on 2026-12-06"', '"proposed by the guide; about source_color #0246ff; refused by Owner Of The Sample on 2026-12-06: Use our brand green"', '"proposed by the guide; about conformance_level AA; answered by Owner Of The Sample on 2026-12-06: AAA please"' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-answered-rows-kept.mjs:176:1
+✖ an answer is not carried onto a value the owner never saw: the value changed by hand in the blueprint, the kept row says no name and the refused one is asked again (3218.980375ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /Owner Of The Sample/. Input:
+  
+  '"proposed by the guide; confirmed by Owner Of The Sample on 2026-12-06"'
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:184:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '"proposed by the guide; confirmed by Owner Of The Sample on 2026-12-06"',
+    expected: /Owner Of The Sample/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tests/test-answered-rows-kept.mjs:197:1
+✖ an answer is carried only where an answer of the owner holds it: words written by hand on a branch are not, and words the main branch has from before the channel are (2354.844959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '"proposed by the guide; refused by Owner Of The Sample on 2026-12-06: Another face"'
+  - '"proposed by the guide; a person has not confirmed it"'
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:207:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '"proposed by the guide; refused by Owner Of The Sample on 2026-12-06: Another face"',
+    expected: '"proposed by the guide; a person has not confirmed it"',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-answered-rows-kept.mjs:235:1
+✖ an answer is kept only on the very row it was given to (0.937959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'proposed by the guide; refused by Owner Of The Sample on 2026-12-06: Use our brand green'
+  - 'proposed by the guide; a person has not confirmed it'
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:293:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'proposed by the guide; refused by Owner Of The Sample on 2026-12-06: Use our brand green',
+    expected: 'proposed by the guide; a person has not confirmed it',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

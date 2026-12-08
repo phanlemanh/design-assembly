@@ -1,0 +1,26 @@
+✖ a slot no ledger holds is settled by a refusal with no words, as before: it would stay open for ever, and it keeps no call (610.516208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 720.672584
+
+✖ failing tests:
+
+test at tests/test-answered-rows-kept.mjs:401:1
+✖ a slot no ledger holds is settled by a refusal with no words, as before: it would stay open for ever, and it keeps no call (610.516208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'open' !== 'settled'
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:412:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'open',
+    expected: 'settled',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

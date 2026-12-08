@@ -1,10 +1,10 @@
 // Item 28.3, as the owner filtered it (decision 0190): eight limits about the owner's answers, each
 // held against the plugin as it stands. What the owner said stays where they said it when the guide
-// runs again; a refusal with nothing in its place does not settle a slot of the brief; the status
-// names the answers no command carried out, and says of what it read that nothing waits; the sheet
-// marks hard to undo by the closed list alone, and decide --ask says where the gate holds. What is
-// still a limit is pinned here as it is, so that the note of its row stays true. Each test runs the
-// commands on a throwaway repository.
+// runs again, only where an answer of the owner holds it and the row still says the value answered;
+// a refusal with nothing in its place does not settle a slot the repository can settle; the status
+// says of what it read that nothing waits; the sheet marks hard to undo by the closed list alone,
+// and decide --ask says where the gate holds. What is still a limit is pinned here as it is, so
+// that the note of its row stays true. Each test runs the commands on a throwaway repository.
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -147,9 +147,9 @@ test("the guide run again keeps what the owner answered in its row: the name, th
   const rows = ["product-type", "source-color", "conformance-level"];
   const answered = rows.map((id) => noteOf(dir, id));
   assert.deepEqual(answered, [
-    `"proposed by the guide; confirmed by ${OWNER} on ${DAY}"`,
-    `"proposed by the guide; refused by ${OWNER} on ${DAY}: Use our brand green"`,
-    `"proposed by the guide; answered by ${OWNER} on ${DAY}: AAA please"`,
+    `"proposed by the guide; about product_type application; confirmed by ${OWNER} on ${DAY}"`,
+    `"proposed by the guide; about source_color #0246ff; refused by ${OWNER} on ${DAY}: Use our brand green"`,
+    `"proposed by the guide; about conformance_level AA; answered by ${OWNER} on ${DAY}: AAA please"`,
   ]);
   assert.equal(gate(dir), null);
   guide(dir);
@@ -164,6 +164,62 @@ test("the guide run again keeps what the owner answered in its row: the name, th
   const ledger = text(dir, LEDGER);
   guide(dir);
   assert.equal(text(dir, LEDGER), ledger);
+});
+
+// What the review of PR 316 found: the owner's name stood on a value the owner never saw.
+const withChoice = (dir, layer, key, value) => {
+  const blueprint = JSON.parse(text(dir, BLUEPRINT));
+  blueprint.layers[layer].choice[key] = value;
+  put(dir, BLUEPRINT, JSON.stringify(blueprint));
+};
+
+test("an answer is not carried onto a value the owner never saw: the value changed by hand in the blueprint, the kept row says no name and the refused one is asked again", () => {
+  const dir = repo();
+  answer(dir, ["product-type giữ", "conformance-level bác We sell to the public sector"]);
+  const answered = ["product-type", "conformance-level"].map((id) => noteOf(dir, id));
+  withChoice(dir, "context", "product_type", "content-site");
+  withChoice(dir, "context", "conformance_level", "AAA");
+  guide(dir);
+  // The row of a value the owner never saw says nobody's name: the guide's own row, as before.
+  assert.doesNotMatch(noteOf(dir, "product-type") ?? "", new RegExp(OWNER));
+  assert.equal(
+    noteOf(dir, "conformance-level"),
+    '"proposed by the guide; a person has not confirmed it"',
+  );
+  assert.ok(ids(status(dir).waiting).includes("conformance-level"));
+  // What the owner answered was said in the row, held by the answer: the choice and its value.
+  assert.deepEqual(answered, [
+    `"proposed by the guide; about product_type application; confirmed by ${OWNER} on ${DAY}"`,
+    `"proposed by the guide; about conformance_level AA; refused by ${OWNER} on ${DAY}: We sell to the public sector"`,
+  ]);
+});
+
+test("an answer is carried only where an answer of the owner holds it: words written by hand on a branch are not, and words the main branch has from before the channel are", () => {
+  const typeface = /( {2}- id: typeface\n(?: {4}.*\n)*?) {4}note: .*\n/;
+  const byHand = `proposed by the guide; refused by ${OWNER} on ${DAY}: Another face`;
+  const written = (dir) =>
+    put(
+      dir,
+      LEDGER,
+      text(dir, LEDGER).replace(typeface, `$1    note: ${JSON.stringify(byHand)}\n`),
+    );
+  // On a branch, with no file of answers: the gate is red, and the guide does not carry the words.
+  const dir = repo();
+  written(dir);
+  assert.match(gate(dir) ?? "", /typeface/);
+  guide(dir);
+  assert.equal(noteOf(dir, "typeface"), '"proposed by the guide; a person has not confirmed it"');
+  assert.equal(gate(dir), null);
+  // The same words the main branch has, from before the channel: taken as they are (decision
+  // 0186), on the main branch's own word, and carried.
+  const old = repo();
+  git(old, "checkout", "--quiet", "main");
+  written(old);
+  commitAll(old, "Words of the owner from before the channel");
+  git(old, "checkout", "--quiet", "-b", "later");
+  guide(old);
+  assert.equal(noteOf(old, "typeface"), JSON.stringify(byHand));
+  assert.equal(gate(old), null);
 });
 
 test("the guide's own row stands once the blueprint holds the owner's answer, and a row it proposes again stays a proposal", () => {
@@ -198,8 +254,9 @@ test("an answer is kept only on the very row it was given to", async () => {
       ]),
       "",
     ].join("\n");
-  const kept = (before, now, serves) =>
-    keepingAnswers(before === null ? null : ledger([before]), [now], serves)[0];
+  // By default the row names no choice of a blueprint, and an answer of the owner holds its words.
+  const kept = (before, now, serves, { blueprint = null, stands = () => true } = {}) =>
+    keepingAnswers(before === null ? null : ledger([before]), [now], serves, blueprint, stands)[0];
   const answered = { ...row, note: `proposed by the guide; ${stamp}` };
   // The very row, proposed again: the answer stays, and what the row keeps for people is added.
   assert.deepEqual(kept(answered, { ...row, note: proposal }, { "source-color": "Readers." }), {
@@ -233,6 +290,30 @@ test("an answer is kept only on the very row it was given to", async () => {
     kept({ ...row, note: confirmed }, { ...row, note: "it holds no more" }).note,
     "it holds no more",
   );
+  // No answer of the owner holds the words (written by hand, or the row changed under them): not
+  // carried. It is asked only of a row the guide would write again as answered.
+  const asked = [];
+  const unheld = (id) => (asked.push(id), false);
+  assert.equal(kept(answered, { ...row, note: proposal }, {}, { stands: unheld }).note, proposal);
+  assert.equal(kept(answered, { ...row, note: other }, {}, { stands: unheld }).note, other);
+  assert.deepEqual(asked, ["source-color"]);
+  // A row whose source is the blueprint alone does not say the value: the note says it, last
+  // before the owner's mark, and the answer is carried only onto the value it was given about.
+  const blueprintOf = (colour) => ({
+    layers: { foundations: { choice: { source_color: colour } } },
+  });
+  const blue = { blueprint: blueprintOf("#0246ff") };
+  const green = { blueprint: blueprintOf("#0a7f3f") };
+  const about = { ...row, note: `proposed by the guide; about source_color #0246ff; ${stamp}` };
+  assert.equal(kept(about, { ...row, note: proposal }, {}, blue).note, about.note);
+  assert.equal(kept(about, { ...row, note: proposal }, {}, green).note, proposal);
+  assert.equal(kept(answered, { ...row, note: proposal }, {}, blue).note, proposal);
+  const keptBlue = `proposed by the guide; about source_color #0246ff; confirmed by ${OWNER} on ${DAY}`;
+  assert.equal(kept({ ...row, note: keptBlue }, row, {}, blue).note, keptBlue);
+  assert.equal(kept({ ...row, note: keptBlue }, row, {}, green).note, undefined);
+  // A value a note cannot hold is never carried.
+  const quoted = { blueprint: blueprintOf('a "quoted" colour') };
+  assert.equal(kept(about, { ...row, note: proposal }, {}, quoted).note, proposal);
   // A row a family core marks is the core's to write: its note is not the guide's words.
   const marked = `inherited from the family core at 0123456789ab; proposed by the guide; confirmed by ${OWNER} on ${DAY}`;
   assert.equal(kept({ ...row, note: marked }, { ...row, note: proposal }).note, proposal);
@@ -241,42 +322,23 @@ test("an answer is kept only on the very row it was given to", async () => {
 
 // ---- decide-records-a-refusal-and-changes-nothing -----------------------------------------------
 
-test("the status names each answer no command carried out: the row, the words, who and when, and where the value still stands", () => {
+test("the status says nothing of a refusal it cannot follow: after the refused value is changed by hand and the guide runs, no line names the row as not carried out", () => {
   const dir = repo();
-  answer(dir, THREE);
+  answer(dir, ["conformance-level bác We sell to the public sector"]);
+  withChoice(dir, "context", "conformance_level", "AAA");
+  guide(dir);
   const said = node("status.mjs", "--target", dir);
   assert.notEqual(said.status, EXIT.wrong, said.stderr);
-  const line = said.stdout.split("\n").find((item) => item.startsWith("answers not carried out: "));
-  assert.ok(line, "the status has no line «answers not carried out»");
-  assert.ok(
-    line.includes(
-      `source-color (refused by ${OWNER} on ${DAY}: Use our brand green; the row names ${BLUEPRINT})`,
-    ),
-    line,
+  assert.doesNotMatch(said.stdout, /answers not carried out/);
+  const answers = JSON.parse(node("status.mjs", "--target", dir, "--json").stdout).answers;
+  assert.equal(answers.not_carried_out, undefined);
+  // What is left is the limit as it was: the audit counts a refused row as answered.
+  const refused = repo();
+  answer(refused, ["source-color bác Use our brand green"]);
+  assert.equal(
+    audit(refused).decisions.find((item) => item.id === "source-color").state,
+    "recorded",
   );
-  assert.ok(line.includes(`conformance-level (answered by ${OWNER} on ${DAY}: AAA please;`), line);
-  assert.ok(!line.includes("product-type"), line);
-  assert.match(line, /no command changed the value/);
-  assert.match(line, /\/design-assembly:change ID --to VALUE/);
-  const answersOf = (where) =>
-    JSON.parse(node("status.mjs", "--target", where, "--json").stdout).answers;
-  assert.deepEqual(ids(answersOf(dir).not_carried_out), ["conformance-level", "source-color"]);
-  // Carried out through change --to, the row is the guide's again and leaves the line.
-  const settled = settledChoice(dir, "conformance-level");
-  put(
-    dir,
-    BLUEPRINT,
-    JSON.stringify(blueprintWithChoice(settled, "AAA", { by: OWNER, on: "2026-12-07" })),
-  );
-  guide(dir);
-  assert.deepEqual(ids(answersOf(dir).not_carried_out), ["source-color"]);
-  // A repository where nothing was refused has no such line and no such key.
-  const quiet = repo();
-  assert.doesNotMatch(node("status.mjs", "--target", quiet).stdout, /answers not carried out/);
-  assert.equal(answersOf(quiet).not_carried_out, undefined);
-  // What is left is a limit, written down: the audit still counts the row as answered.
-  const counted = audit(dir).decisions.find((item) => item.id === "source-color");
-  assert.equal(counted.state, "recorded");
   assert.equal(limitOf("decide-records-a-refusal-and-changes-nothing").status, "open");
 });
 
@@ -340,6 +402,22 @@ test("a refusal with nothing said in its place does not settle a slot: the slot 
   const [again] = brief(worded, "--queue").asked;
   answer(worded, [`${again.asked.id} bác A panel beside the list`]);
   assert.equal(brief(worded).slots.find((item) => item.id === "layout").state, "settled");
+});
+
+test("a slot no ledger holds is settled by a refusal with no words, as before: it would stay open for ever, and it keeps no call", () => {
+  const dir = briefSample();
+  const open = brief(dir).slots.find((item) => item.id === "touched-screens");
+  assert.equal(open.state, "open");
+  // A question about it that the waiting list holds from an earlier version of the plugin: today
+  // the sheet does not take one, the choice being the builder's to declare.
+  const { id, item, question, recommendation } = open.ask;
+  const rows = [{ id, item, question, recommendation }];
+  put(dir, WAITING_LIST, `${JSON.stringify({ version: 1, rows }, null, 2)}\n`);
+  answer(dir, [`${open.ask.id} bác`]);
+  const slot = brief(dir).slots.find((item) => item.id === "touched-screens");
+  assert.equal(slot.state, "settled");
+  assert.equal(slot.settled_by.answer, "refuse");
+  assert.equal(slot.cannot_ask, undefined);
 });
 
 // ---- decide-answer-kept-in-the-note --------------------------------------------------------------
