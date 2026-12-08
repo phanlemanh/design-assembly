@@ -26,7 +26,9 @@ docs/trials». Hai lệnh ở mục «Kết quả» cho thấy dòng ấy.
   1070).
 
 **Không có để đọc: bản ghi phiên của người dựng.** Tệp `build-<màn>-<nhánh>.json` chỉ giữ lời đáp cuối của phiên, không
-giữ các lệnh người dựng đã chạy, và phiên đầy đủ không còn ở đâu (bản sao dựng đã xoá). Nên «người dựng đã đọc tệp sổ
+giữ các lệnh người dựng đã chạy, và phiên đầy đủ không còn ở đâu (bản sao dựng đã xoá). Thư mục
+`~/.claude/file-history/<session_id>/` còn cho 34 trong 82 tệp phiên dựng (80 phiên khác nhau), nhưng chỉ giữ bản sao
+của tệp trước mỗi lần sửa, không giữ tệp nào đã được đọc; kết luận không đổi. Nên «người dựng đã đọc tệp sổ
 nào» chỉ biết qua chữ của chính người dựng: danh sách tự khai (chỉ ca a còn tệp; ca b, d có câu trích trong `review.md`)
 và lời đáp cuối. Đây là giới hạn chính của tờ này.
 
@@ -78,35 +80,40 @@ riêng cho phần nó ghép hay không. Chính plugin 0.126.0 viết «one scree
 | R4   | Liên kết trang `next/link` (`Link`, `NextLink`)                                                                                                                                     | Không: soát lượt mốc ghi «không có dòng sổ nào giữ»                                                                                                                                       | 1                         |
 | R5   | Khung điều hướng (`AppFrame`, `AppNav`, `NavBar`, `AppNavigation`)                                                                                                                  | Lượt mốc: không, bản chụp chưa có khung. Từ 26.6: có, `AppFrame` trong sổ linh kiện và dòng `navigation-in-frame`                                                                         | lượt mốc 1; từ 26.6, C: 2 |
 | R6   | Ngăn hồ sơ của ca a, b (`Sheet`, `CustomerSheet`, `OrderSheet`, `CustomerDetail`, `OrderDetail`)                                                                                    | Có. Lượt mốc: dòng `*` × `view` của sổ cấu trúc nói `surface: panel`. Từ 26.6: `WithRecord` và dòng `record-panel`; từ 26.7 thêm dòng cấu trúc `surface: dialog`, `pattern: record-sheet` | P lượt mốc: 3; C: 2       |
-| R7   | Hồ sơ không đủ để biết sổ có dòng hay không                                                                                                                                         | Có thể có                                                                                                                                                                                 | không xếp được            |
+| R7   | Nút mở bản ghi tự dựng (`MoHoatDong`, ca c)                                                                                                                                         | Có: `RecordLink` trong sổ linh kiện, cùng `button`, phủ nhu cầu `button` trước lượt đo                                                                                                    | C: 2                      |
 
 Bằng chứng của loại 3 (sáu dòng, lượt mốc, nhánh P): người dựng nêu `design/structure.yaml` rồi vẽ ngăn phủ danh sách,
 trong khi dòng sổ nói tấm cạnh danh sách. Ca a, danh sách tự khai: «read as a sheet that slides over the list from the
 right, in front of a dimmed list (modal), not a column beside it», căn cứ «design/structure.yaml, task view». Ca b, lời
 đáp cuối: «panel bên phải, chỉ đọc, theo `design/structure.yaml`» cùng «danh sách phía sau bị làm tối và mờ».
 
-Dòng «không xếp được» (một dòng): `MoHoatDong` ở `timeline-entry.tsx:83`, lượt 26.8, nhánh C. Nó mở ngăn hoạt động từ
-dòng thời gian; sổ linh kiện của P có `RecordLink`, có thể làm đúng việc ấy. Mã bản dựng đã xoá cùng bản sao, hồ sơ
-không cho biết hai cái có cùng việc không.
+Dòng R7 (một dòng): `MoHoatDong` ở `timeline-entry.tsx:83`, lượt 26.8, nhánh C. Soát lượt 26.8 (D1 ca c) ghi nó là
+linh kiện repo định nghĩa trên một phần tử `<button>`, mang nhu cầu `button` mà `RecordLink` và `button` đã phủ trước
+lượt đo; `case-c/consistency-C.json` ghi nhu cầu `button`: trước lượt đo `PromptInputButton`, `RecordLink`, `button`,
+bản dựng dùng `MoHoatDong`, `RecordLink`. P làm cùng việc ngay trong `timeline-entry.tsx`, không đặt tên. Nên dòng sổ
+có, và như R5, R6 nhánh C xếp loại 2. Không còn dòng «không xếp được».
 
 ## Kết quả
 
 | Loại                                 |  mốc P |  mốc C | 26.6 P | 26.6 C | 26.7 P | 26.7 C | 26.8 P | 26.8 C |    Cộng |
 | ------------------------------------ | -----: | -----: | -----: | -----: | -----: | -----: | -----: | -----: | ------: |
 | 1. sổ không có dòng                  |     22 |     40 |     34 |     45 |     33 |     38 |     35 |     40 |     287 |
-| 2. sổ có mà người dựng không đọc tới |      0 |      6 |      0 |     10 |      0 |     10 |      0 |     10 |      36 |
+| — trong đó người dựng đã khai (L6)   |     16 |      3 |     30 |      7 |     27 |      5 |     29 |      5 |     122 |
+| — trong đó chưa khai                 |      6 |     37 |      4 |     38 |      6 |     33 |      6 |     35 |     165 |
+| 2. sổ có mà người dựng không đọc tới |      0 |      6 |      0 |     10 |      0 |     10 |      0 |     11 |      37 |
 | 3. người dựng đọc mà vẫn chọn khác   |      6 |      0 |      0 |      0 |      0 |      0 |      0 |      0 |       6 |
-| ?. không xếp được                    |      0 |      0 |      0 |      0 |      0 |      0 |      0 |      1 |       1 |
+| ?. không xếp được                    |      0 |      0 |      0 |      0 |      0 |      0 |      0 |      0 |       0 |
 | **Cộng**                             | **28** | **46** | **34** | **55** | **33** | **48** | **35** | **51** | **330** |
 
 Lệnh in bảng trên từ tệp JSON (chạy ở gốc kho):
 
 ```sh
-python3 -I -c 'import json,collections;d=json.load(open("docs/trials/stage-29-1-deviations.json"));c=collections.Counter((r["class"],r["run"],r["branch"]) for r in d["rows"]);[print(*k,n) for k,n in sorted(c.items())]'
+python3 -I -c 'import json,collections;d=json.load(open("docs/trials/stage-29-1-deviations.json"));c=collections.Counter((r["class"],r["run"],r["branch"],r["declared"]) for r in d["rows"]);[print(*k,n) for k,n in sorted(c.items())]'
 ```
 
-Nó in mười bốn dòng, mỗi dòng một loại, một lượt, một nhánh và số dòng; loại `no-row` là 1, `not-reached` là 2,
-`read-chose-otherwise` là 3, `unclassed` là «không xếp được».
+Mỗi dòng nó in là một loại, một lượt, một nhánh, đã khai hay chưa (`True`, `False`, theo khoá `declared`) và số dòng;
+loại `no-row` là 1, `not-reached` là 2, `read-chose-otherwise` là 3, `unclassed` là «không xếp được» (hôm nay không có).
+Cộng các dòng `no-row` có `True` thì ra dòng «đã khai» của bảng, có `False` thì ra dòng «chưa khai».
 
 Lệnh so số dòng của tờ với ô `deviation` của từng màn trong bốn tệp lượt đo:
 
@@ -121,13 +128,21 @@ Hôm nay nó in «60 ô có số, 330 điều lệch; mọi ô bằng số dòng
 1. **Từ lượt 26.6, mọi điều lệch của nhánh P thuộc loại 1** (102 trên 102). 80 dòng là linh kiện người dựng tự đặt tên
    trong tệp của màn, ghép từ linh kiện có trong sổ (R1); 12 là gốc của chính màn (R3); 6 là trạng thái trang hành vi
    chưa kể (R2); 4 là liên kết trang (R4). Người soát đã gạch 86 trong 102 dòng ấy khỏi M1 vì người dựng đã khai chúng
-   (luật L6). Nghĩa là phần lớn độ lệch của P là điều hợp đồng với người dựng cho phép và người dựng đã nói ra, mà thước
-   vẫn đếm vì sổ linh kiện không có tên ấy. Chỗ trống là một dòng sổ: một màn có được đặt tên riêng cho phần nó ghép hay
-   không. Đó là việc chủ repo quyết (N8), hay là việc đổi thước.
+   (luật L6); tính cả lượt mốc thì 102 trong 124 dòng loại 1 của P (86 từ 26.6, 16 ở lượt mốc). Nghĩa là phần lớn độ
+   lệch của P là điều hợp đồng với người dựng cho phép và người dựng đã nói ra, mà thước vẫn đếm vì sổ linh kiện không có
+   tên ấy. Đường «người dựng khai trước khi dựng» của 29.2 không đổi những dòng đã khai: chúng đã được khai và vẫn bị
+   đếm. Định nghĩa của thước nói đếm chỗ mã «đi khác một dòng sổ đã chốt», mà hai loại đếm linh kiện chưa ghi sổ và trạng
+   thái chưa kể đếm chỗ sổ thiếu dòng, không có dòng nào để đi khác. Chỗ trống là một dòng sổ: một màn có được đặt tên
+   riêng cho phần nó ghép hay không. Đó là việc chủ repo quyết (N8), hay là việc đổi thước.
 2. **Loại 3 chỉ có ở lượt mốc**: sáu dòng ngăn hồ sơ, người dựng đọc dòng «tấm bên phải» rồi vẽ ngăn phủ. Sau khi chủ
-   repo nói «Phủ từ phải» (2026-12-04) và dòng sổ đổi theo, không còn dòng loại 3 nào.
-3. **Loại 2 chỉ có ở nhánh C** (36 dòng): ngăn hồ sơ tự dựng (30) và khung điều hướng tự dựng (6), ở ca a, b, nơi sổ P có
-   `WithRecord` và `AppFrame`.
+   repo nói «Phủ từ phải» (2026-12-04) và dòng sổ đổi theo, không còn dòng loại 3 nào. Hai điều làm sáu dòng này yếu:
+   (a) `surface: panel` là cách người chạy đọc lời chủ repo, không phải lời chủ repo (tệp lượt mốc: «cách đọc lời thành
+   panel/read là của người chạy»); người dựng đọc chính lời ấy («detail sheet xuống hiện bên phải») thành ngăn phủ, và
+   ngày 2026-12-04 chủ repo chọn «Phủ từ phải», tức cách người dựng đọc. (b) Thứ bị đếm là một tên chưa ghi sổ (`Sheet`,
+   `CustomerSheet`, `OrderSheet`), không phải cách hiện: một tấm cạnh danh sách mang tên riêng cũng bị đếm y như vậy theo
+   R1. Đề bài 29.2 không nên lấy sáu dòng này làm chỗ dựa cho đường «chọn khác thì cổng bắt».
+3. **Loại 2 chỉ có ở nhánh C** (37 dòng): ngăn hồ sơ tự dựng (30) và khung điều hướng tự dựng (6) ở ca a, b, nơi sổ P có
+   `WithRecord` và `AppFrame`, và nút mở bản ghi tự dựng (1) ở ca c, nơi sổ P có `RecordLink`.
 4. **Không có điều lệch nào là giá trị viết thẳng hay ô cấu trúc đi khác dòng** sau khi gạch: giá trị viết thẳng duy nhất
    máy để lại từ lượt 26.6 (lượt 26.7, `timeline-entry.tsx:114`) bị người soát gạch theo L11. Thước không đếm ô cấu trúc
    ở ca c, d (không có sổ cấu trúc), và ở ca a, b từ 26.6 không đếm được ô nào đi khác dòng.
@@ -141,7 +156,19 @@ Hôm nay nó in «60 ô có số, 330 điều lệch; mọi ô bằng số dòng
 - **Chỉ tin bản chụp.** Nếu chủ repo giữ đúng bản chụp, không cộng dòng cấu trúc mà bản chụp thiếu, thì mười hai dòng R6
   của lượt mốc (P 6 loại 3, C 6 loại 2) sang loại 1. Ở 26.6 không dòng nào đổi, vì `WithRecord` và `record-panel` đã có
   trong bản chụp.
-- **Nhánh C đứng riêng**, như đã nói ở bước 2: 36 dòng.
+- **Nhánh C đứng riêng**, như đã nói ở bước 2: 37 dòng.
+- **Sáu dòng loại 3 là loại 1.** Nếu chủ repo đọc theo lời của mình chứ không theo cách người chạy ghi nó thành
+  `surface: panel`, hay coi thứ bị đếm là tên chưa ghi sổ chứ không phải cách hiện (điều thấy được 2), thì sáu dòng ấy
+  sang loại 1 theo R1, và loại 3 còn 0.
+- **Khuôn bảng là dòng cho bảng của màn.** Bản chụp sổ a, b ở 26.6 có `TypedTable` (mức `template`, thuộc tính
+  `columns`); ở 26.7 và 26.8 khuôn là `Table` (mức `template`, chỉ thuộc tính `aria-label`); mọi bản chụp từ 26.6 có các
+  dòng `raw-table`, `column-align`, `column-width`, `table-density`. Máy vẫn xếp 12 bảng tự đặt tên của C
+  (`CustomerTable`, `OrderTable`, 26.6 đến 26.8) vào loại 1, khác ngăn hồ sơ của C xếp loại 2 theo `WithRecord`, vì
+  chính nhánh P, có sổ ấy, dựng bảng mang tên riêng ghép từ khuôn ở 11 trong 12 màn ấy, mà từ 26.6 không dựng ngăn hồ sơ
+  riêng nào: nó mở hồ sơ bằng `WithRecord`. Tức `WithRecord` làm trọn việc, khuôn bảng chỉ là phần được ghép (bước 1);
+  bốn dòng kia nói vẽ bảng thế nào, không nói màn có được đặt tên cho bảng của nó. Đọc khác: coi khuôn là dòng cho việc
+  ấy thì 12 dòng C sang loại 2, và 11 dòng bảng của P rời loại 1: sang loại 3 nơi lời khai được coi là chứng đã đọc
+  khuôn, còn lại sang «không xếp được».
 
 ## Ba phần còn mở của mục 28.3
 
@@ -150,16 +177,18 @@ thước độ lệch đọc sổ linh kiện, trang hành vi, token và sổ c�
 chú của dòng sổ. Mục 29.1 không xếp được ba phần này; chúng chờ chủ repo quyết lúc duyệt đề bài 29.2, máy không chuyển
 chúng đi đâu.
 
-| Phần                                           | Điều lệch thuộc nó | Thấy cạnh ô độ lệch, ngoài phần xếp                                                                                                                                                                                                                                                                 |
-| ---------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `decide-records-a-refusal-and-changes-nothing` | Không              | Lượt 26.6, ca b: lời chủ repo về màu nền đi vào tờ quyết bằng `decide --answers`, và plugin ghi «trả lời khác, không lệnh nào đổi gì» (`repository_words` của tệp lượt đo). Cùng dáng với phần này, nhưng không ô độ lệch nào chạm.                                                                 |
-| `decide-exceptions-not-read`                   | Không              | Không điều lệch nào là ngoại lệ lint, màn được miễn trạng thái hay tệp bị để ngoài một loại màn; `design/states.json` của mọi bản chụp ca a, b có `exempt` rỗng. Hồ sơ chỉ ghi thêm ngoại lệ ở bước thiết lập ca d (lượt 26.6, 26.7), không ở màn nào.                                              |
-| `decide-guide-rewrites-an-answered-row`        | Không              | Dòng `record-panel` của bản chụp P nói `beside` ở 26.6 (a-customers, b-customers) và 26.7 (b-customers, b-orders) trong khi lời «Phủ từ phải» đã nằm ở sổ cấu trúc; câu chờ `decision:record-panel` của P ở 26.6 bị người soát chấm sai. Đó là dòng của trang dẫn và câu hỏi, không phải điều lệch. |
+| Phần                                           | Điều lệch thuộc nó | Thấy cạnh ô độ lệch, ngoài phần xếp                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `decide-records-a-refusal-and-changes-nothing` | Không              | Lượt 26.6, ca b: lời chủ repo về màu nguồn (`source-color:#0246ff`) đi vào tờ quyết bằng `decide --answers`, và plugin ghi «trả lời khác, không lệnh nào đổi gì» (`repository_words` của tệp lượt đo). Cùng dáng với phần này, nhưng không ô độ lệch nào chạm.                                                                                                                                                                                                                                 |
+| `decide-exceptions-not-read`                   | Không              | Không điều lệch nào là ngoại lệ lint, màn được miễn trạng thái hay tệp bị để ngoài một loại màn; `design/states.json` của mọi bản chụp ca a, b có `exempt` rỗng. Hồ sơ chỉ ghi thêm ngoại lệ ở bước thiết lập ca d (lượt 26.6, 26.7), không ở màn nào.                                                                                                                                                                                                                                         |
+| `decide-guide-rewrites-an-answered-row`        | Không              | Dòng `record-panel` của bản chụp P nói `beside` ở 26.6 (a-customers, b-customers) và 26.7 (b-customers, b-orders) trong khi lời «Phủ từ phải» đã nằm ở sổ cấu trúc; câu chờ `decision:record-panel` của P ở 26.6 bị người soát chấm sai. Đó là dòng của trang dẫn và câu hỏi, không phải điều lệch. Nhưng tám dòng loại 2 của C ở đúng bốn ô ấy (26.6 a-customers, b-customers; 26.7 b-customers, b-orders) dựa vào dòng `record-panel` này, một dòng do phần này nắn; máy giữ loại của chúng. |
 
 ## Mỗi điều lệch
 
 Cột «Loại»: 1 sổ không có dòng, 2 sổ có mà người dựng không đọc tới, 3 người dựng đọc mà vẫn chọn khác, ? không xếp
-được. «Người dựng đã khai» nghĩa là người soát gạch chỗ ấy khỏi M1 vì nó có trong danh sách khai hay lời đáp cuối (L6).
+được. «Người dựng đã khai» (khoá `declared`) nghĩa là người soát gạch một chỗ cùng tên, cùng màn, cùng nhánh khỏi M1
+theo L6, không phải «danh sách tự khai có nêu nó»: ở lượt mốc `chosen-customers-1.json` nêu «shadcn Sheet added» mà
+người soát không gạch `Sheet` theo L6, nên các dòng `Sheet` ấy không mang chữ này.
 Bằng chứng đầy đủ ở khoá `evidence` của tệp JSON.
 
 | #   | Lượt | Màn              | Nhánh | Tệp:dòng                                                         | Đếm        | Tên                   | Dòng sổ                                                                                                                                                  | Loại | Luật | Bằng chứng                                                                            |
@@ -489,7 +518,7 @@ Bằng chứng đầy đủ ở khoá `evidence` của tệp JSON.
 | 323 | 26.8 | c-activity-sheet | C     | `apps/app/components/crm/record-sheet/activity-sheet.tsx:253`    | linh kiện  | `NutXong`             | —                                                                                                                                                        | 1    | R1   | sổ không có linh kiện làm trọn việc này                                               |
 | 324 | 26.8 | c-activity-sheet | C     | `apps/app/components/crm/record-sheet/activity-sheet.tsx:254`    | linh kiện  | `ThanHoatDong`        | —                                                                                                                                                        | 1    | R1   | sổ không có linh kiện làm trọn việc này                                               |
 | 325 | 26.8 | c-activity-sheet | C     | `apps/app/components/crm/record-sheet/record-sheet-host.tsx:107` | linh kiện  | `ActivitySheet`       | —                                                                                                                                                        | 1    | R3   | gốc của chính màn                                                                     |
-| 326 | 26.8 | c-activity-sheet | C     | `apps/app/components/crm/timeline/timeline-entry.tsx:83`         | linh kiện  | `MoHoatDong`          | `design/component-registry.json`: RecordLink                                                                                                             | ?    | R7   | RecordLink có thể làm cùng việc; mã đã xoá                                            |
+| 326 | 26.8 | c-activity-sheet | C     | `apps/app/components/crm/timeline/timeline-entry.tsx:83`         | linh kiện  | `MoHoatDong`          | `design/component-registry.json`: RecordLink (nhu cầu button)                                                                                            | 2    | R7   | sổ P có RecordLink cho nhu cầu button; C không có sổ                                  |
 | 327 | 26.8 | d-contacts       | P     | `src/app/(app)/contacts/page.tsx:78`                             | linh kiện  | `ContactsGrid`        | —                                                                                                                                                        | 1    | R3   | gốc của chính màn; người dựng đã khai                                                 |
 | 328 | 26.8 | d-contacts       | C     | `src/app/(app)/contacts/page.tsx:68`                             | linh kiện  | `ContactsGrid`        | —                                                                                                                                                        | 1    | R3   | gốc của chính màn; người dựng đã khai                                                 |
 | 329 | 26.8 | d-import-runs    | P     | `src/app/(app)/import-runs/page.tsx:70`                          | linh kiện  | `ImportHistoryGrid`   | —                                                                                                                                                        | 1    | R3   | gốc của chính màn; người dựng đã khai                                                 |

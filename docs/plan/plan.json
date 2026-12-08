@@ -1419,9 +1419,9 @@
       "items": [
         {
           "id": "29.1",
-          "state": "todo",
+          "state": "done",
           "what": "Đọc lại mọi ô độ lệch của bốn lượt đo giai đoạn 26 (bốn lượt, tám màn, hai nhánh), xếp mỗi điều lệch vào một trong ba loại: sổ không có dòng, sổ có mà người dựng không đọc tới, người dựng đọc mà vẫn chọn khác. Chỉ đọc, không dựng",
-          "ref": "Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Xong ngày 2026-12-08, tờ docs/trials/stage-29-1-deviations.md (dữ liệu ở stage-29-1-deviations.json): 330 điều lệch, 287 «sổ không có dòng» (122 đã khai), 37 «sổ có mà người dựng không đọc tới», 6 «người dựng đọc mà vẫn chọn khác», 0 không xếp được; hai lệnh ở mục «Kết quả» của tờ in các số ấy và so chúng với ô độ lệch của bốn tệp lượt đo; loại của mỗi dòng là cách máy đọc, đã khai, chủ repo gạch được."
         },
         {
           "id": "29.2",

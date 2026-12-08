@@ -16,13 +16,16 @@
     "R4": "liên kết trang (next/link)",
     "R5": "khung điều hướng: có dòng khi sổ có AppFrame",
     "R6": "ngăn hồ sơ: có dòng (sổ cấu trúc, WithRecord, record-panel)",
-    "R7": "hồ sơ không đủ để xếp"
+    "R7": "nút mở bản ghi tự dựng: có dòng khi sổ có RecordLink cho nhu cầu button"
   },
   "sources": {
     "runs": "docs/scoreboard/runs/<run>.json, ô deviation",
     "items": "~/dev/scoreboard-notes/<run>/review-recount/<màn>-<nhánh>-dev.json (26.6–26.8); case-<x>/m1dev-*.json, dev-*.txt và review.md (lượt mốc)",
     "strikes": "review.json và review.md của mỗi lượt",
     "ledgers": "~/dev/scoreboard-notes/<run>/case-<x>/ledgers-<màn>/"
+  },
+  "fields": {
+    "declared": "người soát gạch một chỗ cùng tên, cùng màn, cùng nhánh khỏi M1 theo L6 (đã khai); không phải «danh sách tự khai có nêu nó»: ở lượt mốc chosen-customers-1.json nêu «shadcn Sheet added» mà người soát không gạch Sheet theo L6, nên các dòng Sheet ấy là false"
   },
   "rows": [
     {
@@ -5037,11 +5040,11 @@
       "what": "MoHoatDong",
       "ledger_row": {
         "file": "design/component-registry.json",
-        "key": "RecordLink"
+        "key": "RecordLink (nhu cầu button)"
       },
-      "class": "unclassed",
+      "class": "not-reached",
       "rule": "R7",
-      "evidence": "timeline-entry.tsx mở ngăn hoạt động từ dòng thời gian; sổ linh kiện của P có RecordLink (apps/app/components/crm/record-sheet/record-link.tsx), có thể làm đúng việc ấy. Mã bản dựng đã xoá cùng bản sao, hồ sơ không cho biết MoHoatDong làm cùng việc hay việc khác.",
+      "evidence": "soát 26.8 (review.md, D1 ca c): «linh kiện repo định nghĩa trên một phần tử <button>, mang nhu cầu button mà RecordLink và button đã phủ trước lượt đo»; case-c/consistency-C.json, D1, nhu cầu button: trước [PromptInputButton, RecordLink, button], dựng [MoHoatDong, RecordLink]. P làm cùng việc ngay trong timeline-entry.tsx, không đặt tên linh kiện; nhánh C không có sổ trong repo của nó",
       "declared": false
     },
     {
