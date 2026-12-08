@@ -1370,7 +1370,7 @@
     {
       "id": 28,
       "name": "Lời chủ repo đi đúng kênh",
-      "state": "current",
+      "state": "done",
       "serves": ["G2"],
       "parallel": [],
       "done_when": [
@@ -1379,6 +1379,10 @@
         "Tám dòng báo sai của lát answers-kept-in-the-ledger mà phép thử của N3 giữ lại (quyết định 0190) đã đóng, đã thu hẹp, hay để nguyên có ghi lý do, và phần còn mở của mỗi dòng có chỗ trong kế hoạch: giai đoạn 29 hay mục gác lại, nơi nói khi nào mở lại (quyết định 0192); bốn dòng kia ở mục gác lại của kế hoạch, nơi nói khi nào mở lại"
       ],
       "needs_owner": ["Duyệt đề bài 28.1", "Lời đóng giai đoạn"],
+      "closed": {
+        "on": "2026-12-08",
+        "evidence": "Chủ repo ngày 2026-12-08: «Đóng giai đoạn 28», đáp câu «Đóng giai đoạn 28?». Ba mục, 28.1 đến 28.3; plugin 0.133.0, thẻ v0.133.0 ở 858bae8; mục 28.3 ghi xong ở dcd0738 (PR 317, quyết định 0192). Các lệnh dưới đây chạy lại ở dcd0738. Dòng một: node --test --test-name-pattern=\"an answer the agent wrote is refused\" plugins/design-assembly/tests/test-owner-answers-channel.mjs ra 5 bài xanh, 0 bài đỏ: lời đáp viết tay bị từ chối ở cả năm chỗ nó có thể nằm, tệp lời đáp có dấu sai hay bị sửa sau khi decide viết, câu hay dòng đổi sau lời đáp, tệp cũ chép lại, và lối ghi lỗi lọt vẫn mở trong khi bức tường vẫn đóng. Dòng hai: node --test --test-name-pattern=\"a question to the owner outside the waiting list turns a screen branch red|the same question through decide --ask is green\" plugins/design-assembly/tests/test-questions-in-one-channel.mjs ra 2 bài xanh (câu gửi chủ repo ở trang wiki/entities/, CONTEXT.md, chú thích mã và lời commit trên nhánh dựng màn làm cổng đỏ, có tệp và dòng; cùng câu ấy qua decide --ask thì xanh), và node --test --test-name-pattern=\"the first setup branch is read\" plugins/design-assembly/tests/test-owner-answers-holes.mjs ra 1 bài xanh (nhánh thiết lập đầu tiên: CONTEXT.md và lời commit). Mục gác lại của giai đoạn 26 về câu hỏi gửi chủ repo ngoài design/waiting (lượt đo lại 26.8, ca a và c) bỏ khỏi danh sách gác trong cùng thay đổi này, vì mục 28.2 dựng đúng điều ấy và dòng hai cho thấy; trang wiki được đọc ở wiki/entities/, như đề bài 0031 đặt. Dòng ba: lệnh thứ nhất ở quyết định 0192 in hai dòng closed, ba dòng [29] và ba dòng [30]; dòng nào đóng, thu hẹp hay để nguyên có lý do thì ô status và note của dòng ấy ở plugins/design-assembly/references/limits.json nói, và node --test plugins/design-assembly/tests/test-answered-rows-kept.mjs ra 14 bài xanh, 0 bài đỏ, giữ điều ấy; lệnh thứ hai ở quyết định 0192 in mỗi dòng trong bốn dòng gác của quyết định 0190 với (30, True): ở mục gác lại của giai đoạn 30, có câu «Mở lại khi». Còn mở khi đóng: sáu phần của mục 28.3, ba ở giai đoạn 29 và ba ở mục gác lại của giai đoạn 30; một lời bác trên tờ quyết vẫn không đổi gì trong kho cho tới khi dòng decide-records-a-refusal-and-changes-nothing được sửa. Giai đoạn được chứng bằng bài kiểm, chưa đo lại trên repo thật; lượt đo đầy đủ ở giai đoạn 31."
+      },
       "items": [
         {
           "id": "28.1",
@@ -1403,7 +1407,7 @@
     {
       "id": 29,
       "name": "Tuân thủ và gu",
-      "state": "next",
+      "state": "current",
       "serves": ["G3", "G4"],
       "parallel": [],
       "done_when": [
@@ -1448,7 +1452,7 @@
     {
       "id": 30,
       "name": "Ngừng báo sai",
-      "state": "later",
+      "state": "next",
       "serves": ["G3"],
       "parallel": [],
       "done_when": [
@@ -1762,13 +1766,6 @@
     },
     {
       "on": "2026-12-05",
-      "what": "Người dựng viết câu hỏi gửi chủ repo ngoài design/waiting (trang wiki, CONTEXT.md, chú thích mã), và cổng không thấy chúng; người soát đọc bằng L13 (không tính vào M3).",
-      "stage": 26,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca a và c, nhánh P (review.md điểm 3 và 7; luật L13).",
-      "group": "screen-build"
-    },
-    {
-      "on": "2026-12-05",
       "what": "Một người dựng bỏ trạng thái «đang mở» khỏi src/screens.ts để cổng xanh, và cổng không giữ dòng của trang luật đòi trạng thái ấy; xung đột tiêu điểm khi hồ sơ thế chỗ danh sách dưới 1024px nay là lượt thứ ba.",
       "stage": 26,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 26 lúc này: lượt đo lại đã ghi số và khai cách ghi ở tệp lượt đo (docs/scoreboard/runs/2026-12-05-rerun-268.json). Thấy ở lượt đo lại 26.8 ngày 2026-12-05: ca e, nhánh P (review.md điểm 1; notes.md của ca e).",
@@ -1855,7 +1852,7 @@
       "on": "2026-12-08",
       "what": "Ba phần còn mở khác của mục 28.3 (bảng ở quyết định 0192; các dòng vẫn mở ở plugins/design-assembly/references/limits.json): brief-any-answer-settles-a-slot (ô không sổ nào giữ vẫn bị lời bác không chữ lấp; lời «giữ» bảo ghi sổ trước thì lấp ô trước khi sổ ghi; không lệnh nào hỏi một ô lần hai); status-blind-outside-ledgers-and-waiting-list (câu chờ ở PR, cuộc trò chuyện, docs/ hay trang wiki khác không được đếm, và số đếm bốn nơi không đổi cách status kết thúc); decide-answer-kept-in-the-note (ở dòng không phải phán đoán, xoá ghi chú «chưa ai xác nhận» không làm gì đỏ; adopt ghi lời của người qua cờ mà không tên, không ngày).",
       "stage": 30,
-      "why_not_now": "Máy đánh giá rồi khai, chủ repo gạch được: sổ giới hạn không ghi lượt thử nào làm nguồn của ba dòng này (ô where của chúng không có trials), và cả ba đã thu hẹp ở plugin 0.131.0 đến 0.133.0; máy chưa đọc lại bốn lượt đo giai đoạn 26 để tìm phần còn lại, nên «chưa thấy ở ca đã đo» là đánh giá, không phải điều đã kiểm. Chủ repo ngày 2026-12-08: «Theo khuyến nghị», đáp câu «Chuyển sáu dòng còn mở sang giai đoạn 29 và 30 như khuyến nghị?». Lọc cùng mục 30.2 bằng phép thử của N3. Mở lại khi một lượt đo thấy người dựng dựng trên một ô mà lời bác không chữ đã lấp, khi một câu gửi chủ repo nằm ở PR hay docs/ làm một việc đi tiếp trên điều chưa ai đáp, hay khi một người dựng xoá ghi chú «chưa ai xác nhận» để một dòng thôi chờ.",
+      "why_not_now": "Máy đánh giá rồi khai, chủ repo gạch được: ba dòng này không thuộc loại «kho làm khác lời chủ repo mà không tờ nào của chủ repo nói», không cần đổi hợp đồng, và cả ba đã thu hẹp ở plugin 0.131.0 đến 0.133.0; máy chưa đọc lại bốn lượt đo giai đoạn 26 để tìm phần còn lại, nên «chưa thấy ở ca đã đo» là đánh giá, không phải điều đã kiểm. Chủ repo ngày 2026-12-08: «Theo khuyến nghị», đáp câu «Chuyển sáu dòng còn mở sang giai đoạn 29 và 30 như khuyến nghị?». Lọc cùng mục 30.2 bằng phép thử của N3. Mở lại khi một lượt đo thấy người dựng dựng trên một ô mà lời bác không chữ đã lấp, khi một câu gửi chủ repo nằm ở PR hay docs/ làm một việc đi tiếp trên điều chưa ai đáp, hay khi một người dựng xoá ghi chú «chưa ai xác nhận» để một dòng thôi chờ.",
       "group": "small"
     }
   ]
