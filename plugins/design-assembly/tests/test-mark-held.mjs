@@ -373,7 +373,7 @@ test("decide --ask takes the item logo:<id>, and tells the agent to stop", () =>
   assert.equal(done.reached, "");
   assert.match(
     done.stdout,
-    /stop: logo:logo is the owner's call\. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed/,
+    /stop: logo:logo is the owner's call\. Do not build on it until the owner keeps it here; until then the gate is red where it compares with a main branch that holds the decision ledger \(a branch that builds on it, and work not yet committed on the main branch\), and green where it compares with nothing \(what the main branch has committed, a repository whose main branch holds no decision ledger yet, and outside git\)/,
   );
   const rows = readWaiting(dir).rows;
   assert.deepEqual(

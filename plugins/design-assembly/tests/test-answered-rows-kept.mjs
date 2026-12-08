@@ -519,25 +519,51 @@ test("the sheet marks hard to undo by the closed list alone: the root colour amo
 
 // ---- decide-ask-says-red-on-the-main-branch ------------------------------------------------------
 
-test("decide --ask says where the gate holds an owner's item: a branch that builds on it and work not yet committed, and not what the main branch has committed", () => {
+test("decide --ask says where the gate holds an owner's item: red where it compares with a main branch that holds the ledger, green where it compares with nothing", () => {
+  const stopOf = (dir, item, question) => {
+    const asked = node(
+      "decide.mjs",
+      ...["--target", dir, "--ask", question, "--item", item],
+      ...["--recommend", "Take it", "--because", "the orders come in by mail", "--hard-to-undo"],
+      ...["--on", DAY],
+    );
+    assert.ok([EXIT.done, EXIT.work].includes(asked.status), asked.stderr);
+    return asked.stdout.split("\n").find((line) => line.startsWith("stop: "));
+  };
+  const said = (item) =>
+    `stop: ${item} is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red where it compares with a main branch that holds the decision ledger (a branch that builds on it, and work not yet committed on the main branch), and green where it compares with nothing (what the main branch has committed, a repository whose main branch holds no decision ledger yet, and outside git)`;
+  const red = (dir) =>
+    runChecks(readState(dir, { fetch: false }))
+      .filter((item) => ["owner-calls", "decision-sheet"].includes(item.id) && item.problem)
+      .map((item) => item.id);
   const dir = repo();
   git(dir, "checkout", "--quiet", "main");
-  const asked = node(
-    "decide.mjs",
-    ...["--target", dir, "--ask", "Does the product get an inbox?", "--item", "pattern:inbox"],
-    ...["--recommend", "A list", "--because", "the orders come in by mail", "--hard-to-undo"],
-    ...["--on", DAY],
-  );
-  assert.ok([EXIT.done, EXIT.work].includes(asked.status), asked.stderr);
-  const stop = asked.stdout.split("\n").find((line) => line.startsWith("stop: "));
   assert.equal(
-    stop,
-    "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed",
+    stopOf(dir, "pattern:inbox", "Does the product get an inbox?"),
+    said("pattern:inbox"),
   );
   // As the gate does: the question committed on the main branch, and open, turns nothing red.
   commitAll(dir, "A question to the owner");
-  const red = runChecks(readState(dir, { fetch: false }))
-    .filter((item) => ["owner-calls", "decision-sheet"].includes(item.id) && item.problem)
-    .map((item) => item.problem);
-  assert.deepEqual(red, []);
+  assert.deepEqual(red(dir), []);
+  // A builder that does not stop builds on an owner's item that waits: another root colour.
+  const colour = "source-color:#0a7f3f";
+  const buildOn = (at) => {
+    const blueprint = JSON.parse(text(at, BLUEPRINT));
+    blueprint.layers.foundations.choice.source_color = "#0a7f3f";
+    put(at, BLUEPRINT, JSON.stringify(blueprint));
+    guide(at);
+  };
+  // On a branch off a main branch that holds the ledger the gate is red, as the line says.
+  const branch = repo();
+  assert.equal(stopOf(branch, colour, "Does the product take the brand green?"), said(colour));
+  buildOn(branch);
+  assert.deepEqual(red(branch), ["owner-calls"]);
+  // Before the first commit the main branch holds no ledger: the same line, and the gate is green.
+  const unborn = repo();
+  rmSync(path.join(unborn, ".git"), { recursive: true, force: true });
+  git(unborn, "init", "--quiet");
+  git(unborn, "symbolic-ref", "HEAD", "refs/heads/main");
+  assert.equal(stopOf(unborn, colour, "Does the product take the brand green?"), said(colour));
+  buildOn(unborn);
+  assert.deepEqual(red(unborn), []);
 });
