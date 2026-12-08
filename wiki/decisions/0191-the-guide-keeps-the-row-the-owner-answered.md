@@ -17,6 +17,7 @@ links:
   - docs/trials/item-28-3-decide-hard-to-undo-by-layer-or-by-word-red-run.txt
   - docs/trials/item-28-3-decide-hard-to-undo-by-layer-or-by-word-after-review-red-run.txt
   - docs/trials/item-28-3-decide-ask-says-red-on-the-main-branch-red-run.txt
+  - docs/trials/item-28-3-decide-ask-says-red-on-the-main-branch-after-review-red-run.txt
 sources:
   - plugins/design-assembly/scripts/answered-rows.mjs
   - plugins/design-assembly/scripts/apply.mjs
@@ -116,8 +117,10 @@ bỏ chữ của phép kiểm ra khỏi điều được đáp, tức đổi cô
   của `waiting.mjs`): dòng sổ hay lựa chọn của bản thiết kế chỉ mang dấu khi danh sách kể điều nó
   giữ (màu gốc), bất kể tầng; câu của danh sách chờ mà mục của nó có trên danh sách thì mang dấu, dù
   dòng không nói hay nói ngược; câu mà `change --to` hỏi dùng cùng hàm ấy;
-- `decide --ask` nói đúng nơi cổng giữ: nhánh dựng trên điều ấy, và việc chưa commit trên nhánh gốc;
-  không phải điều nhánh gốc đã commit.
+- `decide --ask` nói đúng nơi cổng giữ: đỏ ở nơi cổng có nhánh gốc đã giữ sổ quyết định để so (nhánh
+  dựng trên điều ấy, và việc chưa commit trên nhánh gốc); xanh ở nơi cổng không so với gì (điều nhánh
+  gốc đã commit, repo mà nhánh gốc chưa có sổ quyết định, ngoài git). Lượt soát thứ hai của PR 316
+  thấy bản chữ đầu còn nói «đỏ» ở repo trước commit đầu tiên, nơi cổng xanh.
 
 **Gỡ ra:** dòng `answers not carried out:` của `status` (bản đầu của PR 316). Nó không rời đi khi
 lời bác đã được thực hiện bằng tay, tức thêm một lời báo sai. Dòng giới hạn

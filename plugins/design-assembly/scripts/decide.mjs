@@ -1772,7 +1772,7 @@ function askReport(asked, written, dryRun) {
       ? "go on with your recommendation: the owner answers it on this sheet once, and the answer stays for the next time"
       : asked.conflict
         ? `stop: ${asked.conflict.join(" and ")} say two things, and which one stands is the owner's to say. Build on neither until the owner answers here`
-        : `stop: ${asked.item} is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed`,
+        : `stop: ${asked.item} is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red where it compares with a main branch that holds the decision ledger (a branch that builds on it, and work not yet committed on the main branch), and green where it compares with nothing (what the main branch has committed, a repository whose main branch holds no decision ledger yet, and outside git)`,
   ];
   if (dryRun) lines.push(PREVIEW);
   return `${lines.join("\n")}\n\n`;
