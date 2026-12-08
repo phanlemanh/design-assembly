@@ -81,8 +81,8 @@ Mục 28.3 tính là xong ở mức PR 316 đạt. Sáu phần còn mở không 
   chỗ cho.
 
   Lệnh ấy chỉ cho thấy phần sau của câu. Phần trước, dòng nào đóng, thu hẹp hay để nguyên có lý do, nằm ở ô `status` và
-  `note` của mỗi dòng trong `limits.json`, và các bài của `plugins/design-assembly/tests/test-answered-rows-kept.mjs` giữ
-  điều ấy. Vế cuối, bốn dòng gác của quyết định 0190, được lệnh thứ hai cho thấy: nó in với mỗi dòng giai đoạn của mục gác
+  `note` của mỗi dòng trong `limits.json`, và `node --test plugins/design-assembly/tests/test-answered-rows-kept.mjs` (14
+  bài xanh) giữ điều ấy. Vế cuối, bốn dòng gác của quyết định 0190, được lệnh thứ hai cho thấy: nó in với mỗi dòng giai đoạn của mục gác
   lại kê dòng ấy và mục ấy có nói «Mở lại khi» không; hôm nay cả bốn in `[(30, True)]`:
 
   `python3 -I -c 'import json;ids=["guide-skips-record-question","decide-item-refusal-misnames-the-cause","decide-lists-inherited-answers-as-refused","decide-ask-needs-a-recommendation-for-the-owners-words"];P=json.load(open("docs/plan/plan.json"))["parked"];print({i:[(e["stage"],"Mở lại khi" in e["why_not_now"]) for e in P if i in e["what"]] for i in ids})'`
