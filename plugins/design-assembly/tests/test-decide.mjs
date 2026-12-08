@@ -509,9 +509,10 @@ test("a kept answer stays kept when the guide runs again", () => {
     noteOf(dir, "source-color"),
     '"proposed by the guide; about source_color #0246ff; refused by Test Person on 2026-11-15"',
   );
+  // The limit stays open, narrowed: its note says which rows the guide still writes over.
   assert.ok(
     reference("limits.json").limits.some(
-      (limit) => limit.id === "decide-guide-rewrites-an-answered-row" && limit.status === "closed",
+      (limit) => limit.id === "decide-guide-rewrites-an-answered-row" && limit.status === "open",
     ),
   );
 });
