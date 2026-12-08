@@ -15,6 +15,8 @@ links:
   - wiki/decisions/0073-the-review-socket-plugs-an-outside-eye.md
   - wiki/decisions/0109-mobbin-measured-at-the-reference-socket.md
   - wiki/decisions/0141-the-kit-only-reads-the-ledgers-here.md
+  - wiki/decisions/0193-after-the-kit-read-the-proposal-spec-0032-is-amended.md
+  - docs/proposal-delivery-loop-runs-chosen-plugs.md
   - docs/trials/stage-26-capability-review.md
   - docs/trials/stage-26-6-rerun-sheet.md
   - docs/plan/plan.json
@@ -41,11 +43,18 @@ sources:
   - "chủ repo, 2026-12-07, gõ ở phiên: «Kiểm tra thử các ổ cắm và phích cắm còn lại nguyên tắc kiến trúc nào để delievery loop giữ và thực thi như là một cách nhiều rộng ra để giải quyết trọn vẹn»"
   - "chủ repo, 2026-12-07: «Viết đề bài», đáp câu «Viết đề bài cho bốn nguyên tắc nối ổ cắm với vòng giao hàng, ngoài kế hoạch?»"
   - "chủ repo, 2026-12-07: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?»"
+  - "phiên chỉ đọc ở kho delivery-loop, 2026-12-08, kit 3.6.0 ở commit 52356fb7e: đối chiếu trang đề nghị với mã của kit; ghi chú của phiên ấy nằm ngoài kho, tóm ở quyết định 0193"
+  - "chủ repo, 2026-12-08: «Sửa cả hai», đáp câu «Sửa trang đề nghị và soạn bản sửa đề bài 0032 theo lời kit?»"
 ---
 
 # 0032 Phích đã chọn chạy trong vòng
 
 Máy viết ngày 2026-12-07, ngoài kế hoạch, theo lời chủ repo «Viết đề bài». **Chủ repo duyệt ngày 2026-12-07: «Theo khuyến nghị»**, đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?»: đề bài, ba câu theo 1a, 2a, 3a, và bảy điều máy chọn M1 đến M7, không gạch điều nào. Theo 2a, phần dựng là mục 29.5 của kế hoạch; riêng bước 1 (đưa lượt đo ba phích lên main) làm ngay, ngoài kế hoạch.
+
+**Sửa ngày 2026-12-08 sau khi phiên của kit đọc trang đề nghị** ([quyết định
+0193](../decisions/0193-after-the-kit-read-the-proposal-spec-0032-is-amended.md)): mắt nhìn trước commit được chấm, lời
+đáp cho vòng nói thêm, kit dựng sau plugin. Mỗi chỗ đổi mang dấu «sửa 0193». **Bản sửa chờ anh duyệt**; tới lúc ấy mục
+29.5 không dựng phần nào mang dấu ấy.
 
 ## Intent
 
@@ -63,7 +72,7 @@ Hai mươi ổ, xếp theo ai giữ luật của ổ:
 
 | Nhóm                               | Ổ                                                                                                                             | Vòng giữ được không                                                                     |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Cổng giữ (10)                      | quyết định, hướng, nền, tài sản thương hiệu, linh kiện, mẫu tương tác, loại màn, dựng màn, soát thiết kế (phần máy), quản trị | Có, khi vòng chạy lệnh kiểm của repo                                                    |
+| Cổng giữ (10)                      | quyết định, hướng, nền, tài sản thương hiệu, linh kiện, mẫu tương tác, loại màn, dựng màn, soát thiết kế (phần máy), quản trị | Có, khi vòng chạy lệnh kiểm của repo (ở kit: khi repo khai lệnh ấy với kit; sửa 0193)   |
 | Một lệnh riêng giữ, ngoài cổng (6) | kiểm kê hiện trạng, tìm đồ có sẵn, khám phá, đề bài màn, bàn giao, lên đời                                                    | Không: kit không gọi lệnh nào của sáu ổ này                                             |
 | Ổ trống, luật chưa ai giữ (4)      | chữ, báo cáo trợ năng, tham chiếu, nhiều repo                                                                                 | Không («nhiều repo» đóng băng theo đường hướng, «tham chiếu» theo bảng rà giai đoạn 26) |
 
@@ -125,16 +134,25 @@ người. Màn vừa đổi khai mỗi mắt đã nhìn (thấy mấy điều, �
 đề bài 0027 đã dựng cho người soạn, mở sang mắt.
 
 Điều này giữ được và không giữ được gì, nói thẳng: cổng thấy lượt soát có được khai hay không. Cổng không thấy lời khai
-có thật hay không, vì chính tác tử viết nó. Sự độc lập đến từ phía vòng: một tác tử chấm mới, không phải người dựng, chạy
-mắt (P4).
+có thật hay không, vì chính tác tử viết nó. Sự độc lập đến từ phía vòng: một tác tử mới, không phải người dựng, chạy
+mắt sau khi dựng xong và trước commit được chấm (P4; sửa 0193).
 
 **P4. Vòng đọc qua cửa nó đã dùng.** Kit đã gọi lệnh đọc màn của repo cho các màn một việc chạm. Lời đáp của lệnh ấy thêm
-một phần: các phích ngoài anh đã chọn ở ổ người dựng gặp, mỗi phích kèm ổ, vai, tên để gọi và dòng sổ nó dựa vào. Từ đó
-vòng làm ba việc mà không cần biết tên phích nào: trao dòng phích cho người dựng của vòng, cho một tác tử chấm mới chạy
-lệnh soát màn với từng mắt, và chạy lệnh kiểm của repo. Thêm một phích mới không phải sửa kit.
+một phần: các phích ngoài anh đã chọn ở ổ người dựng gặp, mỗi phích kèm ổ, vai, loại, tên để gọi, dòng sổ nó dựa vào và
+một câu soạn sẵn, cùng câu trang luật in (sửa 0193). Từ đó vòng làm việc mà không cần biết tên phích nào và không phải
+diễn giải gì: chép câu ấy cho người dựng của vòng khi cần, cho một tác tử mới chạy lệnh soát màn với từng mắt, và chạy
+lệnh kiểm của repo. Thêm một phích hay một vai mới không phải sửa kit.
+
+Lúc mắt nhìn (sửa 0193): sau khi dựng xong và trước commit được chấm. Ở kit, tệp đổi giữa lượt chấm thì lượt ấy bị bỏ, và
+cổng của plugin chạy ngay trong lượt chấm; nên lời khai của mắt phải được ghi và commit trước đó, còn bước chấm chỉ đọc.
+
+Trang luật đã tới người dựng là tác tử con (sửa 0193): phiên của kit đo ở onehub-inventory, 14 trên 14 tác tử con có chạm
+tệp giao diện được trao trang luật trước lần ghi đầu. Vì vậy việc trao dòng phích cho người dựng trùng phần lớn với điều
+đã có, và chờ lượt đo của tiêu chí 12. Chỗ còn hở: người dựng chỉ sửa chữ ở tệp trang luật không khớp thì không nhận.
 
 Lệnh soát màn nằm trong plugin, nên phiên của vòng phải có plugin mới chạy được nó. Phiên không có plugin hay không có
-skill của mắt: vòng nói thẳng mắt ấy không nhìn, như lệnh soát màn đang nói hôm nay.
+skill của mắt: vòng nói thẳng mắt ấy không nhìn, như lệnh soát màn đang nói hôm nay. Câu
+ấy do lệnh soát màn nói và kit chép; có chặn vòng hay không là lời anh ở kho của kit (sửa 0193).
 
 Ranh giới ba kho giữ nguyên. Plugin nói điều đứng yên: phích nào, vai gì, dựa vào dòng sổ nào. Vòng chạy và phán: lượt
 soát của vòng này tìm thấy gì, và điều ấy có chặn vòng không. Plugin không chấm vòng nào, và không ghi vào tệp nào của
@@ -142,14 +160,14 @@ kit.
 
 ### Sáu chỗ đổi
 
-| Chỗ                    | Đổi gì                                                                                                                                                                                                                            | Chạm                                                              |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Cửa vào                | Lượt đo ba phích lên main ở một PR riêng, với số quyết định còn trống lúc ấy. Thêm tệp phích cho `ux-ui-craft` ở ổ «dựng màn», chưa đo                                                                                            | `references/plugs/`, `wiki/decisions/`, `docs/trials/`            |
-| Vai của phích          | Tệp phích thêm khoá `roles`: mỗi ổ một danh sách vai. Tệp không có khoá ấy đọc như hôm nay: mắt ở ổ «soát thiết kế», người soạn ở ổ khác                                                                                          | `capabilities.mjs`, `references/plugs/`, `references/contract.md` |
-| Mọi mắt được trao ảnh  | `review` liệt kê ở `eyes` mọi phích có vai mắt mà anh đã chọn ở một ổ người dựng gặp, mỗi mắt kèm ổ của nó. Mỗi mắt một tệp phát hiện; bản ghi lượt soát nêu từng mắt đã nhìn. Phiên không có skill ấy: nói thẳng, như hôm nay    | `review.mjs`, `review-harvest.mjs`, `review-record.mjs`           |
-| Lời khai của lượt soát | Sau khi gom phát hiện, `review` in đúng lời gọi khai cho từng mắt (qua `decide`, như mọi điều đã khai). Trang luật và tờ đề bài thêm một câu cho phích có vai mắt: dựng hay đổi màn xong thì soát màn và trao ảnh cho mắt ấy      | `review.mjs`, `builder-plugs.mjs`, `skills/review`                |
-| Cổng                   | Phép kiểm «màn khai đã dùng phích» mở sang phích có vai mắt ở mọi ổ người dựng gặp                                                                                                                                                | `owner-calls.mjs`, `references/checks.md`                         |
-| Cửa của vòng           | Lời đáp `--json` của lệnh đọc màn thêm phần `plugs`. Vai và tên gọi của phích được ghi vào repo lúc anh chọn phích, để công cụ đã cài đọc được khi phiên không có plugin. Việc phía kit là một trang đề nghị gửi phiên của kho ấy | `screen-facts.mjs`, `plugs.mjs`, `docs/`                          |
+| Chỗ                    | Đổi gì                                                                                                                                                                                                                                                                                                                                                    | Chạm                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Cửa vào                | Lượt đo ba phích lên main ở một PR riêng, với số quyết định còn trống lúc ấy. Thêm tệp phích cho `ux-ui-craft` ở ổ «dựng màn», chưa đo                                                                                                                                                                                                                    | `references/plugs/`, `wiki/decisions/`, `docs/trials/`            |
+| Vai của phích          | Tệp phích thêm khoá `roles`: mỗi ổ một danh sách vai. Tệp không có khoá ấy đọc như hôm nay: mắt ở ổ «soát thiết kế», người soạn ở ổ khác                                                                                                                                                                                                                  | `capabilities.mjs`, `references/plugs/`, `references/contract.md` |
+| Mọi mắt được trao ảnh  | `review` liệt kê ở `eyes` mọi phích có vai mắt mà anh đã chọn ở một ổ người dựng gặp, mỗi mắt kèm ổ của nó. Mỗi mắt một tệp phát hiện; bản ghi lượt soát nêu từng mắt đã nhìn. Phiên không có skill ấy: nói thẳng, như hôm nay                                                                                                                            | `review.mjs`, `review-harvest.mjs`, `review-record.mjs`           |
+| Lời khai của lượt soát | Sau khi gom phát hiện, `review` in đúng lời gọi khai cho từng mắt (qua `decide`, như mọi điều đã khai). Trang luật và tờ đề bài thêm một câu cho phích có vai mắt: dựng hay đổi màn xong thì soát màn và trao ảnh cho mắt ấy                                                                                                                              | `review.mjs`, `builder-plugs.mjs`, `skills/review`                |
+| Cổng                   | Phép kiểm «màn khai đã dùng phích» mở sang phích có vai mắt ở mọi ổ người dựng gặp                                                                                                                                                                                                                                                                        | `owner-calls.mjs`, `references/checks.md`                         |
+| Cửa của vòng           | Lời đáp `--json` của lệnh đọc màn thêm phần `plugs`. Vai, loại, tên gọi và câu soạn sẵn của phích được ghi vào repo lúc anh chọn phích, để công cụ đã cài đọc được khi phiên không có plugin. Lời đáp `--json` của lệnh nói nhánh chạm màn nào thêm từng cặp màn và phích cổng sẽ đòi (sửa 0193). Việc phía kit là một trang đề nghị gửi phiên của kho ấy | `screen-facts.mjs`, `affected.mjs`, `plugs.mjs`, `docs/`          |
 
 ### Điều máy tự chọn và khai
 
@@ -168,6 +186,18 @@ Dễ đổi lại, nên không hỏi; anh gạch được khi duyệt.
 - **M6.** Phích của chính plugin và ổ trống không sinh mắt nào và không đòi khai, như đề bài 0027.
 - **M7.** Không thêm skill hay lệnh nào. Bảng ổ không thêm ổ nào. Trang đề nghị cho kit nằm ở `docs/` của kho này, cạnh
   trang bàn giao đã có cho repo kiểm chứng.
+- **M8** (sửa 0193). Trong lời đáp cho vòng, khoá của vai không dùng chữ `roles`: lời đáp đã dùng chữ ấy cho vai người
+  dùng của màn. Tên khoá chốt lúc dựng. Tệp phích vẫn dùng `roles` (M1).
+- **M9** (sửa 0193). Câu soạn sẵn của một phích có một nguồn, cho cả trang luật, tờ đề bài và lời đáp cho vòng. Tên gọi
+  trong câu là tên một phiên gọi được: skill do một plugin khác mang thì kèm tên plugin ấy (`design:ux-copy`). Câu của
+  trang luật ở repo đã chọn phích vì thế đổi khi nâng bản.
+- **M10** (sửa 0193). Cặp màn và phích mà cổng sẽ đòi nằm ở lời đáp `--json` của lệnh đã cài đang nói nhánh chạm màn
+  nào (`affected.mjs`); không thêm lệnh nào.
+- **M11** (sửa 0193). Không nhận ở đề bài này: một lối vào đã cài ở repo cho lệnh soát màn (thay bằng việc phần `plugs`
+  nêu lệnh ấy nằm ở plugin nào), nhiều màn trong một lời gọi soát màn, và một cờ mới cho khuôn tệp phát hiện. Mở lại khi
+  lượt đo của tiêu chí 12 có số.
+- **M12** (sửa 0193). Không đổi `paths` của trang luật. Chỗ hở «người dựng chỉ sửa chữ ở tệp trang luật không khớp» được
+  ghi thành một dòng giới hạn lúc dựng.
 
 ## Charter fit
 
@@ -196,26 +226,38 @@ Mỗi tiêu chí kiểm được bằng một lệnh (bài kiểm ở mục Test
    tệp không cắm: lệnh đọc bảng nêu tệp và dừng. Tệp không có `roles`: lời đáp như trước đề bài này.
 4. Repo có dòng `plug-content` chọn `ux-copy`: `review <màn> --json --skill ux-copy` có `ux-copy` trong `eyes`, kèm ổ
    «chữ». Repo chọn thêm `design-critique` ở ổ «soát thiết kế»: `eyes` có cả hai. Repo không chọn gì: `eyes` như hôm nay.
-5. Phiên không liệt kê skill của một mắt đã chọn: lời đáp nêu mắt ấy không nhìn và vì sao, từng mắt một; các mắt còn lại
-   vẫn được trao ảnh.
+5. (sửa 0193) `eyes` liệt kê mọi mắt đã chọn, nhìn hay không. Mỗi mắt có phích, ổ, tên gọi, đã nhìn hay chưa; mắt không
+   nhìn có thêm một mã lý do cố định và một câu soạn sẵn. Phiên không liệt kê skill của một mắt đã chọn: mắt ấy mang mã
+   «phiên không có skill»; các mắt còn lại vẫn được trao ảnh. Lệnh thoát 2 thì lời đáp có một mã lý do cố định.
 6. `review` với hai tệp phát hiện của hai mắt: bản ghi nêu cả hai mắt và phát hiện của từng mắt; một tệp nêu mắt mà bảng
    không có ở ổ nào đã chọn thì bị từ chối, như hôm nay.
-7. Sau khi gom phát hiện, lời đáp có, cho mỗi mắt đã nhìn, đúng lời gọi `decide` để khai: mắt nào, mấy phát hiện, mấy
-   điều đã vào hàng chờ, chỗ dựa là `decision:plug-<ổ>`.
+7. (sửa 0193) Sau khi gom phát hiện, lời đáp có, cho mỗi mắt đã chọn, đúng lời gọi `decide` để khai, dưới dạng mảng đối
+   số: mắt đã nhìn thì mắt nào, mấy phát hiện, mấy điều đã vào hàng chờ; mắt không nhìn thì vì sao. Chỗ dựa là
+   `decision:plug-<ổ>`. Chạy cùng một lời gọi hai lần không sinh dòng thứ hai. Lời đáp nêu bản đã được nhìn: commit, và
+   cây sạch hay bẩn.
 8. Trang luật và ô «luật» của tờ đề bài, ở repo đã chọn một phích có vai mắt: có một câu bảo soát màn sau khi dựng hay
    đổi màn và trao ảnh cho mắt ấy. Repo không chọn mắt nào: không có câu ấy.
 9. Nhánh thêm hay đổi một màn, repo đã chọn một mắt, danh sách đã khai của màn không có điều nào dựa vào dòng phích của
    mắt ấy: cổng đỏ, nêu màn và phích. Có điều ấy (đã nhìn, hay vì sao không): xanh.
-10. Lệnh đọc màn của công cụ đã cài, với `--json`, ở repo đã chọn `ux-copy` tại ổ «chữ»: lời đáp có phần `plugs` nêu ổ,
-    phích, vai, tên để gọi và dòng sổ. Lệnh chạy được khi máy không có plugin. Repo không chọn phích ngoài nào: phần ấy
-    rỗng, phần còn lại của lời đáp không đổi một byte.
-11. Có trang đề nghị cho delivery-loop ở `docs/`, nêu ba việc phía kit (trao dòng phích cho người dựng của vòng; một tác
-    tử chấm mới chạy lệnh soát màn với từng mắt; nói thẳng khi phiên không có plugin hay skill) và bài kiểm phía kit cho
-    từng việc.
+10. (sửa 0193) Lệnh đọc màn của công cụ đã cài, với `--json`, ở repo đã chọn `ux-copy` tại ổ «chữ»: lời đáp có phần
+    `plugs` nêu, cho mỗi phích: ổ, phích, vai, loại, một tên gọi nguyên văn và gói mang nó, dòng sổ, và câu soạn sẵn mà
+    trang luật cũng in. Phần ấy mang dấu phiên bản của hình, xếp theo ổ rồi phích, và nêu lệnh soát màn nằm ở plugin nào.
+    Lệnh chạy được khi máy không có plugin. Dòng phích đọc không được: lời đáp nói vì sao ở một khoá riêng, phần màn và
+    mã thoát giữ nghĩa cũ. Repo không chọn phích ngoài nào: phần ấy rỗng, phần còn lại của lời đáp không đổi một byte.
+11. (sửa 0193) Có trang đề nghị cho delivery-loop ở `docs/`, đã sửa theo lời phiên của kit: một tác tử mới, không phải
+    người dựng, chạy lệnh soát màn với từng mắt, và lời khai được commit trước commit được chấm; vòng nói thẳng khi
+    phiên không có plugin hay skill, bằng câu lệnh soát màn nói; việc trao dòng phích cho người dựng chờ lượt đo của
+    tiêu chí 12. Trang nêu bài kiểm phía kit cho hai việc kia, viết sau khi mục này dựng xong, trên lời đáp chép từ lệnh
+    thật.
 12. Lượt đo, không phán ngưỡng: trên bản sao của onehub-inventory, sổ chọn `ux-copy` ở ổ «chữ», một cặp màn dựng với chữ
     đề gọi thẳng vòng. Ghi ba điều: người dựng của vòng có nhận dòng phích không, mắt có chạy không, phát hiện đi đâu.
+    Ghi thêm (sửa 0193): người dựng chỉ sửa chữ có nhận trang luật không, lệnh kiểm mà vòng chạy có chạy cổng của plugin
+    không, tác tử của bước chấm có gọi được skill không, và một lượt soát tốn bao nhiêu token.
 13. Giới hạn `capability-design-review-eye-unheld` được viết lại cho đúng điều còn hở sau đề bài này: cổng thấy lượt
     soát có được khai, không thấy lời khai có thật và mắt bỏ sót gì.
+14. (sửa 0193) Lệnh đã cài nói nhánh chạm màn nào, với `--json`, ở repo đã chọn một phích ngoài ở ổ người dựng gặp: lời
+    đáp nêu từng cặp màn và phích mà cổng sẽ đòi lời khai, và cặp nào đã khai. Phán quyết của cổng trên cùng nhánh khớp
+    từng cặp. Repo không chọn phích ngoài nào: lời đáp không đổi một byte.
 
 ## Domain impact
 
@@ -239,28 +281,31 @@ này ngoài việc đổi số.
    giới hạn, bản quyết định, trang số đo, các bài kiểm đổi theo), với số quyết định còn trống. Tiêu chí 1.
 2. Bài kiểm đỏ của mục Test plan, chạy đỏ trên bản plugin lúc ấy, ghi lượt đỏ vào `docs/trials/`.
 3. Vai của phích: khoá `roles`, bảng ổ, tệp `ux-ui-craft`. Tiêu chí 2, 3.
-4. Lệnh soát màn: mọi mắt đã chọn, mỗi mắt một tệp phát hiện, lời gọi khai. Tiêu chí 4 đến 7.
+4. Lệnh soát màn: mọi mắt đã chọn kể cả mắt không nhìn, mỗi mắt một tệp phát hiện, lời gọi khai. Tiêu chí 4 đến 7.
 5. Trang luật, tờ đề bài và cổng. Tiêu chí 8, 9, 13.
-6. Phần `plugs` của lệnh đọc màn; trang đề nghị cho kit. Tiêu chí 10, 11.
+6. Phần `plugs` của lệnh đọc màn; cặp màn và phích ở lệnh nói nhánh chạm màn nào; sửa trang đề nghị cho kit theo hình
+   đã chốt. Tiêu chí 10, 11, 14 (sửa 0193; trang đề nghị đã có từ PR 319).
 7. Lượt đo của tiêu chí 12, ghi ở `docs/trials/`.
 
-Việc phía kit chỉ làm sau lời anh ở kho ấy, qua lối của kho ấy.
+Việc phía kit chỉ làm sau lời anh ở kho ấy, qua lối của kho ấy, và sau khi bảy bước trên xong: mẫu thử của kit là bản chép
+lời đáp của lệnh thật (sửa 0193).
 
 ## Test plan
 
 Mỗi bài kiểm chạy đỏ trước khi có mã, rồi xanh ở cùng PR. Mọi bài chạy trên một repo bỏ đi; không bài nào gọi mô hình hay
 mạng.
 
-| Bài kiểm (dưới `plugins/design-assembly/tests/`) | Khẳng định                                                                                                                    | Vì sao đỏ hôm nay                                                          |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `test-plugs.mjs`                                 | bảng ổ nói vai của từng phích ngoài ở từng ổ; vai lạ hay vai ở ổ tệp không cắm bị nêu tên (tiêu chí 3)                        | tệp phích không có khoá `roles`, và `capabilities.mjs` từ chối khoá lạ     |
-| `test-plugs.mjs`                                 | bảng ổ có `ux-ui-craft` ở ổ «dựng màn», chưa đo (tiêu chí 2)                                                                  | không có tệp phích ấy                                                      |
-| `test-review.mjs`                                | sổ chọn `ux-copy` ở ổ «chữ»: `eyes` có nó kèm ổ; chọn thêm `design-critique`: có cả hai (tiêu chí 4)                          | `eyesOf` chỉ đọc ổ «soát thiết kế»                                         |
-| `test-review.mjs`                                | phiên thiếu skill của một trong hai mắt: mắt ấy có dòng nói nó không nhìn, mắt kia vẫn ở `eyes` (tiêu chí 5)                  | `eyeChoice` trả một lựa chọn cho một ổ                                     |
-| `test-review.mjs`                                | hai tệp phát hiện của hai mắt: bản ghi nêu cả hai; lời đáp có lời gọi khai cho từng mắt (tiêu chí 6, 7)                       | `--findings` nhận một tệp, lời đáp không có lời gọi khai                   |
-| `test-builder-reach.mjs`                         | trang luật và ô «luật» có câu «soát màn sau khi dựng» cho phích có vai mắt, và không có khi repo không chọn mắt (tiêu chí 8)  | câu của phích ở mỗi ổ chỉ nói lúc dùng nó, không bảo soát màn sau khi dựng |
-| `test-choose-and-declare.mjs`                    | nhánh đổi một màn, sổ chọn một mắt, danh sách đã khai không dựa vào dòng phích của mắt: cổng đỏ; có thì xanh (tiêu chí 9)     | `unusedPlugs` chỉ đòi ở ổ có `each_screen`                                 |
-| `test-screen-facts.mjs`                          | lời đáp `--json` có phần `plugs` đủ năm điều; repo không phích ngoài thì phần ấy rỗng và phần còn lại không đổi (tiêu chí 10) | `screen-facts.mjs` không đọc dòng `plug-` nào                              |
+| Bài kiểm (dưới `plugins/design-assembly/tests/`) | Khẳng định                                                                                                                                                                                                                                        | Vì sao đỏ hôm nay                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `test-plugs.mjs`                                 | bảng ổ nói vai của từng phích ngoài ở từng ổ; vai lạ hay vai ở ổ tệp không cắm bị nêu tên (tiêu chí 3)                                                                                                                                            | tệp phích không có khoá `roles`, và `capabilities.mjs` từ chối khoá lạ     |
+| `test-plugs.mjs`                                 | bảng ổ có `ux-ui-craft` ở ổ «dựng màn», chưa đo (tiêu chí 2)                                                                                                                                                                                      | không có tệp phích ấy                                                      |
+| `test-review.mjs`                                | sổ chọn `ux-copy` ở ổ «chữ»: `eyes` có nó kèm ổ; chọn thêm `design-critique`: có cả hai (tiêu chí 4)                                                                                                                                              | `eyesOf` chỉ đọc ổ «soát thiết kế»                                         |
+| `test-review.mjs`                                | phiên thiếu skill của một trong hai mắt: `eyes` vẫn có cả hai, mắt thiếu mang mã lý do và câu soạn sẵn, mắt kia được trao ảnh (tiêu chí 5, sửa 0193)                                                                                              | `eyeChoice` trả một lựa chọn cho một ổ                                     |
+| `test-review.mjs`                                | hai tệp phát hiện của hai mắt: bản ghi nêu cả hai; lời đáp có lời gọi khai dạng mảng đối số cho từng mắt, kể cả mắt không nhìn; chạy một lời gọi hai lần vẫn một dòng; lời đáp nêu commit đã nhìn (tiêu chí 6, 7, sửa 0193)                       | `--findings` nhận một tệp, lời đáp không có lời gọi khai                   |
+| `test-builder-reach.mjs`                         | trang luật và ô «luật» có câu «soát màn sau khi dựng» cho phích có vai mắt, và không có khi repo không chọn mắt (tiêu chí 8)                                                                                                                      | câu của phích ở mỗi ổ chỉ nói lúc dùng nó, không bảo soát màn sau khi dựng |
+| `test-choose-and-declare.mjs`                    | nhánh đổi một màn, sổ chọn một mắt, danh sách đã khai không dựa vào dòng phích của mắt: cổng đỏ; có thì xanh (tiêu chí 9)                                                                                                                         | `unusedPlugs` chỉ đòi ở ổ có `each_screen`                                 |
+| `test-screen-facts.mjs`                          | lời đáp `--json` có phần `plugs` đủ các điều của tiêu chí 10, câu soạn sẵn trùng câu trang luật in; dòng phích hỏng thì phần màn và mã thoát không đổi; repo không phích ngoài thì phần ấy rỗng và phần còn lại không đổi (tiêu chí 10, sửa 0193) | `screen-facts.mjs` không đọc dòng `plug-` nào                              |
+| `test-affected.mjs`                              | nhánh đổi một màn, sổ chọn một phích: lời đáp `--json` nêu cặp màn và phích là chưa khai; khai rồi thì đã khai; phán quyết của cổng khớp từng cặp (tiêu chí 14, sửa 0193)                                                                         | `affected.mjs` không đọc dòng `plug-` nào                                  |
 
 Tiêu chí 1 được giữ bởi các bài kiểm mà lượt đo ba phích đã đổi. Tiêu chí 11 và 13 là tệp chữ, `make check` giữ hình của
 chúng. Tiêu chí 12 là lượt đo.
@@ -299,3 +344,10 @@ Ba câu, mỗi câu có khuyến nghị đứng đầu. Một lời «Theo khuy�
 - **1a.** Lượt soát của mắt là một điều trong danh sách đã khai của màn; không thêm sổ.
 - **2a.** Phần dựng thành mục 29.5 của giai đoạn 29, bắt đầu được sau mục 29.1; bước 1 làm ngay, ngoài kế hoạch.
 - **3a.** Lời «tôi muốn đưa /design:ux-copy vào kiểm tra khi các màn» là lời nêu tên `ux-copy` ở ổ «chữ» cho mọi repo; nó được ghi vào tệp phích cùng PR với bước 1.
+
+### Bản sửa ngày 2026-12-08, chờ anh
+
+Một câu: **duyệt bản sửa theo [quyết định
+0193](../decisions/0193-after-the-kit-read-the-proposal-spec-0032-is-amended.md)?** Khuyến nghị: duyệt. Sai nếu anh muốn
+kit, không phải plugin, tính màn nào cần mắt nhìn (tiêu chí 14), hay không muốn câu của trang luật đổi ở repo đã chọn
+phích (M9).
