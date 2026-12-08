@@ -6,6 +6,7 @@ links:
   - wiki/decisions/0180-plan-v2-stages-27-to-31.md
   - wiki/decisions/0190-after-the-charter-review-item-28-3-is-filtered-and-files-may-not-grow.md
   - wiki/decisions/0191-the-guide-keeps-the-row-the-owner-answered.md
+  - wiki/specs/0031-the-owners-words-go-through-their-channels.md
 sources:
   - docs/plan/plan.json
   - plugins/design-assembly/references/limits.json
@@ -20,8 +21,15 @@ sources:
 
 Đã quyết, 2026-12-08. Chủ repo: «Theo khuyến nghị», đáp câu «Chuyển sáu dòng còn mở sang giai đoạn 29 và 30 như khuyến
 nghị?». Lời ấy quyết bốn điều đã nêu trong khuyến nghị: mục 28.3 tính là xong ở mức đã đạt; ba phần còn mở sang giai đoạn
-29; ba phần còn mở khác vào mục gác lại của giai đoạn 30; câu «xong khi» thứ ba của giai đoạn 28 sửa cho khớp. Máy chọn rồi
-khai, chủ repo gạch được: chữ của điều kiện mở lại ở hai dòng gác, và việc ghi ba phần của giai đoạn 29 vào mục 29.2.
+29; ba phần còn mở khác vào mục gác lại của giai đoạn 30; câu «xong khi» thứ ba của giai đoạn 28 sửa cho khớp.
+
+Máy chọn rồi khai, chủ repo gạch được:
+
+- chữ của điều kiện mở lại ở hai dòng gác;
+- việc mục 29.2 là nơi xét ba phần của giai đoạn 29, và phần nào đề bài ấy nhận thì dựng ở mục 29.4;
+- việc một phần mà mục 29.1 không xếp được thì chờ chủ repo quyết lúc duyệt đề bài 29.2, máy không tự chuyển nó đi;
+- đánh giá rằng phần còn lại của ba dòng gác chưa thấy ở ca đã đo nào: máy chưa đọc lại bốn lượt đo để kiểm.
+
 Trang này không đóng giai đoạn 28: việc ấy chờ lời đóng của chủ repo.
 
 ## Context
@@ -33,7 +41,8 @@ dòng, mỗi dòng bằng bài kiểm ở `plugins/design-assembly/tests/test-an
 quả: hai dòng đóng, sáu dòng còn mở.
 
 Sáu dòng còn mở không cùng một kiểu. Hai dòng chỉ sửa trọn được khi đổi hợp đồng. Một dòng đã thử sửa và bản sửa thêm một
-lời báo sai mới, nên bị gỡ. Ba dòng còn lại đã hẹp đi nhiều, và phần còn lại chưa thấy ở ca đã đo nào.
+lời báo sai mới, nên bị gỡ. Ba dòng còn lại đã thu hẹp, và sổ giới hạn không ghi lượt thử nào làm nguồn của chúng (ô `where` của ba dòng không có
+`trials`).
 
 ## Decision
 
@@ -50,23 +59,34 @@ Mục 28.3 tính là xong ở mức PR 316 đạt. Sáu phần còn mở không 
 | `status-blind-outside-ledgers-and-waiting-list` | Mở, thu hẹp   | Mục gác lại, giai đoạn 30      |
 | `decide-answer-kept-in-the-note`                | Mở, thu hẹp   | Mục gác lại, giai đoạn 30      |
 
-- **Ba phần sang giai đoạn 29.** Cả ba là «kho làm khác lời chủ repo mà không báo cáo nào nói»: lời bác được ghi mà kho
+- **Ba phần sang giai đoạn 29.** Cả ba là «kho làm khác lời chủ repo mà không tờ nào của chủ repo nói»: lời bác được ghi mà kho
   vẫn giữ giá trị bị bác; ngoại lệ viết cạnh luật không lên tờ nào; dòng bảng ghi mất tên chủ repo khi chữ đọc từ kho đổi.
   Giai đoạn 29 xếp loại mọi điều lệch trước (mục 29.1) rồi mới viết đề bài (mục 29.2), nên ba phần này được xét ở mục
-  29.2 và dựng ở mục 29.4. Hai phần cần đổi hợp đồng thì chủ repo duyệt cùng đề bài ấy.
-- **Ba phần vào mục gác lại của giai đoạn 30.** Chưa phần nào cho thấy làm chủ repo phải nói thêm hay một màn bị trả lại ở
-  một ca đã đo (phép thử của N3 trong [đường hướng](../charter.md)). Chúng được lọc cùng mục 30.2 bằng chính phép thử ấy;
-  dòng gác nói khi nào mở lại.
+  29.2; phần nào đề bài ấy nhận thì dựng ở mục 29.4. Hai phần cần đổi hợp đồng thì chủ repo duyệt cùng đề bài ấy. Mục 29.1
+  chỉ đọc các ô độ lệch của bốn lượt đo, nên có thể không xếp được phần nào trong ba phần; khi ấy đề bài 29.2 nói điều đó
+  và chủ repo quyết phần ấy đi đâu.
+- **Ba phần vào mục gác lại của giai đoạn 30.** Máy đánh giá, chưa kiểm lại trên bốn lượt đo: phần còn lại của ba dòng này
+  chưa cho thấy làm chủ repo phải nói thêm hay một màn bị trả lại. Chúng được lọc cùng mục 30.2 bằng phép thử của N3 trong
+  [đường hướng](../charter.md); dòng gác nói khi nào mở lại.
 - **Câu «xong khi» thứ ba của giai đoạn 28** nay là: tám dòng đã đóng, đã thu hẹp, hay để nguyên có ghi lý do, và phần còn
-  mở của mỗi dòng có chỗ trong kế hoạch.
+  mở của mỗi dòng có chỗ trong kế hoạch. Câu này thay tiêu chí 11 của
+  [đề bài 0031](../specs/0031-the-owners-words-go-through-their-channels.md) và chỗ đề bài ấy nói về lệnh đóng giai đoạn:
+  lệnh của tiêu chí 11 không còn in `[]`, vì sáu dòng còn mở. Lệnh cho thấy câu mới in, với mỗi dòng trong tám dòng,
+  `closed` hay giai đoạn mà kế hoạch gác phần còn mở của nó:
+
+  `python3 -I -c 'import json;ids=["decide-answer-kept-in-the-note","decide-guide-rewrites-an-answered-row","decide-records-a-refusal-and-changes-nothing","brief-any-answer-settles-a-slot","decide-exceptions-not-read","status-blind-outside-ledgers-and-waiting-list","decide-hard-to-undo-by-layer-or-by-word","decide-ask-says-red-on-the-main-branch"];L={r["id"]:r for r in json.load(open("plugins/design-assembly/references/limits.json"))["limits"]};P=json.load(open("docs/plan/plan.json"))["parked"];print({i:(L[i]["status"] if L[i]["status"]=="closed" else [e["stage"] for e in P if i in e["what"]]) for i in ids})'`
+
+  Hôm nay nó in hai dòng `closed`, ba dòng `[29]` và ba dòng `[30]`; một dòng in `[]` là một dòng mở mà kế hoạch không có
+  chỗ cho.
+
 - **Sổ giới hạn không đổi.** Sáu dòng vẫn `open` ở `limits.json`, với ghi chú nói đúng điều còn chưa giữ; plugin không đổi
   phiên bản.
 
 ## Consequences
 
 - Giai đoạn 28 có ba mục đều xong. Nó đóng khi mỗi câu «xong khi» được một lệnh cho thấy và chủ repo nói lời đóng.
-- Đề bài 29.2 rộng thêm ba phần, hai trong đó chạm hợp đồng. Nếu mục 29.1 cho thấy một phần không thuộc loại nào trong ba
-  loại điều lệch, phần ấy sang mục gác lại của giai đoạn 30.
+- Đề bài 29.2 rộng thêm ba phần, hai trong đó chạm hợp đồng. Phần nào mục 29.1 không xếp được vào ba loại điều lệch thì
+  chờ chủ repo quyết lúc duyệt đề bài 29.2.
 - Giai đoạn 28 đóng trong khi còn lời báo sai về lời chủ repo: một lời bác trên tờ quyết vẫn không đổi gì trong kho và
   không báo cáo nào nói điều ấy cho tới giai đoạn 29.
 - Khuyến nghị này sai khi chủ repo cần giai đoạn 28 chỉ đóng lúc không còn lời báo sai nào về lời mình, hay khi trong dùng
