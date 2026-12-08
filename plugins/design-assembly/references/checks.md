@@ -1448,13 +1448,7 @@ things of its own.
   that the signatures cannot be checked here. It counts the
   files of `design/answers/` and the owner's words that stand at the five places with no file for
   them, from before the channel, and says when the repository's copy of the tool is no release's
-  tool, so that the gate it runs may say anything of the answers. The line `answers not carried
-out:`, only where there is one, names each row of the decision ledger whose proposal the owner
-  refused or answered in words of their own, with the words, who and when, and the source the row
-  still names: no command changed the value, the audit counts the row as answered, and a choice of
-  the blueprint changes with `/design-assembly:change ID --to VALUE`, which asks the owner once
-  more. The row leaves the line once the guide writes it from the blueprint again. The line
-  `questions outside the
+  tool, so that the gate it runs may say anything of the answers. The line `questions outside the
 waiting list:` counts the questions to the owner in the four places the decision sheet reads (the
   files git keeps, and the messages of the last 5000 commits), names the first five, and says what
   it does not read: pull requests, conversations, `docs/` and other pages of the wiki. It never
@@ -1463,9 +1457,8 @@ waiting list:` counts the questions to the owner in the four places the decision
   key (`sk-`) it says that the key asks for a touch, and whether every answer was signed with a
   touch or how many were not; for another key, that the plugin cannot tell whether it asks for a
   touch. With `--json` they are `answers` (`layer`, `default` or `signed`, `answered`, `words`,
-  `before`, `tool_changed`, on the signed layer `ssh`, why the signatures cannot be checked
-  here or null, and, only where there is one, `not_carried_out`, each row with `id`, `answer`
-  (`refuse` or `other`), `said`, `by`, `on` and `source`), `questions_outside` (`count`, `read`, `places`) and, only where the repository
+  `before`, `tool_changed`, and on the signed layer `ssh`, why the signatures cannot be checked
+  here or null), `questions_outside` (`count`, `read`, `places`) and, only where the repository
   holds the keys on the main branch, `owner_key` (`keys`, each `name`, `type`, `fingerprint` and `touch`, true for a
   security key and null where the plugin cannot tell; `answers_signed`, the files of answers on
   disk whose signature checks over the file by the key of the person it names, as the gate checks
@@ -1574,8 +1567,9 @@ writes nothing. It reads two sources.
 - **A row nobody confirmed.** The same rows status lists, by the same rule, with the recommendation
   and the basis status gives. A row is marked hard to undo where the closed list of `waiting.mjs`
   names what it holds, whatever its layer: the root colour (`source-color`) among the rows the
-  guide writes. A question of the waiting list whose item the list names is marked too, where its
-  row does not say; and the question `change --to` asks carries the mark by the same list.
+  guide writes. A question of the waiting list whose item the list names is marked too, whatever
+  its row says or does not say; and the question `change --to` asks carries the mark by the same
+  list.
 - **The waiting list.** Questions that wait on the owner and are not rows of a design ledger, when
   the repository has them. It is not a ledger of the contract; the gate reads it only for the
   decision sheet and the wall (see "Questions only the owner answers"). It is kept in one of two
@@ -1602,7 +1596,18 @@ its question lives, with the name of the person and the date.
   `answered by NAME on DATE: VALUE`, put last in the note. The ledger has no key for who answered
   and when, and gains none: a repository that adopted earlier needs no newer tool to pass its gate.
   A kept answer to a row the guide writes from the blueprint is also listed under `confirmed` of
-  its layer in `design/blueprint.json`, where the guide reads it.
+  its layer in `design/blueprint.json`, where the guide reads it. A row whose `source` is the
+  blueprint alone (`product-type`, `conformance-level`, `source-color`) does not say its value, so
+  the note says it, last before the answer: `about KEY VALUE`, the choice of the blueprint and the
+  value it held when the owner answered. The file of answers holds the note with it.
+  When the guide runs again it writes each of its rows again, and carries the owner's answer onto
+  one, the note byte for byte, only where two things hold: an answer of the owner holds the words,
+  as the gate reads them (a file of `design/answers/`, or the same words on the main branch where
+  the branch left it), and the row says the very thing answered: the same `layer`, `kind` and
+  `source`, the same words before the answer, and for such a row the same value. Anything else is
+  the guide's own row: words written by hand on a branch, a value changed in the blueprint, or
+  other words of the guide's, are asked again, or stand with no name where the blueprint lists the
+  choice as `confirmed` (limit `decide-guide-rewrites-an-answered-row` says what that leaves).
 - **In the waiting list,** the row gains `answer` (`keep`, `refuse`, `value`), `said`, `by` and
   `on`, and stays. In a folder only the files of the answered questions are written.
 - **In `design/answers/`** (since 0.131.0, spec 0031), one new file for the words the call adds or

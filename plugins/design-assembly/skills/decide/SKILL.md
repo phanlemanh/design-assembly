@@ -79,8 +79,8 @@ Four sources, in this order:
 Each question has an id, a `recommendation`, a `because`, and where the list gives them a `where`
 and an `if refused`. `[hard to undo]` marks what the closed list names (where a thing is done, a
 new kind of screen, the root colour, the mark, the icon set): a row of the ledger that holds one,
-whatever its layer, a question of the waiting list about one, and a row of the waiting list that
-says so. The second line of the sheet counts the marks and says how many rows do not say: silence
+whatever its layer, a question of the waiting list about one, whatever its row says, and a row
+of the waiting list that says so. The second line of the sheet counts the marks and says how many rows do not say: silence
 is not "easy to undo".
 
 Two more kinds are listed and take no answer here:
@@ -175,6 +175,10 @@ What it writes:
   `answered by NAME on DATE: VALUE`. The shape of the ledger is untouched. When the row is one the
   guide writes from the blueprint and the answer is "keep", the choice is also listed under
   `confirmed` in `design/blueprint.json`, so the guide does not turn it back into a proposal.
+  A row that names only the blueprint (`product-type`, `conformance-level`, `source-color`) also
+  says what was answered, `about KEY VALUE`, before the answer: the guide keeps the answer on the
+  row only while the blueprint holds that value. Do not change a value the owner answered by
+  editing the blueprint: use `/design-assembly:change ID --to VALUE`, which asks the owner.
 - **A row of the waiting list:** it gains `answer` (`keep`, `refuse`, `value`), `said` when the
   person said something, `by` and `on`. The row stays. Kept as one file per question, only the
   answered questions' own files are written.

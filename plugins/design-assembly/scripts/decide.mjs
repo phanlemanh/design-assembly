@@ -82,7 +82,8 @@ import {
   WAITING_FOLDER,
   WAITING_LIST,
 } from "../templates/tools/design-assembly/waiting.mjs";
-import { answeredNote } from "./answered-rows.mjs";
+import { answeredNote, stating, valueSaid } from "./answered-rows.mjs";
+import { rowHard } from "./asking.mjs";
 import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
 import { actionRulesOf, ruleLine, withSameSection } from "./action-rules.mjs";
 import { RULES_TITLE } from "./lengths.mjs";
@@ -145,9 +146,6 @@ const VERBS = { keep: "confirmed", refuse: "refused", value: "answered" };
 const ANSWER_OF = Object.fromEntries(Object.entries(VERBS).map(([answer, verb]) => [verb, answer]));
 // Where the repository's theme names the stylesheet its values are read from.
 const THEME_FILE = "design/theme.json";
-// A row of the ledger, or a choice of the blueprint, is hard to undo where the closed list of the
-// waiting list names what it holds, whatever its layer: one rule for both (item 28.3).
-const rowHard = (id) => hardToUndo(`${String(id).replaceAll("_", "-")}:`);
 // Where the channel of answers names a row of the decision ledger, a question of the waiting list
 // and a choice of the blueprint, before the id or the key. A choice asked again on the sheet has the
 // place for its id.
@@ -363,7 +361,7 @@ function sheetOf({
         // sheet says so, and where it gives no basis or does not say how hard it is to undo, null.
         recommendation: row.recommendation ?? "none given: the waiting list does not recommend one",
         basis: row.basis ?? null,
-        hard_to_undo: row.hard_to_undo ?? (hardToUndo(row.item) || null),
+        hard_to_undo: hardToUndo(row.item) || (row.hard_to_undo ?? null),
         where: row.where ?? null,
         if_refused: row.if_refused ?? null,
         // A choice among named things: what the owner picks from, the recommended one first.
@@ -536,7 +534,7 @@ function noteValue(written) {
 // The ledger with the note of one row rewritten. Only that line changes: every other byte of the
 // file, the rest of the row included, stays as it is. A row asked again (`again`) gives up the
 // answer it carried for the new one: the words before it stay.
-function restamp(text, id, stamp, { again = false } = {}) {
+function restamp(text, id, stamp, { again = false, said = null } = {}) {
   const lines = text.split("\n");
   const isRow = (line) => /^\s*-\s+id:/.test(line);
   const idOf = (line) =>
@@ -564,11 +562,10 @@ function restamp(text, id, stamp, { again = false } = {}) {
       `${id}: a note of the ledger cannot keep a double quote or a backslash; say it without`,
     );
   }
+  // A row whose source is the blueprint alone says here the choice and the value answered (`said`).
   const carried = again ? STAMP.exec(String(before)) : null;
-  const note = answeredNote(
-    carried ? String(before).slice(0, carried.index) : String(before),
-    stamp,
-  );
+  const told = carried ? String(before).slice(0, carried.index) : String(before);
+  const note = answeredNote(stating(told, said), stamp);
   if (UNCONFIRMED.test(note)) {
     throw new Error(
       `${id}: with these words the row would still read as not confirmed; say it in other words`,
@@ -902,6 +899,7 @@ function recordAnswers(root, state, answers, { by, on, only }) {
       }
       const stamped = restamp(text, answer.id, stampOf(answer, by, on), {
         again: find("questions", answer.id).asked_again === true,
+        said: valueSaid(blueprint, rowOf(answer.id)),
       });
       text = stamped.text;
       say(LEDGER, `${answer.id}: the note becomes "${stamped.note}"`);

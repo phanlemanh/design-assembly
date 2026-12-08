@@ -2615,7 +2615,7 @@
       "opened": "2026-11-15",
       "where": ["d0043", "d0157", "d0190"],
       "status": "open",
-      "note": "Who answered a row of the ledger and when is written into the wording of its note, because the ledger has no key for it. Narrowed by d0190: since plugin 0.131.0 a note a branch writes by hand to read as an answer is red, and so is a judgment whose note loses the owner's name or is taken away (tests/test-answered-rows-kept.mjs, «a judgment whose note loses the owner's name or is taken away is red»; tests/test-owner-answers-channel.mjs, «an answer the agent wrote is refused»); since plugin 0.133.0 the guide run again leaves the note of an answered row as it is (limit decide-guide-rewrites-an-answered-row, closed). What is left: on a row that is no judgment, taking away the note that says nobody confirmed it turns nothing red and the row stops waiting (tests/test-answered-rows-kept.mjs, «what is left of the answer kept in the note»); adopt writes a person's call given by a flag as a row with no name, no day and no file of answers; and the words the main branch held before the channel are read from the note as it is written (limit decision-sheet-trusts-the-note).",
+      "note": "Who answered a row of the ledger and when is written into the wording of its note, because the ledger has no key for it. Narrowed by d0190: since plugin 0.131.0 a note a branch writes by hand to read as an answer is red, and so is a judgment whose note loses the owner's name or is taken away (tests/test-answered-rows-kept.mjs, «a judgment whose note loses the owner's name or is taken away is red»; tests/test-owner-answers-channel.mjs, «an answer the agent wrote is refused»); since plugin 0.133.0 the guide run again carries the note of an answered row where an answer of the owner holds it and the row says the same value (limit decide-guide-rewrites-an-answered-row, narrowed, which says where it does not). What is left: on a row that is no judgment, taking away the note that says nobody confirmed it turns nothing red and the row stops waiting (tests/test-answered-rows-kept.mjs, «what is left of the answer kept in the note»); adopt writes a person's call given by a flag as a row with no name, no day and no file of answers; and the words the main branch held before the channel are read from the note as it is written (limit decision-sheet-trusts-the-note).",
       "slice": "answers-kept-in-the-ledger"
     },
     {
@@ -2625,11 +2625,10 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0043", "d0190"],
-      "status": "closed",
-      "note": "The guide writes again the rows it derives from the blueprint, so on its next run a kept answer loses the name and the date from its row, and a refusal or another answer is replaced by the note of a proposal and comes back as a question.",
-      "closed": "2026-12-08",
-      "closed_by": "item 28.3 (plugin 0.133.0): where the guide writes again the very row the owner answered, the same layer, kind and source and the words the owner answered, the note stays as the answer left it (scripts/answered-rows.mjs): the name, the day and the words stay, a refusal or the owner's own words do not come back as a question, and the gate reads the same word. The guide's own row stands once the blueprint holds the owner's answer, as change --to writes it. Held by tests/test-answered-rows-kept.mjs, seen red before the code (docs/trials/item-28-3-decide-guide-rewrites-an-answered-row-red-run.txt). What it does not hold: a row whose words the guide draws from the repository as it stands (the record panel's check, the count of kinds of screen) is the guide's again once those words change, so a kept answer there loses its name and its day; and a value changed by hand in the blueprint under an answered row keeps the answer, because the row names the blueprint and not the value (limit decide-records-a-refusal-and-changes-nothing says what a refusal changes)"
+      "where": ["d0043", "d0190", "d0191"],
+      "status": "open",
+      "note": "The guide writes again the rows it derives from the blueprint, so on its next run a kept answer loses the name and the date from its row, and a refusal or another answer is replaced by the note of a proposal and comes back as a question. Narrowed by d0190 and d0191: since plugin 0.133.0 the guide carries the owner's answer onto the row it writes again, the note byte for byte, where an answer of the owner holds the words as the gate reads them (a file of answers, or the same words on the main branch where the branch left it) and the row says the very thing answered: the same layer, kind, source and words, and the same value, which the decision sheet now writes in the note of a row whose source is the blueprint alone, about KEY VALUE (tests/test-answered-rows-kept.mjs, «the guide run again keeps what the owner answered in its row», «an answer is not carried onto a value the owner never saw», «an answer is carried only where an answer of the owner holds it»; seen red before the code, docs/trials/item-28-3-decide-guide-rewrites-an-answered-row-red-run.txt and docs/trials/item-28-3-decide-guide-rewrites-an-answered-row-after-review-red-run.txt). What is left: a row whose words the guide draws from the repository as it stands (the record panel's check, which names what is not held yet) is the guide's again once those words change, so a kept answer there loses its name and its day, and a refusal comes back as a question; an answer given before 0.133.0 to product-type, conformance-level or source-color says no value, so the guide writes its own row over it once; and where the value of a kept choice is changed by hand in the blueprint, the row loses the owner's name and nothing is red or asked, since the blueprint still lists the choice as confirmed.",
+      "slice": "answers-kept-in-the-ledger"
     },
     {
       "id": "decide-records-a-refusal-and-changes-nothing",
@@ -2638,9 +2637,9 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0043", "d0190"],
+      "where": ["d0043"],
       "status": "open",
-      "note": "A refusal or another answer is recorded where the question lives and nothing else changes, so the repository keeps the refused value. Narrowed by d0190: since plugin 0.133.0 the status names each row of the decision ledger the owner refused or answered in words of their own, with the words, who and when, and the source the row still names, and says that no command changed the value (tests/test-answered-rows-kept.mjs, «the status names each answer no command carried out»); the guide run again no longer turns the refusal back into a proposal. What is left: no command carries the answer out, so the value stays until someone runs change --to, which asks the owner once more, or edits the blueprint by hand; the audit still counts the row as answered; the status ends as before and names no next step for it; and a refused question of the waiting list is named only by the decision sheet.",
+      "note": "A refusal or another answer is recorded where the question lives and nothing else changes, so the repository keeps the refused value and the audit still counts the row until someone changes it by hand or through the guide.",
       "slice": "answers-kept-in-the-ledger"
     },
     {
@@ -2673,11 +2672,11 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0043", "d0190"],
+      "where": ["d0043", "d0190", "d0191"],
       "status": "closed",
       "note": "A row of the ledger is marked hard to undo by its layer alone, and a row of the waiting list only when the list says so, so a question can be costly to reverse and carry no mark.",
       "closed": "2026-12-08",
-      "closed_by": "item 28.3 (plugin 0.133.0): the decision sheet marks hard to undo by one rule, the closed list of waiting.mjs: a row of the ledger or a choice of the blueprint where the list names what it holds, the root colour, whatever its layer; a question of the waiting list whose item the list names, even where its row does not say; and the question change --to asks, by the same list. Held by tests/test-answered-rows-kept.mjs, seen red before the code (docs/trials/item-28-3-decide-hard-to-undo-by-layer-or-by-word-red-run.txt). What it does not hold: a question another command writes carries the mark that command gives it (the leave to send the system out is marked, an intake question is not), which the list does not check; and a row of the waiting list about something the list does not name, that does not say, is counted on the sheet as not saying"
+      "closed_by": "item 28.3 (plugin 0.133.0): the decision sheet marks hard to undo by one rule, the closed list of waiting.mjs (rowHard of scripts/asking.mjs for a row or a choice): a row of the ledger or a choice of the blueprint where the list names what it holds, the root colour, whatever its layer; a question of the waiting list whose item the list names, whatever its row says or does not say; and the question change --to asks, by the same function. Held by tests/test-answered-rows-kept.mjs, seen red before the code (docs/trials/item-28-3-decide-hard-to-undo-by-layer-or-by-word-red-run.txt and docs/trials/item-28-3-decide-hard-to-undo-by-layer-or-by-word-after-review-red-run.txt). Nothing the list names is left without the mark. A row of the waiting list that says so keeps the mark for a thing the list does not name (the leave to send the system out), the word of the command that filed it, shown as written, and one that does not say is counted on the sheet as not saying"
     },
     {
       "id": "decide-no-specimen-and-no-document",
@@ -4176,9 +4175,9 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-21",
-      "where": ["spec", "d0075", "d0190"],
+      "where": ["spec", "d0075", "d0190", "d0191"],
       "status": "open",
-      "note": "A slot the owner answered is settled by the answer, and the answer can say less than a builder needs. Narrowed by d0190: since plugin 0.133.0 a refusal with no words in its place settles nothing, the slot stays open with the refusal on it and says to ask the user (tests/test-answered-rows-kept.mjs, «a refusal with nothing said in its place does not settle a slot»). What is left: a kept recommendation that says to write the answer into a ledger first is settled before the ledger says it; and no command asks a slot a second time, nor does the decision sheet take a second answer to the same question, so a slot refused with no words is settled only once the repository itself says what stands there.",
+      "note": "A slot the owner answered is settled by the answer, and the answer can say less than a builder needs. Narrowed by d0190 and d0191: since plugin 0.133.0 a refusal with no words in its place settles nothing where a ledger holds the slot, which stays open with the refusal on it and says to ask the user (tests/test-answered-rows-kept.mjs, «a refusal with nothing said in its place does not settle a slot»). What is left: a slot no ledger holds (touched-screens, and navigation for a screen not built yet) is settled by such a refusal as before, since nothing else could settle it («a slot no ledger holds is settled by a refusal with no words»); a kept recommendation that says to write the answer into a ledger first is settled before the ledger says it; and no command asks a slot a second time, nor does the decision sheet take a second answer to the same question, so a slot refused with no words is settled only once the repository itself says what stands there.",
       "slice": "answers-kept-in-the-ledger"
     },
     {
@@ -7416,7 +7415,7 @@
       "status": "closed",
       "note": "The command decide --ask on an owner's item (logo:<id>, and since d0134 icon-set:<id>, which icon-source also asks) says the gate is red until the owner answers, but the wall owner-calls holds a branch only: on the main branch, or a repository with no other branch, the gate stays green with the question open. icon-source says it of a branch that adds the row; decide --ask still says it of the gate. On the main branch the wall does compare work not yet committed with the last commit: a new icon set row is held there until the owner keeps it or the row is committed, as the re-run of the two measured copies of item 12.3 saw; it is the committed main branch that is compared with nothing.",
       "closed": "2026-12-08",
-      "closed_by": "item 28.3 (plugin 0.133.0): decide --ask says where the gate holds an owner's item: red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed. Held by tests/test-answered-rows-kept.mjs, seen red before the code (docs/trials/item-28-3-decide-ask-says-red-on-the-main-branch-red-run.txt), which also shows the gate green with the question open and committed on the main branch. What it does not hold: the wall itself still compares what the main branch has committed with nothing, as it is built to (checks.md, «Questions only the owner answers»), and decide --ask now says so"
+      "closed_by": "item 28.3 (plugin 0.133.0): decide --ask says where the gate holds an owner's item: red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed. Held by tests/test-answered-rows-kept.mjs, seen red before the code (docs/trials/item-28-3-decide-ask-says-red-on-the-main-branch-red-run.txt), which also shows the gate green with the question open and committed on the main branch. What it does not hold is limit icon-set-choice-unheld-where-nothing-is-compared: where the wall compares nothing (what the main branch has committed, the branch where a repository meets the plugin, outside git) the question waits and the gate stays green, as decide --ask now says"
     },
     {
       "id": "status-next-names-new-for-a-licence",

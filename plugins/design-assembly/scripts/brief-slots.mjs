@@ -588,7 +588,9 @@ function unsettled(slot, found, context, { waiting, target, plugin }) {
   if (parts) return inParts(slot, found, context, parts, { waiting, target, plugin });
   // A refusal with nothing said in its place says what not to build, and not what to build: the
   // slot stays open, with the refusal on it, until the repository itself says what stands there.
-  if (stands?.row.answer === "refuse" && !stands.row.said) {
+  // A slot no ledger holds would stay open for ever: the refusal settles it, as any answer does.
+  const held = ![context.status, "always"].includes(slot.unheld?.when);
+  if (held && stands?.row.answer === "refuse" && !stands.row.said) {
     return {
       state: "open",
       answer: [...found.answer, answeredLine(stands)],

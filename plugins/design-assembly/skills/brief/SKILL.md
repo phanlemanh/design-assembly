@@ -176,10 +176,12 @@ An open slot is one of two things, and the sheet says which for each:
   tool to have a pair two screens carry asked once.
 - The owner answers on the decision sheet, `/design-assembly:decide`. On the next run the slot is
   settled by that answer: kept (the recommendation stands), refused (with what they said in its
-  place) or their own words. A refusal with nothing said in its place settles nothing: the slot
-  stays open, with the refusal as the last line of its answer and `cannot_ask` saying so. It tells
-  you what not to do only: ask the user what to build, and the slot is settled once the repository
-  itself says it. The decision sheet does not take a second answer to the same question.
+  place) or their own words. A refusal with nothing said in its place settles nothing where a
+  ledger holds the slot: the slot stays open, with the refusal as the last line of its answer and
+  `cannot_ask` saying so. It tells you what not to do only: ask the user what to build, and the
+  slot is settled once the repository itself says it. The decision sheet does not take a second
+  answer to the same question. A slot no ledger holds (`touched-screens`, and `navigation` for a
+  screen not built yet) is settled by such a refusal, as by any answer: nothing else could settle it.
 - A repository whose copied tool is older than the one that reads this kind of question refuses
   `--queue` and says so: run the upgrade first.
 

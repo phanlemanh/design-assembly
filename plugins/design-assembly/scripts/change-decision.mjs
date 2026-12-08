@@ -16,9 +16,9 @@ import { readSources, SOURCE_FOLDER } from "../templates/tools/design-assembly/g
 import { renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { BYPASS, VENDOR } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { notesWith, RELEASE_NOTES } from "../templates/tools/design-assembly/release-notes.mjs";
-import { hardToUndo, questionFile } from "../templates/tools/design-assembly/waiting.mjs";
+import { questionFile } from "../templates/tools/design-assembly/waiting.mjs";
 import { ROW_CHOICES } from "./apply.mjs";
-import { answerOf, questionFiles, rowOf, rowsOf, today } from "./asking.mjs";
+import { answerOf, questionFiles, rowHard, rowOf, rowsOf, today } from "./asking.mjs";
 import { Refusal } from "./command.mjs";
 import { VERSION } from "./stamp.mjs";
 
@@ -94,7 +94,7 @@ function questionOf(state, settled, to, why, impact) {
     recommendation: `change it to ${to}`,
     basis: `${why}. Impact: ${impactWords(impact)}`,
     // Hard to undo by the closed list of the waiting list, as the sheet marks the row itself.
-    hard_to_undo: hardToUndo(`${settled.id}:`),
+    hard_to_undo: rowHard(settled.id),
     where: BLUEPRINT,
     if_refused: `${settled.id} stays ${settled.now}`,
     item: `decision:${settled.id}`,

@@ -1,112 +1,155 @@
 ---
 type: decision
-title: "Hướng dẫn chạy lại giữ nguyên dòng chủ repo đã đáp, và năm chỗ báo đúng hơn về lời của anh (mục 28.3, đã lọc)"
+title: "Hướng dẫn chạy lại chỉ mang lời chủ repo sang dòng nó viết lại khi lời ấy là của anh và về đúng điều ấy (mục 28.3, đã lọc)"
 links:
   - wiki/specs/0031-the-owners-words-go-through-their-channels.md
   - wiki/decisions/0186-the-owners-answers-go-through-their-channel.md
+  - wiki/decisions/0190-after-the-charter-review-item-28-3-is-filtered-and-files-may-not-grow.md
   - wiki/decisions/0171-the-system-that-evolves.md
   - wiki/decisions/0043-decide-reads-ledger-rows-and-a-waiting-list-kept-as-data.md
   - wiki/charter.md
   - docs/trials/item-28-3-decide-guide-rewrites-an-answered-row-red-run.txt
-  - docs/trials/item-28-3-decide-records-a-refusal-and-changes-nothing-red-run.txt
+  - docs/trials/item-28-3-decide-guide-rewrites-an-answered-row-after-review-red-run.txt
+  - docs/trials/item-28-3-decide-records-a-refusal-and-changes-nothing-after-review-red-run.txt
   - docs/trials/item-28-3-status-blind-outside-ledgers-and-waiting-list-red-run.txt
   - docs/trials/item-28-3-brief-any-answer-settles-a-slot-red-run.txt
+  - docs/trials/item-28-3-brief-any-answer-settles-a-slot-after-review-red-run.txt
   - docs/trials/item-28-3-decide-hard-to-undo-by-layer-or-by-word-red-run.txt
+  - docs/trials/item-28-3-decide-hard-to-undo-by-layer-or-by-word-after-review-red-run.txt
   - docs/trials/item-28-3-decide-ask-says-red-on-the-main-branch-red-run.txt
 sources:
   - plugins/design-assembly/scripts/answered-rows.mjs
   - plugins/design-assembly/scripts/apply.mjs
-  - plugins/design-assembly/scripts/answers-status.mjs
+  - plugins/design-assembly/scripts/decide.mjs
+  - plugins/design-assembly/scripts/asking.mjs
+  - plugins/design-assembly/scripts/change-decision.mjs
   - plugins/design-assembly/scripts/brief-slots.mjs
   - plugins/design-assembly/scripts/status.mjs
-  - plugins/design-assembly/scripts/decide.mjs
-  - plugins/design-assembly/scripts/change-decision.mjs
   - plugins/design-assembly/tests/test-answered-rows-kept.mjs
   - plugins/design-assembly/references/limits.json
-  - "chủ repo, 2026-12-08: «Làm cả hai», sau lượt soát theo hiến chương (quyết định 0190, đi qua PR khác)"
+  - "chủ repo, 2026-12-08: «Làm cả hai», sau lượt soát theo hiến chương (quyết định 0190)"
+  - "lượt soát độc lập của PR 316, 2026-12-08: một điểm chặn, hai điểm nên sửa"
 ---
 
 # 0191 Hướng dẫn chạy lại giữ nguyên dòng chủ repo đã đáp
 
 ## Status
 
-Đã dựng, 2026-12-08, mục 28.3 như chủ repo đã lọc (quyết định 0190): tám dòng của
-`references/limits.json` được xét (sáu dòng ban đầu, thêm hai dòng sau lượt soát độc lập), bốn dòng
-còn lại của lát để nguyên. Plugin 0.133.0. Chỉ `scripts/` và ba skill đổi; công cụ mà một repo chép
-về (`templates/`) và hợp đồng (`references/contract.md`) giữ như 0.132.0. Mục 28.3 **chưa** đóng: ba
-dòng đóng, năm dòng thu hẹp và còn mở.
+Đã dựng, 2026-12-08, mục 28.3 như chủ repo đã lọc
+([quyết định 0190](0190-after-the-charter-review-item-28-3-is-filtered-and-files-may-not-grow.md)):
+tám dòng của `references/limits.json` được xét, bốn dòng còn lại của lát để nguyên. Plugin 0.133.0.
+Chỉ `scripts/` và hai skill đổi; công cụ mà một repo chép về (`templates/`) và hợp đồng
+(`references/contract.md`) giữ như 0.132.0.
+
+Sửa sau lượt soát độc lập của PR 316: luật giữ lời được viết lại thành một luật hai điều kiện, dòng
+của `status` về lời bác được gỡ ra, ô không sổ nào giữ trở lại như cũ.
+
+Mục 28.3 **chưa** đóng: hai dòng đóng, sáu dòng còn mở (năm dòng thu hẹp, một dòng như trên `main`).
 
 ## Context
 
-Kênh lời đáp (quyết định 0186) giữ để tác tử không viết lời thay anh. Nhưng sau khi anh đã đáp, lời
-ấy vẫn có thể mất hoặc bị báo sai. Bài kiểm trên 0.132.0 cho thấy sáu chỗ còn đúng như dòng giới hạn
-ghi (lượt đỏ lưu ở `docs/trials/item-28-3-<id dòng>-red-run.txt`):
+Kênh lời đáp ([quyết định 0186](0186-the-owners-answers-go-through-their-channel.md)) giữ để tác tử
+không viết lời thay anh. Nhưng sau khi anh đã đáp, lời ấy vẫn có thể mất hoặc bị báo sai. Bài kiểm
+trên 0.132.0 cho thấy (lượt đỏ lưu ở `docs/trials/item-28-3-<id dòng>-red-run.txt`):
 
 - hướng dẫn (`apply.mjs`) viết lại mọi dòng nó suy từ bản thiết kế: lời «giữ» mất tên và ngày, lời
   bác hay lời riêng của anh quay lại thành «đề xuất, chưa ai xác nhận» và anh bị hỏi lần nữa;
 - anh bác mà không nói gì thay thế, tờ đề bài của màn vẫn coi ô ấy là «đã định»;
-- anh bác một giá trị, kho vẫn giữ giá trị ấy và `status` không nói gì;
 - trang `status` kết luận «không gì chờ chủ repo», không nói nó đã đọc những đâu;
 - tờ quyết đánh dấu «khó hoàn tác» theo tầng của dòng: kiểu sản phẩm, mức tiếp cận, kiểu chữ đều
-  mang dấu, trong khi danh sách đóng của `waiting.mjs` chỉ kể màu gốc trong các dòng ấy (lượt đo
-  26.7, ca b: chín câu như thế);
+  mang dấu, trong khi danh sách đóng của `waiting.mjs` chỉ kể màu gốc trong các dòng ấy;
 - `decide --ask` nói «cổng đỏ cho đến khi anh đáp», trong khi cổng không giữ điều nhánh gốc đã commit.
 
-Câu hỏi của hiến chương (N3) cho từng sửa: nó có làm lời anh phải nói ít đi (K1) hay màn được nhận
-ngay nhiều hơn (K2) không, hay chỉ thêm dòng kiểm.
+Bản sửa đầu của dòng thứ nhất nhận ra «dòng đã đáp» qua chữ của ghi chú và so dòng theo `layer`,
+`kind`, `source`. Lượt soát độc lập chỉ ra hai lỗ, nặng hơn lỗi đang sửa:
+
+- ba dòng `product-type`, `conformance-level`, `source-color` có `source` chỉ là
+  `design/blueprint.json`, nên giá trị không nằm trong điều được so. Anh giữ kiểu sản phẩm là ứng
+  dụng, ai đó sửa tay bản thiết kế thành trang nội dung, hướng dẫn chạy: dòng vẫn ghi «anh xác nhận»
+  cho giá trị anh chưa hề thấy, và cổng không đỏ;
+- một ghi chú viết tay trên nhánh, đúng chữ của một lời đáp, cũng được mang sang.
 
 ## Decision
 
-**Một lựa chọn kỹ thuật thật: dòng anh đã đáp được giữ nguyên từng byte, không dựng lại.** Khi hướng
-dẫn sắp viết lại đúng dòng anh đã đáp (cùng `layer`, `kind`, `source`, và phần chữ trước dấu của anh
-là đúng chữ hướng dẫn đang viết), nó để nguyên ghi chú cũ
-([`scripts/answered-rows.mjs`](../../plugins/design-assembly/scripts/answered-rows.mjs)). Không chọn
-cách «chữ mới của hướng dẫn cộng dấu cũ của anh»: cổng giữ một lời theo điều dòng nói, kể cả chữ
-trước dấu (`decisionOf` trong `answers.mjs`), nên đổi chữ trước dấu là đổi lời, và cổng sẽ đỏ vì
-không tệp lời đáp nào mang lời ấy. Giữ nguyên thì cổng đọc đúng lời nó đã đọc. Ba điều đi kèm:
+**Một luật, hai điều kiện.** Khi hướng dẫn viết lại một dòng, nó mang lời của anh sang dòng ấy, ghi
+chú giữ nguyên từng byte, chỉ khi cả hai điều sau đúng
+([`scripts/answered-rows.mjs`](../../plugins/design-assembly/scripts/answered-rows.mjs)):
 
-- dòng của hướng dẫn thắng khi bản thiết kế đã mang lời anh (`answered` do `change --to` ghi): đó là
-  cách một lời bác được thực hiện;
-- lời bác hay lời riêng chỉ được giữ khi hướng dẫn vẫn còn đề xuất giá trị ấy; lời «giữ» còn được giữ
-  khi bản thiết kế ghi `confirmed` và hướng dẫn viết dòng không còn chữ «đề xuất»;
-- dòng mà hướng dẫn viết bằng chữ khác (chữ đọc từ kho, như phép kiểm của bảng bản ghi) là điều khác
-  với điều anh đáp: dòng của hướng dẫn thắng.
+1. **Kênh lời đáp giữ lời ấy, đọc đúng như cổng đọc** (`branchAnswers`, tức `judgeAnswers` của
+   `answers.mjs`), không đọc qua chữ của ghi chú. Thế nào là «giữ»:
+   - một tệp của `design/answers/` mang đúng lời ấy cho đúng dòng ấy (cùng điều được đáp, cùng lời,
+     cùng người, cùng ngày); hoặc
+   - lời có từ trước kênh: nhánh gốc, ở chỗ nhánh này rời nó, mang đúng lời ấy trên đúng dòng ấy.
+     Đây là điều quyết định 0186 đã định cho lời trên nhánh gốc (lựa chọn M4: nhận như nó đang là,
+     không hỏi lại), dùng lại nguyên, không thêm ngoại lệ nào;
+   - ngoài git, hay trước commit đầu, chỉ tệp lời đáp được tính.
 
-`answeredNote` chuyển từ `decide.mjs` sang mô-đun mới để hai nơi dùng chung một cách viết; `decide.mjs`
-ngắn đi 13 dòng, `apply.mjs` không dài thêm.
+   Lời viết tay trên một nhánh, không tệp nào giữ, không được mang sang: dòng trở lại là đề xuất.
 
-**Năm chỗ báo đúng hơn, không thêm phép kiểm nào:**
+2. **Dòng hướng dẫn sắp viết nói đúng điều anh đã đáp**: cùng `layer`, `kind`, `source`, cùng phần
+   chữ trước dấu của anh, và cùng giá trị. Dòng nào `source` chỉ là bản thiết kế thì tự nó không nói
+   giá trị, nên từ bản này tờ quyết ghi luôn lựa chọn và giá trị vào ghi chú lúc anh đáp, ngay trước
+   dấu của anh: `about product_type application`. Chữ ấy nằm trong phần mà tệp lời đáp băm
+   (`decisionOf`), nên cổng giữ nó như giữ mọi lời khác, không cần đổi gì ở công cụ. Giá trị trong
+   bản thiết kế đổi thì chữ hướng dẫn dựng lại không còn khớp, lời không được mang sang.
 
-- tờ đề bài: lời bác không chữ không lấp ô. Ô ở trạng thái `open`, dòng cuối của `answer` vẫn là lời
-  bác, `cannot_ask` nói hỏi người dùng; ô được lấp khi chính kho nói điều đứng ở đó;
-- `status` có dòng `answers not carried out:` nêu từng dòng anh bác hay đáp bằng lời riêng mà giá trị
-  còn nguyên: lời, ai, ngày, và nguồn dòng ấy còn trỏ tới (`answers.not_carried_out` với `--json`);
+Không đủ hai điều thì dòng là của hướng dẫn, đúng như trước mục này: được đề xuất và hỏi lại, hoặc
+đứng không tên khi bản thiết kế ghi lựa chọn là `confirmed`. Không bao giờ có ghi chú nói anh xác
+nhận một giá trị anh chưa thấy.
+
+Không chọn cách «chữ mới của hướng dẫn cộng dấu cũ của anh»: cổng giữ một lời theo điều dòng nói, kể
+cả chữ trước dấu, nên đổi chữ trước dấu là đổi lời và cổng sẽ đỏ. Vì thế dòng mà chữ của nó đổi theo
+kho (phép kiểm của bảng bản ghi, có câu «chưa giữ được ở tệp nào») **không** được luật này phủ: giữ
+nguyên ghi chú cũ thì ghi chú nói sai về phép kiểm, dựng lại thì cổng đỏ. Phủ được nó cần `decisionOf`
+bỏ chữ của phép kiểm ra khỏi điều được đáp, tức đổi công cụ mà repo chép về và hợp đồng: dừng ở đó.
+
+`answeredNote` chuyển từ `decide.mjs` sang mô-đun này để hai nơi dùng chung một cách viết.
+
+**Bốn chỗ báo đúng hơn, không thêm phép kiểm nào:**
+
+- tờ đề bài: lời bác không chữ không lấp ô **mà một sổ giữ được**. Ô ở trạng thái `open`, dòng cuối
+  của `answer` vẫn là lời bác, `cannot_ask` nói hỏi người dùng; ô được lấp khi chính kho nói điều
+  đứng ở đó. Ô không sổ nào giữ (`touched-screens`, và `navigation` của màn chưa dựng) thì lời bác
+  ấy vẫn lấp như trước, vì không gì khác lấp được nó;
 - trang `status` nói «không gì chờ chủ repo **trong các sổ và danh sách chờ**»;
-- dấu «khó hoàn tác» theo một luật, danh sách đóng của `waiting.mjs`: dòng sổ hay lựa chọn của bản
-  thiết kế chỉ mang dấu khi danh sách kể điều nó giữ (màu gốc), bất kể tầng; câu của danh sách chờ
-  mà mục của nó có trên danh sách thì mang dấu dù dòng không nói; câu mà `change --to` hỏi cũng theo
-  danh sách ấy. `checks.md` và skill `decide` nói lại đúng như thế; hợp đồng không nói gì về dấu của
-  dòng sổ nên không đổi;
+- dấu «khó hoàn tác» theo một luật, một hàm (`rowHard` của `scripts/asking.mjs`, trên danh sách đóng
+  của `waiting.mjs`): dòng sổ hay lựa chọn của bản thiết kế chỉ mang dấu khi danh sách kể điều nó
+  giữ (màu gốc), bất kể tầng; câu của danh sách chờ mà mục của nó có trên danh sách thì mang dấu, dù
+  dòng không nói hay nói ngược; câu mà `change --to` hỏi dùng cùng hàm ấy;
 - `decide --ask` nói đúng nơi cổng giữ: nhánh dựng trên điều ấy, và việc chưa commit trên nhánh gốc;
   không phải điều nhánh gốc đã commit.
 
+**Gỡ ra:** dòng `answers not carried out:` của `status` (bản đầu của PR 316). Nó không rời đi khi
+lời bác đã được thực hiện bằng tay, tức thêm một lời báo sai. Dòng giới hạn
+`decide-records-a-refusal-and-changes-nothing` trở lại đúng như trên `main`.
+
 Hai dòng chỉ thu hẹp ghi chú, không sửa mã: `decide-answer-kept-in-the-note` (phần kênh lời đáp đã
-đóng) và `decide-exceptions-not-read` (đã có làn đề xuất của quyết định 0171).
+đóng) và `decide-exceptions-not-read` (đã có làn đề xuất của
+[quyết định 0171](0171-the-system-that-evolves.md)).
 
 ## Consequences
 
-- Ba dòng đóng: `decide-guide-rewrites-an-answered-row`, `decide-hard-to-undo-by-layer-or-by-word`,
-  `decide-ask-says-red-on-the-main-branch`. Phần còn lại của mỗi dòng ghi trong `closed_by`: dòng có
-  chữ đọc từ kho đổi theo kho thì lại là của hướng dẫn; sửa tay giá trị trong bản thiết kế dưới một
-  dòng đã đáp thì lời vẫn ở đó, vì dòng trỏ tới bản thiết kế chứ không mang giá trị; câu do lệnh khác
-  viết mang dấu lệnh ấy cho.
+- Hai dòng đóng: `decide-hard-to-undo-by-layer-or-by-word` và
+  `decide-ask-says-red-on-the-main-branch`. Điều dòng sau không giữ nằm ở một dòng đang mở
+  (`icon-set-choice-unheld-where-nothing-is-compared`).
+- `decide-guide-rewrites-an-answered-row` mở lại, thu hẹp. Điều còn lại, ghi ở chính dòng ấy: dòng có
+  chữ đọc từ kho (bảng bản ghi) mất tên và ngày khi chữ ấy đổi; lời đáp có trước 0.133.0 cho ba dòng
+  chỉ trỏ tới bản thiết kế không mang giá trị, nên lần chạy kế của hướng dẫn viết đè một lần; và khi
+  giá trị của một lựa chọn đã «giữ» bị sửa tay trong bản thiết kế, dòng mất tên anh mà không gì đỏ,
+  không gì hỏi lại, vì bản thiết kế vẫn ghi `confirmed`.
+- Sửa trọn chỗ cuối cần một trong hai việc, cả hai ngoài khuôn của mục này: để tờ quyết ghi cả
+  `answered` vào bản thiết kế khi anh «giữ» một lựa chọn (cổng đã giữ `answered` theo giá trị, nhưng
+  dòng sẽ đổi chữ và tờ quyết sẽ kê nó dưới «bác hoặc đáp khác», tức dòng
+  `decide-lists-inherited-answers-as-refused` đang gác); hoặc cho `decisionOf` băm cả giá trị, tức đổi
+  công cụ và hợp đồng.
+- Ghi chú của ba dòng ấy dài thêm một vế (`about KEY VALUE`). Repo đã có lời đáp cũ không phải làm gì.
 - Anh sẽ thấy tờ quyết ít dấu «khó hoàn tác» hơn hẳn: kiểu sản phẩm, mức tiếp cận, kiểu chữ không
   còn mang dấu. Đó là lựa chọn của máy theo danh sách đóng anh đã duyệt ở đề bài 0024; anh gạch được.
-- Năm dòng còn mở, mỗi ghi chú nói rõ phần còn lại. Đáng kể nhất: chưa lệnh nào _thực hiện_ một lời
-  bác (`change --to` hỏi anh thêm một lần); tờ quyết không nhận lời đáp thứ hai cho cùng một câu, nên
-  ô bị bác không chữ chỉ lấp được qua kho; ba kiểu ngoại lệ viết cạnh luật vẫn không lên tờ nào. Sửa
-  chỗ cuối cần một mục mới trên danh sách đóng của cổng, tức đổi hợp đồng: dừng ở đó, chờ lời anh.
+- Sáu dòng còn mở, mỗi ghi chú nói rõ phần còn lại. Đáng kể nhất: chưa lệnh nào _thực hiện_ một lời
+  bác; tờ quyết không nhận lời đáp thứ hai cho cùng một câu; ba kiểu ngoại lệ viết cạnh luật vẫn
+  không lên tờ nào (sửa cần một mục mới trên danh sách đóng của cổng, tức đổi hợp đồng: dừng ở đó,
+  chờ lời anh).
 - Mục 28.3 trong `docs/plan/plan.json` giữ nguyên trạng thái; giai đoạn 28 chưa đóng.
-- Phát hiện ngoài sáu dòng, không sửa: sau khi hướng dẫn chạy lại, tờ quyết kê dòng `typeface` (đã
+- Phát hiện ngoài tám dòng, không sửa: sau khi hướng dẫn chạy lại, tờ quyết kê dòng `typeface` (đã
   «giữ») dưới «bác hoặc đáp khác»; việc ấy thuộc dòng `decide-lists-inherited-answers-as-refused`,
-  một trong sáu dòng để nguyên.
+  một trong bốn dòng gác lại.
