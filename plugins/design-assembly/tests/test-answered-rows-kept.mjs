@@ -427,8 +427,10 @@ test("on a branch, a judgment whose note loses the owner's name or is taken away
   answer(dir, THREE);
   commitAll(dir, "The owner answered");
   const base = text(dir, LEDGER);
-  const refused = `proposed by the guide; refused by ${OWNER} on ${DAY}: Use our brand green`;
-  put(dir, LEDGER, base.replace(refused, "proposed by the guide"));
+  const said = "proposed by the guide; about source_color #0246ff";
+  const refused = `${said}; refused by ${OWNER} on ${DAY}: Use our brand green`;
+  assert.ok(base.includes(refused));
+  put(dir, LEDGER, base.replace(refused, said));
   assert.match(gate(dir) ?? "", /a judgment this branch writes, which no person answered/);
   put(dir, LEDGER, base.replace(`    note: ${JSON.stringify(refused)}\n`, ""));
   assert.match(gate(dir) ?? "", /a judgment this branch writes, which no person answered/);
@@ -475,6 +477,12 @@ test("the sheet marks hard to undo by the closed list alone: the root colour amo
     { id: "Q-kind", question: "Does the product get an inbox?", item: "pattern:inbox" },
     { id: "Q-silent", question: "Which unit does the sample use for money?" },
     { id: "Q-said", question: "A scale of four?", hard_to_undo: false, item: "decision:spacing" },
+    {
+      id: "Q-denied",
+      question: "A page of reports?",
+      hard_to_undo: false,
+      item: "pattern:reports",
+    },
   ].map((row) => ({ recommendation: "Keep it", ...row }));
   put(dir, WAITING_LIST, `${JSON.stringify({ version: 1, rows }, null, 2)}\n`);
   const { questions } = decisionSheet(dir);
@@ -485,13 +493,14 @@ test("the sheet marks hard to undo by the closed list alone: the root colour amo
     assert.equal(of(id).hard_to_undo, false, id);
   }
   assert.deepEqual(ids(ledger.filter((item) => item.hard_to_undo === true)), ["source-color"]);
-  // A question the list names is marked even where its row does not say; a row that says, says;
-  // silence about anything else is still not «easy to undo».
+  // A question the list names is marked whatever its row says, or does not say; about anything
+  // else a row that says, says, and silence is still not «easy to undo».
   assert.equal(of("Q-kind").hard_to_undo, true);
+  assert.equal(of("Q-denied").hard_to_undo, true);
   assert.equal(of("Q-said").hard_to_undo, false);
   assert.equal(of("Q-silent").hard_to_undo, null);
   const printed = node("decide.mjs", "--target", dir).stdout;
-  assert.match(printed, /^hard to undo: 2 marked; 1 row\(s\) of the waiting list do not say$/m);
+  assert.match(printed, /^hard to undo: 3 marked; 1 row\(s\) of the waiting list do not say$/m);
   assert.match(printed, /^ {2}source-color \[hard to undo\]: /m);
   assert.match(printed, /^ {2}typeface: /m);
   // The question change --to puts to the owner carries the mark by the same list.

@@ -1,0 +1,26 @@
+✖ the sheet marks hard to undo by the closed list alone: the root colour among the rows of the ledger, a question whose item the list names, and the question change --to asks (4228.703625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4443.371041
+
+✖ failing tests:
+
+test at tests/test-answered-rows-kept.mjs:474:1
+✖ the sheet marks hard to undo by the closed list alone: the root colour among the rows of the ledger, a question whose item the list names, and the question change --to asks (4228.703625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:499:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

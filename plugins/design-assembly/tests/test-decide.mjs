@@ -345,20 +345,24 @@ test("answers are written with the person's name and the date, answered question
   assert.match(first.stdout, /^answers recorded: 5, by Test Person on 2026-11-15$/m);
 
   // The rows of the ledger carry who answered and when, in the note, the one key the shape of the
-  // ledger has for words. Every other byte of the ledger is as it was.
+  // ledger has for words, and a row whose source is the blueprint alone says the choice and the
+  // value answered (item 28.3). Every other byte of the ledger is as it was.
   assert.equal(
     noteOf(dir, "product-type"),
-    '"proposed by the guide; confirmed by Test Person on 2026-11-15"',
+    '"proposed by the guide; about product_type application; confirmed by Test Person on 2026-11-15"',
   );
   assert.equal(
     noteOf(dir, "source-color"),
-    '"proposed by the guide; refused by Test Person on 2026-11-15: Lam đậm hơn, gần màu thương hiệu"',
+    '"proposed by the guide; about source_color #0246ff; refused by Test Person on 2026-11-15: Lam đậm hơn, gần màu thương hiệu"',
   );
   const untouched = (whole) =>
     whole
       .split("\n")
       .filter(
-        (line) => !/^ {4}note: "proposed by the guide; (a person|confirmed|refused)/.test(line),
+        (line) =>
+          !/^ {4}note: "proposed by the guide; (a person|(about \S+ \S+; )?(confirmed|refused))/.test(
+            line,
+          ),
       );
   assert.deepEqual(untouched(text(dir, LEDGER)), untouched(ledger));
   assert.equal(text(dir, LEDGER).split("\n").length, ledger.split("\n").length);
@@ -443,7 +447,7 @@ test("answers are written with the person's name and the date, answered question
   assert.equal(last.status, 0, last.stderr);
   assert.equal(
     noteOf(dir, "conformance-level"),
-    '"proposed by the guide; answered by Another Person on 2026-11-16: AAA"',
+    '"proposed by the guide; about conformance_level AA; answered by Another Person on 2026-11-16: AAA"',
   );
   const done = cli("--target", dir);
   assert.equal(done.status, 0);
@@ -466,7 +470,7 @@ test("a refusal is not deleted: the row stays, with what the owner said, and eve
   assert.equal(text(dir, LEDGER).match(/^ {2}- id: /gm).length, rowsBefore);
   assert.equal(
     noteOf(dir, "source-color"),
-    '"proposed by the guide; refused by Test Person on 2026-11-15"',
+    '"proposed by the guide; about source_color #0246ff; refused by Test Person on 2026-11-15"',
   );
   const row = data(dir, WAITING_LIST).rows.find((item) => item.id === "Q1");
   assert.equal(row.question, LIST.rows[0].question);
@@ -503,7 +507,7 @@ test("a kept answer stays kept when the guide runs again", () => {
   assert.ok(!waiting.includes("source-color"), "the guide turned a refusal back into a question");
   assert.equal(
     noteOf(dir, "source-color"),
-    '"proposed by the guide; refused by Test Person on 2026-11-15"',
+    '"proposed by the guide; about source_color #0246ff; refused by Test Person on 2026-11-15"',
   );
   assert.ok(
     reference("limits.json").limits.some(
