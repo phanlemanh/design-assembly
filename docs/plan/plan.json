@@ -1376,7 +1376,7 @@
       "done_when": [
         "Bài kiểm cho thấy một lời đáp tác tử viết tay vào sổ, không qua lệnh và không có tệp lời đáp có dấu, bị từ chối",
         "Trên nhánh dựng màn hay thiết lập, một câu gửi chủ repo viết ngoài kênh câu hỏi (wiki/entities/, CONTEXT.md, chú thích mã, lời commit) làm cổng đỏ",
-        "Tám dòng báo sai của lát answers-kept-in-the-ledger mà phép thử của N3 giữ lại (quyết định 0190) không còn dòng nào mở; bốn dòng kia ở mục gác lại của kế hoạch, nơi nói khi nào mở lại"
+        "Tám dòng báo sai của lát answers-kept-in-the-ledger mà phép thử của N3 giữ lại (quyết định 0190) đã đóng, đã thu hẹp, hay để nguyên có ghi lý do, và phần còn mở của mỗi dòng có chỗ trong kế hoạch: giai đoạn 29 hay mục gác lại, nơi nói khi nào mở lại (quyết định 0192); bốn dòng kia ở mục gác lại của kế hoạch, nơi nói khi nào mở lại"
       ],
       "needs_owner": ["Duyệt đề bài 28.1", "Lời đóng giai đoạn"],
       "items": [
@@ -1394,9 +1394,9 @@
         },
         {
           "id": "28.3",
-          "state": "todo",
+          "state": "done",
           "what": "Lát answers-kept-in-the-ledger: 23 dòng, 12 dòng báo sai",
-          "ref": "Gồm mục 24.3 của kế hoạch bản 1. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Chủ repo ngày 2026-12-08: «Làm cả hai», đáp câu «Lọc 28.3 và thêm chốt chặn phình mã vào make check?». Lát hôm nay có 22 dòng, 12 dòng báo sai; máy lọc rồi khai, chủ repo gạch được: tám dòng giữ, bốn dòng gác, bảng ở quyết định 0190 (wiki/decisions/0190-after-the-charter-review-item-28-3-is-filtered-and-files-may-not-grow.md)."
+          "ref": "Gồm mục 24.3 của kế hoạch bản 1. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Chủ repo ngày 2026-12-08: «Làm cả hai», đáp câu «Lọc 28.3 và thêm chốt chặn phình mã vào make check?». Lát hôm nay có 22 dòng, 12 dòng báo sai; máy lọc rồi khai, chủ repo gạch được: tám dòng giữ, bốn dòng gác, bảng ở quyết định 0190 (wiki/decisions/0190-after-the-charter-review-item-28-3-is-filtered-and-files-may-not-grow.md). Xong ngày 2026-12-08 qua PR 316 (plugin 0.133.0, thẻ v0.133.0, quyết định 0191; chủ repo: «Gộp»), sau hai lượt soát độc lập: trong tám dòng giữ lại, hai dòng đóng (decide-hard-to-undo-by-layer-or-by-word, decide-ask-says-red-on-the-main-branch), năm dòng thu hẹp và một dòng để nguyên vì bản sửa đầu thêm một lời báo sai nên bị gỡ. Chủ repo ngày 2026-12-08: «Theo khuyến nghị», đáp câu «Chuyển sáu dòng còn mở sang giai đoạn 29 và 30 như khuyến nghị?»: mục xong ở mức ấy; ba phần còn mở sang giai đoạn 29, ba phần vào mục gác lại của giai đoạn 30, bảng ở quyết định 0192 (wiki/decisions/0192-item-28-3-is-done-at-the-level-reached.md)."
         }
       ]
     },
@@ -1423,7 +1423,7 @@
           "id": "29.2",
           "state": "todo",
           "what": "Đề bài theo kết quả 29.1: thiếu dòng thì người dựng khai trước khi dựng và điều khai thành đề xuất chủ repo gạch (N1, N8); đọc không tới thì đưa dòng vào đề bài dựng màn; chọn khác thì cổng bắt",
-          "ref": "Có mục «Charter fit». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Có mục «Charter fit». Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a). Chủ repo ngày 2026-12-08: «Theo khuyến nghị», đáp câu «Chuyển sáu dòng còn mở sang giai đoạn 29 và 30 như khuyến nghị?»: đề bài này xét cả ba phần còn mở của mục 28.3 mà kế hoạch gác ở giai đoạn 29 (quyết định 0192), sau khi 29.1 xếp loại; hai phần cần đổi hợp đồng thì chủ repo duyệt cùng đề bài."
         },
         {
           "id": "29.3",
@@ -1842,6 +1842,20 @@
       "what": "Bốn dòng báo sai của lát answers-kept-in-the-ledger mà phép thử của N3 không giữ lại ở mục 28.3 (bảng ở quyết định 0190; máy lọc rồi khai, chủ repo gạch được): guide-skips-record-question, decide-item-refusal-misnames-the-cause, decide-lists-inherited-answers-as-refused, decide-ask-needs-a-recommendation-for-the-owners-words. Chúng vẫn mở ở plugins/design-assembly/references/limits.json.",
       "stage": 30,
       "why_not_now": "Không dòng nào khiến chủ repo hay người dựng bị báo sai về lời chủ repo ở một ca đã đo: dòng đầu là điều đường hướng bảo máy chọn rồi khai (N1), và gu về cách một bản ghi mở là việc của giai đoạn 29; dòng thứ hai là một câu báo lỗi gọi sai nguyên nhân, thấy một lần ở lượt thử màn 14; dòng thứ ba chỉ ở repo của một họ, và các lệnh core đóng băng; dòng thứ tư mới thấy ở một ca, chữ của logo, phần đóng băng. Chủ repo ngày 2026-12-08: «Làm cả hai», đáp câu «Lọc 28.3 và thêm chốt chặn phình mã vào make check?». Mở lại khi giai đoạn 29 cho thấy cách một bản ghi mở cần một câu hỏi chứ không chỉ một lời khai, khi một lượt đo thấy lại câu báo lỗi ấy dẫn sai một người dựng, khi một câu hỏi ngoài logo cần chính chữ của chủ repo mà không có khuyến nghị, hay khi phần đóng băng được mở (K1 và K2 đạt ngưỡng ở một repo thật).",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-08",
+      "what": "Ba phần còn mở của mục 28.3, cùng một kiểu «kho làm khác lời chủ repo mà không báo cáo nào nói» (bảng ở quyết định 0192; các dòng vẫn mở ở plugins/design-assembly/references/limits.json): decide-records-a-refusal-and-changes-nothing (lời bác được ghi ở chỗ câu hỏi, kho vẫn giữ giá trị bị bác và lượt kiểm vẫn đếm dòng); decide-exceptions-not-read (ba kiểu ngoại lệ viết cạnh luật do người dựng tự viết, không lên tờ nào, không tên, không ngày; sửa cần đổi hợp đồng); decide-guide-rewrites-an-answered-row (dòng bảng ghi mất tên và ngày khi chữ đọc từ kho đổi, lời bác quay lại thành câu hỏi; giá trị đã «giữ» bị sửa tay thì dòng mất tên mà không gì đỏ hay hỏi lại; sửa trọn cần đổi công cụ chép về và hợp đồng).",
+      "stage": 29,
+      "why_not_now": "Giai đoạn 29 xếp loại mọi điều lệch trước (mục 29.1) rồi mới viết đề bài (mục 29.2); sửa trước khi xếp loại là dựng theo phỏng đoán, và bản sửa đầu cho dòng lời bác ở PR 316 đã thêm một lời báo sai nên bị gỡ. Hai phần cần đổi hợp đồng, chủ repo duyệt cùng đề bài 29.2. Chủ repo ngày 2026-12-08: «Theo khuyến nghị», đáp câu «Chuyển sáu dòng còn mở sang giai đoạn 29 và 30 như khuyến nghị?». Làm ở mục 29.2 và 29.4; nếu 29.1 cho thấy một phần không thuộc loại nào trong ba loại điều lệch, phần ấy sang mục gác lại của giai đoạn 30.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-08",
+      "what": "Ba phần còn mở khác của mục 28.3 (bảng ở quyết định 0192; các dòng vẫn mở ở plugins/design-assembly/references/limits.json): brief-any-answer-settles-a-slot (ô không sổ nào giữ vẫn bị lời bác không chữ lấp; lời «giữ» bảo ghi sổ trước thì lấp ô trước khi sổ ghi; không lệnh nào hỏi một ô lần hai); status-blind-outside-ledgers-and-waiting-list (câu chờ ở PR, cuộc trò chuyện, docs/ hay trang wiki khác không được đếm, và số đếm bốn nơi không đổi cách status kết thúc); decide-answer-kept-in-the-note (ở dòng không phải phán đoán, xoá ghi chú «chưa ai xác nhận» không làm gì đỏ; adopt ghi lời của người qua cờ mà không tên, không ngày).",
+      "stage": 30,
+      "why_not_now": "Chưa phần nào cho thấy làm chủ repo phải nói thêm hay một màn bị trả lại ở một ca đã đo (phép thử của N3), và phần lớn đã thu hẹp ở plugin 0.131.0 đến 0.133.0. Chủ repo ngày 2026-12-08: «Theo khuyến nghị», đáp câu «Chuyển sáu dòng còn mở sang giai đoạn 29 và 30 như khuyến nghị?». Lọc cùng mục 30.2 bằng chính phép thử ấy. Mở lại khi một lượt đo thấy người dựng dựng trên một ô mà lời bác không chữ đã lấp, khi một câu gửi chủ repo nằm ở PR hay docs/ làm một việc đi tiếp trên điều chưa ai đáp, hay khi một người dựng xoá ghi chú «chưa ai xác nhận» để một dòng thôi chờ.",
       "group": "small"
     }
   ]
