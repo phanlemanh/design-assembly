@@ -11,3 +11,19 @@
 ℹ tests 7
 ℹ pass 0
 ℹ fail 7
+# After the review of PR 315: the two tests of the paths that end with 2, at commit 0c962cf, run before the fix
+# (a ledger without "files" said "Cannot convert undefined or null to object"; --root given without a folder
+# ended with 1 on an error nobody caught). Broken JSON and a count that is not a whole number ended with 2 already.
+# node --test tools/file_size_test.mjs, result lines only
+✔ a file under the ceiling, and one at it, are green without a row
+✔ a new file over the ceiling is red, in each folder the rule reads
+✔ a listed file at its count is green, and one line more is red
+✔ a slack count, a row of a small file and a row of a missing file name --update
+✔ --update lowers a count and drops a row, and never raises a count or adds a row
+✔ test files, the copy of the plugin's tool and files that are not code are not read
+✖ a ledger that cannot be read ends with 2, says why, and is left as it was
+✖ --root without a folder is a wrong call: it ends with 2 and says how to call
+✔ this repository holds: no code file grew past the ceiling or past its row
+ℹ tests 9
+ℹ pass 7
+ℹ fail 2

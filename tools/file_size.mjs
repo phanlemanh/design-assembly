@@ -12,8 +12,8 @@ import path from "node:path";
 import { argv, exit, stderr, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
-export const CEILING = 800;
-export const LEDGER = "tools/file_size.json";
+const CEILING = 800;
+const LEDGER = "tools/file_size.json";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The plugin's own tests (plugins/design-assembly/tests) are below none of these.
 const FOLDERS = [
@@ -24,6 +24,7 @@ const FOLDERS = [
 // A copy of the plugin's tool files, written by the plugin: the source is held, not the copy.
 const GENERATED_COPY = "tools/design-assembly/";
 const TEST_NAME = /^test-|_test\.mjs$/;
+const USAGE = "node tools/file_size.mjs [--root DIR] [--update]";
 const UPDATE = "run make file-size-update (node tools/file_size.mjs --update)";
 
 const isHeld = (file) =>
@@ -39,7 +40,7 @@ function filesBelow(root, folder) {
 }
 
 // The line count of every code file the rule reads, by path.
-export function readSizes(root) {
+function readSizes(root) {
   const files = FOLDERS.flatMap((folder) => filesBelow(root, folder)).filter(isHeld);
   const lines = (file) => readFileSync(path.join(root, file), "utf8").split("\n").length - 1;
   return Object.fromEntries(files.map((file) => [file, lines(file)]));
@@ -47,6 +48,7 @@ export function readSizes(root) {
 
 function readLedger(root) {
   const ledger = JSON.parse(readFileSync(path.join(root, LEDGER), "utf8"));
+  if (!ledger.files) throw new Error(`${LEDGER} has no "files"`);
   const odd = Object.entries(ledger.files).find(([, held]) => !Number.isInteger(held));
   if (odd) throw new Error(`${LEDGER}: the count of ${odd[0]} is not a whole number`);
   return ledger;
@@ -54,7 +56,7 @@ function readLedger(root) {
 
 // Every way the files and the ledger's rows break the rule, one line each: first the files that
 // grew, then the rows left slack.
-export function sizeProblems(sizes, rows) {
+function sizeProblems(sizes, rows) {
   const grown = Object.entries(sizes).flatMap(([file, lines]) => {
     const held = rows[file] ?? 0;
     if (lines <= Math.max(CEILING, held)) return [];
@@ -75,14 +77,19 @@ export function sizeProblems(sizes, rows) {
 
 // The rows after --update, sorted by path: a count comes down to the file's size, and the row of
 // a file that is gone or no longer over the ceiling goes away. No count goes up, no row is added.
-export function lowered(sizes, rows) {
+function lowered(sizes, rows) {
   const kept = Object.keys(rows).filter((file) => sizes[file] > CEILING);
   return Object.fromEntries(kept.sort().map((file) => [file, Math.min(rows[file], sizes[file])]));
 }
 
 function main() {
   const args = argv.slice(2);
-  const root = args.includes("--root") ? path.resolve(args[args.indexOf("--root") + 1]) : ROOT;
+  const folder = args.includes("--root") ? args[args.indexOf("--root") + 1] : ROOT;
+  if (folder === undefined) {
+    stderr.write(`file size: --root needs a folder: ${USAGE}\n`);
+    exit(2);
+  }
+  const root = path.resolve(folder);
   let ledger;
   let sizes;
   try {
@@ -95,9 +102,7 @@ function main() {
   if (args.includes("--update")) {
     const files = lowered(sizes, ledger.files);
     writeFileSync(path.join(root, LEDGER), `${JSON.stringify({ ...ledger, files }, null, 2)}\n`);
-    stdout.write(
-      `file size: ${LEDGER} holds ${Object.keys(files).length} file(s) after --update\n`,
-    );
+    stdout.write(`file size: ${Object.keys(files).length} file(s) left in ${LEDGER}\n`);
     return;
   }
   const problems = sizeProblems(sizes, ledger.files);
@@ -113,4 +118,4 @@ function main() {
   exit(1);
 }
 
-if (argv[1] && path.resolve(argv[1]) === fileURLToPath(import.meta.url)) main();
+main();

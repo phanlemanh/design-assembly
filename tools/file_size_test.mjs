@@ -1,5 +1,6 @@
 // Large code files may not grow (decision 0190). Run on throwaway folders with
-// `node --test tools/file_size_test.mjs`.
+// `node --test tools/file_size_test.mjs`; this repository itself is held by `make file-size-check`,
+// which runs the tool on it once.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -178,12 +179,4 @@ test("--root without a folder is a wrong call: it ends with 2 and says how to ca
   // Assert
   assert.equal(called.status, 2);
   assert.match(called.stderr, /^file size: --root needs a folder: node tools\/file_size\.mjs/);
-});
-
-test("this repository holds: no code file grew past the ceiling or past its row", () => {
-  // Act
-  const checked = spawnSync(execPath, [SELF], { encoding: "utf8" });
-
-  // Assert
-  assert.equal(checked.status, 0, checked.stderr);
 });
