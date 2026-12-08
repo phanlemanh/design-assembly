@@ -27,7 +27,7 @@ docs/trials». Hai lệnh ở mục «Kết quả» cho thấy dòng ấy.
 
 **Không có để đọc: bản ghi phiên của người dựng.** Tệp `build-<màn>-<nhánh>.json` chỉ giữ lời đáp cuối của phiên, không
 giữ các lệnh người dựng đã chạy, và phiên đầy đủ không còn ở đâu (bản sao dựng đã xoá). Thư mục
-`~/.claude/file-history/<session_id>/` còn cho 34 trong 82 tệp phiên dựng (80 phiên khác nhau), nhưng chỉ giữ bản sao
+`~/.claude/file-history/<session_id>/` còn cho 32 trong 80 phiên dựng của bốn lượt, nhưng chỉ giữ bản sao
 của tệp trước mỗi lần sửa, không giữ tệp nào đã được đọc; kết luận không đổi. Nên «người dựng đã đọc tệp sổ
 nào» chỉ biết qua chữ của chính người dựng: danh sách tự khai (chỉ ca a còn tệp; ca b, d có câu trích trong `review.md`)
 và lời đáp cuối. Đây là giới hạn chính của tờ này.
