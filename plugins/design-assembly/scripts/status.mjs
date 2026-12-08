@@ -1229,7 +1229,7 @@ export function documentOf(result, origin) {
       `The tool stamp, ${STAMP}: ${tool.recorded ? `version ${tool.recorded.version}` : "none in this repository"}`,
     ],
     decision: {
-      conclusion: `${reached}; ${waiting.length === 0 ? "nothing waits on its owner" : `${answers} on its owner`}${left}.`,
+      conclusion: `${reached}; ${waiting.length === 0 ? "nothing waits on its owner in the ledgers or the waiting list" : `${answers} on its owner`}${left}.`,
       figures: [
         { value: String(waiting.length), label: "answers wait on the owner" },
         { value: String(result.held), label: "core decisions held, and run again here" },

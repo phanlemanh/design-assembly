@@ -232,7 +232,8 @@ test("the machine gets the keys the specification lists: each question with its 
 
 test("a question that is hard to undo is marked, and one that is not is not", () => {
   const dir = repo();
-  // A row of a layer the others are built on is hard to undo; a row of a later layer is not.
+  // A row is hard to undo where the closed list names what it holds, the root colour, and not by
+  // its layer (item 28.3; tests/test-answered-rows-kept.mjs holds the rest).
   edit(dir, LEDGER, (ledger) =>
     ledger.replace(
       /(- id: checks-in-gate\n(?: {4}.*\n)*? {4}check: .*\n)/,
@@ -242,7 +243,7 @@ test("a question that is hard to undo is marked, and one that is not is not", ()
   const result = sheet(dir);
   const of = (id) => result.questions.find((item) => item.id === id);
   assert.equal(of("source-color").hard_to_undo, true);
-  assert.equal(of("product-type").hard_to_undo, true);
+  assert.equal(of("product-type").hard_to_undo, false);
   assert.equal(of("checks-in-gate").hard_to_undo, false);
   const printed = report(result);
   assert.match(printed, /^ {2}source-color \[hard to undo\]: /m);
@@ -253,7 +254,7 @@ test("a question that is hard to undo is marked, and one that is not is not", ()
   assert.ok(printed.includes("      if refused: Build the frame again\n"));
   assert.equal(printed.match(/^ {6}if refused: /gm).length, 1);
   // The sheet does not let silence read as "easy to undo".
-  assert.match(printed, /^hard to undo: 5 marked; 1 row\(s\) of the waiting list do not say$/m);
+  assert.match(printed, /^hard to undo: 2 marked; 1 row\(s\) of the waiting list do not say$/m);
 });
 
 test("--only narrows the sheet, the data and the exit code to the questions named", () => {
@@ -344,20 +345,24 @@ test("answers are written with the person's name and the date, answered question
   assert.match(first.stdout, /^answers recorded: 5, by Test Person on 2026-11-15$/m);
 
   // The rows of the ledger carry who answered and when, in the note, the one key the shape of the
-  // ledger has for words. Every other byte of the ledger is as it was.
+  // ledger has for words, and a row whose source is the blueprint alone says the choice and the
+  // value answered (item 28.3). Every other byte of the ledger is as it was.
   assert.equal(
     noteOf(dir, "product-type"),
-    '"proposed by the guide; confirmed by Test Person on 2026-11-15"',
+    '"proposed by the guide; about product_type application; confirmed by Test Person on 2026-11-15"',
   );
   assert.equal(
     noteOf(dir, "source-color"),
-    '"proposed by the guide; refused by Test Person on 2026-11-15: Lam đậm hơn, gần màu thương hiệu"',
+    '"proposed by the guide; about source_color #0246ff; refused by Test Person on 2026-11-15: Lam đậm hơn, gần màu thương hiệu"',
   );
   const untouched = (whole) =>
     whole
       .split("\n")
       .filter(
-        (line) => !/^ {4}note: "proposed by the guide; (a person|confirmed|refused)/.test(line),
+        (line) =>
+          !/^ {4}note: "proposed by the guide; (a person|(about \S+ \S+; )?(confirmed|refused))/.test(
+            line,
+          ),
       );
   assert.deepEqual(untouched(text(dir, LEDGER)), untouched(ledger));
   assert.equal(text(dir, LEDGER).split("\n").length, ledger.split("\n").length);
@@ -442,7 +447,7 @@ test("answers are written with the person's name and the date, answered question
   assert.equal(last.status, 0, last.stderr);
   assert.equal(
     noteOf(dir, "conformance-level"),
-    '"proposed by the guide; answered by Another Person on 2026-11-16: AAA"',
+    '"proposed by the guide; about conformance_level AA; answered by Another Person on 2026-11-16: AAA"',
   );
   const done = cli("--target", dir);
   assert.equal(done.status, 0);
@@ -465,7 +470,7 @@ test("a refusal is not deleted: the row stays, with what the owner said, and eve
   assert.equal(text(dir, LEDGER).match(/^ {2}- id: /gm).length, rowsBefore);
   assert.equal(
     noteOf(dir, "source-color"),
-    '"proposed by the guide; refused by Test Person on 2026-11-15"',
+    '"proposed by the guide; about source_color #0246ff; refused by Test Person on 2026-11-15"',
   );
   const row = data(dir, WAITING_LIST).rows.find((item) => item.id === "Q1");
   assert.equal(row.question, LIST.rows[0].question);
@@ -497,8 +502,14 @@ test("a kept answer stays kept when the guide runs again", () => {
     !waiting.includes("product-type"),
     "the guide turned a person's answer back into a proposal",
   );
-  // What the guide does not keep is a limit, written down: the refusal is a question again.
-  assert.ok(waiting.includes("source-color"));
+  // The refusal stays a refusal, with the name and the day: the guide keeps the row the owner
+  // answered (item 28.3; tests/test-answered-rows-kept.mjs holds the rest).
+  assert.ok(!waiting.includes("source-color"), "the guide turned a refusal back into a question");
+  assert.equal(
+    noteOf(dir, "source-color"),
+    '"proposed by the guide; about source_color #0246ff; refused by Test Person on 2026-11-15"',
+  );
+  // The limit stays open, narrowed: its note says which rows the guide still writes over.
   assert.ok(
     reference("limits.json").limits.some(
       (limit) => limit.id === "decide-guide-rewrites-an-answered-row" && limit.status === "open",

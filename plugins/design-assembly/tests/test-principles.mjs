@@ -366,9 +366,12 @@ test("keeping a proposed principle on the decision sheet makes it the owner's in
     rowOf(dir, "principle-familiar-over-novel").note,
     /confirmed by A Person on 2026-11-19/,
   );
-  // Running the guide again keeps it the owner's: the row says no proposal.
+  // Running the guide again keeps it the owner's: the row is not proposed again, and it keeps the
+  // name and the day of the answer as the sheet left them (item 28.3).
+  const kept = rowOf(dir, "principle-familiar-over-novel").note;
   assert.equal(apply(dir).status, 0);
-  assert.equal(rowOf(dir, "principle-familiar-over-novel").note, undefined);
+  assert.equal(rowOf(dir, "principle-familiar-over-novel").note, kept);
+  assert.ok(!status(dir).waiting.some((item) => item.id === "principle-familiar-over-novel"));
 });
 
 test("the status asks about a proposed principle in its own words, and rests a call on a fixed one", () => {

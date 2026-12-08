@@ -1,0 +1,59 @@
+✖ the status says nothing of a refusal it cannot follow: after the refused value is changed by hand and the guide runs, no line names the row as not carried out (6555.542541ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6747.678916
+
+✖ failing tests:
+
+test at tests/test-answered-rows-kept.mjs:319:1
+✖ the status says nothing of a refusal it cannot follow: after the refused value is changed by hand and the guide runs, no line names the row as not carried out (6555.542541ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /answers not carried out/. Input:
+  
+  'tier: audit, reached. Next tier: foundations\n' +
+    '  core decisions: 10 held and re-run here, 0 claimed and not re-run\n' +
+    '\n' +
+    'rhythms:\n' +
+    '  the repository is born: the guide chose the values, and the stylesheet carries them; ledgers from birth: 5 missing: design/component-registry.json, design/states.json, design/screen-sizes.json, design/screens.yaml, design/patterns\n' +
+    '  the repository meets the plugin: 19 row(s) in the ledger; 13 of 71 core decisions answered (10 held and re-run here, 0 claimed and not re-run, 3 recorded)\n' +
+    '  a feature needs a new block: the intake command takes a block in; nothing records yet which need got which block\n' +
+    '  every change: 16 of 19 row(s) name a check that can be found; 2 failing or bypassed; 5 of 5 ledger file(s) have the one shape of the contract\n' +
+    '  periodically, and before handing over: design/escapes.md: no line yet\n' +
+    '\n' +
+    'waiting on the owner: 3\n' +
+    '  1. product-type: Is the product an application people work in, or a content site people read?\n' +
+    '     recommendation: Read the proposal in design/blueprint.json and confirm it, or give your own answer: no check can make this call.\n' +
+    "     because: a standard: this plugin's list of standard decisions names it as a core decision, one a tier cannot be reached without\n" +
+    '     answer with: /design-assembly:decide\n' +
+    '  2. source-color: Which source color does the theme start from?\n' +
+    '     recommendation: Read the proposal in design/blueprint.json and confirm it, or give your own answer: no check can make this call.\n' +
+    "     because: a standard: this plugin's list of standard decisions names it as a core decision, one a tier cannot be reached without\n" +
+    '     answer with: /design-assembly:decide\n' +
+    '  3. typeface: Which typeface does running text use, and which do headings use?\n' +
+    '     recommendation: Confirm it as it stands, or change it knowingly: a check holds it today.\n' +
+    '     because: a measurement on this repository: its check was run now and holds what the row says\n' +
+    '     answer with: /design-assembly:decide\n' +
+    '\n' +
+    'answers: the default layer: an answer written through decide is taken, whoever ran it; 1 answered through design/answers/, 0 word(s) of the owner from before the channel\n' +
+    'answers not carried out: conformance-level (refused by Owner Of The Sample on 2026-12-06: We sell to the public sector; the row names design/blueprint.json); no command changed the value, and the audit counts each row as answered. A choice of the blueprint changes with /design-assembly:change ID --to VALUE, which asks the owner once more (limit a known limit of the plugin)\n' +
+    'questions outside the waiting list: 0 in wiki/entities/, CONTEXT.md, comments of code and commit messages; pull requests, conversations, docs/ and other wiki pages are not read\n' +
+    '\n' +
+    "tool: the repository's copy is the installed plugin's, version 0.133.0, as stamped\n" +
+    'sockets: 16 of 20 with a default plug; empty: reference, content, accessibility-report, cross-repo (references/limits.json of this plugin)\n' +
+    'status does not see: 16 known limit(s) of the plugin; --limits names them\n' +
+    '\n' +
+    'next: /design-assembly:audit, 2 decisions are failing or bypassed (color-contrast, owner-calls): the audit lists the places\n' +
+    'then: /design-assembly:decide, 3 answers wait on the owner (product-type, source-color, typeface)\n'
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:326:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "tier: audit, reached. Next tier: foundations\n  core decisions: 10 held and re-run here, 0 claimed and not re-run\n\nrhythms:\n  the repository is born: the guide chose the values, and the stylesheet carries them; ledgers from birth: 5 missing: design/component-registry.json, design/states.json, design/screen-sizes.json, design/screens.yaml, design/patterns\n  the repository meets the plugin: 19 row(s) in the ledger; 13 of 71 core decisions answered (10 held and re-run here, 0 claimed and not re-run, 3 recorded)\n  a feature needs a new block: the intake command takes a block in; nothing records yet which need got which block\n  every change: 16 of 19 row(s) name a check that can be found; 2 failing or bypassed; 5 of 5 ledger file(s) have the one shape of the contract\n  periodically, and before handing over: design/escapes.md: no line yet\n\nwaiting on the owner: 3\n  1. product-type: Is the product an application people work in, or a content site people read?\n     recommendation: Read the proposal in design/blueprint.json and confirm it, or give your own answer: no check can make this call.\n     because: a standard: this plugin's list of standard decisions names it as a core decision, one a tier cannot be reached without\n     answer with: /design-assembly:decide\n  2. source-color: Which source color does the theme start from?\n     recommendation: Read the proposal in design/blueprint.json and confirm it, or give your own answer: no check can make this call.\n     because: a standard: this plugin's list of standard decisions names it as a core decision, one a tier cannot be reached without\n     answer with: /design-assembly:decide\n  3. typeface: Which typeface does running text use, and which do headings use?\n     recommendation: Confirm it as it stands, or change it knowingly: a check holds it today.\n     because: a measurement on this repository: its check was run now and holds what the row says\n     answer with: /design-assembly:decide\n\nanswers: the default layer: an answer written through decide is taken, whoever ran it; 1 answered through design/answers/, 0 word(s) of the owner from before the channel\nanswers not carried out: conformance-level (refused by Owner Of The Sample on 2026-12-06: We sell to the public sector; the row names design/blueprint.json); no command changed the value, and the audit counts each row as answered. A choice of the blueprint changes with /design-assembly:change ID --to VALUE, which asks the owner once more (limit a known limit of the plugin)\nquestions outside the waiting list: 0 in wiki/entities/, CONTEXT.md, comments of code and commit messages; pull requests, conversations, docs/ and other wiki pages are not read\n\ntool: the repository's copy is the installed plugin's, version 0.133.0, as stamped\nsockets: 16 of 20 with a default plug; empty: reference, content, accessibility-report, cross-repo (references/limits.json of this plugin)\nstatus does not see: 16 known limit(s) of the plugin; --limits names them\n\nnext: /design-assembly:audit, 2 decisions are failing or bypassed (color-contrast, owner-calls): the audit lists the places\nthen: /design-assembly:decide, 3 answers wait on the owner (product-type, source-color, typeface)\n",
+    expected: /answers not carried out/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

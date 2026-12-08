@@ -5,6 +5,7 @@ import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.m
 import { BY_HAND, spellingOf } from "../templates/tools/design-assembly/intake-ledger.mjs";
 import { readLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import {
+  hardToUndo,
   questionFile,
   readWaiting,
   rowProblems,
@@ -22,6 +23,11 @@ export const today = () => {
   const two = (value) => String(value).padStart(2, "0");
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 };
+
+// A row of the decision ledger, or a choice of the blueprint, is hard to undo where the closed
+// list of the waiting list names what it holds, whatever its layer: one rule for the sheet and for
+// the question a change asks (item 28.3).
+export const rowHard = (id) => hardToUndo(`${String(id).replaceAll("_", "-")}:`);
 
 // Whether one version comes before another, by their numbers.
 export const older = (version, than) => {

@@ -82,6 +82,8 @@ import {
   WAITING_FOLDER,
   WAITING_LIST,
 } from "../templates/tools/design-assembly/waiting.mjs";
+import { answeredNote, stating, valueSaid } from "./answered-rows.mjs";
+import { rowHard } from "./asking.mjs";
 import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
 import { actionRulesOf, ruleLine, withSameSection } from "./action-rules.mjs";
 import { RULES_TITLE } from "./lengths.mjs";
@@ -144,8 +146,6 @@ const VERBS = { keep: "confirmed", refuse: "refused", value: "answered" };
 const ANSWER_OF = Object.fromEntries(Object.entries(VERBS).map(([answer, verb]) => [verb, answer]));
 // Where the repository's theme names the stylesheet its values are read from.
 const THEME_FILE = "design/theme.json";
-// The layers every other layer is built on: an answer there is hard to undo.
-const BASE_LAYERS = ["context", "foundations"];
 // Where the channel of answers names a row of the decision ledger, a question of the waiting list
 // and a choice of the blueprint, before the id or the key. A choice asked again on the sheet has the
 // place for its id.
@@ -251,7 +251,7 @@ function sheetOf({
         question: item.question,
         recommendation: item.recommendation,
         basis: item.basis,
-        hard_to_undo: BASE_LAYERS.includes(row.layer),
+        hard_to_undo: rowHard(row.id),
         where: LEDGER,
         if_refused: null,
       });
@@ -265,7 +265,7 @@ function sheetOf({
         question: item.question,
         recommendation: item.recommendation,
         basis: item.basis,
-        hard_to_undo: BASE_LAYERS.includes(PERSON_CALLS[item.id].layer),
+        hard_to_undo: rowHard(item.id),
         where: LEDGER,
         if_refused: null,
         new_row: true,
@@ -309,7 +309,7 @@ function sheetOf({
         question: `the ledger says ${stamped[2]} answered this on ${stamped[3]}, but no answer of the owner holds these words on this branch: does the owner keep them?`,
         recommendation: "keep, if the row says what the owner wants",
         basis: row.note,
-        hard_to_undo: BASE_LAYERS.includes(row.layer),
+        hard_to_undo: rowHard(row.id),
         where: LEDGER,
         if_refused: null,
         asked_again: true,
@@ -361,7 +361,7 @@ function sheetOf({
         // sheet says so, and where it gives no basis or does not say how hard it is to undo, null.
         recommendation: row.recommendation ?? "none given: the waiting list does not recommend one",
         basis: row.basis ?? null,
-        hard_to_undo: row.hard_to_undo ?? null,
+        hard_to_undo: hardToUndo(row.item) || (row.hard_to_undo ?? null),
         where: row.where ?? null,
         if_refused: row.if_refused ?? null,
         // A choice among named things: what the owner picks from, the recommended one first.
@@ -385,7 +385,7 @@ function sheetOf({
       question: `the blueprint says ${choice.by} answered ${choice.key} (${JSON.stringify(choice.value)}) on ${choice.on}, but no answer of the owner holds these words on this branch: does the owner keep the choice?`,
       recommendation: "keep, if the choice is what the owner wants",
       basis: `${BLUEPRINT}, layer ${choice.layer}`,
-      hard_to_undo: BASE_LAYERS.includes(choice.layer),
+      hard_to_undo: rowHard(choice.key),
       where: BLUEPRINT,
       if_refused: "the words are taken away; the choice stays, as the plugin's, not the owner's",
       asked_again: true,
@@ -523,20 +523,6 @@ export function parseAnswers(text) {
 const stampOf = ({ answer, said }, by, on) =>
   `${VERBS[answer]} by ${by} on ${on}${said ? `: ${said}` : ""}`;
 
-// The note of a row with the clause that says nobody confirmed it taken out, and the answer put
-// last. Whatever else the note says is kept.
-function answeredNote(note, stamp) {
-  const parts = note.split(/(; |\. )/);
-  for (let index = 0; index < parts.length; index += 2) {
-    if (!UNCONFIRMED.test(parts[index])) continue;
-    // The clause goes with the separator before it, or the one after it when it comes first.
-    parts.splice(index === 0 ? 0 : index - 1, 2);
-    index -= 2;
-  }
-  const rest = parts.join("").trim();
-  return rest === "" ? stamp : `${rest}; ${stamp}`;
-}
-
 // The value of a `note:` line as it is written in the file, with its quoting undone.
 function noteValue(written) {
   const value = written.trim();
@@ -548,7 +534,7 @@ function noteValue(written) {
 // The ledger with the note of one row rewritten. Only that line changes: every other byte of the
 // file, the rest of the row included, stays as it is. A row asked again (`again`) gives up the
 // answer it carried for the new one: the words before it stay.
-function restamp(text, id, stamp, { again = false } = {}) {
+function restamp(text, id, stamp, { again = false, said = null } = {}) {
   const lines = text.split("\n");
   const isRow = (line) => /^\s*-\s+id:/.test(line);
   const idOf = (line) =>
@@ -576,11 +562,10 @@ function restamp(text, id, stamp, { again = false } = {}) {
       `${id}: a note of the ledger cannot keep a double quote or a backslash; say it without`,
     );
   }
+  // A row whose source is the blueprint alone says here the choice and the value answered (`said`).
   const carried = again ? STAMP.exec(String(before)) : null;
-  const note = answeredNote(
-    carried ? String(before).slice(0, carried.index) : String(before),
-    stamp,
-  );
+  const told = carried ? String(before).slice(0, carried.index) : String(before);
+  const note = answeredNote(stating(told, said), stamp);
   if (UNCONFIRMED.test(note)) {
     throw new Error(
       `${id}: with these words the row would still read as not confirmed; say it in other words`,
@@ -914,6 +899,7 @@ function recordAnswers(root, state, answers, { by, on, only }) {
       }
       const stamped = restamp(text, answer.id, stampOf(answer, by, on), {
         again: find("questions", answer.id).asked_again === true,
+        said: valueSaid(blueprint, rowOf(answer.id)),
       });
       text = stamped.text;
       say(LEDGER, `${answer.id}: the note becomes "${stamped.note}"`);
@@ -1786,7 +1772,7 @@ function askReport(asked, written, dryRun) {
       ? "go on with your recommendation: the owner answers it on this sheet once, and the answer stays for the next time"
       : asked.conflict
         ? `stop: ${asked.conflict.join(" and ")} say two things, and which one stands is the owner's to say. Build on neither until the owner answers here`
-        : `stop: ${asked.item} is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red for it`,
+        : `stop: ${asked.item} is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red where it compares with a main branch that holds the decision ledger (a branch that builds on it, and work not yet committed on the main branch), and green where it compares with nothing (what the main branch has committed, a repository whose main branch holds no decision ledger yet, and outside git)`,
   ];
   if (dryRun) lines.push(PREVIEW);
   return `${lines.join("\n")}\n\n`;

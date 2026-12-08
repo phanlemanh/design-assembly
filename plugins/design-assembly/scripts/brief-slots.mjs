@@ -586,6 +586,17 @@ function unsettled(slot, found, context, { waiting, target, plugin }) {
       ? modelParts(waiting, shared, slot.id)
       : null;
   if (parts) return inParts(slot, found, context, parts, { waiting, target, plugin });
+  // A refusal with nothing said in its place says what not to build, and not what to build: the
+  // slot stays open, with the refusal on it, until the repository itself says what stands there.
+  // A slot no ledger holds would stay open for ever: the refusal settles it, as any answer does.
+  const held = ![context.status, "always"].includes(slot.unheld?.when);
+  if (held && stands?.row.answer === "refuse" && !stands.row.said) {
+    return {
+      state: "open",
+      answer: [...found.answer, answeredLine(stands)],
+      cannot_ask: `the owner refused the recommendation (${stands.row.id}) and said nothing in its place, and no command asks a slot a second time: ask the user what to build, and the slot is settled once the repository says it`,
+    };
+  }
   if (stands?.row.answer) {
     const { row, file } = stands;
     return {

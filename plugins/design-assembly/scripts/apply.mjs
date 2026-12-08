@@ -99,6 +99,7 @@ import {
   readMakefile,
 } from "../templates/tools/design-assembly/host-make.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
+import { keepingAnswers, standing } from "./answered-rows.mjs";
 import { today } from "./asking.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { noteBefore, noteWritten } from "./setup-journal.mjs";
@@ -3148,10 +3149,9 @@ export function plan(target, blueprint) {
     .filter((row) => String(row.source ?? "") === BLUEPRINT)
     .map((row) => String(row.id))
     .filter((id) => !rows.some((row) => row.id === id));
-  // Each row the guide holds says what it keeps for the people who use the product.
-  const served = rows.map((row) =>
-    STANDARD_SERVES[row.id] ? { ...row, serves: STANDARD_SERVES[row.id] } : row,
-  );
+  // Each row the guide holds says what it keeps for the people who use the product, and keeps the
+  // owner's answer to it where one stands for what the row says (answered-rows.mjs).
+  const served = keepingAnswers(ledgerBefore, rows, STANDARD_SERVES, blueprint, standing(target));
   files[FILES.ledger] = mergeLedger(ledgerBefore, served, gone);
   // A repository of a family: each row of an answer of the core it pinned says where it stands.
   const member = readMember(target, files);

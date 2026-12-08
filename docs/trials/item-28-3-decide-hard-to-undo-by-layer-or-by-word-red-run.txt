@@ -1,0 +1,26 @@
+✖ the sheet marks hard to undo by the closed list alone: the root colour among the rows of the ledger, a question whose item the list names, and the question change --to asks (5112.918333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5391.463459
+
+✖ failing tests:
+
+test at tests/test-answered-rows-kept.mjs:394:1
+✖ the sheet marks hard to undo by the closed list alone: the root colour among the rows of the ledger, a question whose item the list names, and the question change --to asks (5112.918333ms)
+  AssertionError [ERR_ASSERTION]: product-type
+  
+  true !== false
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:407:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

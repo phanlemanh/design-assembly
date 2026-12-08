@@ -1,0 +1,32 @@
+✖ decide --ask says where the gate holds an owner's item: red where it compares with a main branch that holds the ledger, green where it compares with nothing (1724.368833ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1844.90775
+
+✖ failing tests:
+
+test at plugins/design-assembly/tests/test-answered-rows-kept.mjs:522:1
+✖ decide --ask says where the gate holds an owner's item: red where it compares with a main branch that holds the ledger, green where it compares with nothing (1724.368833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed"
+  - "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red where it compares with a main branch that holds the decision ledger (a branch that builds on it, and work not yet committed on the main branch), and green where it compares with nothing (what the main branch has committed, a repository whose main branch holds no decision ledger yet, and outside git)"
+  
+      at TestContext.<anonymous> (file://./plugins/design-assembly/tests/test-answered-rows-kept.mjs:541:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red on a branch that builds on it, and on the main branch for work not yet committed, not for what the main branch has committed",
+    expected: "stop: pattern:inbox is the owner's call. Do not build on it until the owner keeps it here; until then the gate is red where it compares with a main branch that holds the decision ledger (a branch that builds on it, and work not yet committed on the main branch), and green where it compares with nothing (what the main branch has committed, a repository whose main branch holds no decision ledger yet, and outside git)",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

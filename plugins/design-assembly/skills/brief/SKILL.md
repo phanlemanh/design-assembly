@@ -96,7 +96,8 @@ same screen: one reader gives both.
   it rests on, the item `screen:<screen id>:<slot>`, or a shared item, below), and `call`, the very
   call of the decision sheet that asks it. Do not choose alone: ask it first. A slot the decision sheet would refuse to
   ask says so in `cannot_ask` and gives no call (the screen's id has a space, a colon, a comma or a
-  slash in it, or another question has the id already): tell the user, who settles it by hand.
+  slash in it, or another question has the id already; or the owner refused its recommendation
+  and said nothing in its place): tell the user, who settles it by hand.
 
 `summary` counts them: `settled`, `asked`, `open`, how many the owner's answer settled
 (`settled_by_answer`), how many settled slots wait on another (`settled_waiting`), how many rest
@@ -175,8 +176,12 @@ An open slot is one of two things, and the sheet says which for each:
   tool to have a pair two screens carry asked once.
 - The owner answers on the decision sheet, `/design-assembly:decide`. On the next run the slot is
   settled by that answer: kept (the recommendation stands), refused (with what they said in its
-  place) or their own words. A refusal with nothing said in its place tells you what not to do
-  only: ask the user what to do instead.
+  place) or their own words. A refusal with nothing said in its place settles nothing where a
+  ledger holds the slot: the slot stays open, with the refusal as the last line of its answer and
+  `cannot_ask` saying so. It tells you what not to do only: ask the user what to build, and the
+  slot is settled once the repository itself says it. The decision sheet does not take a second
+  answer to the same question. A slot no ledger holds (`touched-screens`, and `navigation` for a
+  screen not built yet) is settled by such a refusal, as by any answer: nothing else could settle it.
 - A repository whose copied tool is older than the one that reads this kind of question refuses
   `--queue` and says so: run the upgrade first.
 

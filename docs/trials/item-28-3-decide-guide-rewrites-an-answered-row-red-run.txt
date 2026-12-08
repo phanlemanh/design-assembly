@@ -1,0 +1,43 @@
+✖ the guide run again keeps what the owner answered in its row: the name, the day and the words stay, nothing is asked again, and the gate reads the same words (7935.594792ms)
+✖ an answer is kept only on the very row it was given to (0.368584ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8171.251375
+
+✖ failing tests:
+
+test at tests/test-answered-rows-kept.mjs:141:1
+✖ the guide run again keeps what the owner answered in its row: the name, the day and the words stay, nothing is asked again, and the gate reads the same words (7935.594792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   undefined,
+  +   '"proposed by the guide; a person has not confirmed it"',
+  +   '"proposed by the guide; a person has not confirmed it"'
+  -   '"proposed by the guide; confirmed by Owner Of The Sample on 2026-12-06"',
+  -   '"proposed by the guide; refused by Owner Of The Sample on 2026-12-06: Use our brand green"',
+  -   '"proposed by the guide; answered by Owner Of The Sample on 2026-12-06: AAA please"'
+    ]
+  
+      at TestContext.<anonymous> (tests/test-answered-rows-kept.mjs:153:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ undefined, '"proposed by the guide; a person has not confirmed it"', '"proposed by the guide; a person has not confirmed it"' ],
+    expected: [ '"proposed by the guide; confirmed by Owner Of The Sample on 2026-12-06"', '"proposed by the guide; refused by Owner Of The Sample on 2026-12-06: Use our brand green"', '"proposed by the guide; answered by Owner Of The Sample on 2026-12-06: AAA please"' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test-answered-rows-kept.mjs:180:1
+✖ an answer is kept only on the very row it was given to (0.368584ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'scripts/answered-rows.mjs' imported from tests/test-answered-rows-kept.mjs
+      at TracingChannel.tracePromise (node:diagnostics_channel:538:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'scripts/answered-rows.mjs'
+  }
