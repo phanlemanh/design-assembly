@@ -217,7 +217,7 @@ duyệt 3a là duyệt M11, và câu 3 nêu nó. Các điều còn lại dễ đ
     đỏ; lớp có chữ ký giữ nó như mọi lời khác. Không có lời như thế thì không có H: màu nguồn đọc từ một tệp thiết kế,
     ghi «không bao giờ là lời anh» (quyết định 0176, `scripts/init.mjs`, `scripts/setup-foundation.mjs`), hay một đề
     xuất của hướng dẫn anh chưa xác nhận. Khi ấy nhánh dời màu chính, kể cả vì mức AAA, đi theo luật hôm nay: một câu hỏi
-    cho màu viết ra. Một câu, chỉ khi anh chưa từng đáp màu nguồn. (2) Mỗi đầu vào của phép giải mà nhánh đổi so với nhánh gốc là một lựa chọn của bản thiết kế mà
+    cho màu viết ra. Một câu, chỉ khi anh chưa từng đáp màu nguồn hay chỉ đáp trước bản 0.133.0, khi lời đáp chưa ghi giá trị. (2) Mỗi đầu vào của phép giải mà nhánh đổi so với nhánh gốc là một lựa chọn của bản thiết kế mà
     dòng sổ của nó mang lời anh đáp trên nhánh này, qua kênh, đúng giá trị ấy: màu nguồn H, mức tiếp cận (mức AAA dời màu
     chính: ở kho này `#0246ff` cho `oklch(0.51 0.274 263.68)` ở mức AA và `oklch(0.474 0.263 263.68)` ở mức AAA), họ
     trung tính. Mọi đầu vào không ai đáp phải bằng nhánh gốc: phần màu khi rê chuột của `design/theme.json`
@@ -281,7 +281,7 @@ Mỗi tiêu chí kiểm được bằng một lệnh (bài kiểm ở mục Test
    mang tên anh. Tệp lời đáp của lượt có cả hai chỗ: `decision:<id>` (ghi chú của dòng) và `blueprint:<khoá>` (lựa chọn của bản thiết
    kế, `answers.mjs`). Với `source-color`, và với `conformance-level` khi màu nguồn đã có lời anh còn đứng (mức AAA dời
    màu chính), danh sách chờ không có dòng mới và không có lời nào anh không nói; `owner-calls` xanh theo ba điều của
-   M11. Khi màu nguồn chưa từng có lời anh, thực hiện mức AAA làm `owner-calls` hỏi một câu cho màu viết ra, như hôm nay. Mỗi điều sau làm `owner-calls` đỏ: sửa tay
+   M11. Khi màu nguồn chưa từng có lời anh, hay chỉ có lời đáp trước bản 0.133.0 không ghi giá trị, thực hiện mức AAA làm `owner-calls` hỏi một câu cho màu viết ra, như hôm nay. Mỗi điều sau làm `owner-calls` đỏ: sửa tay
    `--primary` sau đó; dòng sổ mang một lời không qua kênh lời đáp; nhánh cũng đổi phần màu khi rê chuột hay
    `--background` của tệp kiểu, hay một lựa chọn mà anh không đáp trên nhánh.
 7. `decide --answers` với lời bác, hay chữ không là giá trị (`AAA please`): ghi như hôm nay và không ghi gì khác; kiểm
@@ -409,7 +409,7 @@ chọn M1 đến M11.
    làm bản đầu bị gỡ. Duyệt 3a là duyệt M11, một chỗ đổi công cụ repo chép về và chữ hợp đồng: với màu nguồn, cổng màu
    gốc (`owner-calls`) nhận màu mà chính công cụ giải từ giá trị anh đáp, vì màu viết vào tệp kiểu là màu đã giải cho đủ
    tương phản, không phải màu anh gõ; chỉ khi mọi đầu vào khác của phép giải hoặc cũng là lời anh trên nhánh, hoặc không
-   đổi. Nó không bớt câu ở mọi kho: một câu cho màu viết ra vẫn còn, chỉ khi anh chưa từng đáp màu nguồn (màu đọc từ tệp
+   đổi. Nó không bớt câu ở mọi kho: một câu cho màu viết ra vẫn còn, chỉ khi anh chưa từng đáp màu nguồn hay chỉ đáp trước bản 0.133.0, khi lời đáp chưa ghi giá trị (màu đọc từ tệp
    thiết kế, hay đề xuất của hướng dẫn anh chưa xác nhận). Không lời nào được ghi thay anh, và không thêm câu nào so với
    hôm nay. Sai nếu anh hiếm khi đáp bằng một giá trị trên tờ quyết, hay nếu anh muốn mọi giá trị đổi đều qua lệnh đổi
    một quyết định (`change --to`) với bản tác động trước khi ghi.

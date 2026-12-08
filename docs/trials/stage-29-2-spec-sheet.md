@@ -50,7 +50,7 @@ Duyệt đề bài là nhận cách đọc này; commit ghi lời duyệt sửa 
   anh chọn `#0246ff`, tệp kiểu viết `oklch(0.51 0.274 263.68)`). Nên cổng nhận màu gốc khi nó đúng bằng màu chính công cụ
   giải từ giá trị anh đáp, và chỉ khi nhánh không đổi gì khác của phép giải mà anh không đáp (như phần màu khi rê chuột);
   sửa tay thì vẫn đỏ. Dòng sổ giữ tên anh sau khi hướng dẫn chạy lại. Còn một câu cho màu viết ra, chỉ khi anh chưa từng
-  đáp màu nguồn (màu đọc từ tệp thiết kế, hay đề xuất anh chưa xác nhận).
+  đáp màu nguồn hay chỉ đáp trước bản 0.133.0, khi lời đáp chưa ghi giá trị (màu đọc từ tệp thiết kế, hay đề xuất anh chưa xác nhận).
 - Repo đã cài, khi nâng bản, dòng anh đã bác mà kho còn giữ giá trị cũ sẽ hiện là «bị bác» và bậc có thể tụt: đúng sự
   thật, nhưng anh sẽ thấy.
 - Đổi một phép kiểm của công cụ repo chép về và chữ hợp đồng cho nó (M11), nên lên phiên bản plugin; repo đã cài nhận
@@ -91,7 +91,7 @@ Duyệt 1a là duyệt M2 đến M4 (chúng cắt một thước chặn); duyệ
    không cái nào là người dựng đi khác điều đã quyết). Sai nếu anh muốn ngưỡng độ lệch có cơ hội sống ở lượt đo cuối. 2b
    làm ngay ở 29.4.
 3. **Dựng việc B (lời đáp được thực hiện)?** Khuyến nghị **3a**, dựng, với M11 (phạm N2 trong chính công cụ; đổi cổng
-   màu gốc để nó đọc lời anh; một câu cho màu viết ra chỉ còn khi anh chưa từng đáp màu nguồn). Sai nếu anh muốn mọi giá
+   màu gốc để nó đọc lời anh; một câu cho màu viết ra chỉ còn khi anh chưa từng đáp màu nguồn hay chỉ đáp trước bản 0.133.0, khi lời đáp chưa ghi giá trị). Sai nếu anh muốn mọi giá
    trị đổi đều qua bản tác động trước. 3b chỉ nói thật, không thực hiện; 3c gác.
 4. **Hai phần của mục 28.3 cần đổi hợp đồng đi đâu?** Khuyến nghị **4a**, gác sang giai đoạn 30 với điều kiện mở lại
    (không thấy ở màn đo nào). Sai nếu anh muốn mọi lệch có chủ đích qua tờ của anh ngay. 4b dựng phần ngoại lệ; 4c dựng
