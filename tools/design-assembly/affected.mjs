@@ -393,7 +393,23 @@ function pairsOf(root) {
     return {};
   }
   if (outsidePlugs(rows).length === 0) return {};
+  // A shallow checkout lacks the history the gate fetches to find where the branch left the main
+  // one: no pair is said, and why, rather than pairs the gate may not name.
+  const shallow = spawnSync("git", ["-C", root, "rev-parse", "--is-shallow-repository"], {
+    encoding: "utf8",
+  });
+  if (shallow.status === 0 && shallow.stdout.trim() === "true") {
+    const why =
+      "this checkout is shallow: the gate fetches the history it needs to compare the branch, and this command fetches nothing";
+    return { plug_pairs: null, plug_pairs_problem: why };
+  }
   const state = readState(root, { fetch: false });
+  // No branch read (outside git, or no check of the branch): the gate asks nothing either. A branch
+  // that cannot be compared gives no pair and says why.
+  if (state.branch?.problem) {
+    const why = `what this branch writes cannot be compared: ${state.branch.problem}`;
+    return { plug_pairs: null, plug_pairs_problem: why };
+  }
   const touched = state.branch?.screens_touched ?? [];
   return { plug_pairs: plugPairs(rows, touched, branchLists(state.waiting, state.branch)) };
 }
@@ -417,7 +433,8 @@ function main(args) {
     changed: files,
     ...found,
     grep: found.all ? null : grepOf(found.screens),
-    ...pairsOf(call.target),
+    // The text for a person does not show the pairs, so they are read only for a machine.
+    ...(call["--json"] ? pairsOf(call.target) : {}),
   };
   stdout.write(call["--json"] ? `${JSON.stringify(result, null, 2)}\n` : textOf(result));
   return 0;

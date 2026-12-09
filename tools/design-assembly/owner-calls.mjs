@@ -1301,7 +1301,7 @@ export const BUILDER_SOCKETS = {
 };
 // What a row names for a socket the owner left empty.
 const NO_PLUG = "none";
-const PLUG_SOURCE = /^plug:([a-z0-9][a-z0-9-]*)$/;
+export const PLUG_SOURCE = /^plug:([a-z0-9][a-z0-9-]*)$/;
 
 // The plugs from outside the owner chose at the sockets a builder meets, in the order of the
 // sockets: each with its socket, the plug and the row of the decision ledger that records it.
