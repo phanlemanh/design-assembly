@@ -3,6 +3,9 @@
   "about": "A skill that builds a mark where the repository has none: it reads the repository's answers, draws two or three marks, asks the owner at most three questions in one sitting (which mark, and the wordmark's typeface and text when the repository does not settle them), and leaves a package of the chosen mark with its manifest for logo-source to read.",
   "kind": "skill",
   "sockets": ["brand-assets"],
+  "roles": {
+    "brand-assets": ["source"]
+  },
   "names": ["logo-design"],
   "skills": ["logo-design"],
   "needs": ["machine"],

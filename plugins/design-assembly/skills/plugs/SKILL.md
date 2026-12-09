@@ -44,6 +44,9 @@ the plug chosen for it with who chose it and when. Under it, each plug from outs
   a sign-in: tell the user to give it access), `chosen-but-missing` (the ledger chose it and
   neither shows it), or `absent`;
 - `measured in dNNNN`, the decision record that holds its measure, or `unmeasured`;
+- in the answer for a machine, `roles`: what it plays at the socket, as its plug file says (spec
+  0032): `source`, run once at setup; `composer`, while a builder makes a screen; `eye`, handed
+  the pictures of a built screen by the review;
 - what it needs, what it sends where, and what must be installed on the machine for it to run;
 - for a plug that is not here, one `next:` line taken from the `get` key of its plug file: where
   to get it, what it needs on the machine and the account it needs, or, for `needs-sign-in`, the

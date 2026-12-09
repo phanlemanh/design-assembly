@@ -3,6 +3,9 @@
   "about": "A skill that builds an interface with a deliberate visual direction.",
   "kind": "skill",
   "sockets": ["screen-build"],
+  "roles": {
+    "screen-build": ["composer"]
+  },
   "names": ["frontend-design"],
   "skills": ["frontend-design"],
   "needs": [],

@@ -1,0 +1,22 @@
+{
+  "id": "ux-ui-craft",
+  "about": "A skill of the acceptance kit that builds or changes an interface through its own process, hard gates and check of its own work.",
+  "kind": "skill",
+  "sockets": ["screen-build"],
+  "roles": {
+    "screen-build": ["composer"]
+  },
+  "names": ["ux-ui-craft"],
+  "skills": ["ux-ui-craft"],
+  "needs": [],
+  "get": [
+    {
+      "kind": "plugin",
+      "plugin": "acceptance-gate",
+      "marketplace": "delivery-loop",
+      "source": "phanlemanh/delivery-loop",
+      "read_on": "2026-12-09",
+      "read_from": "https://github.com/phanlemanh/delivery-loop/tree/main/plugins/acceptance-gate/skills/ux-ui-craft"
+    }
+  ]
+}

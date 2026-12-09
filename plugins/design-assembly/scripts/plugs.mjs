@@ -53,6 +53,7 @@ import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.
 import { DOCUMENT_FLAGS, handOver, requested } from "./document.mjs";
 import { sourcesByPlace, STORES } from "./find.mjs";
 import { documentOf } from "./plugs-page.mjs";
+import { rolesOf } from "./plug-file.mjs";
 import { filed } from "./filed.mjs";
 
 // At most this many questions about plugs wait at once; the rest are asked in a later round.
@@ -170,6 +171,7 @@ export function boardOf(
           state: outside.state,
           measured: outside.measured,
           beats_plugin: plug.measured?.[socket.id]?.beats_plugin ?? null,
+          roles: rolesOf(plug, socket.id),
           // The owner's word leads only for the place it was said of.
           owner: wordHolds(plug, socket.id) ? plug.recommended_by_owner[socket.id] : null,
           needs: outside.needs,

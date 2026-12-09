@@ -169,7 +169,7 @@ test("the plugs from outside can be read: each fills a socket that takes plugs a
   assert.deepEqual(
     plugProblems(
       [
-        { ...first, sockets: ["decision"], measured: undefined },
+        { ...first, sockets: ["decision"], measured: undefined, roles: undefined },
         { ...first, names: [] },
       ],
       table,
