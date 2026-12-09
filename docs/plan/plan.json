@@ -1443,7 +1443,7 @@
         },
         {
           "id": "29.5",
-          "state": "todo",
+          "state": "doing",
           "what": "Dựng đề bài 0032 (phích đã chọn chạy trong vòng), bước 2 đến 7: vai của phích ở mỗi ổ, lệnh soát màn trao ảnh cho mọi mắt đã chọn, lời khai của lượt soát và phép kiểm của cổng, phần phích của lệnh đọc màn, trang đề nghị cho delivery-loop, lượt đo có vòng. Bắt đầu được sau mục 29.1, không chờ mục 29.2 đến 29.4",
           "ref": "Đề bài wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-07: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?» (câu 2a)."
         }
