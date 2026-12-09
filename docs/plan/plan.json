@@ -1441,7 +1441,7 @@
         },
         {
           "id": "29.4",
-          "state": "todo",
+          "state": "doing",
           "what": "Dựng theo hai đề bài 29.2 và 29.3",
           "ref": "Phần của 29.2 là đề bài 0033, mục Plan, bước 1 đến 4 (bước 4: tiêu chí 11, và hai dòng của câu 4 ở plugins/design-assembly/references/limits.json ghi giai đoạn gác): việc A (luật L15 của thước độ lệch, định nghĩa bản 7, ngưỡng bản 8) và việc B (lời đáp đúng một giá trị được thực hiện, trạng thái «bị bác» của kiểm định, cổng màu gốc nhận màu giải từ lời chủ repo, M11), gồm phần lời bác của mục 28.3 (decide-records-a-refusal-and-changes-nothing); chủ repo duyệt ngày 2026-12-09. Phần của 29.3 là đề bài 0034 (wiki/specs/0034-taste-travels-as-a-picture.md), mục Plan, bước 1 đến 4: dạng của danh sách đã chấm (kept, lời khen và «nhận: lời» thành dòng), giữ và đưa ảnh (review --keep-shots, chép lúc chấm, pictures của tờ đề bài, lời khai nêu ảnh), rồi lượt thử trên a-orders (docs/trials/stage-29-4-picture-trial.md, khai trước khi chạy); chủ repo duyệt ngày 2026-12-09. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
