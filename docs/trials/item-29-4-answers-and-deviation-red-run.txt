@@ -7,11 +7,13 @@
 #   tests/test-answered-rows-kept.mjs
 # Each red test is marked todo with the step of the spec that makes it green (step 2, work A: rule L15 of the
 # deviation count, criteria 1 to 5; step 3, work B: an answer is carried out, criteria 6 to 10), so both runs end
-# with 0 while they are red; the step takes the mark off in its own pull request. 23 tests: 17 red, 6 green
-# already (work A 8 tests, 5 red, 3 green; work B 15 tests, 12 red, 3 green). The other tests of the five files
-# are green.
-# The six green ones carry no todo mark, so they fail the suite the day what they hold breaks: a name drawn in the
-# file that starts the application or draws the frame is still counted (criterion 3); a copy of a part at the
+# with 0 while they are red; the step takes the mark off in its own pull request. 24 tests: 17 red, 7 green
+# already (work A 9 tests, 5 red, 4 green; work B 15 tests, 12 red, 3 green). The other tests of the five files,
+# and of every test that uses tests/helpers/answered-roles.mjs, are green.
+# Run again after the independent review of PR 331, whose fixes are a later commit on the same branch.
+# The seven green ones carry no todo mark, so they fail the suite the day what they hold breaks: a name drawn in the
+# file that starts the application or draws the frame is still counted (criterion 3), and so is a part a screen
+# defines that the frame also draws (criterion 3, M2: it is not the screen's own); a copy of a part at the
 # second screen is still counted (criterion 1, second half); M1 and deviation-counted keep their numbers
 # (criterion 4, M3); a source colour read from a design file, the level changed by today's road, still asks the
 # question for the colour written; a copy of the tool that solves another way is red at the wall (M11, condition
@@ -32,9 +34,24 @@
 #   (the value and answered.<key> in the blueprint, as change --to writes it, then the guide) found the guide
 #   then writes «answered by <owner> on <day>»: the name stays, the clause «about <key> <value>» goes. Criterion 6
 #   and M11 condition 1 read that clause, so step 3 must keep it on the row the guide writes.
-# - Criterion 6 says the gate is green. On this sample the floor's muted text is below 7:1, so at AAA
-#   color-contrast is red whoever carries the level out; the test leaves that one check out for AAA only, and holds
-#   every other check of the gate, and every check for the source colour.
+# - Criterion 6 says the gate is green, with owner-calls, for conformance-level only where the source colour
+#   already has the owner's word. Its AAA case keeps the source colour first («source-color giữ»), as the test of
+#   the kept colour does; the source colour itself is carried out on the sample as the guide wrote it. The sample's
+#   floor is below 7:1 at AAA (its muted text in both modes, and its destructive tone on the dark background at
+#   6.84:1), so the AAA case runs on a floor that reaches 7:1 (aaaFloor in tests/helpers/answered-roles.mjs, next to
+#   passingFloor); no check of the gate is left out. A probe that imitated step 3 on that floor found color-contrast
+#   green; what stayed red there (decision-sheet, owner-calls) is what step 3 itself must make green.
+# - Criterion 6, the fourth red case of M11 («a choice the owner did not answer on the branch») is an arm of the
+#   hover and background test: the source colour carried out, the level set to AAA in the blueprint by hand with no
+#   answer and the guide run: owner-calls red, naming source-color.
+# - M11, condition 2 (green today): the source colour is answered first («source-color #0a7f3f»), so once step 3 is
+#   built the wall reads the colour solved from the owner's answer and this test holds the new road. Step 3 must show
+#   in its pull request that the same repository with the copy of the tool unchanged is green at the wall.
+# - Criterion 7 says the words are recorded as today and nothing else is written. Today the recording adds one entry
+#   to the release notes (the answers of the call, the ledger holding rules), so the test holds that one entry, not
+#   none; the file of answers gains only decision: entries; both rows are core, so the count of answered rows moves.
+# - Criterion 9 also holds words that read as no value: «product-type please» stands on the «no command changes
+#   anything» line beside the refusal. (type-scale is not a question of the sheet: decide refuses it.)
 # - Not in the table: two tests of tools/scoreboard_test.mjs pin the versions of today («thresholds 7 keep …»:
 #   version 7, definition 6; «definition 6 declares …»: version 6). Step 2 changes them with definition 7 and
 #   thresholds 8.
@@ -46,7 +63,8 @@
 # of m1 without --since says why in one string naming both L15 and --since; the blueprint holds who answered a
 # choice under answered.<key> as { by, on } (the key change --to writes); the status lists a refused row under
 # answers.refused (each with its id) and in one line of text naming the row, «refused», the owner, the day, what
-# the repository holds and «change <id> --to»; the decision sheet names an answer carried out on a line with the
+# the repository holds, said with the word «holds» before the value (so the refusal's own note, which names the
+# value it was about, cannot stand in for it), and «change <id> --to»; the decision sheet names an answer carried out on a line with the
 # words «carried out»; definition 7's changed_by names 0033 and «Theo khuyến nghị». A name changed then is
 # changed in these tests with the reason.
 
@@ -56,6 +74,8 @@ tools/scoreboard_count_test.mjs
 ✖ spec 0033, criterion 2: what a screen's own part draws is still read on its own: a Sheet the ledger lacks, drawn inside a CustomerSheet the build made, is counted
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: actual [ 'Sheet', 'CustomerSheet' ], expected [ 'Sheet' ]
 ✔ spec 0033, criterion 3: a name the build defines and draws in the file that starts the application or draws the frame is still counted
+  green already: it guards what the change must not break
+✔ spec 0033, criterion 3: a part a screen defines and draws that the file starting the application also draws is not the screen's own, and is still counted
   green already: it guards what the change must not break
 ✖ spec 0033, criterion 1: a name the first screen of the run defines is struck by L15 at that screen, counted before any copy of it exists
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: actual [ 'Notice' ], expected []
@@ -80,7 +100,7 @@ plugins/design-assembly/tests/test-answers-carried-out.mjs
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: actual '#0246ff', expected '#0a7f3f' (the theme's sourceColor)
 ✖ spec 0033, criterion 6 (M11): once the source colour is carried out and the guide runs again, its row still stands in the owner's name, says about source_color #0a7f3f, and the wall is green
   AssertionError [ERR_ASSERTION]: "proposed by the guide; about source_color #0246ff; answered by Owner Of The Sample on 2026-12-09: #0a7f3f"
-✖ spec 0033, criterion 6 (M11): with the source colour carried out, a branch that also changes the share of the primary on hover, or the background the stylesheet declares outside the plugin's block, is red at the wall; the colour alone is green
+✖ spec 0033, criterion 6 (M11): with the source colour carried out, a branch that also changes the share of the primary on hover, the background the stylesheet declares outside the plugin's block, or a choice the owner did not answer on the branch, is red at the wall; the colour alone is green
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: actual undefined, expected { light: 0.8, dark: 0.8 } (the guide did not run)
 ✖ spec 0033, criterion 6 (M11): where the owner kept the source colour, the level AAA answered and carried out moves the primary, and the wall is green with no new question
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: actual 'AA', expected 'AAA' (the theme's conformanceLevel)
@@ -97,7 +117,7 @@ plugins/design-assembly/tests/test-answers-carried-out.mjs
 ✖ spec 0033, criterion 8: the status lists each refused row with who refused it, the day, what the repository still holds and the command that changes it; changed by hand and the guide run again, the row is gone from the list and no longer refused
   AssertionError [ERR_ASSERTION]: conformance-level: no line of the status names it refused
 ✖ spec 0033, criterion 9: the decision sheet lists an answer carried out as carried out, and says «no command changes anything» only of a refusal and of words that read as no value
-  AssertionError [ERR_ASSERTION]:   refused or given another answer, and no command changes anything for it yet: conformance-level, source-color
+  AssertionError [ERR_ASSERTION]:   refused or given another answer, and no command changes anything for it yet: product-type, conformance-level, source-color
 
 plugins/design-assembly/tests/test-owner-calls.mjs
 ✔ spec 0033, M11: a changed root colour is still green with a waiting row source-color:<value> the owner kept, and still red with neither that row nor an answer on the row of the ledger

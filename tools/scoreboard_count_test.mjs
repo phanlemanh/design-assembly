@@ -1078,6 +1078,34 @@ test("spec 0033, criterion 3: a name the build defines and draws in the file tha
   assert.deepEqual(struckOf(result, "unregistered-component"), {});
 });
 
+// M2: a screen's own part is drawn only in the screen's files; one the frame also draws is not.
+test("spec 0033, criterion 3: a part a screen defines and draws that the file starting the application also draws is not the screen's own, and is still counted", () => {
+  const dir = repo();
+  const base = commit(dir, APP);
+  const head = commit(dir, {
+    "src/customers/CustomersScreen.tsx": [
+      "export function Banner() {",
+      "  return <aside />;",
+      "}",
+      "export function CustomersScreen() {",
+      "  return <Banner />;",
+      "}",
+      "",
+    ].join("\n"),
+    "src/App.tsx": [
+      'import { Banner } from "./customers/CustomersScreen";',
+      "export function App() {",
+      "  return <Banner />;",
+      "}",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head, ledgers: snapshot(), since: base });
+  // The count names a part once, where it is first drawn.
+  assert.deepEqual(foundNames(result), ["Banner"]);
+  assert.deepEqual(struckOf(result, "unregistered-component"), {});
+});
+
 test(
   "spec 0033, criterion 1: a name the first screen of the run defines is struck by L15 at that screen, counted before any copy of it exists",
   STEP_2,

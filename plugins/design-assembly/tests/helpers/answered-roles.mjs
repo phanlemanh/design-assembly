@@ -18,3 +18,15 @@ export function roleWords(by = "Owner Name", on = "2026-11-20") {
 // the owner's word could not be one where nothing is left. Only a test's copy is changed.
 export const passingFloor = (css) =>
   css.replace("--muted-foreground: oklch(0.556 0 0);", "--muted-foreground: oklch(0.54 0 0);");
+
+// The same floor held to level AAA: its muted text darker in light mode and lighter in dark mode,
+// so it reaches 7:1 on its muted ground and on the background in both, and its destructive tone a
+// little lighter in dark mode (6.84:1 on the background there). Only a test's copy is changed.
+export const aaaFloor = (css) =>
+  css
+    .replace("--muted-foreground: oklch(0.556 0 0);", "--muted-foreground: oklch(0.43 0 0);")
+    .replace("--muted-foreground: oklch(0.708 0 0);", "--muted-foreground: oklch(0.78 0 0);")
+    .replace(
+      "--destructive: oklch(0.704 0.191 22.216);",
+      "--destructive: oklch(0.72 0.191 22.216);",
+    );

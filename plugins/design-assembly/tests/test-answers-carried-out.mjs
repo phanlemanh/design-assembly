@@ -45,7 +45,7 @@ import {
   withoutBlock,
 } from "../templates/tools/design-assembly/theme.mjs";
 import { readWaiting } from "../templates/tools/design-assembly/waiting.mjs";
-import { passingFloor, roleWords } from "./helpers/answered-roles.mjs";
+import { aaaFloor, passingFloor, roleWords } from "./helpers/answered-roles.mjs";
 import { commitAll, git } from "./helpers/brief-repo.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -94,9 +94,9 @@ const FOUNDATIONS = {
   heading_font: "text",
 };
 const built = new Map();
-function build({ foundations = {}, files = {} } = {}) {
+function build({ foundations = {}, files = {}, floor = passingFloor } = {}) {
   const dir = empty();
-  put(dir, CSS, passingFloor(withoutLengths(withoutBlock(text(ROOT, CSS)))));
+  put(dir, CSS, floor(withoutLengths(withoutBlock(text(ROOT, CSS)))));
   put(dir, "Makefile", text(ROOT, "Makefile"));
   for (const [file, content] of Object.entries(files)) put(dir, file, content);
   const choices = {
@@ -140,6 +140,8 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const KINDS = {
   // The source colour, like every other choice, a proposal of the guide nobody confirmed.
   proposed: () => applied(build()),
+  // The same, on a floor whose muted text reaches 7:1, so the gate can be green at level AAA.
+  "aaa-floor": () => applied(build({ floor: aaaFloor })),
   // The source colour read from a design file the owner gave: never the owner's answer (decision
   // 0176), as the setup records it.
   "read-from-file": () =>
@@ -214,13 +216,18 @@ const outsideBlock = (css, edit) => {
 
 // ---- criterion 6: a value answered for a choice of the blueprint is carried out ------------------
 
-// Every check of the gate that is red. At AAA the sample's own floor is below 7:1 for its muted text
-// (color-contrast says so, rightly, whoever carried the level out): that check is the floor's, not
-// the answer's, and is left out there.
-const red = (dir, value) =>
-  failing(dir).filter((line) => !(value === "AAA" && line.startsWith("color-contrast:")));
+// Level AAA moves the primary: criterion 6 holds the wall green for it only where the source colour
+// already stands on the owner's word, so that row is kept first, on a floor whose muted text reaches
+// 7:1. The source colour is carried out on the sample as the guide wrote it.
 const CARRIED = [
-  { id: "conformance-level", layer: "context", key: "conformance_level", value: "AAA" },
+  {
+    id: "conformance-level",
+    layer: "context",
+    key: "conformance_level",
+    value: "AAA",
+    kind: "aaa-floor",
+    first: ["source-color giữ"],
+  },
   { id: "source-color", layer: "foundations", key: "source_color", value: "#0a7f3f" },
 ];
 
@@ -228,8 +235,9 @@ test(
   "spec 0033, criterion 6: a value answered for a choice of the blueprint is carried out: the blueprint holds it with the name and the day, the guide ran, the row stands in the owner's name and is not asked again, a release note is added, and the gate is green",
   STEP_3,
   () => {
-    for (const { id, layer, key, value } of CARRIED) {
-      const dir = repo();
+    for (const { id, layer, key, value, kind, first = [] } of CARRIED) {
+      const dir = repo(kind);
+      if (first.length > 0) answer(dir, first);
       const notes = notesCount(dir);
       answer(dir, [`${id} ${value}`]);
       const blueprint = json(dir, BLUEPRINT).layers[layer];
@@ -248,12 +256,12 @@ test(
       assert.ok(places.includes(`decision:${id}`), places.join(", "));
       assert.ok(places.includes(`blueprint:${key}`), places.join(", "));
       assert.ok(notesCount(dir) > notes, `${id}: no entry on the release notes`);
-      assert.deepEqual(red(dir, value), [], id);
+      assert.deepEqual(failing(dir), [], id);
       // The guide run again keeps it all.
       guide(dir);
       assert.equal(noteOf(dir, id), note, id);
       assert.ok(!ids(status(dir).waiting).includes(id), `${id} is asked again`);
-      assert.deepEqual(red(dir, value), [], id);
+      assert.deepEqual(failing(dir), [], id);
     }
   },
 );
@@ -331,7 +339,7 @@ test(
 );
 
 test(
-  "spec 0033, criterion 6 (M11): with the source colour carried out, a branch that also changes the share of the primary on hover, or the background the stylesheet declares outside the plugin's block, is red at the wall; the colour alone is green",
+  "spec 0033, criterion 6 (M11): with the source colour carried out, a branch that also changes the share of the primary on hover, the background the stylesheet declares outside the plugin's block, or a choice the owner did not answer on the branch, is red at the wall; the colour alone is green",
   STEP_3,
   () => {
     const alone = repo();
@@ -362,6 +370,18 @@ test(
     assert.equal(rootOf(ground), solvedRoot(ground));
     assert.notEqual(rootOf(ground), rootOf(alone));
     assert.match(problemOf(ground, "owner-calls") ?? "", /source-color/);
+    // A choice of the blueprint that moves the primary, changed by hand on the branch with no
+    // answer of the owner, and the guide run after it.
+    const unasked = repo();
+    answer(unasked, ["source-color #0a7f3f"]);
+    const blueprint = json(unasked, BLUEPRINT);
+    blueprint.layers.context.choice.conformance_level = "AAA";
+    put(unasked, BLUEPRINT, JSON.stringify(blueprint));
+    guide(unasked);
+    assert.equal(json(unasked, THEME).inputs.conformanceLevel, "AAA");
+    assert.equal(rootOf(unasked), solvedRoot(unasked));
+    assert.notEqual(rootOf(unasked), rootOf(alone));
+    assert.match(problemOf(unasked, "owner-calls") ?? "", /source-color/);
   },
 );
 
@@ -416,10 +436,14 @@ test("spec 0033, criterion 6 (M11): where the source colour was read from a desi
   assert.match(wall, /holds no answer/);
 });
 
-// Green today: a branch that brings a tool whose solving differs, the data as it was.
+// Green today: a branch that brings a tool whose solving differs, the data as it was. The source
+// colour is answered first, so once step 3 is built the wall reads the colour solved from the
+// owner's answer (the new road) and this test holds it. Step 3 must show in its pull request that
+// the same repository with the copy of the tool unchanged is green at the wall (criterion 6 (M11),
+// «the source colour carried out passes the wall»), so this one is red for the copy alone.
 test("spec 0033, M11, condition 2: a branch whose copy of the tool solves the primary another way, the owner's colour and every other input as they were, is red at the wall", async () => {
   const dir = repo();
-  answer(dir, ["source-color giữ"]);
+  answer(dir, ["source-color #0a7f3f"]);
   const copy = path.join(dir, "tools/design-assembly/theme.mjs");
   assert.ok(existsSync(copy), "the guide lays a copy of the tool in the repository");
   const solving = readFileSync(copy, "utf8");
@@ -456,6 +480,9 @@ test(
 // ---- criteria 7 and 8: a refusal, or words that read as no value, are said to be refused --------
 
 const REFUSED = ["conformance-level AAA please", "source-color bác Use our brand green"];
+// What today's recording writes on the release notes for answers like these: one entry for the
+// answers of the call, since the ledger they are written in holds rules. Criterion 7 keeps it.
+const NOTES_OF_A_RECORDING = 1;
 
 test(
   "spec 0033, criterion 7: a refusal, and words that read as no value, are recorded as today and nothing else is written; the audit calls each row refused, not answered",
@@ -464,10 +491,21 @@ test(
     const dir = repo();
     const kept = [BLUEPRINT, THEME, CSS].map((file) => text(dir, file));
     const coverage = audit(dir).coverage.answered;
+    const notes = notesCount(dir);
+    const entries = answerEntries(dir).length;
     answer(dir, REFUSED);
     assert.deepEqual(
       [BLUEPRINT, THEME, CSS].map((file) => text(dir, file)),
       kept,
+    );
+    // The release notes as today's recording leaves them, and the file of answers holds the words
+    // on the rows of the ledger only: nothing for the blueprint.
+    assert.equal(notesCount(dir), notes + NOTES_OF_A_RECORDING);
+    const added = answerEntries(dir).slice(entries);
+    assert.ok(added.length > 0, "no entry in the file of answers");
+    assert.deepEqual(
+      added.filter((entry) => !entry.where.startsWith("decision:")),
+      [],
     );
     assert.equal(
       noteOf(dir, "conformance-level"),
@@ -482,6 +520,7 @@ test(
     assert.equal(of("conformance-level").state, "refused");
     assert.equal(of("source-color").state, "refused");
     const core = ["conformance-level", "source-color"].filter((id) => of(id).core).length;
+    assert.ok(core > 0, "neither row is core, so the count of answered rows says nothing");
     assert.equal(audit(dir).coverage.answered, coverage - core);
   },
 );
@@ -494,9 +533,11 @@ test(
     answer(dir, REFUSED);
     const said = node("status.mjs", "--target", dir);
     assert.notEqual(said.status, EXIT.wrong, said.stderr);
+    // What the repository still holds is said as such («holds <value>»), so the refusal's own note,
+    // which also names the value it was about, cannot stand in for it.
     for (const [id, key, holds] of [
-      ["conformance-level", "conformance_level", /\bAA\b/],
-      ["source-color", "source_color", /#0246ff/],
+      ["conformance-level", "conformance_level", /\bholds\b[^;]*?\bAA\b/],
+      ["source-color", "source_color", /\bholds\b[^;]*?#0246ff\b/],
     ]) {
       const line = said.stdout.split("\n").find((one) => one.includes(id) && /refused/.test(one));
       assert.ok(line, `${id}: no line of the status names it refused`);
@@ -532,12 +573,18 @@ test(
   STEP_3,
   () => {
     const dir = repo();
-    answer(dir, ["conformance-level AAA", "source-color bác Use our brand green"]);
+    answer(dir, [
+      "conformance-level AAA",
+      "source-color bác Use our brand green",
+      "product-type please",
+    ]);
     const sheet = node("decide.mjs", "--target", dir);
     assert.ok([EXIT.done, EXIT.work].includes(sheet.status), sheet.stderr);
     const lines = sheet.stdout.split("\n");
     const nothing = lines.find((line) => line.includes("no command changes anything"));
+    // A refusal, and words that read as no value.
     assert.ok(nothing?.includes("source-color"), sheet.stdout);
+    assert.ok(nothing.includes("product-type"), nothing);
     assert.ok(!nothing.includes("conformance-level"), nothing);
     assert.ok(
       lines.some((line) => /carried out/.test(line) && line.includes("conformance-level")),
