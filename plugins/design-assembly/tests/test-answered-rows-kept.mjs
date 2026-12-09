@@ -342,6 +342,36 @@ test("the status says nothing of a refusal it cannot follow: after the refused v
   assert.equal(limitOf("decide-records-a-refusal-and-changes-nothing").status, "open");
 });
 
+// Spec 0033, criteria 7 and 10: the test above, its first part kept, its pin of the limit written
+// again. Red before the code (spec 0033, step 1); step 3 takes the mark off and takes the test above
+// away, whose last part pins the limit as it is today.
+test(
+  "spec 0033, criteria 7 and 10: the status says nothing of a refusal it cannot follow, a refused row the repository still holds is refused in the audit, and the limit is closed",
+  { todo: "spec 0033, step 3: an answer is carried out" },
+  () => {
+    const dir = repo();
+    answer(dir, ["conformance-level bác We sell to the public sector"]);
+    withChoice(dir, "context", "conformance_level", "AAA");
+    guide(dir);
+    const said = node("status.mjs", "--target", dir);
+    assert.notEqual(said.status, EXIT.wrong, said.stderr);
+    assert.doesNotMatch(said.stdout, /answers not carried out/);
+    const answers = JSON.parse(node("status.mjs", "--target", dir, "--json").stdout).answers;
+    assert.equal(answers.not_carried_out, undefined);
+    assert.notEqual(
+      audit(dir).decisions.find((item) => item.id === "conformance-level").state,
+      "refused",
+    );
+    const refused = repo();
+    answer(refused, ["source-color bác Use our brand green"]);
+    assert.equal(
+      audit(refused).decisions.find((item) => item.id === "source-color").state,
+      "refused",
+    );
+    assert.equal(limitOf("decide-records-a-refusal-and-changes-nothing").status, "closed");
+  },
+);
+
 // ---- status-blind-outside-ledgers-and-waiting-list ----------------------------------------------
 
 test("the status document says nothing waits only of what it read: the ledgers and the waiting list", () => {

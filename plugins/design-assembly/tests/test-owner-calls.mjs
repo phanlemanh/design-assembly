@@ -250,6 +250,28 @@ test("the wall: a changed root colour is red until the owner keeps that colour",
   assert.match(wall(gone), /root colour/);
 });
 
+// Spec 0033, M11: the road the wall takes the owner's source colour by is added beside today's, and
+// does not widen it. Green today; it guards what step 3 must not change.
+test("spec 0033, M11: a changed root colour is still green with a waiting row source-color:<value> the owner kept, and still red with neither that row nor an answer on the row of the ledger", () => {
+  const sourceRow = {
+    id: "source-color",
+    layer: "foundations",
+    kind: "judgment",
+    source: "design/blueprint.json",
+    note: "proposed by the guide; a person has not confirmed it",
+  };
+  const dir = repo();
+  git(dir, "checkout", "-q", "main");
+  put(dir, LEDGER, ledgerOf([...ROWS, sourceRow]));
+  git(dir, "commit", "-q", "-am", "the row of the source colour");
+  git(dir, "checkout", "-q", "-b", "colour");
+  put(dir, CSS, css("oklch(0.474 0.263 263.68)"));
+  assert.match(wall(dir), /source-color:oklch\(0\.474 0\.263 263\.68\)/);
+  assert.match(wall(dir), /holds no answer/);
+  ask(dir, kept("colour", "source-color:oklch(0.474 0.263 263.68)"));
+  assert.equal(wall(dir), null);
+});
+
 test("the wall cannot tell what a branch adds without its main branch, and says so instead of passing", () => {
   const dir = repo();
   git(dir, "branch", "-m", "main", "trunk");

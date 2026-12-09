@@ -732,3 +732,29 @@ test("definition 6 declares a fifth machine reading of D2, the sample read where
     versions().thresholds["6"],
   );
 });
+
+// ---- spec 0033, criterion 5: definition 7 says rule L15 of the deviation; thresholds 8 point at it --
+// Red before the code (spec 0033, step 1); step 2 takes the mark off.
+test(
+  "spec 0033, criterion 5: definition 7 says rule L15 of the deviation in words, and thresholds 8 are thresholds 7 pointed at it",
+  { todo: "spec 0033, step 2: rule L15 of the deviation count" },
+  () => {
+    const book = definition();
+    assert.equal(book.version, 7);
+    assert.equal(versions().definition["7"], fingerprint(book));
+    const changedBy = JSON.stringify(book.changed_by);
+    assert.match(changedBy, /0033/);
+    assert.match(changedBy, /Theo khuyến nghị/);
+    const deviation = book.measures.find((m) => m.id === "deviation");
+    assert.match(JSON.stringify(deviation), /L15/);
+    const book8 = realThresholds();
+    assert.equal(book8.version, 8);
+    assert.equal(book8.definition_version, 7);
+    assert.equal(versions().thresholds["8"], fingerprint(book8));
+    // The same thresholds, word for word: only the version and the definition they point at differ.
+    assert.equal(
+      fingerprint({ ...book8, version: 7, definition_version: 6 }),
+      versions().thresholds["7"],
+    );
+  },
+);
