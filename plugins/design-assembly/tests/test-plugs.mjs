@@ -20,7 +20,7 @@ import { execPath } from "node:process";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { fallbackOf, readCapabilities } from "../scripts/capabilities.mjs";
+import { fallbackOf, plugProblems, readCapabilities } from "../scripts/capabilities.mjs";
 import { documentProblems } from "../scripts/document.mjs";
 import { eyeChoice, eyesOf } from "../scripts/review-harvest.mjs";
 import { eyeLines } from "../scripts/review.mjs";
@@ -1292,3 +1292,85 @@ test("spec 0027: writing a plug row rewrites the plug section of the rules page,
   run(bare);
   assert.equal(existsSync(path.join(bare, page)), false);
 });
+
+// ---- spec 0032, criteria 2 and 3: the role of a plug at each socket it fills -------------------
+// Red before the code (spec 0032, step 2); step 3 takes the mark off.
+const STEP_3 = { todo: "spec 0032, step 3: the roles of a plug" };
+
+test(
+  "spec 0032, criterion 3: the board says the role of each plug from outside at each socket it fills",
+  STEP_3,
+  () => {
+    const dir = empty();
+    const board = boardOf(dir, real);
+    const rolesAt = (socket, plug) =>
+      socketOf(board, socket).candidates.find((candidate) => candidate.id === plug)?.roles;
+    assert.deepEqual(rolesAt("content", "ux-copy"), ["composer", "eye"]);
+    assert.deepEqual(rolesAt("accessibility-report", "accessibility-review"), ["eye"]);
+    assert.deepEqual(rolesAt("accessibility-report", "axe"), ["composer"]);
+    assert.deepEqual(rolesAt("design-review", "design-critique"), ["eye"]);
+    assert.deepEqual(rolesAt("screen-build", "frontend-design"), ["composer"]);
+    // The answer for a machine says them the same way.
+    const shown = cli("--target", dir, "--json");
+    assert.notEqual(shown.status, 2, shown.stderr);
+    const content = socketOf(JSON.parse(shown.stdout).sockets, "content");
+    assert.deepEqual(content.candidates.find((candidate) => candidate.id === "ux-copy").roles, [
+      "composer",
+      "eye",
+    ]);
+  },
+);
+
+test(
+  "spec 0032, criterion 3: a file with no roles reads as before: an eye at the design review socket, a composer elsewhere",
+  STEP_3,
+  () => {
+    const board = boardOf(fixtureRepo(), fixtureCaps());
+    assert.deepEqual(
+      socketOf(board, "design-review").candidates.find((plug) => plug.id === "far-eye").roles,
+      ["eye"],
+    );
+    assert.deepEqual(
+      socketOf(board, "screen-build").candidates.find((plug) => plug.id === "sharp-builder").roles,
+      ["composer"],
+    );
+  },
+);
+
+test(
+  "spec 0032, criterion 3: a role outside source, composer and eye, or one at a socket the file does not fill, names the file and stops the board",
+  STEP_3,
+  () => {
+    const builder = real.plugs.find((candidate) => candidate.id === "frontend-design");
+    const plug = (roles) => ({ ...copy(builder), roles });
+    const strange = plugProblems([plug({ "screen-build": ["judge"] })], real.table);
+    assert.equal(strange.length, 1, strange.join("\n"));
+    assert.match(strange[0], /^references\/plugs\/frontend-design\.json: /);
+    assert.match(strange[0], /judge/);
+    assert.match(strange[0], /source, composer, eye/);
+    const elsewhere = plugProblems([plug({ content: ["composer"] })], real.table);
+    assert.equal(elsewhere.length, 1, elsewhere.join("\n"));
+    assert.match(elsewhere[0], /^references\/plugs\/frontend-design\.json: /);
+    assert.match(elsewhere[0], /content/);
+    assert.deepEqual(plugProblems([plug({ "screen-build": ["composer", "eye"] })], real.table), []);
+    // The command that reads the board names the file and stops.
+    const broken = { ...fixtureCaps(), problems: strange };
+    assert.throws(
+      () => plan(fixtureRepo(), { caps: broken, on: ON }),
+      /references\/plugs\/frontend-design\.json/,
+    );
+  },
+);
+
+test(
+  "spec 0032, criterion 2: the board lists ux-ui-craft at the screen build socket, not measured",
+  STEP_3,
+  () => {
+    const builds = socketOf(boardOf(empty(), real), "screen-build");
+    const craft = builds.candidates.find((plug) => plug.id === "ux-ui-craft");
+    assert.ok(craft, builds.candidates.map((plug) => plug.id).join(", "));
+    assert.equal(craft.measured, "unmeasured");
+    assert.deepEqual(craft.roles, ["composer"]);
+    assert.deepEqual(craft.skills, ["ux-ui-craft"]);
+  },
+);

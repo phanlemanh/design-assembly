@@ -1,0 +1,68 @@
+# Plan item 29.5 (spec 0032, step 2): the red run of the tests of the Test plan, before any code
+# git a7d3e6b (claude/item-29-5-chosen-plugs-in-the-loop, plugin 0.133.0) with these test files alone; command, from
+# plugins/design-assembly:
+# node --test --test-name-pattern="spec 0032" tests/test-plugs.mjs tests/test-review.mjs tests/test-builder-reach.mjs \
+#   tests/test-choose-and-declare.mjs tests/test-screen-facts.mjs tests/test-affected.mjs
+# Each new test is marked todo with the step of the spec that makes it green (steps 3 to 6), so the run ends with 0
+# while they are red; the step takes the mark off in its own pull request. 20 tests: 18 red, 2 green already.
+# The two green ones guard what must not change: a plug that only writes owes no line, and a repository that chose
+# no plug from outside gets the answer of affected it got before. The other tests of the six files are green.
+# The test of criterion 6 draws the screen: it ran on this machine, which has a browser; a machine with none skips it.
+
+tests/test-plugs.mjs
+✖ spec 0032, criterion 3: the board says the role of each plug from outside at each socket it fills
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: + undefined - [ -   'composer',
+✖ spec 0032, criterion 3: a file with no roles reads as before: an eye at the design review socket, a composer elsewhere
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: + undefined - [ -   'eye'
+✖ spec 0032, criterion 3: a role outside source, composer and eye, or one at a socket the file does not fill, names the file and stops the board
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /judge/. Input:
+  "references/plugs/frontend-design.json: unknown key 'roles'"
+✖ spec 0032, criterion 2: the board lists ux-ui-craft at the screen build socket, not measured
+  AssertionError [ERR_ASSERTION]: frontend-design
+
+tests/test-review.mjs
+✖ spec 0032, criterion 4: an eye chosen at the content socket is handed the pictures, with its socket
+  AssertionError [ERR_ASSERTION]: [{"id":"design-critique","names":["design-critique"]}]
+✖ spec 0032, criterion 5: an eye the session lacks is still listed, with a fixed reason and a sentence, and the other eye still looks
+  AssertionError [ERR_ASSERTION]: [{"id":"design-critique","names":["design-critique"]}]
+✖ spec 0032, criterion 5: a review that ends with 2 says why with a fixed code, for a machine
+  SyntaxError: Unexpected end of JSON input
+✖ spec 0032, criterion 7: the review gives each eye chosen the call that declares it, as arguments, and the call run twice writes one list
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'scripts/review-eyes.mjs' imported from tests/test-review.mjs
+✖ spec 0032, criterion 7: the review names what was looked at, the commit and whether the tree was clean
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'scripts/review-eyes.mjs' imported from tests/test-review.mjs
+✖ spec 0032, criterion 6: two eyes, two findings files: the record names both, each with its findings, and an eye chosen nowhere is refused
+  AssertionError [ERR_ASSERTION]: ux-copy + undefined - true
+
+tests/test-builder-reach.mjs
+✖ spec 0032, criterion 8: the line of a plug that is an eye says to review the screen once it is built and hand the eye the pictures
+  AssertionError [ERR_ASSERTION]: At the content socket the owner chose ux-copy (`decision:plug-content`): when you
+  write or change the words a person reads, use the skill `ux-copy`. Each screen's list says you used it, or why not,
+  with one choice whose basis is `decision:plug-content`: the gate fails without it.
+✖ spec 0032, criterion 8: the rules slot of the brief carries the same sentence for an eye
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /review it/i. Input: "At the content
+  socket the owner chose ux-copy (`decision:plug-content`): when you write or change the words a person reads, use the
+  skill `ux-copy`. Each screen's list says you used it, or why not, with one choice whose basis is `decision:plug-
+  content`: the gate fails without it."
+
+tests/test-choose-and-declare.mjs
+✖ spec 0032, criterion 9: a screen of this branch whose list says nothing of an eye the owner chose is red, at any socket a builder meets
+  AssertionError [ERR_ASSERTION]: plug-design-review
+✔ spec 0032, criterion 9: a plug that only writes at a socket not every screen meets owes no line, nor does the plugin's own eye
+  green already: it guards what the change must not break
+
+tests/test-screen-facts.mjs
+✖ spec 0032, criterion 10: the answer names each plug from outside the owner chose at a builder's socket, as the rules page says it
+  TypeError: Cannot read properties of undefined (reading 'version')
+✖ spec 0032, criterion 10: the tool installed in a repository says the same with no plugin on the machine
+  TypeError: Cannot read properties of undefined (reading 'chosen')
+✖ spec 0032, criterion 10: a plug row that cannot be read is said apart, and the screens and the exit stay as they were
+  TypeError: Cannot read properties of undefined (reading 'chosen')
+✖ spec 0032, criterion 10: a repository that chose no plug from outside gets an empty part, and the rest of the answer byte for byte
+  TypeError: Cannot read properties of undefined (reading 'chosen')
+
+tests/test-affected.mjs
+✖ spec 0032, criterion 14: the answer gives each screen of the branch with each plug the gate will ask it to declare, and which are declared
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: + undefined - [ -   {
+✔ spec 0032, criterion 14: a repository that chose no plug from outside gets the answer it got before, byte for byte
+  green already: it guards what the change must not break
