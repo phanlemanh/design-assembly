@@ -3,6 +3,9 @@
   "about": "A skill that reviews an interface against a conformance level.",
   "kind": "skill",
   "sockets": ["accessibility-report"],
+  "roles": {
+    "accessibility-report": ["eye"]
+  },
   "names": ["accessibility-review"],
   "skills": ["accessibility-review"],
   "needs": [],

@@ -14,6 +14,7 @@ import {
 } from "../templates/tools/design-assembly/sources-ledger.mjs";
 import { STAMP } from "../templates/tools/design-assembly/waiting.mjs";
 import { KINDS } from "./outside-tokens.mjs";
+import { PLUG_KEYS, rolesProblems } from "./plug-file.mjs";
 
 export const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const TABLE = "references/capabilities.json";
@@ -56,33 +57,6 @@ export function readCapabilities(plugin = PLUGIN) {
   return { table, plugs, problems: [...problems, ...plugProblems(plugs, table)] };
 }
 
-// What a plug file may say. `skills` and `mcp_servers` are the names a session lists it under, kept
-// apart; `measured` names, for each socket it fills, the decision record that holds its measure
-// and whether that measure beat the plugin's plug at holding the decision or at what the user must
-// guess; `recommended_by_owner` is the owner's named exception, with their words and the day;
-// `machine` says, in a sentence, what must be installed on the machine for a plug that needs it to
-// run, as `sends` says where a plug that needs the network sends what; `ways` lists, for a tool whose
-// system a person brings in as a file, each way to get that file, the first the one a person is led
-// to: how, and either the kind the bridge in reads it as (`reads`) or why it is not read yet
-// (`not_read`); `get` lists the ways to get the plug itself, each of one kind of WAY_KINDS.
-const PLUG_KEYS = [
-  "id",
-  "about",
-  "kind",
-  "sockets",
-  "names",
-  "skills",
-  "mcp_servers",
-  "needs",
-  "sends",
-  "machine",
-  "ways",
-  "get",
-  "detect",
-  "measured",
-  "recommended_by_owner",
-  "file",
-];
 const PLUG_KINDS = ["skill"];
 export const NEEDS = ["account", "network", "machine"];
 // A decision record, as the limits ledger names one: d and its four digits.
@@ -329,7 +303,7 @@ function plugReachProblems(plug, where) {
 
 // What a plug from outside must say: an id like its file, what it does, the sockets it fills, the
 // names the clean-core check looks for, what it needs, and, when given, how a session lists it, how
-// a repository shows it, and its measure. A closed socket takes no plug from outside.
+// a repository shows it, its measure and its roles. A closed socket takes no plug from outside.
 export function plugProblems(plugs, table) {
   const sockets = new Map(table.capabilities.map((item) => [item.id, item.socket]));
   return plugs.flatMap((plug) => {
@@ -354,6 +328,7 @@ export function plugProblems(plugs, table) {
       ...waysProblems(plug, where),
       ...getProblems(plug, where),
       ...measureProblems(plug, where),
+      ...rolesProblems(plug, where),
     ];
   });
 }

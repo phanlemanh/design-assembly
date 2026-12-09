@@ -3,6 +3,9 @@
   "about": "A skill that writes and reviews the words of an interface.",
   "kind": "skill",
   "sockets": ["content"],
+  "roles": {
+    "content": ["composer", "eye"]
+  },
   "names": ["ux-copy"],
   "skills": ["ux-copy"],
   "needs": [],

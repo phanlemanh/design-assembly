@@ -2,6 +2,12 @@
   "id": "claude-design",
   "about": "A design tool that proposes directions and a system page from a brief or a repository.",
   "sockets": ["direction", "foundations", "brand-assets", "handoff"],
+  "roles": {
+    "direction": ["source"],
+    "foundations": ["source"],
+    "brand-assets": ["source"],
+    "handoff": ["source"]
+  },
   "names": ["Claude Design"],
   "skills": ["design-sync"],
   "needs": ["account", "network"],
