@@ -1415,7 +1415,11 @@
         "Đề bài theo kết quả ấy và đề bài gu theo hình được chủ repo duyệt, có bài kiểm đỏ trước khi có mã, và dựng xong",
         "Đề bài 0032 dựng xong: mỗi tiêu chí của nó được một bài kiểm hay một lượt đo đã ghi cho thấy"
       ],
-      "needs_owner": ["Duyệt đề bài 29.2 và 29.3", "Lời đóng giai đoạn"],
+      "needs_owner": [
+        "Duyệt đề bài 29.2 và 29.3",
+        "Lời chấm lượt thử hình của mục 29.4 (đề bài 0034, câu 4a)",
+        "Lời đóng giai đoạn"
+      ],
       "items": [
         {
           "id": "29.1",
@@ -1431,15 +1435,15 @@
         },
         {
           "id": "29.3",
-          "state": "todo",
+          "state": "done",
           "what": "Gu theo hình (N4, N9): lời chê của chủ repo đi kèm hình của bản chủ repo nhận, người dựng sau dựng theo hình ấy, không chỉ theo chữ; thử trên bộ lọc của a-orders",
-          "ref": "Có mục «Charter fit». Đầu vào: lời chấm a-orders ở lượt 26.7 và 26.8. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Đề bài wiki/specs/0034-taste-travels-as-a-picture.md, chủ repo duyệt ngày 2026-12-09: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0034 với bốn câu theo khuyến nghị (1a, 2a, 3a, 4a) và M1–M11?» (tờ docs/trials/stage-29-3-spec-sheet.md; PR 325 gộp bản nháp, lời duyệt ở PR sau). 1a: lúc chấm, chỉ ảnh một dòng dùng vào design/shots/, ảnh lúc dựng ở thư mục chung của bản sao trong git, ngoài lịch sử. 2a: lời khen trong lời chê thành dòng thứ hai kèm ảnh «theo». 3a: «nhận: lời» kèm cách đọc thành dòng và tới tờ đề bài. 4a: lượt thử nhỏ trên bộ lọc của a-orders, nhánh chữ và nhánh hình, hỏi chủ repo một lần, đạt và không đạt khai trước. Câu 1 đến 3 là lời cho các đổi hợp đồng chúng nêu. Có mục «Charter fit». Đầu vào: lời chấm a-orders ở lượt 26.7 và 26.8. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
         {
           "id": "29.4",
           "state": "todo",
           "what": "Dựng theo hai đề bài 29.2 và 29.3",
-          "ref": "Phần của 29.2 là đề bài 0033, mục Plan, bước 1 đến 4 (bước 4: tiêu chí 11, và hai dòng của câu 4 ở plugins/design-assembly/references/limits.json ghi giai đoạn gác): việc A (luật L15 của thước độ lệch, định nghĩa bản 7, ngưỡng bản 8) và việc B (lời đáp đúng một giá trị được thực hiện, trạng thái «bị bác» của kiểm định, cổng màu gốc nhận màu giải từ lời chủ repo, M11), gồm phần lời bác của mục 28.3 (decide-records-a-refusal-and-changes-nothing); chủ repo duyệt ngày 2026-12-09. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+          "ref": "Phần của 29.2 là đề bài 0033, mục Plan, bước 1 đến 4 (bước 4: tiêu chí 11, và hai dòng của câu 4 ở plugins/design-assembly/references/limits.json ghi giai đoạn gác): việc A (luật L15 của thước độ lệch, định nghĩa bản 7, ngưỡng bản 8) và việc B (lời đáp đúng một giá trị được thực hiện, trạng thái «bị bác» của kiểm định, cổng màu gốc nhận màu giải từ lời chủ repo, M11), gồm phần lời bác của mục 28.3 (decide-records-a-refusal-and-changes-nothing); chủ repo duyệt ngày 2026-12-09. Phần của 29.3 là đề bài 0034 (wiki/specs/0034-taste-travels-as-a-picture.md), mục Plan, bước 1 đến 4: dạng của danh sách đã chấm (kept, lời khen và «nhận: lời» thành dòng), giữ và đưa ảnh (review --keep-shots, chép lúc chấm, pictures của tờ đề bài, lời khai nêu ảnh), rồi lượt thử trên a-orders (docs/trials/stage-29-4-picture-trial.md, khai trước khi chạy); chủ repo duyệt ngày 2026-12-09. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
         },
         {
           "id": "29.5",
