@@ -216,9 +216,13 @@ a later verdict.
 
 ## 5. After the answers
 
-- A refusal or another answer is recorded and **nothing else changes**: the repository still holds
-  the refused value. Every later sheet names those rows under `answered`. Say so, and ask the person
-  whether to make the change now; for a value of the theme that is the guide, with their answer.
+- A value of the one choice a row takes from the blueprint (one of its values, or for the source
+  colour one `#rrggbb`) is **carried out**: decide writes it into `design/blueprint.json` with who
+  answered and when, and runs the guide. The sheet lists it as «carried out».
+- A refusal, or words that read as no value, is recorded and **nothing else changes**: the
+  repository still holds the refused value, the audit calls the row `refused`, and status lists it
+  with the command that changes it. Words are never read as a value. Say so, and ask the person
+  whether to make the change now, with `/design-assembly:change ID --to VALUE`.
 - Where a row of the waiting list names a record in `where`, add the person's answer to that
   record, in their words, with the date.
 - Run `/design-assembly:status` to see what still waits elsewhere.

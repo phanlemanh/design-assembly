@@ -22,6 +22,7 @@ import {
   sshKeygen,
 } from "../templates/tools/design-assembly/signatures.mjs";
 import { placeOf, standingQuestions } from "../templates/tools/design-assembly/questions.mjs";
+import { refusedLines, refusedRows } from "./carried-answers.mjs";
 import { releaseOf } from "./stamp.mjs";
 
 // The default layer, as the status says it.
@@ -37,9 +38,10 @@ export const NOT_READ = "pull requests, conversations, docs/ and other wiki page
 // The layer, the counts and, where the repository's copy of the tool is no release's tool, that the
 // gate this repository runs may say anything of the answers. The layer is the gate's: signed where
 // the main branch the gate compares with holds the owner's keys, whatever this branch holds (the
-// review of PR 310).
+// review of PR 310). `refused` lists each row the owner refused while the repository still holds
+// what was refused (spec 0033, criterion 8).
 export function answersState(root, tool) {
-  const counts = channelCounts(root);
+  const counts = { ...channelCounts(root), refused: refusedRows(root) };
   const changed = tool?.copy != null && tool.copy !== tool.installed?.tree && !releaseOf(tool.copy);
   if (ownerKeysOnMain(root).main === null) {
     return { layer: "default", ...counts, tool_changed: changed };
@@ -147,6 +149,7 @@ export function answersLines(answers, questions, ownerKey = null) {
       `answers: ${signed ? SIGNED_LAYER : DEFAULT_LAYER}; ${answers.answered} answered through design/answers/, ${answers.before} word(s) of the owner from before the channel${signed && answers.ssh ? `; ${answers.ssh}, so the signatures cannot be checked here: the signed layer needs ssh-keygen of OpenSSH 8.2 or later` : ""}${answers.tool_changed ? "; the copy of the tool here is no release's tool, so the gate it runs may say anything of the answers" : ""}`,
     );
   }
+  lines.push(...refusedLines(answers?.refused ?? []));
   for (const key of ownerKey?.keys ?? []) {
     lines.push(
       `owner key: ${key.name}, ${kindOf(key.type)} ${key.fingerprint}${touchSaid(key, ownerKey)}`,

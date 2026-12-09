@@ -2637,10 +2637,11 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-15",
-      "where": ["d0043"],
-      "status": "open",
-      "note": "A refusal or another answer is recorded where the question lives and nothing else changes, so the repository keeps the refused value and the audit still counts the row until someone changes it by hand or through the guide.",
-      "slice": "answers-kept-in-the-ledger"
+      "where": ["d0043", "spec 0033"],
+      "status": "closed",
+      "note": "A refusal or another answer was recorded where the question lives and nothing else changed, so the repository kept the refused value and the audit still counted the row until someone changed it by hand or through the guide. Done since spec 0033: a value the owner answers for the one choice a row takes from the blueprint, one of the choice's values as change --to takes them or, for the source colour, one colour #rrggbb written in small letters, is carried out: written into the blueprint with who answered and when, the guide run, the row's note saying the value it now holds (about KEY VALUE), an entry on the release notes; the wall of the root colour takes the colour the tool solves from it only where every other input of the solving is the owner's answer on the branch or as the main branch has it. Not done: words are never read as a value, so a refusal, or words that read as no value, is recorded as before and changes nothing, and the value that takes a refused one's place goes through change --to, a question to the owner. Such a row is refused in the audit, not counted as answered, and the status lists it with who refused it, the day, what the repository still holds and the command that changes it, until the repository no longer holds what was refused.",
+      "closed": "2026-12-09",
+      "closed_by": "item 29.4, step 3 of spec 0033: decide carries a value out (scripts/carried-answers.mjs), the audit has the state refused and the status lists answers.refused, and the wall reads the root colour solved from the owner's answer (templates/tools/design-assembly/root-colour.mjs). Held by tests/test-answers-carried-out.mjs and tests/test-answered-rows-kept.mjs, seen red before the code (docs/trials/item-29-4-answers-and-deviation-red-run.txt)"
     },
     {
       "id": "decide-cannot-tell-who-wrote-the-answers",
