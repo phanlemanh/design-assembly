@@ -23,7 +23,7 @@
 // for a machine the answer is then {"refused": {"code", "why"}}, the code one fixed word.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { stdout } from "node:process";
+import process, { stdout } from "node:process";
 
 import { writeFiles, writtenFiles } from "./apply.mjs";
 import { EXIT, fileChange, finish, nameIn, readCall, Refusal, refuse, start } from "./command.mjs";
