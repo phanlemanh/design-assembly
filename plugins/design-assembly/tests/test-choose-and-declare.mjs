@@ -711,14 +711,11 @@ test(
   },
 );
 
-test(
-  "spec 0032, criterion 9: a plug that only writes at a socket not every screen meets owes no line, nor does the plugin's own eye",
-  STEP_5,
-  () => {
-    assert.equal(plugSheet([plugAt("accessibility-report", "axe")], []), null);
-    assert.equal(plugSheet([plugAt("design-review", "review")], []), null);
-  },
-);
+test("spec 0032, criterion 9: a plug that only writes at a socket not every screen meets owes no line, nor does the plugin's own eye", // Green before the code: it holds what must stay so, and fails the suite the day it does not.
+() => {
+  assert.equal(plugSheet([plugAt("accessibility-report", "axe")], []), null);
+  assert.equal(plugSheet([plugAt("design-review", "review")], []), null);
+});
 
 // ---- spec 0027, criterion 8: a component the branch writes outside the library ------------------
 

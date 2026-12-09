@@ -8,6 +8,19 @@
 # The two green ones guard what must not change: a plug that only writes owes no line, and a repository that chose
 # no plug from outside gets the answer of affected it got before. The other tests of the six files are green.
 # The test of criterion 6 draws the screen: it ran on this machine, which has a browser; a machine with none skips it.
+#
+# After the first review of the pull request (same day): the two green tests carry no todo mark, so they fail the
+# suite the day what they hold breaks; the test of criterion 6 also refuses a findings file of an eye the board
+# knows and the owner did not choose, and checks through the command that an eye the session has not still gets
+# its call that declares it.
+# Where the roles and call names live (M5): the tests write the plug row as the ledger has it, `source:
+# "plug:<id>"` and nothing more, and expect the installed gate and the installed command that reads a screen to know
+# the role and call name of that plug. The row cannot carry them without a change of the ledger's shape, which is
+# the owner's word; so the tests choose M5's second way, a derived file: a table made from the plug files, installed
+# with the tools and held equal to them by a test. This is a choice of the machine, and the owner may strike it.
+# The names these tests fix (the keys acts_as, provided_by, plug_pairs, unread, review, declare, looked_at, refused,
+# and the reason codes) are provisional until the owner approves the lines of references/contract.md that say them;
+# a name changed then is changed in these tests with the reason.
 
 tests/test-plugs.mjs
 ✖ spec 0032, criterion 3: the board says the role of each plug from outside at each socket it fills

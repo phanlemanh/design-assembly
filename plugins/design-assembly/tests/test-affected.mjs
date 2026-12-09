@@ -553,19 +553,16 @@ test(
   },
 );
 
-test(
-  "spec 0032, criterion 14: a repository that chose no plug from outside gets the answer it got before, byte for byte",
-  STEP_6,
-  () => {
-    const bare = plugBranch();
-    const own = plugBranch(["design-review", "review"], ["content", "none"]);
-    for (const dir of [bare, own]) {
-      writeFileSync(path.join(dir, "design/screens.yaml"), FILES["design/screens.yaml"]);
-    }
-    // Each copy is a repository of its own, so the commit the change is measured from differs.
-    const unbased = (dir) => branchAnswer(dir).stdout.replace(/"base": "[0-9a-f]+"/, '"base": ""');
-    const before = unbased(bare);
-    assert.equal(unbased(own), before);
-    assert.equal("plug_pairs" in JSON.parse(before), false);
-  },
-);
+test("spec 0032, criterion 14: a repository that chose no plug from outside gets the answer it got before, byte for byte", // Green before the code: it holds what must stay so, and fails the suite the day it does not.
+() => {
+  const bare = plugBranch();
+  const own = plugBranch(["design-review", "review"], ["content", "none"]);
+  for (const dir of [bare, own]) {
+    writeFileSync(path.join(dir, "design/screens.yaml"), FILES["design/screens.yaml"]);
+  }
+  // Each copy is a repository of its own, so the commit the change is measured from differs.
+  const unbased = (dir) => branchAnswer(dir).stdout.replace(/"base": "[0-9a-f]+"/, '"base": ""');
+  const before = unbased(bare);
+  assert.equal(unbased(own), before);
+  assert.equal("plug_pairs" in JSON.parse(before), false);
+});

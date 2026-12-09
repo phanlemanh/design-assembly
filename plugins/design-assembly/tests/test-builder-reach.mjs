@@ -182,6 +182,7 @@ test(
       const [plug] = builderPlugs([row]);
       assert.match(plug.says, new RegExp(`\`${call}\``), plug.says);
       assert.match(plug.says, /after you build or change a screen, review it/i, plug.says);
+      assert.match(plug.says, /pictures/i, plug.says);
       const page = rulesPage({}, () => false, null, { plugs: builderPlugs([row]) });
       const lines = page.split("\n").filter((line) => line.includes(call));
       assert.equal(lines.length, 1, page);
