@@ -216,7 +216,7 @@ test("spec 0032, M5: the installed table of the plugs from outside holds what th
   // The folder sits outside the check that keeps outside plug names out of the core tools, so it
   // holds this table alone, and the table exports nothing else.
   const { readdirSync } = await import("node:fs");
-  const folder = new URL("../templates/tools/design-assembly/plugs/", import.meta.url);
+  const folder = path.join(PLUGIN, "templates/tools/design-assembly/plugs");
   assert.deepEqual(readdirSync(folder), ["outside-plugs.mjs"]);
   const table = await import("../templates/tools/design-assembly/plugs/outside-plugs.mjs");
   assert.deepEqual(Object.keys(table), ["OUTSIDE_PLUGS"]);
