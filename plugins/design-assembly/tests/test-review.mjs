@@ -709,4 +709,24 @@ test("spec 0032, criterion 6: two eyes, two findings files: the record names bot
   assert.equal(refused.status, EXIT.wrong);
   assert.equal(JSON.parse(refused.stdout).refused.code, "findings-refused");
   assert.match(JSON.parse(refused.stdout).refused.why, /far-away-eye/);
+  // Two files of one eye are refused, whichever of its names each file gives.
+  const second = fileOf("design:ux-copy", "Something else");
+  const twice = run([
+    "orders",
+    "--target",
+    dir,
+    "--json",
+    ...skills,
+    "--findings",
+    words,
+    "--findings",
+    second,
+  ]);
+  assert.equal(twice.status, EXIT.wrong);
+  assert.equal(JSON.parse(twice.stdout).refused.code, "findings-refused");
+  // Before any findings come back, no call declares that an eye about to look did not.
+  const first = JSON.parse(run(["orders", "--target", dir, "--json", ...skills]).stdout);
+  for (const entry of first.declare) {
+    assert.doesNotMatch(entry.args.join(" "), /gave no findings back/, entry.eye);
+  }
 });
