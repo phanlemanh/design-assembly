@@ -445,10 +445,17 @@ test("answers are written with the person's name and the date, answered question
     answersFile(["conformance-level AAA"]),
   );
   assert.equal(last.status, 0, last.stderr);
+  // AAA is a value of the choice, so it is carried out (spec 0033, criterion 6): the blueprint
+  // holds it with who answered and when, and the note says the value it now holds.
   assert.equal(
     noteOf(dir, "conformance-level"),
-    '"proposed by the guide; about conformance_level AA; answered by Another Person on 2026-11-16: AAA"',
+    '"proposed by the guide; about conformance_level AAA; answered by Another Person on 2026-11-16: AAA"',
   );
+  assert.equal(data(dir, BLUEPRINT).layers.context.choice.conformance_level, "AAA");
+  assert.deepEqual(data(dir, BLUEPRINT).layers.context.answered.conformance_level, {
+    by: "Another Person",
+    on: "2026-11-16",
+  });
   const done = cli("--target", dir);
   assert.equal(done.status, 0);
   assert.match(done.stdout, /^decision sheet: no question waits on the owner/m);

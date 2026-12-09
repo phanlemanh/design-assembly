@@ -83,7 +83,7 @@ function keptNote(before, row, said) {
   const stamped = STAMP.exec(note);
   if (!stamped || UNCONFIRMED.test(note) || said === false) return null;
   if (SAME_ROW.some((key) => String(before[key] ?? "") !== String(row[key] ?? ""))) return null;
-  if (STAMP.test(String(row.note ?? ""))) return null;
+  if (STAMP.test(String(row.note ?? ""))) return carriedNote(note, stamped, row, said);
   const now = stating(String(row.note ?? ""), said);
   const described = note.slice(0, stamped.index);
   const mark = note.slice(stamped.index).replace(/^; /, "");
@@ -91,6 +91,24 @@ function keptNote(before, row, said) {
   if (UNCONFIRMED.test(now)) return answeredNote(now, mark) === note ? note : null;
   // Kept, and written now without the words of a proposal.
   return stamped[1] === "confirmed" && described.replace(ORIGIN, "") === now ? note : null;
+}
+
+// A value the owner answered on the sheet, which decide carried out into the blueprint (spec 0033,
+// M11): the guide's row says who answered it, from the blueprint, and nothing more, so the note the
+// ledger holds stands where it is that very answer: by the same person on the same day, in words
+// that are the value, and about the value the blueprint holds now. Else the guide's own row stands.
+function carriedNote(note, stamped, row, said) {
+  const own = STAMP.exec(String(row.note ?? ""));
+  if (!own || own.index !== 0 || own[4] !== undefined || stamped[1] !== "answered" || !said) {
+    return null;
+  }
+  const value = said.slice(said.indexOf(" ", "about ".length) + 1).toLowerCase();
+  const same = own[2] === stamped[2] && own[3] === stamped[3];
+  const words =
+    String(stamped[4] ?? "")
+      .trim()
+      .toLowerCase() === value;
+  return same && words && note.slice(0, stamped.index).endsWith(said) ? note : null;
 }
 
 // The rows the guide writes, each with what it keeps for the people who use the product (`serves`,

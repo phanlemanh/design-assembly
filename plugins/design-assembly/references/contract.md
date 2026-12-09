@@ -1041,6 +1041,12 @@ decisions, the audit does not count them, and their shape is stated in `waiting.
 shared file `design/waiting-list.json`; never both. The gate reads them for two rows of the
 decisions ledger, `decision-sheet` and `owner-calls`, and `checks.md` says how.
 
+Since plugin 0.138.0 (spec 0033, M11) the wall `owner-calls` also takes a changed root colour line
+with no question where the line is the primary the repository's copy of the tool solves from the
+owner's answer on the row `source-color` of the decisions ledger, through the channel of answers,
+every other input of the solving being the owner's answer on the branch or as the main branch has
+it; `checks.md` says which inputs. Anything else asks, as before.
+
 The waiting list may also hold the list of what a builder chose alone for one screen: one file of
 kind `chosen`, `design/waiting/chosen-<screen>-<n>.json`, under the item `chosen:<screen>`. It is
 not a question, and a waiting list written before this kind reads as it did. The setup keeps its

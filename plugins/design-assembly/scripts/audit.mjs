@@ -27,7 +27,6 @@ import {
   readLedger,
   TOOL,
 } from "../templates/tools/design-assembly/ledger.mjs";
-
 import { loadStyles, resolve } from "../templates/tools/design-assembly/styles.mjs";
 import {
   readSlips,
@@ -39,6 +38,7 @@ import { readBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { libraryTest } from "../templates/tools/design-assembly/components.mjs";
 import { bypasses as sourceBypasses } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { UNCONFIRMED } from "../templates/tools/design-assembly/waiting.mjs";
+import { judgmentState } from "./carried-answers.mjs";
 import { finish as finishText, readCall, refuse, start } from "./command.mjs";
 import { LIMITS_FLAG, speaking } from "./limit-words.mjs";
 import { DOCUMENT_FLAGS, handOver, plural, requested } from "./document.mjs";
@@ -82,12 +82,11 @@ const LIMITS = reference("limits.json").limits;
 const LIMITS_FILE = "references/limits.json of this plugin";
 const LINT = adapterOf("lint");
 const SKIP_DIRS = new Set(["node_modules", "dist", "coverage", "test-results", "generated"]);
-// A decision is answered when the ledger has a row for it that is held, claimed or recorded.
-// What the audit can see without a row is said beside the decision, and is not an answer.
+// A decision is answered when the ledger has a row for it that is held, claimed or recorded, not
+// refused (spec 0033, M8). What the audit sees without a row is said beside it, and is no answer.
 const ANSWERED = ["held", "claimed", "recorded"];
-// A row whose note says this is an answer nobody has made theirs yet: the guide proposed it, or it
-// was read off the repository. The audit names such rows, and the status lists them as waiting.
-// Written once, in the tool, where the gate reads it too.
+// A row whose note says this is an answer nobody made theirs yet (proposed, or read off the
+// repository): the audit names it, the status lists it as waiting; written once, in the tool.
 export { UNCONFIRMED };
 // The command that lists each decision's state, and the one that takes a person's answers.
 export const AUDIT = "/design-assembly:audit";
@@ -160,7 +159,7 @@ function sockets(root) {
 
 // The state of a decision the repository's ledger has a row for.
 function fromLedger(root, row, held, proofs, checks) {
-  if (row.kind === "judgment") return { state: "recorded", by: "the ledger", note: row.note };
+  if (row.kind === "judgment") return judgmentState(root, row);
   if (!row.check) {
     // The row names no check. A proof the repository runs may be there all the same.
     const proof = proofs.find((item) => item.id === row.id && !item.problem);
@@ -589,6 +588,7 @@ const LABEL = {
   bypassed: "BYPASSED",
   undecided: "undecided",
   "no-row": "no row",
+  refused: "refused",
 };
 const NOTE = {
   reached: "reached",

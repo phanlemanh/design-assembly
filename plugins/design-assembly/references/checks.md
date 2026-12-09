@@ -1241,6 +1241,18 @@ with what is not committed yet.
   part above): one written by hand into the question's file leaves it shut, and the wall says the
   question still waits on the owner's answer through decide. Raising a pull request's rank on the
   hosting service is not this tool's.
+- **A root colour solved from the owner's answer passes** (since 0.138.0, spec 0033, M11). The
+  guide does not write the colour the owner gives: it writes the primary it solves from it. So a
+  changed root colour line passes with no question where three things hold: the row `source-color`
+  carries the owner's standing answer (kept, or a value carried out) through the channel of answers,
+  about the very colour the blueprint and `design/theme.json` hold, one `#rrggbb`; every other input
+  of the solving is the owner's answer on the branch (`conformance-level`, through the channel, for
+  that very value) or as the main branch has it (the share of the primary on hover, the neutral
+  family, the backgrounds the stylesheet declares outside the plugin's block, and the copy of the
+  tool that solves, `theme.mjs`, `color.mjs` and `color-formulas.mjs`); and the line is what that
+  tool solves from those inputs on the stylesheet the check `generated` reads, with no typeface. A
+  line edited by hand, a colour no answer holds, or any other input moved, is the wall as before.
+  The code is `templates/tools/design-assembly/root-colour.mjs`.
 - **A new kind of screen the owner decided at the scope gate is not asked again.** Where the
   waiting list holds no answer for `pattern:NAME`, a row of the structure ledger whose `pattern` is
   NAME and whose `decided` keeps the owner's words and day, as `structure-record.mjs` writes them
@@ -1410,7 +1422,7 @@ passes: a check that cannot fail proves nothing.
 | `slips`             | Every line of the record names a date, what slipped, a layer and what was done                                                                             |
 | `slips-closed`      | Every line of the record is closed by a check of the gate, a row of the decision ledger, or the owner's acceptance with a day and words                    |
 | `decision-sheet`    | Every judgment the branch writes is answered or asked; nothing goes around a decision                                                                      |
-| `owner-calls`       | A new kind of screen, root colour, mark or icon set on the branch has the owner's kept answer                                                              |
+| `owner-calls`       | A new kind of screen, root colour, mark or icon set on the branch has the owner's kept answer; a root colour solved from the owner's answer passes         |
 | `structure-first`   | A screen or an action the branch adds has a row of the structure ledger, a surface and a mode, before it is built                                          |
 | `record-states`     | A draft row names an entity with draft states, and the browser test reads the record state wherever an action runs only in some                            |
 | `gate`              | `make check` runs the tool in a way that can fail; with `script`, that script of `package.json` runs the check and nothing else                            |
@@ -1425,6 +1437,11 @@ has checks behind it, and every decision it holds is a row.
 - `held`: this plugin's tool ran the check now and saw it fail on a changed copy.
 - `claimed`: the row names another check (a lint rule, a test). It resolves, and was not run here.
 - `recorded`: a judgment, written down. No check, by design.
+- `refused`: a judgment the owner refused, or answered in words that read as no value, while the
+  repository still holds what was refused: for a row of the blueprint, the value its note is about.
+  It is not counted as answered (since 0.138.0, spec 0033); `status` lists it under
+  `answers.refused` with who refused it, the day, what is still held and the command that changes
+  it. Once the value changes, the row is the guide's again.
 - `not held`: decided, and nothing holds it yet.
 - `FAILING`: the check fails, or the pointer does not resolve.
 
@@ -1666,8 +1683,19 @@ refuses to ask it and names `upgrade` first, since that gate would read the ques
 memory, reads them back, and writes nothing if one question would not come back the same. The
 shared file's own `about` is not a question and is printed, not kept.
 
-A refusal is recorded and nothing else changes: no command of this version changes the value. One
-answer that cannot be taken refuses the whole file. `--dry-run` prints each file a run would write
+**A value carried out** (since 0.138.0, spec 0033). Where a row's `source` is the blueprint alone
+and its id names one choice, a value answered for it is carried out when the words are one value of
+that choice: one of its values, as `change --to` takes them, or for `source-color` one colour
+`#rrggbb`, written in small letters whatever the owner typed. Decide writes the value into
+`design/blueprint.json` with who answered and when (`answered.KEY`, `{ by, on }`, and the choice
+under `confirmed` where the guide proposed the layer), the note says the value it now holds
+(`about KEY VALUE`), the file of answers holds both, the release notes gain an entry for a choice
+that changes, and the guide runs, so the stylesheet follows. When the guide writes the row again, it
+keeps that very note. The sheet lists such an answer as «carried out». Words are never read as a
+value: a refusal, or words that are no value of the choice, are recorded and nothing else changes;
+the value that takes a refused one's place goes through `change --to`. The sheet says of these, and
+of these alone, that no command changes anything for them. One answer that cannot be taken refuses
+the whole file. `--dry-run` prints each file a run would write
 and what would change in it, and writes nothing.
 
 Decide ends with `0` when no question waits, `1` while questions wait on the owner, and `2` on a

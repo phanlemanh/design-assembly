@@ -10,7 +10,8 @@
 //                   row or makes one name another set, is red until the waiting list holds the
 //                   owner's answer that keeps that very item; for a mark asked with candidates,
 //                   the answer that chooses one of them, and a row that says it is that
-//                   candidate's, or names none for the first
+//                   candidate's, or names none for the first. A root colour line the tool solved
+//                   from the owner's answer on the decision ledger passes too (root-colour.mjs)
 //
 // What a branch adds is read from git, against where the branch left the main one, with what is
 // not committed yet. A shallow checkout fetches the history it needs from the remote named origin.
@@ -40,6 +41,7 @@ import {
   readScreenLedger,
   SCREEN_LEDGER,
 } from "./screen-ledger.mjs";
+import { rootColourFacts } from "./root-colour.mjs";
 import { NOT_A_KIND, screenFiles } from "./screens.mjs";
 import { commitQuestions, newQuestions, placeOf, questionLine } from "./questions.mjs";
 import { branchLists, unusedPlugs } from "./plug-pairs.mjs";
@@ -118,17 +120,8 @@ export function taggedTests(root, folder = "tests") {
   return found;
 }
 
-// The root colour line of a stylesheet: the value of the last --primary declared in a top-level
-// :root block, as written, its spaces made one. Null when there is none.
-export function rootColour(css) {
-  let value = null;
-  for (const block of String(css ?? "").matchAll(/(?:^|\n)\s*:root\s*\{([^}]*)\}/g)) {
-    for (const line of block[1].matchAll(/--primary\s*:\s*([^;]+);/g)) {
-      value = line[1].replace(/\s+/g, " ").trim();
-    }
-  }
-  return value;
-}
+// The root colour line of a stylesheet, and when the wall takes a new one (spec 0033, M11).
+export { rootColour } from "./root-colour.mjs";
 
 // Where a main branch is, by the first of these names git knows.
 // The remote's own names first: a local main that was not pulled lags behind where the branch left.
@@ -858,7 +851,7 @@ function compare({ root, git, base, main, keysTip, trusted, pages, stylesheet, l
     sources_changed: sourcesChanged,
     pages_added: pagesAdded,
     pages_renamed: pagesRenamed,
-    colour: { base: rootColour(atBase(stylesheet)), now: rootColour(read(stylesheet)) },
+    colour: rootColourFacts({ root, stylesheet, ledger, atBase, answers }),
     judgments,
     marks: {
       base: markPins(sourcesAtBase.map((file) => [file, atBase(file)])),
@@ -1744,6 +1737,8 @@ export function wallProblem({ branch, waiting, structure = null }) {
   }
   for (const item of ownersItems(branch)) {
     const [kind, ...rest] = item.split(":");
+    // A root colour the tool solved from the owner's answer, all else as the main branch has it.
+    if (kind === "source-color" && branch.colour?.owners === true) continue;
     const what = WHAT[kind](rest.join(":"));
     // An answer this branch writes that came through no answer of the channel is no answer: the
     // question still waits (spec 0031, mechanism 2).

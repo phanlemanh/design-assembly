@@ -84,7 +84,7 @@ import {
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { answeredNote, stating, valueSaid } from "./answered-rows.mjs";
 import { rowHard } from "./asking.mjs";
-import { ROW_CHOICES, RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
+import { RULES_PAGE, writeFiles, writtenFiles } from "./apply.mjs";
 import { actionRulesOf, ruleLine, withSameSection } from "./action-rules.mjs";
 import { RULES_TITLE } from "./lengths.mjs";
 import {
@@ -111,7 +111,7 @@ import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs
 import { readFromReport, recordReadFrom } from "./read-from.mjs";
 import { DECIDE, PERSON_CALLS } from "./audit.mjs";
 import { choiceOf, COLOR_ROLES, listedSource, valuesOf } from "./color-roles.mjs";
-import { principleOfRow } from "./principles.mjs";
+import * as carrying from "./carried-answers.mjs";
 import { proposalAnswers, proposalLines, proposalsPart, proposeOf } from "./propose.mjs";
 import { status } from "./status.mjs";
 import { TOOL_COPY, VERSION } from "./stamp.mjs";
@@ -124,7 +124,6 @@ const finish = speaking(finishText);
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const json = (file) => JSON.parse(readFileSync(path.join(PLUGIN, file), "utf8"));
 const LIMITS = json("references/limits.json").limits;
-const LAYERS = json("references/layers.json").layers;
 const LIMITS_FILE = "references/limits.json of this plugin";
 const BLUEPRINT = LEDGERS.blueprint.file;
 
@@ -180,6 +179,8 @@ export function readState(root) {
     askAgain,
     choicesAgain: choicesAskedAgain(root, askAgain),
     escapes: escapesToAccept(read(root, SLIPS_FILE), askAgain),
+    // The rows whose answer was carried out into the blueprint (spec 0033).
+    carried: carrying.carriedIds(root, rows),
   };
 }
 
@@ -238,6 +239,7 @@ function sheetOf({
   askAgain = new Set(),
   choicesAgain = [],
   escapes = [],
+  carried = new Set(),
 }) {
   const rowOf = (id) => rows.find((row) => String(row.id) === id);
   const questions = [];
@@ -324,6 +326,7 @@ function sheetOf({
       said: stamped[4] ?? null,
       by: stamped[2],
       on: stamped[3],
+      ...(carried.has(String(row.id)) ? { carried: true } : {}),
     });
   }
   const permissions = [];
@@ -599,40 +602,6 @@ function newRow(root, id, stamp) {
   return { id, layer: PERSON_CALLS[id].layer, kind: "judgment", source, note: stamp };
 }
 
-// Confirming a row the guide writes for more than one choice confirms each, with who answered and
-// when: the guide asks for that on these choices.
-const CHOICES_OF_ROW = ROW_CHOICES;
-
-// Where the guide reads that a person confirmed one of its proposals: the row it writes from the
-// blueprint says "proposal" again on its next run unless the blueprint lists the choice.
-function confirmInBlueprint(blueprint, row, { by, on } = {}) {
-  if (!String(row.source ?? "").startsWith(BLUEPRINT)) return null;
-  // A design principle is the owner's once the blueprint says they gave it.
-  const principle = principleOfRow(blueprint, row.id);
-  if (principle) {
-    if (principle.confirmed || blueprint.layers.context.status !== "decided") return null;
-    const entry = blueprint.layers.context.principles.find((item) => item.id === principle.id);
-    entry.source = "user";
-    return `context lists the principle ${principle.id} as the owner's, so the guide keeps it`;
-  }
-  const keys = CHOICES_OF_ROW[String(row.id)] ?? [String(row.id).replaceAll("-", "_")];
-  const layer = LAYERS.find((item) =>
-    (item.choices ?? []).some((choice) => choice.key === keys[0]),
-  );
-  const entry = layer ? blueprint?.layers?.[layer.id] : null;
-  if (!entry || entry.status !== "decided" || entry.source === "user") return null;
-  const fresh = keys.filter((key) => !(entry.confirmed ?? []).includes(key));
-  if (fresh.length === 0) return null;
-  entry.confirmed = [...(entry.confirmed ?? []), ...fresh];
-  if (String(row.id) in CHOICES_OF_ROW) {
-    entry.answered = {
-      ...entry.answered,
-      ...Object.fromEntries(fresh.map((key) => [key, { by, on }])),
-    };
-  }
-  return `${layer.id} lists ${fresh.join(", ")} as confirmed, so the guide keeps the answer`;
-}
-
 // The answers put where each question lives. Returns the files to write, what changes in each, and
 // the sheet as it is once they are written. Throws, and nothing is written, when one answer cannot
 // be taken.
@@ -660,9 +629,12 @@ function record(root, state, answers, { by, on, only }) {
   const proposalsAfter = (state.list?.proposals ?? []).map(
     (row) => taken.answered.find((after) => after.id === row.id) ?? row,
   );
-  // An entry of the release notes for each answer to a proposal, and one for the other answers
-  // where they change a rule.
-  const entries = [...taken.entries];
+  // An entry of the release notes for each answer to a proposal and each value carried out that
+  // changes a choice (spec 0033), and one for the other answers where they change a rule.
+  const entries = [
+    ...taken.entries,
+    ...carrying.carriedEntries(root, recorded.carried, { by, on }),
+  ];
   const ruled = Object.keys(recorded.files).filter(isRuleFile);
   if (ruled.length > 0) entries.unshift(answersEntry(recorded, { by, on, files: ruled }));
   if (entries.length > 0) {
@@ -768,6 +740,7 @@ function recordQuestionsAndLists(root, state, answers, { by, on, only }) {
     },
     moved: asked.moved,
     again: asked.again,
+    carried: asked.carried,
     verdicts: judged.moved,
   };
 }
@@ -883,7 +856,9 @@ function recordAnswers(root, state, answers, { by, on, only }) {
     files[SLIPS_FILE] = text;
   }
   const blueprintText = read(root, BLUEPRINT);
-  const blueprint = blueprintText === null ? null : JSON.parse(blueprintText);
+  let blueprint = blueprintText === null ? null : JSON.parse(blueprintText);
+  // The values carried out into the blueprint (spec 0033, M7).
+  const done = [];
 
   if (inLedger.length > 0) {
     let text = read(root, LEDGER);
@@ -898,14 +873,21 @@ function recordAnswers(root, state, answers, { by, on, only }) {
         say(LEDGER, `${answer.id}: a row is written in ${row.layer}, its note "${row.note}"`);
         continue;
       }
+      // A value of the row's choice is carried out: the note says the value it now holds.
+      const carried = carrying.carriedOf(blueprint, rowOf(answer.id), answer);
       const stamped = restamp(text, answer.id, stampOf(answer, by, on), {
         again: find("questions", answer.id).asked_again === true,
-        said: valueSaid(blueprint, rowOf(answer.id)),
+        said: carried?.about ?? valueSaid(blueprint, rowOf(answer.id)),
       });
       text = stamped.text;
       say(LEDGER, `${answer.id}: the note becomes "${stamped.note}"`);
+      if (carried) {
+        blueprint = carrying.carriedBlueprint(blueprint, carried, { by, on });
+        say(BLUEPRINT, carrying.carriedSaid(carried, { by, on }));
+        done.push(carried);
+      }
       if (answer.answer !== "keep") continue;
-      const confirmed = confirmInBlueprint(blueprint, rowOf(answer.id), { by, on });
+      const confirmed = carrying.confirmInBlueprint(blueprint, rowOf(answer.id), { by, on });
       if (confirmed) say(BLUEPRINT, confirmed);
     }
     if (inLedger.some((answer) => !find("questions", answer.id).role_words)) files[LEDGER] = text;
@@ -940,7 +922,8 @@ function recordAnswers(root, state, answers, { by, on, only }) {
   const given = (item) => answers.find((answer) => answer.id === item.id);
   const moved = before.questions.filter(given).map((item) => {
     const { answer, said } = given(item);
-    return { id: item.id, source: item.source, answer, said, by, on };
+    const carried = done.some((value) => value.id === item.id) ? { carried: true } : {};
+    return { id: item.id, source: item.source, answer, said, by, on, ...carried };
   });
   const ledgerOrder = state.rows.map((row) => String(row.id));
   const listOrder = (state.list?.rows ?? []).map((row) => row.id);
@@ -959,7 +942,7 @@ function recordAnswers(root, state, answers, { by, on, only }) {
   const again = before.questions
     .filter((item) => item.asked_again && given(item))
     .map((item) => item.place ?? `${placeOf[item.source]}${item.id}`);
-  return { files, changes, after, moved, again };
+  return { files, changes, after, moved, again, carried: done };
 }
 
 // The owner's words that accept a line of the record of escapes: only the words after keep (or
@@ -1141,14 +1124,8 @@ export function report(result) {
   const fromProposals = new Set((result.proposals ?? []).map((item) => item.row).filter(Boolean));
   const proposalPart = proposalLines(result);
   if (proposalPart.length > 0) lines.push("", ...proposalPart);
-  const open = answered
-    .filter((item) => item.answer !== "keep" && !item.chosen && !fromProposals.has(item.id))
-    .map((item) => item.id);
-  if (open.length > 0) {
-    lines.push(
-      `  refused or given another answer, and no command changes anything for it yet${limitsShown() ? " (limit decide-records-a-refusal-and-changes-nothing)" : ""}: ${open.join(", ")}`,
-    );
-  }
+  // What was carried out, and what no command changes: a refusal, words that read as no value.
+  lines.push(...carrying.answeredLines(answered, fromProposals));
   if (questions.length > 0) {
     lines.push(
       "",
@@ -2410,12 +2387,14 @@ function main(args) {
     ),
   );
   if (rules && !dryRun) written.push(...sameRulesWritten(root));
-  // The owner's words for the colour roles reach the stylesheet through the guide.
+  // The owner's words for the colour roles, and a value carried out, reach the stylesheet through
+  // the guide.
   const roles = (recorded.moved ?? []).some((item) => COLOR_ROLES.questions[item.id]);
-  const refusedApply = roles && !dryRun ? applyRoleWords(root) : null;
+  const guided = roles || recorded.carried.length > 0;
+  const refusedApply = guided && !dryRun ? applyRoleWords(root) : null;
   if (refusedApply) {
     throw new Refusal(
-      `the answers are written, and the guide could not apply the colour roles: ${refusedApply}. Run /design-assembly:new to apply them`,
+      `the answers are written, and the guide could not apply them: ${refusedApply}. Run /design-assembly:new to apply them`,
     );
   }
   const after = narrow(recorded.after, only);

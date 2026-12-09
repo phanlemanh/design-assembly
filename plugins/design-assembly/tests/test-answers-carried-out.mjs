@@ -7,8 +7,8 @@
 // recorded as today, and the audit calls the row refused while the repository keeps what was
 // refused. Each test runs the commands on a throwaway repository; no model, no network.
 //
-// Red before the code (spec 0033, step 1): each test that is red today carries the mark of step 3,
-// which takes it off. The tests that guard what must not change carry none.
+// Red before the code (spec 0033, step 1, docs/trials/item-29-4-answers-and-deviation-red-run.txt);
+// step 3 took the marks off. The tests that guarded what must not change carried none.
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -59,7 +59,6 @@ const CSS = "src/index.css";
 const ANSWERS = "design/answers";
 const OWNER = "Owner Of The Sample";
 const DAY = "2026-12-09";
-const STEP_3 = { todo: "spec 0033, step 3: an answer is carried out" };
 
 const made = [];
 after(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
@@ -231,196 +230,168 @@ const CARRIED = [
   { id: "source-color", layer: "foundations", key: "source_color", value: "#0a7f3f" },
 ];
 
-test(
-  "spec 0033, criterion 6: a value answered for a choice of the blueprint is carried out: the blueprint holds it with the name and the day, the guide ran, the row stands in the owner's name and is not asked again, a release note is added, and the gate is green",
-  STEP_3,
-  () => {
-    for (const { id, layer, key, value, kind, first = [] } of CARRIED) {
-      const dir = repo(kind);
-      if (first.length > 0) answer(dir, first);
-      const notes = notesCount(dir);
-      answer(dir, [`${id} ${value}`]);
-      const blueprint = json(dir, BLUEPRINT).layers[layer];
-      assert.equal(blueprint.choice[key], value, id);
-      assert.deepEqual(blueprint.answered?.[key], { by: OWNER, on: DAY }, id);
-      // The guide ran: the theme it writes from the blueprint reads the value.
-      const inputs = json(dir, THEME).inputs;
-      assert.equal(key === "source_color" ? inputs.sourceColor : inputs.conformanceLevel, value);
-      // The row says the value it now holds, in the owner's name, and nothing asks it again.
-      const note = noteOf(dir, id) ?? "";
-      assert.ok(note.includes(`about ${key} ${value}`), note);
-      assert.ok(note.includes(OWNER), note);
-      assert.ok(!ids(status(dir).waiting).includes(id), `${id} is asked again`);
-      // The file of answers holds the words at both places.
-      const places = answerEntries(dir).map((entry) => entry.where);
-      assert.ok(places.includes(`decision:${id}`), places.join(", "));
-      assert.ok(places.includes(`blueprint:${key}`), places.join(", "));
-      assert.ok(notesCount(dir) > notes, `${id}: no entry on the release notes`);
-      assert.deepEqual(failing(dir), [], id);
-      // The guide run again keeps it all.
-      guide(dir);
-      assert.equal(noteOf(dir, id), note, id);
-      assert.ok(!ids(status(dir).waiting).includes(id), `${id} is asked again`);
-      assert.deepEqual(failing(dir), [], id);
-    }
-  },
-);
+test("spec 0033, criterion 6: a value answered for a choice of the blueprint is carried out: the blueprint holds it with the name and the day, the guide ran, the row stands in the owner's name and is not asked again, a release note is added, and the gate is green", () => {
+  for (const { id, layer, key, value, kind, first = [] } of CARRIED) {
+    const dir = repo(kind);
+    if (first.length > 0) answer(dir, first);
+    const notes = notesCount(dir);
+    answer(dir, [`${id} ${value}`]);
+    const blueprint = json(dir, BLUEPRINT).layers[layer];
+    assert.equal(blueprint.choice[key], value, id);
+    assert.deepEqual(blueprint.answered?.[key], { by: OWNER, on: DAY }, id);
+    // The guide ran: the theme it writes from the blueprint reads the value.
+    const inputs = json(dir, THEME).inputs;
+    assert.equal(key === "source_color" ? inputs.sourceColor : inputs.conformanceLevel, value);
+    // The row says the value it now holds, in the owner's name, and nothing asks it again.
+    const note = noteOf(dir, id) ?? "";
+    assert.ok(note.includes(`about ${key} ${value}`), note);
+    assert.ok(note.includes(OWNER), note);
+    assert.ok(!ids(status(dir).waiting).includes(id), `${id} is asked again`);
+    // The file of answers holds the words at both places.
+    const places = answerEntries(dir).map((entry) => entry.where);
+    assert.ok(places.includes(`decision:${id}`), places.join(", "));
+    assert.ok(places.includes(`blueprint:${key}`), places.join(", "));
+    assert.ok(notesCount(dir) > notes, `${id}: no entry on the release notes`);
+    assert.deepEqual(failing(dir), [], id);
+    // The guide run again keeps it all.
+    guide(dir);
+    assert.equal(noteOf(dir, id), note, id);
+    assert.ok(!ids(status(dir).waiting).includes(id), `${id} is asked again`);
+    assert.deepEqual(failing(dir), [], id);
+  }
+});
 
-test(
-  "spec 0033, criterion 6 (M7): a colour is carried out in one spelling, lower case: the blueprint, the about of the note and the file of answers all say #0a7f3f",
-  STEP_3,
-  () => {
-    const dir = repo();
-    answer(dir, ["source-color #0A7F3F"]);
-    assert.equal(json(dir, BLUEPRINT).layers.foundations.choice.source_color, "#0a7f3f");
-    assert.ok((noteOf(dir, "source-color") ?? "").includes("about source_color #0a7f3f"));
-    const entries = answerEntries(dir);
-    assert.ok(entries.some((entry) => entry.where === "decision:source-color"));
-    const held = entries.filter((entry) => entry.where === "blueprint:source_color").at(-1);
-    assert.equal(held?.of, hashOf("#0a7f3f"));
-  },
-);
+test("spec 0033, criterion 6 (M7): a colour is carried out in one spelling, lower case: the blueprint, the about of the note and the file of answers all say #0a7f3f", () => {
+  const dir = repo();
+  answer(dir, ["source-color #0A7F3F"]);
+  assert.equal(json(dir, BLUEPRINT).layers.foundations.choice.source_color, "#0a7f3f");
+  assert.ok((noteOf(dir, "source-color") ?? "").includes("about source_color #0a7f3f"));
+  const entries = answerEntries(dir);
+  assert.ok(entries.some((entry) => entry.where === "decision:source-color"));
+  const held = entries.filter((entry) => entry.where === "blueprint:source_color").at(-1);
+  assert.equal(held?.of, hashOf("#0a7f3f"));
+});
 
 // ---- criterion 6, M11: the wall of the root colour takes the colour solved from the owner's answer
 
-test(
-  "spec 0033, criterion 6 (M11): the source colour carried out passes the wall with no new question, since the root colour line is what the tool solves from it; edited by hand, or resting on words no answer holds, it is red",
-  STEP_3,
-  () => {
-    const dir = repo();
-    const asked = waitingIds(dir);
-    const before = rootOf(dir);
-    answer(dir, ["source-color #0a7f3f"]);
-    assert.deepEqual(waitingIds(dir), asked);
-    assert.equal(json(dir, THEME).inputs.sourceColor, "#0a7f3f");
-    assert.notEqual(rootOf(dir), before);
-    assert.equal(rootOf(dir), solvedRoot(dir));
-    assert.equal(problemOf(dir, "owner-calls"), null);
-    // The root colour line edited by hand afterwards.
-    const css = text(dir, CSS);
-    put(dir, CSS, css.replace(`--primary: ${rootOf(dir)};`, "--primary: oklch(0.5 0.2 150);"));
-    assert.equal(rootOf(dir), "oklch(0.5 0.2 150)");
-    assert.match(problemOf(dir, "owner-calls") ?? "", /source-color/);
-    put(dir, CSS, css);
-    assert.equal(problemOf(dir, "owner-calls"), null);
-    // The same colour, with the owner's words on its row written by hand: no answer holds them.
-    const byHand = repo();
-    const blueprint = json(byHand, BLUEPRINT);
-    blueprint.layers.foundations.choice.source_color = "#0a7f3f";
-    put(byHand, BLUEPRINT, JSON.stringify(blueprint));
-    guide(byHand);
-    const said = `proposed by the guide; about source_color #0a7f3f; answered by ${OWNER} on ${DAY}: #0a7f3f`;
-    put(
-      byHand,
-      LEDGER,
-      text(byHand, LEDGER).replace(
-        /( {2}- id: source-color\n(?: {4}.*\n)*?) {4}note: .*\n/,
-        `$1    note: ${JSON.stringify(said)}\n`,
-      ),
-    );
-    assert.equal(noteOf(byHand, "source-color"), JSON.stringify(said));
-    assert.equal(rootOf(byHand), rootOf(dir));
-    assert.match(problemOf(byHand, "owner-calls") ?? "", /source-color/);
-  },
-);
+test("spec 0033, criterion 6 (M11): the source colour carried out passes the wall with no new question, since the root colour line is what the tool solves from it; edited by hand, or resting on words no answer holds, it is red", () => {
+  const dir = repo();
+  const asked = waitingIds(dir);
+  const before = rootOf(dir);
+  answer(dir, ["source-color #0a7f3f"]);
+  assert.deepEqual(waitingIds(dir), asked);
+  assert.equal(json(dir, THEME).inputs.sourceColor, "#0a7f3f");
+  assert.notEqual(rootOf(dir), before);
+  assert.equal(rootOf(dir), solvedRoot(dir));
+  assert.equal(problemOf(dir, "owner-calls"), null);
+  // The root colour line edited by hand afterwards.
+  const css = text(dir, CSS);
+  put(dir, CSS, css.replace(`--primary: ${rootOf(dir)};`, "--primary: oklch(0.5 0.2 150);"));
+  assert.equal(rootOf(dir), "oklch(0.5 0.2 150)");
+  assert.match(problemOf(dir, "owner-calls") ?? "", /source-color/);
+  put(dir, CSS, css);
+  assert.equal(problemOf(dir, "owner-calls"), null);
+  // The same colour, with the owner's words on its row written by hand: no answer holds them.
+  const byHand = repo();
+  const blueprint = json(byHand, BLUEPRINT);
+  blueprint.layers.foundations.choice.source_color = "#0a7f3f";
+  put(byHand, BLUEPRINT, JSON.stringify(blueprint));
+  guide(byHand);
+  const said = `proposed by the guide; about source_color #0a7f3f; answered by ${OWNER} on ${DAY}: #0a7f3f`;
+  put(
+    byHand,
+    LEDGER,
+    text(byHand, LEDGER).replace(
+      /( {2}- id: source-color\n(?: {4}.*\n)*?) {4}note: .*\n/,
+      `$1    note: ${JSON.stringify(said)}\n`,
+    ),
+  );
+  assert.equal(noteOf(byHand, "source-color"), JSON.stringify(said));
+  assert.equal(rootOf(byHand), rootOf(dir));
+  assert.match(problemOf(byHand, "owner-calls") ?? "", /source-color/);
+});
 
-test(
-  "spec 0033, criterion 6 (M11): once the source colour is carried out and the guide runs again, its row still stands in the owner's name, says about source_color #0a7f3f, and the wall is green",
-  STEP_3,
-  () => {
-    const dir = repo();
-    answer(dir, ["source-color #0a7f3f"]);
-    guide(dir);
-    const note = noteOf(dir, "source-color") ?? "";
-    assert.ok(note.includes("about source_color #0a7f3f"), note);
-    assert.ok(note.includes(OWNER), note);
-    assert.equal(problemOf(dir, "owner-calls"), null);
-  },
-);
+test("spec 0033, criterion 6 (M11): once the source colour is carried out and the guide runs again, its row still stands in the owner's name, says about source_color #0a7f3f, and the wall is green", () => {
+  const dir = repo();
+  answer(dir, ["source-color #0a7f3f"]);
+  guide(dir);
+  const note = noteOf(dir, "source-color") ?? "";
+  assert.ok(note.includes("about source_color #0a7f3f"), note);
+  assert.ok(note.includes(OWNER), note);
+  assert.equal(problemOf(dir, "owner-calls"), null);
+});
 
-test(
-  "spec 0033, criterion 6 (M11): with the source colour carried out, a branch that also changes the share of the primary on hover, the background the stylesheet declares outside the plugin's block, or a choice the owner did not answer on the branch, is red at the wall; the colour alone is green",
-  STEP_3,
-  () => {
-    const alone = repo();
-    answer(alone, ["source-color #0a7f3f"]);
-    assert.equal(problemOf(alone, "owner-calls"), null);
-    // The library's button paints a share of the primary on hover: the theme solves for it.
-    const hover = repo();
-    put(
-      hover,
-      "src/components/ui/button.tsx",
-      'export const buttonVariants = {\n  variant: {\n    default: "bg-primary text-primary-foreground hover:bg-primary/80",\n  },\n};\n',
-    );
-    answer(hover, ["source-color #0a7f3f"]);
-    assert.deepEqual(json(hover, THEME).inputs.primaryHover, { light: 0.8, dark: 0.8 });
-    assert.equal(rootOf(hover), solvedRoot(hover));
-    assert.notEqual(rootOf(hover), rootOf(alone));
-    assert.match(problemOf(hover, "owner-calls") ?? "", /source-color/);
-    // The background of :root the floor declares, outside the plugin's block.
-    const ground = repo();
-    put(
-      ground,
-      CSS,
-      outsideBlock(text(ground, CSS), (css) =>
-        css.replace("--background: oklch(1 0 0);", "--background: oklch(0.93 0 0);"),
-      ),
-    );
-    answer(ground, ["source-color #0a7f3f"]);
-    assert.equal(rootOf(ground), solvedRoot(ground));
-    assert.notEqual(rootOf(ground), rootOf(alone));
-    assert.match(problemOf(ground, "owner-calls") ?? "", /source-color/);
-    // A choice of the blueprint that moves the primary, changed by hand on the branch with no
-    // answer of the owner, and the guide run after it.
-    const unasked = repo();
-    answer(unasked, ["source-color #0a7f3f"]);
-    const blueprint = json(unasked, BLUEPRINT);
-    blueprint.layers.context.choice.conformance_level = "AAA";
-    put(unasked, BLUEPRINT, JSON.stringify(blueprint));
-    guide(unasked);
-    assert.equal(json(unasked, THEME).inputs.conformanceLevel, "AAA");
-    assert.equal(rootOf(unasked), solvedRoot(unasked));
-    assert.notEqual(rootOf(unasked), rootOf(alone));
-    assert.match(problemOf(unasked, "owner-calls") ?? "", /source-color/);
-  },
-);
+test("spec 0033, criterion 6 (M11): with the source colour carried out, a branch that also changes the share of the primary on hover, the background the stylesheet declares outside the plugin's block, or a choice the owner did not answer on the branch, is red at the wall; the colour alone is green", () => {
+  const alone = repo();
+  answer(alone, ["source-color #0a7f3f"]);
+  assert.equal(problemOf(alone, "owner-calls"), null);
+  // The library's button paints a share of the primary on hover: the theme solves for it.
+  const hover = repo();
+  put(
+    hover,
+    "src/components/ui/button.tsx",
+    'export const buttonVariants = {\n  variant: {\n    default: "bg-primary text-primary-foreground hover:bg-primary/80",\n  },\n};\n',
+  );
+  answer(hover, ["source-color #0a7f3f"]);
+  assert.deepEqual(json(hover, THEME).inputs.primaryHover, { light: 0.8, dark: 0.8 });
+  assert.equal(rootOf(hover), solvedRoot(hover));
+  assert.notEqual(rootOf(hover), rootOf(alone));
+  assert.match(problemOf(hover, "owner-calls") ?? "", /source-color/);
+  // The background of :root the floor declares, outside the plugin's block.
+  const ground = repo();
+  put(
+    ground,
+    CSS,
+    outsideBlock(text(ground, CSS), (css) =>
+      css.replace("--background: oklch(1 0 0);", "--background: oklch(0.93 0 0);"),
+    ),
+  );
+  answer(ground, ["source-color #0a7f3f"]);
+  assert.equal(rootOf(ground), solvedRoot(ground));
+  assert.notEqual(rootOf(ground), rootOf(alone));
+  assert.match(problemOf(ground, "owner-calls") ?? "", /source-color/);
+  // A choice of the blueprint that moves the primary, changed by hand on the branch with no
+  // answer of the owner, and the guide run after it.
+  const unasked = repo();
+  answer(unasked, ["source-color #0a7f3f"]);
+  const blueprint = json(unasked, BLUEPRINT);
+  blueprint.layers.context.choice.conformance_level = "AAA";
+  put(unasked, BLUEPRINT, JSON.stringify(blueprint));
+  guide(unasked);
+  assert.equal(json(unasked, THEME).inputs.conformanceLevel, "AAA");
+  assert.equal(rootOf(unasked), solvedRoot(unasked));
+  assert.notEqual(rootOf(unasked), rootOf(alone));
+  assert.match(problemOf(unasked, "owner-calls") ?? "", /source-color/);
+});
 
-test(
-  "spec 0033, criterion 6 (M11): where the owner kept the source colour, the level AAA answered and carried out moves the primary, and the wall is green with no new question",
-  STEP_3,
-  () => {
-    const dir = repo();
-    answer(dir, ["source-color giữ"]);
-    assert.equal(
-      noteOf(dir, "source-color"),
-      `"proposed by the guide; about source_color #0246ff; confirmed by ${OWNER} on ${DAY}"`,
-    );
-    const asked = waitingIds(dir);
-    const before = rootOf(dir);
-    answer(dir, ["conformance-level AAA"]);
-    assert.equal(json(dir, THEME).inputs.conformanceLevel, "AAA");
-    assert.notEqual(rootOf(dir), before);
-    assert.equal(rootOf(dir), solvedRoot(dir));
-    assert.deepEqual(waitingIds(dir), asked);
-    assert.equal(problemOf(dir, "owner-calls"), null);
-  },
-);
+test("spec 0033, criterion 6 (M11): where the owner kept the source colour, the level AAA answered and carried out moves the primary, and the wall is green with no new question", () => {
+  const dir = repo();
+  answer(dir, ["source-color giữ"]);
+  assert.equal(
+    noteOf(dir, "source-color"),
+    `"proposed by the guide; about source_color #0246ff; confirmed by ${OWNER} on ${DAY}"`,
+  );
+  const asked = waitingIds(dir);
+  const before = rootOf(dir);
+  answer(dir, ["conformance-level AAA"]);
+  assert.equal(json(dir, THEME).inputs.conformanceLevel, "AAA");
+  assert.notEqual(rootOf(dir), before);
+  assert.equal(rootOf(dir), solvedRoot(dir));
+  assert.deepEqual(waitingIds(dir), asked);
+  assert.equal(problemOf(dir, "owner-calls"), null);
+});
 
-test(
-  "spec 0033, criterion 6 (M11): where the source colour was read from a design file and the owner never answered it, the level AAA carried out moves the primary, and the wall asks the question for the colour written, as today",
-  STEP_3,
-  () => {
-    const dir = repo("read-from-file");
-    assert.match(noteOf(dir, "source-color") ?? "", /read from the design file/);
-    const before = rootOf(dir);
-    answer(dir, ["conformance-level AAA"]);
-    assert.equal(json(dir, THEME).inputs.conformanceLevel, "AAA");
-    assert.notEqual(rootOf(dir), before);
-    const wall = problemOf(dir, "owner-calls") ?? "";
-    assert.ok(wall.includes(`source-color:${rootOf(dir)}`), wall);
-    assert.match(wall, /decide --ask/);
-  },
-);
+test("spec 0033, criterion 6 (M11): where the source colour was read from a design file and the owner never answered it, the level AAA carried out moves the primary, and the wall asks the question for the colour written, as today", () => {
+  const dir = repo("read-from-file");
+  assert.match(noteOf(dir, "source-color") ?? "", /read from the design file/);
+  const before = rootOf(dir);
+  answer(dir, ["conformance-level AAA"]);
+  assert.equal(json(dir, THEME).inputs.conformanceLevel, "AAA");
+  assert.notEqual(rootOf(dir), before);
+  const wall = problemOf(dir, "owner-calls") ?? "";
+  assert.ok(wall.includes(`source-color:${rootOf(dir)}`), wall);
+  assert.match(wall, /decide --ask/);
+});
 
 // Green today: what the wall does once the level is changed by today's road (change --to, the guide
 // run after it), on a source colour nobody answered. The new road must not take it.
@@ -446,6 +417,9 @@ test("spec 0033, M11, condition 2: a branch whose copy of the tool solves the pr
   answer(dir, ["source-color #0a7f3f"]);
   const copy = path.join(dir, "tools/design-assembly/theme.mjs");
   assert.ok(existsSync(copy), "the guide lays a copy of the tool in the repository");
+  // The same repository with the copy of the tool as the guide laid it is green at the wall (spec
+  // 0033, step 3): the red below is the copy's alone.
+  assert.equal(problemOf(dir, "owner-calls"), null);
   const solving = readFileSync(copy, "utf8");
   const other = solving.replace("AA: { text: 4.5,", "AA: { text: 6.5,");
   assert.notEqual(other, solving);
@@ -460,22 +434,18 @@ test("spec 0033, M11, condition 2: a branch whose copy of the tool solves the pr
   assert.match(problemOf(dir, "owner-calls") ?? "", /source-color/);
 });
 
-test(
-  "spec 0033, M11, condition 3: a fault of a typeface unrelated to the colour does not turn the wall red: the colour is judged as the generated block is, solved again without the fonts",
-  STEP_3,
-  () => {
-    const dir = repo("font");
-    const before = rootOf(dir);
-    answer(dir, ["source-color #0a7f3f"]);
-    assert.notEqual(rootOf(dir), before);
-    assert.equal(problemOf(dir, "owner-calls"), null);
-    // The font file is no longer the one pinned: the typeface's fault, said under its row.
-    put(dir, FONT_FILE, `${FONT_BYTES}changed`);
-    assert.match(problemOf(dir, "typeface") ?? "", /not the file it was pinned with/);
-    assert.equal(problemOf(dir, "generated"), null);
-    assert.equal(problemOf(dir, "owner-calls"), null);
-  },
-);
+test("spec 0033, M11, condition 3: a fault of a typeface unrelated to the colour does not turn the wall red: the colour is judged as the generated block is, solved again without the fonts", () => {
+  const dir = repo("font");
+  const before = rootOf(dir);
+  answer(dir, ["source-color #0a7f3f"]);
+  assert.notEqual(rootOf(dir), before);
+  assert.equal(problemOf(dir, "owner-calls"), null);
+  // The font file is no longer the one pinned: the typeface's fault, said under its row.
+  put(dir, FONT_FILE, `${FONT_BYTES}changed`);
+  assert.match(problemOf(dir, "typeface") ?? "", /not the file it was pinned with/);
+  assert.equal(problemOf(dir, "generated"), null);
+  assert.equal(problemOf(dir, "owner-calls"), null);
+});
 
 // ---- criteria 7 and 8: a refusal, or words that read as no value, are said to be refused --------
 
@@ -484,111 +454,96 @@ const REFUSED = ["conformance-level AAA please", "source-color bác Use our bran
 // answers of the call, since the ledger they are written in holds rules. Criterion 7 keeps it.
 const NOTES_OF_A_RECORDING = 1;
 
-test(
-  "spec 0033, criterion 7: a refusal, and words that read as no value, are recorded as today and nothing else is written; the audit calls each row refused, not answered",
-  STEP_3,
-  () => {
-    const dir = repo();
-    const kept = [BLUEPRINT, THEME, CSS].map((file) => text(dir, file));
-    const coverage = audit(dir).coverage.answered;
-    const notes = notesCount(dir);
-    const entries = answerEntries(dir).length;
-    answer(dir, REFUSED);
-    assert.deepEqual(
-      [BLUEPRINT, THEME, CSS].map((file) => text(dir, file)),
-      kept,
-    );
-    // The release notes as today's recording leaves them, and the file of answers holds the words
-    // on the rows of the ledger only: nothing for the blueprint.
-    assert.equal(notesCount(dir), notes + NOTES_OF_A_RECORDING);
-    const added = answerEntries(dir).slice(entries);
-    assert.ok(added.length > 0, "no entry in the file of answers");
-    assert.deepEqual(
-      added.filter((entry) => !entry.where.startsWith("decision:")),
-      [],
-    );
-    assert.equal(
-      noteOf(dir, "conformance-level"),
-      `"proposed by the guide; about conformance_level AA; answered by ${OWNER} on ${DAY}: AAA please"`,
-    );
-    assert.equal(
-      noteOf(dir, "source-color"),
-      `"proposed by the guide; about source_color #0246ff; refused by ${OWNER} on ${DAY}: Use our brand green"`,
-    );
-    const decisions = audit(dir).decisions;
-    const of = (id) => decisions.find((item) => item.id === id);
-    assert.equal(of("conformance-level").state, "refused");
-    assert.equal(of("source-color").state, "refused");
-    const core = ["conformance-level", "source-color"].filter((id) => of(id).core).length;
-    assert.ok(core > 0, "neither row is core, so the count of answered rows says nothing");
-    assert.equal(audit(dir).coverage.answered, coverage - core);
-  },
-);
+test("spec 0033, criterion 7: a refusal, and words that read as no value, are recorded as today and nothing else is written; the audit calls each row refused, not answered", () => {
+  const dir = repo();
+  const kept = [BLUEPRINT, THEME, CSS].map((file) => text(dir, file));
+  const coverage = audit(dir).coverage.answered;
+  const notes = notesCount(dir);
+  const entries = answerEntries(dir).length;
+  answer(dir, REFUSED);
+  assert.deepEqual(
+    [BLUEPRINT, THEME, CSS].map((file) => text(dir, file)),
+    kept,
+  );
+  // The release notes as today's recording leaves them, and the file of answers holds the words
+  // on the rows of the ledger only: nothing for the blueprint.
+  assert.equal(notesCount(dir), notes + NOTES_OF_A_RECORDING);
+  const added = answerEntries(dir).slice(entries);
+  assert.ok(added.length > 0, "no entry in the file of answers");
+  assert.deepEqual(
+    added.filter((entry) => !entry.where.startsWith("decision:")),
+    [],
+  );
+  assert.equal(
+    noteOf(dir, "conformance-level"),
+    `"proposed by the guide; about conformance_level AA; answered by ${OWNER} on ${DAY}: AAA please"`,
+  );
+  assert.equal(
+    noteOf(dir, "source-color"),
+    `"proposed by the guide; about source_color #0246ff; refused by ${OWNER} on ${DAY}: Use our brand green"`,
+  );
+  const decisions = audit(dir).decisions;
+  const of = (id) => decisions.find((item) => item.id === id);
+  assert.equal(of("conformance-level").state, "refused");
+  assert.equal(of("source-color").state, "refused");
+  const core = ["conformance-level", "source-color"].filter((id) => of(id).core).length;
+  assert.ok(core > 0, "neither row is core, so the count of answered rows says nothing");
+  assert.equal(audit(dir).coverage.answered, coverage - core);
+});
 
-test(
-  "spec 0033, criterion 8: the status lists each refused row with who refused it, the day, what the repository still holds and the command that changes it; changed by hand and the guide run again, the row is gone from the list and no longer refused",
-  STEP_3,
-  () => {
-    const dir = repo();
-    answer(dir, REFUSED);
-    const said = node("status.mjs", "--target", dir);
-    assert.notEqual(said.status, EXIT.wrong, said.stderr);
-    // What the repository still holds is said as such («holds <value>»), so the refusal's own note,
-    // which also names the value it was about, cannot stand in for it.
-    for (const [id, key, holds] of [
-      ["conformance-level", "conformance_level", /\bholds\b[^;]*?\bAA\b/],
-      ["source-color", "source_color", /\bholds\b[^;]*?#0246ff\b/],
-    ]) {
-      const line = said.stdout.split("\n").find((one) => one.includes(id) && /refused/.test(one));
-      assert.ok(line, `${id}: no line of the status names it refused`);
-      assert.ok(line.includes(OWNER) && line.includes(DAY), line);
-      assert.match(line, holds, key);
-      assert.ok(line.includes(`change ${id} --to`), line);
-    }
-    const listed = () =>
-      ids(JSON.parse(node("status.mjs", "--target", dir, "--json").stdout).answers.refused ?? []);
-    assert.deepEqual(listed().sort(), ["conformance-level", "source-color"]);
-    // The refused value changed by hand in the blueprint, and the guide run again.
-    const blueprint = json(dir, BLUEPRINT);
-    blueprint.layers.foundations.choice.source_color = "#0a7f3f";
-    put(dir, BLUEPRINT, JSON.stringify(blueprint));
-    guide(dir);
-    assert.deepEqual(listed(), ["conformance-level"]);
-    assert.notEqual(
-      audit(dir).decisions.find((item) => item.id === "source-color").state,
-      "refused",
-    );
-    const after = node("status.mjs", "--target", dir).stdout;
-    assert.ok(
-      !after.split("\n").some((one) => one.includes("source-color") && /refused/.test(one)),
-      after,
-    );
-  },
-);
+test("spec 0033, criterion 8: the status lists each refused row with who refused it, the day, what the repository still holds and the command that changes it; changed by hand and the guide run again, the row is gone from the list and no longer refused", () => {
+  const dir = repo();
+  answer(dir, REFUSED);
+  const said = node("status.mjs", "--target", dir);
+  assert.notEqual(said.status, EXIT.wrong, said.stderr);
+  // What the repository still holds is said as such («holds <value>»), so the refusal's own note,
+  // which also names the value it was about, cannot stand in for it.
+  for (const [id, key, holds] of [
+    ["conformance-level", "conformance_level", /\bholds\b[^;]*?\bAA\b/],
+    ["source-color", "source_color", /\bholds\b[^;]*?#0246ff\b/],
+  ]) {
+    const line = said.stdout.split("\n").find((one) => one.includes(id) && /refused/.test(one));
+    assert.ok(line, `${id}: no line of the status names it refused`);
+    assert.ok(line.includes(OWNER) && line.includes(DAY), line);
+    assert.match(line, holds, key);
+    assert.ok(line.includes(`change ${id} --to`), line);
+  }
+  const listed = () =>
+    ids(JSON.parse(node("status.mjs", "--target", dir, "--json").stdout).answers.refused ?? []);
+  assert.deepEqual(listed().sort(), ["conformance-level", "source-color"]);
+  // The refused value changed by hand in the blueprint, and the guide run again.
+  const blueprint = json(dir, BLUEPRINT);
+  blueprint.layers.foundations.choice.source_color = "#0a7f3f";
+  put(dir, BLUEPRINT, JSON.stringify(blueprint));
+  guide(dir);
+  assert.deepEqual(listed(), ["conformance-level"]);
+  assert.notEqual(audit(dir).decisions.find((item) => item.id === "source-color").state, "refused");
+  const after = node("status.mjs", "--target", dir).stdout;
+  assert.ok(
+    !after.split("\n").some((one) => one.includes("source-color") && /refused/.test(one)),
+    after,
+  );
+});
 
 // ---- criterion 9: the decision sheet says what was carried out ----------------------------------
 
-test(
-  "spec 0033, criterion 9: the decision sheet lists an answer carried out as carried out, and says «no command changes anything» only of a refusal and of words that read as no value",
-  STEP_3,
-  () => {
-    const dir = repo();
-    answer(dir, [
-      "conformance-level AAA",
-      "source-color bác Use our brand green",
-      "product-type please",
-    ]);
-    const sheet = node("decide.mjs", "--target", dir);
-    assert.ok([EXIT.done, EXIT.work].includes(sheet.status), sheet.stderr);
-    const lines = sheet.stdout.split("\n");
-    const nothing = lines.find((line) => line.includes("no command changes anything"));
-    // A refusal, and words that read as no value.
-    assert.ok(nothing?.includes("source-color"), sheet.stdout);
-    assert.ok(nothing.includes("product-type"), nothing);
-    assert.ok(!nothing.includes("conformance-level"), nothing);
-    assert.ok(
-      lines.some((line) => /carried out/.test(line) && line.includes("conformance-level")),
-      sheet.stdout,
-    );
-  },
-);
+test("spec 0033, criterion 9: the decision sheet lists an answer carried out as carried out, and says «no command changes anything» only of a refusal and of words that read as no value", () => {
+  const dir = repo();
+  answer(dir, [
+    "conformance-level AAA",
+    "source-color bác Use our brand green",
+    "product-type please",
+  ]);
+  const sheet = node("decide.mjs", "--target", dir);
+  assert.ok([EXIT.done, EXIT.work].includes(sheet.status), sheet.stderr);
+  const lines = sheet.stdout.split("\n");
+  const nothing = lines.find((line) => line.includes("no command changes anything"));
+  // A refusal, and words that read as no value.
+  assert.ok(nothing?.includes("source-color"), sheet.stdout);
+  assert.ok(nothing.includes("product-type"), nothing);
+  assert.ok(!nothing.includes("conformance-level"), nothing);
+  assert.ok(
+    lines.some((line) => /carried out/.test(line) && line.includes("conformance-level")),
+    sheet.stdout,
+  );
+});
