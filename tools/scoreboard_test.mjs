@@ -330,10 +330,10 @@ test("a run refuses to judge with a proposed threshold, and says which one is no
   assert.ok(!verdicts.some((v) => v.verdict === "sống" || v.verdict === "chết"));
 });
 
-test("thresholds 7 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 6", () => {
+test("thresholds 8 keep the five thresholds of version 4 whole, in the owner's words on the stage 22 sheet, written for definition 7", () => {
   const book = realThresholds();
-  assert.equal(book.version, 7);
-  assert.equal(book.definition_version, 6);
+  assert.equal(book.version, 8);
+  assert.equal(book.definition_version, 7);
   const kept = book.thresholds.filter(
     (t) => t.settled.sheet === "docs/trials/stage-22-threshold-sheet.md",
   );
@@ -713,20 +713,30 @@ test("first-time takes need two thirds of the screens on their own, whatever the
   assert.equal(verdictOf(judge(allSettled(), few), "accepted-first-time").verdict, "chết");
 });
 
-test("definition 6 declares a fifth machine reading of D2, the sample read where the frame stands, the owner can strike; thresholds 7 only point at it", () => {
+test("definition 6's fifth machine reading of D2, the sample read where the frame stands, is kept in the current definition; its hash and thresholds 7 stay pinned", () => {
   const book = definition();
-  assert.equal(book.version, 6);
-  assert.equal(book.changed_by.item, "26.7");
-  assert.match(book.changed_by.only, /Bản 6 bằng bản 5/);
-  assert.match(book.changed_by.only, /Ngưỡng không đổi/);
+  // Item 26.7 (decision 0173) made version 6; version 7 keeps its reading of D2 whole.
+  assert.ok(book.version >= 6);
+  assert.equal(
+    versions().definition["6"],
+    "2afc8e1aca9e95ba58afdc8fe37f6abda9eba08a2519e794b4297a7ce3def357",
+  );
+  assert.equal(versions().definition["7"].length, 64);
+  assert.ok(
+    existsSync(
+      path.join(
+        ROOT,
+        "wiki/decisions/0173-d2-reads-a-sample-without-a-frame-where-the-frame-stands.md",
+      ),
+    ),
+  );
   const d2 = book.measures.find((m) => m.id === "D2");
   assert.match(d2.definition, /Năm cách đọc của D2 là lựa chọn của máy/);
   assert.match(d2.definition, /màn mẫu không vẽ khung/);
   assert.match(d2.definition, /thay_cho/);
   // Thresholds 7 are thresholds 6 written for definition 6: the same thresholds, word for word.
-  const book7 = realThresholds();
-  assert.equal(book7.version, 7);
-  assert.equal(book7.definition_version, 6);
+  const book7 = { ...realThresholds(), version: 7, definition_version: 6 };
+  assert.equal(fingerprint(book7), versions().thresholds["7"]);
   assert.equal(
     fingerprint({ ...book7, version: 6, definition_version: 5 }),
     versions().thresholds["6"],
@@ -734,27 +744,23 @@ test("definition 6 declares a fifth machine reading of D2, the sample read where
 });
 
 // ---- spec 0033, criterion 5: definition 7 says rule L15 of the deviation; thresholds 8 point at it --
-// Red before the code (spec 0033, step 1); step 2 takes the mark off.
-test(
-  "spec 0033, criterion 5: definition 7 says rule L15 of the deviation in words, and thresholds 8 are thresholds 7 pointed at it",
-  { todo: "spec 0033, step 2: rule L15 of the deviation count" },
-  () => {
-    const book = definition();
-    assert.equal(book.version, 7);
-    assert.equal(versions().definition["7"], fingerprint(book));
-    const changedBy = JSON.stringify(book.changed_by);
-    assert.match(changedBy, /0033/);
-    assert.match(changedBy, /Theo khuyến nghị/);
-    const deviation = book.measures.find((m) => m.id === "deviation");
-    assert.match(JSON.stringify(deviation), /L15/);
-    const book8 = realThresholds();
-    assert.equal(book8.version, 8);
-    assert.equal(book8.definition_version, 7);
-    assert.equal(versions().thresholds["8"], fingerprint(book8));
-    // The same thresholds, word for word: only the version and the definition they point at differ.
-    assert.equal(
-      fingerprint({ ...book8, version: 7, definition_version: 6 }),
-      versions().thresholds["7"],
-    );
-  },
-);
+// Red before the code (spec 0033, step 1), green from step 2.
+test("spec 0033, criterion 5: definition 7 says rule L15 of the deviation in words, and thresholds 8 are thresholds 7 pointed at it", () => {
+  const book = definition();
+  assert.equal(book.version, 7);
+  assert.equal(versions().definition["7"], fingerprint(book));
+  const changedBy = JSON.stringify(book.changed_by);
+  assert.match(changedBy, /0033/);
+  assert.match(changedBy, /Theo khuyến nghị/);
+  const deviation = book.measures.find((m) => m.id === "deviation");
+  assert.match(JSON.stringify(deviation), /L15/);
+  const book8 = realThresholds();
+  assert.equal(book8.version, 8);
+  assert.equal(book8.definition_version, 7);
+  assert.equal(versions().thresholds["8"], fingerprint(book8));
+  // The same thresholds, word for word: only the version and the definition they point at differ.
+  assert.equal(
+    fingerprint({ ...book8, version: 7, definition_version: 6 }),
+    versions().thresholds["7"],
+  );
+});

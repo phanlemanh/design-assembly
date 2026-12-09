@@ -124,6 +124,15 @@ node tools/scoreboard_count.mjs m3 --repo <bản sao> --definition <2|3> --build
   nghĩa bản 3 chỉ còn ô cấu trúc không dòng sổ mà không được khai hay hỏi, và người soát gạch mọi chỗ có trong danh sách
   đã khai. Từ định nghĩa bản 5 máy đếm cả ô cấu trúc; người soát chỉ gạch, và `M1-reviewer` là 0.
 - **Độ lệch:** chạy `m1` trên bản dựng của nhánh C với `--ledgers` là bản sao của nhánh P.
+- **Độ lệch, luật L15 (định nghĩa bản 7, ngưỡng bản 8 chỉ trỏ sang nó; [đề bài 0033](../../wiki/specs/0033-a-deviation-goes-against-what-is-decided-and-an-answer-is-carried-out.md),
+  câu 1a):** chỉ với `--ledgers`, máy gạch phần riêng của một màn, mà luật của plugin cho phép: một tên bản dựng định nghĩa
+  mới (từ đầu tới cuối bản dựng), không chỗ vẽ nào nằm ở tệp khởi động ứng dụng hay tệp vẽ khung (danh sách cố định
+  `src/main.*`, `src/App.*`, mọi `layout.*` dưới một thư mục `app/`), và các màn trước của lượt chưa định nghĩa (từ
+  `--since`, gốc của bản sao, tới đầu màn này). Gốc của màn vẽ ở trang của đường dẫn đi theo luật này; thứ phần riêng vẽ
+  vẫn được đọc riêng. Bản chép, một tên màn trước đã định nghĩa rồi màn này định nghĩa lại, vẫn đếm ở màn chép, vì luật
+  cấm nó. `tools/scoreboard_strikes.mjs` giữ luật, `tools/scoreboard_count.mjs` tách hai tập tên. Không có `--since` thì
+  L15 không gạch gì và kết quả nói vì sao (`not_applied`); lệnh đếm một màn của ca (`--deviation`) luôn truyền gốc của bản
+  sao. `deviation-counted` vẫn là số trước mọi lần gạch, như bản 6.
 - **D1, D2, D3 (định nghĩa bản 4):** `consistency` đọc dải commit của cả lượt đo trong một bản sao (một nhánh của một ca) và
   các màn lượt đo dựng; xem mục «Thước nhất quán» dưới đây.
 - **M3:** câu bản dựng thêm vào `design/waiting/` và dòng sổ quyết định bản dựng làm thành «chưa xác nhận», tính cho màn ấy;

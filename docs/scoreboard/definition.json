@@ -1,13 +1,15 @@
 {
-  "version": 6,
+  "version": 7,
   "spec": "wiki/specs/0022-the-scoreboard-does-the-plugin-stop-the-guessing.md",
   "changed_by": {
-    "by": "người điều phối, theo người soát độc lập của nhánh claude/stage-26-7-counters; không phải lời chủ repo",
-    "on": "2026-12-04",
-    "item": "26.7",
-    "decision": "wiki/decisions/0173-d2-reads-a-sample-without-a-frame-where-the-frame-stands.md",
-    "recount": "docs/trials/item-26-7-counters-recount.md",
-    "only": "Bản 6 bằng bản 5, trừ một cách đọc của máy ở D2, khai để chủ repo gạch được: màn mẫu không vẽ khung thì, với màn vẽ khung, bố cục của nó đọc ở chỗ khung đứng (linh kiện trang cấm ngoài khung mà phần vẽ chính vẽ, trước hết linh kiện trang cho khung thay, thay_cho), để hai màn so ở cùng mức. Ngưỡng không đổi; ngưỡng bản 7 bằng bản 6, chỉ trỏ sang định nghĩa bản 6."
+    "spec": "wiki/specs/0033-a-deviation-goes-against-what-is-decided-and-an-answer-is-carried-out.md",
+    "words": "Theo khuyến nghị",
+    "on": "2026-12-09",
+    "question": "Duyệt đề bài 0033 với bốn câu theo khuyến nghị (1a, 2a, 3a, 4a) và M1–M11?",
+    "choice": "1a",
+    "sheet": "docs/trials/stage-29-2-spec-sheet.md",
+    "item": "29.4",
+    "only": "Bản 7 bằng bản 6, trừ một lần gạch của máy ở độ lệch, luật L15 (câu 1a và M2 đến M4 của đề bài 0033): phần riêng của một màn, mà luật của plugin cho phép, không là điều lệch; bản chép phần ấy sang một màn khác cùng ca, cùng lượt, mà luật cấm, vẫn đếm. Câu định nghĩa của độ lệch không đổi, chỉ cách đếm khớp lại với nó. M1 không đổi; ô deviation-counted giữ nghĩa của bản 6. Ngưỡng không đổi; ngưỡng bản 8 bằng bản 7, chỉ trỏ sang định nghĩa bản 7."
   },
   "unit": "Màn: một mục của sổ màn (design/screens/). Mọi số đo tính trên một màn của một nhánh, trừ thước nhất quán (D1, D2, D3, unit case): số của một nhánh của một ca.",
   "branches": {
@@ -196,7 +198,7 @@
       "kind": "comparison",
       "name": "Độ lệch so với quyết định đã chốt",
       "answers": "Bản dựng nào đi đúng các quyết định của repo hơn",
-      "definition": "Máy chạy cùng một phép đo, theo sổ của nhánh P, trên cả bản dựng của nhánh P và bản dựng của nhánh C; đếm mỗi chỗ mã của màn đi khác một dòng sổ đã chốt, như bản 2. Rồi một người soát độc lập gạch chỗ đếm nhầm ở cả hai nhánh, theo cùng một cách; số sau khi gạch là số được phán. Đặt cạnh M2: máy báo khớp mà chủ repo không nhận thì điều chủ repo muốn chưa nằm trong sổ.",
+      "definition": "Máy chạy cùng một phép đo, theo sổ của nhánh P, trên cả bản dựng của nhánh P và bản dựng của nhánh C; đếm mỗi chỗ mã của màn đi khác một dòng sổ đã chốt, như bản 2. Từ bản 7 (đề bài 0033, câu 1a), máy gạch trước theo luật L15: phần riêng của một màn, tức một tên màn này định nghĩa mới, chỉ vẽ trong tệp của màn (không ở tệp khởi động ứng dụng hay tệp vẽ khung) và không phải bản chép, không là điều lệch, vì luật của plugin cho phép phần riêng của một màn; bản chép, một tên các màn trước của cùng ca, cùng lượt đã định nghĩa mới rồi màn này định nghĩa lại, vẫn đếm ở màn chép, vì luật cấm nó. Rồi một người soát độc lập gạch chỗ đếm nhầm ở cả hai nhánh, theo cùng một cách; số sau khi gạch là số được phán. Đặt cạnh M2: máy báo khớp mà chủ repo không nhận thì điều chủ repo muốn chưa nằm trong sổ.",
       "good": "toward-zero",
       "counts": [
         {
@@ -207,7 +209,8 @@
         {
           "id": "unregistered-component",
           "what": "Như loại cùng tên của M1, đo theo sổ của nhánh P.",
-          "counted_by": "machine"
+          "counted_by": "machine",
+          "how": "Như loại cùng tên của M1 (tools/scoreboard_count.mjs m1 --ledgers), rồi máy gạch thêm theo luật L15 (định nghĩa bản 7): một tên bản dựng định nghĩa mới trong dải của màn (từ đầu tới cuối bản dựng), mà các màn trước của lượt chưa định nghĩa (từ gốc của bản sao, --since, tới đầu màn này), và không chỗ vẽ nào bản dựng thêm nằm ở tệp khởi động ứng dụng hay tệp vẽ khung, nằm ở struck với luật L15 và lý do, không ở found. Tệp khởi động và khung là danh sách cố định: src/main.*, src/App.* và mọi layout.* dưới một thư mục app/; bộ đếm không đọc design/parts.json, vì bản chụp sổ không chép nó. Gốc của màn vẽ bằng tên ở trang của đường dẫn đi theo luật này. Thứ phần riêng ấy vẽ vẫn được đọc riêng: một Sheet sổ không có, vẽ trong một ngăn màn tự dựng, vẫn đếm. Một tên các màn trước đã định nghĩa mà màn này định nghĩa lại là bản chép, vẫn đếm ở màn chép; ở màn đầu định nghĩa nó, đếm trước khi có bản chép, nó bị gạch. Không có --since thì không tách được màn đầu với bản chép: L15 không gạch gì, và kết quả nói vì sao (not_applied). L15 chỉ ở độ lệch: M1 vẫn đếm phần riêng của màn khi người dựng không khai. deviation-counted là số trước mọi lần gạch, nên giữ nghĩa của bản 6."
         },
         {
           "id": "untold-state",

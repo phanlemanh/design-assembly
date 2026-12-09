@@ -13,7 +13,8 @@
 //     what the reviewer of the baseline struck by rule (tools/scoreboard_strikes.mjs) and gives what
 //     is left (count). --since names the commit the copy stood at when the run took it (the base of
 //     the build's range when not given): a component the repository defined there is not the
-//     build's choice.
+//     build's choice. In the deviation it also lets rule L15 (definition 7) tell a screen's own part
+//     from a copy of a part an earlier screen of the run defined; without it L15 strikes nothing.
 //   node tools/scoreboard_count.mjs m3 --repo DIR --definition 2|3 --build SCREEN=BASE..HEAD [--build ...]
 //     M3, the design questions each build cost the owner, the builds given in the order they ran,
 //     by the version of the definition the run names: under definition 3 a question whose item
@@ -276,6 +277,18 @@ const isMonorepoAt = (repo, rev) => {
 const DEFINITION = /\b(?:function|const|let|class)\s+([A-Z][A-Za-z0-9_]*)/g;
 const definedIn = (lines) =>
   new Set(lines.flatMap((l) => [...l.text.matchAll(DEFINITION)].map((m) => m[1])));
+const definedBetween = (repo, base, head) =>
+  definedIn(addedLines(repo, base, head, []).filter((l) => /\.(tsx?|jsx?)$/.test(l.file)));
+// Rule L15 of the deviation (definition 7, spec 0033) splits what the run defined anew in two: the
+// names this screen defined (the start of the build to its end), and those the earlier screens of
+// the run defined (the commit the case's copy started from, --since, to the start of the build), so
+// a name defined again is known as a copy. Without --since the two cannot be told apart.
+const NO_SINCE =
+  "L15 struck nothing: without --since, the commit the case's copy started from, the count cannot tell the first screen that defines a part from a later screen of the run that copies it";
+const ownPartsOf = (repo, before, from, to) => ({
+  definedHere: definedBetween(repo, from, to),
+  definedEarlier: definedBetween(repo, before, from),
+});
 const defines = (text, name) =>
   text !== null &&
   new RegExp(`\\b(?:function|const|let|class)\\s+${name.replace(/[$]/g, "\\$&")}\\b`).test(text);
@@ -345,16 +358,18 @@ export function countSilent({ repo, base, head, ledgers = null, since = null }) 
       if (!texts.has(key)) texts.set(key, load());
       return texts.get(key);
     };
-    kinds["unregistered-component"] = strikeComponents(uses, {
+    const components = strikeComponents(uses, {
       textAt: (file) => once(`to:${file}`, () => showAt(repo, to, file)),
       textBefore: (file) => once(`from:${file}`, () => showAt(repo, from, file)),
-      definedAnew: definedIn(
-        addedLines(repo, before, to, []).filter((l) => /\.(tsx?|jsx?)$/.test(l.file)),
-      ),
+      definedAnew: definedBetween(repo, before, to),
+      // L15 strikes only in the deviation, and only where --since names the copy's start.
+      own: ledgers && since ? ownPartsOf(repo, before, from, to) : null,
       heldBefore: heldBeforeIn(repo, before),
       pinned: pinnedSources(sourcesOf(ledgers ?? repo)),
       behaviours: requiredByBehaviours(behaviors),
     });
+    kinds["unregistered-component"] =
+      ledgers && !since ? { ...components, not_applied: NO_SINCE } : components;
   }
 
   if (behaviors === null) kinds["untold-state"] = notCompared(LEDGER.behaviors);

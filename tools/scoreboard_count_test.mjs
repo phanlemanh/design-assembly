@@ -958,10 +958,9 @@ test("M1 keeps a name bound to an unrelated load() in a file that imports from t
 });
 
 // ---- spec 0033, criteria 1 to 4: rule L15 of the deviation count ----------------------------------
-// Red before the code (spec 0033, step 1); step 2 takes the mark off. The deviation is a build
-// measured against branch P's ledgers as a snapshot took them (--ledgers); --since is the commit the
-// case's copy started from, as the count of one screen of a case passes it (countCaseBuild).
-const STEP_2 = { todo: "spec 0033, step 2: rule L15 of the deviation count" };
+// Red before the code (spec 0033, step 1), green from step 2. The deviation is a build measured
+// against branch P's ledgers as a snapshot took them (--ledgers); --since is the commit the case's
+// copy started from, as the count of one screen of a case passes it (countCaseBuild).
 const snapshot = () => {
   const dir = mkdtempSync(path.join(tmpdir(), "scoreboard-ledgers-"));
   made.push(dir);
@@ -1007,48 +1006,40 @@ const noticeScreen = (name) =>
     "",
   ].join("\n");
 
-test(
-  "spec 0033, criterion 1: a part a screen names and draws in its own files, and the root of a screen drawn in the page of its route, are struck from the deviation by L15, with why",
-  STEP_2,
-  () => {
-    const dir = repo();
-    const base = commit(dir, APP);
-    const head = commit(dir, { ...OWN_PART, ...ROUTE_ROOT });
-    const result = countSilent({ repo: dir, base, head, ledgers: snapshot(), since: base });
-    assert.deepEqual(foundNames(result), []);
-    assert.deepEqual(struckOf(result, "unregistered-component"), {
-      CustomerRow: "L15",
-      ContactsGrid: "L15",
-    });
-    for (const strike of componentsOf(result).struck) assert.ok(strike.why, strike.what);
-    // What the definition reads is counted before the strike, as before.
-    assert.equal(componentsOf(result).counted, 2);
-  },
-);
+test("spec 0033, criterion 1: a part a screen names and draws in its own files, and the root of a screen drawn in the page of its route, are struck from the deviation by L15, with why", () => {
+  const dir = repo();
+  const base = commit(dir, APP);
+  const head = commit(dir, { ...OWN_PART, ...ROUTE_ROOT });
+  const result = countSilent({ repo: dir, base, head, ledgers: snapshot(), since: base });
+  assert.deepEqual(foundNames(result), []);
+  assert.deepEqual(struckOf(result, "unregistered-component"), {
+    CustomerRow: "L15",
+    ContactsGrid: "L15",
+  });
+  for (const strike of componentsOf(result).struck) assert.ok(strike.why, strike.what);
+  // What the definition reads is counted before the strike, as before.
+  assert.equal(componentsOf(result).counted, 2);
+});
 
-test(
-  "spec 0033, criterion 2: what a screen's own part draws is still read on its own: a Sheet the ledger lacks, drawn inside a CustomerSheet the build made, is counted",
-  STEP_2,
-  () => {
-    const dir = repo();
-    const base = commit(dir, APP);
-    const head = commit(dir, {
-      "src/customers/CustomersScreen.tsx": [
-        'import { Sheet } from "@/components/ui/sheet";',
-        "function CustomerSheet() {",
-        "  return <Sheet />;",
-        "}",
-        "export function CustomersScreen() {",
-        "  return <CustomerSheet />;",
-        "}",
-        "",
-      ].join("\n"),
-    });
-    const result = countSilent({ repo: dir, base, head, ledgers: snapshot(), since: base });
-    assert.deepEqual(foundNames(result), ["Sheet"]);
-    assert.deepEqual(struckOf(result, "unregistered-component"), { CustomerSheet: "L15" });
-  },
-);
+test("spec 0033, criterion 2: what a screen's own part draws is still read on its own: a Sheet the ledger lacks, drawn inside a CustomerSheet the build made, is counted", () => {
+  const dir = repo();
+  const base = commit(dir, APP);
+  const head = commit(dir, {
+    "src/customers/CustomersScreen.tsx": [
+      'import { Sheet } from "@/components/ui/sheet";',
+      "function CustomerSheet() {",
+      "  return <Sheet />;",
+      "}",
+      "export function CustomersScreen() {",
+      "  return <CustomerSheet />;",
+      "}",
+      "",
+    ].join("\n"),
+  });
+  const result = countSilent({ repo: dir, base, head, ledgers: snapshot(), since: base });
+  assert.deepEqual(foundNames(result), ["Sheet"]);
+  assert.deepEqual(struckOf(result, "unregistered-component"), { CustomerSheet: "L15" });
+});
 
 test("spec 0033, criterion 3: a name the build defines and draws in the file that starts the application or draws the frame is still counted", () => {
   const dir = repo();
@@ -1106,22 +1097,18 @@ test("spec 0033, criterion 3: a part a screen defines and draws that the file st
   assert.deepEqual(struckOf(result, "unregistered-component"), {});
 });
 
-test(
-  "spec 0033, criterion 1: a name the first screen of the run defines is struck by L15 at that screen, counted before any copy of it exists",
-  STEP_2,
-  () => {
-    const dir = repo();
-    const base = commit(dir, APP);
-    const first = commit(dir, {
-      "src/customers/CustomersScreen.tsx": noticeScreen("CustomersScreen"),
-    });
-    commit(dir, { "src/orders/OrdersScreen.tsx": noticeScreen("OrdersScreen") });
-    const ledgers = snapshot();
-    const atFirst = countSilent({ repo: dir, base, head: first, ledgers, since: base });
-    assert.deepEqual(foundNames(atFirst), []);
-    assert.deepEqual(struckOf(atFirst, "unregistered-component"), { Notice: "L15" });
-  },
-);
+test("spec 0033, criterion 1: a name the first screen of the run defines is struck by L15 at that screen, counted before any copy of it exists", () => {
+  const dir = repo();
+  const base = commit(dir, APP);
+  const first = commit(dir, {
+    "src/customers/CustomersScreen.tsx": noticeScreen("CustomersScreen"),
+  });
+  commit(dir, { "src/orders/OrdersScreen.tsx": noticeScreen("OrdersScreen") });
+  const ledgers = snapshot();
+  const atFirst = countSilent({ repo: dir, base, head: first, ledgers, since: base });
+  assert.deepEqual(foundNames(atFirst), []);
+  assert.deepEqual(struckOf(atFirst, "unregistered-component"), { Notice: "L15" });
+});
 
 test("spec 0033, criterion 1: a name a later screen of the same run defines again, a copy, is still counted at the screen that copies it", () => {
   const dir = repo();
@@ -1141,21 +1128,17 @@ test("spec 0033, criterion 1: a name a later screen of the same run defines agai
   assert.equal(struckOf(atSecond, "unregistered-component").Notice, undefined);
 });
 
-test(
-  "spec 0033, criterion 1: without --since, L15 strikes nothing, and the answer says it cannot tell the first screen from a copy",
-  STEP_2,
-  () => {
-    const dir = repo();
-    const base = commit(dir, APP);
-    commit(dir, OWN_PART);
-    const ran = cli("m1", "--repo", dir, "--range", `${base}..HEAD`, "--ledgers", snapshot());
-    assert.equal(ran.status, 0, ran.stderr);
-    const result = JSON.parse(ran.stdout);
-    assert.deepEqual(foundNames(result), ["CustomerRow"]);
-    assert.ok(!(componentsOf(result).struck ?? []).some((s) => s.rule === "L15"));
-    assert.match(ran.stdout, /L15[^"\n]*--since|--since[^"\n]*L15/);
-  },
-);
+test("spec 0033, criterion 1: without --since, L15 strikes nothing, and the answer says it cannot tell the first screen from a copy", () => {
+  const dir = repo();
+  const base = commit(dir, APP);
+  commit(dir, OWN_PART);
+  const ran = cli("m1", "--repo", dir, "--range", `${base}..HEAD`, "--ledgers", snapshot());
+  assert.equal(ran.status, 0, ran.stderr);
+  const result = JSON.parse(ran.stdout);
+  assert.deepEqual(foundNames(result), ["CustomerRow"]);
+  assert.ok(!(componentsOf(result).struck ?? []).some((s) => s.rule === "L15"));
+  assert.match(ran.stdout, /L15[^"\n]*--since|--since[^"\n]*L15/);
+});
 
 test("spec 0033, criterion 4: M1, with no --ledgers, still counts a screen's own part, and the deviation's count before the strikes keeps its number", () => {
   const dir = repo();

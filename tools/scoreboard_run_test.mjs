@@ -611,9 +611,13 @@ const runV3 = () => {
   return v3;
 };
 
-test("the cells of a run are those its definition version names: definition 6's from definition.json", () => {
+test("the cells of a run are those its definition version names: definition 7's from definition.json", () => {
   const named = definition().measures.flatMap((measure) => measure.cells ?? [measure.id]);
-  assert.deepEqual([...cellsFor(6), ...caseCellsFor(6)].sort(), [...named].sort());
+  assert.deepEqual([...cellsFor(7), ...caseCellsFor(7)].sort(), [...named].sort());
+  // Definition 7 adds rule L15 to the deviation's strikes, not the cells: those of definition 6
+  // (spec 0033).
+  assert.deepEqual(cellsFor(7), cellsFor(6));
+  assert.deepEqual(caseCellsFor(7), caseCellsFor(6));
   // Definition 6 declares how D2 reads a template screen that draws no frame, not the cells: those
   // of definition 5 (item 26.7, decision 0173).
   assert.deepEqual(cellsFor(6), cellsFor(5));
