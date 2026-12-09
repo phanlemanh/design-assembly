@@ -38,7 +38,6 @@ const REST_KEYS = {
   nothing: ["kind", "note"],
 };
 
-const list = (value) => (Array.isArray(value) ? value : []);
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const words = (value) => typeof value === "string" && value.trim() !== "";
 const oneLine = (text) => String(text).replace(/\s+/g, " ").trim();

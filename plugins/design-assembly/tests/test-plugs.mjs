@@ -808,7 +808,11 @@ test("criterion 8, on the design review route: the eye the owner chose looks onl
   // the line that says the plugin's plug works alone.
   const lacking = eyeChoice(dir, ["some-plugin:another-skill"], caps);
   assert.deepEqual(
-    lacking.eyes.map(({ says, ...rest }) => rest),
+    lacking.eyes.map((each) => {
+      const rest = { ...each };
+      delete rest.says;
+      return rest;
+    }),
     [{ ...eye, ...at, looked: false, reason: "session-lacks-skill" }],
   );
   assert.match(lacking.eyes[0].says, new RegExp(`^${eye.id} did not look: the session has not`));
