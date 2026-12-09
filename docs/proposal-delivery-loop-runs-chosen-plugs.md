@@ -82,7 +82,8 @@ Lời đáp thật, ở một repo đã chọn `ux-copy` ở ổ «chữ» và c
 - `chosen` xếp theo ổ rồi phích. Phích riêng của plugin và ổ chọn «không» không có ở đây. Mục lạ thì bộ đọc bỏ qua.
 - Repo không chọn phích ngoài nào: `chosen` rỗng, phần còn lại của lời đáp không đổi một byte. Công cụ cũ thì không có
   khoá `plugs`; hai trường hợp ấy phân biệt được.
-- Dòng phích đọc không được thì nằm ở `unread`, với dòng sổ và vì sao. Phần màn và mã thoát của lệnh giữ nghĩa cũ, nên
+- Dòng phích đọc không được, hay nêu một phích plugin không biết, thì nằm ở `unread`, với dòng sổ và vì sao; với phích
+  không biết, lời vì sao nói cổng vẫn đòi mỗi màn khai nó. Phần màn và mã thoát của lệnh giữ nghĩa cũ, nên
   khối S1 của kit vẫn điền được bảng trạng thái.
 - Lệnh chạy khi máy không có plugin: vai, tên gọi và gói của phích đi theo công cụ đã cài.
 - Bộ đọc của kit 3.6.0 chỉ kiểm ba khoá `screens`, `unknown` và `keys_not_found` (`so-man.cjs`, dòng 151 đến 165). Một
@@ -108,7 +109,9 @@ dòng ở sổ màn, với mỗi phích cổng sẽ đòi lời khai, và cặp 
 ]
 ```
 
-Repo không chọn phích ngoài nào: lời đáp như trước, không có khoá này.
+Repo không chọn phích ngoài nào: lời đáp như trước, không có khoá này. Nhánh không so được như cổng so (bản lấy nông, hay
+git không nói được): `plug_pairs` là `null` và `plug_pairs_problem` nói vì sao; kit không nên đọc `null` là «không cặp
+nào». Lệnh này không lấy thêm lịch sử; cổng thì có.
 
 ### Mắt ở lệnh soát màn
 
