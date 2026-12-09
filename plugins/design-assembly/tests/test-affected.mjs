@@ -477,9 +477,8 @@ test("help is help whatever else is asked, and a base is never read as a flag of
 });
 
 // ---- spec 0032, criterion 14: each screen this branch adds or changes, with each plug it owes ----
-// Red before the code (spec 0032, step 2); step 6 takes the mark off. The gate is the judge: the
+// Written red before the code (docs/trials/item-29-5-tests-red-run.txt). The gate is the judge: the
 // pairs the answer gives are the ones its verdict names, on the same branch.
-const STEP_6 = { todo: "spec 0032, step 6: the screen and plug pairs of the change" };
 const DECIDE = path.join(PLUGIN, "scripts/decide.mjs");
 const SHEET = { kind: "decision-sheet", blueprint: "design/blueprint.json", sources: "src" };
 const plugYaml = (socket, plug) =>
@@ -512,7 +511,6 @@ const branchAnswer = (dir) => {
 
 test(
   "spec 0032, criterion 14: the answer gives each screen of the branch with each plug the gate will ask it to declare, and which are declared",
-  STEP_6,
   () => {
     const dir = plugBranch(["content", "ux-copy"]);
     writeFileSync(path.join(dir, "design/screens.yaml"), FILES["design/screens.yaml"]);
@@ -555,7 +553,6 @@ test(
 
 test(
   "spec 0032, criterion 14: a repository that chose no plug from outside gets the answer it got before, byte for byte",
-  STEP_6,
   () => {
     const bare = plugBranch();
     const own = plugBranch(["design-review", "review"], ["content", "none"]);

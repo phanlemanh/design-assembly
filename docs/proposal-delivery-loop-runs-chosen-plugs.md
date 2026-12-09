@@ -1,6 +1,6 @@
 # Đề nghị gửi delivery-loop: vòng chạy phích ngoài mà chủ repo đã chọn
 
-Ngày 2026-12-08, **bản hai**. Trang này dành cho phiên làm việc của kho **delivery-loop** (kit nghiệm thu). Nó là tiêu
+Ngày 2026-12-08, **bản hai**; sửa ngày 2026-12-09 khi phần của plugin đã dựng (mục 29.5, plugin 0.137.0). Trang này dành cho phiên làm việc của kho **delivery-loop** (kit nghiệm thu). Nó là tiêu
 chí 11 của [đề bài 0032](../wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md), viết sớm hơn kế hoạch theo lời chủ repo:
 «Viết trang đề nghị cho kit ngay bây giờ».
 
@@ -29,31 +29,32 @@ Nguyên tắc của đề bài 0032 là **vòng không cần biết tên phích 
 yên: phích nào, vai gì, dựa vào dòng sổ nào, và câu để chép. Vòng chạy và phán: lượt soát của vòng này thấy gì, và điều ấy
 có chặn vòng không. Thêm một phích hay một vai mới thì không phải sửa kit.
 
-## Phần của plugin, và nó chưa dựng
+## Phần của plugin, đã dựng
 
-Việc phía kit dựa vào phần plugin của đề bài 0032. Phần ấy là mục 29.5 của kế hoạch ở kho này và **chưa dựng**; trên
-plugin 0.133.0 chưa có điều nào trong bảng.
+Việc phía kit dựa vào phần plugin của đề bài 0032. Phần ấy là mục 29.5 của kế hoạch ở kho này, **đã dựng** từ plugin
+0.134.0 tới 0.137.0. Lời đáp dưới đây chép từ lệnh thật, không phải mẫu viết tay.
 
-| Plugin sẽ có                                                                                          | Tiêu chí của đề bài 0032 |
-| ----------------------------------------------------------------------------------------------------- | ------------------------ |
-| Lời đáp `--json` của lệnh đọc màn thêm phần `plugs`, mỗi phích kèm một câu soạn sẵn                   | 10                       |
-| Lệnh nói nhánh chạm màn nào (`affected.mjs --json`) nêu từng cặp màn và phích cổng sẽ đòi lời khai    | 14                       |
-| Lệnh soát màn liệt kê ở `eyes` mọi mắt đã chọn, nhìn hay không; mắt không nhìn có mã lý do và một câu | 4, 5                     |
-| Mỗi mắt một tệp phát hiện; lời gọi khai là mảng đối số, có cả cho mắt không nhìn                      | 6, 7                     |
-| Cổng của repo đỏ khi một màn vừa đổi không khai mỗi mắt đã nhìn hay vì sao không                      | 9                        |
+| Plugin có                                                                                          | Tiêu chí của đề bài 0032 | Từ bản  |
+| -------------------------------------------------------------------------------------------------- | ------------------------ | ------- |
+| Lời đáp `--json` của lệnh đọc màn có phần `plugs`, mỗi phích kèm một câu soạn sẵn                  | 10                       | 0.137.0 |
+| Lệnh nói nhánh chạm màn nào (`affected.mjs --json`) nêu từng cặp màn và phích cổng sẽ đòi lời khai | 14                       | 0.137.0 |
+| Lệnh soát màn liệt kê ở `eyes` mọi mắt đã chọn, nhìn hay không; mắt không nhìn có mã lý do và câu  | 4, 5                     | 0.135.0 |
+| Mỗi mắt một tệp phát hiện; lời gọi khai là mảng đối số, có cả cho mắt không nhìn                   | 6, 7                     | 0.135.0 |
+| Cổng của repo đỏ khi một màn vừa đổi không khai mỗi mắt đã nhìn hay vì sao không                   | 9                        | 0.136.0 |
 
 Dòng cuối là phần «giữ». Cổng của plugin tới vòng qua lệnh kiểm của chính repo, và chỉ khi repo khai lệnh ấy với kit ở
 `feature_loop.suite_keys`. Khi ấy cổng chạy ngay trong lượt chấm, trên commit được chấm.
 
-### Phần `plugs`, bản phác thứ hai
+### Phần `plugs` của lệnh đọc màn
 
-Hình dưới đây vẫn là **bản phác, chưa là hợp đồng**. Tên khoá chốt lúc dựng mục 29.5 và sẽ nằm ở
-`plugins/design-assembly/references/contract.md`; trang này được sửa theo khi ấy.
+Lời đáp thật, ở một repo đã chọn `ux-copy` ở ổ «chữ» và có một dòng phích ở ổ «dựng màn» nêu một phích không có thật
+(`tools/design-assembly/screen-facts.mjs --json`, chỉ phần `plugs`):
 
 ```json
 {
-  "plugs_version": 1,
-  "plugs": [
+  "version": 1,
+  "review": { "plugin": "design-assembly", "command": "review" },
+  "chosen": [
     {
       "socket": "content",
       "plug": "ux-copy",
@@ -62,23 +63,68 @@ Hình dưới đây vẫn là **bản phác, chưa là hợp đồng**. Tên kho
       "call": "design:ux-copy",
       "provided_by": "design@knowledge-work-plugins",
       "row": "decision:plug-content",
-      "says": "(đúng câu trang luật của repo in cho phích này)"
+      "says": "At the content socket the owner chose ux-copy (`decision:plug-content`): when you write or change the words a person reads, use the skill `design:ux-copy`. After you build or change a screen, review it with the plugin's review command and hand the skill `design:ux-copy` its pictures and pack; then declare what it found, or why it did not look. Each screen's list says you used it, or why not, with one choice whose basis is `decision:plug-content`: the gate fails without it."
     }
   ],
-  "review": { "plugin": "design-assembly", "command": "review" }
+  "unread": [
+    {
+      "row": "decision:plug-screen-build",
+      "why": "no-such-plug is no plug from outside that this plugin knows at a builder's socket"
+    }
+  ]
 }
 ```
 
 Điều đã chắc:
 
-- Kit chép `says`. Kit không đổi vai thành lời, và không cần hiểu `acts_as`.
-- Phần ấy xếp theo ổ rồi phích. Mục lạ thì bộ đọc bỏ qua.
-- Repo không chọn phích ngoài nào thì `plugs` rỗng, và phần còn lại của lời đáp không đổi một byte. Công cụ cũ thì không
-  có khoá `plugs`; hai trường hợp ấy phân biệt được.
-- Dòng phích đọc không được thì lời đáp nói vì sao ở một khoá riêng. Phần màn và mã thoát của lệnh giữ nghĩa cũ, nên
+- Kit chép `says`: đó đúng là câu trang luật của repo in cho phích ấy, cùng một nguồn. Kit không đổi vai thành lời, và
+  không cần hiểu `acts_as`.
+- `chosen` xếp theo ổ rồi phích. Phích riêng của plugin và ổ chọn «không» không có ở đây. Mục lạ thì bộ đọc bỏ qua.
+- Repo không chọn phích ngoài nào: `chosen` rỗng, phần còn lại của lời đáp không đổi một byte. Công cụ cũ thì không có
+  khoá `plugs`; hai trường hợp ấy phân biệt được.
+- Dòng phích đọc không được thì nằm ở `unread`, với dòng sổ và vì sao. Phần màn và mã thoát của lệnh giữ nghĩa cũ, nên
   khối S1 của kit vẫn điền được bảng trạng thái.
+- Lệnh chạy khi máy không có plugin: vai, tên gọi và gói của phích đi theo công cụ đã cài.
 - Bộ đọc của kit 3.6.0 chỉ kiểm ba khoá `screens`, `unknown` và `keys_not_found` (`so-man.cjs`, dòng 151 đến 165). Một
   khoá mới ở tầng trên cùng không làm kit bản hiện tại đỏ, nên plugin ra trước kit được.
+- Hình được tả ở trang kiểm của plugin (`references/checks.md`, mục của lệnh đọc màn), không ở `contract.md`: lời đáp của
+  lệnh đọc màn xưa nay không nằm trong hợp đồng.
+
+### Cặp màn và phích ở lệnh nói nhánh chạm màn nào
+
+Ở repo đã chọn một phích ngoài ở ổ người dựng gặp, `affected.mjs --json` thêm `plug_pairs`: mỗi màn mà nhánh thêm hay đổi
+dòng ở sổ màn, với mỗi phích cổng sẽ đòi lời khai, và cặp nào đã khai. Lệnh đọc cặp ấy bằng đúng mã cổng dùng
+(`plug-pairs.mjs`), nên cặp chưa khai là cặp cổng sẽ nêu:
+
+```json
+"plug_pairs": [
+  {
+    "screen": "orders",
+    "socket": "content",
+    "plug": "ux-copy",
+    "row": "decision:plug-content",
+    "declared": false
+  }
+]
+```
+
+Repo không chọn phích ngoài nào: lời đáp như trước, không có khoá này.
+
+### Mắt ở lệnh soát màn
+
+Lệnh soát màn (`review --json`) trao ảnh và gói của màn cho mọi mắt đã chọn, ở ổ soát thiết kế và ổ trợ năng. Lời đáp có:
+
+- `eyes`: mỗi mắt với `id`, `socket`, `call`, `row`; mắt phiên không có skill thì `looked: false`, `reason`
+  (`session-lacks-skill`) và `says`; mắt được trao ảnh mà không trả phát hiện thì `reason` là `no-findings`; mắt đã nhìn
+  thì `looked: true` và số phát hiện.
+- `looked_at`: `commit` và `clean` (cây sạch hay bẩn) của bản đã nhìn.
+- `declare`: mỗi mắt một lời gọi khai, `{eye, socket, args}`, `args` là mảng đối số cho `decide`. Khai lại cùng danh
+  sách thì không ghi gì thêm.
+- Lệnh từ chối thì có `{"refused": {"code", "why"}}`, mã cố định: `wrong-call`, `no-screen-ledger`, `no-such-screen`,
+  `screen-not-built`, `findings-refused`, `no-build`, `screen-not-drawn`, `drawing-stopped`, `cannot-review`.
+
+Mỗi mắt trả phát hiện ở một tệp riêng (`review-findings.json`, rồi `review-findings-2.json`…), trao lại bằng `--findings`
+lặp lại. Tệp của một mắt không được trao ảnh bị từ chối với mã `findings-refused`.
 
 ## Việc phía kit
 
@@ -171,7 +217,7 @@ Bản một của trang này gợi ý tiền lệ đầu; bản hai không gợi
 ## Thứ tự
 
 1. Chủ repo duyệt bản sửa đề bài 0032 (quyết định 0193). Đã xong ngày 2026-12-08: «Duyệt, gộp khi xanh».
-2. Kho này dựng mục 29.5 (sau mục 29.1 của kế hoạch), chốt hình ở `contract.md` và sửa trang này theo.
+2. Kho này dựng mục 29.5 và sửa trang này theo lời đáp thật. Đã xong ngày 2026-12-09 (plugin 0.137.0).
 3. Lượt đo của tiêu chí 12, ở kho này, trên một bản sao của onehub-inventory có chọn `ux-copy` ở ổ chữ. Nó ghi: người
    dựng của vòng có nhận dòng phích không (kể cả người dựng chỉ sửa chữ), mắt có chạy không, phát hiện đi đâu, lệnh kiểm
    mà vòng chạy có chạy cổng của plugin không, tác tử của bước chấm có gọi được skill không, và một lượt soát tốn bao
@@ -191,8 +237,8 @@ Phiên của kit báo về kho này:
 - điều cần khác ở lời đáp thật, khi mục 29.5 đã dựng;
 - chỗ nào của trang này còn nói sai về kit.
 
-Điều kiện mở lại ở kho này: kit báo một trong ba điều trên, mục 29.5 chốt hình của `plugs`, hay lượt đo của tiêu chí 12
-cho thấy một chỗ hở mà trang này chưa nêu.
+Điều kiện mở lại ở kho này: kit báo một trong ba điều trên, hay lượt đo của tiêu chí 12 cho thấy một chỗ hở mà trang này
+chưa nêu.
 
 ## Kit đã nói gì, plugin nhận gì
 
@@ -221,9 +267,8 @@ sửa, việc 1 chưa nhận.
 
 ## Điều trang này chưa chắc
 
-- Hình của `plugs` vẫn là bản phác.
 - Kit được đọc ở một commit của bản 3.6.0. Kit đổi thì các chỗ nêu ở trên có thể đã dời.
-- Tệp phích ghi tên `ux-copy`, còn phiên liệt kê skill ấy là `design:ux-copy`. Lệnh soát màn so tên phiên đưa với tên
-  trong tệp phích, nên có thể nó không nhận ra skill dù phiên có. Kho này chưa kiểm; kiểm lúc dựng mục 29.5.
+- (Đã gỡ) Tên phiên gọi skill là `plugin:skill`, như `design:ux-copy`. Lệnh soát màn và câu soạn sẵn dùng đúng tên ấy
+  từ plugin 0.135.0.
 - Phiên của kit chưa kiểm ba điều, và lượt đo của tiêu chí 12 sẽ ghi: lệnh kiểm của onehub-inventory có chạy cổng của
   plugin không, tác tử của bước chấm có gọi được skill không, và giá token của một lượt soát.

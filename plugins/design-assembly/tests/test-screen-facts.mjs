@@ -58,7 +58,8 @@ const keysOf = (value) => Object.keys(value).sort();
 
 test("on this repository: each screen with its route, family, the states it must have and the actions with their roles", () => {
   const result = answer(ROOT);
-  assert.deepEqual(keysOf(result), ANSWER_KEYS);
+  // The plugs the owner chose came with spec 0032, beside the keys of spec 0013.
+  assert.deepEqual(keysOf(result), [...ANSWER_KEYS, "plugs"].sort());
   assert.equal(result.ledger, "design/screens");
   assert.equal(result.states_table, "design/states.json");
   assert.deepEqual(result.unknown, []);
@@ -292,8 +293,7 @@ test("the make step runs the command, and the tool's reference page says what it
 });
 
 // ---- spec 0032, criterion 10: the plugs the owner chose, in the answer the loop already reads ----
-// Red before the code (spec 0032, step 2); step 6 takes the mark off.
-const STEP_6 = { todo: "spec 0032, step 6: the plugs part of the screen facts" };
+// Written red before the code (docs/trials/item-29-5-tests-red-run.txt).
 const plugRow = (socket, plug) => [
   `  - id: plug-${socket}`,
   "    layer: governance",
@@ -312,7 +312,6 @@ const withLedger = (ledger) =>
 
 test(
   "spec 0032, criterion 10: the answer names each plug from outside the owner chose at a builder's socket, as the rules page says it",
-  STEP_6,
   async () => {
     const { builderPlugs } = await import("../scripts/builder-plugs.mjs");
     const dir = withLedger(
@@ -360,7 +359,6 @@ test(
 
 test(
   "spec 0032, criterion 10: the tool installed in a repository says the same with no plugin on the machine",
-  STEP_6,
   () => {
     const dir = withLedger(decisions(["content", "ux-copy"]));
     const tools = path.join(dir, "tools/design-assembly");
@@ -378,7 +376,6 @@ test(
 
 test(
   "spec 0032, criterion 10: a plug row that cannot be read is said apart, and the screens and the exit stay as they were",
-  STEP_6,
   () => {
     const plain = answer(withLedger(null));
     for (const plug of ["no-such-plug", "Not A Plug"]) {
@@ -397,7 +394,6 @@ test(
 
 test(
   "spec 0032, criterion 10: a repository that chose no plug from outside gets an empty part, and the rest of the answer byte for byte",
-  STEP_6,
   () => {
     const bare = facts(withLedger(null), "--json");
     const own = facts(
