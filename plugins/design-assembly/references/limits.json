@@ -3872,7 +3872,7 @@
       "opened": "2026-11-20",
       "where": ["spec", "d0072"],
       "status": "open",
-      "note": "No check holds what an eye says: the harvest sorts an eye's findings by what they rest on and cannot tell whether one is right, nor what the eye missed; the agent writes the findings file from what the reviewer skill said, so what it leaves out or adds is not seen; and where the session lists no reviewer skill no eye looks, and the review ends with the two measures alone."
+      "note": "Narrowed by item 29.5 (spec 0032, criterion 13): every eye the owner chose is handed the pictures, and the gate is red on a screen of the branch whose list does not say, resting on the plug's row, that each eye looked or why not; so the gate sees that a review was declared. It does not see that the declaration is true: the list is written by the builder from what the review said, and no check reads the findings against it. Nor does any check hold what an eye says: the harvest sorts an eye's findings by what they rest on and cannot tell whether one is right, nor what the eye missed; the agent writes each findings file from what the reviewer skill said, so what it leaves out or adds is not seen; and an eye the session has not does not look, the review saying so with its reason; where no eye was chosen and the session lists none, no eye looks at all."
     },
     {
       "id": "review-eye-and-measure-not-merged",

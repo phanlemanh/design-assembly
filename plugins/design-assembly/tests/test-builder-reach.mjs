@@ -61,7 +61,7 @@ test("criterion 1: a plug from outside chosen at a builder's socket is one line 
   const lines = page.split("\n").filter((line) => line.includes("frontend-design"));
   assert.equal(lines.length, 1, lines.join("\n"));
   assert.match(lines[0], /screen build/);
-  assert.match(lines[0], /skill `frontend-design`/);
+  assert.match(lines[0], /skill `frontend-design:frontend-design`/);
   assert.match(lines[0], /when you build or change a screen/);
   assert.match(lines[0], /decision:plug-screen-build/);
   // A second socket is a second line, with its own moment.
@@ -90,7 +90,7 @@ test("criterion 2: the rules slot of the brief lists the plug line, with its row
   const slot = JSON.parse(called.stdout).slots.find((one) => one.id === "rules");
   const line = (slot.answer ?? []).find((one) => one.says.includes("frontend-design"));
   assert.ok(line, JSON.stringify(slot, null, 2));
-  assert.match(line.says, /skill `frontend-design`/);
+  assert.match(line.says, /skill `frontend-design:frontend-design`/);
   assert.deepEqual(line.source, { file: "design/decisions.yaml", row: "plug-screen-build" });
 });
 
@@ -167,48 +167,49 @@ test("criterion 9: at the root of a workspace the rules page stands at the git r
 });
 
 // ---- spec 0032, criterion 8: a plug that is an eye asks for a review once the screen is built ----
-// Red before the code (spec 0032, step 2); step 5 takes the mark off.
-const STEP_5 = { todo: "spec 0032, step 5: the rules page and the gate know the eyes" };
+// Written red before the code (docs/trials/item-29-5-tests-red-run.txt).
 const CRITIC = plugRow("design-review", "design-critique");
 
-test(
-  "spec 0032, criterion 8: the line of a plug that is an eye says to review the screen once it is built and hand the eye the pictures",
-  STEP_5,
-  () => {
-    for (const [row, call] of [
-      [WORDS, "design:ux-copy"],
-      [CRITIC, "design:design-critique"],
-    ]) {
-      const [plug] = builderPlugs([row]);
-      assert.match(plug.says, new RegExp(`\`${call}\``), plug.says);
-      assert.match(plug.says, /after you build or change a screen, review it/i, plug.says);
-      const page = rulesPage({}, () => false, null, { plugs: builderPlugs([row]) });
-      const lines = page.split("\n").filter((line) => line.includes(call));
-      assert.equal(lines.length, 1, page);
-      assert.match(lines[0], /review it/i);
-    }
-    // A plug that only writes, as frontend-design does, asks for no review.
-    const [builder] = builderPlugs([OUTSIDE]);
-    assert.doesNotMatch(builder.says, /review it/i);
-    const page = rulesPage({}, () => false, null, { plugs: builderPlugs([OUTSIDE]) });
-    assert.doesNotMatch(page, /after you build or change a screen, review it/i);
-  },
-);
+test("spec 0032, criterion 8: the line of a plug that is an eye says to review the screen once it is built and hand the eye the pictures", () => {
+  for (const [row, call] of [
+    [WORDS, "design:ux-copy"],
+    [CRITIC, "design:design-critique"],
+  ]) {
+    const [plug] = builderPlugs([row]);
+    assert.match(plug.says, new RegExp(`\`${call}\``), plug.says);
+    assert.match(plug.says, /after you build or change a screen, review it/i, plug.says);
+    const page = rulesPage({}, () => false, null, { plugs: builderPlugs([row]) });
+    const lines = page.split("\n").filter((line) => line.includes(call));
+    assert.equal(lines.length, 1, page);
+    assert.match(lines[0], /review it/i);
+  }
+  // A plug that only writes, as frontend-design does, asks for no review.
+  const [builder] = builderPlugs([OUTSIDE]);
+  assert.doesNotMatch(builder.says, /review it/i);
+  const page = rulesPage({}, () => false, null, { plugs: builderPlugs([OUTSIDE]) });
+  assert.doesNotMatch(page, /after you build or change a screen, review it/i);
+});
 
-test(
-  "spec 0032, criterion 8: the rules slot of the brief carries the same sentence for an eye",
-  STEP_5,
-  () => {
-    const made = briefRepository({
-      "design/decisions.yaml": (text) => `${text}${yamlOf(WORDS).join("\n")}\n`,
-    });
-    removals.push(made.remove);
-    const called = run(BRIEF, BUILT, "--target", made.dir, "--json");
-    assert.ok([0, 1].includes(called.status), called.stderr);
-    const slot = JSON.parse(called.stdout).slots.find((one) => one.id === "rules");
-    const line = (slot.answer ?? []).find((one) => one.says.includes("ux-copy"));
-    assert.ok(line, JSON.stringify(slot, null, 2));
-    assert.equal(line.says, builderPlugs([WORDS])[0].says);
-    assert.match(line.says, /review it/i);
-  },
-);
+test("spec 0032, criterion 8: the rules slot of the brief carries the same sentence for an eye", () => {
+  const made = briefRepository({
+    "design/decisions.yaml": (text) => `${text}${yamlOf(WORDS).join("\n")}\n`,
+  });
+  removals.push(made.remove);
+  const called = run(BRIEF, BUILT, "--target", made.dir, "--json");
+  assert.ok([0, 1].includes(called.status), called.stderr);
+  const slot = JSON.parse(called.stdout).slots.find((one) => one.id === "rules");
+  const line = (slot.answer ?? []).find((one) => one.says.includes("ux-copy"));
+  assert.ok(line, JSON.stringify(slot, null, 2));
+  assert.equal(line.says, builderPlugs([WORDS])[0].says);
+  assert.match(line.says, /review it/i);
+});
+
+test("spec 0032, M5: the installed table of the plugs from outside holds what the plug files say, so the tools need no plugin", async () => {
+  const { OUTSIDE_PLUGS } =
+    await import("../templates/tools/design-assembly/plugs/outside-plugs.mjs");
+  const { outsideTableNow } = await import("../scripts/outside-table.mjs");
+  assert.deepEqual(OUTSIDE_PLUGS, outsideTableNow(), "run node scripts/outside-table.mjs --write");
+  // The eyes the gate and the sentence know are the plug files' eyes.
+  assert.deepEqual(OUTSIDE_PLUGS["ux-copy"].roles, { content: ["composer", "eye"] });
+  assert.equal(OUTSIDE_PLUGS["ux-copy"].call, "design:ux-copy");
+});
