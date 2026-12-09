@@ -43,7 +43,7 @@ import {
   saidOf,
   seenFindings,
 } from "./review-harvest.mjs";
-import { eyeDeclarations, eyesAfter, lookedAt } from "./review-eyes.mjs";
+import { eyeDeclarations, eyesAfter, lookedAt, namesEye, NO_FINDINGS } from "./review-eyes.mjs";
 import { factsOf, PACK_FILE, packOf } from "./review-pack.mjs";
 import { eyeLimit, recordOf } from "./review-record.mjs";
 import { drawScreen, SHOTS_FOLDER } from "./review-shots.mjs";
@@ -93,10 +93,13 @@ function eyeOf(reads) {
 }
 
 // The findings files given, each read for the eyes handed the pictures: one file for each eye, and
-// a second file of the same eye is refused.
+// a second file of the same eye, by whichever of its names, is refused.
 function readAll(findings, facts, eyes) {
   const reads = findings.map(({ text, file }) => readFindings(text, facts, { file, eyes }));
-  const twice = reads.find((read, index) => reads.findIndex((o) => o.eye === read.eye) !== index);
+  const idOf = (read) => eyes.find((eye) => namesEye(eye, read.eye))?.id ?? read.eye;
+  const twice = reads.find(
+    (read, index) => reads.findIndex((other) => idOf(other) === idOf(read)) !== index,
+  );
   if (twice) {
     throw new Refusal(
       `${twice.eye} has two findings files: give each eye one. Nothing was harvested`,
@@ -111,10 +114,12 @@ function readAll(findings, facts, eyes) {
 export function eyePart(target, screen, { eyes, reads, findings, harvest }) {
   const after = eyesAfter(eyes, reads, findings, harvest);
   const at = lookedAt(target);
+  // Before any findings come back the eyes are about to look: no call declares that they did not.
+  const declared = reads.length === 0 ? after.filter((eye) => eye.reason !== NO_FINDINGS) : after;
   return {
     eyes: after,
     looked_at: at,
-    declare: eyeDeclarations({ screen, eyes: after, looked_at: at }),
+    declare: eyeDeclarations({ screen, eyes: declared, looked_at: at }),
   };
 }
 
@@ -393,11 +398,16 @@ async function main(args) {
   try {
     await reviewCall(args);
   } catch (error) {
-    // Anything else thrown is a repository that cannot be read, as start() says it.
+    // Anything else thrown is a repository that cannot be read, as start() says it; a refusal of
+    // the owner's signature keeps its words, and an error names its kind.
     const refusal =
       error instanceof Refusal
         ? error
-        : new Refusal(`this repository cannot be read: ${String(error?.message).split("\n")[0]}`);
+        : error?.name === "SignRefusal"
+          ? new Refusal(error.message)
+          : new Refusal(
+              `this repository cannot be read: ${error?.name ?? "Error"}: ${String(error?.message).split("\n")[0]}`,
+            );
     refusedFor(json, refusal);
   }
 }

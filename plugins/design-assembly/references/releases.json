@@ -887,14 +887,16 @@
     {
       "version": "0.134.0",
       "templates": "a4f080dd1d45f7f3787243bf9a10318cc74f1011",
-      "scripts": "1104d74f3228ae3dd0dbd93b17e88fdb63d806bc",
-      "tool": "f663d1edd9709799b6e1147d7e641f2d55bc0206"
+      "scripts": "562652e1cdf0e1476dd4e345147fa6854cee8b8c",
+      "tool": "f663d1edd9709799b6e1147d7e641f2d55bc0206",
+      "note": "Item 29.5, step 3 of spec 0032: a plug file names the role it plays at each socket it fills (roles: source, composer, eye); a file that names none reads as before, a skill at the design review socket an eye and any other plug a composer. The board of plugs gives the roles of each candidate in its answer for a machine, and a role it does not know, or one at a socket the file does not fill, names the file and stops the board. A plug file for the acceptance kit's ux-ui-craft, at the screen build socket, not measured. Scripts, references and skills only: the tool a repository copies and the contract are as in 0.133.0."
     },
     {
       "version": "0.135.0",
       "templates": "a4f080dd1d45f7f3787243bf9a10318cc74f1011",
-      "scripts": "a072f76134c0fb9cff2d6cc77ca601d7743a468b",
-      "tool": "f663d1edd9709799b6e1147d7e641f2d55bc0206"
+      "scripts": "721bcd32c32a30d5769a3cf43b5ab2b24586d56d",
+      "tool": "f663d1edd9709799b6e1147d7e641f2d55bc0206",
+      "note": "Item 29.5, step 4 of spec 0032: the review hands the pictures and the pack of a screen to every eye the owner chose at a socket a builder meets (the content socket, the design review socket, the accessibility socket), not to the plugin's own eye alone. Its answer names each eye with its socket, the name a session calls it by and its row; an eye the session does not list is said as not looked, with why, and the review goes on. Each eye's findings come in their own file (review-findings.json, then review-findings-2.json and on), each read against the eyes handed the pictures; a file from an eye not handed them is refused. The answer gives the declare call for each eye, decide --chosen --screen with a choice resting on the eye's row, and declaring again a list this branch already added writes nothing. Every refusal of the review has a code in its answer for a machine (wrong-call, no-screen-ledger, no-such-screen, screen-not-built, findings-refused, no-build, screen-not-drawn, drawing-stopped, cannot-review). Scripts and skills only: the tool a repository copies and the contract are as in 0.134.0."
     },
     {
       "version": "0.136.0",

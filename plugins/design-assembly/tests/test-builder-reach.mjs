@@ -178,6 +178,7 @@ test("spec 0032, criterion 8: the line of a plug that is an eye says to review t
     const [plug] = builderPlugs([row]);
     assert.match(plug.says, new RegExp(`\`${call}\``), plug.says);
     assert.match(plug.says, /after you build or change a screen, review it/i, plug.says);
+    assert.match(plug.says, /pictures/i, plug.says);
     const page = rulesPage({}, () => false, null, { plugs: builderPlugs([row]) });
     const lines = page.split("\n").filter((line) => line.includes(call));
     assert.equal(lines.length, 1, page);
