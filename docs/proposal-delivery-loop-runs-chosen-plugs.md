@@ -1,6 +1,7 @@
 # Đề nghị gửi delivery-loop: vòng chạy phích ngoài mà chủ repo đã chọn
 
-Ngày 2026-12-08, **bản hai**; sửa ngày 2026-12-09 khi phần của plugin đã dựng (mục 29.5, plugin 0.137.0). Trang này dành cho phiên làm việc của kho **delivery-loop** (kit nghiệm thu). Nó là tiêu
+Ngày 2026-12-08, **bản hai**; sửa ngày 2026-12-09 khi phần của plugin đã dựng (mục 29.5, plugin 0.137.0), và ngày
+2026-12-10 khi lượt đo của tiêu chí 12 có số cho bảy trên tám điều (điều về tác tử chấm còn chờ bước chấm của vòng). Trang này dành cho phiên làm việc của kho **delivery-loop** (kit nghiệm thu). Nó là tiêu
 chí 11 của [đề bài 0032](../wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md), viết sớm hơn kế hoạch theo lời chủ repo:
 «Viết trang đề nghị cho kit ngay bây giờ».
 
@@ -136,7 +137,7 @@ phải mẫu viết tay cho một hình chưa có mã sinh ra. Các bài kiểm 
 
 Ba việc giữ số của bản một, để khớp với lời đáp của phiên kit.
 
-### Việc 1. Trao dòng phích cho người dựng của vòng: chờ lượt đo
+### Việc 1. Trao dòng phích cho người dựng của vòng: đã có số đo
 
 Bản một đề nghị kit chép dòng phích vào thứ người dựng đọc trước khi dựng. Phiên của kit đo ở onehub-inventory: 14 trên
 14 tác tử con có chạm tệp giao diện đã được trao trang luật của repo (`.claude/rules/design-assembly.md`) trước lần ghi
@@ -148,7 +149,21 @@ Hai chỗ trang luật chưa tới, để lượt đo của tiêu chí 12 quyế
 - Bước thiết kế (S1) và kế hoạch (S2) viết trước khi tác tử nào chạm một tệp giao diện.
 - Người dựng chỉ sửa chữ ở tệp trang luật không khớp, như một tệp nhãn. Đây đúng là ổ «chữ».
 
-Nếu sau lượt đo kit nhận việc này: chỗ nhỏ nhất là `so-man.cjs --dien` in thêm một khối vào mục Đặc tả UX, chép `says`
+**Lượt đo nói gì** ([trang lượt đo](trials/item-29-5-a-chosen-plug-in-the-loop.md), một vòng, hai màn, bản sao của
+onehub-inventory có chọn `ux-copy` ở ổ «chữ», đề giao không nhắc phích):
+
+- Không có việc này, người dựng của vòng vẫn nhận câu của phích: từ trang luật, nạp khi nó chạm tệp giao diện đầu tiên
+  ngay ở bước thiết kế (S1-D, bản mẫu), và từ tờ đề bài của plugin mà nó tự chạy. Nó gọi `design:ux-copy` ở cả hai vai
+  và khai ở danh sách của cả hai màn.
+- Trang luật tới sau lần ghi đầu 14 giây, vì nó được nạp theo đường dẫn. Bản mẫu được viết chữ một lần rồi mới sửa theo
+  skill; ở bước dựng (S3) câu ấy đã có từ đầu.
+- Cổng của repo bắt được lúc lời khai còn thiếu: `make design-assembly` đỏ ở cả hai màn cho tới khi người dựng khai.
+- Chỗ hở thứ hai ở dưới (người dựng chỉ sửa chữ) **chưa đo được**: lượt này không có người dựng nào như vậy.
+
+Máy ở kho này đọc số ấy như sau: với người dựng có dựng màn, việc 1 chưa cần; với người dựng chỉ sửa chữ thì chưa có
+số. Quyết vẫn là lời chủ repo ở kho của kit.
+
+Nếu kit vẫn nhận việc này: chỗ nhỏ nhất là `so-man.cjs --dien` in thêm một khối vào mục Đặc tả UX, chép `says`
 của từng phích. Người dựng song song chỉ đọc đoạn kế hoạch của mình, nên muốn câu ấy tới họ thì kế hoạch phải mang nó.
 
 ### Việc 2. Một tác tử mới chạy mắt, trước commit được chấm
@@ -168,6 +183,14 @@ sàn thiết kế đã có ở đó:
 
 Vì sao ở cuối S3 mà không ở S4: ở kit, tệp đổi giữa lượt chấm thì lượt ấy bị bỏ và phải chấm lại; và cổng của plugin
 chạy trong lượt chấm, nên lời khai sinh ra lúc ấy làm lượt chấm đỏ.
+
+**Điều lượt đo thấy, kit cần biết trước khi dựng việc này.** Ở kho có màn sau đăng nhập và không có `src/screens.ts`
+(onehub-inventory là kho như vậy), lệnh soát màn mở đường của màn khi chưa ai đăng nhập và vẽ **trang đăng nhập** dưới
+tên màn. Lời đáp không nói điều ấy: lệnh thoát 1, `eyes` nêu mắt với lý do `no-findings`. Một tác tử mới chạy bước 2 sẽ
+trao ảnh trang đăng nhập cho mắt. Trong lượt đo, người dựng mở ảnh ra mới thấy, rồi lấy ảnh từ bộ kiểm trình duyệt có
+đăng nhập của kho; phát hiện của mắt vì thế không qua lệnh soát màn, và lời gọi khai soạn sẵn không được dùng. Chỗ hở
+này nằm ở plugin, ghi ở sổ giới hạn (`review-draws-the-sign-in-page-under-the-screens-name`). Cho tới khi nó đóng, việc
+2 không chạy được ở kho ấy.
 
 Vì sao một tác tử mới: cổng chỉ thấy lượt soát có được khai, không thấy lời khai có thật. Người nhìn không phải người
 dựng thì lời khai đáng tin hơn lời người dựng tự khai.
@@ -224,7 +247,9 @@ Bản một của trang này gợi ý tiền lệ đầu; bản hai không gợi
 3. Lượt đo của tiêu chí 12, ở kho này, trên một bản sao của onehub-inventory có chọn `ux-copy` ở ổ chữ. Nó ghi: người
    dựng của vòng có nhận dòng phích không (kể cả người dựng chỉ sửa chữ), mắt có chạy không, phát hiện đi đâu, lệnh kiểm
    mà vòng chạy có chạy cổng của plugin không, tác tử của bước chấm có gọi được skill không, và một lượt soát tốn bao
-   nhiêu token.
+   nhiêu token. Đã chạy ngày 2026-12-09 và có số cho bảy điều
+   ([trang lượt đo](trials/item-29-5-a-chosen-plug-in-the-loop.md)); điều về tác tử của bước chấm chờ bước chấm của
+   vòng, và người dựng chỉ sửa chữ chưa đo được.
 4. Chủ repo quyết ở kho của kit: nhận việc 2 và 3 không, mắt đã chọn mà không nhìn thì có chặn không, và việc 1 có cần
    không. Kit chép lời đáp thật làm mẫu thử rồi dựng.
 
@@ -273,5 +298,10 @@ sửa, việc 1 chưa nhận.
 - Kit được đọc ở một commit của bản 3.6.0. Kit đổi thì các chỗ nêu ở trên có thể đã dời.
 - (Đã gỡ) Tên phiên gọi skill là `plugin:skill`, như `design:ux-copy`. Lệnh soát màn và câu soạn sẵn dùng đúng tên ấy
   từ plugin 0.135.0.
-- Phiên của kit chưa kiểm ba điều, và lượt đo của tiêu chí 12 sẽ ghi: lệnh kiểm của onehub-inventory có chạy cổng của
-  plugin không, tác tử của bước chấm có gọi được skill không, và giá token của một lượt soát.
+- Ba điều phiên của kit chưa kiểm, sau lượt đo của tiêu chí 12:
+  - lệnh kiểm của onehub-inventory có chạy cổng của plugin: **có**. `/verify` của kho chạy `make check`, có bước
+    `design-assembly`; tệp đầu vào của lượt chấm cũng nêu `make check`;
+  - tác tử của bước chấm có gọi được skill: **chưa đo**, chờ bước chấm của vòng. Đọc từ tệp của kit 3.6.0: trong ba loại
+    tác tử chấm, chỉ `cham-ui` có công cụ gọi skill;
+  - giá token của một lượt soát: mắt chạy trong phiên của người dựng, 11 lần gọi mô hình, 9 713 token viết ra và 24 440
+    token mới cho mười ảnh của hai màn. Giá của một tác tử mới như việc 2 đề nghị **chưa đo**.

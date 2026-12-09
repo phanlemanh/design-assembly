@@ -3884,7 +3884,7 @@
       "opened": "2026-12-09",
       "where": ["scripts/apply.mjs, rulesPaths", "spec 0032, M12"],
       "status": "open",
-      "note": "The rules page reaches a builder through the paths it names: the folders of the screens and their code. A builder that only edits the words a person reads in a file outside them, such as a file of labels, is not shown the page, so the sentence of a plug chosen at the content socket does not reach it before it writes. The gate still asks each screen the branch changes to declare the plug. Criterion 12 of spec 0032 measures whether it matters."
+      "note": "The rules page reaches a builder through the paths it names: the folders of the screens and their code. A builder that only edits the words a person reads in a file outside them, such as a file of labels, is not shown the page, so the sentence of a plug chosen at the content socket does not reach it before it writes. The gate still asks each screen the branch changes to declare the plug. The run of criterion 12 of spec 0032 had no builder that only edits words, so it gave no number for this (d0194)."
     },
     {
       "id": "review-eye-and-measure-not-merged",
@@ -9149,6 +9149,18 @@
       "where": ["d0161"],
       "status": "open",
       "note": "The review measures a text its own box cuts off, not a text another box is drawn over: on the sample app at 320 pixels the sticky column of row actions covers the status column, the heading reads «Tìn» and the badges «Đa» and «Qu», and neither the review nor axe says so; an eye that reads the copy saw it.",
+      "slice": "reports-say-what-is-true"
+    },
+    {
+      "id": "review-draws-the-sign-in-page-under-the-screens-name",
+      "area": "review",
+      "kind": "wrong-signal",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-10",
+      "where": ["d0194", "docs/trials/item-29-5-a-chosen-plug-in-the-loop.md"],
+      "status": "open",
+      "note": "The review draws a screen by opening its route with nobody signed in, and it has no way to sign in. Where the application sends that visit to its sign-in page, the review draws the sign-in page, names the pictures as the screen's first state, measures them and hands them to every eye, and nothing in its answer says the page drawn is not the screen. Seen by d0194, in the run of criterion 12 of spec 0032 on a copy of a product repository whose screens stand behind sign-in and that keeps no `src/screens.ts`: the eight pictures of the screen imports were the sign-in page, the eye's row said only that it gave no findings back, and the builder saw it by opening a picture. The eye then looked at pictures from the repository's own signed-in browser tests, so its findings went through no harvest and the declaration the review prepares was not used.",
       "slice": "reports-say-what-is-true"
     }
   ]

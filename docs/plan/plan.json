@@ -1569,6 +1569,13 @@
   "parked": [
     {
       "on": "2026-12-10",
+      "what": "Bài kiểm «a floor copy never takes a port that something on the machine already serves on» (tools/scoreboard_case_copies_test.mjs) tự mở cổng cố định 41730 để giả một lượt khác đang giữ cổng; khi cổng ấy đã có thứ khác giữ thì bài kiểm đỏ mà mã không sai. Phiên dựng mục 29.5 ghi rằng nó chập chờn trên CI khi cổng bận; phiên đóng mục chưa thấy lại ở ba lượt CI đỏ gần nhất, nên chưa kiểm lại. Hướng sửa: bài kiểm xin một cổng trống rồi đưa cổng ấy cho công cụ làm cổng đầu, thay vì số cố định.",
+      "stage": 30,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 29: bài kiểm thuộc công cụ bảng điểm, không thuộc đề bài 0032, 0033 hay 0034, và chạy lại thì xanh. Đề nghị gác ở giai đoạn 30. Mở lại khi giai đoạn 30 mở, hay sớm hơn nếu nó đỏ lần nữa trên CI.",
+      "group": "small"
+    },
+    {
+      "on": "2026-12-10",
       "what": "Ở một repo nhận plugin bằng adopt ở bản 0.138.0, lệnh init --starter --check --finish viết luật repo-declares và cổng đỏ, đòi một mục ghi chú phát hành. Người dựng bài kiểm đỏ của đề bài 0034 thấy khi dựng repo mẫu cho bài nâng bản (tiêu chí 9), rồi dùng upgrade.mjs như bài hồi quy của tiêu chí 16; chưa ai kiểm lại, chưa biết có từ trước 0.138.0 hay không.",
       "stage": 30,
       "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 29: đề bài 0034 không dựng lối init --starter, và bài nâng bản đi bằng upgrade.mjs. Đề nghị gác ở giai đoạn 30. Mở lại khi giai đoạn 30 mở, hay sớm hơn nếu một repo thật đi lối ấy và cổng đỏ.",
