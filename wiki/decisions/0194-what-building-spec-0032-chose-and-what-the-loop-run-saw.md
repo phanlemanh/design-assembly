@@ -14,8 +14,10 @@ sources:
   - plugins/design-assembly/templates/tools/design-assembly/plug-pairs.mjs
   - plugins/design-assembly/tests/test-builder-reach.mjs
   - plugins/design-assembly/references/limits.json
+  - plugins/design-assembly/references/checks.md
   - "PR 323, 324, 326, 327 và 329: bước 2 đến 6 của đề bài 0032, plugin 0.134.0 tới 0.137.0"
   - "bản sao ~/dev/inventory-plug-run của onehub-inventory (gốc 4682a2be, nhánh trial/plug-run, commit cuối b6c9042f), hồ sơ _acceptance/lich-su-nhap-tep/ của nó, và bản ghi của phiên đo ngày 2026-12-09; cả ba nằm ngoài kho này"
+  - "chủ repo, 2026-12-10: «Để như hiện nay», đáp câu «Thêm vào references/contract.md các dòng tả hình của plugs, lời đáp plug_pairs của affected.mjs và lời đáp của lệnh soát màn, hay để hợp đồng như hiện nay?»"
   - "chủ repo, 2026-12-09: «Dựng mục 29.5»; «Đồng ý», đáp câu về lượt đo trên bản sao của onehub-inventory với cặp màn «Lịch sử nhập tệp» và «Chi tiết một lần nhập»"
 ---
 
@@ -34,8 +36,9 @@ Máy chọn lúc dựng rồi khai ở đây, chủ repo gạch được từng 
 - danh sách chủ repo đã phán thì không bao giờ được giữ làm «đã khai» (điều 3);
 - dòng giới hạn mới về trang đăng nhập mang hướng «sửa», ở lát «báo cáo nói đúng sự thật» (điều 4).
 
-Một câu chờ chủ repo, hỏi một lần trước khi gộp: thêm vào `references/contract.md` các dòng tả hình của `plugs`, lời đáp
-`plug_pairs` của `affected.mjs` và lời đáp của lệnh soát màn, hay để hợp đồng như hiện nay.
+**Hợp đồng giữ nguyên, theo lời chủ repo.** Ngày 2026-12-10 chủ repo đáp «Để như hiện nay» cho câu «Thêm vào
+`references/contract.md` các dòng tả hình của `plugs`, lời đáp `plug_pairs` của `affected.mjs` và lời đáp của lệnh soát
+màn, hay để hợp đồng như hiện nay?» (điều 5 ở dưới).
 
 ## Context
 
@@ -77,6 +80,11 @@ thì nhận «đã khai rồi», không ghi gì, và cổng đỏ mãi.
 của màn khi chưa ai đăng nhập và vẽ trang đăng nhập dưới tên màn; lời đáp không nói điều ấy. Dòng mới:
 `review-draws-the-sign-in-page-under-the-screens-name`, loại báo sai, mức vừa, hướng «sửa», lát «báo cáo nói đúng sự
 thật». Số đo đầy đủ ở [trang lượt đo](../../docs/trials/item-29-5-a-chosen-plug-in-the-loop.md).
+
+**5. Hợp đồng không thêm dòng nào cho đề bài 0032.** Quyết định 0193 để mọi dòng đổi của `references/contract.md` cho
+lời chủ repo lúc dựng. Lời ấy là «Để như hiện nay». Hình của `plugs`, lời đáp `plug_pairs` và lời đáp của lệnh soát màn
+tiếp tục được tả ở `references/checks.md`, nơi lời đáp của lệnh đọc màn xưa nay vẫn nằm. Mở lại khi kit dựng trên các lời
+đáp ấy và cần chúng đứng yên như một hợp đồng, hay khi chủ repo nói khác.
 
 Lượt đo cũng cho thấy: không cần việc nào phía kit, người dựng của vòng vẫn nhận câu của phích từ trang luật và tờ đề
 bài, gọi `design:ux-copy` ở cả hai vai, và khai ở danh sách của cả hai màn; cổng của repo đỏ cho tới khi có lời khai.
