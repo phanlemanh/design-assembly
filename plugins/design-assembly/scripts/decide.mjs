@@ -116,7 +116,7 @@ import { proposalAnswers, proposalLines, proposalsPart, proposeOf } from "./prop
 import { status } from "./status.mjs";
 import { TOOL_COPY, VERSION } from "./stamp.mjs";
 import { toolHome, toolPredates, upgradeFirst } from "./tool-knows.mjs";
-import { listLines, listsPart, markQuiet, READING, verdictsOf } from "./verdict.mjs";
+import { listLines, listsPart, markQuiet, READING, ruledBy, verdictsOf } from "./verdict.mjs";
 
 // What this command says to a person keeps the codes of the plugin's limits with the machine.
 const finish = speaking(finishText);
@@ -667,9 +667,7 @@ const isRuleFile = (file) =>
 // ledger answered, a judgment or a row of the structure ledger from a verdict.
 function answersEntry({ moved, verdicts = [] }, { by, on, files }) {
   const answered = moved.map((item) => `${item.id} ${SAID[item.answer]}`);
-  const judged = verdicts
-    .filter((item) => item.verdict === "not-taken")
-    .map((item) => `${item.id} not taken${item.said ? `: «${item.said}»` : ""}`);
+  const judged = ruledBy(verdicts);
   return {
     on,
     title: judged.length > 0 ? "rules from the owner's verdicts" : "answers on the decision sheet",

@@ -140,12 +140,15 @@ chosen-orders-2 reading {"changed": [2], "structure": {"task": "view", "surface"
 
 - `ID nhận[: WORDS]` (or `taken`, `keep`): the screen is taken. Every choice shown is `agreed`; a
   quiet one takes no verdict. Words after «:» or «,» are kept as said; «nhận» before any other word
-  («nhận xét: …») is no verdict, and the file is refused.
+  («nhận xét: …») is no verdict, and the file is refused. Where the words ask for a change («nhận,
+  nhưng …»), add a reading: they become a row as with «chưa nhận», and the choices they touch are
+  `changed`.
 - `ID chưa nhận: WORDS` (or `not-taken`, `refuse`): not taken. The words are the owner's, as said,
   and are needed: with none the file is refused.
-- `ID reading JSON`: with «chưa nhận» only, and needed with it. It is your reading of the owner's
-  words, not theirs: `changed` lists the numbers of the choices the words touch (`[]` where none;
-  every other choice is `no-verdict`), and the row they become, one of two:
+- `ID reading JSON`: needed with «chưa nhận», and taken with «nhận: WORDS». It is your reading of
+  the owner's words, not theirs: `changed` lists the numbers of the choices the words touch (`[]`
+  where none); with «chưa nhận», `kept` lists those the words praise («thích màu status của A»),
+  each then `agreed` (every other choice is `no-verdict`); and the row they become, one of two:
   - words about the structure (surface, mode, template, after saving, how it saves, entry):
     `"structure": {"task": TASK, ...cells}`, the task one of view, create, edit, remove, attach. The
     repository's row for every entity of that task is copied whole and only the cells you name
@@ -155,6 +158,9 @@ chosen-orders-2 reading {"changed": [2], "structure": {"task": "view", "surface"
     `design/decisions.yaml`, its source the list, its note `answered by NAME on DATE: «WORDS»`.
     Do not ask the owner to confirm your reading: the next build declares it (kind `reading`) and
     their next verdict corrects it.
+
+  With `kept`, a second judgment is written too, `<list id>-kept`, the same source and words, its
+  note ending `kept:` and what each choice praised says.
 
 Then run it twice:
 
@@ -183,8 +189,9 @@ What it writes:
   person said something, `by` and `on`. The row stays. Kept as one file per question, only the
   answered questions' own files are written.
 - **A list of what was chosen alone:** it gains `verdict`, `said`, `by` and `on`, and each choice
-  its own `verdict`. Not taken, the row of the reading is written too, in the structure ledger or
-  the decisions ledger. No row is ever written without the owner's words.
+  its own `verdict`. With a reading, its row is written too, in the structure ledger or the
+  decisions ledger, and the row of praise where it has `kept`. No row is ever written without the
+  owner's words.
 - **A line of the record of escapes:** its last cell ends with `` `accepted:DATE` «WORDS» ``, the
   owner's words; an acceptance it carried gives way. An acceptance with no words, or a refusal, is
   refused: the line stays open until a check or a decision closes it.
@@ -209,8 +216,8 @@ key already on the main branch. The signed layer needs `ssh-keygen` of OpenSSH 8
 
 One answer that cannot be taken refuses the whole file: an id the sheet does not have, a
 permission, a call with no row, a question answered before, a line with no answer, a list already
-given its verdict, «chưa nhận» with no words or no reading, a reading with «nhận», a reading a
-ledger cannot take. Nothing is written; fix the file with the person and run again. A recorded
+given its verdict, «chưa nhận» with no words or no reading, a reading with «nhận» and no words,
+`kept` with «nhận», a reading a ledger cannot take. Nothing is written; fix the file with the person and run again. A recorded
 answer or verdict is not changed by this command; a row written from a verdict is replaced only by
 a later verdict.
 
