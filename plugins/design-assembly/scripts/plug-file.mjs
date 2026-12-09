@@ -50,9 +50,10 @@ export function rolesOf(plug, socket) {
   return socket === EYES_BEFORE_ROLES && plug?.kind === "skill" ? ["eye"] : ["composer"];
 }
 
-// What a plug file's roles say wrongly, one line each, naming the file: they are given for each
-// socket the plug fills, each socket a list of known roles, each once; and only a skill is an eye,
-// since the review hands its pictures to a skill.
+// What a plug file's roles say wrongly, one line each, naming the file: each socket they name is
+// one the plug fills, with a list of known roles, each once; and only a skill is an eye, since the
+// review hands its pictures to a skill. A socket the plug fills and the roles leave out plays the
+// role read before files named any (rolesOf).
 export function rolesProblems(plug, where) {
   if (plug.roles === undefined) return [];
   if (!isObject(plug.roles)) return [`${where}: roles names, for each socket, the roles it plays`];
@@ -128,9 +129,9 @@ export function outsideTable(plugs, sockets) {
 // The text of the installed table.
 export function outsideTableText(table) {
   return [
-    "// Derived from references/plugs of the plugin by scripts/plug-file.mjs (spec 0032, M5): what the",
-    "// installed tools need of each plug from outside that fills a socket a builder meets. Do not edit:",
-    "// a test of the plugin holds it equal to the plug files.",
+    "// Derived from references/plugs of the plugin, written by scripts/outside-table.mjs --write",
+    "// (spec 0032, M5): what the installed tools need of each plug from outside that fills a socket a",
+    "// builder meets. Do not edit: a test of the plugin holds it equal to the plug files.",
     `export const OUTSIDE_PLUGS = ${JSON.stringify(table, null, 2)};`,
     "",
   ].join("\n");

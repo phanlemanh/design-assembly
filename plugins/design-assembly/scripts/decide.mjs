@@ -2362,7 +2362,7 @@ function main(args) {
   if (choosing) {
     const newer = newerLedgers(root);
     if (newer.length > 0) throw new Refusal(`${newer.join("; ")}. Nothing was written`);
-    const made = keptList(state, chosenCall(root, state, call), sheetOf);
+    const made = keptList(root, state, chosenCall(root, state, call), sheetOf);
     olderGate(root, "list");
     const written = writeFiles(root, made.files, dryRun);
     const after = narrow(made.after, only);

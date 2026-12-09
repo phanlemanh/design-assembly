@@ -1,6 +1,6 @@
-// Derived from references/plugs of the plugin by scripts/plug-file.mjs (spec 0032, M5): what the
-// installed tools need of each plug from outside that fills a socket a builder meets. Do not edit:
-// a test of the plugin holds it equal to the plug files.
+// Derived from references/plugs of the plugin, written by scripts/outside-table.mjs --write
+// (spec 0032, M5): what the installed tools need of each plug from outside that fills a socket a
+// builder meets. Do not edit: a test of the plugin holds it equal to the plug files.
 export const OUTSIDE_PLUGS = {
   "accessibility-review": {
     kind: "skill",

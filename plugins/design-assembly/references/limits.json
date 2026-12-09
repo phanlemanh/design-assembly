@@ -3875,6 +3875,17 @@
       "note": "Narrowed by item 29.5 (spec 0032, criterion 13): every eye the owner chose is handed the pictures, and the gate is red on a screen of the branch whose list does not say, resting on the plug's row, that each eye looked or why not; so the gate sees that a review was declared. It does not see that the declaration is true: the list is written by the builder from what the review said, and no check reads the findings against it. Nor does any check hold what an eye says: the harvest sorts an eye's findings by what they rest on and cannot tell whether one is right, nor what the eye missed; the agent writes each findings file from what the reviewer skill said, so what it leaves out or adds is not seen; and an eye the session has not does not look, the review saying so with its reason; where no eye was chosen and the session lists none, no eye looks at all."
     },
     {
+      "id": "rules-page-misses-words-only-builder",
+      "area": "rules",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-09",
+      "where": ["scripts/apply.mjs, rulesPaths", "spec 0032, M12"],
+      "status": "open",
+      "note": "The rules page reaches a builder through the paths it names: the folders of the screens and their code. A builder that only edits the words a person reads in a file outside them, such as a file of labels, is not shown the page, so the sentence of a plug chosen at the content socket does not reach it before it writes. The gate still asks each screen the branch changes to declare the plug. Criterion 12 of spec 0032 measures whether it matters."
+    },
+    {
       "id": "review-eye-and-measure-not-merged",
       "area": "review",
       "kind": "wrong-signal",

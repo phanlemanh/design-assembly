@@ -558,6 +558,9 @@ test("spec 0032, criterion 5: an eye the session lacks is still listed, with a f
   const critic = eyeOf(eyes, "design-critique");
   assert.ok(critic, JSON.stringify(eyes));
   assert.notEqual(critic.reason, "session-lacks-skill");
+  assert.notEqual(critic.looked, false);
+  assert.equal(critic.socket, "design-review");
+  assert.equal(critic.call, "design:design-critique");
 });
 
 test("spec 0032, criterion 5: a review that ends with 2 says why with a fixed code, for a machine", () => {
@@ -703,10 +706,62 @@ test("spec 0032, criterion 6: two eyes, two findings files: the record names bot
   assert.ok("commit" in result.looked_at);
   const record = readFileSync(path.join(into, "out", "design-review.html"), "utf8");
   for (const id of ["ux-copy", "design-critique"]) assert.ok(record.includes(id), id);
-  // A findings file of an eye the owner chose at no socket is refused, and nothing is harvested.
-  const stranger = fileOf("far-away-eye", "Something");
-  const refused = run(["orders", "--target", dir, "--json", ...skills, "--findings", stranger]);
-  assert.equal(refused.status, EXIT.wrong);
-  assert.equal(JSON.parse(refused.stdout).refused.code, "findings-refused");
-  assert.match(JSON.parse(refused.stdout).refused.why, /far-away-eye/);
+  // Each eye's own findings are on the record, in its words.
+  for (const saw of [
+    "The button says Submit where it should say what it does",
+    "Nothing leads the eye on a wide window",
+  ]) {
+    assert.ok(record.includes(saw), saw);
+  }
+  // An eye the session has not still gets its call that declares it, with why it did not look.
+  const alone = run([
+    "orders",
+    "--target",
+    dir,
+    "--json",
+    "--skill",
+    "design:design-critique",
+    "--findings",
+    critic,
+  ]);
+  assert.equal(alone.status, EXIT.work, alone.stderr);
+  const lacking = JSON.parse(alone.stdout);
+  const missed = eyeOf(lacking.eyes, "ux-copy");
+  assert.equal(missed?.looked, false);
+  assert.equal(missed.reason, "session-lacks-skill");
+  const declared = lacking.declare.find((entry) => entry.eye === "ux-copy");
+  assert.ok(declared, JSON.stringify(lacking.declare));
+  assert.equal(JSON.parse(declared.args.at(-1)).basis, "decision:plug-content");
+  // A findings file of an eye the board knows but the owner chose at no socket is refused, and
+  // nothing is harvested: so is one of an eye the board does not know at all.
+  for (const [eye, named] of [
+    ["accessibility-review", /accessibility-review/],
+    ["far-away-eye", /far-away-eye/],
+  ]) {
+    const stranger = fileOf(eye, "Something");
+    const refused = run(["orders", "--target", dir, "--json", ...skills, "--findings", stranger]);
+    assert.equal(refused.status, EXIT.wrong, eye);
+    assert.equal(JSON.parse(refused.stdout).refused.code, "findings-refused", eye);
+    assert.match(JSON.parse(refused.stdout).refused.why, named);
+  }
+  // Two files of one eye are refused, whichever of its names each file gives.
+  const second = fileOf("design:ux-copy", "Something else");
+  const twice = run([
+    "orders",
+    "--target",
+    dir,
+    "--json",
+    ...skills,
+    "--findings",
+    words,
+    "--findings",
+    second,
+  ]);
+  assert.equal(twice.status, EXIT.wrong);
+  assert.equal(JSON.parse(twice.stdout).refused.code, "findings-refused");
+  // Before any findings come back, no call declares that an eye about to look did not.
+  const first = JSON.parse(run(["orders", "--target", dir, "--json", ...skills]).stdout);
+  for (const entry of first.declare) {
+    assert.doesNotMatch(entry.args.join(" "), /gave no findings back/, entry.eye);
+  }
 });

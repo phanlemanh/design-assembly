@@ -448,6 +448,12 @@ test("criterion 7 in a repository: red until the list is declared, even an empty
     readFileSync(path.join(dir, "design/screens.yaml"), "utf8"),
   );
   assert.match(held().problem, new RegExp(`decide --chosen --screen ${PLANNED}`));
+  // The same empty list as the merged branch declared is a list of this branch, not one kept from
+  // before (spec 0032, criterion 7 reuses only a list this branch added).
+  const again = decide(dir, "--chosen", "--screen", PLANNED, "--json");
+  assert.notEqual(again.status, 2, again.stderr);
+  assert.notEqual(JSON.parse(again.stdout).chosen.kept, true);
+  assert.equal(held().problem, null);
   assert.notEqual(
     decide(dir, "--chosen", "--screen", PLANNED, "--choice", choice("words")).status,
     2,
@@ -706,6 +712,7 @@ test("spec 0032, criterion 9: a screen of this branch whose list says nothing of
   }
 });
 
+// Green before the code: it holds what must stay so, and fails the suite the day it does not.
 test("spec 0032, criterion 9: a plug that only writes at a socket not every screen meets owes no line, nor does the plugin's own eye", () => {
   assert.equal(plugSheet([plugAt("accessibility-report", "axe")], []), null);
   assert.equal(plugSheet([plugAt("design-review", "review")], []), null);
