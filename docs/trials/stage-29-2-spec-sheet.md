@@ -101,3 +101,8 @@ Duyệt 1a là duyệt M2 đến M4 (chúng cắt một thước chặn); duyệ
 
 Một câu: **Duyệt đề bài 0033 với bốn câu theo khuyến nghị (1a, 2a, 3a, 4a) và M1–M11?** Đáp «Theo khuyến nghị» là duyệt
 tất cả. Muốn khác thì nêu số, ví dụ «Theo khuyến nghị, 2b, gạch M6».
+
+## Lời chủ repo
+
+2026-12-09, chủ repo đáp: «Theo khuyến nghị». Đề bài 0033 được duyệt với 1a, 2a, 3a, 4a và cả mười một điều máy chọn
+M1–M11, không gạch điều nào; 3a là lời cho đổi cổng màu gốc và chữ hợp đồng của M11.

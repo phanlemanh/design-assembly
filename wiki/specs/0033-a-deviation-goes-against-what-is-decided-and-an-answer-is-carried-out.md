@@ -1,7 +1,7 @@
 ---
 type: spec
 title: "Lệch là đi khác điều đã quyết, và lời đáp của chủ repo được thực hiện — đề bài theo kết quả mục 29.1"
-status: draft
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -41,12 +41,15 @@ sources:
   - "commit 4947131 (mục 26.7) và a5f041d (mục 26.8): sổ cấu trúc kéo lựa chọn record_panel của bản thiết kế theo lời chủ repo, rồi hướng dẫn chạy ngay"
   - "chủ repo, 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md)"
   - "chủ repo, 2026-12-08: «Theo khuyến nghị», đáp câu «Chuyển sáu dòng còn mở sang giai đoạn 29 và 30 như khuyến nghị?»"
+  - "chủ repo, 2026-12-09: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0033 với bốn câu theo khuyến nghị (1a, 2a, 3a, 4a) và M1–M11?»"
 ---
 
 # 0033 Lệch là đi khác điều đã quyết, và lời đáp của chủ repo được thực hiện
 
-Máy viết ngày 2026-12-08 cho mục 29.2 của [kế hoạch](../../docs/plan/plan.json). **Bản nháp, chờ anh duyệt** ở
-[tờ duyệt](../../docs/trials/stage-29-2-spec-sheet.md). Mục 29.2 giữ `todo` tới khi anh duyệt; phần dựng là mục 29.4.
+Máy viết ngày 2026-12-08 cho mục 29.2 của [kế hoạch](../../docs/plan/plan.json). **Chủ repo duyệt ngày 2026-12-09:
+«Theo khuyến nghị»**, đáp câu «Duyệt đề bài 0033 với bốn câu theo khuyến nghị (1a, 2a, 3a, 4a) và M1–M11?»
+([tờ duyệt](../../docs/trials/stage-29-2-spec-sheet.md)): 1a, 2a, 3a, 4a và cả mười một điều máy chọn M1–M11, không gạch
+điều nào. Câu 3a là lời cho đổi cổng màu gốc và chữ hợp đồng mà M11 nêu. Phần dựng là mục 29.4.
 
 ## Intent
 
