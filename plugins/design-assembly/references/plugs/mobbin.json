@@ -2,6 +2,9 @@
   "id": "mobbin",
   "about": "A library of screens and flows of real products, searched for references of a kind of screen.",
   "sockets": ["reference"],
+  "roles": {
+    "reference": ["source"]
+  },
   "names": ["Mobbin"],
   "mcp_servers": ["mobbin"],
   "needs": ["account", "network"],

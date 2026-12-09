@@ -2,6 +2,10 @@
   "id": "figma",
   "about": "A design tool that keeps a design system as variables, by collection and mode. A person brings the variables in as a file, which the bridge in reads into one candidate direction; its server in a session only tells the setup step that it is there, since it gives a flat map of one frame in one mode and is no way to bring a system in.",
   "sockets": ["direction", "foundations"],
+  "roles": {
+    "direction": ["source"],
+    "foundations": ["source"]
+  },
   "names": ["Figma", "design-os-studio", "designos-fig", "PolyForm Shield"],
   "mcp_servers": ["figma"],
   "needs": ["account", "network", "machine"],

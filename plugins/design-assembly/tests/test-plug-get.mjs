@@ -79,7 +79,7 @@ test("criterion 1: every plug file says where to get its plug, in ways of the fi
     "plugin",
     "service",
   ]);
-  assert.equal(real.plugs.length, 11);
+  assert.equal(real.plugs.length, 12);
   for (const plug of real.plugs) {
     assert.ok(Array.isArray(plug.get) && plug.get.length > 0, `${plug.id}: no get`);
     for (const way of plug.get) assert.ok(way.kind in WAY_KINDS, `${plug.id}: ${way.kind}`);
@@ -255,7 +255,11 @@ const withoutNext = (text) =>
 const withoutNextKeys = (text) => {
   const data = JSON.parse(text);
   for (const socket of data.sockets ?? []) {
-    for (const each of socket.candidates) delete each.next;
+    // The roles of a plug came with spec 0032, after the next lines.
+    for (const each of socket.candidates) {
+      delete each.next;
+      delete each.roles;
+    }
   }
   return data;
 };

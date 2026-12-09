@@ -3,6 +3,9 @@
   "about": "A skill that reviews a drawn screen and says what to change.",
   "kind": "skill",
   "sockets": ["design-review"],
+  "roles": {
+    "design-review": ["eye"]
+  },
   "names": ["design-critique"],
   "skills": ["design-critique"],
   "needs": [],
