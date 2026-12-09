@@ -76,3 +76,23 @@ export function rolesProblems(plug, where) {
   }
   return found;
 }
+
+// The plugin a plug comes in, as a session names it: the first way to get it that is a plugin of a
+// marketplace, else none.
+const pluginWayOf = (plug) => list(plug?.get).find((way) => way?.kind === "plugin") ?? null;
+
+// The name a session calls a plug by (spec 0032, M9): a skill that comes in a plugin under that
+// plugin's name and its own, written `plugin:skill`; else its first skill, server or name.
+export function callOf(plug) {
+  const first = (key) => (Array.isArray(plug?.[key]) ? plug[key][0] : undefined);
+  const skill = first("skills");
+  const way = pluginWayOf(plug);
+  if (skill && way) return `${way.plugin}:${skill}`;
+  return skill ?? first("mcp_servers") ?? first("names") ?? plug?.id;
+}
+
+// The package that carries a plug, as plugin@marketplace, or null where it comes in none.
+export function providerOf(plug) {
+  const way = pluginWayOf(plug);
+  return way ? `${way.plugin}@${way.marketplace}` : null;
+}

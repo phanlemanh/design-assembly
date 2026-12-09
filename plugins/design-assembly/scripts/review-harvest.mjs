@@ -14,16 +14,14 @@ import { fileURLToPath } from "node:url";
 import { SLIPS_FILE } from "../templates/tools/design-assembly/governance.mjs";
 import { LEDGER } from "../templates/tools/design-assembly/ledger.mjs";
 import { RULES_PAGE, UNHELD_SECTION } from "./apply.mjs";
-import { fallbackOf, NO_SESSION, PRESENT, readCapabilities, socketsOf } from "./capabilities.mjs";
 import { Refusal } from "./command.mjs";
 import { readState } from "./decide.mjs";
 import { askAll, callOf, standing } from "./queue.mjs";
+import { eyesOf, namesEye } from "./review-eyes.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const FINDINGS_FILE = "review-findings.json";
 export const FINDINGS_VERSION = 1;
-// The design review socket, whose plugs from outside that are skills are its eyes.
-const SOCKET = "design-review";
 // What a finding of the default plug says it was found by.
 export const MEASURE = "review";
 export const GROUPS = ["escape", "question", "person"];
@@ -45,32 +43,9 @@ const isObject = (value) => value !== null && typeof value === "object" && !Arra
 const words = (value) => typeof value === "string" && value.trim() !== "";
 const oneLine = (text) => String(text).replace(/\s+/g, " ").trim();
 
-// The eyes of the design review socket: each plug from outside the socket board names for it that
-// is a skill, with the names a session lists it under. Read from the board, never written here.
-export function eyesOf({ plugs } = readCapabilities()) {
-  return plugs
-    .filter((plug) => list(plug.sockets).includes(SOCKET) && plug.kind === "skill")
-    .map((plug) => ({ id: plug.id, names: [...list(plug.names)] }));
-}
-
-// The eyes this review hands the pictures to, once the owner's choice for the socket is read: every
-// eye the board names when nobody chose; the one chosen, where the session has it or the session
-// was not listed; none when the plugin's own plug was chosen, or when the session listed has not
-// the chosen eye, and then the line that says the command's run works alone. `skills` are the
-// names of the session's skills, or null when the call did not list them.
-export function eyeChoice(root, skills = null, caps = readCapabilities()) {
-  const all = eyesOf(caps);
-  const session = skills === null ? NO_SESSION : { ...NO_SESSION, skills };
-  const socket = socketsOf(root, caps, undefined, session).find((item) => item.id === SOCKET);
-  const chosen = socket?.chosen ?? null;
-  if (chosen === null) return { eyes: all, chosen: null, falling_back: null };
-  const eye = all.filter((item) => item.id === chosen.plug);
-  if (eye.length === 0) return { eyes: [], chosen, falling_back: null };
-  if (skills !== null && !PRESENT.includes(chosen.state)) {
-    return { eyes: [], chosen, falling_back: fallbackOf(socket) };
-  }
-  return { eyes: eye, chosen, falling_back: null };
-}
+// The eyes a review hands its pictures to are read in review-eyes.mjs (spec 0032); they are named
+// here too, where the review's callers have always found them.
+export { eyeChoice, eyesOf } from "./review-eyes.mjs";
 
 // ---- the contract --------------------------------------------------------------------------------
 
@@ -193,7 +168,7 @@ function findingOf(finding, facts) {
 // The findings file an eye wrote, read against what the repository holds for this screen. Refused,
 // with every finding that lacks something named and what it lacks, when one cannot be harvested.
 export function readFindings(text, facts, { eyes = eyesOf(), file = FINDINGS_FILE } = {}) {
-  const refused = (why) => new Refusal(`${file}: ${why}`);
+  const refused = (why) => new Refusal(`${file}: ${why}`, "findings-refused");
   let data;
   try {
     data = JSON.parse(text);
@@ -201,7 +176,9 @@ export function readFindings(text, facts, { eyes = eyesOf(), file = FINDINGS_FIL
     throw refused("it is not JSON");
   }
   if (!isObject(data)) throw refused("it is not an object that holds findings");
-  const names = eyes.flatMap((eye) => eye.names);
+  const names = [
+    ...new Set(eyes.flatMap((eye) => [...eye.names, ...(eye.call ? [eye.call] : [])])),
+  ];
   const whole = Object.keys(data)
     .filter((key) => !FILE_KEYS.includes(key))
     .map((key) => `unknown key '${key}'`);
@@ -213,9 +190,9 @@ export function readFindings(text, facts, { eyes = eyesOf(), file = FINDINGS_FIL
   if (data.screen !== facts.screen.id) {
     whole.push(`its findings are of the screen ${data.screen}, not ${facts.screen.id}`);
   }
-  if (!names.includes(data.eye)) {
+  if (!eyes.some((eye) => namesEye(eye, data.eye))) {
     whole.push(
-      `${data.eye} is not an eye the socket board names for the design review socket (${names.join(", ") || "it names none"})`,
+      `${data.eye} is not an eye the socket board names for this review: the eyes handed the pictures are ${names.join(", ") || "none"}`,
     );
   }
   if (!Array.isArray(data.findings)) whole.push("it has no list of findings");

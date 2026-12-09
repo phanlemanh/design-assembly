@@ -597,7 +597,8 @@ test("criterion 4: a findings file that cannot be harvested ends with 2 before a
     "--json",
   ]);
   assert.equal(called.status, EXIT.wrong, called.stdout);
-  assert.equal(called.stdout, "");
+  // For a machine, the refusal alone, with its fixed word (spec 0032, criterion 5).
+  assert.equal(JSON.parse(called.stdout).refused.code, "findings-refused");
   assert.match(called.stderr, /finding 2: .*no severity/);
   // The refusal names the file the caller gave, whatever it is called.
   assert.ok(called.stderr.startsWith(`design-assembly: ${file}: `), called.stderr);

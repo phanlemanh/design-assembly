@@ -35,7 +35,7 @@ folder two levels above this file).
   or one the repository ignores.
 - `--format pdf` beside `--out` also prints the record.
 - `--json` gives the data; another plugin calls it that way.
-- `--findings FILE` hands back the findings file an eye wrote (section 6). Draw with the same
+- `--findings FILE` hands back the findings file an eye wrote (section 6), once for each eye. Draw with the same
   `--states` as the run the eye looked at: a finding names its picture by the picture's id.
 - `--queue`, beside `--findings` or alone, writes the questions of the harvest to the waiting list.
   Add it only when the user asks for the questions to be queued.
@@ -45,8 +45,11 @@ It ends with:
 - `0`: the two measures found nothing.
 - `1`: there are findings, or a picture that was asked for was not drawn. Not an error.
 - `2`: a wrong call, a screen the ledger does not have or that is not built yet, a findings file
-  that cannot be harvested, or a repository with no build the plugin can draw. The reason is on the error stream and nothing is printed as an
-  answer. Repeat the reason; do not review the screen from its code instead.
+  that cannot be harvested, or a repository with no build the plugin can draw. The reason is on the
+  error stream; with `--json` the one answer is `{"refused": {"code", "why"}}`, the code one of
+  `wrong-call`, `no-screen-ledger`, `no-such-screen`, `screen-not-built`, `findings-refused`,
+  `no-build`, `screen-not-drawn`, `drawing-stopped`, or `cannot-review` for a repository that
+  cannot be read; without it nothing is printed as an answer. Repeat the reason; do not review the screen from its code instead.
 
 The repository's own build serves the screen and the repository's own browser draws it, so both
 must be installed there. The build keeps what it prepared in the packages folder, as on any run of
@@ -127,25 +130,30 @@ Show the user the record, or the pictures with the findings beside them. Do not 
 
 Only after a run with `--out DIR`, and only in this session: the pictures never leave it.
 
-0. Run the review with `--skill <name>` for each skill this session lists. Give each name a flag of its own, written out in the call: `--skill one-skill --skill another-skill`, never several names in one value, whether joined by a space or joined by a comma or a semicolon. Names kept together in one variable do not become separate arguments in every shell, and the command refuses a value with white space, a comma or a semicolon in it, or an empty one, as a wrong call. When the owner chose
-   an eye for the socket and the session has not it, `eyes` is empty and `falling_back` holds a
-   line: say it as it is, and the review is the command's run alone.
-1. Read `eyes` in the `--json` answer. Each entry is a skill the socket board names as a plug of
-   the design review socket, with the `names` a session lists it under. Find, among the skills this
-   session lists, one whose name is one of those names, or ends with a colon and one of them. Use
-   the name as the board gives it; never take a reviewer skill the board does not name.
+0. Run the review with `--skill <name>` for each skill this session lists. Give each name a flag of its own, written out in the call: `--skill one-skill --skill another-skill`, never several names in one value, whether joined by a space or joined by a comma or a semicolon. Names kept together in one variable do not become separate arguments in every shell, and the command refuses a value with white space, a comma or a semicolon in it, or an empty one, as a wrong call. An eye the owner
+   chose that the session has not is still in `eyes`, with `looked: false`, `reason:
+"session-lacks-skill"` and a sentence in `says`: say it as it is; the other eyes still look.
+   Where that eye was chosen at the design review socket, `falling_back` holds a line too.
+1. Read `eyes` in the `--json` answer. Where the owner chose plugs, each entry is an eye chosen at
+   a socket a builder meets (`socket`, `row`, the row of the decision ledger that chose it, and
+   `call`, the name a session calls it by, written `plugin:skill`): every one of them is handed the
+   pictures. Where the owner chose nothing at the design review socket, the entries with no
+   `socket` are the eyes the socket board names for it, with the `names` a session lists each
+   under; find, among the skills this session lists, one whose name is one of those names, or ends
+   with a colon and one of them. Never take a reviewer skill the answer does not name.
 2. If there is none, stop here: the review is the command's run alone. Say that no eye has looked
    at the pictures, and which eye the board names, so the user can add it.
-3. If there is one, run it. Give it the pictures of `DIR/shots/` and `DIR/review-pack.json`, and
-   ask it to say, for each thing it sees: on which picture, how heavy, what it saw, how to fix it,
-   and where on the page if it can say.
-4. Write what it said into `DIR/review-findings.json`, nothing added and nothing left out:
+3. Run each eye there is, one after the other. Give it the pictures of `DIR/shots/` and
+   `DIR/review-pack.json`, and ask it to say, for each thing it sees: on which picture, how heavy,
+   what it saw, how to fix it, and where on the page if it can say.
+4. Write what each said into a findings file of its own, `DIR/review-findings.json` for the first,
+   `DIR/review-findings-2.json` for the next and so on, nothing added and nothing left out:
 
    ```json
    {
      "version": 1,
      "screen": "<screen id>",
-     "eye": "<the name the board gives>",
+     "eye": "<the eye's id, one of its names, or its call>",
      "findings": [
        {
          "picture": "<the id of a picture of the pack>",
@@ -166,8 +174,15 @@ the ledger>" }`, `{ "kind": "rule-line", "line": <the line number the pack gives
    says; where it is not, the finding rests on nothing. A finding with no picture, no severity or
    no `rests_on` is refused, with the finding and what it lacks.
 
-5. Run the command again with `--findings DIR/review-findings.json`, the same `--states` and the
-   same `--out DIR`. The record and the answers then say which eye looked.
+5. Run the command again with `--findings FILE` once for each findings file, the same `--states`
+   and the same `--out DIR`. The record and the answers then say which eyes looked. A file of an
+   eye the answer does not name, or a second file of the same eye, is refused, and nothing is
+   harvested.
+6. Then declare each eye chosen on the screen's list: `declare` in the answer gives, for each, the
+   arguments of the decision sheet's call (`decide --chosen …`), resting on the row that chose it;
+   run each as it is: `node <plugin>/scripts/decide.mjs --target <repo> <args>`. An eye that did not
+   look is declared too, with why. `looked_at` names the commit the pictures were drawn from and
+   whether the tree held changes not committed. The same call run twice writes one list.
 
 ## 7. What you do after
 

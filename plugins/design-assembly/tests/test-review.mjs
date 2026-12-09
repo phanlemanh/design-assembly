@@ -396,28 +396,35 @@ test("a machine gets the keys the specification lists", (t) => {
   );
 });
 
-test("a wrong call, a screen the ledger does not have, and a screen not built yet end with 2 and print no answer", () => {
+test("a wrong call, a screen the ledger does not have, and a screen not built yet end with 2, and the answer for a machine says why in a fixed word", () => {
   const dir = sample();
   const before = hashOf(dir);
   const wrong = [
-    [["--target", dir], /which screen/],
-    [["orders", "returns", "--target", dir], /one screen/],
-    [["no-such-screen", "--target", dir], /orders, returns/],
-    [["returns", "--target", dir], /planned/],
-    [["orders", "--target", dir, "--no-such-flag"], /not a flag/],
-    [["orders", "--target", dir, "--format", "pdf"], /--out/],
+    [["--target", dir], /which screen/, "wrong-call"],
+    [["orders", "returns", "--target", dir], /one screen/, "wrong-call"],
+    [["no-such-screen", "--target", dir], /orders, returns/, "no-such-screen"],
+    [["returns", "--target", dir], /planned/, "screen-not-built"],
+    [["orders", "--target", dir, "--no-such-flag"], /not a flag/, "wrong-call"],
+    [["orders", "--target", dir, "--format", "pdf"], /--out/, "wrong-call"],
     // The skills of the session go one name to a flag; names joined in one value are refused.
     [
       ["orders", "--target", dir, "--skill", "design-critique ux-copy"],
       /--skill .*flag of its own/,
+      "wrong-call",
     ],
-    [["orders", "--target", dir, "--skill", ""], /--skill was given an empty value/],
+    [["orders", "--target", dir, "--skill", ""], /--skill was given an empty value/, "wrong-call"],
   ];
-  for (const [args, said] of wrong) {
+  for (const [args, said, code] of wrong) {
     const called = run([...args, "--json"]);
     assert.equal(called.status, EXIT.wrong, args.join(" "));
-    assert.equal(called.stdout, "", args.join(" "));
     assert.match(called.stderr, said, args.join(" "));
+    // For a machine, the one document on the output is the refusal: no answer of a review.
+    const { refused, ...rest } = JSON.parse(called.stdout);
+    assert.deepEqual(rest, {}, args.join(" "));
+    assert.equal(refused.code, code, args.join(" "));
+    assert.match(refused.why, said, args.join(" "));
+    // For a person, nothing is printed as an answer.
+    assert.equal(run(args).stdout, "", args.join(" "));
   }
   assert.equal(hashOf(dir), before);
   // A refused call leaves nothing in the folder it was given, not even the folder.
@@ -439,7 +446,8 @@ test("a repository with no build the plugin can draw ends with 2, and says so", 
   for (const mode of [["--json"], ["--out", into]]) {
     const called = run(["orders", "--target", dir, ...mode]);
     assert.equal(called.status, EXIT.wrong, called.stdout);
-    assert.equal(called.stdout, "");
+    if (mode[0] === "--json") assert.equal(JSON.parse(called.stdout).refused.code, "no-build");
+    else assert.equal(called.stdout, "");
     assert.match(
       called.stderr,
       /^design-assembly: this repository has no build the plugin can draw/,
@@ -490,10 +498,9 @@ test("the skill says how to ask for a review, what it measures and what it does 
 });
 
 // ---- spec 0032, criteria 4 to 7: every eye the owner chose, and what each leaves behind ----------
-// Red before the code (spec 0032, step 2); step 4 takes the mark off. The eyes are read as the
+// Written red before the code (docs/trials/item-29-5-tests-red-run.txt). The eyes are read as the
 // review reads them, with no picture drawn, so these run on a machine with no browser; the one
 // review that draws is skipped there, as the others of this file are.
-const STEP_4 = { todo: "spec 0032, step 4: the review hands the pictures to every eye chosen" };
 const DECIDE = path.join(PLUGIN, "scripts/decide.mjs");
 const CAPS = readCapabilities();
 const plugRows = (pairs) =>
@@ -519,214 +526,187 @@ const WORDS = ["content", "ux-copy"];
 const CRITIC = ["design-review", "design-critique"];
 const eyeOf = (eyes, id) => eyes.find((eye) => eye.id === id);
 
-test(
-  "spec 0032, criterion 4: an eye chosen at the content socket is handed the pictures, with its socket",
-  STEP_4,
-  () => {
-    const { eyes } = eyeChoice(chosen([WORDS]), ["design:ux-copy"], CAPS);
-    const words = eyeOf(eyes, "ux-copy");
-    assert.ok(words, JSON.stringify(eyes));
-    assert.equal(words.socket, "content");
-    assert.equal(words.row, "decision:plug-content");
-    assert.equal(words.call, "design:ux-copy");
-    // A second eye, at the design review socket: both are handed the pictures.
-    const both = eyeChoice(
-      chosen([WORDS, CRITIC]),
-      ["design:ux-copy", "design:design-critique"],
-      CAPS,
-    ).eyes;
-    assert.deepEqual(both.map((eye) => [eye.id, eye.socket]).sort(), [
+test("spec 0032, criterion 4: an eye chosen at the content socket is handed the pictures, with its socket", () => {
+  const { eyes } = eyeChoice(chosen([WORDS]), ["design:ux-copy"], CAPS);
+  const words = eyeOf(eyes, "ux-copy");
+  assert.ok(words, JSON.stringify(eyes));
+  assert.equal(words.socket, "content");
+  assert.equal(words.row, "decision:plug-content");
+  assert.equal(words.call, "design:ux-copy");
+  // A second eye, at the design review socket: both are handed the pictures.
+  const both = eyeChoice(
+    chosen([WORDS, CRITIC]),
+    ["design:ux-copy", "design:design-critique"],
+    CAPS,
+  ).eyes;
+  assert.deepEqual(both.map((eye) => [eye.id, eye.socket]).sort(), [
+    ["design-critique", "design-review"],
+    ["ux-copy", "content"],
+  ]);
+  // Nothing chosen: the eyes are those of the design review socket, as before.
+  assert.deepEqual(eyeChoice(folder(), ["design:ux-copy"], CAPS).eyes, eyesOf(CAPS));
+});
+
+test("spec 0032, criterion 5: an eye the session lacks is still listed, with a fixed reason and a sentence, and the other eye still looks", () => {
+  const { eyes } = eyeChoice(chosen([WORDS, CRITIC]), ["design:design-critique"], CAPS);
+  const lacking = eyeOf(eyes, "ux-copy");
+  assert.ok(lacking, JSON.stringify(eyes));
+  assert.equal(lacking.looked, false);
+  assert.equal(lacking.reason, "session-lacks-skill");
+  assert.match(lacking.says, /ux-copy/);
+  assert.match(lacking.says, /session/);
+  const critic = eyeOf(eyes, "design-critique");
+  assert.ok(critic, JSON.stringify(eyes));
+  assert.notEqual(critic.reason, "session-lacks-skill");
+});
+
+test("spec 0032, criterion 5: a review that ends with 2 says why with a fixed code, for a machine", () => {
+  const dir = sample();
+  const wrong = [
+    [["--target", dir], "wrong-call"],
+    [["no-such-screen", "--target", dir], "no-such-screen"],
+    [["returns", "--target", dir], "screen-not-built"],
+  ];
+  for (const [args, code] of wrong) {
+    const called = run([...args, "--json"]);
+    assert.equal(called.status, EXIT.wrong, args.join(" "));
+    assert.equal(JSON.parse(called.stdout).refused.code, code, args.join(" "));
+  }
+});
+
+test("spec 0032, criterion 7: the review gives each eye chosen the call that declares it, as arguments, and the call run twice writes one list", async () => {
+  const { eyeDeclarations } = await import("../scripts/review-eyes.mjs");
+  const eyes = [
+    {
+      id: "design-critique",
+      socket: "design-review",
+      row: "decision:plug-design-review",
+      call: "design:design-critique",
+      looked: true,
+      findings: 2,
+      queued: 1,
+    },
+    {
+      id: "ux-copy",
+      socket: "content",
+      row: "decision:plug-content",
+      call: "design:ux-copy",
+      looked: false,
+      reason: "session-lacks-skill",
+      says: "ux-copy did not look: the session has not the skill design:ux-copy",
+    },
+  ];
+  const at = { commit: "0123456789abcdef0123456789abcdef01234567", clean: true };
+  const declared = eyeDeclarations({ screen: BUILT, eyes, looked_at: at });
+  assert.deepEqual(
+    declared.map((entry) => [entry.eye, entry.socket]),
+    [
       ["design-critique", "design-review"],
       ["ux-copy", "content"],
-    ]);
-    // Nothing chosen: the eyes are those of the design review socket, as before.
-    assert.deepEqual(eyeChoice(folder(), ["design:ux-copy"], CAPS).eyes, eyesOf(CAPS));
-  },
-);
+    ],
+  );
+  for (const entry of declared) {
+    assert.deepEqual(entry.args.slice(0, 4), ["--chosen", "--screen", BUILT, "--choice"]);
+    assert.equal(entry.args.length, 5);
+  }
+  const looked = JSON.parse(declared[0].args[4]);
+  assert.equal(looked.basis, "decision:plug-design-review");
+  assert.match(looked.what, /design-critique/);
+  assert.match(looked.what, /2 findings/);
+  assert.match(looked.what, /1 .*waiting list/);
+  assert.match(looked.where, /0123456/);
+  const missed = JSON.parse(declared[1].args[4]);
+  assert.equal(missed.basis, "decision:plug-content");
+  assert.match(missed.what, /did not look/);
+  assert.match(missed.what, /session/);
+  // The call goes through as it is, and the same call twice writes one list.
+  const made = briefRepository();
+  removals.push(made.remove);
+  for (const time of [1, 2]) {
+    const ran = spawnSync(execPath, [DECIDE, "--target", made.dir, ...declared[0].args], {
+      encoding: "utf8",
+    });
+    assert.notEqual(ran.status, EXIT.wrong, `call ${time}: ${ran.stderr}`);
+  }
+  assert.equal(readWaiting(made.dir).chosen.length, 1);
+});
 
-test(
-  "spec 0032, criterion 5: an eye the session lacks is still listed, with a fixed reason and a sentence, and the other eye still looks",
-  STEP_4,
-  () => {
-    const { eyes } = eyeChoice(chosen([WORDS, CRITIC]), ["design:design-critique"], CAPS);
-    const lacking = eyeOf(eyes, "ux-copy");
-    assert.ok(lacking, JSON.stringify(eyes));
-    assert.equal(lacking.looked, false);
-    assert.equal(lacking.reason, "session-lacks-skill");
-    assert.match(lacking.says, /ux-copy/);
-    assert.match(lacking.says, /session/);
-    const critic = eyeOf(eyes, "design-critique");
-    assert.ok(critic, JSON.stringify(eyes));
-    assert.notEqual(critic.reason, "session-lacks-skill");
-  },
-);
+test("spec 0032, criterion 7: the review names what was looked at, the commit and whether the tree was clean", async () => {
+  const { lookedAt } = await import("../scripts/review-eyes.mjs");
+  const made = branchRepository();
+  removals.push(made.remove);
+  const head = git(made.root, "rev-parse", "HEAD").trim();
+  assert.deepEqual(lookedAt(made.dir), { commit: head, clean: true });
+  writeFileSync(path.join(made.dir, "src/screens/Orders.tsx"), "export const Orders = () => 1;\n");
+  assert.deepEqual(lookedAt(made.dir), { commit: head, clean: false });
+  // A folder git does not keep has no commit to name.
+  assert.deepEqual(lookedAt(folder()), { commit: null, clean: null });
+});
 
-test(
-  "spec 0032, criterion 5: a review that ends with 2 says why with a fixed code, for a machine",
-  STEP_4,
-  () => {
-    const dir = sample();
-    const wrong = [
-      [["--target", dir], "wrong-call"],
-      [["no-such-screen", "--target", dir], "no-such-screen"],
-      [["returns", "--target", dir], "screen-not-built"],
-    ];
-    for (const [args, code] of wrong) {
-      const called = run([...args, "--json"]);
-      assert.equal(called.status, EXIT.wrong, args.join(" "));
-      assert.equal(JSON.parse(called.stdout).refused.code, code, args.join(" "));
-    }
-  },
-);
-
-test(
-  "spec 0032, criterion 7: the review gives each eye chosen the call that declares it, as arguments, and the call run twice writes one list",
-  STEP_4,
-  async () => {
-    const { eyeDeclarations } = await import("../scripts/review-eyes.mjs");
-    const eyes = [
-      {
-        id: "design-critique",
-        socket: "design-review",
-        row: "decision:plug-design-review",
-        call: "design:design-critique",
-        looked: true,
-        findings: 2,
-        queued: 1,
-      },
-      {
-        id: "ux-copy",
-        socket: "content",
-        row: "decision:plug-content",
-        call: "design:ux-copy",
-        looked: false,
-        reason: "session-lacks-skill",
-        says: "ux-copy did not look: the session has not the skill design:ux-copy",
-      },
-    ];
-    const at = { commit: "0123456789abcdef0123456789abcdef01234567", clean: true };
-    const declared = eyeDeclarations({ screen: BUILT, eyes, looked_at: at });
-    assert.deepEqual(
-      declared.map((entry) => [entry.eye, entry.socket]),
-      [
-        ["design-critique", "design-review"],
-        ["ux-copy", "content"],
-      ],
-    );
-    for (const entry of declared) {
-      assert.deepEqual(entry.args.slice(0, 4), ["--chosen", "--screen", BUILT, "--choice"]);
-      assert.equal(entry.args.length, 5);
-    }
-    const looked = JSON.parse(declared[0].args[4]);
-    assert.equal(looked.basis, "decision:plug-design-review");
-    assert.match(looked.what, /design-critique/);
-    assert.match(looked.what, /2 findings/);
-    assert.match(looked.what, /1 .*waiting list/);
-    assert.match(looked.where, /0123456/);
-    const missed = JSON.parse(declared[1].args[4]);
-    assert.equal(missed.basis, "decision:plug-content");
-    assert.match(missed.what, /did not look/);
-    assert.match(missed.what, /session/);
-    // The call goes through as it is, and the same call twice writes one list.
-    const made = briefRepository();
-    removals.push(made.remove);
-    for (const time of [1, 2]) {
-      const ran = spawnSync(execPath, [DECIDE, "--target", made.dir, ...declared[0].args], {
-        encoding: "utf8",
-      });
-      assert.notEqual(ran.status, EXIT.wrong, `call ${time}: ${ran.stderr}`);
-    }
-    assert.equal(readWaiting(made.dir).chosen.length, 1);
-  },
-);
-
-test(
-  "spec 0032, criterion 7: the review names what was looked at, the commit and whether the tree was clean",
-  STEP_4,
-  async () => {
-    const { lookedAt } = await import("../scripts/review-eyes.mjs");
-    const made = branchRepository();
-    removals.push(made.remove);
-    const head = git(made.root, "rev-parse", "HEAD").trim();
-    assert.deepEqual(lookedAt(made.dir), { commit: head, clean: true });
+test("spec 0032, criterion 6: two eyes, two findings files: the record names both, each with its findings, and an eye chosen nowhere is refused", (t) => {
+  if (!canDraw())
+    return void t.skip("the repository this plugin lives in has no build or browser installed");
+  const dir = sample({ planted: [] });
+  writeFileSync(
+    path.join(dir, "design/decisions.yaml"),
+    `${readFileSync(path.join(dir, "design/decisions.yaml"), "utf8")}${plugRows([WORDS, CRITIC]).split("decisions:\n")[1]}`,
+  );
+  const into = folder();
+  const fileOf = (eye, saw) => {
+    const file = path.join(into, `${eye}.json`);
     writeFileSync(
-      path.join(made.dir, "src/screens/Orders.tsx"),
-      "export const Orders = () => 1;\n",
+      file,
+      JSON.stringify({
+        version: 1,
+        screen: "orders",
+        eye,
+        findings: [
+          {
+            picture: `orders-ready-${WIDTHS[0]}-light`,
+            severity: "low",
+            saw,
+            rests_on: { kind: "nothing" },
+          },
+        ],
+      }),
     );
-    assert.deepEqual(lookedAt(made.dir), { commit: head, clean: false });
-    // A folder git does not keep has no commit to name.
-    assert.deepEqual(lookedAt(folder()), { commit: null, clean: null });
-  },
-);
-
-test(
-  "spec 0032, criterion 6: two eyes, two findings files: the record names both, each with its findings, and an eye chosen nowhere is refused",
-  STEP_4,
-  (t) => {
-    if (!canDraw())
-      return void t.skip("the repository this plugin lives in has no build or browser installed");
-    const dir = sample({ planted: [] });
-    writeFileSync(
-      path.join(dir, "design/decisions.yaml"),
-      `${readFileSync(path.join(dir, "design/decisions.yaml"), "utf8")}${plugRows([WORDS, CRITIC]).split("decisions:\n")[1]}`,
-    );
-    const into = folder();
-    const fileOf = (eye, saw) => {
-      const file = path.join(into, `${eye}.json`);
-      writeFileSync(
-        file,
-        JSON.stringify({
-          version: 1,
-          screen: "orders",
-          eye,
-          findings: [
-            {
-              picture: `orders-ready-${WIDTHS[0]}-light`,
-              severity: "low",
-              saw,
-              rests_on: { kind: "nothing" },
-            },
-          ],
-        }),
-      );
-      return file;
-    };
-    const words = fileOf("ux-copy", "The button says Submit where it should say what it does");
-    const critic = fileOf("design-critique", "Nothing leads the eye on a wide window");
-    const skills = ["--skill", "design:ux-copy", "--skill", "design:design-critique"];
-    const called = run([
-      "orders",
-      "--target",
-      dir,
-      "--json",
-      ...skills,
-      "--findings",
-      words,
-      "--findings",
-      critic,
-      "--out",
-      path.join(into, "out"),
-    ]);
-    if (/Executable doesn't exist|browserType\.launch/.test(called.stderr)) {
-      return void t.skip("the browser of this machine is not installed");
-    }
-    assert.equal(called.status, EXIT.work, called.stderr);
-    const result = JSON.parse(called.stdout);
-    for (const id of ["ux-copy", "design-critique"]) {
-      const eye = eyeOf(result.eyes, id);
-      assert.equal(eye?.looked, true, id);
-      assert.equal(eye.findings, 1, id);
-      assert.equal(result.findings.filter((finding) => finding.by === id).length, 1, id);
-    }
-    assert.equal(result.declare.length, 2);
-    assert.ok("commit" in result.looked_at);
-    const record = readFileSync(path.join(into, "out", "design-review.html"), "utf8");
-    for (const id of ["ux-copy", "design-critique"]) assert.ok(record.includes(id), id);
-    // A findings file of an eye the owner chose at no socket is refused, and nothing is harvested.
-    const stranger = fileOf("far-away-eye", "Something");
-    const refused = run(["orders", "--target", dir, "--json", ...skills, "--findings", stranger]);
-    assert.equal(refused.status, EXIT.wrong);
-    assert.equal(JSON.parse(refused.stdout).refused.code, "findings-refused");
-    assert.match(JSON.parse(refused.stdout).refused.why, /far-away-eye/);
-  },
-);
+    return file;
+  };
+  const words = fileOf("ux-copy", "The button says Submit where it should say what it does");
+  const critic = fileOf("design-critique", "Nothing leads the eye on a wide window");
+  const skills = ["--skill", "design:ux-copy", "--skill", "design:design-critique"];
+  const called = run([
+    "orders",
+    "--target",
+    dir,
+    "--json",
+    ...skills,
+    "--findings",
+    words,
+    "--findings",
+    critic,
+    "--out",
+    path.join(into, "out"),
+  ]);
+  if (/Executable doesn't exist|browserType\.launch/.test(called.stderr)) {
+    return void t.skip("the browser of this machine is not installed");
+  }
+  assert.equal(called.status, EXIT.work, called.stderr);
+  const result = JSON.parse(called.stdout);
+  for (const id of ["ux-copy", "design-critique"]) {
+    const eye = eyeOf(result.eyes, id);
+    assert.equal(eye?.looked, true, id);
+    assert.equal(eye.findings, 1, id);
+    assert.equal(result.findings.filter((finding) => finding.by === id).length, 1, id);
+  }
+  assert.equal(result.declare.length, 2);
+  assert.ok("commit" in result.looked_at);
+  const record = readFileSync(path.join(into, "out", "design-review.html"), "utf8");
+  for (const id of ["ux-copy", "design-critique"]) assert.ok(record.includes(id), id);
+  // A findings file of an eye the owner chose at no socket is refused, and nothing is harvested.
+  const stranger = fileOf("far-away-eye", "Something");
+  const refused = run(["orders", "--target", dir, "--json", ...skills, "--findings", stranger]);
+  assert.equal(refused.status, EXIT.wrong);
+  assert.equal(JSON.parse(refused.stdout).refused.code, "findings-refused");
+  assert.match(JSON.parse(refused.stdout).refused.why, /far-away-eye/);
+});
