@@ -1332,6 +1332,23 @@ test("spec 0032, criterion 3: a file with no roles reads as before: an eye at th
   );
 });
 
+test("spec 0032, criterion 3: roles that are no list of roles each once, or an eye that is no skill, name the file", () => {
+  const axe = real.plugs.find((candidate) => candidate.id === "axe");
+  const socket = axe.sockets[0];
+  const plug = (roles) => ({ ...copy(axe), roles: { [socket]: roles } });
+  for (const roles of ["composer", [], ["composer", "composer"]]) {
+    const found = plugProblems([plug(roles)], real.table);
+    assert.equal(found.length, 1, JSON.stringify(roles));
+    assert.match(found[0], /^references\/plugs\/axe\.json: /);
+    assert.match(found[0], /a list of roles, each once/);
+  }
+  assert.notEqual(axe.kind, "skill");
+  const eye = plugProblems([plug(["eye"])], real.table);
+  assert.equal(eye.length, 1, eye.join("\n"));
+  assert.match(eye[0], /^references\/plugs\/axe\.json: /);
+  assert.match(eye[0], /an eye is a skill/);
+});
+
 test("spec 0032, criterion 3: a role outside source, composer and eye, or one at a socket the file does not fill, names the file and stops the board", () => {
   const builder = real.plugs.find((candidate) => candidate.id === "frontend-design");
   const plug = (roles) => ({ ...copy(builder), roles });
