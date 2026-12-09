@@ -27,16 +27,17 @@ sources:
   - plugins/design-assembly/scripts/review-pack.mjs
   - plugins/design-assembly/scripts/propose.mjs
   - plugins/design-assembly/scripts/lengths.mjs
-  - plugins/design-assembly/scripts/action-rules.mjs
+  - plugins/design-assembly/scripts/command.mjs
   - plugins/design-assembly/references/standard-decisions.json
   - plugins/design-assembly/references/contract.md
+  - plugins/design-assembly/references/checks.md
   - plugins/design-assembly/references/limits.json
   - plugins/design-assembly/templates/tools/design-assembly/waiting.mjs
   - plugins/design-assembly/skills/brief/SKILL.md
   - plugins/design-assembly/skills/decide/SKILL.md
   - plugins/design-assembly/skills/review/SKILL.md
   - tools/file_size.json
-  - "hồ sơ lượt 26.7 và 26.8 (~/dev/scoreboard-notes/2026-12-04-rerun-267/, ~/dev/scoreboard-notes/2026-12-05-rerun-268/, chỉ đọc): shots/a-orders/, shots/index.md, case-a/chosen-orders-1.json, case-a/notes.md"
+  - "hồ sơ lượt 26.7 và 26.8 (~/dev/scoreboard-notes/2026-12-04-rerun-267/, ~/dev/scoreboard-notes/2026-12-05-rerun-268/, chỉ đọc): shots/a-orders/, shots/index.md, case-a/chosen-orders-1.json, case-a/notes.md, case-a/setup-P.json, case-a/build-a-customers-P.json, case-a/build-a-orders-P.json"
   - "chủ repo, 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md)"
 ---
 
@@ -73,15 +74,17 @@ chỗ hỏng mục này sinh ra để sửa: lời chê nói cái sai, không n�
 Điều máy đọc từ ảnh (đánh giá, không đo): ở cả hai lượt, P của màn đơn hàng ở ứng dụng mẫu lọc trạng thái bằng một ô chọn, và
 cả hai lần lời anh chạm vào bộ lọc. Mọi màn đơn hàng khác của hai lượt lọc bằng hàng nút (`shots/index.md` của 26.7, dòng 43–44;
 của 26.8, dòng 56–58). Hàng nút một mình không đủ: C của màn đơn hàng ở ứng dụng mẫu có Figma (b-orders) cũng dùng hàng nút
-mà anh không nhận ở cả hai lượt; P của màn ấy ở 26.8 có ô tìm phía trên hàng nút và anh nhận. Nên máy không đọc gu của anh
-thành một luật chữ mới («lọc bằng hàng nút»): đó lại là chữ, và chữ đã hỏng một lần.
+mà anh không nhận ở cả hai lượt; P của màn ấy ở 26.8 có hàng nút và thêm một ô tìm (`shots/index.md` của 26.8, dòng 68) và
+anh nhận. Nên máy không đọc gu của anh thành một luật chữ mới («lọc bằng hàng nút»): đó lại là chữ, và chữ đã hỏng một lần.
 
 ### Hôm nay plugin mang lời chấm tới người dựng thế nào
 
 - Ở một repo thật, lời chấm là lời đáp cho danh sách đã khai của màn (`design/waiting/chosen-<màn>-<n>.json`) trên tờ quyết
   (`decide`). «chưa nhận» kèm lời và cách máy đọc lời ấy thành **một** dòng sổ, mức repo: một dòng `judgment` của
-  `design/decisions.yaml` hay dòng cho mọi đối tượng của sổ cấu trúc; nguồn của dòng là tệp danh sách (`verdictsOf`,
-  `judgmentRow` ở `scripts/verdict.mjs`; đề bài 0024, cơ chế 1).
+  `design/decisions.yaml`, có nguồn là tệp danh sách (`judgmentRow` ở `scripts/verdict.mjs`), hay một dòng cho mọi đối tượng
+  của sổ cấu trúc, không trỏ về danh sách nào mà mang lời anh và ngày làm ô `decided` (`structureRow`). Khi đưa dòng cho người
+  dựng, `verdictRows` tìm lại danh sách của dòng: dòng `judgment` theo nguồn, dòng cấu trúc theo lời và ngày (đề bài 0024, cơ
+  chế 1).
 - Tờ đề bài dựng màn đưa dòng ấy cho người dựng **bằng chữ**: ô luật kê lời anh nguyên văn (`verdictRules` ở
   `scripts/brief-readers.mjs`), và `readings` đưa một lời khai cách đọc để người dựng điền «SAY HOW» (`readingsOf` ở
   `scripts/brief.mjs`).
@@ -93,8 +96,10 @@ thành một luật chữ mới («lọc bằng hàng nút»): đó lại là ch
 Cùng dữ liệu ấy cho thấy thêm hai chỗ hở về lời, không phải về hình:
 
 - **Lời «nhận, nhưng …» không thành dòng.** Lời 26.7 là nhận kèm một điều sửa (người điều phối đọc như thế: các ghi chú về
-  cách đọc lời chấm và về lỗi lọt trong `notes` của tệp lượt 26.7). Ở một repo thật, `decide` từ chối cách đọc đi với «nhận» («a reading goes with a screen not taken, not
-  with «nhận»», `verdictsOf`), nên lời ấy chỉ được giữ như một lời ghi, không thành dòng sổ, và người dựng sau không nhận được.
+  cách đọc lời chấm và về lỗi lọt trong `notes` của tệp lượt 26.7). Ở một repo thật, `decide` từ chối cách đọc đi với «nhận»
+  («a reading goes with a screen not taken, not with «nhận»», `verdictsOf`), nên lời ấy chỉ được giữ như một lời ghi, không
+  thành dòng sổ. Dù có dòng, người dựng sau cũng không nhận được: `verdictRows` chỉ đọc danh sách chưa nhận, và ô luật nói lời
+  ấy là lời «not taking a screen» (`verdictRules`).
 - **Lời khen trong một lời chê không có chỗ.** Ở danh sách anh không nhận, mỗi lựa chọn chỉ được là «đổi» hay «không xét»
   (`waiting.mjs`, quy tắc của lựa chọn khi chưa nhận). «thích màu status của A» không ghi được ở đâu, và màu nhãn trạng thái
   của bản anh nhận (C) khác màu anh khen.
@@ -104,34 +109,53 @@ repo (N4). Đề bài này là đường của repo; mặc định của plugin 
 
 ### Hình đi thế nào
 
-1. **Chụp lúc dựng xong, không lúc chấm.** Kỹ năng đề bài dựng màn đã bảo người dựng khai danh sách rồi chạy lệnh soát màn
-   (`skills/brief/SKILL.md`, mục 6). Lệnh soát màn có thêm cờ giữ ảnh: nó vẽ màn ở bề rộng lớn nhất repo khai, nền sáng, mọi
-   trạng thái mà danh sách màn của ứng dụng tới được (như `--states`), và ghi ảnh vào repo cho danh sách mới nhất chưa có lời
-   chấm của màn ấy: `design/shots/<mã danh sách>/<trạng thái>.png`. Anh không phải làm gì thêm.
-2. **Hình gắn vào dòng qua danh sách.** Dòng sổ từ lời chấm đã trỏ về tệp danh sách; thư mục ảnh mang đúng mã danh sách. Không
-   thêm khoá nào vào sổ quyết định hay vào dạng của danh sách.
-3. **Hai vai của hình.** Với mỗi dòng sổ từ lời chấm:
-   - **Tránh:** ảnh của danh sách mà lời chấm viết ra dòng, cho những phần lời chê chạm tới.
-   - **Theo:** ảnh của danh sách sau đó của cùng màn mà anh nhận (bản đã sửa anh nhận); và, cho phần lời anh khen, ảnh của
-     chính danh sách ấy. Khi chưa có bản sửa được nhận, dòng chỉ có ảnh «tránh», kèm lời anh.
-4. **Phần nào thì đã có tên.** Cách đọc của máy nêu số các lựa chọn đã khai mà lời anh chạm (`changed`) hay khen (`kept`, mới);
+1. **Chụp lúc dựng xong, vào thư mục git bỏ qua.** Kỹ năng đề bài dựng màn đã bảo người dựng khai danh sách rồi chạy lệnh soát
+   màn (`skills/brief/SKILL.md`, mục 6). Lệnh soát màn có thêm cờ giữ ảnh (`--keep-shots`): nó vẽ màn ở bề rộng lớn nhất repo
+   khai, nền sáng, mọi trạng thái mà danh sách màn của ứng dụng tới được (như `--states`), cho danh sách mới nhất chưa có lời
+   chấm của màn ấy, và ghi vào `design/shots-taken/<mã danh sách>/`: mỗi trạng thái một tệp `<trạng thái>.png`, cùng tệp
+   `taken.json` nêu commit lúc chụp và dấu nội dung (mã băm) của mỗi tệp mà các lựa chọn của danh sách nêu ở `where`. Git bỏ
+   qua thư mục ấy: lần đầu tạo nó, chính lệnh soát màn ghi vào đó một tệp `.gitignore` một dòng `*`, nên không sửa `.gitignore`
+   của repo. Lúc dựng, không ảnh nào vào git. Anh không phải làm gì thêm.
+2. **Chỉ ảnh một dòng dùng mới vào git, lúc anh chấm.** Lúc anh chấm một danh sách, `decide` chép vào `design/shots/<mã danh
+sách>/` (thư mục được commit) những ảnh mà một dòng dùng (điểm 4), cùng `taken.json`, rồi xoá mọi ảnh còn lại của danh sách
+   ấy ở `design/shots-taken/`. Ảnh không có ở máy chạy `decide` (người dựng ở máy khác, hay thư mục đã bị dọn) thì dòng viết ra
+   bằng lời như hôm nay, và `decide` nói ra. Nên lịch sử git chỉ mang ảnh của màn có lời chấm thành dòng; dữ liệu thật của người
+   dùng, nếu màn vẽ nó lúc dựng, chỉ vào git ở các bộ ảnh ấy.
+3. **Hình gắn vào dòng qua danh sách.** Thư mục ảnh mang mã danh sách. Dòng `judgment` từ lời chấm có nguồn là tệp danh sách;
+   dòng của sổ cấu trúc không trỏ về đâu, nhưng `verdictRows` đã tìm lại danh sách của nó theo lời và ngày ở ô `decided`, và
+   đưa mã danh sách cho tờ đề bài với cả hai loại dòng. Nên không thêm khoá nào vào sổ hay vào dạng của danh sách. Chỗ yếu, như
+   hôm nay với lời: hai danh sách cùng lời, cùng ngày thì dòng cấu trúc gắn với danh sách đầu.
+4. **Hai vai của hình.** Với mỗi dòng sổ từ lời chấm:
+   - **Tránh:** ảnh của chính danh sách mà lời chấm viết ra dòng, cho những phần lời chê chạm tới.
+   - **Theo:** ảnh của danh sách đầu tiên của cùng màn mà anh nhận sau đó (bản đã sửa anh nhận), chép vào `design/shots/` lúc
+     anh nhận nó; danh sách nhận sau nữa không thêm ảnh cho dòng ấy. Cho phần lời anh khen (câu 2): ảnh của chính danh sách ấy.
+   - Khi chưa có bản sửa được nhận, dòng chỉ có ảnh «tránh», kèm lời anh. Một màn có lời chê giữ ít nhất hai bộ ảnh («tránh»
+     và «theo»); mỗi lời chê sau ở cùng màn thêm một bộ.
+5. **Phần nào thì đã có tên.** Cách đọc của máy nêu số các lựa chọn đã khai mà lời anh chạm (`changed`) hay khen (`kept`, mới);
    mỗi lựa chọn có `what` và `where`. Nên ảnh là cả màn, còn phần được gọi bằng chính chữ người dựng trước đã khai («The status
-   filter is one Select … in a group named Filters»). Không cắt ảnh.
-5. **Người dựng sau nhận hình.** Tờ đề bài dựng màn kê, cho mỗi dòng từ lời chấm mà màn gặp, các ảnh «theo» và «tránh» kèm phần
-   của mỗi ảnh, chỉ cho màn cùng loại (ô `kind` của sổ màn) với màn được chấm; màn loại khác nhận lời như hôm nay. Ảnh đi cùng
-   dòng chừng nào dòng còn đứng. Người dựng là Claude Code, đọc được ảnh: kỹ năng bảo nó mở ảnh mở màn của mỗi hình trước khi
-   dựng, dựng phần được gọi tên giống ảnh «theo», không giống ảnh «tránh», và để mọi phần khác cho luật. Lời khai cách đọc nêu
-   tên ảnh nó đã theo; lệnh khai từ chối một lời khai cách đọc của dòng có ảnh mà không nêu ảnh nào.
-6. **Luật thắng hình.** Một ảnh không bao giờ vượt một dòng sổ đã chốt: chỗ hai bên gặp nhau, người dựng dựng theo luật và, nếu
-   thấy luật lỗi thời, nêu đề xuất đổi (đề bài 0029). Ví dụ có thật: cả hai P thêm ô gõ mà đề không đòi, vì trang khuôn danh
-   sách và danh sách trạng thái của plugin đòi tới được «không kết quả» (điều khai 6 ở 26.7, 9 ở 26.8); bản C anh nhận không
-   có ô gõ, còn b-orders P ở 26.8 có ô tìm và anh nhận.
-7. **Soát màn nhìn cùng hình.** Gói của lệnh soát màn (`review-pack.json`) kê cùng các ảnh ấy, để mắt anh đã chọn ở ổ soát
+   filter is one Select … in a group named Filters»). Không cắt ảnh. Dòng khen và dòng chê của một lời chấm (câu 2) cùng nguồn
+   và cùng lời anh; ghi chú của dòng khen thêm sau lời anh chữ «kept:» và chữ `what` của các lựa chọn được khen, nên tờ đề bài
+   đưa dòng khen với vai «theo», dòng chê với vai «tránh», và người dựng không lẫn hai dòng.
+6. **Người dựng sau nhận hình.** Tờ đề bài dựng màn kê, cho mỗi dòng từ lời chấm mà màn gặp, các ảnh «theo» và «tránh» kèm phần
+   của mỗi ảnh, chỉ cho màn cùng loại với màn được chấm, tức cùng ô `family` của sổ màn (`design/screens.yaml`; `contract.md`,
+   mục screens); màn khác loại, hay có `family` trống, nhận lời như hôm nay. Tờ chỉ đọc ảnh ở `design/shots/`, không đọc thư mục
+   git bỏ qua. Ảnh đi cùng dòng chừng nào dòng còn đứng. Người dựng là Claude Code, đọc được ảnh: kỹ năng bảo nó mở ảnh mở màn
+   của mỗi hình trước khi dựng, dựng phần được gọi tên giống ảnh «theo», không giống ảnh «tránh», và để mọi phần khác cho luật.
+   Lời khai cách đọc nêu tên ảnh nó đã theo; lệnh khai từ chối một lời khai cách đọc của dòng có ảnh mà không nêu ảnh nào.
+7. **Thứ bậc: sổ đã chốt, rồi lời chấm cùng ảnh, rồi mặc định của plugin.** Ảnh không bao giờ vượt một dòng khác đã chốt của sổ
+   repo (dòng quyết định, trang loại màn ở `design/patterns/`, `design/states.json`): chỗ hai bên gặp nhau, người dựng dựng theo
+   sổ và, nếu thấy sổ lỗi thời, nêu đề xuất đổi (đề bài 0029). Còn dòng từ lời chấm, cùng ảnh của nó, vượt mặc định của plugin
+   (`design/defaults.json` và mục «The same on every screen» của trang luật): sổ của repo thắng mọi mặc định của công cụ (N2).
+   Mặc định nói bằng chữ điều gì cũng đúng; ảnh nói vẽ thế nào ở repo này. Ví dụ ở lượt thử, mục dưới.
+8. **Soát màn nhìn cùng hình.** Gói của lệnh soát màn (`review-pack.json`) kê cùng các ảnh ấy, để mắt anh đã chọn ở ổ soát
    (đề bài 0032) so bản mới với chúng. Không cổng nào so ảnh: ảnh không giống nhau tới từng điểm giữa hai máy (giới hạn
    `screenshots-nondeterministic`), và «giống hình» không kiểm được bằng lệnh (N3). Lời chấm sau của anh là phép thử.
-8. **Tờ quyết nói ảnh nào sẽ mang lời anh.** Một danh sách chờ lời chấm có một dòng nêu thư mục ảnh của nó, hay nói không có
-   ảnh. Lúc anh chấm, ảnh của một danh sách được nhận mà không dòng nào dùng tới thì `decide` xoá và nói ra; ảnh chỉ ở lại cho
-   màn có dòng từ lời chấm.
+9. **Tờ quyết nói ảnh nào sẽ mang lời anh, và ảnh có cũ không.** Một danh sách chờ lời chấm có một dòng nêu thư mục ảnh của nó ở
+   `design/shots-taken/`, commit lúc chụp, và các tệp danh sách nêu đã đổi từ lúc chụp (dấu nội dung khác dấu ở `taken.json`),
+   để anh biết ảnh còn là màn anh đang xem hay không; hay nói không có ảnh và vì sao.
+10. **Dòng bị thay.** Một lời chấm sau thay một dòng (`repeats`, đề bài 0029) thì dòng trỏ về danh sách mới, và ảnh đi theo danh
+    sách mới. Ảnh của danh sách cũ ở `design/shots/` mà không dòng nào còn dùng thì `decide` xoá khỏi cây và nói ra; lịch sử
+    git vẫn giữ chúng.
 
 ### Thử trên bộ lọc của a-orders
 
@@ -143,18 +167,37 @@ trước lượt dựng đầu.
   sách của màn đơn hàng (P 26.7 nhận kèm lời chê bộ lọc; P 26.8 chưa nhận, chê bộ lọc, khen màu nhãn trạng thái; bản anh nhận ở
   26.8, C, như bản sửa được nhận) và các dòng sổ lời chấm viết ra. Tệp mã mà danh sách nêu không có ở bản sao (màn dựng lại từ
   đầu), nên danh sách chỉ được đọc lấy lời và ảnh. Rồi hai nhánh, cùng chữ đề của màn đơn hàng: **nhánh chữ** không có thư mục
-  ảnh; **nhánh hình** có ảnh của ba bản ấy, chép từ hồ sơ lượt đo. Mỗi nhánh một người dựng. Ước (đánh giá, chưa đo): khoảng
-  nửa triệu token mới, theo số của 26.8 ở ca a (màn khách hàng P 184 637, màn đơn hàng P 170 716), so với khoảng bốn triệu
-  của một lượt đo đủ (tờ kế hoạch bản 2).
+  ảnh; **nhánh hình** có ảnh của ba bản ấy ở `design/shots/<mã danh sách>/`, chép từ hồ sơ lượt đo như `decide` sẽ chép, với
+  `taken.json` nêu lượt đo thay cho commit. Mỗi nhánh một người dựng.
+- **Danh sách của C do máy viết.** Người dựng C ở 26.8 không khai gì (nhánh không có plugin), nên danh sách «theo» chưa có. Máy
+  viết nó từ ảnh `01-initial` và `03-filtered` của C, chỉ điều ảnh cho thấy: (1) bộ lọc trạng thái là một hàng nút dưới nhãn
+  «Filter by status», «All» đứng đầu rồi bốn trạng thái, nút đang chọn tô đậm; (2) không có ô gõ nào; (3) số đơn («20 orders»)
+  ở bên phải, cùng hàng với bộ lọc. Danh sách mang lời anh ngày 2026-12-05 và mọi lựa chọn `agreed`, và được chép nguyên vào
+  tờ thử commit trước lượt dựng đầu.
+- **Theo thứ bậc (điểm 7), người dựng nhánh hình làm gì.** Ảnh «theo» (C ở 26.8) không có ô gõ. Nhưng sổ của bản sao đòi lọc
+  theo tên ở mọi danh sách (`design/patterns/list.md`) và đòi trạng thái «không kết quả» (`design/states.json`), và mọi trạng
+  thái đều có đơn; đó là lý do cả hai P thêm ô gõ (điều khai 6 ở 26.7, 9 ở 26.8). Sổ đã chốt thắng ảnh, nên người dựng giữ một
+  ô tìm. Còn mặc định `search-and-filters` của plugin thua ảnh: ở đây chữ của nó không trái ảnh (hàng nút cũng là một nhóm
+  riêng, khác ô tìm, và nói nút nào đang bật), nên ảnh quyết cách vẽ: bộ lọc trạng thái là hàng nút như C, không phải một ô
+  chọn trong nhóm «Filters» có nền riêng như P ở 26.8. Màu nhãn trạng thái theo P ở 26.8 (dòng khen).
+- **Token.** Ước (đánh giá, chưa đo): khoảng sáu trăm nghìn token mới, theo số của 26.8 ở ca a: thiết lập 82 970
+  (`case-a/setup-P.json`), màn khách hàng 184 637, màn đơn hàng 170 716 mỗi nhánh, hai nhánh (`build-a-*-P.json`); cộng 609 039.
+  Một lượt đo đủ là khoảng bốn triệu (tờ kế hoạch bản 2).
 - **Hỏi anh một lần.** Ảnh 01–03, 05–08 của hai nhánh như các lượt đo, A và B rút thăm kín, một câu như các lượt: «Màn a-orders:
   anh nhận A, B, cả hai hay không cái nào? Cái chưa nhận thì cần sửa gì?»
 - **Điều kiện trước khi hỏi (máy kiểm).** Bản ghi phiên của người dựng nhánh hình cho thấy nó mở ảnh mở màn của mỗi ảnh «theo»
   và «tránh» trước lần sửa đầu vào tệp của màn, và danh sách nó khai có lời khai cách đọc nêu tên ảnh. Thiếu thì lượt thử hỏng,
   không hỏi anh; sửa rồi chạy lại.
-- **Đạt:** anh nhận bản nhánh hình (một mình hay cả hai), và lời anh không chê bộ lọc của nó.
-- **Không đạt:** anh không nhận bản nhánh hình, hay nhận mà chê bộ lọc của nó.
-- **Ghi thêm, không đổi đạt hay không:** anh nhận cả hai mà không chê thì ở lượt này hình chưa chứng được hơn chữ; nhãn trạng
-  thái của nhánh hình giữ kiểu anh khen hay không (máy đọc từ ảnh).
+- **Đạt:** anh nhận bản nhánh hình (một mình, hay cả hai), và lời anh không chê bộ lọc của nó.
+- **Không đạt:** anh không nhận bản nhánh hình, hay nhận mà chê bộ lọc của nó (kể cả chê ô tìm mà sổ đòi).
+- **Ghi thêm, không đổi đạt hay không.**
+  - Anh nhận cả hai mà không chê: vẫn là đạt, nhưng ghi là «hình chưa chứng được hơn chữ» ở lượt này.
+  - Nhãn trạng thái của nhánh hình giữ kiểu anh khen hay không (máy đọc từ ảnh).
+  - Lời chê nhắm vào ô tìm mà sổ đòi: không đạt như đã khai, và máy ghi đó là chỗ sổ va với hình, nêu đề xuất đổi
+    `design/patterns/list.md` ở tờ đóng giai đoạn.
+  - **Lượt chấm không kín hẳn.** Anh đã thấy trên tờ duyệt này ảnh của C ở 26.8, tức ảnh «theo», và có thể nhận ra bản giống
+    nó; điều ấy nghiêng về nhánh hình. Cách giảm: anh chỉ thấy hai bản mới, nhãn A và B rút thăm, tờ hỏi không nói nhánh nào
+    là nhánh nào, và nhãn chỉ mở sau lời anh. Không khử hết được, nên một lần đạt ở đây là bằng chứng yếu hơn một lần đạt mù.
 - **Sau lượt thử.** Kết quả vào tờ thử và vào lời đóng giai đoạn 29. Phần đã dựng ở lại dù không đạt: nó không thêm câu nào cho
   anh. Không đạt thì máy nêu một đề xuất ở tờ đóng giai đoạn, không tự sửa.
 
@@ -163,19 +206,27 @@ trước lượt dựng đầu.
 Anh gạch được mỗi điều khi duyệt. Ba câu đầu nêu những gì đổi hợp đồng; các điều dưới dễ đổi lại, nên không hỏi riêng.
 
 - **M1.** Ảnh chụp lúc dựng xong, bằng lệnh soát màn với một cờ mới (`--keep-shots`), không lúc chấm: `decide` không mở trình
-  duyệt. Bề rộng lớn nhất repo khai, nền sáng, mọi trạng thái `--states` tới được. Không có bản dựng vẽ được thì không có ảnh,
-  và lời chấm đi bằng lời như hôm nay.
-- **M2.** Thư mục `design/shots/<mã danh sách>/`, tệp `<trạng thái>.png`. Không khoá mới trong sổ hay trong danh sách.
-- **M3.** Hai vai «theo» và «tránh» như mục «Hình đi thế nào», điểm 3; «theo» là danh sách sau đó của cùng màn mà anh nhận.
-- **M4.** Phần được gọi bằng các lựa chọn đã khai mà cách đọc nêu, không cắt ảnh.
-- **M5.** Ảnh chỉ tới màn cùng loại với màn được chấm, và đi cùng dòng chừng nào dòng còn đứng; lời đi tới mọi màn như hôm nay.
+  duyệt. Bề rộng lớn nhất repo khai, nền sáng, mọi trạng thái `--states` tới được. Ảnh vào `design/shots-taken/`, thư mục git
+  bỏ qua nhờ tệp `.gitignore` mà lệnh soát màn ghi vào chính nó, cùng commit lúc chụp và dấu nội dung các tệp của danh sách.
+  Không có bản dựng vẽ được thì không có ảnh, và lời chấm đi bằng lời như hôm nay.
+- **M2.** Ảnh một dòng dùng ở `design/shots/<mã danh sách>/<trạng thái>.png`, được commit. Không khoá mới trong sổ hay trong
+  danh sách: dòng `judgment` tìm danh sách theo nguồn, dòng cấu trúc theo lời và ngày, như `verdictRows` đã làm.
+- **M3.** Hai vai «theo» và «tránh» như mục «Hình đi thế nào», điểm 4; «theo» là danh sách đầu tiên của cùng màn mà anh nhận
+  sau đó.
+- **M4.** Phần được gọi bằng các lựa chọn đã khai mà cách đọc nêu, không cắt ảnh; dòng khen mang chữ «kept:» trong ghi chú.
+- **M5.** Ảnh chỉ tới màn cùng ô `family` của sổ màn với màn được chấm, và đi cùng dòng chừng nào dòng còn đứng; lời đi tới mọi
+  màn như hôm nay.
 - **M6.** Người dựng mở ảnh mở màn của mỗi hình; lời khai cách đọc nêu tên ảnh; lệnh khai từ chối lời khai không nêu.
 - **M7.** Không cổng nào so ảnh; gói soát màn kê ảnh cho mắt đã chọn.
-- **M8.** Lúc chấm, ảnh của danh sách được nhận mà không dòng nào dùng thì bị xoá; tờ quyết nêu thư mục ảnh của danh sách chờ.
+- **M8.** Lúc chấm, `decide` chép vào `design/shots/` chỉ những ảnh một dòng dùng và xoá phần còn lại của danh sách ở thư mục
+  bỏ qua; ảnh không có ở máy ấy thì dòng đi bằng lời và `decide` nói ra; ảnh của dòng bị thay mà không dòng nào còn dùng thì bị
+  xoá khỏi cây. Tờ quyết nêu thư mục ảnh của danh sách chờ, commit lúc chụp và tệp đã đổi từ lúc ấy.
 - **M9.** Mặc định của plugin vẫn bằng chữ; ảnh chỉ ở mức repo, không đi sang lõi của họ sản phẩm hay repo khác.
 - **M10.** Mã mới ở tệp mới (quyết định 0190): `decide.mjs` (2448 dòng), `brief-readers.mjs` (1472) và `waiting.mjs` (1042)
-  đứng đúng trần của `tools/file_size.json`. Phần sửa ở mỗi tệp ấy tách ra tệp mới trong cùng PR.
-- **M11.** Ảnh không vượt dòng sổ đã chốt; gặp nhau thì luật thắng và người dựng có lối đề xuất (điểm 6).
+  đứng đúng trần của `tools/file_size.json`. Phần sửa ở mỗi tệp ấy tách ra tệp mới trong cùng PR; chữ của ô luật ở
+  `brief-readers.mjs` (`verdictRules`) đổi tại chỗ, không thêm dòng.
+- **M11.** Thứ bậc: dòng khác đã chốt của sổ repo thắng ảnh (người dựng có lối đề xuất đổi sổ); dòng từ lời chấm, cùng ảnh, thắng
+  mặc định của plugin (điểm 7).
 
 ## Charter fit
 
@@ -189,7 +240,8 @@ Anh gạch được mỗi điều khi duyệt. Ba câu đầu nêu những gì �
   đọc, và lời chấm sau của anh sửa nó (như đề bài 0024). Lượt thử hỏi anh một lần ngoài danh sách lần xuất hiện của tờ kế hoạch
   bản 2: đó là câu 4.
 - **N2 (điều đã quyết tới tay người dựng):** dòng sổ từ lời chấm nay tới người dựng cả bằng hình. Việc tới tay kiểm được bằng
-  lệnh (lời khai cách đọc nêu ảnh) và ở lượt thử bằng bản ghi phiên. Hình không vượt luật (M11).
+  lệnh (lời khai cách đọc nêu ảnh) và ở lượt thử bằng bản ghi phiên. Sổ của repo thắng mọi mặc định của công cụ: dòng từ lời
+  chấm, cùng ảnh, thắng mặc định của plugin; ảnh không vượt dòng khác đã chốt của sổ (M11).
 - **N3 (lệnh kiểm là phương tiện):** không thêm cổng nào so ảnh; không làm tăng số dòng có lệnh kiểm. Điều không kiểm được
   («giống hình») thì khai và học.
 - **N5 và N8:** chỉ ảnh của chính repo; một lời chấm sau thay dòng thì ảnh đi theo dòng mới, như lời. Luật lỗi thời thì người
@@ -197,55 +249,68 @@ Anh gạch được mỗi điều khi duyệt. Ba câu đầu nêu những gì �
 - **Chỉ số.** Đích là K2 (màn được nhận ngay) và K3 (lời chê lặp lại): màn đơn hàng có lời chê về bộ lọc ở hai lượt liền. Đối
   trọng là C3 (token trên mỗi màn): mỗi ảnh người dựng mở là thêm token; giới hạn theo loại màn và ảnh mở màn (M5, M6). Chưa đo;
   lượt thử đo.
-- **Căng, nói thẳng:** (1) Ảnh làm git nặng thêm, và một màn vẽ dữ liệu thật của người dùng thì ảnh mang dữ liệu ấy vào lịch sử
-  git: câu 1. (2) Một ảnh cả màn có thể bị chép cả những phần lời không nhắc tới (như mã đơn «DH-» của C ở 26.8); phần được gọi
-  tên và luật thắng hình là hai chỗ giữ, nhưng không cổng nào giữ. (3) Lượt thử thêm một lần anh xuất hiện.
+- **Căng, nói thẳng:** (1) Ảnh một dòng dùng làm git nặng thêm, và nếu màn vẽ dữ liệu thật của người dùng lúc dựng thì các ảnh
+  ấy mang dữ liệu vào lịch sử git; xoá sau không gỡ khỏi lịch sử. Chỉ ảnh của màn có lời chấm thành dòng vào git: câu 1.
+  (2) Một ảnh cả màn có thể bị chép cả những phần lời không nhắc tới (như mã đơn «DH-» của C ở 26.8); phần được gọi tên và thứ
+  bậc của điểm 7 là hai chỗ giữ, nhưng không cổng nào giữ. (3) Lượt thử thêm một lần anh xuất hiện, và không kín hẳn.
 
 ## Acceptance criteria
 
 Mỗi tiêu chí kiểm được bằng một bài kiểm (mục Test plan) hay một lượt đã ghi.
 
 1. `review <màn> --keep-shots`: ghi ảnh của mọi trạng thái `--states` tới được, ở bề rộng lớn nhất repo khai, nền sáng, vào
-   `design/shots/<mã danh sách>/<trạng thái>.png`, cho danh sách mới nhất chưa có lời chấm của màn; không ghi gì khác vào repo;
-   kết quả `--json` nêu từng tệp. Màn chưa có danh sách: thoát 2, nói khai danh sách trước. Chạy hai lần: cùng tên tệp.
-2. Tờ quyết: mỗi danh sách chờ lời chấm có dòng nêu thư mục ảnh của nó, hay «no pictures» kèm lý do.
+   `design/shots-taken/<mã danh sách>/<trạng thái>.png`, cho danh sách mới nhất chưa có lời chấm của màn, cùng `taken.json`
+   (commit lúc chụp, dấu nội dung các tệp danh sách nêu); lần đầu ghi `design/shots-taken/.gitignore` một dòng `*`; không ghi
+   gì khác vào repo, và `git status` không thấy tệp mới nào; kết quả `--json` nêu từng tệp. Màn chưa có danh sách: thoát 2,
+   với lời bảo khai danh sách trước. Chạy hai lần: cùng tên tệp.
+2. Tờ quyết: mỗi danh sách chờ lời chấm có dòng nêu thư mục ảnh của nó, commit lúc chụp, và các tệp danh sách nêu đã đổi từ
+   lúc ấy; hay «no pictures» kèm lý do.
 3. `decide --answers` với «chưa nhận: lời» và cách đọc có `changed` và `kept`: lựa chọn ở `changed` là `changed`, ở `kept` là
    `agreed`, còn lại `no-verdict`; dòng viết ra như hôm nay. Theo 2a: lời khen viết thêm một dòng `judgment` thứ hai, nguồn là
-   cùng danh sách, ghi chú là lời anh nguyên văn.
+   cùng danh sách, ghi chú là lời anh nguyên văn rồi «kept:» và chữ `what` của các lựa chọn được khen.
 4. Theo 3a: `decide --answers` với «nhận: lời» và cách đọc: dòng viết ra như với «chưa nhận»; lựa chọn ở `changed` là
-   `changed`, còn lại `agreed`; dạng của danh sách hợp lệ ở cổng `decision-sheet`. «nhận» không kèm cách đọc: như hôm nay.
-   Một lời «nhận: lời» thay dòng một lời chấm trước đã viết thì danh sách mang `repeats`.
-5. Lúc chấm: ảnh của danh sách được nhận mà không dòng nào dùng bị xoá, `decide` nói ra; ảnh của danh sách được nhận sau một
-   danh sách chưa nhận của cùng màn, mà dòng của danh sách ấy còn đứng, ở lại.
-6. `brief <màn> --json`, màn cùng loại: mỗi dòng từ lời chấm có `pictures`: `avoid` và `follow`, mỗi ảnh có tệp và phần
-   (`what` của lựa chọn đã khai). Màn khác loại: không có `pictures`. Danh sách không có thư mục ảnh: `pictures` nói không có
-   ảnh. Bản chữ của tờ in các ảnh dưới dòng.
+   `changed`, lựa chọn khác anh thấy là `agreed`, lựa chọn lặng (`quiet`) vẫn không mang dấu như hôm nay (`waiting.mjs`, quy
+   tắc của lựa chọn khi nhận); dạng của danh sách hợp lệ ở cổng `decision-sheet`. «nhận» không kèm cách đọc: như hôm nay. Một
+   lời «nhận: lời» thay dòng một lời chấm trước đã viết thì danh sách mang `repeats`. Rồi `brief <màn> --json` của một màn gặp
+   dòng ấy đưa dòng ấy ở ô luật, không nói «not taking a screen», và đưa nó trong `readings` để khai cách đọc.
+5. Lúc chấm: `decide` chép vào `design/shots/<mã danh sách>/` đúng những ảnh một dòng dùng (bộ «tránh» của dòng vừa viết; bộ
+   «theo» của danh sách nhận đầu tiên sau một dòng còn đứng của cùng màn), cùng `taken.json`, và xoá phần còn lại của danh sách
+   ở `design/shots-taken/`; danh sách được nhận mà không dòng nào cần: không chép gì. Ảnh không có ở máy: dòng viết bằng lời,
+   `decide` nói ra. Dòng bị thay: ảnh của danh sách cũ ở `design/shots/` mà không dòng nào còn dùng bị xoá, `decide` nói ra.
+6. `brief <màn> --json`, màn cùng ô `family` với màn được chấm: mỗi dòng từ lời chấm có `pictures`: `avoid` và `follow`, mỗi ảnh
+   có tệp ở `design/shots/` và phần (`what` của lựa chọn đã khai); dòng khen chỉ có `follow`. Màn khác `family`, hay `family`
+   trống: không có `pictures`. Danh sách không có ảnh ở `design/shots/`: `pictures` nói không có ảnh. Bản chữ của tờ in các ảnh
+   dưới dòng.
 7. `decide --chosen` từ chối một lời khai cách đọc (`reading`) của dòng có ảnh mà không nêu tệp ảnh nào của dòng, và nhận lời
    khai nêu một tệp.
 8. `review-pack.json` kê ảnh của các dòng từ lời chấm mà màn gặp, kèm vai và phần.
-9. Repo có `design/shots/` vẫn xanh ở mọi phép kiểm của cổng. Nâng từ bản 0.133.0 một repo có danh sách và dòng từ lời chấm
-   theo dạng cũ: không dòng nào của cổng đỏ.
+9. Repo có `design/shots/` và `design/shots-taken/` vẫn xanh ở mọi phép kiểm của cổng. Nâng từ bản plugin ngay trước bước 2 của
+   mục 29.4 một repo có danh sách và dòng từ lời chấm theo dạng cũ: không dòng nào của cổng đỏ.
 10. `contract.md` (mục hàng chờ), `checks.md` (điều `decide` đọc và ghi), ba kỹ năng `brief`, `decide`, `review` nói điều mới;
     `limits.json` có một dòng mở: cổng không kiểm bản dựng có theo hình không; phiên bản plugin lên một bậc.
-11. Lượt thử: `docs/trials/stage-29-4-picture-trial.md` mang điều kiện, đạt và không đạt, commit trước lượt dựng đầu; rồi bằng
-    chứng của điều kiện trước khi hỏi, lời anh nguyên văn, nhãn mở sau lời anh, và kết quả.
+11. Lượt thử: `docs/trials/stage-29-4-picture-trial.md` mang điều kiện, đạt và không đạt, danh sách của C do máy viết, commit
+    trước lượt dựng đầu; rồi bằng chứng của điều kiện trước khi hỏi, lời anh nguyên văn, nhãn mở sau lời anh, và kết quả.
 
 ## Domain impact
 
 Không đổi `ontology/`, thước hay ngưỡng của bảng điểm. Đổi cần anh xem cùng lúc duyệt:
 
 - `plugins/design-assembly/references/contract.md`, mục «Not a ledger: the waiting list» và đoạn về dòng tờ quyết viết: thư
-  mục `design/shots/<mã danh sách>/`; cách đọc có `kept`; lựa chọn `agreed` ở danh sách chưa nhận (lời khen) và `changed` ở
-  danh sách được nhận (lời chê đi kèm «nhận»); dòng thứ hai từ lời khen (2a); dòng từ «nhận: lời» (3a); `repeats` ở danh sách
-  được nhận. Đổi hợp đồng: phiên bản plugin lên một bậc (đang là 0.133.0).
+  mục git bỏ qua `design/shots-taken/` và thư mục được commit `design/shots/<mã danh sách>/`, mỗi thư mục có `taken.json`; cách
+  đọc có `kept`; lựa chọn `agreed` ở danh sách chưa nhận (lời khen) và `changed` ở danh sách được nhận (lời chê đi kèm
+  «nhận»); dòng thứ hai từ lời khen (2a) và chữ «kept:» trong ghi chú của nó; dòng từ «nhận: lời» (3a); `repeats` ở danh sách
+  được nhận. Đổi hợp đồng: phiên bản plugin lên một bậc.
 - `plugins/design-assembly/templates/tools/design-assembly/` (công cụ repo chép về): quy tắc lựa chọn của danh sách đã chấm, ở
   một tệp mới tách khỏi `waiting.mjs`; repo đã cài nhận khi nâng bản.
-- `plugins/design-assembly/scripts/`: `review.mjs` (cờ mới), `verdict.mjs` (cách đọc), `brief.mjs`; tệp mới cho việc giữ và xoá
-  ảnh và cho việc đọc ảnh của dòng (M10).
+- `plugins/design-assembly/scripts/`: `review.mjs` (cờ mới), `verdict.mjs` (cách đọc; `verdictRows` đọc cả danh sách nhận có
+  lời và cách đọc), `brief.mjs`, chữ của `verdictRules` ở `brief-readers.mjs`; tệp mới cho việc chụp, chép và xoá ảnh và cho
+  việc đọc ảnh của dòng (M10).
 - `plugins/design-assembly/references/checks.md`, `limits.json`; ba kỹ năng `brief`, `decide`, `review`.
-- Repo đã cài, khi nâng bản: thư mục `design/shots/` xuất hiện ở commit của màn; git nặng thêm khoảng 0,35 MB cho mỗi danh sách
-  giữ ảnh (sáu ảnh nền sáng ở bề rộng 1440 của màn đơn hàng: 341 501 đến 373 053 byte mỗi bản, bốn bản của hai lượt), chỉ cho
-  màn có dòng từ lời chấm (M8).
+- Repo đã cài, khi nâng bản: lúc dựng, ảnh chỉ ở `design/shots-taken/`, git bỏ qua. Lúc chấm, `design/shots/` nhận ảnh của màn
+  có dòng từ lời chấm (M8). Một bộ ảnh là khoảng 0,35 MB (sáu ảnh nền sáng ở bề rộng 1440 của màn đơn hàng: 341 501 đến
+  373 053 byte mỗi bộ, bốn bộ của hai lượt). Một màn có lời chê giữ ít nhất hai bộ («tránh» và «theo»), tức khoảng 0,7 MB, và
+  mỗi lời chê sau ở cùng màn thêm một bộ. Dữ liệu thật của người dùng, nếu màn vẽ nó lúc dựng, chỉ vào git ở các bộ ấy, và ở
+  lại lịch sử git dù sau này bị xoá khỏi cây.
 - `docs/plan/plan.json`: không đổi ở đây. Lời duyệt ghi vào mục 29.3; chữ mục 29.4 thêm phần của đề bài này.
 
 ## Plan
@@ -253,30 +318,33 @@ Không đổi `ontology/`, thước hay ngưỡng của bảng điểm. Đổi c
 Mỗi bước một PR, ở mục 29.4.
 
 1. Bài kiểm đỏ của mục Test plan, chạy đỏ trên bản lúc ấy, lưu vào `docs/trials/item-29-4-pictures-red-run.txt`.
-2. Cách đọc và dạng của danh sách đã chấm: `kept`, lời khen thành dòng (2a), «nhận: lời» thành dòng (3a), quy tắc lựa chọn ở tệp
-   mới của công cụ chép về, `contract.md`, `checks.md`, kỹ năng `decide`. Tiêu chí 3, 4, 9 (phần nâng bản), 10 (phần hợp đồng).
-3. Giữ và đưa ảnh: `review --keep-shots`, xoá ảnh lúc chấm, dòng của tờ quyết, `pictures` của tờ đề bài, lời khai cách đọc nêu
-   ảnh, gói soát màn, kỹ năng `brief` và `review`, giới hạn mới, phiên bản plugin. Tiêu chí 1, 2, 5 đến 9, 10.
-4. Lượt thử (câu 4): tờ thử commit trước, rồi chạy và ghi. Tiêu chí 11.
+2. Cách đọc và dạng của danh sách đã chấm: `kept`, lời khen thành dòng (2a), «nhận: lời» thành dòng và tới tờ đề bài (3a),
+   quy tắc lựa chọn ở tệp mới của công cụ chép về, `contract.md`, `checks.md`, kỹ năng `decide`. Tiêu chí 3, 4, 9 (phần nâng
+   bản), 10 (phần hợp đồng).
+3. Giữ và đưa ảnh: `review --keep-shots` vào thư mục git bỏ qua, chép và xoá ảnh lúc chấm, dòng của tờ quyết, `pictures` của tờ
+   đề bài, lời khai cách đọc nêu ảnh, gói soát màn, kỹ năng `brief` và `review`, giới hạn mới, phiên bản plugin. Tiêu chí 1, 2,
+   5 đến 9, 10.
+4. Lượt thử (câu 4): tờ thử, cùng danh sách của C do máy viết, commit trước; rồi chạy và ghi. Tiêu chí 11.
 
 ## Test plan
 
 Mỗi bài chạy đỏ trước khi có mã, rồi xanh ở cùng PR. Mọi bài chạy trên repo bỏ đi; không gọi mô hình hay mạng. Bài cần trình
 duyệt chạy như các bài của lệnh soát màn đã chạy.
 
-| Bài kiểm                                                          | Khẳng định                                                                                                                                 | Vì sao đỏ hôm nay                                                                                                                                 |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/design-assembly/tests/test-verdict-pictures.mjs` (mới)   | `review --keep-shots` ghi ảnh vào `design/shots/<mã danh sách>/`, đủ trạng thái, một bề rộng, nền sáng; chạy lại cùng tên tệp (tiêu chí 1) | `review.mjs` không có cờ ấy (cờ lạ: thoát 2), và lệnh «writes nothing in the repository» ngoài `--queue`                                          |
-| `test-verdict-pictures.mjs`                                       | màn chưa có danh sách: thoát 2, nói khai trước (tiêu chí 1)                                                                                | như trên                                                                                                                                          |
-| `test-verdict-pictures.mjs`                                       | tờ quyết nêu thư mục ảnh của danh sách chờ, hay «no pictures» (tiêu chí 2)                                                                 | tờ quyết chỉ in các lựa chọn của danh sách                                                                                                        |
-| `test-verdict-pictures.mjs`                                       | cách đọc có `kept`: lựa chọn ấy `agreed` ở danh sách chưa nhận; lời khen thành dòng thứ hai (tiêu chí 3)                                   | `readingOf` ở `verdict.mjs` từ chối mọi khoá ngoài `changed`, `structure`, `judgment`; cách đọc làm đúng một dòng                                 |
-| `test-verdict-pictures.mjs`                                       | «nhận: lời» kèm cách đọc viết dòng, lựa chọn `changed` và `agreed`, danh sách hợp lệ (tiêu chí 4)                                          | `verdictsOf` ném «a reading goes with a screen not taken, not with «nhận»»; quy tắc ở `waiting.mjs` đòi mọi lựa chọn `agreed` khi nhận            |
-| `test-verdict-pictures.mjs`                                       | ảnh của danh sách được nhận không dòng nào dùng bị xoá; ảnh của bản sửa được nhận ở lại (tiêu chí 5)                                       | không có ảnh nào được giữ, không có việc xoá                                                                                                      |
-| `test-verdict-pictures.mjs`                                       | tờ đề bài màn cùng loại có `pictures` với `avoid`, `follow` và phần; màn khác loại không có (tiêu chí 6)                                   | `fromVerdicts` ở `brief-readers.mjs` chỉ đưa lời, ngày, người và mã dòng; vế «khác loại không có» xanh hôm nay, giữ cho ảnh không đi sai loại màn |
-| `test-verdict-pictures.mjs`                                       | `decide --chosen` từ chối lời khai cách đọc của dòng có ảnh mà không nêu ảnh, nhận lời khai nêu một ảnh (tiêu chí 7)                       | lệnh khai không đọc ảnh nào; vế «nhận» xanh hôm nay                                                                                               |
-| `test-verdict-pictures.mjs`                                       | `review-pack.json` kê ảnh của dòng từ lời chấm (tiêu chí 8)                                                                                | `packOf` ở `review-pack.mjs` chỉ kê ảnh vừa vẽ của chính lượt soát                                                                                |
-| `test-verdict-pictures.mjs`                                       | repo có `design/shots/` xanh ở cổng; nâng từ 0.133.0 với danh sách cũ không đỏ (tiêu chí 9)                                                | xanh hôm nay; giữ cho thư mục mới và quy tắc mới không làm đỏ repo đã cài                                                                         |
-| `plugins/design-assembly/tests/test-verdict-rows.mjs` (bài đã có) | bài «a reading with «nhận» are refused» viết lại theo 3a: phần từ chối danh sách đã chấm và lựa chọn ngoài danh sách giữ nguyên            | bài hôm nay khẳng định lời khai đi với «nhận» bị từ chối                                                                                          |
+| Bài kiểm                                                          | Khẳng định                                                                                                                                                                                                                       | Vì sao đỏ hôm nay                                                                                                                                            |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `plugins/design-assembly/tests/test-verdict-pictures.mjs` (mới)   | `review --keep-shots` ghi ảnh và `taken.json` vào `design/shots-taken/<mã danh sách>/`, đủ trạng thái, một bề rộng, nền sáng, cùng `.gitignore` của thư mục; `git status` không thấy tệp mới; chạy lại cùng tên tệp (tiêu chí 1) | `review.mjs` không có cờ ấy (cờ lạ: thoát 2), và lệnh «writes nothing in the repository» ngoài `--queue`                                                     |
+| `test-verdict-pictures.mjs`                                       | màn chưa có danh sách: thoát 2 **và** lời bảo khai danh sách trước (tiêu chí 1)                                                                                                                                                  | thoát 2 hôm nay đã có, nhưng vì lý do khác: cờ lạ bị từ chối (`refuse` ở `command.mjs`, `main` ở `review.mjs`); nên bài khẳng định cả lời, và lời ấy chưa có |
+| `test-verdict-pictures.mjs`                                       | tờ quyết nêu thư mục ảnh, commit lúc chụp và tệp đã đổi từ lúc ấy, hay «no pictures» (tiêu chí 2)                                                                                                                                | tờ quyết chỉ in các lựa chọn của danh sách                                                                                                                   |
+| `test-verdict-pictures.mjs`                                       | cách đọc có `kept`: lựa chọn ấy `agreed` ở danh sách chưa nhận; lời khen thành dòng thứ hai, ghi chú có «kept:» (tiêu chí 3)                                                                                                     | `readingOf` ở `verdict.mjs` từ chối mọi khoá ngoài `changed`, `structure`, `judgment`; cách đọc làm đúng một dòng                                            |
+| `test-verdict-pictures.mjs`                                       | «nhận: lời» kèm cách đọc viết dòng, lựa chọn `changed` và `agreed`, lựa chọn lặng không dấu, danh sách hợp lệ (tiêu chí 4)                                                                                                       | `verdictsOf` ném «a reading goes with a screen not taken, not with «nhận»»; quy tắc ở `waiting.mjs` đòi mọi lựa chọn anh thấy `agreed` khi nhận              |
+| `test-verdict-pictures.mjs`                                       | dòng từ «nhận: lời» tới `brief --json` ở ô luật và ở `readings`, không nói «not taking a screen» (tiêu chí 4)                                                                                                                    | `verdictRows` ở `verdict.mjs` chỉ đọc danh sách chưa nhận; `verdictRules` ở `brief-readers.mjs` nói «not taking a screen»                                    |
+| `test-verdict-pictures.mjs`                                       | lúc chấm, `decide` chép vào `design/shots/` đúng ảnh một dòng dùng và xoá phần còn lại; ảnh vắng thì dòng bằng lời và lời nói ra; dòng bị thay thì ảnh cũ không ai dùng bị xoá (tiêu chí 5)                                      | không có ảnh nào được giữ, không có việc chép hay xoá                                                                                                        |
+| `test-verdict-pictures.mjs`                                       | tờ đề bài màn cùng `family` có `pictures` với `avoid`, `follow` và phần; màn khác `family` hay `family` trống không có (tiêu chí 6)                                                                                              | `fromVerdicts` ở `brief-readers.mjs` chỉ đưa lời, ngày, người và mã dòng; vế «khác loại không có» xanh hôm nay, giữ cho ảnh không đi sai loại màn            |
+| `test-verdict-pictures.mjs`                                       | `decide --chosen` từ chối lời khai cách đọc của dòng có ảnh mà không nêu ảnh, nhận lời khai nêu một ảnh (tiêu chí 7)                                                                                                             | lệnh khai không đọc ảnh nào; vế «nhận» xanh hôm nay                                                                                                          |
+| `test-verdict-pictures.mjs`                                       | `review-pack.json` kê ảnh của dòng từ lời chấm (tiêu chí 8)                                                                                                                                                                      | `packOf` ở `review-pack.mjs` chỉ kê ảnh vừa vẽ của chính lượt soát                                                                                           |
+| `test-verdict-pictures.mjs`                                       | repo có `design/shots/` và `design/shots-taken/` xanh ở cổng; nâng từ bản trước bước 2 với danh sách cũ không đỏ (tiêu chí 9)                                                                                                    | xanh hôm nay; giữ cho thư mục mới và quy tắc mới không làm đỏ repo đã cài                                                                                    |
+| `plugins/design-assembly/tests/test-verdict-rows.mjs` (bài đã có) | bài «a reading with «nhận» are refused» viết lại theo 3a: phần từ chối danh sách đã chấm và lựa chọn ngoài danh sách giữ nguyên                                                                                                  | bài hôm nay khẳng định lời khai đi với «nhận» bị từ chối                                                                                                     |
 
 Tiêu chí 10 là chữ; `make check` giữ dạng của sổ giới hạn và mẫu phiên bản. Tiêu chí 11 là một lượt đã ghi.
 
@@ -290,31 +358,39 @@ hợp đồng (câu 1 đến 3), và lời chấm của lượt thử.
 Bốn câu, mỗi câu đứng riêng, khuyến nghị đứng đầu. Một lời «Theo khuyến nghị» nhận 1a, 2a, 3a, 4a và mười một điều máy chọn M1
 đến M11.
 
-1. **Ảnh của màn được giữ trong repo không?** Khuyến nghị **1a**: giữ trong repo, ở `design/shots/<mã danh sách>/`, cả màn, một
-   bề rộng, nền sáng, mọi trạng thái; chỉ ở lại cho màn có dòng từ lời chấm (M8). Lý do: người dựng sau, ở máy nào, nhánh nào,
+1. **Ảnh nào của màn vào git?** Khuyến nghị **1a**: chỉ ảnh một dòng từ lời chấm dùng. Lúc dựng, mọi ảnh ở thư mục git bỏ qua
+   (`design/shots-taken/`); lúc anh chấm, `decide` chép vào `design/shots/<mã danh sách>/` (được commit) đúng các ảnh một dòng
+   dùng và xoá phần còn lại (M1, M8). Cỡ thật: một bộ ảnh khoảng 0,35 MB; một màn có lời chê giữ ít nhất hai bộ («tránh» và
+   «theo»), khoảng 0,7 MB, mỗi lời chê sau thêm một bộ; màn được nhận ngay không thêm gì. Dữ liệu thật của người dùng, nếu màn
+   vẽ nó lúc dựng, chỉ vào git ở các bộ ấy, và ở lại lịch sử git dù sau bị xoá. Lý do: người dựng sau, ở máy nào, nhánh nào,
    cũng có ảnh như có lời; đó là đổi hợp đồng, nên là của anh. Sai nếu màn của repo anh vẽ dữ liệu thật của người dùng lúc dựng
-   (ảnh mang dữ liệu ấy vào lịch sử git), hay nếu anh không muốn git nặng thêm khoảng 0,35 MB mỗi màn có lời chê.
-   - 1a. Giữ trong repo, như trên.
-   - 1b. Giữ ngoài git (thư mục bị bỏ qua): không nặng git, không mang dữ liệu đi, nhưng người dựng ở bản sao khác hay máy khác
-     không có ảnh, chỉ có lời.
-   - 1c. Không giữ ảnh; tờ đề bài trỏ tới commit của bản anh nhận, và người dựng tự vẽ lại. Không thêm tệp, nhưng đắt mỗi lần
-     dựng và hỏng khi bản cũ không còn chạy.
+   và anh không muốn dữ liệu ấy trong git dù chỉ ở màn có lời chê, hay nếu anh không muốn git nặng thêm khoảng 0,7 MB mỗi màn
+   có lời chê.
+   - 1a. Chỉ ảnh một dòng dùng vào git, như trên.
+   - 1b. Không ảnh nào vào git: ảnh chỉ ở thư mục git bỏ qua, và tờ đề bài đọc ảnh từ đó. Không nặng git, không mang dữ liệu
+     đi, nhưng người dựng ở bản sao khác hay máy khác không có ảnh, chỉ có lời; dọn thư mục là mất ảnh.
+   - 1c. Không giữ ảnh nào; tờ đề bài trỏ tới commit của bản anh nhận, và người dựng tự vẽ lại. Không thêm tệp, nhưng đắt mỗi
+     lần dựng và hỏng khi bản cũ không còn chạy.
 2. **Lời khen trong một lời chê có thành dòng sổ không?** Ví dụ «thích màu status của A» khi anh không nhận A. Khuyến nghị
    **2a**: có, một dòng thứ hai với ảnh của chính bản ấy là ảnh «theo» cho phần anh khen; nếu không, màu nhãn anh khen mất khi
-   anh nhận bản kia, vì bản kia có màu khác. Sai nếu lời khen của anh thường chỉ cho một màn ấy, không cho mọi màn sau.
+   anh nhận bản kia, vì bản kia có màu khác. Hai dòng cùng lời anh; ghi chú của dòng khen thêm «kept:» và phần được khen, nên
+   người dựng không lẫn dòng khen với dòng chê (điểm 5). Sai nếu lời khen của anh thường chỉ cho một màn ấy, không cho mọi màn
+   sau.
    - 2a. Lời khen thành dòng thứ hai, kèm ảnh «theo».
    - 2b. Lời khen chỉ đánh dấu lựa chọn ấy là «đồng ý» trên danh sách; không dòng, không đi tới người dựng sau.
    - 2c. Như hôm nay: lời khen không có chỗ.
 3. **Lời «nhận, nhưng …» có thành dòng sổ không?** Ví dụ lời 26.7. Khuyến nghị **3a**: có, như lời «chưa nhận»: cách đọc của máy
-   nói phần nào phải sửa, dòng viết ra, ảnh của bản ấy là ảnh «tránh» cho phần ấy. Hôm nay lời ấy chỉ là lời ghi, nên ở repo thật
-   người dựng sau không nhận được nó. Sai nếu anh hay dùng «nhận: …» cho lời nhận xét không nhằm thành luật; khi ấy cách đọc của
-   máy thành luật mà anh không định, dù lời chấm sau sửa được.
+   nói phần nào phải sửa, dòng viết ra, ảnh của bản ấy là ảnh «tránh» cho phần ấy, và tờ đề bài đưa dòng ấy tới người dựng sau
+   như dòng của lời «chưa nhận» (`verdictRows` đọc cả danh sách nhận có lời và cách đọc). Hôm nay lời ấy chỉ là lời ghi, nên ở
+   repo thật người dựng sau không nhận được nó. Sai nếu anh hay dùng «nhận: …» cho lời nhận xét không nhằm thành luật; khi ấy
+   cách đọc của máy thành luật mà anh không định, dù lời chấm sau sửa được.
    - 3a. «nhận: lời» kèm cách đọc thành dòng; «nhận» không cách đọc như hôm nay.
    - 3b. Như hôm nay; muốn có dòng thì anh nói «chưa nhận».
 4. **Thử trên bộ lọc của a-orders thế nào?** Khuyến nghị **4a**: lượt thử nhỏ như mục «Thử trên bộ lọc của a-orders»: một màn,
    hai nhánh chỉ khác nhau ở ảnh, anh chấm kín một lần trên ảnh, đạt và không đạt khai trước. Lý do: đó là cách duy nhất biết
-   hình có tới người dựng và có đổi kết quả không trước lượt đo cuối, với khoảng nửa triệu token. Sai nếu anh muốn giữ đúng số
-   lần xuất hiện của tờ kế hoạch bản 2 (lượt thử là một lần chấm thêm).
+   hình có tới người dựng và có đổi kết quả không trước lượt đo cuối, với khoảng sáu trăm nghìn token (đánh giá). Lượt chấm
+   không kín hẳn, vì anh đã thấy ảnh «theo» trên tờ duyệt; điều ấy khai trước, và một lần đạt đọc nhẹ hơn. Sai nếu anh muốn
+   giữ đúng số lần xuất hiện của tờ kế hoạch bản 2 (lượt thử là một lần chấm thêm).
    - 4a. Lượt thử nhỏ, hai nhánh chữ và hình, hỏi anh một lần.
    - 4b. Không thử riêng: ở lượt đo cuối (mục 31.2), ca a mang ảnh của hai lượt, và lời chấm a-orders ở đó là phép thử. Không
      thêm lần chấm nào, nhưng kết quả có ở giai đoạn 31, và so P với C, không tách hình với chữ.
