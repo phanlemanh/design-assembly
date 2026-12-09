@@ -553,7 +553,8 @@ test(
   },
 );
 
-test("spec 0032, criterion 14: a repository that chose no plug from outside gets the answer it got before, byte for byte", () => { // Green before the code: it holds what must stay so, and fails the suite the day it does not.
+// Green before the code: it holds what must stay so, and fails the suite the day it does not.
+test("spec 0032, criterion 14: a repository that chose no plug from outside gets the answer it got before, byte for byte", () => {
   const bare = plugBranch();
   const own = plugBranch(["design-review", "review"], ["content", "none"]);
   for (const dir of [bare, own]) {
