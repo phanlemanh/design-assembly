@@ -340,7 +340,8 @@ Không đổi `ontology/`, thước hay ngưỡng của bảng điểm. Đổi c
   (sáu ảnh nền sáng ở bề rộng 1440 của màn đơn hàng: 341 501 đến 373 053 byte mỗi bộ, bốn bộ của hai lượt). Một màn có lời chê
   giữ ít nhất hai bộ («tránh» và «theo»), tức khoảng 0,7 MB, và mỗi lời chê sau ở cùng màn thêm một bộ. Dữ liệu thật của người
   dùng, nếu màn vẽ nó lúc dựng, chỉ vào git ở các bộ ấy, và ở lại lịch sử git dù sau này bị xoá khỏi cây.
-- `docs/plan/plan.json`: không đổi ở đây. Lời duyệt ghi vào mục 29.3; chữ mục 29.4 thêm phần của đề bài này.
+- `docs/plan/plan.json`: không đổi ở đây. Lời duyệt ghi vào mục 29.3; chữ mục 29.4 thêm phần của đề bài này; giai đoạn 29 thêm lời chấm của lượt
+  thử vào điều cần chủ repo.
 
 ## Plan
 
