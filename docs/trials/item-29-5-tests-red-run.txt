@@ -3,7 +3,7 @@
 # plugins/design-assembly:
 # node --test --test-name-pattern="spec 0032" tests/test-plugs.mjs tests/test-review.mjs tests/test-builder-reach.mjs \
 #   tests/test-choose-and-declare.mjs tests/test-screen-facts.mjs tests/test-affected.mjs
-# Each new test is marked todo with the step of the spec that makes it green (steps 3 to 6), so the run ends with 0
+# Each red test is marked todo with the step of the spec that makes it green (steps 3 to 6), so the run ends with 0
 # while they are red; the step takes the mark off in its own pull request. 20 tests: 18 red, 2 green already.
 # The two green ones guard what must not change: a plug that only writes owes no line, and a repository that chose
 # no plug from outside gets the answer of affected it got before. The other tests of the six files are green.
