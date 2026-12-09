@@ -1,0 +1,159 @@
+# Plan item 29.4 (spec 0034, step 1): the red run of the tests of the Test plan, before any code
+# git 2df7599 (claude/item-29-4-pictures-red-tests, plugin 0.138.0) with these test files alone; command, from
+# plugins/design-assembly:
+# node --test --test-name-pattern="spec 0034" tests/test-verdict-pictures.mjs tests/test-verdict-rows.mjs
+# Each red test is marked todo with the step of the spec that makes it green (step 2: the shape of a list judged,
+# kept, praise and «nhận: lời» as rows, criteria 3 and 4; step 3: keeping and handing the pictures, criteria 1, 2,
+# 5 to 8), so the run ends with 0 while they are red; the step takes the mark off in its own pull request.
+# 25 tests: 19 red (5 of step 2, 14 of step 3), 6 green already. The other tests of the two files are green
+# (test-verdict-rows.mjs: 25 tests, 24 pass, 1 todo).
+# Run again after the independent review of PR 335, whose fixes are a later commit on the same branch (the first run
+# counted 23 tests, 18 red, 5 green).
+# The six green ones carry no todo mark, so they fail the suite the day what they hold breaks: «nhận» with no
+# reading is as today (criterion 4); a screen of another kind, or of none, gets the owner's words and no pictures
+# (criterion 6); a reading that names a picture is taken, and so is a reading of a row with no pictures that names
+# none (criterion 7); a repository with design/shots/, lists and
+# rows from verdicts is green at the gate (criterion 9); upgrading a repository whose lists and rows are of the form
+# before step 2, built and written by plugin 0.138.0 from commit 2df7599, turns no line of the gate red (criterion
+# 9; after upgrade.mjs the stamp says the plugin of today). Step 2 and step 3 run them with the plugin they change.
+# The tests that draw a screen (criterion 1, six tests, and criterion 8) ran on this machine, which has a build and a
+# browser; a machine with none skips them, as the review's own tests do. Every picture kept is kept in the git
+# folder of a throwaway copy, never of this repository: each test asserts the folder lies inside that copy.
+#
+# Where the tests differ from the Test plan's table:
+# - The first row (criterion 1) is four tests: the pictures and taken.json of a list with choices and a screen file
+#   found, run twice (the choices name files other than the screen's own, so each hash is told apart); an empty
+#   list, two runs: its screen file found (taken.json holds that file's hash alone) and not named by the screen list
+#   (taken.json says so, no hash); a run in a worktree of the copy; and a sentence of criterion 1 the table leaves
+#   out, a shared folder that cannot be written (a file stands where the folder goes): exit 1, saying so by the
+#   shared folder's own name (design-assembly/shots or .git/design-assembly, not the plugin's prefix), and nothing
+#   left in the git folder beside the file in the way. `clean` is read true on a committed tree and false in the
+#   run with the eye's list, declared after the commit. «One width» is read from the
+#   picture's own bytes (its width at least 1280, the widest the sample declares beside 320) and «light» from its
+#   first pixel (the sample's light ground is white, its dark ground near black).
+# - The review sample gains a .gitignore of node_modules/: the sample's own build writes its cache there on every
+#   run, as the review's own tests say; git status is then empty before and after, and no file of the pictures is
+#   ignored by it (they are in the git folder).
+# - The second row (no list: exit 2 and the words to declare the list first) also holds a screen whose only list
+#   declares an eye: criterion 1 keeps pictures for a list «that does not only declare the eyes», so such a screen
+#   has no list to keep them for. Both arms are red today at the words: exit 2 is already there, for the flag.
+# - The third row (an eye's list beside the builder's) declares the eye's list with the call eyeDeclarations gives,
+#   run with decide, without a first review: the list is the newest without a verdict either way, as the cell says
+#   (chosenCall never writes over a list; keptList reuses only a list with the same choices). The verdict is given
+#   on the builder's list.
+# - The row of criterion 2 plants the pictures and taken.json in the shared folder by hand (no browser), changes the
+#   screen's file after, and reads the sheet's lines between the list's own line and the next list's. Four lists:
+#   pictures drawn before the change (the screen's file named as changed), pictures drawn after it (not named), a
+#   taken.json with no hash of the screen's file (the sheet says it cannot tell whether the pictures are stale: point
+#   9 of the spec, which criterion 2 leaves out), and no pictures (said with why: words follow «no pictures»).
+# - The row of criterion 4 for the list (written, changed, agreed, quiet, sound) is two tests: the list, and
+#   `repeats` on a list taken whose row replaces an earlier verdict's. That second one is also red today because
+#   rowProblems of waiting.mjs allows `repeats` only on a list not taken, which the cell does not name. A third test,
+#   green, holds «nhận» with no reading as today (criterion 4's last sentence but one); the table has no row for it.
+# - The row of criterion 4 for the brief says it is red because verdictRows reads only lists not taken and
+#   verdictRules says «not taking a screen». Both are so in the code, but the test is red before either is read: the
+#   list as 3a writes it (taken, with words and a choice changed) breaks the rule of waiting.mjs that a list taken
+#   agrees every choice shown, so the brief refuses the repository with 2 («this repository cannot be read»). Step 2
+#   must change the rule as well as verdictRows and verdictRules.
+# - The row of criterion 6 says it is red because fromVerdicts gives only the words, the day, the person and the
+#   row. So it is, but with the row of praise planted (an agreed choice on a list not taken, as 2a writes it) the
+#   brief refuses the repository with 2 for the same rule of waiting.mjs, before fromVerdicts is read; without that
+#   row it is red for the cell's reason. The green half (another kind, or none) plants no praise.
+# - The row of criterion 5 is four tests: a fourth, «nhận: lời» with a reading (answer 3a) copies the list's
+#   pictures as the set to avoid of its row and clears the shared folder; it needs step 2 and is marked for step 3.
+#   The other three: the copy and the clearing of the shared folder (the set to avoid of a row
+#   written, the set to follow of the first list of the screen taken after, nothing for a list no row needs or for a
+#   list taken after the first); pictures absent; a row replaced. «Takes the rest away» is read as: once a list has
+#   its verdict, the shared folder holds no picture of it. The days are 2026-12-01 to 2026-12-04, one a verdict, so
+#   «after» is by day. Not asserted: what becomes of the set to follow once the row it followed is replaced (the
+#   spec says only that pictures no row uses are taken away).
+# - The rows of criteria 6 to 8 plant the lists, the rows and design/shots/ as steps 2 and 3 leave them; the test of
+#   criterion 8 draws the review sample. A picture to follow is asked only to carry a part: the spec names a part
+#   by «what of the choice declared», which for the list taken after is not said further. Criterion 6 also holds
+#   point 4's row with no list taken after: pictures to avoid, none to follow.
+# - The row of criterion 7 is three tests: the refusal red (no picture named, or a picture not of the row), the
+#   taking of a reading that names one green, and a green guard the table has no row for: a reading of a row with
+#   no pictures that names none is taken. The picture is named in `what`.
+# - The row of criterion 9 is two tests (green). The upgrade runs upgrade.mjs, as the regression of criterion 16 of
+#   spec 0024 does, not init --starter --check --finish: on a repository of 0.138.0 that route writes the rule
+#   repo-declares and the gate asks for a release-notes entry, which is not what this row guards.
+# - As the table says, the test of test-verdict-rows.mjs «criterion 10: a verdict already given, a choice the reading
+#   names that the list lacks, and a reading with «nhận» are refused» is rewritten. It stays as it is here; its
+#   rewrite is a new test named for spec 0034 (criterion 4), the two refusals kept and «nhận: lời» with a reading
+#   writing its row. Step 2 swaps them, taking the old one away when it takes the mark off.
+#
+# The names these tests fix that the spec does not fix are provisional until step 2 or 3 writes them: taken.json
+# holds commit, clean, screen_file (null where the screen list names no file) and hashes, an object of each file's
+# path (no line) and the sha256 of its bytes in hex (the spec says only «mã băm»: the hash function and its
+# spelling are provisional too), for the screen's file and each file a choice names in where;
+# the --json answer of review --keep-shots names each picture as <list id>/<state>.png; the refusal of a screen with
+# no list names --chosen; a folder that cannot be written is named by design-assembly; the decision sheet's lines of
+# a list's pictures stand among that list's own lines and name design-assembly/shots/<list id>, the commit (its first
+# seven characters at least) and each file changed, or «cannot tell» where taken.json has no hash of the screen's
+# file, or «no pictures» followed by why; decide says «no pictures» on a line naming
+# the list, and names design/shots/<list id> of pictures it took away; the praise row's id is the machine's (the
+# tests find it by its source), its note the usual note, then «kept:», then the what praised; the brief and the
+# review pack give a row's pictures as pictures: { avoid: [{ file, part }], follow: [{ file, part }] } on whatever
+# names the row, or words matching «no pictures», as a text or inside an object (in the pack that per-row key
+# `pictures` stands beside the pack's own top-level `pictures`, the array of the pictures the review drew; the tests
+# read only a `pictures` that is not an array); decide --chosen refuses a reading with words naming design/shots;
+# a reading names its picture in what. A name changed then is changed in these tests with the reason.
+
+tests/test-verdict-pictures.mjs
+✖ spec 0034, criterion 1: review --keep-shots keeps one light picture of each state at the widest width, and taken.json, in the shared git folder, under the id of the screen's list; the tree gains nothing, the answer names each file, and a second run keeps the same names
+  AssertionError [ERR_ASSERTION]: exit 2, {"refused": {"code": "wrong-call", "why": "--keep-shots is not a flag of this command"}}
+✖ spec 0034, criterion 1: an empty list: taken.json holds the hash of the screen's file alone, or, where the screen list names no file, says there is none and holds no hash
+  AssertionError [ERR_ASSERTION]: exit 2, {"refused": {"code": "wrong-call", "why": "--keep-shots is not a flag of this command"}}
+✖ spec 0034, criterion 1: run in a worktree of the copy, review --keep-shots keeps the pictures in the folder the main checkout sees, and the worktree's tree gains nothing
+  AssertionError [ERR_ASSERTION]: exit 2, {"refused": {"code": "wrong-call", "why": "--keep-shots is not a flag of this command"}}
+✖ spec 0034, criterion 1: where the shared folder cannot be written, review --keep-shots ends with 1 and says so
+  AssertionError [ERR_ASSERTION]: exit 2, {"refused": {"code": "wrong-call", "why": "--keep-shots is not a flag of this command"}}
+✖ spec 0034, criterion 1: a screen with no list, or whose only list declares an eye, ends with 2 and says to declare the list first
+  AssertionError [ERR_ASSERTION]: no list
+  (exit 2 as asked, but the words are «--keep-shots is not a flag of this command»: they name no --chosen)
+✖ spec 0034, criteria 1 and 5: with an eye's list declared after the builder's, the pictures are kept under the builder's list, twice the same, and the verdict copies them from it
+  AssertionError [ERR_ASSERTION]: exit 2, {"refused": {"code": "wrong-call", "why": "--keep-shots is not a flag of this command"}}
+✖ spec 0034, criterion 2: the decision sheet names, under each list waiting for a verdict, the folder of its pictures, the commit they were drawn at and the files changed since, or that it cannot tell where the screen's file has no hash; or «no pictures» and why
+  AssertionError [ERR_ASSERTION]:   chosen-orders-1, the screen orders: 1 choice(s) shown
+  (the list's lines are its own line and its choice: no folder, commit or file changed)
+✖ spec 0034, criterion 3: a reading with kept marks those choices agreed on a list not taken, and the praise becomes a second judgment of the same list, its note the owner's words then «kept:» and what was praised
+  AssertionError [ERR_ASSERTION]: design-assembly: chosen-orders-1: the reading has no key 'kept'. Nothing was written
+✖ spec 0034, criterion 4: «nhận: lời» with a reading writes the row as «chưa nhận» does, marks the choices it names changed and the others shown agreed, leaves a quiet one unmarked, and the list is sound at the gate
+  AssertionError [ERR_ASSERTION]: design-assembly: chosen-returns-1: a reading goes with a screen not taken, not with «nhận». Nothing was written
+✔ spec 0034, criterion 4: «nhận» with no reading is as today: every choice shown agreed, and no row
+  green already: it guards what the change must not break
+✖ spec 0034, criterion 4: «nhận: lời» whose row replaces the row of an earlier verdict marks its list repeats
+  AssertionError [ERR_ASSERTION]: design-assembly: chosen-orders-2: a reading goes with a screen not taken, not with «nhận». Nothing was written
+✖ spec 0034, criterion 4: the row of «nhận: lời» reaches the brief in the rules slot, not as words «not taking a screen», and is offered as a reading to declare
+  AssertionError [ERR_ASSERTION]: design-assembly: this repository cannot be read: design/waiting/chosen-orders-1.json: choice 1: a screen taken agrees every choice the owner saw, and no quiet one
+✖ spec 0034, criterion 5: at the verdict decide copies into design/shots/ the set to avoid of the row it writes and the set to follow of the first list of the screen taken after, with taken.json, and takes every picture of a judged list out of the shared folder; a list taken that no row needs, or taken after the first, copies nothing
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: actual [ 'empty.png', 'ready.png' ], expected []
+  (the shared folder of the list taken first, that no row needs, still holds its pictures)
+✖ spec 0034, criterion 5: where the list's pictures are not in the shared folder, the row is written in words and decide says there are no pictures
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /chosen-orders-1[^\n]*no pictures|no pictures[^\n]*chosen-orders-1/i
+✖ spec 0034, criterion 5: a row replaced by a later verdict takes its pictures with it: the old list's pictures no row uses leave design/shots/, and decide says so
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: assert.ok(existsSync(path.join(dir, SHOTS, first, "ready.png")))
+✖ spec 0034, criterion 5: «nhận: lời» with a reading copies the list's pictures into design/shots/ as the set to avoid of its row, and clears the shared folder
+  AssertionError [ERR_ASSERTION]: design-assembly: chosen-orders-1: a reading goes with a screen not taken, not with «nhận». Nothing was written
+✖ spec 0034, criterion 6: the brief of a screen of the same kind gives each row from a verdict its pictures, to avoid and to follow, each a file of design/shots/ with its part; a row with no list taken after only to avoid; the row of praise only to follow; a row whose list has no pictures says so; the text prints them
+  AssertionError [ERR_ASSERTION]: design-assembly: this repository cannot be read: design/waiting/chosen-orders-1.json: choice 2: a screen not taken marks each choice changed or no-verdict
+✔ spec 0034, criterion 6: a screen of another kind, or of none, gets the owner's words of a row from a verdict and no pictures
+  green already: it guards what the change must not break
+✖ spec 0034, criterion 7: decide --chosen refuses a reading of a row with pictures that names none of them, or names a picture that is not the row's, and writes nothing
+  AssertionError [ERR_ASSERTION]: the status filter is a row of buttons
+  (exit 1, the list chosen-returns-2 written with the reading: expected 2)
+✔ spec 0034, criterion 7: decide --chosen takes a reading of a row with pictures that names one of them
+  green already: it guards what the change must not break
+✔ spec 0034, criterion 7: decide --chosen takes a reading of a row with no pictures that names none
+  green already: it guards what the change must not break
+✖ spec 0034, criterion 8: the pack of a review lists the pictures of each row from a verdict the screen meets, with the role and the part of each
+  AssertionError [ERR_ASSERTION]: {"version":1,"screen":{"id":"orders", … "pictures":[{"id":"orders-ready-320-light", …
+  (the pack lists the pictures the review drew, and nothing of the row filters-apart)
+✔ spec 0034, criterion 9: a repository with design/shots/ and lists and rows from verdicts is green at every check of the gate
+  green already: it guards what the change must not break
+✔ spec 0034, criterion 9: upgrading a repository whose lists and rows from verdicts are of the form before step 2 turns no line of the gate red
+  green already: it guards what the change must not break
+
+tests/test-verdict-rows.mjs
+✖ spec 0034, criterion 4: a choice the reading names that the list lacks, and a verdict already given, are refused; «nhận: lời» with a reading writes its row
+  AssertionError [ERR_ASSERTION]: design-assembly: chosen-returns-1: a reading goes with a screen not taken, not with «nhận». Nothing was written

@@ -1568,6 +1568,13 @@
   ],
   "parked": [
     {
+      "on": "2026-12-10",
+      "what": "Ở một repo nhận plugin bằng adopt ở bản 0.138.0, lệnh init --starter --check --finish viết luật repo-declares và cổng đỏ, đòi một mục ghi chú phát hành. Người dựng bài kiểm đỏ của đề bài 0034 thấy khi dựng repo mẫu cho bài nâng bản (tiêu chí 9), rồi dùng upgrade.mjs như bài hồi quy của tiêu chí 16; chưa ai kiểm lại, chưa biết có từ trước 0.138.0 hay không.",
+      "stage": 30,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 29: đề bài 0034 không dựng lối init --starter, và bài nâng bản đi bằng upgrade.mjs. Đề nghị gác ở giai đoạn 30. Mở lại khi giai đoạn 30 mở, hay sớm hơn nếu một repo thật đi lối ấy và cổng đỏ.",
+      "group": "small"
+    },
+    {
       "on": "2026-11-21",
       "what": "Đo lại sau khi sổ thiết kế rời PR: tiêu chí 11 của đề bài 0005 (30 PR gộp kế tiếp ở repo kiểm chứng) chưa chạy, và việc tách mảnh design/behaviors.md còn chờ phép đo ấy; phiên giám sát của repo-standards nêu ngày 2026-11-21 (docs/reports/2026-11-20-decision-to-merge-trace.md của kho ấy); phía kho này đã đối chiếu, phía kho kia chưa kiểm ở đây",
       "stage": 26,
