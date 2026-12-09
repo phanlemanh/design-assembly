@@ -894,7 +894,7 @@
     {
       "version": "0.135.0",
       "templates": "a4f080dd1d45f7f3787243bf9a10318cc74f1011",
-      "scripts": "a36b164cf3b829e39acf4b84a5b91aa5b4b231d7",
+      "scripts": "111f11da6ba4298362bf1834094f65de9ffdc53a",
       "tool": "f663d1edd9709799b6e1147d7e641f2d55bc0206",
       "note": "Item 29.5, step 4 of spec 0032: the review hands the pictures and the pack of a screen to every eye the owner chose at a socket a builder meets (the content socket, the design review socket, the accessibility socket), not to the plugin's own eye alone. Its answer names each eye with its socket, the name a session calls it by and its row; an eye the session does not list is said as not looked, with why, and the review goes on. Each eye's findings come in their own file (review-findings.json, then review-findings-2.json and on), each read against the eyes handed the pictures; a file from an eye not handed them is refused. The answer gives the declare call for each eye, decide --chosen --screen with a choice resting on the eye's row, and declaring again a list this branch already added writes nothing. Every refusal of the review has a code in its answer for a machine (wrong-call, no-screen-ledger, no-such-screen, screen-not-built, findings-refused, no-build, screen-not-drawn, drawing-stopped, cannot-review). Scripts and skills only: the tool a repository copies and the contract are as in 0.134.0."
     },
