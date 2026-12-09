@@ -1317,6 +1317,9 @@ test("spec 0032, criterion 3: the board says the role of each plug from outside 
   ]);
 });
 
+// "As before" is read as the spec's table of changes reads it: a file with no roles plays the role
+// the review gave such a plug before this spec, and the board says it under `roles`; what else the
+// board says of the plug does not change.
 test("spec 0032, criterion 3: a file with no roles reads as before: an eye at the design review socket, a composer elsewhere", () => {
   const board = boardOf(fixtureRepo(), fixtureCaps());
   assert.deepEqual(
