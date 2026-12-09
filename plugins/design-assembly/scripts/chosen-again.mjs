@@ -29,7 +29,8 @@ export function sameList(lists, row) {
 // What the call writes: the new list, or nothing when the same list is there, and then the sheet
 // as it stands, and the answer names that list, kept.
 export function keptList(root, state, made, sheetOf) {
-  const lists = state.list?.chosen ?? [];
+  // A list the owner gave a verdict on is history: the same choices declared again are a new list.
+  const lists = (state.list?.chosen ?? []).filter((list) => list.verdict === undefined);
   const row = JSON.parse(made.content);
   const there = sameList(lists, row);
   const file = there === null ? null : questionFile(there.id);
