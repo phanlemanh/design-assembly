@@ -904,10 +904,9 @@
     },
     {
       "version": "0.137.0",
-      "templates": "29a8572595340074eb5b9d09f0a5b952520f1eba",
+      "templates": "f65d3124a7119869336b0cb98c4d550f6cddbe75",
       "scripts": "00146392f3dd8511215120a4cf76f8a7078956d6",
-      "tool": "ec20632e19096f03501a307ee91085961bedea5e",
-      "note": "Item 29.5, step 6 of spec 0032: the answer of the screen facts with --json has a part plugs, for the loop: version, review (the plugin and command that hand the eyes their pictures), chosen (each plug from outside the owner chose at a socket a builder meets, sorted by socket then plug, with socket, plug, acts_as, kind, call, provided_by, row and says, the sentence the rules page prints for it) and unread (each plug row that names no plug the tools know, with why). It is read with no plugin on the machine; a row that cannot be read changes neither the screens nor the exit, and a repository that chose no plug from outside gets an empty part. Which screen of a branch owes a line for which plug is read in one place (plug-pairs.mjs) by the gate and by affected, whose answer with --json gives plug_pairs where the owner chose a plug from outside: each screen of the branch with each plug the gate will ask it to declare, and whether it is declared; elsewhere its answer is as before, byte for byte. The contract is as in 0.136.0."
+      "tool": "dc72ff5e5bfef8c402b2391c87695c3638344021"
     }
   ]
 }

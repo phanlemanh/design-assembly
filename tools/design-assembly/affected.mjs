@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { adapterOf } from "./adapters/index.mjs";
 import { importClosure, readSources, SOURCE_FOLDER } from "./governance.mjs";
 import { readState } from "./check.mjs";
+import { readLedger } from "./ledger.mjs";
 import { AS_IT_IS, outsidePlugs } from "./owner-calls.mjs";
 import { branchLists, plugPairs } from "./plug-pairs.mjs";
 import { REGISTRY } from "./patterns.mjs";
@@ -382,10 +383,17 @@ function textOf(result) {
 // Each screen the branch adds or changes with each plug from outside the owner chose that it owes a
 // line for, read as the gate reads it, so the pairs are the ones its verdict names (spec 0032,
 // criterion 14). Only where the owner chose a plug from outside: elsewhere the answer is as before.
+// The branch is read only then, and with nothing fetched: this command only reads.
 function pairsOf(root) {
-  const state = readState(root);
-  const rows = state.ledger ?? [];
+  // A decision ledger that cannot be read is the gate's to name; here it gives no pairs.
+  let rows;
+  try {
+    rows = readLedger(root) ?? [];
+  } catch {
+    return {};
+  }
   if (outsidePlugs(rows).length === 0) return {};
+  const state = readState(root, { fetch: false });
   const touched = state.branch?.screens_touched ?? [];
   return { plug_pairs: plugPairs(rows, touched, branchLists(state.waiting, state.branch)) };
 }
