@@ -794,13 +794,28 @@ test("criterion 8, on the design review route: the eye the owner chose looks onl
     "design/decisions.yaml",
     `version: 1\ndecisions:\n  - id: plug-design-review\n    layer: governance\n    kind: judgment\n    source: "plug:${eye.id}"\n    note: "confirmed by Owner Name on 2026-11-23"\n`,
   );
-  // The session has it: that eye, and no other.
+  // The session has it: that eye, and no other, with the socket it was chosen at, the row that
+  // chose it and the name a session calls it by (spec 0032).
+  const at = {
+    socket: "design-review",
+    row: "decision:plug-design-review",
+    call: `design:${eye.names[0]}`,
+  };
   const held = eyeChoice(dir, [`some-plugin:${eye.names[0]}`], caps);
-  assert.deepEqual(held.eyes, [eye]);
+  assert.deepEqual(held.eyes, [{ ...eye, ...at }]);
   assert.equal(held.falling_back, null);
-  // The session does not: no eye, and the line that says the plugin's plug works alone.
+  // The session does not: the eye is still listed, with why it did not look (decision 0193), and
+  // the line that says the plugin's plug works alone.
   const lacking = eyeChoice(dir, ["some-plugin:another-skill"], caps);
-  assert.deepEqual(lacking.eyes, []);
+  assert.deepEqual(
+    lacking.eyes.map((each) => {
+      const rest = { ...each };
+      delete rest.says;
+      return rest;
+    }),
+    [{ ...eye, ...at, looked: false, reason: "session-lacks-skill" }],
+  );
+  assert.match(lacking.eyes[0].says, new RegExp(`^${eye.id} did not look: the session has not`));
   assert.match(
     lacking.falling_back,
     new RegExp(

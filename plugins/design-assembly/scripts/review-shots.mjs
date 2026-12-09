@@ -198,6 +198,7 @@ async function shootAll(stage, screen, plan, { widths, keep }, seen, left) {
           else if (first && theme === "light" && seen.light === null) {
             throw new Refusal(
               `${screen.id} could not be drawn at ${screen.route}: ${left.at(-1).why}`,
+              "screen-not-drawn",
             );
           }
           if (!seen.exists) break;
@@ -216,7 +217,10 @@ async function shootAll(stage, screen, plan, { widths, keep }, seen, left) {
 export async function drawScreen(target, screen, { widths, all = false, keep = false }) {
   const stage = await openStage(target);
   if (stage.problem) {
-    throw new Refusal(`this repository has no build the plugin can draw: ${stage.problem}`);
+    throw new Refusal(
+      `this repository has no build the plugin can draw: ${stage.problem}`,
+      "no-build",
+    );
   }
   const seen = { light: null, exists: true, follows: false };
   let shots;
@@ -226,7 +230,7 @@ export async function drawScreen(target, screen, { widths, all = false, keep = f
     shots = await shootAll(stage, screen, plan, { widths, keep }, seen, plan.left);
   } catch (error) {
     if (error instanceof Refusal) throw error;
-    throw new Refusal(`drawing ${screen.id} stopped: ${firstLine(error)}`);
+    throw new Refusal(`drawing ${screen.id} stopped: ${firstLine(error)}`, "drawing-stopped");
   } finally {
     await stage.close();
   }
