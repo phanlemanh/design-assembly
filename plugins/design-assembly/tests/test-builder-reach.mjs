@@ -165,3 +165,51 @@ test("criterion 9: at the root of a workspace the rules page stands at the git r
     /ledgers of this repository are in `design\/`, at the root of the workspace/,
   );
 });
+
+// ---- spec 0032, criterion 8: a plug that is an eye asks for a review once the screen is built ----
+// Red before the code (spec 0032, step 2); step 5 takes the mark off.
+const STEP_5 = { todo: "spec 0032, step 5: the rules page and the gate know the eyes" };
+const CRITIC = plugRow("design-review", "design-critique");
+
+test(
+  "spec 0032, criterion 8: the line of a plug that is an eye says to review the screen once it is built and hand the eye the pictures",
+  STEP_5,
+  () => {
+    for (const [row, call] of [
+      [WORDS, "design:ux-copy"],
+      [CRITIC, "design:design-critique"],
+    ]) {
+      const [plug] = builderPlugs([row]);
+      assert.match(plug.says, new RegExp(`\`${call}\``), plug.says);
+      assert.match(plug.says, /after you build or change a screen, review it/i, plug.says);
+      assert.match(plug.says, /pictures/i, plug.says);
+      const page = rulesPage({}, () => false, null, { plugs: builderPlugs([row]) });
+      const lines = page.split("\n").filter((line) => line.includes(call));
+      assert.equal(lines.length, 1, page);
+      assert.match(lines[0], /review it/i);
+    }
+    // A plug that only writes, as frontend-design does, asks for no review.
+    const [builder] = builderPlugs([OUTSIDE]);
+    assert.doesNotMatch(builder.says, /review it/i);
+    const page = rulesPage({}, () => false, null, { plugs: builderPlugs([OUTSIDE]) });
+    assert.doesNotMatch(page, /after you build or change a screen, review it/i);
+  },
+);
+
+test(
+  "spec 0032, criterion 8: the rules slot of the brief carries the same sentence for an eye",
+  STEP_5,
+  () => {
+    const made = briefRepository({
+      "design/decisions.yaml": (text) => `${text}${yamlOf(WORDS).join("\n")}\n`,
+    });
+    removals.push(made.remove);
+    const called = run(BRIEF, BUILT, "--target", made.dir, "--json");
+    assert.ok([0, 1].includes(called.status), called.stderr);
+    const slot = JSON.parse(called.stdout).slots.find((one) => one.id === "rules");
+    const line = (slot.answer ?? []).find((one) => one.says.includes("ux-copy"));
+    assert.ok(line, JSON.stringify(slot, null, 2));
+    assert.equal(line.says, builderPlugs([WORDS])[0].says);
+    assert.match(line.says, /review it/i);
+  },
+);

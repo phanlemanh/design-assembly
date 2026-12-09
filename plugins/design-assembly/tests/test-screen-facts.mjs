@@ -7,7 +7,7 @@
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { execPath } from "node:process";
@@ -290,3 +290,123 @@ test("the make step runs the command, and the tool's reference page says what it
   for (const key of [...ANSWER_KEYS, ...SCREEN_KEYS])
     assert.match(page, new RegExp(`\`${key}\``), key);
 });
+
+// ---- spec 0032, criterion 10: the plugs the owner chose, in the answer the loop already reads ----
+// Red before the code (spec 0032, step 2); step 6 takes the mark off.
+const STEP_6 = { todo: "spec 0032, step 6: the plugs part of the screen facts" };
+const plugRow = (socket, plug) => [
+  `  - id: plug-${socket}`,
+  "    layer: governance",
+  "    kind: judgment",
+  `    source: "plug:${plug}"`,
+  '    note: "confirmed by Owner Name on 2026-12-08"',
+];
+const decisions = (...rows) =>
+  `${["version: 1", "decisions:", ...rows.flatMap((row) => plugRow(...row))].join("\n")}\n`;
+const withLedger = (ledger) =>
+  folder({
+    "design/screens.yaml": LEDGER,
+    "design/states.json": STATES,
+    ...(ledger === null ? {} : { "design/decisions.yaml": ledger }),
+  });
+
+test(
+  "spec 0032, criterion 10: the answer names each plug from outside the owner chose at a builder's socket, as the rules page says it",
+  STEP_6,
+  async () => {
+    const { builderPlugs } = await import("../scripts/builder-plugs.mjs");
+    const dir = withLedger(
+      decisions(
+        ["screen-build", "frontend-design"],
+        ["content", "ux-copy"],
+        ["design-review", "review"],
+      ),
+    );
+    const { plugs } = answer(dir);
+    assert.equal(plugs.version, 1);
+    assert.deepEqual(plugs.review, { plugin: "design-assembly", command: "review" });
+    assert.deepEqual(plugs.unread, []);
+    // By socket, then plug; the plugin's own plug is not one from outside.
+    assert.deepEqual(
+      plugs.chosen.map((plug) => [plug.socket, plug.plug]),
+      [
+        ["content", "ux-copy"],
+        ["screen-build", "frontend-design"],
+      ],
+    );
+    const [words] = plugs.chosen;
+    assert.deepEqual(Object.keys(words).sort(), [
+      "acts_as",
+      "call",
+      "kind",
+      "plug",
+      "provided_by",
+      "row",
+      "says",
+      "socket",
+    ]);
+    assert.deepEqual(words.acts_as, ["composer", "eye"]);
+    assert.equal(words.kind, "skill");
+    assert.equal(words.call, "design:ux-copy");
+    assert.equal(words.provided_by, "design@knowledge-work-plugins");
+    assert.equal(words.row, "decision:plug-content");
+    // The sentence is the very one the rules page prints for the plug.
+    const rows = [
+      { id: "plug-content", layer: "governance", kind: "judgment", source: "plug:ux-copy" },
+    ];
+    assert.equal(words.says, builderPlugs(rows)[0].says);
+  },
+);
+
+test(
+  "spec 0032, criterion 10: the tool installed in a repository says the same with no plugin on the machine",
+  STEP_6,
+  () => {
+    const dir = withLedger(decisions(["content", "ux-copy"]));
+    const tools = path.join(dir, "tools/design-assembly");
+    cpSync(path.dirname(TOOL), tools, { recursive: true });
+    const said = spawnSync(execPath, [path.join(tools, "screen-facts.mjs"), "--json"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    assert.equal(said.status, 0, said.stderr);
+    const { plugs } = JSON.parse(said.stdout);
+    assert.deepEqual(plugs, answer(dir).plugs);
+    assert.equal(plugs.chosen[0].call, "design:ux-copy");
+  },
+);
+
+test(
+  "spec 0032, criterion 10: a plug row that cannot be read is said apart, and the screens and the exit stay as they were",
+  STEP_6,
+  () => {
+    const plain = answer(withLedger(null));
+    for (const plug of ["no-such-plug", "Not A Plug"]) {
+      const dir = withLedger(decisions(["content", plug]));
+      const said = facts(dir, "--json");
+      assert.equal(said.status, 0, said.stderr);
+      const result = JSON.parse(said.stdout);
+      assert.deepEqual(result.screens, plain.screens, plug);
+      assert.deepEqual(result.plugs.chosen, [], plug);
+      assert.equal(result.plugs.unread.length, 1, plug);
+      assert.equal(result.plugs.unread[0].row, "decision:plug-content", plug);
+      assert.ok(result.plugs.unread[0].why.length > 0, plug);
+    }
+  },
+);
+
+test(
+  "spec 0032, criterion 10: a repository that chose no plug from outside gets an empty part, and the rest of the answer byte for byte",
+  STEP_6,
+  () => {
+    const bare = facts(withLedger(null), "--json");
+    const own = facts(
+      withLedger(decisions(["design-review", "review"], ["content", "none"])),
+      "--json",
+    );
+    assert.equal(own.stdout, bare.stdout);
+    const result = JSON.parse(bare.stdout);
+    assert.deepEqual(result.plugs.chosen, []);
+    assert.deepEqual(keysOf(result), [...ANSWER_KEYS, "plugs"].sort());
+  },
+);
