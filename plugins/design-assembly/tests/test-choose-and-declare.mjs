@@ -679,6 +679,44 @@ test("spec 0027, criterion 3: the plugin's own plug, or an empty socket, owes no
   }
 });
 
+// ---- spec 0032, criterion 9: an eye the owner chose is declared for each screen, looked or not --
+// Red before the code (spec 0032, step 2); step 5 takes the mark off.
+const STEP_5 = { todo: "spec 0032, step 5: the rules page and the gate know the eyes" };
+const plugAt = (socket, plug) => ({ ...PLUG_ROW, id: `plug-${socket}`, source: `plug:${plug}` });
+const looked = (row) => ({
+  ...used(`decision:${row.id}`),
+  what: `${row.source.slice(5)} looked at the pictures: 2 findings`,
+});
+
+test(
+  "spec 0032, criterion 9: a screen of this branch whose list says nothing of an eye the owner chose is red, at any socket a builder meets",
+  STEP_5,
+  () => {
+    for (const row of [
+      plugAt("design-review", "design-critique"),
+      plugAt("accessibility-report", "accessibility-review"),
+    ]) {
+      const red = plugSheet([row], []);
+      assert.match(red ?? "", /screen returns/, row.id);
+      assert.match(red ?? "", new RegExp(row.source.slice(5)), row.id);
+      assert.match(red ?? "", new RegExp(`decision:${row.id}`), row.id);
+      // Looked, or why not: either rests on the plug's row, and the gate is green.
+      assert.equal(plugSheet([row], [looked(row)]), null, row.id);
+      assert.equal(
+        plugSheet([row], [{ ...looked(row), what: "Did not look: the session has not the skill" }]),
+        null,
+        row.id,
+      );
+    }
+  },
+);
+
+// Green before the code: it holds what must stay so, and fails the suite the day it does not.
+test("spec 0032, criterion 9: a plug that only writes at a socket not every screen meets owes no line, nor does the plugin's own eye", () => {
+  assert.equal(plugSheet([plugAt("accessibility-report", "axe")], []), null);
+  assert.equal(plugSheet([plugAt("design-review", "review")], []), null);
+});
+
 // ---- spec 0027, criterion 8: a component the branch writes outside the library ------------------
 
 const CUSTOMERS = {

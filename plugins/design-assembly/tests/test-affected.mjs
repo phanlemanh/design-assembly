@@ -12,7 +12,9 @@ import { execPath } from "node:process";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readState, runChecks } from "../templates/tools/design-assembly/check.mjs";
 import { shapeProblems } from "../templates/tools/design-assembly/contract.mjs";
+import { branchRepository, FILES, PLANNED } from "./helpers/brief-repo.mjs";
 import { ROOT } from "./helpers/guided-repo.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -472,4 +474,95 @@ test("help is help whatever else is asked, and a base is never read as a flag of
   const flag = affected(dir, "--json", "--base", "-x");
   assert.equal(flag.status, 2);
   assert.match(flag.stderr, /-x is not a commit git knows/);
+});
+
+// ---- spec 0032, criterion 14: each screen this branch adds or changes, with each plug it owes ----
+// Red before the code (spec 0032, step 2); step 6 takes the mark off. The gate is the judge: the
+// pairs the answer gives are the ones its verdict names, on the same branch.
+const STEP_6 = { todo: "spec 0032, step 6: the screen and plug pairs of the change" };
+const DECIDE = path.join(PLUGIN, "scripts/decide.mjs");
+const SHEET = { kind: "decision-sheet", blueprint: "design/blueprint.json", sources: "src" };
+const plugYaml = (socket, plug) =>
+  [
+    `  - id: plug-${socket}`,
+    "    layer: governance",
+    "    kind: judgment",
+    `    source: "plug:${plug}"`,
+    '    note: "confirmed by Owner Name on 2026-12-08"',
+    "",
+  ].join("\n");
+function plugBranch(...rows) {
+  const made = branchRepository({
+    "design/theme.json": `${JSON.stringify({ checks: { "decision-sheet": [SHEET] } })}\n`,
+    "design/decisions.yaml": (text) =>
+      `${text ?? "version: 1\ndecisions:\n"}${rows.map((row) => plugYaml(...row)).join("")}`,
+  });
+  cleanups.push(made.remove);
+  return made.dir;
+}
+const cleanups = [];
+after(() => cleanups.forEach((remove) => remove()));
+const sheetOf = (dir) =>
+  runChecks(readState(dir)).find((item) => item.id === "decision-sheet").problem;
+const branchAnswer = (dir) => {
+  const said = affected(dir, "--json");
+  assert.equal(said.status, 0, said.stderr);
+  return said;
+};
+
+test(
+  "spec 0032, criterion 14: the answer gives each screen of the branch with each plug the gate will ask it to declare, and which are declared",
+  STEP_6,
+  () => {
+    const dir = plugBranch(["content", "ux-copy"]);
+    writeFileSync(path.join(dir, "design/screens.yaml"), FILES["design/screens.yaml"]);
+    const owed = {
+      screen: PLANNED,
+      socket: "content",
+      plug: "ux-copy",
+      row: "decision:plug-content",
+    };
+    assert.deepEqual(JSON.parse(branchAnswer(dir).stdout).plug_pairs, [
+      { ...owed, declared: false },
+    ]);
+    assert.match(sheetOf(dir) ?? "", new RegExp(`screen ${PLANNED}: .*ux-copy`));
+    // A list with nothing in it is a list, and still says nothing of the plug.
+    spawnSync(execPath, [DECIDE, "--target", dir, "--chosen", "--screen", PLANNED], {
+      encoding: "utf8",
+    });
+    assert.deepEqual(JSON.parse(branchAnswer(dir).stdout).plug_pairs, [
+      { ...owed, declared: false },
+    ]);
+    assert.match(sheetOf(dir) ?? "", /ux-copy/);
+    const choice = JSON.stringify({
+      kind: "other",
+      what: "ux-copy looked at the pictures: 0 findings",
+      where: "the pictures of the screen",
+      basis: "decision:plug-content",
+    });
+    const declared = spawnSync(
+      execPath,
+      [DECIDE, "--target", dir, "--chosen", "--screen", PLANNED, "--choice", choice],
+      { encoding: "utf8" },
+    );
+    assert.notEqual(declared.status, 2, declared.stderr);
+    assert.deepEqual(JSON.parse(branchAnswer(dir).stdout).plug_pairs, [
+      { ...owed, declared: true },
+    ]);
+    assert.equal(sheetOf(dir), null);
+  },
+);
+
+// Green before the code: it holds what must stay so, and fails the suite the day it does not.
+test("spec 0032, criterion 14: a repository that chose no plug from outside gets the answer it got before, byte for byte", () => {
+  const bare = plugBranch();
+  const own = plugBranch(["design-review", "review"], ["content", "none"]);
+  for (const dir of [bare, own]) {
+    writeFileSync(path.join(dir, "design/screens.yaml"), FILES["design/screens.yaml"]);
+  }
+  // Each copy is a repository of its own, so the commit the change is measured from differs.
+  const unbased = (dir) => branchAnswer(dir).stdout.replace(/"base": "[0-9a-f]+"/, '"base": ""');
+  const before = unbased(bare);
+  assert.equal(unbased(own), before);
+  assert.equal("plug_pairs" in JSON.parse(before), false);
 });
