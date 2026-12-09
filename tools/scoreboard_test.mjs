@@ -713,10 +713,15 @@ test("first-time takes need two thirds of the screens on their own, whatever the
   assert.equal(verdictOf(judge(allSettled(), few), "accepted-first-time").verdict, "chết");
 });
 
-test("definition 6 declares a fifth machine reading of D2, the sample read where the frame stands, the owner can strike; thresholds 7 only point at it", () => {
+test("definition 6's fifth machine reading of D2, the sample read where the frame stands, is kept in the current definition; its hash and thresholds 7 stay pinned", () => {
   const book = definition();
   // Item 26.7 (decision 0173) made version 6; version 7 keeps its reading of D2 whole.
   assert.ok(book.version >= 6);
+  assert.equal(
+    versions().definition["6"],
+    "2afc8e1aca9e95ba58afdc8fe37f6abda9eba08a2519e794b4297a7ce3def357",
+  );
+  assert.equal(versions().definition["7"].length, 64);
   assert.ok(
     existsSync(
       path.join(
