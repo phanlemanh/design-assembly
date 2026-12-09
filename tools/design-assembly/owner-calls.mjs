@@ -42,12 +42,12 @@ import {
 } from "./screen-ledger.mjs";
 import { NOT_A_KIND, screenFiles } from "./screens.mjs";
 import { commitQuestions, newQuestions, placeOf, questionLine } from "./questions.mjs";
+import { branchLists, unusedPlugs } from "./plug-pairs.mjs";
 import { OWNER_KEYS, OWNER_KEYS_SIG } from "./signatures.mjs";
 import { ICON_SET_KIND, LOGO_KIND, SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
   choiceSaid,
   chosenCandidate,
-  chosenItem,
   asksOwner,
   colourItem,
   CONVENTION,
@@ -1270,10 +1270,9 @@ function unanswered(row, { waiting, blueprint }) {
   return `${id}: a judgment this branch writes, which no person answered and no question asks; say in its note that a person has not confirmed it, and the decision sheet asks the owner`;
 }
 
-// The sockets a builder meets (spec 0027), each with the moment it is met, whether every screen
-// a branch builds meets it, and the plugs of this plugin there. A repository's gate reads the
-// decision ledger with no plugin beside it, so they stand here, and a test of the plugin holds them
-// equal to its capability table. Any other plug a row of the ledger names is one from outside.
+// The sockets a builder meets (spec 0027): when each is met, whether every screen a branch builds
+// meets it, and this plugin's plugs there; any other plug a row names is from outside. The gate
+// runs with no plugin beside it, so they stand here, held equal to the capability table by a test.
 export const BUILDER_SOCKETS = {
   "screen-build": {
     name: "screen build",
@@ -1302,7 +1301,7 @@ export const BUILDER_SOCKETS = {
 };
 // What a row names for a socket the owner left empty.
 const NO_PLUG = "none";
-const PLUG_SOURCE = /^plug:([a-z0-9][a-z0-9-]*)$/;
+export const PLUG_SOURCE = /^plug:([a-z0-9][a-z0-9-]*)$/;
 
 // The plugs from outside the owner chose at the sockets a builder meets, in the order of the
 // sockets: each with its socket, the plug and the row of the decision ledger that records it.
@@ -1314,26 +1313,6 @@ export function outsidePlugs(rows) {
     const plug = PLUG_SOURCE.exec(String(row?.source ?? ""))?.[1];
     if (!plug || plug === NO_PLUG || about.own.includes(plug)) continue;
     found.push({ socket, plug, id });
-  }
-  return found;
-}
-
-// The choice of a list that says the screen used a plug, or why not: one that rests on its row.
-const restsOn = (list, id) =>
-  (list.choices ?? []).some((choice) => String(choice?.basis ?? "").includes(`decision:${id}`));
-
-// Each screen of this branch whose list does not say it used a plug from outside the owner chose
-// at a socket every screen meets, or why not (spec 0027, criterion 3).
-function unusedPlugs(rows, touched, lists) {
-  const owed = outsidePlugs(rows).filter((plug) => BUILDER_SOCKETS[plug.socket].each_screen);
-  const found = [];
-  for (const id of touched) {
-    for (const plug of owed) {
-      if (lists(id).some((list) => restsOn(list, plug.id))) continue;
-      found.push(
-        `screen ${id}: the owner chose ${plug.plug} at the ${BUILDER_SOCKETS[plug.socket].name} socket (decision:${plug.id}), and no list of this branch for the screen says it was used, or why not; declare it with decide --chosen --screen ${id} --choice '{"kind":"rules","what":"…","where":"FILE:LINE","basis":"decision:${plug.id}"}'`,
-      );
-    }
   }
   return found;
 }
@@ -1424,11 +1403,7 @@ export function sheetProblem({
   }
   // A screen this branch adds or changes was built on choices its builder made alone: the branch
   // declares them, in a list of its own for that screen, empty where there were none (spec 0024).
-  const listsBefore = new Set(branch?.lists_before ?? []);
-  const listsOf = (id) =>
-    (waiting?.chosen ?? []).filter(
-      (row) => row.item === chosenItem(id) && !listsBefore.has(row.id),
-    );
+  const listsOf = branchLists(waiting, branch);
   for (const id of branch?.screens_touched ?? []) {
     if (listsOf(id).length > 0) continue;
     problems.push(

@@ -19,7 +19,7 @@
     "plugins/design-assembly/templates/tools/design-assembly/check.mjs": 2279,
     "plugins/design-assembly/templates/tools/design-assembly/components.mjs": 801,
     "plugins/design-assembly/templates/tools/design-assembly/contract.mjs": 2396,
-    "plugins/design-assembly/templates/tools/design-assembly/owner-calls.mjs": 1890,
+    "plugins/design-assembly/templates/tools/design-assembly/owner-calls.mjs": 1865,
     "plugins/design-assembly/templates/tools/design-assembly/sources-ledger.mjs": 973,
     "plugins/design-assembly/templates/tools/design-assembly/waiting.mjs": 1042,
     "tools/scoreboard_run.mjs": 831

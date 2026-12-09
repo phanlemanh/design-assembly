@@ -558,6 +558,15 @@ change how a repository runs its tests; a repository's own runner may take the p
   `--json`: `base`, `changed`, `all`, `why` (each with `file` and `reason`), `screens` (each with
   `id`, `route`, `sizes` and `why`), `unmapped`, and `grep`, a pattern that picks the tests whose
   names hold one of the routes. Tests that name no screen are the runner's to keep.
+- Where the owner chose a plug from outside at a socket a builder meets (spec 0032, criterion 14),
+  the answer with `--json` adds `plug_pairs`: each screen whose row of the ledger of screens the
+  branch adds or changes, with each plug the gate will ask it to declare, as `screen`, `socket`,
+  `plug`, `row` (`decision:plug-<socket>`) and `declared` (a list of the branch for the screen has
+  a choice resting on that row). It is read the way the gate reads it (`plug-pairs.mjs`), so the
+  pairs not declared are the ones the gate names. Where the branch cannot be compared as the gate
+  compares it (a shallow checkout: this command fetches nothing; or git cannot say), `plug_pairs` is
+  null and `plug_pairs_problem` says why. A repository that chose no plug from outside, or a decision
+  ledger that cannot be read, gets the answer it got before.
 - It ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read.
 
 ## The facts of the screens a feature touches
@@ -588,6 +597,16 @@ design-screen-facts SCREENS=a,b`. Without it, every screen of the ledger.
   `actions` is null, not empty, so a caller can tell "not found" from "no button". The answer still
   ends with 0, its ids, routes and states being read; a ledger where some screens carry the key and
   others do not is not this case.
+- `plugs` (spec 0032) says, for the loop, each plug from outside the owner chose at a socket a
+  builder meets: `version` of the part's shape, `review` (the `plugin` and `command` that hand the
+  eyes their pictures), `chosen`, sorted by socket then plug, each with `socket`, `plug`, `acts_as`
+  (its roles there: `composer`, `eye`), `kind`, `call` (the name a session calls it by, as
+  `plugin:skill`), `provided_by` (`plugin@marketplace`, or null), `row` (`decision:plug-<socket>`)
+  and `says`, the sentence the rules page prints for it; and `unread`, each row that names no plug
+  the tools know, with `row` and `why` (a plug the tools do not know is there too, and the gate still asks for its line). It is read from the decision ledger and the installed table
+  of the plugs from outside, with no plugin on the machine; the plugin's own plugs and `none` are
+  not in it. A row that cannot be read changes neither the screens nor the exit; a repository that
+  chose no plug from outside gets an empty part. The text for a person leaves it out.
 - It ends with 0 with every screen asked for, and with 1 when a screen asked for is not in the
   ledger; the answer is printed on both, `unknown` naming what the ledger lacks. A repository with
   no state table ends with 0, each `must_have` null. It ends with 2, and prints nothing on its
@@ -1086,10 +1105,14 @@ with what is not committed yet.
   types. Free layout inside one screen is outside it.
 - **`decision-sheet`: a plug the owner chose is used, or says why not** (spec 0027). Where the
   decision ledger has a row `plug-<socket>` that chose a plug from outside (not the plugin's own,
-  not `none`) at a socket a builder meets on every screen (screen build, content), a screen the
-  branch adds or changes fails while no list of this branch for it has a choice whose basis names
-  `decision:plug-<socket>`: used, or why not. The failure names the screen, the plug and the
-  socket. The rules page and the rules slot of the brief say the same plugs, read the same way.
+  not `none`) at a socket a builder meets on every screen (screen build, content), or a plug that
+  is an eye at any socket a builder meets (spec 0032: the review hands it the pictures of every
+  screen built), a screen the branch adds or changes fails while no list of this branch for it has
+  a choice whose basis names `decision:plug-<socket>`: used or looked, or why not. The failure
+  names the screen, the plug and the socket. Whether a plug is an eye there is read from the
+  installed table made of the plugin's plug files (`plugs/outside-plugs.mjs` of the tools). The
+  rules page and the rules slot of the brief say the same plugs, read the same way, in one sentence
+  (`plug-sentence.mjs`); for an eye it says to review the screen once it is built.
 - **`decision-sheet`: a component written outside the library** (spec 0027). A source file the
   branch writes outside the component library that exports a component a screen uses fails while
   the component manifest does not have it. A screen is read as a file the screen registry
