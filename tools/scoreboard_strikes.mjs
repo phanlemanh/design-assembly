@@ -12,7 +12,11 @@
 //       repository defined before the run, taken from the file that held it (not a package of the
 //       same name), and the run did not define anew; the screen the list of screens loads, drawn
 //       under a name the file gives it (item 26.7: Loaded for the old Screen);
-//   L5  a state the behaviours page tells in its own form (**Detail:**), not only as **… (detail)**.
+//   L5  a state the behaviours page tells in its own form (**Detail:**), not only as **… (detail)**;
+//   L15 only in the deviation (definition 7, spec 0033): a screen's own part, a name the screen
+//       defined anew and draws only in its own files, not in the file that starts the application
+//       or draws the frame; a name an earlier screen of the run defined, defined again here, is a
+//       copy the plugin's rules forbid, and stays counted.
 //
 // What a builder declared (L6) stays the reviewer's to strike. The structure cells (L7) the reviewer
 // counted are, since definition 5, a kind the machine counts (tools/scoreboard_structure.mjs).
@@ -139,6 +143,25 @@ const loadedScreen = (text, name, imports) => {
   return bound.some((re) => [...text.matchAll(re)].some((m) => ofList(m[1])));
 };
 
+// The files that start the application or draw its frame (M2 of spec 0033): src/main.*, src/App.*
+// and every layout.* under an app/ folder. The counter does not read design/parts.json (the
+// snapshot of the ledgers does not copy it), so the list is fixed.
+const START_OR_FRAME = /(?:^|\/)src\/(?:main|App)\.[^/]+$|(?:^|\/)app\/(?:[^/]+\/)*layout\.[^/]+$/;
+const isStartOrFrame = (file) => START_OR_FRAME.test(file);
+
+// L15: why a name the run defined anew is not a deviation at this use, or null. `own` holds the
+// names this screen defined (definedHere) and those the earlier screens of the run defined
+// (definedEarlier); it is null when the count is not the deviation, or cannot tell the first screen
+// that defines a name from a later one that copies it (no --since).
+const ownPart = (use, name, own) => {
+  if (!own || !own.definedHere.has(name) || own.definedEarlier.has(name)) return null;
+  if (isStartOrFrame(use.file)) return null;
+  return {
+    rule: "L15",
+    why: "a part this screen defined anew and draws in its own files, not a copy of a part an earlier screen of the run defined",
+  };
+};
+
 // Why one use of a component is not the build's silent decision, or null. `use`: { name, file }.
 const whyStruck = (use, ctx) => {
   if (isLibraryCode(use.file)) {
@@ -187,8 +210,10 @@ const whyStruck = (use, ctx) => {
       why: "the screen the list of screens loads, under a name the file gives it",
     };
   }
-  // A component the run defined itself is its choice, whatever an older file or the page calls it.
-  if (ctx.definedAnew.has(spec?.original ?? use.name)) return null;
+  // A component the run defined itself is its choice, whatever an older file or the page calls it;
+  // in the deviation, a screen's own part is one the plugin's rules allow (L15).
+  const name = spec?.original ?? use.name;
+  if (ctx.definedAnew.has(name)) return ownPart(use, name, ctx.own);
   if (ctx.behaviours.has(use.name)) {
     return { rule: "L3", why: "the behaviours page requires it" };
   }
