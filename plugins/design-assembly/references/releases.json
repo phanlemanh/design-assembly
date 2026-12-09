@@ -887,8 +887,9 @@
     {
       "version": "0.134.0",
       "templates": "a4f080dd1d45f7f3787243bf9a10318cc74f1011",
-      "scripts": "1104d74f3228ae3dd0dbd93b17e88fdb63d806bc",
-      "tool": "f663d1edd9709799b6e1147d7e641f2d55bc0206"
+      "scripts": "562652e1cdf0e1476dd4e345147fa6854cee8b8c",
+      "tool": "f663d1edd9709799b6e1147d7e641f2d55bc0206",
+      "note": "Item 29.5, step 3 of spec 0032: a plug file names the role it plays at each socket it fills (roles: source, composer, eye); a file that names none reads as before, a skill at the design review socket an eye and any other plug a composer. The board of plugs gives the roles of each candidate in its answer for a machine, and a role it does not know, or one at a socket the file does not fill, names the file and stops the board. A plug file for the acceptance kit's ux-ui-craft, at the screen build socket, not measured. Scripts, references and skills only: the tool a repository copies and the contract are as in 0.133.0."
     },
     {
       "version": "0.135.0",
