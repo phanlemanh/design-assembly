@@ -23,6 +23,7 @@ import process, { argv, cwd, stderr, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { STATES_FILE } from "./patterns.mjs";
+import { plugsPart } from "./screen-plugs.mjs";
 import { KEYS, modelOf, readModel } from "./screen-actions.mjs";
 import { ledgerText, readFragments } from "./screen-fragments.mjs";
 import { fragmentsFolder, readScreenLedger, SCREEN_LEDGER } from "./screen-ledger.mjs";
@@ -138,6 +139,8 @@ export function factsOf(root, asked = [], callKeys = {}) {
     screens: [...new Set(chosen)].map((screen) => screenFacts(screen, keys, states, model, unseen)),
     unknown,
     keys_not_found: unseen.map((key) => ({ key, looked_for: keys[key] })),
+    // The plugs from outside the owner chose, for the loop (spec 0032); the text leaves them out.
+    plugs: plugsPart(root),
   };
 }
 

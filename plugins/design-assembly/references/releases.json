@@ -904,6 +904,13 @@
       "scripts": "dc721f4d1b660e626a4c2033d1caae757dc82d7f",
       "tool": "4c3a5dfc5770ca50ab732d4c898c1af2f23ff9f1",
       "note": "Item 29.5, step 5 of spec 0032: the sentence of a plug from outside the owner chose has one source in the tool a repository copies (plug-sentence.mjs), read alike by the rules page, the rules slot of the screen brief and the gate. It calls a skill by the name a session calls it by, plugin:skill; for an eye it says to review the screen once it is built and hand the eye its pictures and pack, then declare what it found or why it did not look. The gate holds a plug that is an eye at any socket a builder meets as it holds a plug every screen meets: a screen of the branch whose lists say nothing resting on the plug's row fails. What the plug files say of the plugs at a builder's sockets is installed with the tool as a derived table (plugs/outside-plugs.mjs), written by scripts/outside-table.mjs and held equal to the plug files by a test. The limit capability-design-review-eye-unheld now says what stays open: the gate sees that a review was declared, not that the declaration is true. A new limit, rules-page-misses-words-only-builder, says that a builder who only edits the words in a file outside the rules page's paths is not shown the page (spec 0032, M12)."
+    },
+    {
+      "version": "0.137.0",
+      "templates": "f4eb1a3258563b56cd09eac68bcdca80ca3413f0",
+      "scripts": "dc721f4d1b660e626a4c2033d1caae757dc82d7f",
+      "tool": "7dd2a486068f113520d206c02a4008a5b9c73ed0",
+      "note": "Item 29.5, step 6 of spec 0032: the answer of the screen facts with --json has a part plugs, for the loop: version, review (the plugin and command that hand the eyes their pictures), chosen (each plug from outside the owner chose at a socket a builder meets, sorted by socket then plug, with socket, plug, acts_as, kind, call, provided_by, row and says, the sentence the rules page prints for it) and unread (each plug row that names no plug the tools know, with why). It is read with no plugin on the machine; a row that cannot be read changes neither the screens nor the exit, and a repository that chose no plug from outside gets an empty part. Which screen of a branch owes a line for which plug is read in one place (plug-pairs.mjs) by the gate and by affected, whose answer with --json gives plug_pairs where the owner chose a plug from outside: each screen of the branch with each plug the gate will ask it to declare, and whether it is declared; elsewhere its answer is as before, byte for byte. The contract is as in 0.136.0."
     }
   ]
 }

@@ -477,9 +477,8 @@ test("help is help whatever else is asked, and a base is never read as a flag of
 });
 
 // ---- spec 0032, criterion 14: each screen this branch adds or changes, with each plug it owes ----
-// Red before the code (spec 0032, step 2); step 6 takes the mark off. The gate is the judge: the
+// Written red before the code (docs/trials/item-29-5-tests-red-run.txt). The gate is the judge: the
 // pairs the answer gives are the ones its verdict names, on the same branch.
-const STEP_6 = { todo: "spec 0032, step 6: the screen and plug pairs of the change" };
 const DECIDE = path.join(PLUGIN, "scripts/decide.mjs");
 const SHEET = { kind: "decision-sheet", blueprint: "design/blueprint.json", sources: "src" };
 const plugYaml = (socket, plug) =>
@@ -510,48 +509,38 @@ const branchAnswer = (dir) => {
   return said;
 };
 
-test(
-  "spec 0032, criterion 14: the answer gives each screen of the branch with each plug the gate will ask it to declare, and which are declared",
-  STEP_6,
-  () => {
-    const dir = plugBranch(["content", "ux-copy"]);
-    writeFileSync(path.join(dir, "design/screens.yaml"), FILES["design/screens.yaml"]);
-    const owed = {
-      screen: PLANNED,
-      socket: "content",
-      plug: "ux-copy",
-      row: "decision:plug-content",
-    };
-    assert.deepEqual(JSON.parse(branchAnswer(dir).stdout).plug_pairs, [
-      { ...owed, declared: false },
-    ]);
-    assert.match(sheetOf(dir) ?? "", new RegExp(`screen ${PLANNED}: .*ux-copy`));
-    // A list with nothing in it is a list, and still says nothing of the plug.
-    spawnSync(execPath, [DECIDE, "--target", dir, "--chosen", "--screen", PLANNED], {
-      encoding: "utf8",
-    });
-    assert.deepEqual(JSON.parse(branchAnswer(dir).stdout).plug_pairs, [
-      { ...owed, declared: false },
-    ]);
-    assert.match(sheetOf(dir) ?? "", /ux-copy/);
-    const choice = JSON.stringify({
-      kind: "other",
-      what: "ux-copy looked at the pictures: 0 findings",
-      where: "the pictures of the screen",
-      basis: "decision:plug-content",
-    });
-    const declared = spawnSync(
-      execPath,
-      [DECIDE, "--target", dir, "--chosen", "--screen", PLANNED, "--choice", choice],
-      { encoding: "utf8" },
-    );
-    assert.notEqual(declared.status, 2, declared.stderr);
-    assert.deepEqual(JSON.parse(branchAnswer(dir).stdout).plug_pairs, [
-      { ...owed, declared: true },
-    ]);
-    assert.equal(sheetOf(dir), null);
-  },
-);
+test("spec 0032, criterion 14: the answer gives each screen of the branch with each plug the gate will ask it to declare, and which are declared", () => {
+  const dir = plugBranch(["content", "ux-copy"]);
+  writeFileSync(path.join(dir, "design/screens.yaml"), FILES["design/screens.yaml"]);
+  const owed = {
+    screen: PLANNED,
+    socket: "content",
+    plug: "ux-copy",
+    row: "decision:plug-content",
+  };
+  assert.deepEqual(JSON.parse(branchAnswer(dir).stdout).plug_pairs, [{ ...owed, declared: false }]);
+  assert.match(sheetOf(dir) ?? "", new RegExp(`screen ${PLANNED}: .*ux-copy`));
+  // A list with nothing in it is a list, and still says nothing of the plug.
+  spawnSync(execPath, [DECIDE, "--target", dir, "--chosen", "--screen", PLANNED], {
+    encoding: "utf8",
+  });
+  assert.deepEqual(JSON.parse(branchAnswer(dir).stdout).plug_pairs, [{ ...owed, declared: false }]);
+  assert.match(sheetOf(dir) ?? "", /ux-copy/);
+  const choice = JSON.stringify({
+    kind: "other",
+    what: "ux-copy looked at the pictures: 0 findings",
+    where: "the pictures of the screen",
+    basis: "decision:plug-content",
+  });
+  const declared = spawnSync(
+    execPath,
+    [DECIDE, "--target", dir, "--chosen", "--screen", PLANNED, "--choice", choice],
+    { encoding: "utf8" },
+  );
+  assert.notEqual(declared.status, 2, declared.stderr);
+  assert.deepEqual(JSON.parse(branchAnswer(dir).stdout).plug_pairs, [{ ...owed, declared: true }]);
+  assert.equal(sheetOf(dir), null);
+});
 
 // Green before the code: it holds what must stay so, and fails the suite the day it does not.
 test("spec 0032, criterion 14: a repository that chose no plug from outside gets the answer it got before, byte for byte", () => {
@@ -565,4 +554,45 @@ test("spec 0032, criterion 14: a repository that chose no plug from outside gets
   const before = unbased(bare);
   assert.equal(unbased(own), before);
   assert.equal("plug_pairs" in JSON.parse(before), false);
+});
+
+test("spec 0032, criterion 14: where the branch cannot be compared as the gate compares it, no pair is said, and why", () => {
+  const dir = plugBranch(["content", "ux-copy"]);
+  writeFileSync(path.join(dir, "design/screens.yaml"), FILES["design/screens.yaml"]);
+  const root = path.dirname(path.dirname(path.join(dir, "design/screens.yaml")));
+  spawnSync("git", ["-C", root, "add", "-A"]);
+  spawnSync("git", [
+    "-C",
+    root,
+    "-c",
+    "user.name=t",
+    "-c",
+    "user.email=t@example.com",
+    "commit",
+    "-qm",
+    "screen",
+  ]);
+  // A shallow checkout lacks the history the gate fetches; this command fetches nothing.
+  const shallow = mkdtempSync(path.join(tmpdir(), "design-shallow-"));
+  cleanups.push(() => rmSync(shallow, { recursive: true, force: true }));
+  const cloned = spawnSync(
+    "git",
+    ["clone", "-q", "--depth", "1", "--no-single-branch", "-b", "work", `file://${root}`, shallow],
+    { encoding: "utf8" },
+  );
+  assert.equal(cloned.status, 0, cloned.stderr);
+  const said = JSON.parse(branchAnswer(shallow).stdout);
+  assert.equal(said.plug_pairs, null);
+  assert.match(said.plug_pairs_problem, /shallow/);
+  // The full repository says the pair.
+  assert.equal(JSON.parse(branchAnswer(dir).stdout).plug_pairs.length, 1);
+});
+
+test("spec 0032, criterion 14: a decision ledger that cannot be read leaves the answer as it was, for the gate to name", () => {
+  const dir = plugBranch(["content", "ux-copy"]);
+  writeFileSync(path.join(dir, "design/screens.yaml"), FILES["design/screens.yaml"]);
+  writeFileSync(path.join(dir, "design/decisions.yaml"), "decisions: [unclosed\n");
+  const said = JSON.parse(branchAnswer(dir).stdout);
+  assert.equal("plug_pairs" in said, false);
+  assert.ok(Array.isArray(said.screens));
 });

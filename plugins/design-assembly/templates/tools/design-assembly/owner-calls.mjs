@@ -42,13 +42,12 @@ import {
 } from "./screen-ledger.mjs";
 import { NOT_A_KIND, screenFiles } from "./screens.mjs";
 import { commitQuestions, newQuestions, placeOf, questionLine } from "./questions.mjs";
-import { owesLine } from "./plug-sentence.mjs";
+import { branchLists, unusedPlugs } from "./plug-pairs.mjs";
 import { OWNER_KEYS, OWNER_KEYS_SIG } from "./signatures.mjs";
 import { ICON_SET_KIND, LOGO_KIND, SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
   choiceSaid,
   chosenCandidate,
-  chosenItem,
   asksOwner,
   colourItem,
   CONVENTION,
@@ -1302,7 +1301,7 @@ export const BUILDER_SOCKETS = {
 };
 // What a row names for a socket the owner left empty.
 const NO_PLUG = "none";
-const PLUG_SOURCE = /^plug:([a-z0-9][a-z0-9-]*)$/;
+export const PLUG_SOURCE = /^plug:([a-z0-9][a-z0-9-]*)$/;
 
 // The plugs from outside the owner chose at the sockets a builder meets, in the order of the
 // sockets: each with its socket, the plug and the row of the decision ledger that records it.
@@ -1314,26 +1313,6 @@ export function outsidePlugs(rows) {
     const plug = PLUG_SOURCE.exec(String(row?.source ?? ""))?.[1];
     if (!plug || plug === NO_PLUG || about.own.includes(plug)) continue;
     found.push({ socket, plug, id });
-  }
-  return found;
-}
-
-// The choice of a list that says the screen used a plug, or why not: one that rests on its row.
-const restsOn = (list, id) =>
-  (list.choices ?? []).some((choice) => String(choice?.basis ?? "").includes(`decision:${id}`));
-
-// Each screen of this branch whose list does not say it used a plug from outside the owner chose
-// that every screen meets, or why not (spec 0027, criterion 3; an eye meets each, spec 0032).
-function unusedPlugs(rows, touched, lists) {
-  const owed = outsidePlugs(rows).filter(owesLine);
-  const found = [];
-  for (const id of touched) {
-    for (const plug of owed) {
-      if (lists(id).some((list) => restsOn(list, plug.id))) continue;
-      found.push(
-        `screen ${id}: the owner chose ${plug.plug} at the ${BUILDER_SOCKETS[plug.socket].name} socket (decision:${plug.id}), and no list of this branch for the screen says it was used, or why not; declare it with decide --chosen --screen ${id} --choice '{"kind":"rules","what":"…","where":"FILE:LINE","basis":"decision:${plug.id}"}'`,
-      );
-    }
   }
   return found;
 }
@@ -1424,11 +1403,7 @@ export function sheetProblem({
   }
   // A screen this branch adds or changes was built on choices its builder made alone: the branch
   // declares them, in a list of its own for that screen, empty where there were none (spec 0024).
-  const listsBefore = new Set(branch?.lists_before ?? []);
-  const listsOf = (id) =>
-    (waiting?.chosen ?? []).filter(
-      (row) => row.item === chosenItem(id) && !listsBefore.has(row.id),
-    );
+  const listsOf = branchLists(waiting, branch);
   for (const id of branch?.screens_touched ?? []) {
     if (listsOf(id).length > 0) continue;
     problems.push(
