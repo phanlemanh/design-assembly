@@ -3,6 +3,7 @@
 // package that carries it and its roles there, from the installed table made of the plugin's plug
 // files (plugs/outside-plugs.mjs, M5); and the one sentence the rules page, the rules slot of the
 // brief and the answer for the loop all say of it (M9).
+// owner-calls.mjs imports this file too: neither may use the other's exports while it loads.
 import { BUILDER_SOCKETS } from "./owner-calls.mjs";
 import { OUTSIDE_PLUGS } from "./plugs/outside-plugs.mjs";
 

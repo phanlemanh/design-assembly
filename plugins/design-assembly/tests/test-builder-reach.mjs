@@ -212,4 +212,11 @@ test("spec 0032, M5: the installed table of the plugs from outside holds what th
   // The eyes the gate and the sentence know are the plug files' eyes.
   assert.deepEqual(OUTSIDE_PLUGS["ux-copy"].roles, { content: ["composer", "eye"] });
   assert.equal(OUTSIDE_PLUGS["ux-copy"].call, "design:ux-copy");
+  // The folder sits outside the check that keeps outside plug names out of the core tools, so it
+  // holds this table alone, and the table exports nothing else.
+  const { readdirSync } = await import("node:fs");
+  const folder = new URL("../templates/tools/design-assembly/plugs/", import.meta.url);
+  assert.deepEqual(readdirSync(folder), ["outside-plugs.mjs"]);
+  const table = await import("../templates/tools/design-assembly/plugs/outside-plugs.mjs");
+  assert.deepEqual(Object.keys(table), ["OUTSIDE_PLUGS"]);
 });
