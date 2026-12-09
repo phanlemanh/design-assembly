@@ -1086,10 +1086,14 @@ with what is not committed yet.
   types. Free layout inside one screen is outside it.
 - **`decision-sheet`: a plug the owner chose is used, or says why not** (spec 0027). Where the
   decision ledger has a row `plug-<socket>` that chose a plug from outside (not the plugin's own,
-  not `none`) at a socket a builder meets on every screen (screen build, content), a screen the
-  branch adds or changes fails while no list of this branch for it has a choice whose basis names
-  `decision:plug-<socket>`: used, or why not. The failure names the screen, the plug and the
-  socket. The rules page and the rules slot of the brief say the same plugs, read the same way.
+  not `none`) at a socket a builder meets on every screen (screen build, content), or a plug that
+  is an eye at any socket a builder meets (spec 0032: the review hands it the pictures of every
+  screen built), a screen the branch adds or changes fails while no list of this branch for it has
+  a choice whose basis names `decision:plug-<socket>`: used or looked, or why not. The failure
+  names the screen, the plug and the socket. Whether a plug is an eye there is read from the
+  installed table made of the plugin's plug files (`plugs/outside-plugs.mjs` of the tools). The
+  rules page and the rules slot of the brief say the same plugs, read the same way, in one sentence
+  (`plug-sentence.mjs`); for an eye it says to review the screen once it is built.
 - **`decision-sheet`: a component written outside the library** (spec 0027). A source file the
   branch writes outside the component library that exports a component a screen uses fails while
   the component manifest does not have it. A screen is read as a file the screen registry

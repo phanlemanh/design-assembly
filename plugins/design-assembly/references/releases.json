@@ -897,6 +897,13 @@
       "scripts": "111f11da6ba4298362bf1834094f65de9ffdc53a",
       "tool": "f663d1edd9709799b6e1147d7e641f2d55bc0206",
       "note": "Item 29.5, step 4 of spec 0032: the review hands the pictures and the pack of a screen to every eye the owner chose at a socket a builder meets (the content socket, the design review socket, the accessibility socket), not to the plugin's own eye alone. Its answer names each eye with its socket, the name a session calls it by and its row; an eye the session does not list is said as not looked, with why, and the review goes on. Each eye's findings come in their own file (review-findings.json, then review-findings-2.json and on), each read against the eyes handed the pictures; a file from an eye not handed them is refused. The answer gives the declare call for each eye, decide --chosen --screen with a choice resting on the eye's row, and declaring again a list this branch already added writes nothing. Every refusal of the review has a code in its answer for a machine (wrong-call, no-screen-ledger, no-such-screen, screen-not-built, findings-refused, no-build, screen-not-drawn, drawing-stopped, cannot-review). Scripts and skills only: the tool a repository copies and the contract are as in 0.134.0."
+    },
+    {
+      "version": "0.136.0",
+      "templates": "10ed49392e6ea6b30cdfb694563a7a0aa723beea",
+      "scripts": "dc721f4d1b660e626a4c2033d1caae757dc82d7f",
+      "tool": "4c3a5dfc5770ca50ab732d4c898c1af2f23ff9f1",
+      "note": "Item 29.5, step 5 of spec 0032: the sentence of a plug from outside the owner chose has one source in the tool a repository copies (plug-sentence.mjs), read alike by the rules page, the rules slot of the screen brief and the gate. It calls a skill by the name a session calls it by, plugin:skill; for an eye it says to review the screen once it is built and hand the eye its pictures and pack, then declare what it found or why it did not look. The gate holds a plug that is an eye at any socket a builder meets as it holds a plug every screen meets: a screen of the branch whose lists say nothing resting on the plug's row fails. What the plug files say of the plugs at a builder's sockets is installed with the tool as a derived table (plugs/outside-plugs.mjs), written by scripts/outside-table.mjs and held equal to the plug files by a test. The limit capability-design-review-eye-unheld now says what stays open: the gate sees that a review was declared, not that the declaration is true. A new limit, rules-page-misses-words-only-builder, says that a builder who only edits the words in a file outside the rules page's paths is not shown the page (spec 0032, M12)."
     }
   ]
 }

@@ -97,3 +97,42 @@ export function providerOf(plug) {
   const way = pluginWayOf(plug);
   return way ? `${way.plugin}@${way.marketplace}` : null;
 }
+
+// Where the installed tools find what the plug files say of the plugs at a builder's sockets: a
+// repository's gate and its command that reads a screen run with no plugin beside them (spec 0032,
+// M5). It lives in a folder of its own, as a plug's folder does, and a test holds it equal to the
+// plug files: write it again with `node scripts/outside-table.mjs --write`.
+export const OUTSIDE_TABLE = "templates/tools/design-assembly/plugs/outside-plugs.mjs";
+
+// What the installed tools need of each plug that fills a socket a builder meets: its kind, the
+// name a session calls it by, the package that carries it, and its roles at those sockets.
+export function outsideTable(plugs, sockets) {
+  const entries = plugs
+    .filter((plug) => list(plug.sockets).some((socket) => sockets.includes(socket)))
+    .map((plug) => [
+      plug.id,
+      {
+        kind: plug.kind ?? "skill",
+        call: callOf(plug),
+        provided_by: providerOf(plug),
+        roles: Object.fromEntries(
+          list(plug.sockets)
+            .filter((socket) => sockets.includes(socket))
+            .map((socket) => [socket, rolesOf(plug, socket)]),
+        ),
+      },
+    ])
+    .sort(([one], [other]) => one.localeCompare(other));
+  return Object.fromEntries(entries);
+}
+
+// The text of the installed table.
+export function outsideTableText(table) {
+  return [
+    "// Derived from references/plugs of the plugin, written by scripts/outside-table.mjs --write",
+    "// (spec 0032, M5): what the installed tools need of each plug from outside that fills a socket a",
+    "// builder meets. Do not edit: a test of the plugin holds it equal to the plug files.",
+    `export const OUTSIDE_PLUGS = ${JSON.stringify(table, null, 2)};`,
+    "",
+  ].join("\n");
+}

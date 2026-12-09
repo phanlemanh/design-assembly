@@ -42,6 +42,7 @@ import {
 } from "./screen-ledger.mjs";
 import { NOT_A_KIND, screenFiles } from "./screens.mjs";
 import { commitQuestions, newQuestions, placeOf, questionLine } from "./questions.mjs";
+import { owesLine } from "./plug-sentence.mjs";
 import { OWNER_KEYS, OWNER_KEYS_SIG } from "./signatures.mjs";
 import { ICON_SET_KIND, LOGO_KIND, SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
@@ -1270,10 +1271,9 @@ function unanswered(row, { waiting, blueprint }) {
   return `${id}: a judgment this branch writes, which no person answered and no question asks; say in its note that a person has not confirmed it, and the decision sheet asks the owner`;
 }
 
-// The sockets a builder meets (spec 0027), each with the moment it is met, whether every screen
-// a branch builds meets it, and the plugs of this plugin there. A repository's gate reads the
-// decision ledger with no plugin beside it, so they stand here, and a test of the plugin holds them
-// equal to its capability table. Any other plug a row of the ledger names is one from outside.
+// The sockets a builder meets (spec 0027): when each is met, whether every screen a branch builds
+// meets it, and this plugin's plugs there; any other plug a row names is from outside. The gate
+// runs with no plugin beside it, so they stand here, held equal to the capability table by a test.
 export const BUILDER_SOCKETS = {
   "screen-build": {
     name: "screen build",
@@ -1323,9 +1323,9 @@ const restsOn = (list, id) =>
   (list.choices ?? []).some((choice) => String(choice?.basis ?? "").includes(`decision:${id}`));
 
 // Each screen of this branch whose list does not say it used a plug from outside the owner chose
-// at a socket every screen meets, or why not (spec 0027, criterion 3).
+// that every screen meets, or why not (spec 0027, criterion 3; an eye meets each, spec 0032).
 function unusedPlugs(rows, touched, lists) {
-  const owed = outsidePlugs(rows).filter((plug) => BUILDER_SOCKETS[plug.socket].each_screen);
+  const owed = outsidePlugs(rows).filter(owesLine);
   const found = [];
   for (const id of touched) {
     for (const plug of owed) {
