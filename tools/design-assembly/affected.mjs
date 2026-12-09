@@ -16,7 +16,9 @@ import { fileURLToPath } from "node:url";
 
 import { adapterOf } from "./adapters/index.mjs";
 import { importClosure, readSources, SOURCE_FOLDER } from "./governance.mjs";
-import { AS_IT_IS } from "./owner-calls.mjs";
+import { readState } from "./check.mjs";
+import { AS_IT_IS, outsidePlugs } from "./owner-calls.mjs";
+import { branchLists, plugPairs } from "./plug-pairs.mjs";
 import { REGISTRY } from "./patterns.mjs";
 import { ledgerText } from "./screen-fragments.mjs";
 import {
@@ -377,6 +379,17 @@ function textOf(result) {
   return `${lines.join("\n")}\n`;
 }
 
+// Each screen the branch adds or changes with each plug from outside the owner chose that it owes a
+// line for, read as the gate reads it, so the pairs are the ones its verdict names (spec 0032,
+// criterion 14). Only where the owner chose a plug from outside: elsewhere the answer is as before.
+function pairsOf(root) {
+  const state = readState(root);
+  const rows = state.ledger ?? [];
+  if (outsidePlugs(rows).length === 0) return {};
+  const touched = state.branch?.screens_touched ?? [];
+  return { plug_pairs: plugPairs(rows, touched, branchLists(state.waiting, state.branch)) };
+}
+
 function main(args) {
   const call = readCall(args);
   if (call.problem) {
@@ -396,6 +409,7 @@ function main(args) {
     changed: files,
     ...found,
     grep: found.all ? null : grepOf(found.screens),
+    ...pairsOf(call.target),
   };
   stdout.write(call["--json"] ? `${JSON.stringify(result, null, 2)}\n` : textOf(result));
   return 0;
