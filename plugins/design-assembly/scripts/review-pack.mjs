@@ -59,6 +59,7 @@ export function screenOf(target, id, { unbuilt = false } = {}) {
   if (text === null) {
     throw new Refusal(
       `there is no ledger of screens (${SCREEN_LEDGER}) to read the screen from: adopt the repository first`,
+      "no-screen-ledger",
     );
   }
   const screens = readScreenLedger(text).screens;
@@ -66,11 +67,15 @@ export function screenOf(target, id, { unbuilt = false } = {}) {
   if (!row) {
     throw new Refusal(
       `${id} is not a screen of the ledger; it has: ${screens.map((screen) => screen.id).join(", ")}`,
+      "no-such-screen",
     );
   }
   const status = String(row.status ?? "built");
   if (!unbuilt && status !== "built") {
-    throw new Refusal(`${id} is ${status}, not built: there is no screen to draw yet`);
+    throw new Refusal(
+      `${id} is ${status}, not built: there is no screen to draw yet`,
+      "screen-not-built",
+    );
   }
   if (unbuilt && !BRIEFED.includes(status)) {
     throw new Refusal(`${id} is ${status}: a brief is of a screen that is built or planned`);

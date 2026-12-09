@@ -104,6 +104,7 @@ import {
 } from "../templates/tools/design-assembly/governance.mjs";
 import { setupLine, setupListFile } from "./setup-declared.mjs";
 import { filed } from "./filed.mjs";
+import { keptList } from "./chosen-again.mjs";
 import { branchOf } from "./brief-branch.mjs";
 import { fileChange, finish as finishText, readCall, Refusal, refuse, start } from "./command.mjs";
 import { blindLine, LIMITS_FLAG, limitsShown, speaking } from "./limit-words.mjs";
@@ -1497,9 +1498,7 @@ function askCall(root, state, call) {
   // was asked already (item 26.8): decide says what the rules page says about it.
   const rule = OWNER_RULES.find((id) => item === `decision:${id}`);
   const standing = rule ? actionRulesOf(root)[rule] : null;
-  if (standing) {
-    throw new Refusal(`${ruleLine(rule, standing)} Nothing was written`);
-  }
+  if (standing) throw new Refusal(`${ruleLine(rule, standing)} Nothing was written`);
   return askOf(root, state, {
     conflict: flags["--conflict"]?.map((source) => String(source).trim()),
     question: flags["--ask"],
@@ -1792,9 +1791,7 @@ function chosenCall(root, state, call) {
   }
   if (screen === SETUP) return setupChosenCall(root, state, call, refused);
   const problem = chosenScreenProblem(screen);
-  if (problem) {
-    throw refused(`--screen: ${problem}`);
-  }
+  if (problem) throw refused(`--screen: ${problem}`);
   // Where the repository keeps a ledger of screens, the list names one of its screens. Where it
   // keeps none yet, as a workspace adopted as found, the builder names its screen itself: declaring
   // is no question and stops nothing, so it is never refused for a ledger the repository lacks.
@@ -2018,7 +2015,9 @@ function sameRulesWritten(root) {
 // What a declared list tells the agent that declared it.
 function chosenReport(chosen, dryRun) {
   const lines = [
-    `${dryRun ? "a list would be declared" : "declared"}: ${chosen.id}, written to ${chosen.file}`,
+    chosen.kept
+      ? `declared already: ${chosen.id}, in ${chosen.file}, says the same; nothing was written`
+      : `${dryRun ? "a list would be declared" : "declared"}: ${chosen.id}, written to ${chosen.file}`,
     chosen.choices === 0
       ? `nothing chosen alone for the screen ${chosen.screen}: the list is empty, and says so`
       : `${chosen.choices} choice(s) made alone for ${chosen.screen === SETUP ? "the setup" : `the screen ${chosen.screen}`}${chosen.quiet > 0 ? `, ${chosen.quiet} of a quiet kind, kept off the owner's sheet` : ""}`,
@@ -2363,9 +2362,9 @@ function main(args) {
   if (choosing) {
     const newer = newerLedgers(root);
     if (newer.length > 0) throw new Refusal(`${newer.join("; ")}. Nothing was written`);
-    const made = chosenCall(root, state, call);
+    const made = keptList(root, state, chosenCall(root, state, call), sheetOf);
     olderGate(root, "list");
-    const written = writeFiles(root, { [made.file]: made.content }, dryRun);
+    const written = writeFiles(root, made.files, dryRun);
     const after = narrow(made.after, only);
     return finish({
       json: call.json,

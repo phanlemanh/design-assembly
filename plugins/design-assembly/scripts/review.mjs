@@ -10,19 +10,23 @@
 // finding, measured or seen, is then put in one of three groups by what it rests on (see
 // review-harvest.mjs). Only with --queue does anything reach the repository: the questions of the
 // harvest, each as one new file of the waiting list, the way the decision sheet asks them.
-// Usage: node review.mjs <screen id> [--target DIR] [--states] [--findings FILE [--queue]] [--json]
+// Usage: node review.mjs <screen id> [--target DIR] [--states] [--findings FILE]... [--queue] [--json]
 //                        [--skill NAME]... [--out DIR [--format html|pdf]]
-// --skill lists the skills of the session: where the owner chose an eye for the socket and the
-// session has not it, the review is the command's run alone, and says it falls back.
+// The pictures go to every eye the owner chose at a socket a builder meets (spec 0032): one
+// findings file for each, by --findings once per file. --skill lists the skills of the session: an
+// eye chosen that the session has not is still listed, with why it did not look; the answer gives
+// each eye chosen the call of the decision sheet that declares it on the screen's list, and names
+// the commit the pictures were drawn from.
 // Exit: 0 nothing was found; 1 there are findings, a picture asked for was not drawn, or the
 // record was written in fewer formats than asked; 2 a wrong call, a screen the ledger does not
-// have, a findings file that cannot be harvested, or a repository with no build the plugin can draw.
+// have, a findings file that cannot be harvested, or a repository with no build the plugin can draw;
+// for a machine the answer is then {"refused": {"code", "why"}}, the code one fixed word.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { stdout } from "node:process";
+import process, { stdout } from "node:process";
 
 import { writeFiles, writtenFiles } from "./apply.mjs";
-import { fileChange, finish, nameIn, readCall, Refusal, refuse, start } from "./command.mjs";
+import { EXIT, fileChange, finish, nameIn, readCall, Refusal, refuse, start } from "./command.mjs";
 import { DOCUMENT_FLAGS, handOver, plural, renderDocument, requested } from "./document.mjs";
 import { today } from "./decide.mjs";
 import { originOf } from "./family.mjs";
@@ -39,16 +43,17 @@ import {
   saidOf,
   seenFindings,
 } from "./review-harvest.mjs";
+import { eyeDeclarations, eyesAfter, lookedAt, namesEye, NO_FINDINGS } from "./review-eyes.mjs";
 import { factsOf, PACK_FILE, packOf } from "./review-pack.mjs";
 import { eyeLimit, recordOf } from "./review-record.mjs";
 import { drawScreen, SHOTS_FOLDER } from "./review-shots.mjs";
 
 const USAGE =
-  "usage: node review.mjs <screen id> [--target DIR] [--states] [--findings FILE [--queue]] [--skill NAME]... [--json] [--out DIR [--format html|pdf]]\n";
+  "usage: node review.mjs <screen id> [--target DIR] [--states] [--findings FILE]... [--queue] [--skill NAME]... [--json] [--out DIR [--format html|pdf]]\n";
 const FLAGS = {
   ...DOCUMENT_FLAGS,
   "--states": "switch",
-  "--findings": "value",
+  "--findings": "list",
   "--queue": "switch",
   "--skill": "names",
 };
@@ -76,19 +81,54 @@ function unseenOf(drawn, measured) {
   ];
 }
 
-// What every answer says of an eye that looked: which one, and that its words are its own.
-const eyeOf = (read) => ({
-  looked: true,
-  by: read.eye,
-  findings: read.findings.length,
-  why: `${read.eye} looked at the pictures and the pack; what it saw is in its own words, and no check holds them`,
-});
+// What every answer says of the eyes that looked: which, and that their words are their own.
+function eyeOf(reads) {
+  const by = reads.map((read) => read.eye).join(" and ");
+  return {
+    looked: true,
+    by,
+    findings: reads.reduce((sum, read) => sum + read.findings.length, 0),
+    why: `${by} looked at the pictures and the pack; what ${reads.length === 1 ? "it" : "each"} saw is in its own words, and no check holds them`,
+  };
+}
+
+// The findings files given, each read for the eyes handed the pictures: one file for each eye, and
+// a second file of the same eye, by whichever of its names, is refused.
+function readAll(findings, facts, eyes) {
+  const reads = findings.map(({ text, file }) => readFindings(text, facts, { file, eyes }));
+  const idOf = (read) => eyes.find((eye) => namesEye(eye, read.eye))?.id ?? read.eye;
+  const twice = reads.find(
+    (read, index) => reads.findIndex((other) => idOf(other) === idOf(read)) !== index,
+  );
+  if (twice) {
+    throw new Refusal(
+      `${twice.eye} has two findings files: give each eye one. Nothing was harvested`,
+      "findings-refused",
+    );
+  }
+  return reads;
+}
+
+// The part of the answer that says what each eye did: looked or not and why, what the pictures
+// were drawn from, and for each eye chosen the call that declares it.
+export function eyePart(target, screen, { eyes, reads, findings, harvest }) {
+  const after = eyesAfter(eyes, reads, findings, harvest);
+  const at = lookedAt(target);
+  // Before any findings come back the eyes are about to look: no call declares that they did not.
+  const declared = reads.length === 0 ? after.filter((eye) => eye.reason !== NO_FINDINGS) : after;
+  return {
+    eyes: after,
+    looked_at: at,
+    declare: eyeDeclarations({ screen, eyes: declared, looked_at: at }),
+  };
+}
 
 // The review of one screen, as data: what the repository says of the screen, the pictures drawn,
 // the findings, what becomes of each, and what could not be judged. `keep` says whether the
 // pictures are taken as well as read; they come back as bytes, each under the name its file would
-// have. `findings` is the text of an eye's findings file: it is read before anything is drawn, and
-// a file that cannot be harvested is refused then, by `file`, the name the caller gave it. `on` is
+// have. `findings` is the text of an eye's findings file, or a list of {text, file}, one for each
+// eye: each is read before anything is drawn, and a file that cannot be harvested is refused then,
+// by `file`, the name the caller gave it. `on` is
 // the day each line for the ledger of escapes is dated with in the answers; the record leaves it
 // out. Nothing is written.
 export async function review(
@@ -107,16 +147,19 @@ export async function review(
   // The owner's choice of a plug for the socket says which eyes may look; a session listed without
   // the chosen eye falls back to the command's run alone.
   const choice = eyeChoice(target, skills);
-  const read =
-    findings === null ? null : readFindings(findings, facts, { file, eyes: choice.eyes });
+  const given =
+    findings === null ? [] : Array.isArray(findings) ? findings : [{ text: findings, file }];
+  const reads = readAll(given, facts, choice.eyes);
   const drawn = await drawScreen(target, facts.screen, { widths: facts.widths, all, keep });
   // Which pictures there are is known only once they are drawn: a state the screen list does not
   // say how to reach, or a dark theme the application lacks, draws none; and a picture's page size
   // is known only then. So a finding on a picture that is not there, or placed outside its page,
   // is refused here, still before anything is written.
-  if (read) {
-    const lost = pictureProblems(read, drawn.shots);
-    if (lost.length > 0) throw new Refusal(`${lost.join("; ")}. Nothing was harvested`);
+  for (const read of reads) {
+    const lost = pictureProblems(read, drawn.shots).map((line) => `${read.eye}, ${line}`);
+    if (lost.length > 0) {
+      throw new Refusal(`${lost.join("; ")}. Nothing was harvested`, "findings-refused");
+    }
   }
   const measured = findingsOf(drawn.shots, {
     themes: drawn.themes,
@@ -124,7 +167,9 @@ export async function review(
     level: facts.level,
   });
   const own = mergeFindings(measured.findings);
-  const combined = read ? mergeFindings(measured.findings, seenFindings(read, drawn.shots)) : own;
+  const seenAll = reads.flatMap((read) => seenFindings(read, drawn.shots));
+  const combined = reads.length > 0 ? mergeFindings(measured.findings, seenAll) : own;
+  const harvest = listedOf(target, harvestOf(combined, facts, { target, on }));
   const seen = {
     // A picture as it is told of: what the probe read on it has become the findings.
     shots: drawn.shots.map(({ id, file, state, width, theme, page }) => ({
@@ -147,11 +192,18 @@ export async function review(
       level: facts.level,
       ...seen,
       findings: combined,
-      eye: read ? eyeOf(read) : NO_EYE,
-      eyes: choice.eyes,
+      eye: reads.length > 0 ? eyeOf(reads) : NO_EYE,
       falling_back: choice.falling_back,
-      harvest: listedOf(target, harvestOf(combined, facts, { target, on })),
+      harvest,
+      ...eyePart(target, facts.screen.id, {
+        eyes: choice.eyes,
+        reads,
+        findings: combined,
+        harvest,
+      }),
     },
+    reads,
+    chosen: choice.eyes,
     // The pack is what an eye reads before it looks: the machine's findings alone.
     pack: packOf(facts, seen),
     left: drawn.left,
@@ -244,6 +296,13 @@ function harvestLines(result) {
 // What the answer says of the eye: which one looked, or that none did and which the board names,
 // and the line of a socket that falls back to the command's run alone.
 export function eyeLines(result) {
+  const missed = (result.eyes ?? [])
+    .filter((eye) => eye.socket !== undefined && eye.looked === false)
+    .map((eye) => `  ${eye.says}`);
+  return [...eyeLinesOf(result), ...missed];
+}
+
+function eyeLinesOf(result) {
   const back = result.falling_back ? [result.falling_back] : [];
   if (result.eye.looked) {
     return [
@@ -308,26 +367,73 @@ function filesOf(target, out, shots, kept) {
   ];
 }
 
-// The text of the findings file the call names, or null; a name that is no file is a wrong call.
+// The text of each findings file the call names, or null; a name that is no file is a wrong call.
 function findingsText(named) {
   if (named === undefined) return null;
-  const file = path.resolve(named);
-  if (!existsSync(file) || !statSync(file).isFile()) {
-    throw new Refusal(`${named} is not a file: --findings names the file an eye wrote`);
+  return named.map((name) => {
+    const file = path.resolve(name);
+    if (!existsSync(file) || !statSync(file).isFile()) {
+      throw new Refusal(
+        `${name} is not a file: --findings names the file an eye wrote`,
+        "wrong-call",
+      );
+    }
+    return { text: readFileSync(file, "utf8"), file: name };
+  });
+}
+
+// A refusal, for a machine as well: the reason in one fixed word, and the words.
+function refusedFor(json, error, usage = "") {
+  refuse(error.message, usage);
+  if (json) {
+    stdout.write(
+      `${JSON.stringify({ refused: { code: error.code ?? "cannot-review", why: error.message } }, null, 2)}\n`,
+    );
   }
-  return readFileSync(file, "utf8");
+  process.exitCode = EXIT.wrong;
 }
 
 async function main(args) {
+  const json = args.includes("--json");
+  try {
+    await reviewCall(args);
+  } catch (error) {
+    // Anything else thrown is a repository that cannot be read, as start() says it; a refusal of
+    // the owner's signature keeps its words, and an error names its kind.
+    const refusal =
+      error instanceof Refusal
+        ? error
+        : error?.name === "SignRefusal"
+          ? new Refusal(error.message)
+          : new Refusal(
+              `this repository cannot be read: ${error?.name ?? "Error"}: ${String(error?.message).split("\n")[0]}`,
+            );
+    refusedFor(json, refusal);
+  }
+}
+
+async function reviewCall(args) {
+  const wrong = (why) => new Refusal(why, "wrong-call");
   const call = readCall(args, FLAGS, { words: true });
-  if (call.problem) return refuse(call.problem, USAGE);
+  if (call.problem) return refusedFor(args.includes("--json"), wrong(call.problem), USAGE);
   if (call.help) return void stdout.write(USAGE);
   if (call.words.length === 0) {
-    return refuse("say which screen to review, by its id in the ledger of screens", USAGE);
+    return refusedFor(
+      call.json,
+      wrong("say which screen to review, by its id in the ledger of screens"),
+      USAGE,
+    );
   }
-  if (call.words.length > 1) return refuse("a review is of one screen at a time", USAGE);
+  if (call.words.length > 1) {
+    return refusedFor(call.json, wrong("a review is of one screen at a time"), USAGE);
+  }
   // A wrong call for a document is refused before anything is read or drawn.
-  const asked = requested(call);
+  let asked;
+  try {
+    asked = requested(call);
+  } catch (error) {
+    throw error instanceof Refusal ? wrong(error.message) : error;
+  }
   const out = asked?.out ?? null;
   const findings = findingsText(call.flags["--findings"]);
   const queue = call.flags["--queue"] === true;
@@ -335,14 +441,25 @@ async function main(args) {
     all: call.flags["--states"] === true,
     keep: out !== null,
     findings,
-    file: call.flags["--findings"],
     skills: call.flags["--skill"] ?? null,
   });
   const { pack, left, pictures } = reviewed;
   // The questions are made before anything is written: a question that cannot be asked leaves
   // nothing behind, in the repository or in the folder.
   const queued = queue ? queueOf(call.target, reviewed.result.harvest) : null;
-  const result = queued ? { ...reviewed.result, harvest: queued.harvest } : reviewed.result;
+  // Once questions are queued the eyes say where theirs went.
+  const result = queued
+    ? {
+        ...reviewed.result,
+        harvest: queued.harvest,
+        ...eyePart(call.target, reviewed.result.screen.id, {
+          eyes: reviewed.chosen,
+          reads: reviewed.reads,
+          findings: reviewed.result.findings,
+          harvest: queued.harvest,
+        }),
+      }
+    : reviewed.result;
   let files = [];
   if (out) {
     // The record is drawn once before anything is written: a review that cannot be handed over

@@ -106,8 +106,14 @@ export function refuse(message, usage = "") {
   process.exitCode = EXIT.wrong;
 }
 
-// Thrown by a command to stop with a refusal from anywhere inside it.
-export class Refusal extends Error {}
+// Thrown by a command to stop with a refusal from anywhere inside it. `code` names why, in a fixed
+// word, for a command whose answer for a machine says it (the review, spec 0032).
+export class Refusal extends Error {
+  constructor(message, code = null) {
+    super(message);
+    this.code = code;
+  }
+}
 
 // One file a command writes or would write, as a machine reads it. `path` is relative to the
 // target, the way the repository names it.
