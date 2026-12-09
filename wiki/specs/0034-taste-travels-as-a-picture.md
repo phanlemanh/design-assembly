@@ -112,9 +112,12 @@ repo (N4). Đề bài này là đường của repo; mặc định của plugin 
 1. **Chụp lúc dựng xong, vào thư mục chung của bản sao trong git.** Kỹ năng đề bài dựng màn đã bảo người dựng khai danh sách rồi
    chạy lệnh soát màn (`skills/brief/SKILL.md`, mục 6). Lệnh soát màn có thêm cờ giữ ảnh (`--keep-shots`): nó vẽ màn ở bề rộng
    lớn nhất repo khai, nền sáng, mọi trạng thái mà danh sách màn của ứng dụng tới được (như `--states`), cho danh sách mới nhất
-   chưa có lời chấm của màn ấy mà không chỉ khai mắt đã nhìn (danh sách do lệnh khai mắt của đề bài 0032 viết, `eyeDeclarations` ở `scripts/review-eyes.mjs`), và ghi vào `$(git rev-parse --git-common-dir)/design-assembly/shots/<mã danh sách>/`: mỗi trạng
-   thái một tệp `<trạng thái>.png`, cùng tệp `taken.json` nêu commit lúc chụp, cây có thay đổi chưa commit hay không (như dòng «the pictures of the screen … at …» mà
-   lệnh soát màn đã in, `review-eyes.mjs`), và dấu nội dung (mã băm) của tệp màn
+   chưa có lời chấm của màn ấy mà không chỉ khai mắt đã nhìn: danh sách do lệnh khai mắt của đề bài 0032 viết
+   (`eyeDeclarations` ở `scripts/review-eyes.mjs`), nhận ra vì mọi lựa chọn của nó có `kind` `other` và `basis` là dòng phích
+   ở một ổ (`decision:plug-<ổ>`), như `eyeDeclarations` viết; một danh sách của người dựng có thêm một lựa chọn như thế cạnh
+   lựa chọn của nó thì không bị bỏ qua. Lệnh ghi vào `$(git rev-parse --git-common-dir)/design-assembly/shots/<mã danh sách>/`:
+   mỗi trạng thái một tệp `<trạng thái>.png`, cùng tệp `taken.json` nêu commit lúc chụp, cây có thay đổi chưa commit hay không
+   (như dòng «the pictures of the screen … at …» mà lệnh soát màn đã in, `review-eyes.mjs`), và dấu nội dung (mã băm) của tệp màn
    (`screen.file` của dữ kiện màn, tìm theo `route`; `factsOf` ở `scripts/review-pack.mjs`) và của mỗi tệp mà các lựa chọn nêu ở
    `where`. Danh sách rỗng được phép (`checks.md`), nên dấu của tệp màn có khi `factsOf` tìm được tệp màn; không tìm được (`file`
    là null, sổ màn của ứng dụng không có màn ở `route` ấy) thì `taken.json` nói vậy. Ghi không được vào thư mục chung (chẳng
@@ -125,8 +128,9 @@ repo (N4). Đề bài này là đường của repo; mặc định của plugin 
 2. **Chỉ ảnh một dòng dùng mới vào git, lúc anh chấm.** Lúc anh chấm một danh sách, `decide` chép vào
    `design/shots/<mã danh sách>/` (thư mục được commit) những ảnh mà một dòng dùng (điểm 4), cùng `taken.json`, rồi xoá mọi ảnh
    còn lại của danh sách ấy ở thư mục chung. Ảnh không có ở đó thì dòng viết ra bằng lời như hôm nay, và `decide` nói ra: khi
-   anh chấm ở máy khác hay ở bản sao khác với chỗ người dựng chụp, hay khi thư mục ấy đã bị xoá. Một lời chấm trên màn có nhiều danh sách chờ thì ảnh và phần được gọi tên lấy từ danh sách của
-   người dựng; danh sách khai mắt không mang ảnh. Nên lịch sử git chỉ mang ảnh
+   anh chấm ở máy khác hay ở bản sao khác với chỗ người dựng chụp, hay khi thư mục ấy đã bị xoá. Một lời chấm trên màn có nhiều
+   danh sách chờ thì ảnh và phần được gọi tên lấy từ danh sách của người dựng; danh sách khai mắt không mang ảnh. Nên lịch sử
+   git chỉ mang ảnh
    của màn có lời chấm thành dòng; dữ liệu thật của người dùng, nếu màn vẽ nó lúc dựng, chỉ vào git ở các bộ ảnh ấy.
 3. **Hình gắn vào dòng qua danh sách.** Thư mục ảnh mang mã danh sách. Dòng `judgment` từ lời chấm có nguồn là tệp danh sách;
    dòng của sổ cấu trúc không trỏ về đâu, nhưng `verdictRows` đã tìm lại danh sách của nó theo lời và ngày ở ô `decided`, và
