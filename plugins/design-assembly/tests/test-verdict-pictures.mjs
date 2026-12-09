@@ -649,7 +649,7 @@ test(
     assert.ok(unknown.includes(`design-assembly/shots/${unhashed}`), unknown);
     assert.match(unknown, /cannot tell/i);
     // «no pictures» with why: words follow it on its line.
-    assert.match(segmentOf(sheet.stdout, bare), /no pictures\W+(\S+\s+){2,}\S+/i);
+    assert.match(segmentOf(sheet.stdout, bare), /no pictures[^\n]*?\w+[ \t]+\w+[ \t]+\w+/i);
   },
 );
 
