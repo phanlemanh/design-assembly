@@ -1571,7 +1571,7 @@
       "on": "2026-12-10",
       "what": "Ở một repo nhận plugin bằng adopt ở bản 0.138.0, lệnh init --starter --check --finish viết luật repo-declares và cổng đỏ, đòi một mục ghi chú phát hành. Người dựng bài kiểm đỏ của đề bài 0034 thấy khi dựng repo mẫu cho bài nâng bản (tiêu chí 9), rồi dùng upgrade.mjs như bài hồi quy của tiêu chí 16; chưa ai kiểm lại, chưa biết có từ trước 0.138.0 hay không.",
       "stage": 30,
-      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 29: đề bài 0034 không dựng lối init --starter, và bài nâng bản đi bằng upgrade.mjs. Thuộc giai đoạn 30 (cổng đỏ mà màn không sai). Mở lại khi giai đoạn 30 mở, hay sớm hơn nếu một repo thật đi lối ấy và cổng đỏ.",
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 29: đề bài 0034 không dựng lối init --starter, và bài nâng bản đi bằng upgrade.mjs. Đề nghị gác ở giai đoạn 30. Mở lại khi giai đoạn 30 mở, hay sớm hơn nếu một repo thật đi lối ấy và cổng đỏ.",
       "group": "small"
     },
     {
