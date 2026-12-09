@@ -28,7 +28,7 @@ Chữ đã tới người dựng, gu chưa tới. Hình anh muốn chỉ có ở
 
 ## Đề bài làm gì, nói gọn
 
-- **Chụp lúc dựng xong, ngoài git.** Dựng một màn xong, lệnh soát màn chụp nó (bề rộng lớn nhất, nền sáng, mọi trạng thái)
+- **Chụp lúc dựng xong, chưa vào lịch sử git.** Dựng một màn xong, lệnh soát màn chụp nó (bề rộng lớn nhất, nền sáng, mọi trạng thái)
   vào thư mục chung của bản sao trong git, nơi mọi worktree thấy mà git không theo dõi, kèm commit lúc chụp và dấu của các tệp
   màn. Ảnh chụp trong một worktree vẫn còn khi worktree ấy bị dọn. Anh không làm gì thêm.
 - **Lúc anh chấm, chỉ ảnh có việc mới vào git.** Lời chê của anh thành dòng sổ như hôm nay; dòng ấy nay có ảnh: bản anh chê là

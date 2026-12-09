@@ -115,7 +115,9 @@ repo (N4). Đề bài này là đường của repo; mặc định của plugin 
    chưa có lời chấm của màn ấy, và ghi vào `$(git rev-parse --git-common-dir)/design-assembly/shots/<mã danh sách>/`: mỗi trạng
    thái một tệp `<trạng thái>.png`, cùng tệp `taken.json` nêu commit lúc chụp và dấu nội dung (mã băm) của tệp màn
    (`screen.file` của dữ kiện màn, tìm theo `route`; `factsOf` ở `scripts/review-pack.mjs`) và của mỗi tệp mà các lựa chọn nêu ở
-   `where`. Danh sách rỗng được phép (`checks.md`), nên dấu của tệp màn luôn có. Thư mục ấy nằm trong thư mục git chung của bản
+   `where`. Danh sách rỗng được phép (`checks.md`), nên dấu của tệp màn có khi `factsOf` tìm được tệp màn; không tìm được (`file`
+   là null, sổ màn của ứng dụng không có màn ở `route` ấy) thì `taken.json` nói vậy. Ghi không được vào thư mục chung (chẳng
+   hạn phiên bị giới hạn chỗ ghi) thì lệnh thoát 1, nói ra, và lời chấm đi bằng lời. Thư mục ấy nằm trong thư mục git chung của bản
    sao: mọi worktree của bản sao thấy nó, nên ảnh người dựng chụp trong một worktree còn đó khi worktree ấy bị dọn và lời chấm
    đến sau ở phiên khác; git không bao giờ theo dõi nó, nên không cần `.gitignore` nào. Lúc dựng, không ảnh nào vào git. Anh
    không phải làm gì thêm.
@@ -157,7 +159,8 @@ repo (N4). Đề bài này là đường của repo; mặc định của plugin 
 9. **Tờ quyết nói ảnh nào sẽ mang lời anh, và ảnh có cũ không.** Một danh sách chờ lời chấm có một dòng nêu thư mục ảnh của nó ở
    thư mục chung của bản sao, commit lúc chụp, và tệp nào đã đổi từ lúc chụp: `taken.json` giữ dấu nội dung của tệp màn và của
    mỗi tệp mà các lựa chọn nêu ở `where`, và dấu nào khác dấu hôm nay thì tệp ấy được nêu, để anh biết ảnh còn là màn anh đang
-   xem hay không; hay nói không có ảnh và vì sao.
+   xem hay không; `taken.json` không có dấu của tệp màn thì dòng nói không biết ảnh có cũ không; hay nói không có ảnh và vì
+   sao.
 10. **Dòng bị thay.** Một lời chấm sau thay một dòng (`repeats`, đề bài 0029) thì dòng trỏ về danh sách mới, và ảnh đi theo danh
     sách mới. Ảnh của danh sách cũ ở `design/shots/` mà không dòng nào còn dùng thì `decide` xoá khỏi cây và nói ra; lịch sử
     git vẫn giữ chúng.
@@ -271,7 +274,8 @@ Mỗi tiêu chí kiểm được bằng một bài kiểm (mục Test plan) hay 
 1. `review <màn> --keep-shots`: ghi ảnh của mọi trạng thái `--states` tới được, ở bề rộng lớn nhất repo khai, nền sáng, vào
    `$(git rev-parse --git-common-dir)/design-assembly/shots/<mã danh sách>/<trạng thái>.png`, cho danh sách mới nhất chưa có
    lời chấm của màn, cùng `taken.json` (commit lúc chụp, dấu nội dung của tệp màn và của mỗi tệp mà các lựa chọn nêu ở
-   `where`; với danh sách rỗng, chỉ dấu của tệp màn); không ghi gì vào cây của repo, và `git status` không thấy tệp mới nào;
+   `where`; với danh sách rỗng, chỉ dấu của tệp màn; không tìm được tệp màn thì `taken.json` nói vậy); ghi không được vào
+   thư mục chung thì thoát 1 và nói ra; không ghi gì vào cây của repo, và `git status` không thấy tệp mới nào;
    chạy trong một worktree thì ảnh ở cùng thư mục chung mà bản sao chính thấy; kết quả `--json` nêu từng tệp. Màn chưa có danh
    sách: thoát 2, với lời bảo khai danh sách trước. Chạy hai lần: cùng tên tệp.
 2. Tờ quyết: mỗi danh sách chờ lời chấm có dòng nêu thư mục ảnh của nó, commit lúc chụp, và tệp nào trong tệp màn và các tệp
