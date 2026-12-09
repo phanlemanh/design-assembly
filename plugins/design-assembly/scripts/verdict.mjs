@@ -530,6 +530,7 @@ export function verdictRows(root, { ledgerRows, structureRows, lists }) {
           on: list.on,
           by: list.by,
           list: list.id,
+          verdict: list.verdict,
           ...(kept === -1 ? {} : { kept: note.slice(kept + 1 + KEPT.length) }),
         }
       : null;
@@ -547,6 +548,7 @@ export function verdictRows(root, { ledgerRows, structureRows, lists }) {
             on: list.on,
             by: list.by,
             list: list.id,
+            verdict: list.verdict,
           }
         : null;
     });

@@ -665,7 +665,7 @@ const verdictRules = (target) =>
     .filter((row) => row.kind === "judgment")
     .map((row) =>
       answer(
-        `«${row.said}»: the owner's words on ${row.on}, on the screen of ${row.list}${row.kept ? `, keeping ${row.kept}` : ""}, decided as the judgment ${row.id} (${row.layer}); how they read into this screen is yours to declare`,
+        `«${row.said}»: the owner's words on ${row.on}, ${row.verdict === "not-taken" ? "not taking" : "taking"} the screen of ${row.list}${row.kept ? `, keeping ${row.kept}` : ""}, decided as the judgment ${row.id} (${row.layer}); how they read into this screen is yours to declare`,
         { file: LEDGER, row: row.id },
       ),
     );

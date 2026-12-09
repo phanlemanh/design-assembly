@@ -1708,9 +1708,10 @@ one only with words. Decide writes the list's `verdict`, `said`, `by`, `on`, and
 quiet one; not taken, `agreed` where kept and `no-verdict` elsewhere), and `repeats` where the row
 replaces one an earlier verdict wrote. It writes the reading's row in the structure ledger or as a
 judgment of `design/decisions.yaml`, and, where words not taking a screen keep choices, a second
-judgment, `<list id>-kept`, whose note ends `kept: <what>`. The gate reads the marks by
+judgment, `<list id>-kept`, in the layer of the reading's judgment (`patterns` where the reading's
+row is of the structure ledger), whose note ends `kept: <what>`. The gate reads the marks by
 `judged-list.mjs` of the tool; on a repository whose copy predates it, decide refuses a reading with
-«nhận» and a `kept`, naming `upgrade` first. It refuses, writing nothing, a list already judged, a
+«nhận», and a `kept` with «chưa nhận», naming `upgrade` first. It refuses, writing nothing, a list already judged, a
 reading with no words, a number outside the list or in both `changed` and `kept`, and `kept` with
 «nhận».
 

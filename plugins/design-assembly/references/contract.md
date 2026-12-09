@@ -66,10 +66,8 @@ words; the words are the owner's. Only a later verdict replaces such a row. Sinc
 same verdicts write two more. Where the owner takes a screen with words, `nhận: <words>`, and the
 machine reads them as a row, that row is written as for a screen not taken (answer 3a); `nhận`
 with no reading writes none. Where words not taking a screen also praise choices of the list, a
-second `judgment` is written (answer 2a): the same `source`, the id `<list id>-kept`, the layer of
-the reading's judgment (`patterns` where the reading's row is of the structure ledger), and the note
-`answered by <name> on <day>: «<words>» kept: <what>`, the `what` of each choice praised, joined by
-`; `.
+second `judgment` is written (answer 2a): the same `source`, and the note `answered by <name> on
+<day>: «<words>» kept: <what>`, the `what` of each choice praised, joined by `; `.
 
 In a repository of a family, the note of a row whose id is an answer of the core it pinned begins
 with a mark (spec 0016): `inherited from the family core at <pin>`; `changed from the family core
@@ -1091,8 +1089,7 @@ reading, the choices it touches are `changed` and the list keeps the words (answ
 may carry `repeats`. The rule of these marks is `judged-list.mjs` of the tool. A choice of a kind
 whose last five verdicts all agreed with it (a verdict counts once for a kind, however many of its
 choices the list holds) is written with `quiet: true` and is not shown on the sheet; it takes no
-verdict when the screen is taken, unless the reading changes it. A list with no verdict reads as
-before.
+verdict when the screen is taken. A list with no verdict reads as before.
 
 A question may name a hold, under the item `hold:<key>:<value>`: a value the repository keeps
 against outside sources, by a key the bridge in compares (`source-color`, `dark-source-color`,
