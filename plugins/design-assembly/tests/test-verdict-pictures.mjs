@@ -36,6 +36,7 @@ import { eyeDeclarations, lookedAt } from "../scripts/review-eyes.mjs";
 import { parseLedger } from "../templates/tools/design-assembly/ledger.mjs";
 import { sheetProblem } from "../templates/tools/design-assembly/owner-calls.mjs";
 import {
+  filedMark,
   readWaiting,
   rowProblems,
   WAITING_FOLDER,
@@ -134,25 +135,29 @@ function answer(dir, on, ...lines) {
   return decide(dir, "--answers", file, "--by", OWNER, "--on", on, "--json");
 }
 // A list as a repository keeps it, written straight to the folder: each choice [kind, what, mark],
-// the mark a verdict, or quiet.
-function writeList(dir, { id, screen, on, choices, verdict = null, words = null, at = ORDERS_AT }) {
+// the mark a verdict, or quiet. `filed` gives it the mark decide puts on a list it files.
+function writeList(
+  dir,
+  { id, screen, on, choices, verdict = null, words = null, at = ORDERS_AT, filed = false },
+) {
+  const list = {
+    id,
+    kind: "chosen",
+    item: `chosen:${screen}`,
+    choices: choices.map(([kind, what, mark]) => ({
+      kind,
+      what,
+      where: at,
+      basis: "no ledger says it",
+      ...(mark === "quiet" ? { quiet: true } : mark ? { verdict: mark } : {}),
+    })),
+    chosen_on: on,
+    ...(verdict ? { verdict, ...(words ? { said: words } : {}), by: OWNER, on } : {}),
+  };
   put(
     dir,
     `${WAITING_FOLDER}/${id}.json`,
-    json({
-      id,
-      kind: "chosen",
-      item: `chosen:${screen}`,
-      choices: choices.map(([kind, what, mark]) => ({
-        kind,
-        what,
-        where: at,
-        basis: "no ledger says it",
-        ...(mark === "quiet" ? { quiet: true } : mark ? { verdict: mark } : {}),
-      })),
-      chosen_on: on,
-      ...(verdict ? { verdict, ...(words ? { said: words } : {}), by: OWNER, on } : {}),
-    }),
+    json(filed ? { ...list, filed: filedMark(list) } : list),
   );
 }
 const noteOf = (words, on) => `answered by ${OWNER} on ${on}: «${words}»`;
@@ -655,66 +660,63 @@ test(
 
 // ---- criterion 3 -----------------------------------------------------------------------------------
 
-test(
-  "spec 0034, criterion 3: a reading with kept marks those choices agreed on a list not taken, and the praise becomes a second judgment of the same list, its note the owner's words then «kept:» and what was praised",
-  { todo: "spec 0034, step 2: kept in the reading, praise as a row (answer 2a)" },
-  () => {
-    const dir = sample();
-    const list = declare(
-      dir,
-      BUILT,
-      D1,
-      choice("components", FILTER),
-      choice("words", COLOURS),
-      choice("other", COUNT),
-    );
-    const ran = answer(
-      dir,
-      D1,
-      `${list} chưa nhận: ${WORDS}`,
-      `${list} reading ${reading({ changed: [1], kept: [2], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
-    );
-    assert.notEqual(ran.status, EXIT.wrong, said(ran));
-    const after = listOf(dir, list);
-    assert.equal(after.verdict, "not-taken");
-    assert.deepEqual(
-      after.choices.map((one) => one.verdict),
-      ["changed", "agreed", "no-verdict"],
-    );
-    assert.deepEqual(rowProblems(after, list), []);
-    const rows = parseLedger(text(dir, LEDGER)).filter(
-      (row) => row.source === `${WAITING_FOLDER}/${list}.json`,
-    );
-    assert.equal(rows.length, 2, JSON.stringify(rows));
-    const blame = rows.find((row) => row.id === FILTERS_ROW);
-    assert.equal(blame.note, noteOf(WORDS, D1));
-    const praise = rows.find((row) => row.id !== FILTERS_ROW);
-    assert.equal(praise.kind, "judgment");
-    assert.ok(praise.note.startsWith(noteOf(WORDS, D1)), praise.note);
-    assert.ok(praise.note.indexOf("kept:") > praise.note.indexOf(WORDS), praise.note);
-    assert.ok(praise.note.slice(praise.note.indexOf("kept:")).includes(COLOURS), praise.note);
-    // The gate's decision-sheet line is green on both rows.
-    const held = sheetProblem({
-      ledger: parseLedger(text(dir, LEDGER)),
-      branch: {
-        base: "abc",
-        main: "main",
-        pages_added: [],
-        colour: { base: null, now: null },
-        judgments: rows.map((row) => String(row.id)),
-      },
-      waiting: readWaiting(dir),
-      blueprint: null,
-      sources: {},
-      tagged: [],
-    });
-    assert.equal(held, null);
-  },
-);
+test("spec 0034, criterion 3: a reading with kept marks those choices agreed on a list not taken, and the praise becomes a second judgment of the same list, its note the owner's words then «kept:» and what was praised", () => {
+  const dir = sample();
+  const list = declare(
+    dir,
+    BUILT,
+    D1,
+    choice("components", FILTER),
+    choice("words", COLOURS),
+    choice("other", COUNT),
+  );
+  const ran = answer(
+    dir,
+    D1,
+    `${list} chưa nhận: ${WORDS}`,
+    `${list} reading ${reading({ changed: [1], kept: [2], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(ran.status, EXIT.wrong, said(ran));
+  const after = listOf(dir, list);
+  assert.equal(after.verdict, "not-taken");
+  assert.deepEqual(
+    after.choices.map((one) => one.verdict),
+    ["changed", "agreed", "no-verdict"],
+  );
+  assert.deepEqual(rowProblems(after, list), []);
+  const rows = parseLedger(text(dir, LEDGER)).filter(
+    (row) => row.source === `${WAITING_FOLDER}/${list}.json`,
+  );
+  assert.equal(rows.length, 2, JSON.stringify(rows));
+  const blame = rows.find((row) => row.id === FILTERS_ROW);
+  assert.equal(blame.note, noteOf(WORDS, D1));
+  const praise = rows.find((row) => row.id !== FILTERS_ROW);
+  assert.equal(praise.kind, "judgment");
+  assert.ok(praise.note.startsWith(noteOf(WORDS, D1)), praise.note);
+  assert.ok(praise.note.indexOf("kept:") > praise.note.indexOf(WORDS), praise.note);
+  assert.ok(praise.note.slice(praise.note.indexOf("kept:")).includes(COLOURS), praise.note);
+  // The gate's decision-sheet line is green on both rows.
+  const held = sheetProblem({
+    ledger: parseLedger(text(dir, LEDGER)),
+    branch: {
+      base: "abc",
+      main: "main",
+      pages_added: [],
+      colour: { base: null, now: null },
+      judgments: rows.map((row) => String(row.id)),
+    },
+    waiting: readWaiting(dir),
+    blueprint: null,
+    sources: {},
+    tagged: [],
+  });
+  assert.equal(held, null);
+});
 
 // ---- criterion 4 -----------------------------------------------------------------------------------
 
-// Five lists the owner took, each with one choice of components: the kind is quiet after.
+// Five lists the owner took, each with one choice of components: the kind is quiet after. Each
+// carries decide's mark, as decide filed it, so the gate reads it as filed.
 const fiveTaken = (dir) => {
   for (let n = 1; n <= 5; n += 1) {
     writeList(dir, {
@@ -723,92 +725,85 @@ const fiveTaken = (dir) => {
       on: `2026-11-2${n}`,
       verdict: "taken",
       choices: [["components", `components chosen alone ${n}`, "agreed"]],
+      filed: true,
     });
   }
 };
 
-test(
-  "spec 0034, criterion 4: «nhận: lời» with a reading writes the row as «chưa nhận» does, marks the choices it names changed and the others shown agreed, leaves a quiet one unmarked, and the list is sound at the gate",
-  { todo: "spec 0034, step 2: «nhận: lời» with a reading becomes a row (answer 3a)" },
-  () => {
-    const dir = sample();
-    fiveTaken(dir);
-    const list = declare(
-      dir,
-      PLANNED,
-      D1,
-      choice("words", COLOURS),
-      choice("other", COUNT),
-      choice("components", FILTER),
-    );
-    assert.equal(listOf(dir, list).choices[2].quiet, true);
-    const ran = answer(
-      dir,
-      D1,
-      `${list} nhận: ${WORDS}`,
-      `${list} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
-    );
-    assert.notEqual(ran.status, EXIT.wrong, said(ran));
-    const after = listOf(dir, list);
-    assert.equal(after.verdict, "taken");
-    assert.equal(after.said, WORDS);
-    assert.deepEqual(
-      after.choices.map((one) => one.verdict),
-      ["changed", "agreed", undefined],
-    );
-    assert.equal(after.choices[2].quiet, true);
-    assert.deepEqual(rowProblems(after, list), []);
-    const row = parseLedger(text(dir, LEDGER)).find((one) => one.id === FILTERS_ROW);
-    assert.equal(row.kind, "judgment");
-    assert.equal(row.source, `${WAITING_FOLDER}/${list}.json`);
-    assert.equal(row.note, noteOf(WORDS, D1));
-    const held = sheetProblem({
-      ledger: parseLedger(text(dir, LEDGER)),
-      branch: {
-        base: "abc",
-        main: "main",
-        pages_added: [],
-        colour: { base: null, now: null },
-        judgments: [FILTERS_ROW],
-      },
-      waiting: readWaiting(dir),
-      blueprint: null,
-      sources: {},
-      tagged: [],
-    });
-    assert.equal(held, null);
-  },
-);
+test("spec 0034, criterion 4: «nhận: lời» with a reading writes the row as «chưa nhận» does, marks the choices it names changed and the others shown agreed, leaves a quiet one unmarked, and the list is sound at the gate", () => {
+  const dir = sample();
+  fiveTaken(dir);
+  const list = declare(
+    dir,
+    PLANNED,
+    D1,
+    choice("words", COLOURS),
+    choice("other", COUNT),
+    choice("components", FILTER),
+  );
+  assert.equal(listOf(dir, list).choices[2].quiet, true);
+  const ran = answer(
+    dir,
+    D1,
+    `${list} nhận: ${WORDS}`,
+    `${list} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(ran.status, EXIT.wrong, said(ran));
+  const after = listOf(dir, list);
+  assert.equal(after.verdict, "taken");
+  assert.equal(after.said, WORDS);
+  assert.deepEqual(
+    after.choices.map((one) => one.verdict),
+    ["changed", "agreed", undefined],
+  );
+  assert.equal(after.choices[2].quiet, true);
+  assert.deepEqual(rowProblems(after, list), []);
+  const row = parseLedger(text(dir, LEDGER)).find((one) => one.id === FILTERS_ROW);
+  assert.equal(row.kind, "judgment");
+  assert.equal(row.source, `${WAITING_FOLDER}/${list}.json`);
+  assert.equal(row.note, noteOf(WORDS, D1));
+  const held = sheetProblem({
+    ledger: parseLedger(text(dir, LEDGER)),
+    branch: {
+      base: "abc",
+      main: "main",
+      pages_added: [],
+      colour: { base: null, now: null },
+      judgments: [FILTERS_ROW],
+    },
+    waiting: readWaiting(dir),
+    blueprint: null,
+    sources: {},
+    tagged: [],
+  });
+  assert.equal(held, null);
+});
 
-test(
-  "spec 0034, criterion 4: «nhận: lời» whose row replaces the row of an earlier verdict marks its list repeats",
-  { todo: "spec 0034, step 2: «nhận: lời» with a reading becomes a row (answer 3a)" },
-  () => {
-    const dir = sample();
-    const first = declare(dir, BUILT, D1, choice("components", FILTER));
-    const blamed = answer(
-      dir,
-      D1,
-      `${first} chưa nhận: ${WORDS}`,
-      `${first} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
-    );
-    assert.notEqual(blamed.status, EXIT.wrong, said(blamed));
-    const second = declare(dir, BUILT, D2, choice("components", BUTTONS));
-    const ran = answer(
-      dir,
-      D2,
-      `${second} nhận: ${LATER}`,
-      `${second} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
-    );
-    assert.notEqual(ran.status, EXIT.wrong, said(ran));
-    const after = listOf(dir, second);
-    assert.equal(after.repeats, FILTERS_ROW);
-    assert.deepEqual(rowProblems(after, second), []);
-    const row = parseLedger(text(dir, LEDGER)).find((one) => one.id === FILTERS_ROW);
-    assert.equal(row.source, `${WAITING_FOLDER}/${second}.json`);
-    assert.equal(row.note, noteOf(LATER, D2));
-  },
-);
+test("spec 0034, criterion 4: «nhận: lời» whose row replaces the row of an earlier verdict marks its list repeats", () => {
+  const dir = sample();
+  const first = declare(dir, BUILT, D1, choice("components", FILTER));
+  const blamed = answer(
+    dir,
+    D1,
+    `${first} chưa nhận: ${WORDS}`,
+    `${first} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(blamed.status, EXIT.wrong, said(blamed));
+  const second = declare(dir, BUILT, D2, choice("components", BUTTONS));
+  const ran = answer(
+    dir,
+    D2,
+    `${second} nhận: ${LATER}`,
+    `${second} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(ran.status, EXIT.wrong, said(ran));
+  const after = listOf(dir, second);
+  assert.equal(after.repeats, FILTERS_ROW);
+  assert.deepEqual(rowProblems(after, second), []);
+  const row = parseLedger(text(dir, LEDGER)).find((one) => one.id === FILTERS_ROW);
+  assert.equal(row.source, `${WAITING_FOLDER}/${second}.json`);
+  assert.equal(row.note, noteOf(LATER, D2));
+});
 
 test("spec 0034, criterion 4: «nhận» with no reading is as today: every choice shown agreed, and no row", () => {
   const dir = sample();
@@ -825,40 +820,36 @@ test("spec 0034, criterion 4: «nhận» with no reading is as today: every choi
   assert.equal(text(dir, LEDGER), before);
 });
 
-test(
-  "spec 0034, criterion 4: the row of «nhận: lời» reaches the brief in the rules slot, not as words «not taking a screen», and is offered as a reading to declare",
-  { todo: "spec 0034, step 2: «nhận: lời» with a reading reaches the brief (answer 3a)" },
-  () => {
-    const dir = sample();
-    writeList(dir, {
-      id: AVOID,
-      screen: BUILT,
-      on: D1,
-      verdict: "taken",
-      words: WORDS,
-      choices: [
-        ["components", FILTER, "changed"],
-        ["words", COLOURS, "agreed"],
-      ],
-    });
-    put(
-      dir,
-      LEDGER,
-      `${text(dir, LEDGER)}${judgment(FILTERS_ROW, AVOID, noteOf(WORDS, D1)).join("\n")}\n`,
-    );
-    const brief = briefOf(dir, PLANNED);
-    const line = rulesLine(brief, FILTERS_ROW);
-    assert.ok(line, JSON.stringify(brief.slots.find((slot) => slot.id === "rules").answer));
-    assert.ok(line.says.includes(WORDS), line.says);
-    assert.doesNotMatch(line.says, /not taking a screen/);
-    const offered = (brief.readings ?? []).find((one) =>
-      JSON.parse(one.choice).where.includes(FILTERS_ROW),
-    );
-    assert.ok(offered, JSON.stringify(brief.readings));
-    assert.equal(JSON.parse(offered.choice).kind, "reading");
-    assert.doesNotMatch(offered.choice, /not taking/);
-  },
-);
+test("spec 0034, criterion 4: the row of «nhận: lời» reaches the brief in the rules slot, not as words «not taking a screen», and is offered as a reading to declare", () => {
+  const dir = sample();
+  writeList(dir, {
+    id: AVOID,
+    screen: BUILT,
+    on: D1,
+    verdict: "taken",
+    words: WORDS,
+    choices: [
+      ["components", FILTER, "changed"],
+      ["words", COLOURS, "agreed"],
+    ],
+  });
+  put(
+    dir,
+    LEDGER,
+    `${text(dir, LEDGER)}${judgment(FILTERS_ROW, AVOID, noteOf(WORDS, D1)).join("\n")}\n`,
+  );
+  const brief = briefOf(dir, PLANNED);
+  const line = rulesLine(brief, FILTERS_ROW);
+  assert.ok(line, JSON.stringify(brief.slots.find((slot) => slot.id === "rules").answer));
+  assert.ok(line.says.includes(WORDS), line.says);
+  assert.doesNotMatch(line.says, /not taking a screen/);
+  const offered = (brief.readings ?? []).find((one) =>
+    JSON.parse(one.choice).where.includes(FILTERS_ROW),
+  );
+  assert.ok(offered, JSON.stringify(brief.readings));
+  assert.equal(JSON.parse(offered.choice).kind, "reading");
+  assert.doesNotMatch(offered.choice, /not taking/);
+});
 
 // ---- criterion 5 -----------------------------------------------------------------------------------
 

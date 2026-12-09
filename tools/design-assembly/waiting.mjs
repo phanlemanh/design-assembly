@@ -10,6 +10,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
+import { choiceMarksProblem, CHOICE_VERDICTS, repeatsProblem } from "./judged-list.mjs";
+
+export { CHOICE_VERDICTS };
+
 export const WAITING_LIST = "design/waiting-list.json";
 export const WAITING_FOLDER = "design/waiting";
 export const LIST_VERSION = 1;
@@ -301,7 +305,7 @@ export const CHOICE_KEYS = ["kind", "what", "where", "basis", "change", "quiet",
 // A list keeps the owner's verdict on its screen once it is given: taken or not taken, with the
 // owner's words as said (needed where it is not taken), who gave it and the day.
 // `repeats` names the row an earlier verdict wrote that this verdict's words replace: the same
-// complaint made again (spec 0029).
+// complaint made again (spec 0029). What a verdict marks on each choice is in judged-list.mjs.
 const CHOSEN_KEYS = [
   "id",
   "kind",
@@ -317,9 +321,6 @@ const CHOSEN_KEYS = [
   "filed",
 ];
 export const VERDICTS = ["taken", "not-taken"];
-// What a verdict makes of each choice: agreed where the screen was taken and the owner saw it,
-// changed where the machine's reading of the owner's words touches it, and no verdict elsewhere.
-export const CHOICE_VERDICTS = ["agreed", "changed", "no-verdict"];
 // A kind the owner agreed with this many times running is kept off the sheet as quiet; one change
 // brings it back. A choice of `other` is never quiet (spec 0024, answer 3a).
 export const QUIET_AFTER = 5;
@@ -655,7 +656,7 @@ export function choiceProblem(entry) {
 
 // Why the owner's verdict on a list cannot be read, or null: none, or one of the two verdicts with
 // who gave it and the day, the words where the screen was not taken, and each choice marked as
-// that verdict marks it.
+// that verdict marks it (judged-list.mjs).
 function verdictProblem(row) {
   const given = ["verdict", "said", "by", "on"].filter((key) => row[key] !== undefined);
   const marked = (row.choices ?? []).some((entry) => entry?.verdict !== undefined);
@@ -670,15 +671,7 @@ function verdictProblem(row) {
   const said = typeof row.said === "string" && row.said.trim() !== "";
   if (row.said !== undefined && !said) return "said is the owner's words as said";
   if (row.verdict === "not-taken" && !said) return "a screen not taken keeps the owner's words";
-  const wrong = (row.choices ?? []).findIndex((entry) =>
-    row.verdict === "taken"
-      ? entry?.verdict !== (entry?.quiet ? undefined : "agreed")
-      : !["changed", "no-verdict"].includes(entry?.verdict),
-  );
-  if (wrong === -1) return null;
-  return row.verdict === "taken"
-    ? `choice ${wrong + 1}: a screen taken agrees every choice the owner saw, and no quiet one`
-    : `choice ${wrong + 1}: a screen not taken marks each choice changed or no-verdict`;
+  return choiceMarksProblem(row);
 }
 
 // The one mark a verdict gives a kind of choice: changed where its words changed any choice of the
@@ -753,12 +746,8 @@ function chosenProblems(row, at) {
   }
   const verdict = Array.isArray(row.choices) ? verdictProblem(row) : null;
   if (verdict) found.push(`${at}: ${verdict}`);
-  if (
-    row.repeats !== undefined &&
-    (typeof row.repeats !== "string" || row.repeats.trim() === "" || row.verdict !== "not-taken")
-  ) {
-    found.push(`${at}: repeats names the row an earlier verdict wrote, on a screen not taken`);
-  }
+  const repeats = repeatsProblem(row);
+  if (repeats) found.push(`${at}: ${repeats}`);
   return found;
 }
 

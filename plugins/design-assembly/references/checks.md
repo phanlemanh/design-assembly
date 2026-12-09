@@ -1698,6 +1698,23 @@ of these alone, that no command changes anything for them. One answer that canno
 the whole file. `--dry-run` prints each file a run would write
 and what would change in it, and writes nothing.
 
+**A verdict on a screen** (spec 0024; since 0.139.0, spec 0034). A list of what a builder chose
+alone, `design/waiting/chosen-<screen>-<n>.json`, is answered by its id: `nhận[: WORDS]` (taken) or
+`chưa nhận: WORDS` (not taken, words needed), and a line `ID reading JSON`, the machine's reading of
+the words: `changed`, the numbers of the choices they touch; `kept`, with «chưa nhận» only, those
+they praise; and one row, `structure` or `judgment`. «chưa nhận» needs the reading; «nhận» takes
+one only with words. Decide writes the list's `verdict`, `said`, `by`, `on`, and each choice's mark
+(`changed` where the reading touches it; taken, `agreed` for every other choice shown and none for a
+quiet one; not taken, `agreed` where kept and `no-verdict` elsewhere), and `repeats` where the row
+replaces one an earlier verdict wrote. It writes the reading's row in the structure ledger or as a
+judgment of `design/decisions.yaml`, and, where words not taking a screen keep choices, a second
+judgment, `<list id>-kept`, in the layer of the reading's judgment (`patterns` where the reading's
+row is of the structure ledger), whose note ends `kept: <what>`. The gate reads the marks by
+`judged-list.mjs` of the tool; on a repository whose copy predates it, decide refuses a reading with
+«nhận», and a `kept` with «chưa nhận», naming `upgrade` first. It refuses, writing nothing, a list already judged, a
+reading with no words, a number outside the list or in both `changed` and `kept`, and `kept` with
+«nhận».
+
 Decide ends with `0` when no question waits, `1` while questions wait on the owner, and `2` on a
 wrong call, answers that cannot be taken, or a repository it cannot read.
 

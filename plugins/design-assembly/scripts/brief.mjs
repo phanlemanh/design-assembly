@@ -180,7 +180,7 @@ function readingsOf(target, id, layout) {
         kind: "reading",
         what: `«${row.said}» read as ${as}, followed on this screen as: SAY HOW`,
         where: row.where,
-        basis: `the owner's words on ${row.on}, not taking the screen of ${row.list}; the reading is the machine's, and the owner's next verdict corrects it`,
+        basis: `the owner's words on ${row.on}, ${row.verdict === "not-taken" ? "not taking" : "taking"} the screen of ${row.list}; the reading is the machine's, and the owner's next verdict corrects it`,
       };
       return {
         row: row.where,

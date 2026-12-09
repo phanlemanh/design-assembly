@@ -9,7 +9,15 @@
 import "./helpers/own-cores.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -211,7 +219,9 @@ test("criterion 10: «chưa nhận» with no words is refused, and nothing is wr
   }
 });
 
-test("criterion 10: a verdict already given, a choice the reading names that the list lacks, and a reading with «nhận» are refused", () => {
+// Criterion 10 of spec 0024 as spec 0034, answer 3a, rewrites it: the refusals of a choice the list
+// lacks and of a verdict already given are kept; «nhận: lời» with a reading writes its row.
+test("spec 0034, criterion 4: a choice the reading names that the list lacks, and a verdict already given, are refused; «nhận: lời» with a reading writes its row", () => {
   const dir = sample();
   const { id } = declare(dir, PLANNED, choice("words"));
   const before = written(dir);
@@ -221,57 +231,98 @@ test("criterion 10: a verdict already given, a choice the reading names that the
     `${id} reading ${reading({ changed: [3], judgment: { id: "x", layer: "content" } })}`,
   );
   assert.equal(outside.status, 2, outside.stdout);
+  assert.deepEqual(written(dir), before);
   const withTaken = answer(
     dir,
-    `${id} nhận`,
-    `${id} reading ${reading({ changed: [], judgment: { id: "x", layer: "content" } })}`,
+    `${id} nhận: ${WORDS}`,
+    `${id} reading ${reading({ changed: [1], judgment: { id: "x", layer: "content" } })}`,
   );
-  assert.equal(withTaken.status, 2, withTaken.stdout);
-  assert.deepEqual(written(dir), before);
-  assert.notEqual(answer(dir, `${id} nhận`).status, 2);
+  assert.notEqual(withTaken.status, 2, withTaken.stderr);
+  const list = listOf(dir, id);
+  assert.equal(list.verdict, "taken");
+  assert.equal(list.said, WORDS);
+  assert.deepEqual(
+    list.choices.map((one) => one.verdict),
+    ["changed"],
+  );
+  const row = parseLedger(text(dir, "design/decisions.yaml")).find((one) => one.id === "x");
+  assert.equal(row.source, `${WAITING_FOLDER}/${id}.json`);
+  assert.equal(row.note, `answered by ${OWNER} on ${DAY}: «${WORDS}»`);
   const again = answer(dir, `${id} nhận`);
   assert.equal(again.status, 2, again.stdout);
   assert.match(again.stderr, new RegExp(`${id}.*${OWNER}.*${DAY}`));
 });
 
-// The test above rewritten by spec 0034, answer 3a: the refusals of a choice the list lacks and of a
-// verdict already given are kept; «nhận: lời» with a reading now writes its row. Step 2 of item 29.4
-// takes the mark off and takes the old test away.
-test(
-  "spec 0034, criterion 4: a choice the reading names that the list lacks, and a verdict already given, are refused; «nhận: lời» with a reading writes its row",
-  { todo: "spec 0034, step 2: «nhận: lời» with a reading becomes a row (answer 3a)" },
-  () => {
-    const dir = sample();
-    const { id } = declare(dir, PLANNED, choice("words"));
-    const before = written(dir);
-    const outside = answer(
-      dir,
+test("spec 0034: a reading with «nhận» and no words, kept with «nhận», a choice both changed and kept, and praise of a what with a double quote are refused, and nothing is written", () => {
+  const dir = sample();
+  const { id } = declare(
+    dir,
+    PLANNED,
+    choice("words"),
+    choice("components", 'The badge says "Paid"'),
+    choice("other"),
+  );
+  const before = written(dir);
+  for (const [why, ...lines] of [
+    [
+      /takes the owner's words/,
+      `${id} nhận`,
+      `${id} reading ${reading({ changed: [1], judgment: { id: "x", layer: "content" } })}`,
+    ],
+    [
+      /kept goes with «chưa nhận»/,
+      `${id} nhận: ${WORDS}`,
+      `${id} reading ${reading({ changed: [1], kept: [3], judgment: { id: "x", layer: "content" } })}`,
+    ],
+    [
+      /in changed and in kept/,
       `${id} chưa nhận: ${WORDS}`,
-      `${id} reading ${reading({ changed: [3], judgment: { id: "x", layer: "content" } })}`,
-    );
-    assert.equal(outside.status, 2, outside.stdout);
-    assert.deepEqual(written(dir), before);
-    const withTaken = answer(
-      dir,
+      `${id} reading ${reading({ changed: [1], kept: [1], judgment: { id: "x", layer: "content" } })}`,
+    ],
+    [
+      /double quote/,
+      `${id} chưa nhận: ${WORDS}`,
+      `${id} reading ${reading({ changed: [1], kept: [2], judgment: { id: "x", layer: "content" } })}`,
+    ],
+  ]) {
+    const ran = answer(dir, ...lines);
+    assert.equal(ran.status, 2, `${lines.join(" | ")}\n${ran.stdout}`);
+    assert.match(ran.stderr, why, lines.join(" | "));
+    assert.deepEqual(written(dir), before, lines.join(" | "));
+  }
+});
+
+test("spec 0034: on a repository whose copy of the tool predates judged-list.mjs, a reading with «nhận» and a kept with «chưa nhận» are refused, naming the upgrade, and nothing is written", () => {
+  const dir = sample();
+  const copy = path.join(dir, "tools/design-assembly");
+  cpSync(path.join(PLUGIN, "templates/tools/design-assembly"), copy, { recursive: true });
+  rmSync(path.join(copy, "judged-list.mjs"));
+  const { id } = declare(dir, PLANNED, choice("words"), choice("components"));
+  const before = written(dir);
+  for (const lines of [
+    [
       `${id} nhận: ${WORDS}`,
       `${id} reading ${reading({ changed: [1], judgment: { id: "x", layer: "content" } })}`,
-    );
-    assert.notEqual(withTaken.status, 2, withTaken.stderr);
-    const list = listOf(dir, id);
-    assert.equal(list.verdict, "taken");
-    assert.equal(list.said, WORDS);
-    assert.deepEqual(
-      list.choices.map((one) => one.verdict),
-      ["changed"],
-    );
-    const row = parseLedger(text(dir, "design/decisions.yaml")).find((one) => one.id === "x");
-    assert.equal(row.source, `${WAITING_FOLDER}/${id}.json`);
-    assert.equal(row.note, `answered by ${OWNER} on ${DAY}: «${WORDS}»`);
-    const again = answer(dir, `${id} nhận`);
-    assert.equal(again.status, 2, again.stdout);
-    assert.match(again.stderr, new RegExp(`${id}.*${OWNER}.*${DAY}`));
-  },
-);
+    ],
+    [
+      `${id} chưa nhận: ${WORDS}`,
+      `${id} reading ${reading({ changed: [1], kept: [2], judgment: { id: "x", layer: "content" } })}`,
+    ],
+  ]) {
+    const ran = answer(dir, ...lines);
+    assert.equal(ran.status, 2, `${lines.join(" | ")}\n${ran.stdout}`);
+    assert.match(ran.stderr, /bring the tool up with upgrade first/, lines.join(" | "));
+    assert.deepEqual(written(dir), before, lines.join(" | "));
+  }
+  // A verdict of the shape before spec 0034 is still taken there.
+  const ran = answer(
+    dir,
+    `${id} chưa nhận: ${WORDS}`,
+    `${id} reading ${reading({ changed: [1], judgment: { id: "x", layer: "content" } })}`,
+  );
+  assert.notEqual(ran.status, 2, ran.stderr);
+  assert.equal(listOf(dir, id).verdict, "not-taken");
+});
 
 test("criterion 10: «nhận» begins a verdict only alone or before «:» or «,»: «nhận xét: …» is no verdict and writes nothing", () => {
   const dir = sample();
