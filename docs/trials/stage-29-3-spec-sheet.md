@@ -103,3 +103,8 @@ cùng câu như các lượt đo.
 
 Một câu: **Duyệt đề bài 0034 với bốn câu theo khuyến nghị (1a, 2a, 3a, 4a) và M1–M11?** Đáp «Theo khuyến nghị» là duyệt tất
 cả. Muốn khác thì nêu số, ví dụ «Theo khuyến nghị, 4b, gạch M8».
+
+## Lời chủ repo
+
+2026-12-09, chủ repo đáp: «Theo khuyến nghị». Đề bài 0034 được duyệt với 1a, 2a, 3a, 4a và cả mười một điều máy chọn
+M1–M11, không gạch điều nào; câu 1 đến 3 là lời cho các đổi hợp đồng chúng nêu, câu 4a là lời cho lượt thử hỏi anh một lần.

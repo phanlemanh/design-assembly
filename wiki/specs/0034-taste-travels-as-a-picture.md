@@ -1,7 +1,7 @@
 ---
 type: spec
 title: "Gu theo hình — lời chấm của chủ repo mang theo hình của bản anh nhận tới người dựng sau"
-status: draft
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -39,12 +39,16 @@ sources:
   - tools/file_size.json
   - "hồ sơ lượt 26.7 và 26.8 (~/dev/scoreboard-notes/2026-12-04-rerun-267/, ~/dev/scoreboard-notes/2026-12-05-rerun-268/, chỉ đọc): shots/a-orders/, shots/index.md, case-a/chosen-orders-1.json, case-a/notes.md, case-a/setup-P.json, case-a/build-a-customers-P.json, case-a/build-a-orders-P.json"
   - "chủ repo, 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md)"
+  - "chủ repo, 2026-12-09: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0034 với bốn câu theo khuyến nghị (1a, 2a, 3a, 4a) và M1–M11?»"
 ---
 
 # 0034 Gu theo hình — lời chấm của chủ repo mang theo hình của bản anh nhận tới người dựng sau
 
-Máy viết ngày 2026-12-09 cho mục 29.3 của [kế hoạch](../../docs/plan/plan.json). **Bản nháp, chờ anh duyệt** ở
-[tờ duyệt](../../docs/trials/stage-29-3-spec-sheet.md). Mục 29.3 giữ `todo` tới khi anh duyệt; phần dựng là mục 29.4.
+Máy viết ngày 2026-12-09 cho mục 29.3 của [kế hoạch](../../docs/plan/plan.json). **Chủ repo duyệt ngày 2026-12-09:
+«Theo khuyến nghị»**, đáp câu «Duyệt đề bài 0034 với bốn câu theo khuyến nghị (1a, 2a, 3a, 4a) và M1–M11?»
+([tờ duyệt](../../docs/trials/stage-29-3-spec-sheet.md)): 1a, 2a, 3a, 4a và cả mười một điều máy chọn M1–M11, không gạch
+điều nào. Câu 1 đến 3 là lời cho các đổi hợp đồng mà chúng nêu; câu 4a là lời cho lượt thử hỏi anh một lần. Phần dựng là
+mục 29.4.
 
 ## Intent
 
