@@ -39,16 +39,29 @@ folder two levels above this file).
   `--states` as the run the eye looked at: a finding names its picture by the picture's id.
 - `--queue`, beside `--findings` or alone, writes the questions of the harvest to the waiting list.
   Add it only when the user asks for the questions to be queued.
+- `--keep-shots` keeps the pictures the owner's verdict will carry (spec 0034): one picture of each
+  state the screen list reaches, at the widest width the repository declares, in light, for the
+  newest list of the screen that waits for the owner's verdict and does not only declare the eyes.
+  They go into the folder git shares between every worktree of the copy,
+  `<git-common-dir>/design-assembly/shots/<list id>/<state>.png`, beside `taken.json` (the commit
+  they were drawn at, whether the tree held changes not committed, the hash of the screen's file
+  and of each file the list's choices name in `where`). Git never tracks that folder: nothing
+  reaches the repository's tree, and no `.gitignore` is needed. Run it once the screen is built and
+  its list declared (`/design-assembly:brief`, section 6); run it again after a change, and the
+  same files are written over. `kept` in the answer names each file, or why the folder could not be
+  written: then the review ends with `1`, and the owner's verdict goes in words. A screen with no
+  such list ends with `2`: declare the list first.
 
 It ends with:
 
 - `0`: the two measures found nothing.
 - `1`: there are findings, or a picture that was asked for was not drawn. Not an error.
 - `2`: a wrong call, a screen the ledger does not have or that is not built yet, a findings file
-  that cannot be harvested, or a repository with no build the plugin can draw. The reason is on the
+  that cannot be harvested, `--keep-shots` on a screen with no list waiting, or a repository with no
+  build the plugin can draw. The reason is on the
   error stream; with `--json` the one answer is `{"refused": {"code", "why"}}`, the code one of
   `wrong-call`, `no-screen-ledger`, `no-such-screen`, `screen-not-built`, `findings-refused`,
-  `no-build`, `screen-not-drawn`, `drawing-stopped`, or `cannot-review` for a repository that
+  `no-list`, `no-build`, `screen-not-drawn`, `drawing-stopped`, or `cannot-review` for a repository that
   cannot be read; without it nothing is printed as an answer. Repeat the reason; do not review the screen from its code instead.
 
 The repository's own build serves the screen and the repository's own browser draws it, so both
@@ -100,8 +113,11 @@ application does not have. Read it out as "needs a person's eye", not as passed.
 - `shots/`: the pictures, named `<screen>-<state>-<width>-<theme>.png`.
 - `review-pack.json`: for an eye that reads the pictures later. It lists the pictures, the lines of
   the rules page that apply to the screen, the principles and the direction the owner fixed, the
-  screen's row of the ledger and the ledger rows the measures rest on, and what was measured. Two
-  runs on the same repository give the same pack.
+  screen's row of the ledger and the ledger rows the measures rest on, and what was measured. Where
+  the screen is of the kind of a screen the owner judged, `rows_from_verdicts` lists each row the
+  owner's verdicts wrote with its `pictures` of `design/shots/`: `follow` and `avoid`, each with the
+  `part` it is for (spec 0034). Hand them to the eye beside the new pictures, to compare the new
+  screen with; no check compares pictures. Two runs on the same repository give the same pack.
 - `design-review.html`: the design review record, on the frame every document of this plugin
   shares. The pictures carry numbered notes, one for each finding; the findings stand by severity;
   the page for the person asks, for each finding no rule holds, whether it becomes a rule or is
@@ -128,7 +144,9 @@ Show the user the record, or the pictures with the findings beside them. Do not 
 
 ## 6. Hand the pictures to an eye
 
-Only after a run with `--out DIR`, and only in this session: the pictures never leave it.
+Only after a run with `--out DIR`, and only in this session: the pictures of `--out` never leave
+it. The pictures of `--keep-shots` are another thing: they wait in the shared folder for the
+owner's verdict, which copies into the repository only those a row uses.
 
 0. Run the review with `--skill <name>` for each skill this session lists. Give each name a flag of its own, written out in the call: `--skill one-skill --skill another-skill`, never several names in one value, whether joined by a space or joined by a comma or a semicolon. Names kept together in one variable do not become separate arguments in every shell, and the command refuses a value with white space, a comma or a semicolon in it, or an empty one, as a wrong call. An eye the owner
    chose that the session has not is still in `eyes`, with `looked: false`, `reason:

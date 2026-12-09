@@ -221,6 +221,21 @@ screen meets, a choice of kind `reading` ready to declare (`choice`, and `call` 
 repository): replace `SAY HOW` with how you followed the words on this screen, and add it to the
 screen's list once it is built. A row is offered until a list declares its reading.
 
+Where this screen is of the kind (`family` of the ledger of screens) of the screen the owner judged,
+such a row also carries `pictures` (spec 0034), in the rules slot and in `readings`: `avoid`, the
+pictures of the screen whose verdict wrote the row, and `follow`, the pictures of the first version
+of that screen the owner took after it (a row of praise only has `follow`); each a file of
+`design/shots/` with its `part`, the choices of that list the picture is for. Where there are none,
+`pictures` says so. Before you build, open the picture of the screen as it opens (the first state)
+of each: build the part each names like the pictures to follow and unlike the pictures to avoid,
+and leave every other part to the rules. A picture never goes past another row the repository
+decided (a decision, a page of `design/patterns/`, `design/states.json`, a row the setup wrote):
+where they meet, build by the ledger and propose a change to it if you find it stale
+(`/design-assembly:decide`, `--propose`). It does go past the plugin's own defaults
+(`design/defaults.json`, «The same on every screen»). The reading you declare names in `what` the
+picture you followed, `design/shots/<list id>/<state>.png`: the decision sheet refuses a reading of
+a row with pictures that names none of them, or one that is not the row's.
+
 ## 6. What you do after
 
 - Tell the user how the sheet stands in one line (`summary`), then the slots that are open or
@@ -235,6 +250,7 @@ screen's list once it is built. A row is offered until a list declares its readi
   chose nothing), with each reading `readings` gives: the gate is red on a branch that adds or
   changes a screen and declares none.
   Then run the sheet again and read `against`, run the checks the sheet lists, then
-  `/design-assembly:review <screen id>`.
+  `/design-assembly:review <screen id>`, and `/design-assembly:review <screen id> --keep-shots` so
+  that the owner's verdict on this list can carry the pictures of the screen.
 - The sheet says at its end what it does not see. Repeat those limits when they touch what the
   user asked; do not present a sheet with nothing open as "the screen is fully specified".

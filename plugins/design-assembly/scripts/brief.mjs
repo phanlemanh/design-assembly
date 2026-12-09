@@ -54,6 +54,7 @@ import { DOCUMENT_FLAGS, handOver, plural, requested } from "./document.mjs";
 import { askAll, callOf, chosenCallOf } from "./queue.mjs";
 import { factsOf } from "./review-pack.mjs";
 import { readStamp } from "./stamp.mjs";
+import { filesOf, pictureLines, rowPictures } from "./verdict-pictures.mjs";
 import {
   CHOICE_KINDS,
   chosenScreenProblem,
@@ -148,7 +149,7 @@ function placeChosen(target, screen, place) {
 // The rows the owner's verdicts wrote that this screen meets, each with a reading ready to declare
 // once the screen is built (spec 0024, answer 4a): every judgment, and each row for every entity
 // that decides a pair of the screen. A row is offered until a later list declares its reading.
-function readingsOf(target, id, layout) {
+function readingsOf(target, id, layout, pictured) {
   let lists;
   try {
     lists = readWaiting(target)?.chosen ?? [];
@@ -182,14 +183,29 @@ function readingsOf(target, id, layout) {
         where: row.where,
         basis: `the owner's words on ${row.on}, ${row.verdict === "not-taken" ? "not taking" : "taking"} the screen of ${row.list}; the reading is the machine's, and the owner's next verdict corrects it`,
       };
+      const pictures = pictured.find((one) => one.row.where === row.where)?.pictures;
       return {
         row: row.where,
         said: row.said,
         on: row.on,
         choice: JSON.stringify(choice),
         call: chosenScreenProblem(id) ? null : chosenCallOf({ screen: id, ...choice }, { target }),
+        ...(pictures === undefined ? {} : { pictures }),
       };
     });
+}
+
+// The rules slot with the pictures of each judgment from a verdict under its line (spec 0034): a
+// screen of the kind of the screen judged follows them.
+function withPictures(slot, pictured) {
+  if (slot.id !== "rules" || pictured.length === 0) return slot;
+  const answer = slot.answer.map((item) => {
+    const found = pictured.find(
+      (one) => one.row.kind === "judgment" && item.source?.row === one.row.id,
+    );
+    return found ? { ...item, pictures: found.pictures } : item;
+  });
+  return { ...slot, answer };
 }
 
 // The brief of one screen, as data: the screen, what the readers found for the keys a machine is
@@ -221,10 +237,14 @@ export function brief(target, id, { catalogue, waiting } = {}) {
     ...(waiting === undefined ? {} : { waiting }),
   });
   const { data, branch } = found;
-  const slots = found.slots.map((slot) => chooseOrAsk(target, id, slot, data));
+  // The pictures of the rows from verdicts, for a screen of the kind judged (spec 0034).
+  const pictured = rowPictures(target, fromVerdicts(target), id);
+  const slots = found.slots.map((slot) =>
+    withPictures(chooseOrAsk(target, id, slot, data), pictured),
+  );
   const places = found.places.map((place) => placeChosen(target, id, place));
   const [own] = facts.ledger_rows;
-  const readings = readingsOf(target, id, data.layout ?? []);
+  const readings = readingsOf(target, id, data.layout ?? [], pictured);
   const listed = (state, more) =>
     slots
       .filter((slot) => slot.state === state)
@@ -330,7 +350,10 @@ function slotLines(slot) {
   const unsaid = slot.state === "open" ? "open" : "not said by the repository";
   return [
     `${numbered(slot)} ${slot.name}: ${slot.state}`,
-    ...slot.answer.map((item) => `     ${item.says}  [${sourceWords(item.source)}]`),
+    ...slot.answer.flatMap((item) => [
+      `     ${item.says}  [${sourceWords(item.source)}]`,
+      ...pictureLines(item.pictures, "       "),
+    ]),
     ...slot.why.map((reason) => `     ${unsaid}: ${reason}`),
     ...(slot.waits
       ? [
@@ -383,6 +406,11 @@ function readingLines({ readings }) {
     "decided by the owner's verdicts, with the words as said; declare how you read each, once the screen is built:",
     ...readings.flatMap((item) => [
       `  ${item.row}: «${item.said}», ${item.on}`,
+      ...(item.pictures && filesOf(item.pictures).length > 0
+        ? [
+            `       with pictures: open each before you build, build the part each names like those to follow and unlike those to avoid, and name in the reading the one you followed: ${filesOf(item.pictures).join(", ")}`,
+          ]
+        : []),
       `       declare the reading: ${item.call ?? `--choice '${item.choice}'`}`,
     ]),
     "",

@@ -9150,6 +9150,17 @@
       "status": "open",
       "note": "The review measures a text its own box cuts off, not a text another box is drawn over: on the sample app at 320 pixels the sticky column of row actions covers the status column, the heading reads «Tìn» and the badges «Đa» and «Qu», and neither the review nor axe says so; an eye that reads the copy saw it.",
       "slice": "reports-say-what-is-true"
+    },
+    {
+      "id": "built-like-the-pictures-not-checked",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-10",
+      "where": ["spec 0034", "scripts/verdict-pictures.mjs"],
+      "status": "open",
+      "note": "The gate does not check whether a screen is built like the pictures a row from the owner's verdict carries: pictures are not the same to the pixel between two machines, and «like the picture» is no thing a command can check. The brief hands the pictures to the builder, the decision sheet refuses a reading of such a row that names none of them, and the review pack lists them for the eyes the owner chose; the owner's next verdict on the screen is the test."
     }
   ]
 }

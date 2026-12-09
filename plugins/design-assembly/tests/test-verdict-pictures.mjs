@@ -425,238 +425,194 @@ function eyeList(dir) {
 
 // ---- criterion 1 -----------------------------------------------------------------------------------
 
-test(
-  "spec 0034, criterion 1: review --keep-shots keeps one light picture of each state at the widest width, and taken.json, in the shared git folder, under the id of the screen's list; the tree gains nothing, the answer names each file, and a second run keeps the same names",
-  {
-    todo: "spec 0034, step 3: review --keep-shots keeps the pictures in the shared folder of the copy",
-  },
-  (t) => {
-    const run = keptReview(t, "kept", (dir) => builderList(dir));
-    if (!run) return;
-    const { dir, called, list } = run;
+test("spec 0034, criterion 1: review --keep-shots keeps one light picture of each state at the widest width, and taken.json, in the shared git folder, under the id of the screen's list; the tree gains nothing, the answer names each file, and a second run keeps the same names", (t) => {
+  const run = keptReview(t, "kept", (dir) => builderList(dir));
+  if (!run) return;
+  const { dir, called, list } = run;
+  assert.ok([EXIT.done, EXIT.work].includes(called.status), said(called));
+  const folder = keptFolder(dir, list);
+  assert.deepEqual(readdirSync(folder).sort(), [...STATES.map((s) => `${s}.png`), "taken.json"]);
+  for (const state of STATES) {
+    const facts = pictureFacts(readFileSync(path.join(folder, `${state}.png`)));
+    assert.ok(facts.width >= WIDEST, `${state}: ${facts.width} pixels wide`);
+    assert.ok(
+      facts.first.every((value) => value >= 200),
+      `${state}: drawn on ${facts.first} (light)`,
+    );
+    assert.ok(called.stdout.includes(`${list}/${state}.png`), called.stdout);
+  }
+  const taken = JSON.parse(readFileSync(path.join(folder, "taken.json"), "utf8"));
+  assert.equal(taken.commit, git(dir, "rev-parse", "HEAD").trim());
+  assert.equal(taken.clean, true);
+  assert.equal(taken.screen_file, "src/main.js");
+  assert.deepEqual(taken.hashes, {
+    "src/main.js": sha(readFileSync(path.join(dir, "src/main.js"))),
+    "src/other.js": sha(readFileSync(path.join(dir, "src/other.js"))),
+    "src/index.css": sha(readFileSync(path.join(dir, "src/index.css"))),
+  });
+  // Nothing reached the repository's tree: git sees no new file, and no .gitignore was needed.
+  assert.equal(git(dir, "status", "--porcelain", "--untracked-files=all"), "");
+  const second = again(run);
+  assert.ok([EXIT.done, EXIT.work].includes(second.status), said(second));
+  assert.deepEqual(readdirSync(folder).sort(), [...STATES.map((s) => `${s}.png`), "taken.json"]);
+});
+
+test("spec 0034, criterion 1: an empty list: taken.json holds the hash of the screen's file alone, or, where the screen list names no file, says there is none and holds no hash", (t) => {
+  const found = keptReview(t, "empty-found", (dir) => builderList(dir, { choices: false }));
+  if (!found) return;
+  const lost = keptReview(t, "empty", (dir) => builderList(dir, { file: false, choices: false }));
+  if (!lost) return;
+  const takenIn = ({ dir, called, list }) => {
     assert.ok([EXIT.done, EXIT.work].includes(called.status), said(called));
-    const folder = keptFolder(dir, list);
-    assert.deepEqual(readdirSync(folder).sort(), [...STATES.map((s) => `${s}.png`), "taken.json"]);
-    for (const state of STATES) {
-      const facts = pictureFacts(readFileSync(path.join(folder, `${state}.png`)));
-      assert.ok(facts.width >= WIDEST, `${state}: ${facts.width} pixels wide`);
-      assert.ok(
-        facts.first.every((value) => value >= 200),
-        `${state}: drawn on ${facts.first} (light)`,
-      );
-      assert.ok(called.stdout.includes(`${list}/${state}.png`), called.stdout);
-    }
-    const taken = JSON.parse(readFileSync(path.join(folder, "taken.json"), "utf8"));
-    assert.equal(taken.commit, git(dir, "rev-parse", "HEAD").trim());
-    assert.equal(taken.clean, true);
-    assert.equal(taken.screen_file, "src/main.js");
-    assert.deepEqual(taken.hashes, {
-      "src/main.js": sha(readFileSync(path.join(dir, "src/main.js"))),
-      "src/other.js": sha(readFileSync(path.join(dir, "src/other.js"))),
-      "src/index.css": sha(readFileSync(path.join(dir, "src/index.css"))),
-    });
-    // Nothing reached the repository's tree: git sees no new file, and no .gitignore was needed.
-    assert.equal(git(dir, "status", "--porcelain", "--untracked-files=all"), "");
-    const second = again(run);
-    assert.ok([EXIT.done, EXIT.work].includes(second.status), said(second));
-    assert.deepEqual(readdirSync(folder).sort(), [...STATES.map((s) => `${s}.png`), "taken.json"]);
-  },
-);
+    return JSON.parse(readFileSync(path.join(keptFolder(dir, list), "taken.json"), "utf8"));
+  };
+  const own = takenIn(found);
+  assert.equal(own.screen_file, "src/main.js");
+  assert.deepEqual(own.hashes, {
+    "src/main.js": sha(readFileSync(path.join(found.dir, "src/main.js"))),
+  });
+  const none = takenIn(lost);
+  assert.equal(none.screen_file, null);
+  assert.deepEqual(none.hashes, {});
+});
 
-test(
-  "spec 0034, criterion 1: an empty list: taken.json holds the hash of the screen's file alone, or, where the screen list names no file, says there is none and holds no hash",
-  {
-    todo: "spec 0034, step 3: review --keep-shots keeps the pictures in the shared folder of the copy",
-  },
-  (t) => {
-    const found = keptReview(t, "empty-found", (dir) => builderList(dir, { choices: false }));
-    if (!found) return;
-    const lost = keptReview(t, "empty", (dir) => builderList(dir, { file: false, choices: false }));
-    if (!lost) return;
-    const takenIn = ({ dir, called, list }) => {
-      assert.ok([EXIT.done, EXIT.work].includes(called.status), said(called));
-      return JSON.parse(readFileSync(path.join(keptFolder(dir, list), "taken.json"), "utf8"));
-    };
-    const own = takenIn(found);
-    assert.equal(own.screen_file, "src/main.js");
-    assert.deepEqual(own.hashes, {
-      "src/main.js": sha(readFileSync(path.join(found.dir, "src/main.js"))),
-    });
-    const none = takenIn(lost);
-    assert.equal(none.screen_file, null);
-    assert.deepEqual(none.hashes, {});
-  },
-);
+test("spec 0034, criterion 1: run in a worktree of the copy, review --keep-shots keeps the pictures in the folder the main checkout sees, and the worktree's tree gains nothing", (t) => {
+  const run = keptReview(t, "tree", (dir) => {
+    const made = builderList(dir);
+    const tree = `${dir}-tree`;
+    git(dir, "worktree", "add", "--quiet", "--detach", tree);
+    removals.push(() => rmSync(tree, { recursive: true, force: true }));
+    return { ...made, target: tree };
+  });
+  if (!run) return;
+  const { dir, target, called, list } = run;
+  assert.ok([EXIT.done, EXIT.work].includes(called.status), said(called));
+  assert.equal(commonDir(target), commonDir(dir));
+  assert.deepEqual(
+    pngsIn(keptFolder(dir, list)),
+    STATES.map((s) => `${s}.png`),
+  );
+  assert.equal(git(target, "status", "--porcelain", "--untracked-files=all"), "");
+});
 
-test(
-  "spec 0034, criterion 1: run in a worktree of the copy, review --keep-shots keeps the pictures in the folder the main checkout sees, and the worktree's tree gains nothing",
-  {
-    todo: "spec 0034, step 3: review --keep-shots keeps the pictures in the shared folder of the copy",
-  },
-  (t) => {
-    const run = keptReview(t, "tree", (dir) => {
-      const made = builderList(dir);
-      const tree = `${dir}-tree`;
-      git(dir, "worktree", "add", "--quiet", "--detach", tree);
-      removals.push(() => rmSync(tree, { recursive: true, force: true }));
-      return { ...made, target: tree };
-    });
-    if (!run) return;
-    const { dir, target, called, list } = run;
-    assert.ok([EXIT.done, EXIT.work].includes(called.status), said(called));
-    assert.equal(commonDir(target), commonDir(dir));
-    assert.deepEqual(
-      pngsIn(keptFolder(dir, list)),
-      STATES.map((s) => `${s}.png`),
-    );
-    assert.equal(git(target, "status", "--porcelain", "--untracked-files=all"), "");
-  },
-);
+test("spec 0034, criterion 1: where the shared folder cannot be written, review --keep-shots ends with 1 and says so", (t) => {
+  const run = keptReview(t, "blocked", (dir) => {
+    const made = builderList(dir);
+    // A file stands where the folder of the pictures would go.
+    const common = commonDir(dir);
+    writeFileSync(path.join(common, "design-assembly"), "in the way\n");
+    return { ...made, common, names: readdirSync(common).sort() };
+  });
+  if (!run) return;
+  const { called, common, names } = run;
+  assert.equal(called.status, EXIT.work, said(called));
+  // The words name the shared folder of the pictures, not only the plugin's own prefix.
+  assert.match(said(called), /design-assembly[\\/]shots|\.git[\\/]design-assembly/);
+  assert.equal(readFileSync(path.join(common, "design-assembly"), "utf8"), "in the way\n");
+  assert.deepEqual(readdirSync(common).sort(), names);
+});
 
-test(
-  "spec 0034, criterion 1: where the shared folder cannot be written, review --keep-shots ends with 1 and says so",
-  {
-    todo: "spec 0034, step 3: review --keep-shots keeps the pictures in the shared folder of the copy",
-  },
-  (t) => {
-    const run = keptReview(t, "blocked", (dir) => {
-      const made = builderList(dir);
-      // A file stands where the folder of the pictures would go.
-      const common = commonDir(dir);
-      writeFileSync(path.join(common, "design-assembly"), "in the way\n");
-      return { ...made, common, names: readdirSync(common).sort() };
-    });
-    if (!run) return;
-    const { called, common, names } = run;
-    assert.equal(called.status, EXIT.work, said(called));
-    // The words name the shared folder of the pictures, not only the plugin's own prefix.
-    assert.match(said(called), /design-assembly[\\/]shots|\.git[\\/]design-assembly/);
-    assert.equal(readFileSync(path.join(common, "design-assembly"), "utf8"), "in the way\n");
-    assert.deepEqual(readdirSync(common).sort(), names);
-  },
-);
+test("spec 0034, criterion 1: a screen with no list, or whose only list declares an eye, ends with 2 and says to declare the list first", (t) => {
+  const none = keptReview(t, "none", (dir) => void commitAll(dir, "The sample"));
+  if (!none) return;
+  const eyes = keptReview(t, "eye-only", (dir) => {
+    commitAll(dir, "The sample");
+    eyeList(dir);
+  });
+  for (const [name, run] of [
+    ["no list", none],
+    ["an eye's list alone", eyes],
+  ]) {
+    assert.equal(run.called.status, EXIT.wrong, `${name}: ${said(run.called)}`);
+    assert.match(said(run.called), /--chosen/, name);
+    assert.doesNotMatch(said(run.called), /is not a flag/, name);
+  }
+});
 
-test(
-  "spec 0034, criterion 1: a screen with no list, or whose only list declares an eye, ends with 2 and says to declare the list first",
-  {
-    todo: "spec 0034, step 3: review --keep-shots keeps the pictures in the shared folder of the copy",
-  },
-  (t) => {
-    const none = keptReview(t, "none", (dir) => void commitAll(dir, "The sample"));
-    if (!none) return;
-    const eyes = keptReview(t, "eye-only", (dir) => {
-      commitAll(dir, "The sample");
-      eyeList(dir);
-    });
-    for (const [name, run] of [
-      ["no list", none],
-      ["an eye's list alone", eyes],
-    ]) {
-      assert.equal(run.called.status, EXIT.wrong, `${name}: ${said(run.called)}`);
-      assert.match(said(run.called), /--chosen/, name);
-      assert.doesNotMatch(said(run.called), /is not a flag/, name);
-    }
-  },
-);
-
-test(
-  "spec 0034, criteria 1 and 5: with an eye's list declared after the builder's, the pictures are kept under the builder's list, twice the same, and the verdict copies them from it",
-  {
-    todo: "spec 0034, step 3: review --keep-shots keeps the pictures, and decide copies them at the verdict",
-  },
-  (t) => {
-    const run = keptReview(t, "eyes", (dir) => {
-      const made = builderList(dir);
-      return { ...made, eye: eyeList(dir) };
-    });
-    if (!run) return;
-    const { dir, called, list, eye } = run;
-    assert.ok([EXIT.done, EXIT.work].includes(called.status), said(called));
-    const folder = keptFolder(dir, list);
-    assert.deepEqual(
-      pngsIn(folder),
-      STATES.map((s) => `${s}.png`),
-    );
-    assert.equal(existsSync(keptFolder(dir, eye)), false);
-    // The eye's list was declared after the commit: the tree held a change not committed.
-    const taken = JSON.parse(readFileSync(path.join(folder, "taken.json"), "utf8"));
-    assert.equal(taken.clean, false);
-    const second = again(run);
-    assert.ok([EXIT.done, EXIT.work].includes(second.status), said(second));
-    assert.deepEqual(
-      pngsIn(folder),
-      STATES.map((s) => `${s}.png`),
-    );
-    assert.equal(existsSync(keptFolder(dir, eye)), false);
-    const bytes = STATES.map((state) => readFileSync(path.join(folder, `${state}.png`)));
-    const judged = answer(
-      dir,
-      D2,
-      `${list} chưa nhận: ${WORDS}`,
-      `${list} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
-    );
-    assert.notEqual(judged.status, EXIT.wrong, said(judged));
-    STATES.forEach((state, index) =>
-      assert.ok(readFileSync(path.join(dir, SHOTS, list, `${state}.png`)).equals(bytes[index])),
-    );
-    assert.ok(existsSync(path.join(dir, SHOTS, list, "taken.json")));
-    assert.equal(existsSync(path.join(dir, SHOTS, eye)), false);
-  },
-);
+test("spec 0034, criteria 1 and 5: with an eye's list declared after the builder's, the pictures are kept under the builder's list, twice the same, and the verdict copies them from it", (t) => {
+  const run = keptReview(t, "eyes", (dir) => {
+    const made = builderList(dir);
+    return { ...made, eye: eyeList(dir) };
+  });
+  if (!run) return;
+  const { dir, called, list, eye } = run;
+  assert.ok([EXIT.done, EXIT.work].includes(called.status), said(called));
+  const folder = keptFolder(dir, list);
+  assert.deepEqual(
+    pngsIn(folder),
+    STATES.map((s) => `${s}.png`),
+  );
+  assert.equal(existsSync(keptFolder(dir, eye)), false);
+  // The eye's list was declared after the commit: the tree held a change not committed.
+  const taken = JSON.parse(readFileSync(path.join(folder, "taken.json"), "utf8"));
+  assert.equal(taken.clean, false);
+  const second = again(run);
+  assert.ok([EXIT.done, EXIT.work].includes(second.status), said(second));
+  assert.deepEqual(
+    pngsIn(folder),
+    STATES.map((s) => `${s}.png`),
+  );
+  assert.equal(existsSync(keptFolder(dir, eye)), false);
+  const bytes = STATES.map((state) => readFileSync(path.join(folder, `${state}.png`)));
+  const judged = answer(
+    dir,
+    D2,
+    `${list} chưa nhận: ${WORDS}`,
+    `${list} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(judged.status, EXIT.wrong, said(judged));
+  STATES.forEach((state, index) =>
+    assert.ok(readFileSync(path.join(dir, SHOTS, list, `${state}.png`)).equals(bytes[index])),
+  );
+  assert.ok(existsSync(path.join(dir, SHOTS, list, "taken.json")));
+  assert.equal(existsSync(path.join(dir, SHOTS, eye)), false);
+});
 
 // ---- criterion 2 -----------------------------------------------------------------------------------
 
-test(
-  "spec 0034, criterion 2: the decision sheet names, under each list waiting for a verdict, the folder of its pictures, the commit they were drawn at and the files changed since, or that it cannot tell where the screen's file has no hash; or «no pictures» and why",
-  { todo: "spec 0034, step 3: the decision sheet's line of the pictures" },
-  () => {
-    const labels = "src/lib/labels.ts";
-    const dir = sample({ [labels]: "export const LABELS = {};\n" });
-    const stale = declare(dir, BUILT, D1, choice("components", FILTER, `${labels}:1`));
-    const fresh = declare(dir, BUILT, D1, choice("components", BUTTONS, `${labels}:1`));
-    const unhashed = declare(dir, PLANNED, D1, choice("words", COUNT, `${labels}:1`));
-    const bare = declare(dir, PLANNED, D1, choice("words", COLOURS, `${labels}:1`));
-    commitAll(dir, "The sample");
-    const head = git(dir, "rev-parse", "HEAD").trim();
-    const file = "src/screens/Orders.tsx";
-    const hashed = () => ({
-      [file]: sha(readFileSync(path.join(dir, file))),
-      [labels]: sha(readFileSync(path.join(dir, labels))),
-    });
-    plantKept(
-      dir,
-      stale,
-      takenOf({ commit: head, clean: true, screenFile: file, hashes: hashed() }),
-    );
-    plantKept(
-      dir,
-      unhashed,
-      takenOf({ commit: head, clean: true, hashes: { [labels]: hashed()[labels] } }),
-    );
-    // The screen's file changes after the first pictures were drawn; the file the choice names does
-    // not. The second list's pictures are drawn after the change.
-    put(dir, file, "export const Orders = () => 'changed';\n");
-    plantKept(
-      dir,
-      fresh,
-      takenOf({ commit: head, clean: false, screenFile: file, hashes: hashed() }),
-    );
-    const sheet = decide(dir);
-    assert.notEqual(sheet.status, EXIT.wrong, sheet.stderr);
-    const own = segmentOf(sheet.stdout, stale);
-    assert.ok(own.includes(`design-assembly/shots/${stale}`), own);
-    assert.ok(own.includes(head.slice(0, 7)), own);
-    assert.ok(own.includes(file), own);
-    const kept = segmentOf(sheet.stdout, fresh);
-    assert.ok(kept.includes(`design-assembly/shots/${fresh}`), kept);
-    assert.ok(!kept.includes(file), `${file} is named as changed: ${kept}`);
-    const unknown = segmentOf(sheet.stdout, unhashed);
-    assert.ok(unknown.includes(`design-assembly/shots/${unhashed}`), unknown);
-    assert.match(unknown, /cannot tell/i);
-    // «no pictures» with why: words follow it on its line.
-    assert.match(segmentOf(sheet.stdout, bare), /no pictures[^\n]*?\w+[ \t]+\w+[ \t]+\w+/i);
-  },
-);
+test("spec 0034, criterion 2: the decision sheet names, under each list waiting for a verdict, the folder of its pictures, the commit they were drawn at and the files changed since, or that it cannot tell where the screen's file has no hash; or «no pictures» and why", () => {
+  const labels = "src/lib/labels.ts";
+  const dir = sample({ [labels]: "export const LABELS = {};\n" });
+  const stale = declare(dir, BUILT, D1, choice("components", FILTER, `${labels}:1`));
+  const fresh = declare(dir, BUILT, D1, choice("components", BUTTONS, `${labels}:1`));
+  const unhashed = declare(dir, PLANNED, D1, choice("words", COUNT, `${labels}:1`));
+  const bare = declare(dir, PLANNED, D1, choice("words", COLOURS, `${labels}:1`));
+  commitAll(dir, "The sample");
+  const head = git(dir, "rev-parse", "HEAD").trim();
+  const file = "src/screens/Orders.tsx";
+  const hashed = () => ({
+    [file]: sha(readFileSync(path.join(dir, file))),
+    [labels]: sha(readFileSync(path.join(dir, labels))),
+  });
+  plantKept(dir, stale, takenOf({ commit: head, clean: true, screenFile: file, hashes: hashed() }));
+  plantKept(
+    dir,
+    unhashed,
+    takenOf({ commit: head, clean: true, hashes: { [labels]: hashed()[labels] } }),
+  );
+  // The screen's file changes after the first pictures were drawn; the file the choice names does
+  // not. The second list's pictures are drawn after the change.
+  put(dir, file, "export const Orders = () => 'changed';\n");
+  plantKept(
+    dir,
+    fresh,
+    takenOf({ commit: head, clean: false, screenFile: file, hashes: hashed() }),
+  );
+  const sheet = decide(dir);
+  assert.notEqual(sheet.status, EXIT.wrong, sheet.stderr);
+  const own = segmentOf(sheet.stdout, stale);
+  assert.ok(own.includes(`design-assembly/shots/${stale}`), own);
+  assert.ok(own.includes(head.slice(0, 7)), own);
+  assert.ok(own.includes(file), own);
+  const kept = segmentOf(sheet.stdout, fresh);
+  assert.ok(kept.includes(`design-assembly/shots/${fresh}`), kept);
+  assert.ok(!kept.includes(file), `${file} is named as changed: ${kept}`);
+  const unknown = segmentOf(sheet.stdout, unhashed);
+  assert.ok(unknown.includes(`design-assembly/shots/${unhashed}`), unknown);
+  assert.match(unknown, /cannot tell/i);
+  // «no pictures» with why: words follow it on its line.
+  assert.match(segmentOf(sheet.stdout, bare), /no pictures[^\n]*?\w+[ \t]+\w+[ \t]+\w+/i);
+});
 
 // ---- criterion 3 -----------------------------------------------------------------------------------
 
@@ -853,134 +809,116 @@ test("spec 0034, criterion 4: the row of «nhận: lời» reaches the brief in 
 
 // ---- criterion 5 -----------------------------------------------------------------------------------
 
-test(
-  "spec 0034, criterion 5: at the verdict decide copies into design/shots/ the set to avoid of the row it writes and the set to follow of the first list of the screen taken after, with taken.json, and takes every picture of a judged list out of the shared folder; a list taken that no row needs, or taken after the first, copies nothing",
-  { todo: "spec 0034, step 3: decide copies and removes the pictures at the verdict" },
-  () => {
-    const dir = sample();
-    const fresh = declare(dir, PLANNED, D1, choice("words", COLOURS));
-    plantKept(dir, fresh);
-    const taken = answer(dir, D1, `${fresh} nhận`);
-    assert.notEqual(taken.status, EXIT.wrong, said(taken));
-    assert.equal(existsSync(path.join(dir, SHOTS, fresh)), false, "no row needs it");
-    assert.deepEqual(pngsIn(keptFolder(dir, fresh)), []);
-    const avoid = declare(dir, BUILT, D1, choice("components", FILTER), choice("words", COLOURS));
-    plantKept(dir, avoid);
-    const blamed = answer(
-      dir,
-      D1,
-      `${avoid} chưa nhận: ${WORDS}`,
-      `${avoid} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+test("spec 0034, criterion 5: at the verdict decide copies into design/shots/ the set to avoid of the row it writes and the set to follow of the first list of the screen taken after, with taken.json, and takes every picture of a judged list out of the shared folder; a list taken that no row needs, or taken after the first, copies nothing", () => {
+  const dir = sample();
+  const fresh = declare(dir, PLANNED, D1, choice("words", COLOURS));
+  plantKept(dir, fresh);
+  const taken = answer(dir, D1, `${fresh} nhận`);
+  assert.notEqual(taken.status, EXIT.wrong, said(taken));
+  assert.equal(existsSync(path.join(dir, SHOTS, fresh)), false, "no row needs it");
+  assert.deepEqual(pngsIn(keptFolder(dir, fresh)), []);
+  const avoid = declare(dir, BUILT, D1, choice("components", FILTER), choice("words", COLOURS));
+  plantKept(dir, avoid);
+  const blamed = answer(
+    dir,
+    D1,
+    `${avoid} chưa nhận: ${WORDS}`,
+    `${avoid} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(blamed.status, EXIT.wrong, said(blamed));
+  const follow = declare(dir, BUILT, D2, choice("components", BUTTONS));
+  plantKept(dir, follow);
+  assert.notEqual(answer(dir, D2, `${follow} nhận`).status, EXIT.wrong);
+  const later = declare(dir, BUILT, D3, choice("components", BUTTONS));
+  plantKept(dir, later);
+  assert.notEqual(answer(dir, D3, `${later} nhận`).status, EXIT.wrong);
+  for (const id of [avoid, follow]) {
+    assert.deepEqual(
+      readdirSync(path.join(dir, SHOTS, id)).sort(),
+      [...STATES.map((s) => `${s}.png`), "taken.json"],
+      id,
     );
-    assert.notEqual(blamed.status, EXIT.wrong, said(blamed));
-    const follow = declare(dir, BUILT, D2, choice("components", BUTTONS));
-    plantKept(dir, follow);
-    assert.notEqual(answer(dir, D2, `${follow} nhận`).status, EXIT.wrong);
-    const later = declare(dir, BUILT, D3, choice("components", BUTTONS));
-    plantKept(dir, later);
-    assert.notEqual(answer(dir, D3, `${later} nhận`).status, EXIT.wrong);
-    for (const id of [avoid, follow]) {
-      assert.deepEqual(
-        readdirSync(path.join(dir, SHOTS, id)).sort(),
-        [...STATES.map((s) => `${s}.png`), "taken.json"],
-        id,
-      );
-      for (const state of STATES) {
-        assert.ok(
-          readFileSync(path.join(dir, SHOTS, id, `${state}.png`)).equals(pictureOf(id, state)),
-          `${id} ${state}`,
-        );
-      }
-      assert.deepEqual(pngsIn(keptFolder(dir, id)), [], id);
-    }
-    assert.equal(existsSync(path.join(dir, SHOTS, later)), false, "a later list taken adds none");
-    assert.deepEqual(pngsIn(keptFolder(dir, later)), []);
-  },
-);
-
-test(
-  "spec 0034, criterion 5: where the list's pictures are not in the shared folder, the row is written in words and decide says there are no pictures",
-  { todo: "spec 0034, step 3: decide copies and removes the pictures at the verdict" },
-  () => {
-    const dir = sample();
-    const list = declare(dir, BUILT, D1, choice("components", FILTER));
-    const ran = answer(
-      dir,
-      D1,
-      `${list} chưa nhận: ${WORDS}`,
-      `${list} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
-    );
-    assert.notEqual(ran.status, EXIT.wrong, said(ran));
-    assert.ok(parseLedger(text(dir, LEDGER)).some((row) => row.id === FILTERS_ROW));
-    assert.equal(existsSync(path.join(dir, SHOTS, list)), false);
-    assert.match(said(ran), new RegExp(`${list}[^\\n]*no pictures|no pictures[^\\n]*${list}`, "i"));
-  },
-);
-
-test(
-  "spec 0034, criterion 5: a row replaced by a later verdict takes its pictures with it: the old list's pictures no row uses leave design/shots/, and decide says so",
-  { todo: "spec 0034, step 3: decide copies and removes the pictures at the verdict" },
-  () => {
-    const dir = sample();
-    const first = declare(dir, BUILT, D1, choice("components", FILTER));
-    plantKept(dir, first);
-    const blamed = answer(
-      dir,
-      D1,
-      `${first} chưa nhận: ${WORDS}`,
-      `${first} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
-    );
-    assert.notEqual(blamed.status, EXIT.wrong, said(blamed));
-    assert.ok(existsSync(path.join(dir, SHOTS, first, "ready.png")));
-    const second = declare(dir, BUILT, D4, choice("components", BUTTONS));
-    plantKept(dir, second);
-    const ran = answer(
-      dir,
-      D4,
-      `${second} chưa nhận: ${LATER}`,
-      `${second} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
-    );
-    assert.notEqual(ran.status, EXIT.wrong, said(ran));
-    assert.equal(listOf(dir, second).repeats, FILTERS_ROW);
-    assert.ok(existsSync(path.join(dir, SHOTS, second, "ready.png")));
-    assert.equal(existsSync(path.join(dir, SHOTS, first)), false);
-    assert.ok(said(ran).includes(`${SHOTS}/${first}`), said(ran));
-  },
-);
-
-test(
-  "spec 0034, criterion 5: «nhận: lời» with a reading copies the list's pictures into design/shots/ as the set to avoid of its row, and clears the shared folder",
-  {
-    todo: "spec 0034, step 3: decide copies the pictures at the verdict, for the row of «nhận: lời» (step 2)",
-  },
-  () => {
-    const dir = sample();
-    const list = declare(dir, BUILT, D1, choice("components", FILTER), choice("words", COLOURS));
-    plantKept(dir, list);
-    const ran = answer(
-      dir,
-      D1,
-      `${list} nhận: ${WORDS}`,
-      `${list} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
-    );
-    assert.notEqual(ran.status, EXIT.wrong, said(ran));
-    assert.deepEqual(readdirSync(path.join(dir, SHOTS, list)).sort(), [
-      ...STATES.map((s) => `${s}.png`),
-      "taken.json",
-    ]);
     for (const state of STATES) {
       assert.ok(
-        readFileSync(path.join(dir, SHOTS, list, `${state}.png`)).equals(pictureOf(list, state)),
-        state,
+        readFileSync(path.join(dir, SHOTS, id, `${state}.png`)).equals(pictureOf(id, state)),
+        `${id} ${state}`,
       );
     }
-    assert.deepEqual(pngsIn(keptFolder(dir, list)), []);
-    const brief = briefOf(dir, PLANNED);
-    const [row] = picturesOf(brief, FILTERS_ROW);
-    assert.ok(row, JSON.stringify(brief).slice(0, 2000));
-    heldIn(dir, row.avoid, list);
-  },
-);
+    assert.deepEqual(pngsIn(keptFolder(dir, id)), [], id);
+  }
+  assert.equal(existsSync(path.join(dir, SHOTS, later)), false, "a later list taken adds none");
+  assert.deepEqual(pngsIn(keptFolder(dir, later)), []);
+});
+
+test("spec 0034, criterion 5: where the list's pictures are not in the shared folder, the row is written in words and decide says there are no pictures", () => {
+  const dir = sample();
+  const list = declare(dir, BUILT, D1, choice("components", FILTER));
+  const ran = answer(
+    dir,
+    D1,
+    `${list} chưa nhận: ${WORDS}`,
+    `${list} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(ran.status, EXIT.wrong, said(ran));
+  assert.ok(parseLedger(text(dir, LEDGER)).some((row) => row.id === FILTERS_ROW));
+  assert.equal(existsSync(path.join(dir, SHOTS, list)), false);
+  assert.match(said(ran), new RegExp(`${list}[^\\n]*no pictures|no pictures[^\\n]*${list}`, "i"));
+});
+
+test("spec 0034, criterion 5: a row replaced by a later verdict takes its pictures with it: the old list's pictures no row uses leave design/shots/, and decide says so", () => {
+  const dir = sample();
+  const first = declare(dir, BUILT, D1, choice("components", FILTER));
+  plantKept(dir, first);
+  const blamed = answer(
+    dir,
+    D1,
+    `${first} chưa nhận: ${WORDS}`,
+    `${first} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(blamed.status, EXIT.wrong, said(blamed));
+  assert.ok(existsSync(path.join(dir, SHOTS, first, "ready.png")));
+  const second = declare(dir, BUILT, D4, choice("components", BUTTONS));
+  plantKept(dir, second);
+  const ran = answer(
+    dir,
+    D4,
+    `${second} chưa nhận: ${LATER}`,
+    `${second} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(ran.status, EXIT.wrong, said(ran));
+  assert.equal(listOf(dir, second).repeats, FILTERS_ROW);
+  assert.ok(existsSync(path.join(dir, SHOTS, second, "ready.png")));
+  assert.equal(existsSync(path.join(dir, SHOTS, first)), false);
+  assert.ok(said(ran).includes(`${SHOTS}/${first}`), said(ran));
+});
+
+test("spec 0034, criterion 5: «nhận: lời» with a reading copies the list's pictures into design/shots/ as the set to avoid of its row, and clears the shared folder", () => {
+  const dir = sample();
+  const list = declare(dir, BUILT, D1, choice("components", FILTER), choice("words", COLOURS));
+  plantKept(dir, list);
+  const ran = answer(
+    dir,
+    D1,
+    `${list} nhận: ${WORDS}`,
+    `${list} reading ${reading({ changed: [1], judgment: { id: FILTERS_ROW, layer: "patterns" } })}`,
+  );
+  assert.notEqual(ran.status, EXIT.wrong, said(ran));
+  assert.deepEqual(readdirSync(path.join(dir, SHOTS, list)).sort(), [
+    ...STATES.map((s) => `${s}.png`),
+    "taken.json",
+  ]);
+  for (const state of STATES) {
+    assert.ok(
+      readFileSync(path.join(dir, SHOTS, list, `${state}.png`)).equals(pictureOf(list, state)),
+      state,
+    );
+  }
+  assert.deepEqual(pngsIn(keptFolder(dir, list)), []);
+  const brief = briefOf(dir, PLANNED);
+  const [row] = picturesOf(brief, FILTERS_ROW);
+  assert.ok(row, JSON.stringify(brief).slice(0, 2000));
+  heldIn(dir, row.avoid, list);
+});
 
 // ---- criterion 6 -----------------------------------------------------------------------------------
 
@@ -1004,44 +942,40 @@ const OTHER_KINDS = {
       .join("\n")}\n`,
 };
 
-test(
-  "spec 0034, criterion 6: the brief of a screen of the same kind gives each row from a verdict its pictures, to avoid and to follow, each a file of design/shots/ with its part; a row with no list taken after only to avoid; the row of praise only to follow; a row whose list has no pictures says so; the text prints them",
-  { todo: "spec 0034, step 3: the pictures of a row in the brief" },
-  () => {
-    const dir = sample();
-    pictured(dir, { praise: true, lone: true });
-    const brief = briefOf(dir, PLANNED);
-    const [blame] = picturesOf(brief, FILTERS_ROW);
-    assert.ok(blame, JSON.stringify(brief).slice(0, 2000));
-    heldIn(dir, blame.avoid, AVOID);
-    assert.ok(
-      blame.avoid.some((shot) => JSON.stringify(shot.part).includes(FILTER)),
-      JSON.stringify(blame.avoid),
-    );
-    heldIn(dir, blame.follow, FOLLOW);
-    const [praise] = picturesOf(brief, PRAISE_ROW);
-    assert.ok(praise, JSON.stringify(brief).slice(0, 2000));
-    heldIn(dir, praise.follow, AVOID);
-    assert.ok(
-      praise.follow.some((shot) => JSON.stringify(shot.part).includes(COLOURS)),
-      JSON.stringify(praise.follow),
-    );
-    assert.deepEqual(praise.avoid ?? [], []);
-    // No list of the screen was taken after the row's: the row has its pictures to avoid alone.
-    const [alone] = picturesOf(brief, LONE_ROW);
-    assert.ok(alone, JSON.stringify(brief).slice(0, 2000));
-    heldIn(dir, alone.avoid, LONE);
-    assert.deepEqual(alone.follow ?? [], []);
-    const [bare] = picturesOf(brief, BARE_ROW);
-    assert.ok(bare, JSON.stringify(brief).slice(0, 2000));
-    assert.match(JSON.stringify(bare), /no pictures/i);
-    const printed = node(BRIEF, PLANNED, "--target", dir);
-    assert.notEqual(printed.status, EXIT.wrong, printed.stderr);
-    for (const id of [AVOID, FOLLOW, LONE]) {
-      assert.ok(printed.stdout.includes(`${SHOTS}/${id}/ready.png`), printed.stdout);
-    }
-  },
-);
+test("spec 0034, criterion 6: the brief of a screen of the same kind gives each row from a verdict its pictures, to avoid and to follow, each a file of design/shots/ with its part; a row with no list taken after only to avoid; the row of praise only to follow; a row whose list has no pictures says so; the text prints them", () => {
+  const dir = sample();
+  pictured(dir, { praise: true, lone: true });
+  const brief = briefOf(dir, PLANNED);
+  const [blame] = picturesOf(brief, FILTERS_ROW);
+  assert.ok(blame, JSON.stringify(brief).slice(0, 2000));
+  heldIn(dir, blame.avoid, AVOID);
+  assert.ok(
+    blame.avoid.some((shot) => JSON.stringify(shot.part).includes(FILTER)),
+    JSON.stringify(blame.avoid),
+  );
+  heldIn(dir, blame.follow, FOLLOW);
+  const [praise] = picturesOf(brief, PRAISE_ROW);
+  assert.ok(praise, JSON.stringify(brief).slice(0, 2000));
+  heldIn(dir, praise.follow, AVOID);
+  assert.ok(
+    praise.follow.some((shot) => JSON.stringify(shot.part).includes(COLOURS)),
+    JSON.stringify(praise.follow),
+  );
+  assert.deepEqual(praise.avoid ?? [], []);
+  // No list of the screen was taken after the row's: the row has its pictures to avoid alone.
+  const [alone] = picturesOf(brief, LONE_ROW);
+  assert.ok(alone, JSON.stringify(brief).slice(0, 2000));
+  heldIn(dir, alone.avoid, LONE);
+  assert.deepEqual(alone.follow ?? [], []);
+  const [bare] = picturesOf(brief, BARE_ROW);
+  assert.ok(bare, JSON.stringify(brief).slice(0, 2000));
+  assert.match(JSON.stringify(bare), /no pictures/i);
+  const printed = node(BRIEF, PLANNED, "--target", dir);
+  assert.notEqual(printed.status, EXIT.wrong, printed.stderr);
+  for (const id of [AVOID, FOLLOW, LONE]) {
+    assert.ok(printed.stdout.includes(`${SHOTS}/${id}/ready.png`), printed.stdout);
+  }
+});
 
 test("spec 0034, criterion 6: a screen of another kind, or of none, gets the owner's words of a row from a verdict and no pictures", () => {
   const dir = sample(OTHER_KINDS);
@@ -1067,24 +1001,20 @@ function declareReading(dir, row, how) {
   return decide(dir, "--chosen", "--screen", PLANNED, "--choice", stated, "--on", D3, "--json");
 }
 
-test(
-  "spec 0034, criterion 7: decide --chosen refuses a reading of a row with pictures that names none of them, or names a picture that is not the row's, and writes nothing",
-  { todo: "spec 0034, step 3: a reading names the picture it followed" },
-  () => {
-    const dir = sample();
-    pictured(dir);
-    const before = readdirSync(path.join(dir, WAITING_FOLDER)).sort();
-    for (const how of [
-      "the status filter is a row of buttons",
-      `the status filter is a row of buttons, as in ${SHOTS}/chosen-${PLANNED}-9/ready.png`,
-    ]) {
-      const ran = declareReading(dir, FILTERS_ROW, how);
-      assert.equal(ran.status, EXIT.wrong, `${how}\n${said(ran)}`);
-      assert.match(ran.stderr, new RegExp(SHOTS), how);
-      assert.deepEqual(readdirSync(path.join(dir, WAITING_FOLDER)).sort(), before, how);
-    }
-  },
-);
+test("spec 0034, criterion 7: decide --chosen refuses a reading of a row with pictures that names none of them, or names a picture that is not the row's, and writes nothing", () => {
+  const dir = sample();
+  pictured(dir);
+  const before = readdirSync(path.join(dir, WAITING_FOLDER)).sort();
+  for (const how of [
+    "the status filter is a row of buttons",
+    `the status filter is a row of buttons, as in ${SHOTS}/chosen-${PLANNED}-9/ready.png`,
+  ]) {
+    const ran = declareReading(dir, FILTERS_ROW, how);
+    assert.equal(ran.status, EXIT.wrong, `${how}\n${said(ran)}`);
+    assert.match(ran.stderr, new RegExp(SHOTS), how);
+    assert.deepEqual(readdirSync(path.join(dir, WAITING_FOLDER)).sort(), before, how);
+  }
+});
 
 test("spec 0034, criterion 7: decide --chosen takes a reading of a row with pictures that names one of them", () => {
   const dir = sample();
@@ -1110,34 +1040,30 @@ test("spec 0034, criterion 7: decide --chosen takes a reading of a row with no p
 
 // ---- criterion 8 -----------------------------------------------------------------------------------
 
-test(
-  "spec 0034, criterion 8: the pack of a review lists the pictures of each row from a verdict the screen meets, with the role and the part of each",
-  { todo: "spec 0034, step 3: the review pack lists the pictures of the rows" },
-  (t) => {
-    if (!canDraw()) {
-      t.skip("the repository this plugin lives in has no build or browser installed");
-      return;
-    }
-    const made = reviewRepository({ planted: [] });
-    removals.push(made.remove);
-    const { dir } = made;
-    pictured(dir, { at: MAIN_AT });
-    const out = mkdtempSync(path.join(tmpdir(), "design-review-"));
-    removals.push(() => rmSync(out, { recursive: true, force: true }));
-    const called = node(REVIEW, "orders", "--target", dir, "--out", out, "--json");
-    if (/Executable doesn't exist|browserType\.launch/.test(called.stderr)) {
-      t.skip("the browser of this machine is not installed");
-      return;
-    }
-    assert.ok([EXIT.done, EXIT.work].includes(called.status), said(called));
-    const pack = JSON.parse(readFileSync(path.join(out, "review-pack.json"), "utf8"));
-    const [row] = picturesOf(pack, FILTERS_ROW);
-    assert.ok(row, JSON.stringify(pack).slice(0, 2000));
-    heldIn(dir, row.avoid, AVOID);
-    assert.ok(row.avoid.some((shot) => JSON.stringify(shot.part).includes(FILTER)));
-    heldIn(dir, row.follow, FOLLOW);
-  },
-);
+test("spec 0034, criterion 8: the pack of a review lists the pictures of each row from a verdict the screen meets, with the role and the part of each", (t) => {
+  if (!canDraw()) {
+    t.skip("the repository this plugin lives in has no build or browser installed");
+    return;
+  }
+  const made = reviewRepository({ planted: [] });
+  removals.push(made.remove);
+  const { dir } = made;
+  pictured(dir, { at: MAIN_AT });
+  const out = mkdtempSync(path.join(tmpdir(), "design-review-"));
+  removals.push(() => rmSync(out, { recursive: true, force: true }));
+  const called = node(REVIEW, "orders", "--target", dir, "--out", out, "--json");
+  if (/Executable doesn't exist|browserType\.launch/.test(called.stderr)) {
+    t.skip("the browser of this machine is not installed");
+    return;
+  }
+  assert.ok([EXIT.done, EXIT.work].includes(called.status), said(called));
+  const pack = JSON.parse(readFileSync(path.join(out, "review-pack.json"), "utf8"));
+  const [row] = picturesOf(pack, FILTERS_ROW);
+  assert.ok(row, JSON.stringify(pack).slice(0, 2000));
+  heldIn(dir, row.avoid, AVOID);
+  assert.ok(row.avoid.some((shot) => JSON.stringify(shot.part).includes(FILTER)));
+  heldIn(dir, row.follow, FOLLOW);
+});
 
 // ---- criterion 9 -----------------------------------------------------------------------------------
 

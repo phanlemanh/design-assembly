@@ -8,7 +8,7 @@
     "plugins/design-assembly/scripts/brief-readers.mjs": 1472,
     "plugins/design-assembly/scripts/bring-in.mjs": 1048,
     "plugins/design-assembly/scripts/capabilities.mjs": 879,
-    "plugins/design-assembly/scripts/decide.mjs": 2424,
+    "plugins/design-assembly/scripts/decide.mjs": 2390,
     "plugins/design-assembly/scripts/init.mjs": 951,
     "plugins/design-assembly/scripts/intake.mjs": 1177,
     "plugins/design-assembly/scripts/inventory.mjs": 920,

@@ -116,7 +116,10 @@ import { proposalAnswers, proposalLines, proposalsPart, proposeOf } from "./prop
 import { status } from "./status.mjs";
 import { TOOL_COPY, VERSION } from "./stamp.mjs";
 import { toolHome, toolPredates, upgradeFirst } from "./tool-knows.mjs";
-import { listLines, listsPart, markQuiet, READING, ruledBy, verdictsOf } from "./verdict.mjs";
+import { listLines, listsPart, markQuiet, READING, ruledBy } from "./verdict.mjs";
+import { listVerdicts } from "./verdict-record.mjs";
+import { picturesAtVerdict } from "./verdict-pictures.mjs";
+import { waitingShots } from "./kept-shots.mjs";
 
 // What this command says to a person keeps the codes of the plugin's limits with the machine.
 const finish = speaking(finishText);
@@ -179,6 +182,8 @@ export function readState(root) {
     askAgain,
     choicesAgain: choicesAskedAgain(root, askAgain),
     escapes: escapesToAccept(read(root, SLIPS_FILE), askAgain),
+    // The pictures kept for each list that waits for the owner's verdict (spec 0034).
+    shots: waitingShots(root, list?.chosen ?? []),
     // The rows whose answer was carried out into the blueprint (spec 0033).
     carried: carrying.carriedIds(root, rows),
   };
@@ -240,6 +245,7 @@ function sheetOf({
   choicesAgain = [],
   escapes = [],
   carried = new Set(),
+  shots = {},
 }) {
   const rowOf = (id) => rows.find((row) => String(row.id) === id);
   const questions = [];
@@ -427,7 +433,7 @@ function sheetOf({
     elsewhere,
     permissions,
     replaced,
-    ...listsPart(list?.chosen ?? []),
+    ...listsPart(list?.chosen ?? [], shots),
     ...proposalsPart(list?.proposals ?? []),
   };
 }
@@ -695,52 +701,8 @@ function recordQuestionsAndLists(root, state, answers, { by, on, only }) {
     { by, on, only },
   );
   if (onLists.length === 0) return { ...asked, verdicts: [] };
-  const predates = toolPredates(root, {
-    file: "waiting.mjs",
-    word: "CHOICE_VERDICTS",
-    part: "the owner's verdict on a list of what was chosen alone",
-    what: "list",
-  });
-  if (predates) throw new Error(`${predates}, then give the verdict again`);
-  const judged = verdictsOf(root, state, onLists, {
-    by,
-    on,
-    texts: { [LEDGER]: asked.files[LEDGER] ?? read(root, LEDGER) },
-    lineWidth: lineWidth(root),
-    render: renderJson,
-    // A tool copy older than the lane of proposals does not know the key `repeats` of a list.
-    marksRepeats: !toolPredates(root, {
-      file: "waiting.mjs",
-      word: "PROPOSAL_KEYS",
-      part: "a complaint repeated",
-      what: "list",
-    }),
-  });
-  const changes = { ...asked.changes };
-  for (const [file, said] of Object.entries(judged.changes)) {
-    changes[file] = [...(changes[file] ?? []), ...said];
-  }
-  const written = judged.judgments.map((row) => ({
-    id: row.id,
-    source: "ledger",
-    answer: "value",
-    said: STAMP.exec(row.note)[4],
-    by,
-    on,
-  }));
-  return {
-    files: { ...asked.files, ...judged.files },
-    changes,
-    after: {
-      ...asked.after,
-      answered: [...asked.after.answered, ...written],
-      ...listsPart(judged.lists),
-    },
-    moved: asked.moved,
-    again: asked.again,
-    carried: asked.carried,
-    verdicts: judged.moved,
-  };
+  const ledger = asked.files[LEDGER] ?? read(root, LEDGER);
+  return { ...asked, ...listVerdicts(root, state, onLists, { by, on, asked, ledger }) };
 }
 
 // The owner's word for a question of the table of colour roles, written into the blueprint the
@@ -2378,6 +2340,10 @@ function main(args) {
   }
   const recorded = recordCall(root, state, call, only);
   const written = writeFiles(root, recorded.files, dryRun);
+  // The pictures of the lists judged go where a row of the repository uses them (spec 0034).
+  const shots = picturesAtVerdict(root, recorded, dryRun);
+  written.push(...shots.lines);
+  Object.assign(recorded.changes, shots.changes);
   // The owner's word on a rule every screen follows reaches the rules page at once.
   const rules = (recorded.moved ?? []).some((item) =>
     (state.list?.rows ?? []).some(

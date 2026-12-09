@@ -1715,6 +1715,47 @@ row is of the structure ledger), whose note ends `kept: <what>`. The gate reads 
 reading with no words, a number outside the list or in both `changed` and `kept`, and `kept` with
 «nhận».
 
+**The pictures a verdict carries** (since 0.140.0, spec 0034). `review <screen> --keep-shots` keeps,
+for the newest list of the screen with no verdict that does not only declare the eyes (a list every
+choice of which is of kind `other` and rests on `decision:plug-<socket>`), the light pictures at the
+widest width the repository declares, one of each state the screen list reaches, as
+`<git-common-dir>/design-assembly/shots/<list id>/<state>.png`, the folder's `.png` files and
+`taken.json` written over on each run. `taken.json` holds `list`, `screen`, `width`, `commit` (null
+outside a commit), `clean` (whether the tree held no change not committed), `screen_file` (the file
+the screen list names for the screen's route, or null) and `hashes`: the sha256, in hex, of the
+bytes of the screen's file and of each file a choice names in `where` (the `where` without its
+`:LINE`), by its path, for the files there are. With `--json` the answer's `kept` names each picture
+as `<list id>/<state>.png`, or gives `problem`; a folder that cannot be written (or a repository not
+in git) ends the review with 1 and writes nothing more there; a screen with no such list is refused
+with 2 (`no-list`) before anything is drawn. Under each list that waits, the decision sheet prints
+one line: the folder, its pictures, the commit (twelve characters), and the files of `hashes` whose
+bytes differ today, or that it cannot tell where `hashes` has no hash of `screen_file`; or `no
+pictures:` and why (the list only declares the eyes, the repository is not in git, or none was
+kept). With `--json` the list carries it as `kept_pictures`.
+
+A row from a verdict uses, to avoid, the pictures of its own list, for the `what` of the choices
+marked `changed`; and, to follow, those of the first list of the same screen taken after that
+list's verdict, by the day of the verdict and on one day by the list's number, for the `what` of
+its choices marked `agreed`. A judgment of praise uses its own list's pictures, to follow, for what
+its note keeps. Once the verdicts of a call are written, decide copies into
+`design/shots/<list id>/` the `.png` files and `taken.json` of each list judged that a row now uses,
+from the shared folder; then it removes the shared folder of every list judged. A list judged with a
+row whose pictures are not there gets the note `no pictures in the shared folder, so its row goes in
+words alone` among the changes of its file. Of the lists rows used before the call, whose pictures
+are in `design/shots/`, those no row uses after it have their files deleted, each named as
+`deleted`. A dry run copies, clears and deletes nothing.
+
+The brief of a screen whose `family` is that of the screen of the row's list gives the row
+`pictures`, on its line of the rules slot and on its entry of `readings`: `{ "avoid": [{ "file",
+"part" }], "follow": [...] }`, each file of `design/shots/`; or, where none of the row's lists has
+pictures there, the words `no pictures: …`. A screen of another kind, or of none, gets no
+`pictures`. The text prints each picture under the row's line. The review pack gives the same rows
+as `rows_from_verdicts`, each with `row` (the judgment's id, or where a row of the structure ledger
+stands), `where`, `said`, `on` and `pictures`. `decide --chosen` refuses, with 2 and nothing
+written, a list with a `reading` of a row that has pictures for its screen when the reading's `what`
+names none of those files (`design/shots/<list id>/<state>.png`), or names one that is not the
+row's.
+
 Decide ends with `0` when no question waits, `1` while questions wait on the owner, and `2` on a
 wrong call, answers that cannot be taken, or a repository it cannot read.
 

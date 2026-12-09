@@ -5,6 +5,8 @@
 // list the base the branch left had already is not reused: the gate counts only this branch's.
 import { branchBase } from "../templates/tools/design-assembly/owner-calls.mjs";
 import { questionFile } from "../templates/tools/design-assembly/waiting.mjs";
+import { fromVerdicts } from "./brief-readers.mjs";
+import { holdReadings } from "./verdict-pictures.mjs";
 
 // Whether the file of a list was there already where the branch left the main one; false where
 // there is no base to compare with, as the gate then compares nothing either.
@@ -27,11 +29,15 @@ export function sameList(lists, row) {
 }
 
 // What the call writes: the new list, or nothing when the same list is there, and then the sheet
-// as it stands, and the answer names that list, kept.
+// as it stands, and the answer names that list, kept. A reading of a row with pictures that names
+// none of them is refused first, and nothing is written (spec 0034, mechanism 6).
 export function keptList(root, state, made, sheetOf) {
   // A list the owner gave a verdict on is history: the same choices declared again are a new list.
   const lists = (state.list?.chosen ?? []).filter((list) => list.verdict === undefined);
   const row = JSON.parse(made.content);
+  if (row.choices?.some((entry) => entry.kind === "reading")) {
+    holdReadings(root, row, fromVerdicts(root));
+  }
   const there = sameList(lists, row);
   const file = there === null ? null : questionFile(there.id);
   if (there === null || onBase(root, file))
