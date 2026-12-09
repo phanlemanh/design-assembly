@@ -575,7 +575,15 @@ test("the decision sheet, as text and as data, reads every other question exactl
     const was = run(script("decide.mjs", old), "--target", dir, ...args);
     // The codes of the limits are said by count since spec 0028; --limits names them, as 0.74.0 did.
     const now = decide(dir, ...args, "--limits");
-    assert.equal(now.stdout, was.stdout, args.join(" "));
+    // Since 0.138.0 (spec 0033) the line of refusals names no limit, which is closed, and says an
+    // answer no command carries out; every other line reads as 0.74.0 did.
+    const expected = was.stdout.replace(
+      "refused or given another answer, and no command changes anything for it yet (limit decide-records-a-refusal-and-changes-nothing): ",
+      "refused or given another answer no command carries out, and no command changes anything for it yet: ",
+    );
+    if (args.length === 0)
+      assert.notEqual(expected, was.stdout, "the old line of refusals is there");
+    assert.equal(now.stdout, expected, args.join(" "));
     assert.equal(now.status, was.status);
   }
 });
