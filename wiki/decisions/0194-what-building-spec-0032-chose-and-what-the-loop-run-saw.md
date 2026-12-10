@@ -16,8 +16,9 @@ sources:
   - plugins/design-assembly/references/limits.json
   - plugins/design-assembly/references/checks.md
   - "PR 323, 324, 326, 327 và 329: bước 2 đến 6 của đề bài 0032, plugin 0.134.0 tới 0.137.0"
-  - "bản sao ~/dev/inventory-plug-run của onehub-inventory (gốc 4682a2be, nhánh trial/plug-run, commit cuối b6c9042f), hồ sơ _acceptance/lich-su-nhap-tep/ của nó, và bản ghi của phiên đo ngày 2026-12-09; cả ba nằm ngoài kho này"
+  - "bản sao ~/dev/inventory-plug-run của onehub-inventory (gốc 4682a2be, nhánh trial/plug-run, commit được chấm b6c9042f, báo cáo chấm ở fb92956b), hồ sơ _acceptance/lich-su-nhap-tep/ của nó, bản ghi của phiên đo ngày 2026-12-09 và của phiên chấm ngày 2026-12-10; tất cả nằm ngoài kho này"
   - "chủ repo, 2026-12-10: «Để như hiện nay», đáp câu «Thêm vào references/contract.md các dòng tả hình của plugs, lời đáp plug_pairs của affected.mjs và lời đáp của lệnh soát màn, hay để hợp đồng như hiện nay?»"
+  - "chủ repo, 2026-12-10: «Khi S4 xong thì đóng mục 29.5»"
   - "chủ repo, 2026-12-09: «Dựng mục 29.5»; «Đồng ý», đáp câu về lượt đo trên bản sao của onehub-inventory với cặp màn «Lịch sử nhập tệp» và «Chi tiết một lần nhập»"
 ---
 
@@ -26,8 +27,9 @@ sources:
 ## Status
 
 Đã dựng bước 2 đến 6, 2026-12-09 (PR 323, 324, 326, 327, 329; plugin 0.134.0 tới 0.137.0). Bước 7, lượt đo của tiêu chí
-12, đã chạy ngày 2026-12-09 và có số cho bảy trên tám điều; điều thứ tám (tác tử của bước chấm có gọi được skill không)
-chờ bước chấm của vòng trên bản sao. **Mục 29.5 chưa đóng** cho tới khi điều ấy có số.
+12, chạy ngày 2026-12-09; bước chấm của vòng trên bản sao chạy ngày 2026-12-10 và cho điều cuối cùng. Tám điều đều đã
+ghi: bảy có số, một (người dựng chỉ sửa chữ) không đo được ở lượt này và vẫn là một dòng giới hạn đang mở. **Mục 29.5
+đóng ngày 2026-12-10.**
 
 Máy chọn lúc dựng rồi khai ở đây, chủ repo gạch được từng điều:
 
@@ -89,15 +91,24 @@ tiếp tục được tả ở `references/checks.md`, nơi lời đáp của l�
 Lượt đo cũng cho thấy: không cần việc nào phía kit, người dựng của vòng vẫn nhận câu của phích từ trang luật và tờ đề
 bài, gọi `design:ux-copy` ở cả hai vai, và khai ở danh sách của cả hai màn; cổng của repo đỏ cho tới khi có lời khai.
 
+Ở bước chấm thì khác: tác tử chấm giao diện của kit gọi được skill khi được bảo (một tác tử thử đã nạp
+`design:ux-copy`), nhưng 44 tác tử của lượt chấm không tự gọi lần nào, và `make check` của lượt chấm dừng ở một bài kiểm
+khác của kho trước khi tới bước của plugin.
+
 ## Consequences
 
-- **Mục 29.5 chờ một số đo.** Bước chấm của vòng trên bản sao chưa chạy. Khi nó chạy xong, trang lượt đo ghi điều thứ
-  tám, và kế hoạch ghi mục 29.5 xong.
+- **Mục 29.5 xong.** Mỗi tiêu chí của đề bài 0032 có một bài kiểm, hay với tiêu chí 12 là lượt đo đã ghi. Kế hoạch ghi
+  mục xong ngày 2026-12-10.
+- **Phích không chạy ở bước chấm của kit nếu kit không trao dòng phích.** Đó là việc 2 của trang đề nghị, và là việc
+  của kho kit. Công cụ thì đã đủ ở tác tử chấm giao diện.
+- **Vòng của kit trên bản sao ra REJECT ở vòng chấm 1** (năm eval đỏ) và dừng trước Cổng 2. Đó là chuyện của vòng ấy,
+  không phải của mục này; trang lượt đo ghi lại.
 - **Việc 2 của trang đề nghị cho kit chưa chạy được ở onehub-inventory** cho tới khi dòng giới hạn mới đóng: một tác tử
   mới chạy lệnh soát màn sẽ trao ảnh trang đăng nhập cho mắt.
   [Trang đề nghị](../../docs/proposal-delivery-loop-runs-chosen-plugs.md) đã nói điều này, và nói việc 1 có số đo.
-- **Hai điều chưa có số:** người dựng chỉ sửa chữ có nhận trang luật không (dòng giới hạn
-  `rules-page-misses-words-only-builder` nói rõ lượt đo không cho số), và giá của một tác tử mới chạy mắt.
+- **Ba điều chưa có số:** người dựng chỉ sửa chữ có nhận trang luật không (dòng giới hạn
+  `rules-page-misses-words-only-builder` nói rõ lượt đo không cho số); tác tử chấm có tự gọi skill khi đề của nó mang
+  dòng phích không; và giá của một tác tử mới chạy cả lệnh soát màn lẫn mắt.
 - Dòng giới hạn `review-run-on-no-real-product` giữ nguyên chữ: lượt này chạy trên một bản sao, không trên kho thật, và
   hướng của dòng ấy là lời chủ repo (quyết định 0157).
 - Tiêu chí 13 đã xong ở bước 5: `capability-design-review-eye-unheld` đã viết lại. Lượt đo khớp với lời ấy: cổng thấy có

@@ -1,14 +1,15 @@
 # Một phích đã chọn trong một vòng của kit: lượt đo của tiêu chí 12
 
-Một lượt, ngày 2026-12-09, từ 15:36 tới 19:41 (giờ máy). Đây là bước 7 của mục 29.5, tức tiêu chí 12 của
+Một lượt: vòng chạy ngày 2026-12-09, từ 15:36 tới 19:41 (giờ máy); bước chấm của vòng chạy ngày 2026-12-10, từ 04:50 tới
+07:45. Đây là bước 7 của mục 29.5, tức tiêu chí 12 của
 [đề bài 0032](../../wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md) đã sửa theo
 [quyết định 0193](../../wiki/decisions/0193-after-the-kit-read-the-proposal-spec-0032-is-amended.md). Lượt đo ghi số,
 không phán ngưỡng. Bản quyết định đi kèm:
 [0194](../../wiki/decisions/0194-what-building-spec-0032-chose-and-what-the-loop-run-saw.md).
 
-**Tám điều tiêu chí đòi ghi: bảy đã có số, một còn chờ.** Điều 7 (tác tử của bước chấm có gọi được skill không) chờ bước
-chấm của vòng (S4). Lúc viết trang này bước ấy chưa chạy: hồ sơ của vòng chỉ có tệp đầu vào của lượt chấm, chưa có báo cáo
-bằng chứng. Mục 29.5 vì thế chưa đóng.
+**Tám điều đều đã ghi: bảy có số, một không đo được ở lượt này.** Điều 5 (người dựng chỉ sửa chữ) không có số vì lượt
+này không có người dựng nào như vậy; chỗ hở ấy vẫn mở ở sổ giới hạn. Điều 7 (tác tử của bước chấm có gọi được skill không)
+được ghi sau khi bước chấm của vòng (S4) chạy xong ngày 2026-12-10.
 
 ## Cách làm
 
@@ -25,9 +26,10 @@ bằng chứng. Mục 29.5 vì thế chưa đóng.
 - **Đề giao.** Một lời gọi thẳng vòng của kit (`/feature-loop:feature-loop`), nêu hai màn: «Lịch sử nhập tệp» và «Chi tiết
   một lần nhập». Đề cố ý không nhắc `ux-copy`, để đo người dựng có tự nhận dòng phích từ kho không.
 - **Vòng đã đi tới đâu.** Qua Cổng 1 (`8c67bc93`), kế hoạch, dựng xong, lệnh kiểm `/verify` của kho xanh; commit cuối
-  `b6c9042f`, hồ sơ ở trạng thái `implemented`. Bước chấm (S4) và Cổng 2 chưa chạy.
-- **Số đọc từ đâu.** Git của bản sao, hồ sơ `_acceptance/lich-su-nhap-tep/` của vòng, và bản ghi của phiên đo (một tệp
-  bản ghi trên máy, không nằm trong kho nào).
+  `b6c9042f`, hồ sơ ở trạng thái `implemented`. Bước chấm (S4) chạy một vòng trên commit ấy, ở một phiên khác, và ra
+  REJECT (báo cáo ở commit `fb92956b` của bản sao). Cổng 2 chưa chạy.
+- **Số đọc từ đâu.** Git của bản sao, hồ sơ `_acceptance/lich-su-nhap-tep/` của vòng, bản ghi của phiên đo, và bản ghi
+  của phiên chấm cùng 44 tác tử của nó (các tệp bản ghi trên máy, không nằm trong kho nào).
 
 Người dựng của lượt này là phiên chính của vòng. Vòng mở ba tác tử con (một người phản biện, một người vẽ hình cho thẻ
 Cổng 1, một người soát mã); không tác tử con nào dựng màn.
@@ -42,7 +44,7 @@ Cổng 1, một người soát mã); không tác tử con nào dựng màn.
 | 4   | Lời khai trong danh sách                     | Có ở cả hai màn, dựa vào `decision:plug-content`                        |
 | 5   | Người dựng chỉ sửa chữ có nhận trang luật    | Chưa đo được: lượt này không có người dựng nào chỉ sửa chữ              |
 | 6   | Lệnh kiểm của vòng có chạy cổng của plugin   | Có: `/verify` chạy `make check`, và cổng từng đỏ rồi xanh trong vòng    |
-| 7   | Tác tử của bước chấm có gọi được skill không | **Chờ S4.** Đọc từ tệp của kit: chỉ một trong ba loại tác tử có công cụ |
+| 7   | Tác tử của bước chấm có gọi được skill không | Gọi được (một tác tử thử); trong lượt chấm, 0 trên 44 tác tử tự gọi     |
 | 8   | Một lượt soát tốn bao nhiêu token            | Lượt của mắt: 11 lần gọi mô hình, 9 713 token viết ra                   |
 
 ### 1. Người dựng nhận dòng phích
@@ -117,15 +119,30 @@ Cổng đã cắn trong vòng. Lúc 10:50Z `make design-assembly` đỏ với b�
 cả hai chưa khai `ux-copy` («the owner chose ux-copy at the content socket (decision:plug-content), and no list of this
 branch for the screen says it was used, or why not»). Sau lời khai lúc 12:16Z cổng xanh.
 
-Tệp đầu vào của lượt chấm cũng nêu `make check` trong ba bộ lệnh mà bước chấm sẽ chạy, nên cổng của plugin sẽ chạy lần
-nữa ở S4.
+**Ở bước chấm, cổng của plugin không chạy tới.** Tệp đầu vào của lượt chấm nêu `make check` trong ba bộ lệnh, và bước
+chấm có chạy nó trên `b6c9042f`. Lệnh đỏ và dừng ở bước `test` («make: \*\*\* [test] Error 1»: 4 tệp kiểm, 8 ca đỏ), nên
+bước `design-assembly` đứng sau không chạy. Các ca đỏ đọc được ở đuôi lời đáp là bài kiểm cổng chứng minh của chính kho
+(`tools/proof_gate/proof-gate.test.ts`): khối `PageState` của màn chi tiết thiếu một dòng nhập kho ở `design/intake.yaml`.
+
+Dòng xanh lúc 12:41Z và lần đỏ này không cùng một cây: sau dòng xanh, vòng còn bốn commit, và commit cuối (`b6c9042f`,
+13:38Z) đổi hồ sơ từ `approved` sang `implemented`. Trang này không chạy lại để chỉ ra commit nào làm bài kiểm ấy đỏ.
 
 ### 7. Tác tử của bước chấm gọi được skill
 
-**Chờ S4, chưa có số đo.** Điều đọc được từ tệp của kit 3.6.0 (đọc, không phải đo): trong ba loại tác tử chấm, hai loại
-chỉ có công cụ đọc tệp và chạy lệnh (`cham-doc`: Read, Grep, Glob; `cham-lenh`: thêm Bash). Loại thứ ba, `cham-ui`, chỉ
-bị cấm ba công cụ ghi, nên có công cụ gọi skill. Tác tử ấy có gọi được `design:ux-copy` trong một lượt chấm thật hay
-không thì phải chạy mới biết.
+Gọi được, với loại tác tử chấm giao diện. Trong lượt chấm thì không tác tử nào tự gọi.
+
+- **Lượt chấm.** Vòng 1 của S4 chạy từ 21:50Z ngày 09 tới 00:45Z ngày 10, có dừng giữa chừng để nhường máy cho một việc
+  khác. Nó mở 44 tác tử: 37 `cham-lenh`, 5 `cham-ui`, 2 `cham-doc`. Đếm trên bản ghi của từng tác tử: **không tác tử nào
+  gọi công cụ gọi skill.** Năm tác tử `cham-ui` chấm ba eval giao diện (E2, E6, E10); `design:ux-copy` có trong danh sách
+  skill của chúng, và chúng chỉ dùng Bash, Read cùng công cụ trả kết quả. Đề kit giao cho chúng không nhắc skill nào.
+- **Một tác tử thử.** Phiên chấm mở thêm một tác tử loại `cham-ui`, ngoài lượt chấm, lúc 00:18:31Z, chỉ để thử điều này.
+  Nó gọi `design:ux-copy` trên một câu của màn («Chưa có lần nạp tệp nào.»), và skill thật được nạp (đầu trang
+  «# /ux-copy»).
+- **Hai loại còn lại không được thử.** Theo tệp của kit 3.6.0, `cham-doc` (Read, Grep, Glob) và `cham-lenh` (thêm Bash)
+  không có công cụ gọi skill; `cham-ui` chỉ bị cấm ba công cụ ghi. Phần này là đọc, không phải đo.
+
+Tác tử chấm và tác tử thử đều mở ở thư mục của phiên chấm (bản checkout của design-assembly) và vào bản sao khi chạy
+lệnh. Lượt này không đo một tác tử mở thẳng trong bản sao.
 
 ### 8. Giá token của một lượt soát
 
@@ -144,7 +161,20 @@ không thì phải chạy mới biết.
 - Phần thuộc về lượt soát là token viết ra và token mới: chưa tới 10 nghìn token viết ra và 24 nghìn token mới cho mười
   ảnh của hai màn.
 - Giá của việc 2 ở trang đề nghị cho kit (một tác tử mới chạy lệnh soát màn rồi gọi mắt) **chưa được đo**: lượt này
-  không có tác tử nào như vậy.
+  không có tác tử nào như vậy. Bảng dưới cho hai số ở gần nó nhất.
+
+Số của bước chấm. Ba dòng đầu chép từ tờ dùng token của kit (`usage-report.md` trong hồ sơ của vòng); dòng cuối đếm từ
+bản ghi của tác tử thử:
+
+| Lượt                                             | Lần gọi | Token viết ra | Token mới ghi vào bộ đệm | Token đọc lại từ bộ đệm |
+| ------------------------------------------------ | ------- | ------------- | ------------------------ | ----------------------- |
+| Cả lượt chấm, 44 tác tử                          | 291     | 260 597       | 2 551 022                | 25 932 496              |
+| Năm tác tử chấm giao diện (E2, E6, E10)          | 26      | 13 317        | tờ của kit không tách    | 2 143 152               |
+| Một tác tử chấm giao diện (E2)                   | 4       | 2 598         | tờ của kit không tách    | 288 431                 |
+| Tác tử thử: mở mới, gọi `design:ux-copy` một câu | 2       | 615           | 100 235                  | 82 416                  |
+
+Tác tử thử không chạy lệnh soát màn và không nhìn ảnh nào. Số của nó là cỡ của việc mở một tác tử mới rồi nạp skill:
+khoảng 100 nghìn token mới ghi, trước khi có việc soát nào.
 
 ## Điều lượt đo cho thấy
 
@@ -156,16 +186,29 @@ không thì phải chạy mới biết.
 - **Phát hiện của mắt không vào kênh của plugin** khi ảnh không đến từ lệnh soát màn.
 - **Lời khai do người dựng tự viết.** Cổng thấy có lời khai; nó không thấy mắt đã nhìn ảnh nào. Đó là điều giới hạn
   `capability-design-review-eye-unheld` đã nói.
+- **Bước chấm của kit không tự gọi phích.** Tác tử chấm giao diện có công cụ và gọi được skill khi được bảo; không ai
+  bảo thì 44 tác tử của lượt chấm không gọi lần nào. Phích chỉ chạy ở bước chấm nếu kit trao dòng phích cho tác tử ấy.
+- **Bước chấm không phải chỗ cổng của plugin chắc chắn chạy.** `make check` của lượt chấm dừng ở một bài kiểm khác của
+  kho, trước bước của plugin.
 
 ## Điều lượt đo không cho thấy
 
 - Một lượt, một vòng, hai màn, một kho. Không số nào ở đây là một tỷ lệ.
-- Người dựng chỉ sửa chữ (điều 5) và tác tử chấm gọi skill (điều 7) chưa có số.
+- Người dựng chỉ sửa chữ (điều 5) chưa có số.
+- Tác tử chấm tự gọi skill khi đề của nó có dòng phích: chưa đo. Lượt thử chỉ cho thấy nó gọi được khi được bảo thẳng.
 - Giá của một tác tử mới chạy mắt chưa đo.
 - Dòng phích được viết tay vào sổ; đường đi qua câu hỏi của `plugs.mjs` không được đo.
 - Phiên có sẵn skill `design:ux-copy`. Phiên không có skill ấy thì không đo.
 
-## Việc còn lại của lượt đo
+## Vòng trên bản sao dừng ở đâu
 
-Chạy bước chấm (S4) của vòng trên bản sao, rồi ghi điều 7 vào trang này. Sau đó là Cổng 2 của chủ repo ở bản sao; ở đó
-một vế của eval E13 của vòng còn đỏ, chờ chủ repo quyết. Bản sao chờ chủ repo xoá.
+Lượt đo không còn việc gì. Vòng của kit trên bản sao thì chưa xong, và đó là việc của chủ repo ở bản sao:
+
+- Vòng 1 của bước chấm ra **REJECT**, năm eval đỏ: E4, E5, E9, E12 và E13.
+- E13 đỏ vì cổng chứng minh của kho (cùng điều làm `make check` đỏ ở trên).
+- E4, E5, E9, E12 là các nhóm ca trình duyệt có đăng nhập. Theo báo cáo, các ca đã chạy đều đạt, rồi bước dọn cuối báo
+  «the signed-in suite wrote into \_acceptance/» nên lệnh thoát khác 0 và các khổ còn lại bị bỏ qua. Phiên chấm đọc đó là
+  do các nhóm chạy cùng lúc với tác tử chụp ảnh; trang này không kiểm lại điều ấy.
+- Kit trả vòng về bước dựng. Cổng 2 chưa mở.
+
+Bản sao chờ chủ repo xoá.

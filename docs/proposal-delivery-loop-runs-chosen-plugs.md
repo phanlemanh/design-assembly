@@ -1,7 +1,7 @@
 # Đề nghị gửi delivery-loop: vòng chạy phích ngoài mà chủ repo đã chọn
 
 Ngày 2026-12-08, **bản hai**; sửa ngày 2026-12-09 khi phần của plugin đã dựng (mục 29.5, plugin 0.137.0), và ngày
-2026-12-10 khi lượt đo của tiêu chí 12 có số cho bảy trên tám điều (điều về tác tử chấm còn chờ bước chấm của vòng). Trang này dành cho phiên làm việc của kho **delivery-loop** (kit nghiệm thu). Nó là tiêu
+2026-12-10 khi lượt đo của tiêu chí 12 đã ghi đủ tám điều, kể cả điều về tác tử chấm sau khi bước chấm của vòng chạy. Trang này dành cho phiên làm việc của kho **delivery-loop** (kit nghiệm thu). Nó là tiêu
 chí 11 của [đề bài 0032](../wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md), viết sớm hơn kế hoạch theo lời chủ repo:
 «Viết trang đề nghị cho kit ngay bây giờ».
 
@@ -247,9 +247,9 @@ Bản một của trang này gợi ý tiền lệ đầu; bản hai không gợi
 3. Lượt đo của tiêu chí 12, ở kho này, trên một bản sao của onehub-inventory có chọn `ux-copy` ở ổ chữ. Nó ghi: người
    dựng của vòng có nhận dòng phích không (kể cả người dựng chỉ sửa chữ), mắt có chạy không, phát hiện đi đâu, lệnh kiểm
    mà vòng chạy có chạy cổng của plugin không, tác tử của bước chấm có gọi được skill không, và một lượt soát tốn bao
-   nhiêu token. Đã chạy ngày 2026-12-09 và có số cho bảy điều
-   ([trang lượt đo](trials/item-29-5-a-chosen-plug-in-the-loop.md)); điều về tác tử của bước chấm chờ bước chấm của
-   vòng, và người dựng chỉ sửa chữ chưa đo được.
+   nhiêu token. Đã chạy ngày 2026-12-09, và bước chấm của vòng chạy ngày 2026-12-10
+   ([trang lượt đo](trials/item-29-5-a-chosen-plug-in-the-loop.md)). Mọi điều đã ghi; riêng người dựng chỉ sửa chữ
+   không đo được ở lượt này.
 4. Chủ repo quyết ở kho của kit: nhận việc 2 và 3 không, mắt đã chọn mà không nhìn thì có chặn không, và việc 1 có cần
    không. Kit chép lời đáp thật làm mẫu thử rồi dựng.
 
@@ -300,8 +300,11 @@ sửa, việc 1 chưa nhận.
   từ plugin 0.135.0.
 - Ba điều phiên của kit chưa kiểm, sau lượt đo của tiêu chí 12:
   - lệnh kiểm của onehub-inventory có chạy cổng của plugin: **có**. `/verify` của kho chạy `make check`, có bước
-    `design-assembly`; tệp đầu vào của lượt chấm cũng nêu `make check`;
-  - tác tử của bước chấm có gọi được skill: **chưa đo**, chờ bước chấm của vòng. Đọc từ tệp của kit 3.6.0: trong ba loại
-    tác tử chấm, chỉ `cham-ui` có công cụ gọi skill;
+    `design-assembly`. Ở bước chấm thì **không chạy tới**: `make check` của lượt chấm đỏ ở một bài kiểm khác của kho và
+    dừng trước bước của plugin;
+  - tác tử của bước chấm có gọi được skill: **gọi được, với `cham-ui`**. Một tác tử `cham-ui` mở riêng để thử đã nạp
+    `design:ux-copy`. Trong lượt chấm thật (44 tác tử: 37 `cham-lenh`, 5 `cham-ui`, 2 `cham-doc`) không tác tử nào tự
+    gọi skill, vì đề của chúng không nhắc. Hai loại kia không được thử; theo tệp của kit 3.6.0 chúng không có công cụ ấy;
   - giá token của một lượt soát: mắt chạy trong phiên của người dựng, 11 lần gọi mô hình, 9 713 token viết ra và 24 440
-    token mới cho mười ảnh của hai màn. Giá của một tác tử mới như việc 2 đề nghị **chưa đo**.
+    token mới cho mười ảnh của hai màn. Mở một tác tử `cham-ui` mới rồi nạp skill, chưa soát gì: 2 lần gọi, 615 token
+    viết ra, khoảng 100 nghìn token mới. Giá của một tác tử mới chạy cả lệnh soát màn như việc 2 đề nghị **chưa đo**.

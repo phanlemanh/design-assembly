@@ -1447,9 +1447,9 @@
         },
         {
           "id": "29.5",
-          "state": "doing",
+          "state": "done",
           "what": "Dựng đề bài 0032 (phích đã chọn chạy trong vòng), bước 2 đến 7: vai của phích ở mỗi ổ, lệnh soát màn trao ảnh cho mọi mắt đã chọn, lời khai của lượt soát và phép kiểm của cổng, phần phích của lệnh đọc màn, trang đề nghị cho delivery-loop, lượt đo có vòng. Bắt đầu được sau mục 29.1, không chờ mục 29.2 đến 29.4",
-          "ref": "Đề bài wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-07: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?» (câu 2a)."
+          "ref": "Đề bài wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-07: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?» (câu 2a). Xong ngày 2026-12-10, theo lời chủ repo «Khi S4 xong thì đóng mục 29.5»: bước 2 đến 6 đã gộp (PR 323, 324, 326, 327, 329; plugin 0.134.0 tới 0.137.0), tiêu chí 1 đến 11, 13 và 14 được giữ như mục Test plan của đề bài nói, bởi các bài kiểm và phép kiểm đã gộp cùng các PR ấy; tiêu chí 12 là lượt đo đã ghi ở docs/trials/item-29-5-a-chosen-plug-in-the-loop.md, tám điều: bảy có số, một (người dựng chỉ sửa chữ) không đo được ở lượt này và vẫn mở ở sổ giới hạn (rules-page-misses-words-only-builder). Bước chấm của vòng trên bản sao chạy ngày 2026-12-10: 44 tác tử chấm, không tác tử nào tự gọi skill; một tác tử chấm giao diện mở riêng để thử thì nạp được design:ux-copy. Chủ repo ngày 2026-12-10: «Để như hiện nay», references/contract.md không thêm dòng nào. Quyết định 0194."
         }
       ]
     },
