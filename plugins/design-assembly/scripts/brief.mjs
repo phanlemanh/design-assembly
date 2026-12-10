@@ -245,6 +245,15 @@ export function brief(target, id, { catalogue, waiting } = {}) {
   const places = found.places.map((place) => placeChosen(target, id, place));
   const [own] = facts.ledger_rows;
   const readings = readingsOf(target, id, data.layout ?? [], pictured);
+  // Every picture the rows name to open, each once: the picture trial of item 29.4 saw a builder
+  // open two of three when they lay apart under their rows, and name the third in its readings.
+  const toOpen = [
+    ...new Set(
+      pictured.flatMap(({ pictures }) =>
+        typeof pictures === "object" ? (pictures.open ?? []) : [],
+      ),
+    ),
+  ];
   const listed = (state, more) =>
     slots
       .filter((slot) => slot.state === state)
@@ -289,6 +298,7 @@ export function brief(target, id, { catalogue, waiting } = {}) {
     // The rows the owner's verdicts wrote that this screen follows, each with its reading to
     // declare: only where there is one.
     ...(readings.length > 0 ? { readings } : {}),
+    ...(toOpen.length > 0 ? { pictures_to_open: toOpen } : {}),
     slots,
     asked: listed("asked", ({ asked }) => ({ asked })),
     // An open slot gives its question with the call that asks it, where it waits on the owner; the
@@ -506,6 +516,11 @@ export function report(result) {
   return [
     `screen brief: ${screen.id} (${screen.route ?? "no route"}), ${built ? "built" : "declared ahead, not built yet"}${result.foundation?.laid === false ? `; no foundation laid yet, so no template to build on: ${result.foundation.command} lays it` : ""}`,
     `  ${summary.settled} of ${plural(slots.length, "slot", "slots")} settled, ${summary.asked} asked, ${summary.open} open${waiting}${mine}${against}`,
+    ...(result.pictures_to_open
+      ? [
+          `  before you build, open each of these ${plural(result.pictures_to_open.length, "picture", "pictures")} the owner's verdicts carry (a Read of each file; a reading names only pictures you opened): ${result.pictures_to_open.join(", ")}`,
+        ]
+      : []),
     branchLine(result.branch),
     "",
     ...slots.flatMap(slotLines),
