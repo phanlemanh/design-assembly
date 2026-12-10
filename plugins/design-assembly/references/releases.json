@@ -939,6 +939,13 @@
       "scripts": "0da1ebe1eb19a10257210f34c05fa54b34e0d224",
       "tool": "9e5c82443e947b4c35c2157a88489859a3d7613a",
       "note": "Item 29.4, the picture trial of spec 0034 (docs/trials/stage-29-4-picture-trial.md): a row's pictures on the brief now carry `open`, the picture of each list's screen as it opens, to avoid and to follow alike, and the text prints them after «open before you build:». In the trial the builder, handed every state of each list in the order of their names, opened the picture to follow and none to avoid. The skill brief says to open every picture `open` names."
+    },
+    {
+      "version": "0.140.2",
+      "templates": "0f89eedbc4154f40102c89ef06c50a1388b6f902",
+      "scripts": "7af8d367ba637e6dc9c43a2b72350c2ffa5f921e",
+      "tool": "9e5c82443e947b4c35c2157a88489859a3d7613a",
+      "note": "Item 29.4, the picture trial of spec 0034, second fix: the brief gathers every picture the rows name to open, each once, into `pictures_to_open`, and prints them at its head. In the second build of the trial the builder opened two of the three pictures (two it had found on its own before reading the brief) and named the third in two of its readings without opening it. The skill brief says a picture opened before reading the brief counts, and a reading names only pictures the builder opened."
     }
   ]
 }

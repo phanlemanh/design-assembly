@@ -1765,7 +1765,8 @@ of every list the row uses, to avoid and to follow alike, as its screen opens: t
 state of that screen's row in the ledger of screens (`ready` where the row names none), or the
 list's first picture where that state has none. A screen of another kind, or of none, gets no
 `pictures`. The text prints `open before you build:` and those files, then each picture, under the
-row's line. The review pack gives the same rows
+row's line. The brief also gathers every file of every row's `open`, each once, into the top-level
+`pictures_to_open`, and the text prints them on its third line, after the count of slots. The review pack gives the same rows
 as `rows_from_verdicts`, each with `row` (the judgment's id, or where a row of the structure ledger
 stands), `where`, `said`, `on` and `pictures`. `decide --chosen` refuses, with 2 and nothing
 written, a list with a `reading` of a row that has pictures for its screen when the reading's `what`

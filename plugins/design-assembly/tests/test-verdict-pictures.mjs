@@ -998,6 +998,17 @@ test("spec 0034, criterion 6: a row's pictures name, in `open`, the picture of e
     printed.stdout.includes(`open before you build: ${opening(AVOID)}, ${opening(FOLLOW)}`),
     printed.stdout,
   );
+  // The second build of the trial opened two of the three and named the third in its readings:
+  // the brief gathers them, each once, at its head.
+  const every = [opening(AVOID), opening(FOLLOW), opening(LONE)].sort();
+  assert.deepEqual(
+    [...brief.pictures_to_open].sort(),
+    every,
+    JSON.stringify(brief.pictures_to_open),
+  );
+  const head = printed.stdout.split("\n").slice(0, 3).join("\n");
+  assert.match(head, /open each of these 3 pictures/, head);
+  for (const file of every) assert.ok(head.includes(file), head);
 });
 
 test("spec 0034, criterion 6: a screen of another kind, or of none, gets the owner's words of a row from a verdict and no pictures", () => {
