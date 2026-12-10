@@ -1407,7 +1407,7 @@
     {
       "id": 29,
       "name": "Tuân thủ và gu",
-      "state": "current",
+      "state": "done",
       "serves": ["G3", "G4"],
       "parallel": [],
       "done_when": [
@@ -1451,12 +1451,16 @@
           "what": "Dựng đề bài 0032 (phích đã chọn chạy trong vòng), bước 2 đến 7: vai của phích ở mỗi ổ, lệnh soát màn trao ảnh cho mọi mắt đã chọn, lời khai của lượt soát và phép kiểm của cổng, phần phích của lệnh đọc màn, trang đề nghị cho delivery-loop, lượt đo có vòng. Bắt đầu được sau mục 29.1, không chờ mục 29.2 đến 29.4",
           "ref": "Đề bài wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-07: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?» (câu 2a). Xong ngày 2026-12-10, theo lời chủ repo «Khi S4 xong thì đóng mục 29.5»: bước 2 đến 6 đã gộp (PR 323, 324, 326, 327, 329; plugin 0.134.0 tới 0.137.0), tiêu chí 1 đến 11, 13 và 14 được giữ như mục Test plan của đề bài nói, bởi các bài kiểm và phép kiểm đã gộp cùng các PR ấy; tiêu chí 12 là lượt đo đã ghi ở docs/trials/item-29-5-a-chosen-plug-in-the-loop.md, tám điều: bảy có số, một (người dựng chỉ sửa chữ) không đo được ở lượt này và vẫn mở ở sổ giới hạn (rules-page-misses-words-only-builder). Bước chấm của vòng trên bản sao chạy ngày 2026-12-10: 44 tác tử chấm, không tác tử nào tự gọi skill; một tác tử chấm giao diện mở riêng để thử thì nạp được design:ux-copy. Chủ repo ngày 2026-12-10: «Để như hiện nay», references/contract.md không thêm dòng nào. Quyết định 0194."
         }
-      ]
+      ],
+      "closed": {
+        "on": "2026-12-10",
+        "evidence": "Chủ repo ngày 2026-12-10: «Gộp và Đóng giai đoạn 29». Năm mục, 29.1 đến 29.5; plugin 0.140.2 ở a9512e9 (PR 340), mục 29.4 ghi xong ở 7ee1d22 (PR 341). Các lệnh dưới đây chạy lại ở 7ee1d22. Dòng một: lệnh thứ hai ở mục «Kết quả» của docs/trials/stage-29-1-deviations.md in «60 ô có số, 330 điều lệch; mọi ô bằng số dòng của tờ», và python3 -I -c 'import json,collections as C;d=json.load(open(\"docs/trials/stage-29-1-deviations.json\"));c=C.Counter(r[\"class\"] for r in d[\"rows\"]);print(dict(c), sum(c.values()))' in {'no-row': 287, 'read-chose-otherwise': 6, 'not-reached': 37} 330: mọi điều lệch ở một trong ba loại, không dòng nào «không xếp được». Dòng hai: chủ repo duyệt đề bài 0033 và 0034 ngày 2026-12-09 (lời ở ref của mục 29.2 và 29.3; PR 322 và 330); git log --first-parent --reverse origin/main cho thấy bài kiểm đỏ gộp trước mã: PR 331 trước 332 đến 334 (đề bài 0033), PR 335 trước 336, 339 và 340 (đề bài 0034); node --test --test-reporter=spec chạy trên các tệp mà PR 331 thêm (test-answered-rows-kept, test-answers-carried-out, test-owner-calls) ra 47 bài xanh, 0 đỏ, 0 todo, và trên test-verdict-pictures, test-verdict-rows, test-kept-pictures ra 59 bài xanh, 0 đỏ, 0 todo. Bước 4 của đề bài 0034, lượt thử hình, đạt yếu (docs/trials/stage-29-4-picture-trial.md). Dòng ba: đề bài 0032 đóng ở mục 29.5 (PR 337, quyết định 0194); node --test --test-reporter=spec trên sáu tệp mà PR 323 thêm (test-affected, test-builder-reach, test-choose-and-declare, test-plugs, test-review, test-screen-facts) ra 138 bài xanh, 0 đỏ, 0 todo; tiêu chí 12 là lượt đo ở docs/trials/item-29-5-a-chosen-plug-in-the-loop.md, một điều không đo được và vẫn là dòng giới hạn mở (rules-page-misses-words-only-builder). make check xanh trên nhánh của PR 340 (2603 bài của plugin). Còn mở khi đóng: hình chưa chứng được hơn chữ; hai điều của lượt thử hình ở mục gác lại (giai đoạn 30 và 31); ba phần của mục 28.3 ở mục gác lại của giai đoạn 30. Giai đoạn được chứng bằng bài kiểm và hai lượt thử trên bản sao, chưa đo lại trên sáu ca; lượt đo đầy đủ ở giai đoạn 31."
+      }
     },
     {
       "id": 30,
       "name": "Ngừng báo sai",
-      "state": "next",
+      "state": "current",
       "serves": ["G3"],
       "parallel": [],
       "done_when": [
@@ -1886,6 +1890,20 @@
       "stage": 30,
       "why_not_now": "Máy đánh giá rồi khai, chủ repo gạch được: ba dòng này không thuộc loại «kho làm khác lời chủ repo mà không tờ nào của chủ repo nói», không cần đổi hợp đồng, và cả ba đã thu hẹp ở plugin 0.131.0 đến 0.133.0; máy chưa đọc lại bốn lượt đo giai đoạn 26 để tìm phần còn lại, nên «chưa thấy ở ca đã đo» là đánh giá, không phải điều đã kiểm. Chủ repo ngày 2026-12-08: «Theo khuyến nghị», đáp câu «Chuyển sáu dòng còn mở sang giai đoạn 29 và 30 như khuyến nghị?». Lọc cùng mục 30.2 bằng phép thử của N3. Mở lại khi một lượt đo thấy người dựng dựng trên một ô mà lời bác không chữ đã lấp, khi một câu gửi chủ repo nằm ở PR hay docs/ làm một việc đi tiếp trên điều chưa ai đáp, hay khi một người dựng xoá ghi chú «chưa ai xác nhận» để một dòng thôi chờ.",
       "group": "small"
+    },
+    {
+      "on": "2026-12-10",
+      "what": "decide --chosen nhận một cách đọc nêu ảnh của dòng mà không đối chiếu với các lần người dựng đã mở ảnh. Ở lượt thử hình của mục 29.4, lần dựng 2, người dựng nêu chosen-orders-2/ready.png và chosen-orders-3/filtered.png mà chưa mở ảnh nào trong hai ảnh ấy; tờ quyết vẫn nhận (docs/trials/stage-29-4-picture-trial.md, mục «Điều kiện trước khi hỏi»).",
+      "stage": 30,
+      "why_not_now": "Bản 0.140.2 đã đưa mọi ảnh cần mở lên đầu tờ đề bài, và lần dựng 3 mở đủ trước khi sửa tệp nào. Kiểm lần mở cần đọc bản ghi phiên của người dựng, mà plugin hôm nay không đọc. Mở lại khi một lượt đo thấy lại cách đọc nêu ảnh chưa mở sau bản 0.140.2, hay khi giai đoạn 30 sửa một chỗ báo sai cùng loại.",
+      "group": "screen-build"
+    },
+    {
+      "on": "2026-12-10",
+      "what": "Một ảnh «theo» thắng một luật chữ của sổ: ở lượt thử hình của mục 29.4, nhánh hình bỏ ô tìm mà design/patterns/list.md đòi ở mọi danh sách, theo ảnh của danh sách 3; nhánh chữ giữ ô tìm. Chủ repo nhận cả hai, không chê.",
+      "stage": 31,
+      "why_not_now": "Một lượt, một màn, và lượt chấm không kín hẳn; chủ repo không chê, nên chưa có lời nào nói luật hay ảnh phải thắng. Mở lại khi lượt đo của giai đoạn 31 thấy lại một bản dựng theo hình đi khác một luật chữ của sổ, hay khi chủ repo chê một chỗ như thế.",
+      "group": "screen-build"
     }
   ]
 }
