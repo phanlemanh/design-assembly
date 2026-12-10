@@ -27,7 +27,7 @@ này không có người dựng nào như vậy; chỗ hở ấy vẫn mở ở 
   một lần nhập». Đề cố ý không nhắc `ux-copy`, để đo người dựng có tự nhận dòng phích từ kho không.
 - **Vòng đã đi tới đâu.** Qua Cổng 1 (`8c67bc93`), kế hoạch, dựng xong, lệnh kiểm `/verify` của kho xanh; commit cuối
   `b6c9042f`, hồ sơ ở trạng thái `implemented`. Bước chấm (S4) chạy một vòng trên commit ấy, ở một phiên khác, và ra
-  REJECT (báo cáo ở commit `fb92956b` của bản sao). Cổng 2 chưa chạy.
+  REJECT (báo cáo ở commit `fb92956b` của bản sao). Thẻ của Cổng 2 đã dựng (`1536d5cc`); chủ repo chưa quyết ở đó.
 - **Số đọc từ đâu.** Git của bản sao, hồ sơ `_acceptance/lich-su-nhap-tep/` của vòng, bản ghi của phiên đo, và bản ghi
   của phiên chấm cùng 44 tác tử của nó (các tệp bản ghi trên máy, không nằm trong kho nào).
 
@@ -132,8 +132,9 @@ Dòng xanh lúc 12:41Z và lần đỏ này không cùng một cây: sau dòng x
 Gọi được, với loại tác tử chấm giao diện. Trong lượt chấm thì không tác tử nào tự gọi.
 
 - **Lượt chấm.** Vòng 1 của S4 chạy từ 21:50Z ngày 09 tới 00:45Z ngày 10, có dừng giữa chừng để nhường máy cho một việc
-  khác. Nó mở 44 tác tử: 37 `cham-lenh`, 5 `cham-ui`, 2 `cham-doc`. Đếm trên bản ghi của từng tác tử: **không tác tử nào
-  gọi công cụ gọi skill.** Năm tác tử `cham-ui` chấm ba eval giao diện (E2, E6, E10); `design:ux-copy` có trong danh sách
+  khác. Nó mở 44 tác tử: 37 `cham-lenh`, 5 `cham-ui`, 2 `cham-doc`. Con số ấy gồm cả các tác tử chạy trước lúc dừng và
+  các tác tử chạy lại sau khi nối, nên một lượt chấm không bị dừng sẽ ít hơn. Đếm trên bản ghi của từng tác tử: **không
+  tác tử nào gọi công cụ gọi skill.** Năm tác tử `cham-ui` chấm ba eval giao diện (E2, E6, E10); `design:ux-copy` có trong danh sách
   skill của chúng, và chúng chỉ dùng Bash, Read cùng công cụ trả kết quả. Đề kit giao cho chúng không nhắc skill nào.
 - **Một tác tử thử.** Phiên chấm mở thêm một tác tử loại `cham-ui`, ngoài lượt chấm, lúc 00:18:31Z, chỉ để thử điều này.
   Nó gọi `design:ux-copy` trên một câu của màn («Chưa có lần nạp tệp nào.»), và skill thật được nạp (đầu trang
@@ -168,7 +169,7 @@ bản ghi của tác tử thử:
 
 | Lượt                                             | Lần gọi | Token viết ra | Token mới ghi vào bộ đệm | Token đọc lại từ bộ đệm |
 | ------------------------------------------------ | ------- | ------------- | ------------------------ | ----------------------- |
-| Cả lượt chấm, 44 tác tử                          | 291     | 260 597       | 2 551 022                | 25 932 496              |
+| Cả lượt chấm, 44 tác tử, gồm phần chạy lại       | 291     | 260 597       | 2 551 022                | 25 932 496              |
 | Năm tác tử chấm giao diện (E2, E6, E10)          | 26      | 13 317        | tờ của kit không tách    | 2 143 152               |
 | Một tác tử chấm giao diện (E2)                   | 4       | 2 598         | tờ của kit không tách    | 288 431                 |
 | Tác tử thử: mở mới, gọi `design:ux-copy` một câu | 2       | 615           | 100 235                  | 82 416                  |
@@ -209,6 +210,6 @@ Lượt đo không còn việc gì. Vòng của kit trên bản sao thì chưa x
 - E4, E5, E9, E12 là các nhóm ca trình duyệt có đăng nhập. Theo báo cáo, các ca đã chạy đều đạt, rồi bước dọn cuối báo
   «the signed-in suite wrote into \_acceptance/» nên lệnh thoát khác 0 và các khổ còn lại bị bỏ qua. Phiên chấm đọc đó là
   do các nhóm chạy cùng lúc với tác tử chụp ảnh; trang này không kiểm lại điều ấy.
-- Kit trả vòng về bước dựng. Cổng 2 chưa mở.
+- Phiên chấm đã dựng thẻ của Cổng 2 (commit `1536d5cc` của bản sao). Chủ repo chưa quyết ở cổng ấy.
 
 Bản sao chờ chủ repo xoá.

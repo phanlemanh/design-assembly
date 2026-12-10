@@ -101,7 +101,7 @@ khác của kho trước khi tới bước của plugin.
   mục xong ngày 2026-12-10.
 - **Phích không chạy ở bước chấm của kit nếu kit không trao dòng phích.** Đó là việc 2 của trang đề nghị, và là việc
   của kho kit. Công cụ thì đã đủ ở tác tử chấm giao diện.
-- **Vòng của kit trên bản sao ra REJECT ở vòng chấm 1** (năm eval đỏ) và dừng trước Cổng 2. Đó là chuyện của vòng ấy,
+- **Vòng của kit trên bản sao ra REJECT ở vòng chấm 1** (năm eval đỏ) và chờ chủ repo ở Cổng 2. Đó là chuyện của vòng ấy,
   không phải của mục này; trang lượt đo ghi lại.
 - **Việc 2 của trang đề nghị cho kit chưa chạy được ở onehub-inventory** cho tới khi dòng giới hạn mới đóng: một tác tử
   mới chạy lệnh soát màn sẽ trao ảnh trang đăng nhập cho mắt.
