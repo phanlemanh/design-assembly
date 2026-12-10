@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -24,7 +25,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { EXIT } from "../scripts/command.mjs";
-import { keepShots, sharedShots } from "../scripts/kept-shots.mjs";
+import { keepShots, keptLines, listMark, sharedShots } from "../scripts/kept-shots.mjs";
 import { WAITING_FOLDER } from "../templates/tools/design-assembly/waiting.mjs";
 import { briefRepository, BUILT, git, PLANNED } from "./helpers/brief-repo.mjs";
 
@@ -161,4 +162,124 @@ test("spec 0034: a reading for a screen of another kind than the screen judged n
   const same = decide(dir, "--chosen", "--screen", BUILT, "--choice", stated, "--json");
   assert.equal(same.status, EXIT.wrong, said(same));
   assert.match(same.stderr, new RegExp(`${SHOTS}/${list}/ready.png`));
+});
+
+test("spec 0034: a shared folder kept for another list with the same id is neither copied nor emptied at the verdict, and the sheet and decide say so", () => {
+  const dir = sample();
+  const list = declare(dir, BUILT, choice("components", FILTER));
+  const folder = plant(dir, list);
+  // Another worktree of the copy numbered its own list the same and kept its pictures here.
+  const theirs = { list, list_mark: "0".repeat(64) };
+  writeFileSync(path.join(folder, "taken.json"), `${JSON.stringify(theirs)}\n`);
+  const sheet = decide(dir);
+  assert.notEqual(sheet.status, EXIT.wrong, sheet.stderr);
+  const lines = sheet.stdout.split("\n");
+  const at = lines.findIndex((line) => line.startsWith(`  ${list}, the screen`));
+  assert.notEqual(at, -1, sheet.stdout);
+  assert.match(lines[at + 1], /no pictures: .*another list with the id/);
+  const file = answers(`${list} chưa nhận: ${WORDS}`, `${list} reading ${reading}`);
+  const judged = decide(dir, "--answers", file, "--by", "Owner", "--on", "2026-12-01");
+  assert.notEqual(judged.status, EXIT.wrong, said(judged));
+  assert.equal(existsSync(path.join(dir, SHOTS, list)), false);
+  assert.deepEqual(readdirSync(folder).sort(), ["ready.png", "taken.json"]);
+  assert.deepEqual(JSON.parse(readFileSync(path.join(folder, "taken.json"), "utf8")), theirs);
+  assert.match(said(judged), new RegExp(`${list}: [^\\n]*another list with the same id`));
+});
+
+test("spec 0034: keeping the pictures marks the list, names a state the review drew no picture of, hashes no file outside the repository, and leaves the pictures kept before where the folder cannot be written", () => {
+  const dir = sample();
+  const list = {
+    id: "chosen-orders-1",
+    item: "chosen:orders",
+    chosen_on: "2026-12-01",
+    choices: [{ kind: "components", what: FILTER, where: "../outside.txt:1", basis: "none" }],
+  };
+  writeFileSync(path.join(path.dirname(dir), "outside.txt"), "not the repository's\n");
+  removals.push(() => rmSync(path.join(path.dirname(dir), "outside.txt"), { force: true }));
+  const call = (bytes) =>
+    keepShots(dir, {
+      list,
+      screen: { id: "orders", file: null },
+      widths: [320, 1280],
+      shots: [
+        { state: "ready", width: 1280, theme: "light", file: "shots/ready.png" },
+        { state: "empty", width: 1280, theme: "light", file: "shots/empty.png" },
+      ],
+      pictures: [{ file: "shots/ready.png", bytes }],
+    });
+  const first = call(Buffer.concat([PNG, Buffer.from("first")]));
+  assert.equal(first.problem, undefined, first.problem);
+  assert.deepEqual(first.files, ["chosen-orders-1/ready.png"]);
+  assert.deepEqual(first.missing, ["empty"]);
+  assert.match(keptLines(first).join("\n"), /no picture kept of empty/);
+  assert.equal(first.taken.list_mark, listMark(list));
+  assert.deepEqual(first.taken.hashes, {});
+  const folder = kept(dir, list.id);
+  const shots = path.dirname(folder);
+  chmodSync(shots, 0o555);
+  let second;
+  try {
+    second = call(Buffer.concat([PNG, Buffer.from("second")]));
+  } finally {
+    chmodSync(shots, 0o755);
+  }
+  assert.match(second.problem ?? "", /cannot be written/);
+  assert.deepEqual(readdirSync(folder).sort(), ["ready.png", "taken.json"]);
+  assert.ok(
+    readFileSync(path.join(folder, "ready.png")).equals(Buffer.concat([PNG, Buffer.from("first")])),
+  );
+  assert.deepEqual(readdirSync(shots), [list.id]);
+});
+
+test("spec 0034: at the verdict a picture of design/shots/ the kept pictures no longer hold is taken out, and decide names it", () => {
+  const dir = sample();
+  const list = declare(dir, BUILT, choice("components", FILTER));
+  plant(dir, list);
+  mkdirSync(path.join(dir, SHOTS, list), { recursive: true });
+  writeFileSync(path.join(dir, SHOTS, list, "gone.png"), PNG);
+  const file = answers(`${list} chưa nhận: ${WORDS}`, `${list} reading ${reading}`);
+  const judged = decide(dir, "--answers", file, "--by", "Owner", "--on", "2026-12-01");
+  assert.notEqual(judged.status, EXIT.wrong, said(judged));
+  assert.deepEqual(readdirSync(path.join(dir, SHOTS, list)).sort(), ["ready.png", "taken.json"]);
+  assert.ok(said(judged).includes(`${SHOTS}/${list}/gone.png`), said(judged));
+});
+
+test("spec 0034: keeping the pictures writes over neither the folder of another list with the same id nor, when the review drew no picture, the pictures kept before", () => {
+  const dir = sample();
+  const list = {
+    id: "chosen-orders-1",
+    item: "chosen:orders",
+    chosen_on: "2026-12-01",
+    choices: [
+      { kind: "components", what: FILTER, where: "src/screens/Orders.tsx:12", basis: "none" },
+    ],
+  };
+  const keep = (bytes) =>
+    keepShots(dir, {
+      list,
+      screen: { id: "orders", file: null },
+      widths: [1280],
+      shots: [{ state: "ready", width: 1280, theme: "light", file: "shots/ready.png" }],
+      pictures: bytes ? [{ file: "shots/ready.png", bytes }] : [],
+    });
+  const folder = plant(dir, list.id);
+  const theirs = { list: list.id, list_mark: "0".repeat(64) };
+  writeFileSync(path.join(folder, "taken.json"), `${JSON.stringify(theirs)}\n`);
+  const refused = keep(Buffer.concat([PNG, Buffer.from("mine")]));
+  assert.match(refused.problem ?? "", /another list with the id chosen-orders-1/);
+  assert.deepEqual(JSON.parse(readFileSync(path.join(folder, "taken.json"), "utf8")), theirs);
+  assert.ok(
+    readFileSync(path.join(folder, "ready.png")).equals(Buffer.concat([PNG, Buffer.from(list.id)])),
+  );
+  // Pictures with no mark are taken as the list's own: they are written over.
+  writeFileSync(path.join(folder, "taken.json"), "{}\n");
+  const mine = keep(Buffer.concat([PNG, Buffer.from("mine")]));
+  assert.equal(mine.problem, undefined, mine.problem);
+  assert.equal(mine.taken.list_mark, listMark(list));
+  const none = keep(null);
+  assert.match(none.problem ?? "", /drew no picture[^;]*the pictures kept before stay/);
+  assert.ok(
+    readFileSync(path.join(folder, "ready.png")).equals(Buffer.concat([PNG, Buffer.from("mine")])),
+  );
+  assert.deepEqual(readdirSync(path.dirname(folder)), [list.id]);
 });

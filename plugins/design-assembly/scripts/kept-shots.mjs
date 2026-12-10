@@ -14,11 +14,13 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { pid } from "node:process";
 
 import { chosenItem, readWaiting } from "../templates/tools/design-assembly/waiting.mjs";
 import { nameIn, Refusal } from "./command.mjs";
@@ -76,12 +78,48 @@ export function keptListOf(target, screen) {
 
 // The file a `where` names, without its line: FILE:LINE, FILE:LINE-LINE or FILE.
 const fileOfWhere = (where) => String(where).replace(/:\d+(?:[-:]\d+)*$/, "");
+// The hash of the bytes of a file of the repository; none for a file outside it or not there.
 const hashOf = (root, file) => {
-  const full = path.join(root, file);
+  const inside = path.resolve(root);
+  const full = path.resolve(inside, file);
+  if (!full.startsWith(`${inside}${path.sep}`)) return null;
   return existsSync(full) && statSync(full).isFile()
     ? createHash("sha256").update(readFileSync(full)).digest("hex")
     : null;
 };
+
+// The mark of a list as it was declared: its id, its screen, its day and what each choice says.
+// Two worktrees of one copy number their lists apart, so two lists may share an id and the shared
+// folder; the mark tells whose pictures the folder holds. The verdict's marks are not in it.
+export function listMark(list) {
+  const declared = {
+    id: list.id,
+    item: list.item,
+    chosen_on: list.chosen_on ?? null,
+    choices: (list.choices ?? []).map(({ kind, what, where, basis }) => ({
+      kind,
+      what,
+      where,
+      basis,
+    })),
+  };
+  return createHash("sha256").update(JSON.stringify(declared)).digest("hex");
+}
+
+// Whether the pictures of a folder were kept for another list with the same id: taken.json bears
+// a mark that is not the list's. A taken.json with no mark is taken as the list's.
+export const keptForAnother = (taken, list) =>
+  typeof taken?.list_mark === "string" && taken.list_mark !== listMark(list);
+
+// The taken.json of a folder, or null where it is missing or cannot be read.
+export function readTaken(folder) {
+  if (folder === null) return null;
+  try {
+    return JSON.parse(readFileSync(path.join(folder, TAKEN), "utf8"));
+  } catch {
+    return null;
+  }
+}
 
 // What taken.json says of the moment: the commit, whether the tree was clean, the screen's file
 // (null where the screen list names none) and the hash of each file there is, by its path.
@@ -97,6 +135,7 @@ function takenOf(target, { list, screen, width }) {
   }
   return {
     list: list.id,
+    list_mark: listMark(list),
     screen: screen.id,
     width,
     ...lookedAt(target),
@@ -106,8 +145,12 @@ function takenOf(target, { list, screen, width }) {
 }
 
 // Keeps the pictures of a review for the list: the light ones at the widest width, one a state,
-// written over what the folder held. Gives what was kept, or why the shared folder could not be
-// written; then nothing more is written there.
+// in place of what the folder held. They are written beside it first; the folder kept before is
+// moved aside, the new one put in its place, and the old one removed only then, so a write or a
+// move that fails leaves the pictures kept before. A folder holding the pictures of another list
+// with the same id (another worktree of the copy numbered its own list the same) is not written
+// over, nor is a folder when the review drew no picture at all. Gives what was kept and the states
+// the review drew no picture of, or why nothing was kept; then nothing more is written there.
 export function keepShots(target, { list, screen, widths, shots, pictures }) {
   const width = Math.max(...widths);
   const shared = sharedShots(target);
@@ -120,23 +163,60 @@ export function keepShots(target, { list, screen, widths, shots, pictures }) {
       problem: `the repository is not in git, so there is no shared folder (${KEPT_FOLDER}) to keep the pictures in; the verdict on ${list.id} goes in words`,
     };
   }
+  if (keptForAnother(readTaken(folder), list)) {
+    return {
+      ...said,
+      problem: `the shared folder ${said.folder} holds the pictures of another list with the id ${list.id}, kept in another worktree of the copy; they are not written over, and the verdict on ${list.id} goes in words`,
+    };
+  }
+  const missing = kept
+    .filter((shot) => !pictures.find((picture) => picture.file === shot.file)?.bytes)
+    .map((shot) => shot.state);
+  if (missing.length === kept.length) {
+    return {
+      ...said,
+      problem: `the review drew no picture of ${list.id}'s screen at ${width}px in the light theme, so nothing was kept${picturesIn(folder).length > 0 ? " and the pictures kept before stay" : ""}; the verdict on ${list.id} goes in words`,
+    };
+  }
   const taken = takenOf(target, { list, screen, width });
+  const writing = `${folder}.writing-${pid}`;
+  const aside = `${folder}.before-${pid}`;
+  let moved = false;
   try {
-    mkdirSync(folder, { recursive: true });
-    for (const name of [...picturesIn(folder), TAKEN])
-      rmSync(path.join(folder, name), { force: true });
+    rmSync(writing, { recursive: true, force: true });
+    mkdirSync(writing, { recursive: true });
     for (const shot of kept) {
       const bytes = pictures.find((picture) => picture.file === shot.file)?.bytes;
-      if (bytes) writeFileSync(path.join(folder, `${shot.state}.png`), bytes);
+      if (bytes) writeFileSync(path.join(writing, `${shot.state}.png`), bytes);
     }
-    writeFileSync(path.join(folder, TAKEN), `${JSON.stringify(taken, null, 2)}\n`);
+    writeFileSync(path.join(writing, TAKEN), `${JSON.stringify(taken, null, 2)}\n`);
+    rmSync(aside, { recursive: true, force: true });
+    if (existsSync(folder)) {
+      renameSync(folder, aside);
+      moved = true;
+    }
+    renameSync(writing, folder);
+    moved = false;
   } catch (error) {
+    try {
+      if (moved && !existsSync(folder)) renameSync(aside, folder);
+      rmSync(writing, { recursive: true, force: true });
+    } catch {
+      // Nothing was written beside the folder where the path to it is blocked.
+    }
     return {
       ...said,
       problem: `the shared folder of the pictures, ${said.folder}, cannot be written (${error.code ?? error.message}); the verdict on ${list.id} goes in words`,
     };
   }
-  return { ...said, files: picturesIn(folder).map((name) => `${list.id}/${name}`), taken };
+  // The pictures are in place: the folder moved aside goes, and if it cannot, it only lingers.
+  rmSync(aside, { recursive: true, force: true, maxRetries: 2 });
+  return {
+    ...said,
+    files: picturesIn(folder).map((name) => `${list.id}/${name}`),
+    missing,
+    taken,
+  };
 }
 
 // The lines the review says of the pictures it kept, or of why it could not.
@@ -145,6 +225,9 @@ export const keptLines = (kept) =>
     ? [`pictures not kept: ${kept.problem}`]
     : [
         `pictures kept for the list ${kept.list}, for the owner's verdict: ${kept.files.length} in ${kept.folder} (${kept.files.map((file) => path.basename(file)).join(", ")})`,
+        ...((kept.missing ?? []).length > 0
+          ? [`no picture kept of ${kept.missing.join(", ")}: the review drew none of it`]
+          : []),
       ];
 
 // The files of taken.json whose bytes are not those of today, or null where it holds no hash of
@@ -153,15 +236,6 @@ function changedSince(root, taken) {
   const hashes = taken?.hashes ?? {};
   if (!taken?.screen_file || !Object.hasOwn(hashes, taken.screen_file)) return null;
   return Object.keys(hashes).filter((file) => hashOf(root, file) !== hashes[file]);
-}
-
-// The taken.json of a folder, or null where it is missing or cannot be read.
-function readTaken(folder) {
-  try {
-    return JSON.parse(readFileSync(path.join(folder, TAKEN), "utf8"));
-  } catch {
-    return null;
-  }
 }
 
 // The pictures of one list that waits, as the decision sheet says them: its folder, the commit,
@@ -182,6 +256,12 @@ function waitingPictures(root, shared, list) {
     };
   }
   const taken = readTaken(folder);
+  if (keptForAnother(taken, list)) {
+    return {
+      folder: null,
+      why: `the pictures in ${nameIn(root, folder)} were kept for another list with the id ${list.id}, in another worktree of the copy`,
+    };
+  }
   return {
     folder: nameIn(root, folder),
     files,

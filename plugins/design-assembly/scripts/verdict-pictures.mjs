@@ -20,7 +20,14 @@ import {
   readWaiting,
 } from "../templates/tools/design-assembly/waiting.mjs";
 import { Refusal } from "./command.mjs";
-import { onlyEyes, picturesIn, sharedShots, TAKEN } from "./kept-shots.mjs";
+import {
+  keptForAnother,
+  onlyEyes,
+  picturesIn,
+  readTaken,
+  sharedShots,
+  TAKEN,
+} from "./kept-shots.mjs";
 import { verdictRows } from "./verdict.mjs";
 
 // The committed folder of the pictures rows use.
@@ -175,8 +182,10 @@ export function holdReadings(root, list, rows) {
 
 // What the verdicts of a call, once written, do with the pictures: the pictures of each list
 // judged that a row now uses are copied from the shared folder into design/shots/<list id>/, with
-// taken.json; the shared folder of every list judged is emptied; and the pictures of design/shots/
-// that a row used before the call and none uses now are taken out of the tree. `before` is the
+// taken.json, in place of what that folder held; the shared folder of every list judged is
+// emptied; and the pictures of design/shots/ that a row used before the call and none uses now are
+// taken out of the tree. A shared folder whose taken.json bears the mark of another list with the
+// same id (kept-shots.mjs) is that list's: it is neither copied nor emptied. `shotsBefore` is the
 // set of lists rows used before the call. Gives the lines of the files, as writeFiles says them,
 // and what changed in each. Nothing is done on a dry run.
 export function picturesAtVerdict(root, { verdicts = [], shotsBefore = [] }, dryRun) {
@@ -192,8 +201,15 @@ export function picturesAtVerdict(root, { verdicts = [], shotsBefore = [] }, dry
   for (const { id } of verdicts) {
     const list = lists.find((one) => one.id === id);
     const from = shared === null ? null : path.join(shared, id);
+    if (list && keptForAnother(readTaken(from), list)) continue;
     if (list && used.has(id) && !onlyEyes(list) && picturesIn(from).length > 0) {
-      mkdirSync(path.join(root, SHOTS, id), { recursive: true });
+      const into = path.join(root, SHOTS, id);
+      mkdirSync(into, { recursive: true });
+      const coming = new Set(picturesIn(from));
+      for (const name of picturesIn(into).filter((one) => !coming.has(one))) {
+        rmSync(path.join(into, name));
+        say("deleted", `${SHOTS}/${id}/${name}`, `the pictures kept for ${id} hold no ${name}`);
+      }
       for (const name of [...picturesIn(from), TAKEN]) {
         if (!existsSync(path.join(from, name))) continue;
         const file = `${SHOTS}/${id}/${name}`;
@@ -222,9 +238,19 @@ export function picturesAtVerdict(root, { verdicts = [], shotsBefore = [] }, dry
 
 // The note decide gives a list judged with a row whose pictures are not in the shared folder: the
 // row goes in words (another machine, another copy, or a folder emptied).
+// `list` may be the short form of a list a call moved (its id and verdict): the list as declared
+// is read from the waiting list, for its mark.
 export function noPicturesNote(root, list) {
   const shared = sharedShots(root);
-  if (shared !== null && picturesIn(path.join(shared, list.id)).length > 0) return null;
+  const folder = shared === null ? null : path.join(shared, list.id);
+  const declared = (readWaiting(root)?.chosen ?? []).find((one) => one.id === list.id);
+  if (declared && keptForAnother(readTaken(folder), declared)) {
+    return {
+      file: questionFile(list.id),
+      said: `${list.id}: the pictures in the shared folder were kept for another list with the same id, in another worktree of the copy, so its row goes in words alone and they are left there`,
+    };
+  }
+  if (picturesIn(folder).length > 0) return null;
   return {
     file: questionFile(list.id),
     said: `${list.id}: no pictures in the shared folder${shared === null ? " (the repository is not in git)" : ""}, so its row goes in words alone`,
