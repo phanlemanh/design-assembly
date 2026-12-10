@@ -139,8 +139,11 @@ Gọi được, với loại tác tử chấm giao diện. Trong lượt chấm 
 - **Một tác tử thử.** Phiên chấm mở thêm một tác tử loại `cham-ui`, ngoài lượt chấm, lúc 00:18:31Z, chỉ để thử điều này.
   Nó gọi `design:ux-copy` trên một câu của màn («Chưa có lần nạp tệp nào.»), và skill thật được nạp (đầu trang
   «# /ux-copy»).
-- **Hai loại còn lại không được thử.** Theo tệp của kit 3.6.0, `cham-doc` (Read, Grep, Glob) và `cham-lenh` (thêm Bash)
-  không có công cụ gọi skill; `cham-ui` chỉ bị cấm ba công cụ ghi. Phần này là đọc, không phải đo.
+- **Công cụ của ba loại, đọc từ bản ghi của chính các tác tử.** Mỗi tác tử của lượt chấm ghi danh sách công cụ phiên
+  trao cho nó. 5 tác tử `cham-ui` có 49 công cụ, trong đó có công cụ gọi skill. 37 tác tử `cham-lenh` có Bash, Read và
+  công cụ trả kết quả. 2 tác tử `cham-doc` (phân loại phạm vi, tổng hợp báo cáo) có Read, Grep, Glob và công cụ trả kết
+  quả. Hai loại sau không có công cụ gọi skill, nên không gọi được `design:ux-copy` dù đề có bảo; điều đó không được
+  thử bằng một lần gọi.
 
 Tác tử chấm và tác tử thử đều mở ở thư mục của phiên chấm (bản checkout của design-assembly) và vào bản sao khi chạy
 lệnh. Lượt này không đo một tác tử mở thẳng trong bản sao.
@@ -164,8 +167,8 @@ lệnh. Lượt này không đo một tác tử mở thẳng trong bản sao.
 - Giá của việc 2 ở trang đề nghị cho kit (một tác tử mới chạy lệnh soát màn rồi gọi mắt) **chưa được đo**: lượt này
   không có tác tử nào như vậy. Bảng dưới cho hai số ở gần nó nhất.
 
-Số của bước chấm. Ba dòng đầu chép từ tờ dùng token của kit (`usage-report.md` trong hồ sơ của vòng); dòng cuối đếm từ
-bản ghi của tác tử thử:
+Số của bước chấm. Ba dòng đầu chép từ tờ dùng token của kit (`usage-report.md` trong hồ sơ của vòng); hai dòng cuối
+đếm từ bản ghi của tác tử thử và của phiên chấm:
 
 | Lượt                                             | Lần gọi | Token viết ra | Token mới ghi vào bộ đệm | Token đọc lại từ bộ đệm |
 | ------------------------------------------------ | ------- | ------------- | ------------------------ | ----------------------- |
@@ -173,9 +176,18 @@ bản ghi của tác tử thử:
 | Năm tác tử chấm giao diện (E2, E6, E10)          | 26      | 13 317        | tờ của kit không tách    | 2 143 152               |
 | Một tác tử chấm giao diện (E2)                   | 4       | 2 598         | tờ của kit không tách    | 288 431                 |
 | Tác tử thử: mở mới, gọi `design:ux-copy` một câu | 2       | 615           | 100 235                  | 82 416                  |
+| Phiên chấm, không kể tác tử, tới lúc gửi thẻ     | 85      | 62 407        | 649 843                  | 18 874 744              |
 
 Tác tử thử không chạy lệnh soát màn và không nhìn ảnh nào. Số của nó là cỡ của việc mở một tác tử mới rồi nạp skill:
 khoảng 100 nghìn token mới ghi, trước khi có việc soát nào.
+
+Dòng của phiên chấm tính từ lúc người gọi lại vòng (21:26Z ngày 09) tới lúc phiên gửi thẻ Cổng 2 (00:48Z ngày 10), qua
+hai mô hình (`claude-opus-5-5` rồi `claude-fable-5-2`). Hai điều làm nó khác một lượt bình thường:
+
+- Lượt chấm dừng một lần để nhường máy rồi nối lại, nên phiên chờ hơn hai giờ giữa chừng và chạy thêm các lượt đọc
+  trạng thái máy.
+- Phiên không gõ lại tệp tham số chấm (116 KB) vào lệnh gọi như cách của kit: máy chép nó vào một bản sao của kịch
+  bản chấm. Cách của kit sẽ tốn thêm cỡ 80–100 nghìn token; đó là ước, không đo.
 
 ## Điều lượt đo cho thấy
 
