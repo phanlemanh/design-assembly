@@ -226,9 +226,10 @@ such a row also carries `pictures` (spec 0034), in the rules slot and in `readin
 pictures of the screen whose verdict wrote the row, and `follow`, the pictures of the first version
 of that screen the owner took after it (a row of praise only has `follow`); each a file of
 `design/shots/` with its `part`, the choices of that list the picture is for. Where there are none,
-`pictures` says so. Before you build, open the picture of the screen as it opens (the first state)
-of each: build the part each names like the pictures to follow and unlike the pictures to avoid,
-and leave every other part to the rules. A picture never goes past another row the repository
+`pictures` says so. Before you build, open every picture `open` names (the text prints them after
+`open before you build:`): the picture of each list's screen as it opens, those to avoid as well as
+those to follow. Build the part each names like the pictures to follow and unlike the pictures to
+avoid, and leave every other part to the rules. A picture never goes past another row the repository
 decided (a decision, a page of `design/patterns/`, `design/states.json`, a row the setup wrote):
 where they meet, build by the ledger and propose a change to it if you find it stale
 (`/design-assembly:decide`, `--propose`). It does go past the plugin's own defaults

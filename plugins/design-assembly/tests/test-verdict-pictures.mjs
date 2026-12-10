@@ -977,6 +977,29 @@ test("spec 0034, criterion 6: the brief of a screen of the same kind gives each 
   }
 });
 
+// The picture trial of item 29.4 (docs/trials/stage-29-4-picture-trial.md): the builder opened the
+// picture to follow and none to avoid, from a list of every state of each, in the order of names.
+test("spec 0034, criterion 6: a row's pictures name, in `open`, the picture of each list's screen as it opens, to avoid and to follow alike, and the text says to open them before building", () => {
+  const dir = sample();
+  pictured(dir, { praise: true, lone: true });
+  const brief = briefOf(dir, PLANNED);
+  // The screen judged opens in its first state, ready: the first in its ledger row, not the first
+  // file by name (empty.png).
+  const opening = (list) => `${SHOTS}/${list}/ready.png`;
+  const [blame] = picturesOf(brief, FILTERS_ROW);
+  assert.deepEqual(blame.open, [opening(AVOID), opening(FOLLOW)], JSON.stringify(blame));
+  const [praise] = picturesOf(brief, PRAISE_ROW);
+  assert.deepEqual(praise.open, [opening(AVOID)], JSON.stringify(praise));
+  const [alone] = picturesOf(brief, LONE_ROW);
+  assert.deepEqual(alone.open, [opening(LONE)], JSON.stringify(alone));
+  const printed = node(BRIEF, PLANNED, "--target", dir);
+  assert.notEqual(printed.status, EXIT.wrong, printed.stderr);
+  assert.ok(
+    printed.stdout.includes(`open before you build: ${opening(AVOID)}, ${opening(FOLLOW)}`),
+    printed.stdout,
+  );
+});
+
 test("spec 0034, criterion 6: a screen of another kind, or of none, gets the owner's words of a row from a verdict and no pictures", () => {
   const dir = sample(OTHER_KINDS);
   pictured(dir);

@@ -96,24 +96,45 @@ export function standing(root) {
   return { rows, lists };
 }
 
-// The kind of each screen of the ledger of screens, by id; none where there is no ledger.
-function kindsOf(root) {
+// The screens of the ledger of screens, by id; none where there is no ledger.
+function screensOf(root) {
   const text = ledgerText(root);
   if (text === null) return {};
   return Object.fromEntries(
-    readScreenLedger(text).screens.map((screen) => [String(screen.id), screen.family ?? null]),
+    readScreenLedger(text).screens.map((screen) => [String(screen.id), screen]),
   );
+}
+// The kind of each screen of the ledger of screens, by id.
+const kindsOf = (screens) =>
+  Object.fromEntries(Object.entries(screens).map(([id, screen]) => [id, screen.family ?? null]));
+
+// The picture of a list's screen as it opens: its first state, as the review draws it first
+// (review-shots.mjs, statesOf); where the folder has none of it, its first picture.
+function openingOf(root, list, screens) {
+  const names = picturesIn(path.join(root, SHOTS, list.id));
+  const [opens = "ready"] = screens[screenOf(list)]?.states ?? [];
+  const name = names.find((one) => one === `${opens}.png`) ?? names[0];
+  return name ? `${SHOTS}/${list.id}/${name}` : null;
 }
 
 // The pictures of one row, as a brief and a review pack give them: to avoid and to follow, each a
-// file of design/shots/ with its part; or words saying there are none.
-function picturesOfRow(root, row, lists) {
+// file of design/shots/ with its part, and `open`, the picture of each list's screen as it opens,
+// to avoid and to follow alike, the ones a builder opens before building; or words saying there
+// are none. The picture trial of item 29.4 found a builder handed every state of each list opened
+// the picture to follow and none to avoid.
+function picturesOfRow(root, row, lists, screens) {
   const roles = rolesOf(row, lists);
-  const shots = { avoid: [], follow: [] };
+  const shots = { avoid: [], follow: [], open: [] };
   for (const { role, list, part } of roles) {
     for (const name of picturesIn(path.join(root, SHOTS, list))) {
       shots[role].push({ file: `${SHOTS}/${list}/${name}`, part });
     }
+    const opening = openingOf(
+      root,
+      lists.find((one) => one.id === list),
+      screens,
+    );
+    if (opening && !shots.open.includes(opening)) shots.open.push(opening);
   }
   if (shots.avoid.length + shots.follow.length > 0) return shots;
   const named = roles.map((one) => one.list).join(" and ") || row.list;
@@ -130,13 +151,14 @@ export function rowPictures(root, rows, screen) {
   } catch {
     return [];
   }
-  const kinds = kindsOf(root);
+  const screens = screensOf(root);
+  const kinds = kindsOf(screens);
   const kind = kinds[screen] ?? null;
   if (kind === null) return [];
   return rows.flatMap((row) => {
     const list = lists.find((one) => one.id === row.list);
     if (!list || kinds[screenOf(list)] !== kind) return [];
-    return [{ row, pictures: picturesOfRow(root, row, lists) }];
+    return [{ row, pictures: picturesOfRow(root, row, lists, screens) }];
   });
 }
 
@@ -150,9 +172,14 @@ export const filesOf = (pictures) =>
 export function pictureLines(pictures, indent) {
   if (pictures === undefined) return [];
   if (typeof pictures === "string") return [`${indent}${pictures}`];
-  return ["follow", "avoid"].flatMap((role) =>
-    pictures[role].map((shot) => `${indent}${role}: ${shot.file}, for ${shot.part}`),
-  );
+  return [
+    ...(pictures.open?.length > 0
+      ? [`${indent}open before you build: ${pictures.open.join(", ")}`]
+      : []),
+    ...["follow", "avoid"].flatMap((role) =>
+      pictures[role].map((shot) => `${indent}${role}: ${shot.file}, for ${shot.part}`),
+    ),
+  ];
 }
 
 // Why a list declared refuses a reading of a row with pictures that names none of them, or names

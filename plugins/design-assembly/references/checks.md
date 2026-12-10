@@ -1759,9 +1759,13 @@ are in `design/shots/`, those no row uses after it have their files deleted, eac
 
 The brief of a screen whose `family` is that of the screen of the row's list gives the row
 `pictures`, on its line of the rules slot and on its entry of `readings`: `{ "avoid": [{ "file",
-"part" }], "follow": [...] }`, each file of `design/shots/`; or, where none of the row's lists has
-pictures there, the words `no pictures: …`. A screen of another kind, or of none, gets no
-`pictures`. The text prints each picture under the row's line. The review pack gives the same rows
+"part" }], "follow": [...], "open": [file, ...] }`, each file of `design/shots/`; or, where none of
+the row's lists has pictures there, the words `no pictures: …`. `open` names, once each, the picture
+of every list the row uses, to avoid and to follow alike, as its screen opens: the file of the first
+state of that screen's row in the ledger of screens (`ready` where the row names none), or the
+list's first picture where that state has none. A screen of another kind, or of none, gets no
+`pictures`. The text prints `open before you build:` and those files, then each picture, under the
+row's line. The review pack gives the same rows
 as `rows_from_verdicts`, each with `row` (the judgment's id, or where a row of the structure ledger
 stands), `where`, `said`, `on` and `pictures`. `decide --chosen` refuses, with 2 and nothing
 written, a list with a `reading` of a row that has pictures for its screen when the reading's `what`
