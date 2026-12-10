@@ -1447,9 +1447,9 @@
         },
         {
           "id": "29.5",
-          "state": "doing",
+          "state": "done",
           "what": "Dựng đề bài 0032 (phích đã chọn chạy trong vòng), bước 2 đến 7: vai của phích ở mỗi ổ, lệnh soát màn trao ảnh cho mọi mắt đã chọn, lời khai của lượt soát và phép kiểm của cổng, phần phích của lệnh đọc màn, trang đề nghị cho delivery-loop, lượt đo có vòng. Bắt đầu được sau mục 29.1, không chờ mục 29.2 đến 29.4",
-          "ref": "Đề bài wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-07: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?» (câu 2a)."
+          "ref": "Đề bài wiki/specs/0032-a-chosen-plug-runs-in-the-loop.md. Bài kiểm đỏ trước khi có mã. Chủ repo ngày 2026-12-07: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0032 với ba câu theo khuyến nghị (1a, 2a, 3a)?» (câu 2a). Xong ngày 2026-12-10, theo lời chủ repo «Khi S4 xong thì đóng mục 29.5»: bước 2 đến 6 đã gộp (PR 323, 324, 326, 327, 329; plugin 0.134.0 tới 0.137.0), tiêu chí 1 đến 11, 13 và 14 được giữ như mục Test plan của đề bài nói, bởi các bài kiểm và phép kiểm đã gộp cùng các PR ấy; tiêu chí 12 là lượt đo đã ghi ở docs/trials/item-29-5-a-chosen-plug-in-the-loop.md, tám điều: bảy có số, một (người dựng chỉ sửa chữ) không đo được ở lượt này và vẫn mở ở sổ giới hạn (rules-page-misses-words-only-builder). Bước chấm của vòng trên bản sao chạy ngày 2026-12-10: 44 tác tử chấm, không tác tử nào tự gọi skill; một tác tử chấm giao diện mở riêng để thử thì nạp được design:ux-copy. Chủ repo ngày 2026-12-10: «Để như hiện nay», references/contract.md không thêm dòng nào. Quyết định 0194."
         }
       ]
     },
@@ -1567,6 +1567,13 @@
     }
   ],
   "parked": [
+    {
+      "on": "2026-12-10",
+      "what": "Bài kiểm «a floor copy never takes a port that something on the machine already serves on» (tools/scoreboard_case_copies_test.mjs) tự mở cổng cố định 41730 để giả một lượt khác đang giữ cổng; khi cổng ấy đã có thứ khác giữ thì bài kiểm đỏ mà mã không sai. Phiên dựng mục 29.5 ghi rằng nó chập chờn trên CI khi cổng bận; phiên đóng mục chưa thấy lại ở ba lượt CI đỏ gần nhất, nên chưa kiểm lại. Hướng sửa: bài kiểm xin một cổng trống rồi đưa cổng ấy cho công cụ làm cổng đầu, thay vì số cố định.",
+      "stage": 30,
+      "why_not_now": "Không chặn dòng «xong khi» nào của giai đoạn 29: bài kiểm thuộc công cụ bảng điểm, không thuộc đề bài 0032, 0033 hay 0034, và chạy lại thì xanh. Đề nghị gác ở giai đoạn 30. Mở lại khi giai đoạn 30 mở, hay sớm hơn nếu nó đỏ lần nữa trên CI.",
+      "group": "small"
+    },
     {
       "on": "2026-12-10",
       "what": "Ở một repo nhận plugin bằng adopt ở bản 0.138.0, lệnh init --starter --check --finish viết luật repo-declares và cổng đỏ, đòi một mục ghi chú phát hành. Người dựng bài kiểm đỏ của đề bài 0034 thấy khi dựng repo mẫu cho bài nâng bản (tiêu chí 9), rồi dùng upgrade.mjs như bài hồi quy của tiêu chí 16; chưa ai kiểm lại, chưa biết có từ trước 0.138.0 hay không.",
