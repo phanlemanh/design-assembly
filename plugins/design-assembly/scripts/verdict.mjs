@@ -32,6 +32,7 @@ import {
   rowProblems,
   WAITING_FOLDER,
 } from "../templates/tools/design-assembly/waiting.mjs";
+import { waitingLine } from "./kept-shots.mjs";
 import { toolPredates } from "./tool-knows.mjs";
 
 // The words a verdict starts with, in the two languages the sheet is answered in, alone or before
@@ -68,8 +69,9 @@ export function verdictOf({ answer, said }) {
 
 // The lists of what was chosen alone, as the sheet shows them: each with its screen, its choices
 // counted, the ones the owner is shown (numbered as the file keeps them) and how many are quiet,
-// and the verdict where one was given; and the count of each kind. Nothing where there is no list.
-export function listsPart(chosen) {
+// and the verdict where one was given, or else the pictures kept for it (`shots`, by id, spec
+// 0034); and the count of each kind. Nothing where there is no list.
+export function listsPart(chosen, shots = {}) {
   if (chosen.length === 0) return {};
   const lists = chosen.map((row) => ({
     id: row.id,
@@ -82,6 +84,7 @@ export function listsPart(chosen) {
     quiet: row.choices.filter((entry) => entry.quiet).length,
     verdict: row.verdict ?? null,
     ...(row.verdict ? { by: row.by, on: row.on, said: row.said ?? null } : {}),
+    ...(!row.verdict && shots[row.id] ? { kept_pictures: shots[row.id] } : {}),
   }));
   return { chosen_lists: lists, choice_kinds: choiceKinds(chosen) };
 }
@@ -107,6 +110,7 @@ export function listLines(result) {
   for (const item of open) {
     lines.push(
       `  ${item.id}, the screen ${item.screen}: ${item.shown.length} choice(s) shown${item.quiet > 0 ? `, ${item.quiet} quiet behind them, not shown` : ""}`,
+      ...(item.kept_pictures ? [waitingLine(item.kept_pictures)] : []),
       ...item.shown.map(
         (entry) =>
           `      ${entry.number}. [${entry.kind}] ${entry.what} (${entry.where}); because ${entry.basis}`,

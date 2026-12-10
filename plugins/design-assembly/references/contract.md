@@ -1091,6 +1091,19 @@ whose last five verdicts all agreed with it (a verdict counts once for a kind, h
 choices the list holds) is written with `quiet: true` and is not shown on the sheet; it takes no
 verdict when the screen is taken. A list with no verdict reads as before.
 
+Since spec 0034 the owner's verdict can carry pictures of the screen (answer 1a). While the screen
+is built they are kept in the folder git shares between every worktree of the copy,
+`<git-common-dir>/design-assembly/shots/<list id>/`, which git never tracks: nothing of it reaches
+the repository's tree. When the owner gives the verdict, the pictures of a list judged are copied
+into `design/shots/<list id>/`, which is committed, only where a row from a verdict uses them; the
+shared folder of every list judged is then emptied, and the pictures in `design/shots/` of a list
+no row uses any more leave the tree (git's history keeps them). Each of the two folders holds
+`taken.json`: the commit the pictures were drawn at, a mark of the list they were kept for, and
+the hash of the bytes of the screen's file and of each file the list's choices name in `where`, of
+those files the repository holds. Two worktrees may give two lists the same id; pictures whose mark
+is another list's are not written over when pictures are kept, and are neither copied nor emptied
+at a verdict: the row of the list that finds them goes in words.
+
 A question may name a hold, under the item `hold:<key>:<value>`: a value the repository keeps
 against outside sources, by a key the bridge in compares (`source-color`, `dark-source-color`,
 `type-scale`, `type-ratio`, `corner-radius`, `text-font`, `heading-font`) and the value as its

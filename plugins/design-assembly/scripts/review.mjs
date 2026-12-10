@@ -10,8 +10,11 @@
 // finding, measured or seen, is then put in one of three groups by what it rests on (see
 // review-harvest.mjs). Only with --queue does anything reach the repository: the questions of the
 // harvest, each as one new file of the waiting list, the way the decision sheet asks them.
-// Usage: node review.mjs <screen id> [--target DIR] [--states] [--findings FILE]... [--queue] [--json]
-//                        [--skill NAME]... [--out DIR [--format html|pdf]]
+// Usage: node review.mjs <screen id> [--target DIR] [--states] [--keep-shots] [--findings FILE]...
+//                        [--queue] [--json] [--skill NAME]... [--out DIR [--format html|pdf]]
+// --keep-shots keeps the light pictures at the widest width, of every state the screen list
+// reaches, for the newest list of the screen that waits for the owner's verdict, in the folder git
+// shares between every worktree of the copy, never in the repository (spec 0034, kept-shots.mjs).
 // The pictures go to every eye the owner chose at a socket a builder meets (spec 0032): one
 // findings file for each, by --findings once per file. --skill lists the skills of the session: an
 // eye chosen that the session has not is still listed, with why it did not look; the answer gives
@@ -47,12 +50,16 @@ import { eyeDeclarations, eyesAfter, lookedAt, namesEye, NO_FINDINGS } from "./r
 import { factsOf, PACK_FILE, packOf } from "./review-pack.mjs";
 import { eyeLimit, recordOf } from "./review-record.mjs";
 import { drawScreen, SHOTS_FOLDER } from "./review-shots.mjs";
+import { keepShots, keptLines, keptListOf } from "./kept-shots.mjs";
+import { fromVerdicts } from "./brief-readers.mjs";
+import { rowPictures } from "./verdict-pictures.mjs";
 
 const USAGE =
-  "usage: node review.mjs <screen id> [--target DIR] [--states] [--findings FILE]... [--queue] [--skill NAME]... [--json] [--out DIR [--format html|pdf]]\n";
+  "usage: node review.mjs <screen id> [--target DIR] [--states] [--keep-shots] [--findings FILE]... [--queue] [--skill NAME]... [--json] [--out DIR [--format html|pdf]]\n";
 const FLAGS = {
   ...DOCUMENT_FLAGS,
   "--states": "switch",
+  "--keep-shots": "switch",
   "--findings": "list",
   "--queue": "switch",
   "--skill": "names",
@@ -204,8 +211,9 @@ export async function review(
     },
     reads,
     chosen: choice.eyes,
-    // The pack is what an eye reads before it looks: the machine's findings alone.
-    pack: packOf(facts, seen),
+    // The pack is what an eye reads before it looks: the machine's findings alone, and the
+    // pictures of the rows from the owner's verdicts the screen meets (spec 0034).
+    pack: packOf(facts, seen, rowPictures(target, fromVerdicts(target), facts.screen.id)),
     left: drawn.left,
     pictures: drawn.shots
       .filter((shot) => shot.bytes !== null)
@@ -437,9 +445,12 @@ async function reviewCall(args) {
   const out = asked?.out ?? null;
   const findings = findingsText(call.flags["--findings"]);
   const queue = call.flags["--queue"] === true;
+  // The list the pictures are kept for, before anything is drawn: none is a wrong call.
+  const keeping =
+    call.flags["--keep-shots"] === true ? keptListOf(call.target, call.words[0]) : null;
   const reviewed = await review(call.target, call.words[0], {
-    all: call.flags["--states"] === true,
-    keep: out !== null,
+    all: call.flags["--states"] === true || keeping !== null,
+    keep: out !== null || keeping !== null,
     findings,
     skills: call.flags["--skill"] ?? null,
   });
@@ -474,18 +485,39 @@ async function reviewCall(args) {
   // Only new files of the waiting list, only when asked, and last: once they are written nothing
   // else of the review can fail.
   const asking = queued ? writtenFiles(writeFiles(call.target, queued.files, false)) : [];
-  const written = out
-    ? `pictures: ${pictures.length} in ${path.join(out, SHOTS_FOLDER)}\npack: ${path.join(out, PACK_FILE)}\n`
-    : "";
+  // The pictures kept for the owner's verdict, outside the repository: the last thing written.
+  const kept = keeping
+    ? keepShots(call.target, {
+        list: keeping,
+        screen: result.screen,
+        widths: result.widths,
+        shots: result.shots,
+        pictures,
+      })
+    : null;
+  const written = [
+    ...(out
+      ? [
+          `pictures: ${pictures.length} in ${path.join(out, SHOTS_FOLDER)}`,
+          `pack: ${path.join(out, PACK_FILE)}`,
+        ]
+      : []),
+    ...(kept ? keptLines(kept) : []),
+  ];
+  // Pictures taken only to be kept were never written where the review's own answer names them.
+  const shown = out
+    ? result
+    : { ...result, shots: result.shots.map((shot) => ({ ...shot, file: null })) };
   return finish({
     json: call.json,
     result: {
-      ...result,
+      ...shown,
       ...handed.data,
       ...(out || queue ? { files: [...files, ...(handed.data.files ?? []), ...asking] } : {}),
+      ...(kept ? { kept } : {}),
     },
-    text: `${report(result)}${written}${handed.text}`,
-    work: result.findings.length > 0 || left.length > 0 || handed.work,
+    text: `${report(shown)}${written.map((line) => `${line}\n`).join("")}${handed.text}`,
+    work: result.findings.length > 0 || left.length > 0 || handed.work || Boolean(kept?.problem),
   });
 }
 

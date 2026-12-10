@@ -189,8 +189,10 @@ export function factsOf(target, id, { unbuilt = false } = {}) {
 }
 
 // The pack an eye reads beside the pictures: what was drawn, what was measured, and what the
-// repository says of the screen. Nothing in it names a moment or a machine.
-export function packOf(facts, drawn) {
+// repository says of the screen. Nothing in it names a moment or a machine. `pictured` are the
+// rows from the owner's verdicts the screen meets, each with its pictures to follow and to avoid
+// (spec 0034): the eye compares the new screen with them; no check does.
+export function packOf(facts, drawn, pictured = []) {
   return {
     version: PACK_VERSION,
     screen: facts.screen,
@@ -210,5 +212,16 @@ export function packOf(facts, drawn) {
     ledger_rows: facts.ledger_rows,
     findings: drawn.findings,
     unjudged: drawn.unjudged,
+    ...(pictured.length > 0
+      ? {
+          rows_from_verdicts: pictured.map(({ row, pictures }) => ({
+            row: row.kind === "judgment" ? row.id : row.where,
+            where: row.where,
+            said: row.said,
+            on: row.on,
+            pictures,
+          })),
+        }
+      : {}),
   };
 }

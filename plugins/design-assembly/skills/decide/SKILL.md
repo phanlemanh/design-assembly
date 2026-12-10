@@ -98,6 +98,12 @@ ones shown. Below the lists, each kind is counted: how many choices were declare
 owner agreed with, how many the words changed, and `quiet` where the last five verdicts of the kind
 all agreed (one change brings it back; `other` is never quiet).
 
+Under each list that waits, one line says which pictures would carry the owner's words (spec 0034):
+the folder git shares where `/design-assembly:review <screen> --keep-shots` kept them, the commit
+they were drawn at, and the files changed since, of the screen's file and the files the choices
+name, so the owner knows whether the pictures are still the screen they look at; or that it cannot
+tell, or «no pictures» and why. Read it to the owner beside the list.
+
 The last line names what this sheet cannot see, by the id of each limit in
 `references/limits.json`. "No question waits" means: none in these two sources.
 
@@ -192,6 +198,14 @@ What it writes:
   its own `verdict`. With a reading, its row is written too, in the structure ledger or the
   decisions ledger, and the row of praise where it has `kept`. No row is ever written without the
   owner's words.
+- **The pictures of the lists judged** (spec 0034): the pictures a row from a verdict uses are
+  copied from the shared folder into `design/shots/<list id>/`, which is committed, with
+  `taken.json`: those of the list whose verdict writes a row, and those of the first list of the
+  same screen the owner takes after a row that stands. Every picture of a list judged then leaves
+  the shared folder. Where a row is written and its list has no pictures there (another machine,
+  another copy, a folder emptied), the row goes in words and the answer says «no pictures». Where a
+  later verdict replaces a row, the pictures of `design/shots/` no row uses any more are taken out of
+  the tree, and the answer names them; git's history keeps them.
 - **A line of the record of escapes:** its last cell ends with `` `accepted:DATE` «WORDS» ``, the
   owner's words; an acceptance it carried gives way. An acceptance with no words, or a refusal, is
   refused: the line stays open until a check or a decision closes it.
@@ -269,7 +283,9 @@ each thing chosen alone:
 - A choice of a kind the owner agreed with five times running is still declared: the script marks
   it `quiet: true`, and the sheet does not show it. Declare it as any other.
 - Where the brief of the screen gives a reading to declare (a row an owner's verdict wrote), add it
-  as a `--choice` of kind `reading`, saying how you read the owner's words into this screen.
+  as a `--choice` of kind `reading`, saying how you read the owner's words into this screen. Where
+  the row carries pictures, name in `what` the picture you followed, `design/shots/<list id>/<state>.png`:
+  a reading that names none of the row's pictures, or one that is not the row's, is refused.
 - A choice says what you chose. One that asks the owner of the repository something («cần chủ kho
   xác nhận», «needs the repository owner to confirm», a `what` that ends in a question mark) is
   refused, and the list is not written: nobody answers a list. The gate fails the same way on a
@@ -402,7 +418,7 @@ it stands first, gate green; then propose the change:
 | `files`        | The files written, or that would be: `path`, `change` (`create`, `update`, `remove`). Empty without answers, a question or a split                                                                             |
 | `recorded`     | Only with `--answers`: `by`, `on`, and `changes`, what changed in each file, by its path; `verdicts` where lists were judged                                                                                   |
 | `asked`        | Only with `--ask`: `id`, `file`, `item`, and `may_go_on`, false for the owner's calls                                                                                                                          |
-| `chosen_lists` | Only where there are lists: `id`, `screen`, `choices`, `chosen_on`, `shown` (the choices shown, numbered), `quiet`, `verdict`, and `by`, `on`, `said` once judged                                              |
+| `chosen_lists` | Only where there are lists: `id`, `screen`, `choices`, `chosen_on`, `shown` (the choices shown, numbered), `quiet`, `verdict`, and `by`, `on`, `said` once judged; `kept_pictures` while it waits              |
 | `choice_kinds` | Only where there are lists: each kind declared, with `declared`, `agreed`, `changed`, and `quiet`                                                                                                              |
 | `proposals`    | Only where there are proposals: `id`, `rule`, `as_decided`, `serves`, `serves_by`, `to`, `why`, `screen`, `scope`, `shots` or `no_trial`, `proposed_on`, `answer`, and `by`, `on`, `said`, `row` once answered |
 
