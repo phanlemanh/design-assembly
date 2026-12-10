@@ -196,7 +196,23 @@ cho anh. Không đạt thì máy nêu một đề xuất ở tờ đóng giai đ
 
 ## Kết quả
 
-Đang chờ lời anh. Phần dưới ghi trước khi gửi ảnh; lời anh, nhãn mở và đạt hay không ghi sau.
+**Đạt, yếu.** Ngày 2026-12-10 anh trả lời: «Nhận cả 2». Nhãn mở sau lời anh: A là nhánh hình, B là nhánh chữ. Bảng nhãn
+khớp dấu niêm (sha256 `de0957aa…841b`, đo lại sau lời anh). Anh nhận bản nhánh hình và không chê bộ lọc của nó, nên lượt thử
+đạt theo «Đạt và không đạt». Bốn điều ghi thêm:
+
+- **Hình chưa chứng được hơn chữ.** Anh nhận cả hai bản, nên lượt này không cho thấy hình đưa người dựng tới gần ý anh hơn chữ.
+  Cộng với chỗ lượt chấm không kín hẳn, đây là bằng chứng yếu.
+- **Nhãn trạng thái giữ kiểu anh khen, ở cả hai nhánh** (máy đọc từ ảnh 01): «New» viền, «Shipping» xám nhạt, «Cancelled» đỏ
+  nhạt, «Delivered» xanh đặc, như ảnh mở màn của danh sách 2. Nhánh chữ cũng giữ được, nên điều này không phân biệt hai nhánh.
+- **Nhánh hình bỏ ô tìm mà sổ đòi; nhánh chữ giữ.** Bản A chỉ có hàng nút lọc trạng thái và số đơn bên phải, như ảnh «theo»
+  của danh sách 3. Bản B có ô «Search by customer» trên hàng nút. Anh không chê, nên đây không phải chỗ sổ va với hình theo
+  nghĩa của tờ. Nhưng nó cho thấy một ảnh «theo» có thể thắng một luật chữ của sổ (`design/patterns/list.md`), và lời dự đoán
+  của đề bài («giữ một ô tìm vì sổ đòi») sai. Máy nêu điều này ở tờ đóng giai đoạn 29, không tự sửa sổ.
+- **Tờ quyết chỉ kiểm cách đọc có nêu ảnh, không kiểm người dựng đã xem.** Lần 2 cho thấy người dựng nêu được ảnh nó chưa mở.
+  Bản 0.140.2 nói rõ hơn ở tờ đề bài và kỹ năng, nhưng `decide --chosen` vẫn không đối chiếu với các lần mở. Máy nêu một đề
+  xuất ở tờ đóng giai đoạn 29.
+
+Phần dưới ghi trước khi gửi ảnh.
 
 ### Đã dựng
 
