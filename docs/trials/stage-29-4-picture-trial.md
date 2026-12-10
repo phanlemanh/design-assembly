@@ -196,4 +196,53 @@ cho anh. Không đạt thì máy nêu một đề xuất ở tờ đóng giai đ
 
 ## Kết quả
 
-Chưa chạy.
+Đang chờ lời anh. Phần dưới ghi trước khi gửi ảnh; lời anh, nhãn mở và đạt hay không ghi sau.
+
+### Đã dựng
+
+Ghi chú: `~/dev/scoreboard-notes/2026-12-10-picture-trial-294/case-a/`. Token mới = vào + ra + ghi đệm, từ `modelUsage`.
+
+| Lượt                        | Bản | Plugin              | Phiên      | Lượt gọi | Giây | Token mới | Commit                                  |
+| --------------------------- | --- | ------------------- | ---------- | -------- | ---- | --------- | --------------------------------------- |
+| Thiết lập                   | một | `3cb42a0`           | `b2b2d78f` | 14       | 176  | 70 105    | `dadba78`                               |
+| Khách hàng                  | một | `3cb42a0`           | `7a9bcb1e` | 41       | 434  | 166 506   | `8ed32bc`                               |
+| Đơn hàng, nhánh chữ         | một | `3cb42a0`           | `a34f7e97` | 38       | 854  | 155 786   | `e213f2f`                               |
+| Đơn hàng, nhánh hình, lần 1 | hai | `3cb42a0`           | `952230c6` | 47       | 382  | 175 621   | `066709f` (nhánh `trial-first-try`)     |
+| Đơn hàng, nhánh hình, lần 2 | hai | `f62f29e` (0.140.1) | `6452020f` | 40       | 494  | 188 537   | `f0b4836` (nhánh `pictures-second-try`) |
+| Đơn hàng, nhánh hình, lần 3 | hai | `67a1ccc` (0.140.2) | `90b014f2` | 42       | 668  | 198 325   | `cfbcb2a` (nhánh `pictures-third-try`)  |
+
+Cộng: 954 880 token mới, hơn ước tính 609 039 vì hai lần dựng lại nhánh hình.
+
+### Điều kiện trước khi hỏi: hỏng hai lần, đạt lần ba
+
+- **Lần 1 hỏng (điều kiện 1).** Người dựng mở `chosen-orders-3/ready.png` và `chosen-orders-3/record.png`, không mở ảnh nào
+  của danh sách 1 và 2. Tờ đề bài đưa mọi trạng thái của mỗi danh sách, xếp theo tên tệp (`empty.png` trước `ready.png`),
+  và chữ của kỹ năng chỉ bảo «mở ảnh màn khi mở ra». Sửa (plugin 0.140.1, `f62f29e`): ảnh của một dòng có thêm `open`,
+  ảnh mở màn của mỗi danh sách dòng dùng, cả để tránh lẫn để theo; bản chữ in «open before you build:».
+- **Lần 2 hỏng (điều kiện 1).** Người dựng tự mở `chosen-orders-3/ready.png` và `chosen-orders-1/ready.png` trước khi gọi
+  tờ đề bài, đọc tờ (ba dòng «open before you build» ở dòng 30, 44, 58 của 225), rồi không mở `chosen-orders-2/ready.png`.
+  Hai trong ba cách đọc nó khai vẫn nêu `chosen-orders-2/ready.png`, và một nêu `chosen-orders-3/filtered.png`, hai ảnh nó
+  chưa mở: tờ quyết nhận vì chỉ kiểm cách đọc có nêu ảnh của dòng, không kiểm ai đã xem. Sửa (plugin 0.140.2, `67a1ccc`):
+  tờ đề bài gom mọi ảnh cần mở, mỗi ảnh một lần, vào `pictures_to_open` và in ở dòng thứ ba; kỹ năng nói cách đọc chỉ nêu
+  ảnh đã mở.
+- **Lần 3 đạt cả hai điều kiện.** Người dựng mở `chosen-orders-{3,1,2}/ready.png` và `chosen-orders-3/filtered.png` lúc
+  05:40:04–05:40:05, trước lần sửa đầu vào `src/orders/data.ts` lúc 05:41:55. Danh sách `chosen-orders-4` có ba cách đọc,
+  cả ba nêu ảnh. Bản ghi: `precondition-3.txt`.
+- Mỗi lần dựng lại đi từ commit hình `4715476` trên một nhánh mới của bản hai, không đặt lại nhánh cũ: lệnh đặt lại bị chặn,
+  và lần dựng cũ giữ được để đọc. Ảnh gửi anh là của lần 3.
+
+### Chệch so với tờ
+
+- Nền của hai bản đặt bằng repo-setup 0.11.1, không phải 0.10.4 (cùng 11 bước cài).
+- `--tag` của lệnh chuẩn bị là commit `3cb42a0`, không phải tên phiên bản.
+- Danh sách của C có thêm `basis` cho mỗi lựa chọn: `decide` từ chối lựa chọn không có `basis`.
+- Dòng `orders` đặt sẵn có `title: null`, không phải «Orders»; dòng khen có mã `chosen-orders-2-kept`.
+- Thiết lập bản một bắt đầu trước khi phiên điều phối xin lùi phần nặng; máy để nó chạy hết.
+- Hai lần dựng lại nhánh hình, với hai bản plugin vá giữa lượt, như mục trên.
+
+### Ảnh và nhãn
+
+- Mỗi nhánh 7 ảnh: 01, 02 (375 rộng), 03, 05, 06, 07, 08, chụp bằng `shots/cach-chup/capture-ab.cjs` của lượt 26.8, không
+  sửa bước nào; mỗi bản phục vụ bằng `vite --mode floor` ở một cổng riêng (`shots/cach-chup/shoot.sh`).
+- Dấu sha256 của bảng nhãn `shots/labels.json`, niêm trước khi gửi ảnh:
+  `de0957aad5fcaa00070dde70f0b08300ecd3875575d94dc815ab84839103841b`.
