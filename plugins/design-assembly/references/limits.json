@@ -3751,8 +3751,10 @@
       "plan": "keep",
       "opened": "2026-11-20",
       "where": ["spec", "d0069", "d0157"],
-      "status": "open",
-      "note": "The reference socket has no plug of this plugin, so nothing gathers or pins a reference before a choice is made. Kept on the owner's word (d0157): a socket with no plug is the plugin's scope, not a fault; reopened when a repository needs that socket or the owner opens a specification for it."
+      "status": "closed",
+      "note": "The reference socket has no plug of this plugin, so nothing gathers or pins a reference before a choice is made. Kept on the owner's word (d0157): a socket with no plug is the plugin's scope, not a fault; reopened when a repository needs that socket or the owner opens a specification for it.",
+      "closed": "2026-12-12",
+      "closed_by": "spec 0035 and decision 0195 (plugin 0.141.0), after the owner said on 2026-12-12 that references must come from several sources and be synthesised: the socket's plug is the plugin's own command references, which reads the record an agent gathers for a kind of screen from several kinds of source, counts a point as a shared pattern only when two independent origins show it, sets each one beside the page of the kind, and asks the owner where the page says otherwise or nothing. Held by tests/test-references.mjs, seen red before the code. What it does not hold is in limits references-record-not-held-by-the-gate, references-not-measured and reference-question-has-no-picture"
     },
     {
       "id": "capability-brand-assets-has-no-plug",
@@ -6053,9 +6055,45 @@
       "severity": "medium",
       "plan": "fix",
       "opened": "2026-11-25",
-      "where": ["d0109"],
+      "where": ["d0109", "d0195"],
       "status": "open",
       "note": "The reference socket says the owner decides which reference is kept, but nothing asks it: a builder that gathers references keeps the ones it picks, and the question it queues asks only the choice the references serve.",
+      "slice": "plugs-board-and-sessions"
+    },
+    {
+      "id": "references-record-not-held-by-the-gate",
+      "area": "capabilities",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-12",
+      "where": ["spec", "d0195"],
+      "status": "open",
+      "note": "The record of references for a kind of screen (design/references/<kind>.json) is checked only when the references command runs: the gate of the repository does not read it, so a record changed by hand, or a quote of the page of the kind that is no longer at its line, leaves the gate green.",
+      "slice": "plugs-board-and-sessions"
+    },
+    {
+      "id": "references-not-measured",
+      "area": "capabilities",
+      "kind": "unproven",
+      "severity": "medium",
+      "plan": "fix",
+      "opened": "2026-12-12",
+      "where": ["spec", "d0195", "d0109"],
+      "status": "open",
+      "note": "The references command and its skill have not been run on a real repository: nothing shows that gathering from several kinds of source makes the owner guess less, or the next screen be taken at once, than one source did (d0109). Independence is read from the origin the agent writes, so two names of one maker count as two sources, and whether a source says what the record says is not checked.",
+      "slice": "plugs-board-and-sessions"
+    },
+    {
+      "id": "reference-question-has-no-picture",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-12",
+      "where": ["spec", "d0195"],
+      "status": "open",
+      "note": "A question the references command puts on the waiting list names its sources in words and points to the reference sheet, where the pictures are; the decision sheet itself shows no picture of the references, so the owner chooses by reading unless they open the sheet.",
       "slice": "plugs-board-and-sessions"
     },
     {

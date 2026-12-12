@@ -187,20 +187,30 @@
       "plain": "Gathers real products to look at before a choice is made.",
       "socket": {
         "writes": ["sources"],
-        "outputs": ["a row of the sources ledger, pinned"],
-        "checks": ["make design-assembly"],
+        "outputs": [
+          "a row of the sources ledger, pinned",
+          "a reference sheet of a kind of screen, from several kinds of source"
+        ],
+        "checks": ["make design-assembly", "/design-assembly:references"],
         "decides": "owner",
         "human": {
-          "shows": "the references gathered for a choice",
-          "asks": "which reference the owner keeps"
+          "shows": "the references gathered for a kind of screen, as shared patterns and ideas beside the page of that kind",
+          "asks": "whether the page of the kind changes where shared patterns say otherwise or what it does not say"
         },
         "machine": {
-          "rules": "a source is pinned to the version or date it was fetched at",
-          "unheld": "capability-reference-has-no-plug"
+          "rules": "a source is pinned to the version or date it was fetched at; a reference gathered for a kind of screen names its kind of source, its origin and its day, and a point counts as a shared pattern only when two independent origins show it",
+          "held_by": "/design-assembly:references"
         }
       },
-      "plugs": [],
-      "limit": "capability-reference-has-no-plug",
+      "plugs": [
+        {
+          "id": "references",
+          "kind": "command",
+          "default": true,
+          "scripts": ["scripts/references.mjs", "scripts/reference-record.mjs"],
+          "reads": ["screen-kinds"]
+        }
+      ],
       "layers": ["context", "foundations"],
       "tiers": ["foundations"]
     },

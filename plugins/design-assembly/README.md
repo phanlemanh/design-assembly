@@ -63,6 +63,13 @@ scale, shape). Density, elevation, motion and iconography are not.
   Under each plug from outside that is not here, the board prints one `next:` line: where to get it,
   taken from the `get` key of its plug file, or, for a server that waits for a sign-in, the sign-in
   step. `--json` carries the same line as `next`.
+- `/design-assembly:references` gathers references for one kind of screen from several kinds of
+  source (real products of the domain, published research and design-system guidance, the kit's
+  own examples, screen libraries as a supplement, what the owner observed of the users), records
+  where each came from, counts a point as a shared pattern only when two independent sources show
+  it, sets each beside the page of the kind, and with `--write` writes the reference sheet and puts
+  where the page says otherwise or nothing on the waiting list. The agent gathers; the script keeps
+  the record and its checks, and never writes the page.
 - `/design-assembly:bring-in` reads what a tool from outside made (a token file, a DESIGN.md, an
   export of variables, or a system folder of tokens and a README) into one candidate direction,
   every expression and reference computed to its final value. The candidate is drawn beside the
