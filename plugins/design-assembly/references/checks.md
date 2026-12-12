@@ -706,6 +706,36 @@ the parts, how the words are written, when to use the kind and when not.
 
 The scripts never write a page: what a kind is for is decided with the person.
 
+## References for a kind of screen
+
+The plugin's plug at the reference socket (spec 0035). An agent gathers references for one kind of
+screen, by the skill `references`, and writes what it found to `design/references/<kind>.json`:
+the question of the kind, the question each kind of source answers (`asked`), every item with its
+kind of source (`product`, `research`, `kit`, `library`, `users`), its `origin`, where it is, the
+day and what it shows, and the points the items show. `scripts/references.mjs --kind <kind>`
+reads it, calls no model and fetches nothing:
+
+- The record is refused, with 2 and nothing written, where a field is missing, a kind of source is
+  unknown, an id repeats, a point names no item there is, a kind of source used answers no question
+  of its own, a product says no `access`, or a picture lies outside `design/references/<kind>/`, is
+  not on disk or shows what is behind the person's own sign-in (`own-account`).
+- The gathering is wide with three kinds or more of `product`, `research`, `kit` and `users`; a
+  `library` only adds to them. A narrow one ends the call with 1 and names the kinds it lacks.
+- A point is a shared pattern when its items come from two origins or more, compared without case;
+  from one origin it is an idea, kept apart and never asked.
+- A shared pattern says where it stands against `design/patterns/<kind>.md`: `matches` and
+  `contradicts` name a line and its words, and the words must still be at that line, or the record
+  is refused until it is sorted again; `missing` names none. `contradicts` and `missing` carry what
+  the agent recommends and why.
+- `--write` writes the reference sheet, `design/references/<kind>.md`, and puts each `contradicts`
+  and `missing` shared pattern on the waiting list as an easy question, `reference-<kind>-<point>`,
+  through the decision sheet's own code, as `review --queue` does. A question asked before writes
+  nothing new; an answered one is named with its answer, for the agent to carry to the page. Where
+  the repository has no page of the kind nothing is asked point by point: a new page is the owner's
+  call, `decide --ask --item pattern:<kind>`.
+- It never writes the page of the kind or the sources ledger. The gate of the repository does not
+  read the record (limit `references-record-not-held-by-the-gate`).
+
 ## What a screen shows, and which buttons it offers to whom
 
 A screen of `design/screens.yaml` may say what it shows (`shows`, entities of the repository's

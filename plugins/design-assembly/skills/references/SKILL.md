@@ -1,0 +1,131 @@
+---
+name: references
+description: Gather references for one kind of screen from several kinds of source — real products of the same domain, published usability research and design-system guidance, the component kit's own examples, screen libraries as a supplement, and what the owner observed of the product's own users — record where each came from, count a point as a shared pattern only when two independent sources show it, set each shared pattern beside the repository's page of that kind, and put where the page says otherwise or nothing on the owner's decision sheet as questions, never as answers. Use when the user asks for references, inspiration or "how do others do this screen", before a new kind of screen is built or its page is written, or when one source (one screen library, one kit's demos) gave too little. Not for choosing a plug (that is plugs), and not for building the screen.
+---
+
+# References from many sources
+
+The plugin's plug at the reference socket (spec 0035). **You gather; the script keeps the record and
+checks it.** The script calls no model, fetches nothing, and never writes the page of the kind or
+the sources ledger. Nothing you find is applied before the owner answers.
+
+Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts/` (if the variable is not expanded, use the `scripts/`
+folder two levels above this file).
+
+## 1. The question
+
+Name the kind of screen as its page is named: `design/patterns/<kind>.md` (for instance `ho-so-can`
+or `list`). Read that page first. Write the reference question of the kind: what the user must get
+done there, in the product's own words. For a panel of one record: what the user must see on
+opening one record, and how they edit it.
+
+Then write, for each kind of source you will use, the question it answers (`asked` in the record):
+the same question asked of what that source can tell.
+
+## 2. Gather from several kinds of source
+
+Use at least three of `product`, `research`, `kit` and `users`. A `library` adds to them and never
+counts toward the three.
+
+- **`product`**: real products of the same domain and the same users (for a real-estate brokerage
+  tool in Vietnam, the products Vietnamese brokers use). Look with the browser. A public page is
+  `access: public`. A part behind a sign-in is looked at only through the person's own account,
+  and only after the person signed in themselves in the browser; never type a password, and never
+  make an account. Such an item is `access: own-account`, and it is described in words: no picture
+  of it is kept, since what is behind a sign-in is someone's data.
+- **`research`**: published usability research and design-system guidance (web search). Name the
+  page and what it found, not your summary of a field.
+- **`kit`**: the component kit's own examples, through the shadcn tools of the session over the
+  registries in `components.json` (blocks such as `@reui/solution-inventory-8`). A vendor's demo
+  shows what the kit can build, not how this product's users work: say what it shows, and give
+  every block of one registry the same `origin`.
+- **`library`**: a screen library the session holds (`/design-assembly:plugs` names the plugs of
+  the reference socket from outside). The `origin` is the product the screen comes from, not
+  the library. Keep only screens of the kind asked; say so when the library has none.
+- **`users`**: what the owner observed of the product's own users. Only the owner gives it: ask
+  for it once in plain words, and go on without it if none is given.
+
+What leaves the machine is the words you search for and the addresses you open. Never paste the
+repository's code, data or screens into a search or a form.
+
+## 3. The record
+
+Write `design/references/<kind>.json`:
+
+```json
+{
+  "kind": "ho-so-can",
+  "question": "What must the broker see on opening one listing, and how do they edit it?",
+  "language": "en",
+  "asked": { "product": "…", "research": "…", "kit": "…" },
+  "items": [
+    {
+      "id": "p1",
+      "source": "product",
+      "origin": "the product or publisher that made it",
+      "where": "the address, or the registry item",
+      "on": "YYYY-MM-DD",
+      "access": "public",
+      "shows": "what it shows, in one or two sentences",
+      "picture": "design/references/ho-so-can/p1.png"
+    }
+  ],
+  "points": [
+    {
+      "id": "status-beside-name",
+      "says": "what the items show, as one point",
+      "items": ["p1", "r1"],
+      "page": "matches | contradicts | missing",
+      "line": 9,
+      "quote": "the words of that line of the page",
+      "recommend": "what you recommend the owner do",
+      "because": "what that rests on"
+    }
+  ]
+}
+```
+
+- `language` is the language the questions and the sheet are written in: `en` (the default) or
+  `vi`. Write it as the repository writes its documents, and write `question`, `asked`, `says`,
+  `recommend` and `because` in that language, so the owner never reads half of a question in one
+  language and half in another.
+- `access` is for a `product` only. A `picture` is optional and lives under
+  `design/references/<kind>/`; crop it to the part that shows the point.
+- A point is a **shared pattern** when its items come from two origins or more; from one origin it
+  is an **idea**, kept apart and never asked. Two blocks of one kit, or two screens of one product,
+  are one origin.
+- Sort every shared pattern against the page: `matches` (the page says so), `contradicts` (it says
+  otherwise) or `missing` (it says nothing). `matches` and `contradicts` give the line and its
+  words; `missing` gives none. `contradicts` and `missing` give `recommend` and `because`: you lead
+  as an adviser, and the owner chooses. Recommend keeping the page where the references do not
+  show something better for this product's users.
+- Without a page of the kind, leave `page` out or say `missing`: nothing is asked point by point.
+
+## 4. Run it
+
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/references.mjs --kind <kind> --target <repo>`
+
+It reads the record and says how many items of each kind of source it has, whether the gathering is
+wide, each shared pattern and where it stands against the page, and each idea. Add `--json` for the
+data. It ends with:
+
+- `0`: the gathering is wide and no question is left to ask or waits.
+- `1`: work is left: the gathering is narrow (gather from the kinds it names), a question is not
+  asked yet or waits on the owner, or there is no page of the kind.
+- `2`: a wrong call or a record that does not hold; the reason is on the error stream and nothing
+  is written. A quote no longer at its line means the page changed: sort that point again.
+
+Then `--write` (with `--dry-run` first to see the files) writes the reference sheet,
+`design/references/<kind>.md`, and puts each `contradicts` and `missing` shared pattern on the
+waiting list as a question. Asking again writes nothing new. Tell the owner the questions wait on
+the decision sheet (`/design-assembly:decide`), and that the sheet of references shows every
+source and picture.
+
+Without a page of the kind, the shared patterns are material for a new page, and a new page is the
+owner's call: ask it with `decide --ask --item pattern:<kind>` and do not write the page.
+
+## 5. After the owner answers
+
+Run it again: an answered question is named with its answer. Carry each answer to the page of the
+kind yourself, in its own words, then sort that point again (it now matches). A refused point stays
+on the sheet as refused, and is not asked again.

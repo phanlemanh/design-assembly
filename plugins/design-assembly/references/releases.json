@@ -946,6 +946,13 @@
       "scripts": "7af8d367ba637e6dc9c43a2b72350c2ffa5f921e",
       "tool": "9e5c82443e947b4c35c2157a88489859a3d7613a",
       "note": "Item 29.4, the picture trial of spec 0034, second fix: the brief gathers every picture the rows name to open, each once, into `pictures_to_open`, and prints them at its head. In the second build of the trial the builder opened two of the three pictures (two it had found on its own before reading the brief) and named the third in two of its readings without opening it. The skill brief says a picture opened before reading the brief counts, and a reading names only pictures the builder opened."
+    },
+    {
+      "version": "0.141.0",
+      "templates": "0f89eedbc4154f40102c89ef06c50a1388b6f902",
+      "scripts": "55adb0887c1e005e0a9f9a371e43623ed966dfba",
+      "tool": "9e5c82443e947b4c35c2157a88489859a3d7613a",
+      "note": "Spec 0035, references from many sources, off the plan on the owner's word of 2026-12-12: the reference socket gets the plugin's own plug, the command references and its skill. An agent gathers references for one kind of screen from several kinds of source (product, research, kit, library as a supplement, users) into design/references/<kind>.json; the command checks the record, counts a point as a shared pattern only when two independent origins show it, sets each beside design/patterns/<kind>.md, and with --write writes the reference sheet and puts each point the page says otherwise or nothing of on the waiting list. It never writes the page of the kind or the sources ledger. The record names its language (en or vi), and the questions and the sheet are written in it. Limit capability-reference-has-no-plug closes; three limits open."
     }
   ]
 }

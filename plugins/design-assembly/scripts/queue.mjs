@@ -63,7 +63,9 @@ export function chosenCallOf(
 export function standing(state, ask) {
   const before = askedIn(state, { id: askedIdOf(ask), item: ask.item });
   if (!before) return null;
-  return before.answer ? { answered: before.id, answer: before.answer } : { waits: before.id };
+  if (!before.answer) return { waits: before.id };
+  const said = before.said === undefined ? {} : { said: before.said };
+  return { answered: before.id, answer: before.answer, ...said };
 }
 
 // Questions as new files of the waiting list, made by the decision sheet's own code and held in

@@ -208,8 +208,9 @@ test("criterion 1: each socket gives the plugin's plug, the outside candidates, 
   assert.equal(socketOf(board, "design-review").candidates[0].state, "absent");
   assert.equal(socketOf(board, "decision").closed, true);
   assert.deepEqual(socketOf(board, "decision").candidates, []);
-  // An empty socket has no plugin's plug.
-  assert.equal(socketOf(board, "reference").plugin, null);
+  // An empty socket has no plugin's plug; the reference socket has one since spec 0035.
+  assert.equal(socketOf(board, "cross-repo").plugin, null);
+  assert.equal(socketOf(board, "reference").plugin, "references");
 });
 
 test("criterion 1: the command prints the board, and --json is one document by the common contract", () => {

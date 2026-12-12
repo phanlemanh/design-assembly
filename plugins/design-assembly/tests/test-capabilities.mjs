@@ -120,9 +120,9 @@ test("no gap: every capability has a default plug or an open row of the limits l
 
   const closedRow = LIMITS.find((limit) => limit.status === "closed");
   const pointsAtClosed = copy();
-  capability(pointsAtClosed, "reference").limit = closedRow.id;
+  capability(pointsAtClosed, "content").limit = closedRow.id;
   assert.deepEqual(gapProblems(pointsAtClosed, LIMITS), [
-    `reference: no default plug, and its limit ${closedRow.id} is not an open row of the limits ledger`,
+    `content: no default plug, and its limit ${closedRow.id} is not an open row of the limits ledger`,
   ]);
 });
 
