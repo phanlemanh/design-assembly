@@ -2,6 +2,32 @@
 
 What changed in this repository's design system, newest first.
 
+## 2026-12-12: upgraded to design-assembly 0.143.0
+
+<!-- design-assembly: upgrade 0.142.1 -> 0.143.0 -->
+
+- changed: the tool stamp from 0.142.1 to 0.143.0; the tool files are the same
+- why: the review reaches a screen the way a person does (spec 0037): design/reach.json and the session the repository's own browser tests write; it changes no rule this repository's gate holds
+- screens to bring over: none
+- tool files: 0
+- checks added: none
+- rows added: none
+- left to do: design/book-words.json lacks 31 word(s) of the book: contents, open, brandTitle, brandQuestion, brandLede, brandMark, brandIcons, brandFloorText, …
+- plugin: design-assembly 0.143.0
+
+## 2026-12-12: upgraded to design-assembly 0.142.1
+
+<!-- design-assembly: upgrade 0.142.0 -> 0.142.1 -->
+
+- changed: the tool stamp from 0.142.0 to 0.142.1; the tool files are the same
+- why: four gaps the first run of references found, fixed in the plugin's commands and skills (plugs --reask, the kind's name in a question, how a screen review cannot reach is drawn, a behaviour's trial page); it changes no rule this repository's gate holds
+- screens to bring over: none
+- tool files: 0
+- checks added: none
+- rows added: none
+- left to do: design/book-words.json lacks 31 word(s) of the book: contents, open, brandTitle, brandQuestion, brandLede, brandMark, brandIcons, brandFloorText, …
+- plugin: design-assembly 0.142.1
+
 ## 2026-12-12: upgraded to design-assembly 0.142.0
 
 <!-- design-assembly: upgrade 0.141.0 -> 0.142.0 -->

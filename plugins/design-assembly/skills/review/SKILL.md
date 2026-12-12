@@ -28,8 +28,8 @@ folder two levels above this file).
   own file under `design/screens/`). One screen at a time. If the user names a screen by its title
   or its route, read the ledger and use its id; if two screens fit, ask which.
 - `--states` draws every state of the screen, not only the one it opens in. A state is drawn only
-  where the application's own screen list says how it is reached; one that cannot be reached is
-  named as not drawn.
+  where the application's own screen list (`src/screens.ts`) or `design/reach.json` says how it is
+  reached; one that cannot be reached is named as not drawn.
 - `--out DIR` writes the pictures, the pack and the record into `DIR`. Without it the screen is
   still drawn and measured, and no file is written anywhere. Name a folder outside the repository,
   or one the repository ignores.
@@ -52,6 +52,35 @@ folder two levels above this file).
   written: then the review ends with `1`, and the owner's verdict goes in words. A screen with no
   such list ends with `2`: declare the list first.
 
+### A screen the review cannot reach by its route alone (spec 0037)
+
+Where the application keeps no `src/screens.ts`, a state opens as a panel on another screen (a
+record opened by `?record=` on a list), or the screen is behind a sign-in, the repository says how
+a person reaches it in `design/reach.json`:
+
+```json
+{
+  "version": 1,
+  "session": "e2e/.auth/user.json",
+  "screens": {
+    "inventory": [{ "name": "record-open", "path": "/inventory?record=A-101", "shows": "A-101" }]
+  }
+}
+```
+
+- Each screen of the ledger, by its `id`, lists its states by the names the ledger gives them:
+  `path` (the address with its query, starting with `/`), `scenario`, `steps`
+  (`{"press": "<button name>"}` or `{"fill": "<field label>", "text": "..."}`) and `shows` (words
+  on the page once the state is there). Take the record and its words from the repository's own
+  sample data, as its browser tests do. Where `src/screens.ts` says how a state is reached, it goes
+  first.
+- `session` is a file the repository's own browser tests write once signed in (Playwright's
+  storage state), for the machine the stage runs on. The review loads it into the browser and
+  nothing else: it never reads or asks for a password, and never writes a session. Git must not
+  keep that file (ignore it); a session git keeps is refused. Where the file is missing or out of
+  date and the screen opens on its sign-in page, the review says so and draws nothing under the
+  screen's name: run the repository's step that writes the session, then the review again.
+
 It ends with:
 
 - `0`: the two measures found nothing.
@@ -61,7 +90,9 @@ It ends with:
   build the plugin can draw. The reason is on the
   error stream; with `--json` the one answer is `{"refused": {"code", "why"}}`, the code one of
   `wrong-call`, `no-screen-ledger`, `no-such-screen`, `screen-not-built`, `findings-refused`,
-  `no-list`, `no-build`, `screen-not-drawn`, `drawing-stopped`, or `cannot-review` for a repository that
+  `no-list`, `no-build`, `screen-not-drawn`, `drawing-stopped`, `reach-refused` (`design/reach.json`
+  says something wrong, and what), `session-tracked` (git keeps the session file), `signed-out` (the
+  screen opened on a sign-in page: the session is missing or out of date), or `cannot-review` for a repository that
   cannot be read; without it nothing is printed as an answer. Repeat the reason; do not review the screen from its code instead.
 
 The repository's own build serves the screen and the repository's own browser draws it, so both

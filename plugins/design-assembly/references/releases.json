@@ -960,6 +960,20 @@
       "scripts": "97dcac3fc9870b742264d937168fc602ba20d359",
       "tool": "acc559253bd36d89c8a4ee6e247fa04cdc100b16",
       "note": "Spec 0036, a question of references is chosen by sight, approved by the owner on 2026-12-12 («Theo khuyến nghị»): a point that becomes a question declares whether it is about a look or a behaviour, which group of pictures it recommends, the pictures of the repository's own screen as it stands and with the change (waiting in the folder git shares), and a page to click for a behaviour, or why there is no change. The question carries pictures, trial and no_trial, new optional keys of the waiting list that waiting.mjs reads, marked only where a question has them so that every mark filed before stays; the decision sheet prints them, and the answer takes the pictures it chose into design/shots/<question id>/ and deletes the trial page where it kept the screen. A repository whose copy of the tool predates them is asked to upgrade first. Limit reference-question-has-no-picture closes; one opens."
+    },
+    {
+      "version": "0.142.1",
+      "templates": "712d7ed53870404337ed6849ad8a13149e8e94db",
+      "scripts": "6cc75e15ad30577336801743c341084f08f0460a",
+      "tool": "acc559253bd36d89c8a4ee6e247fa04cdc100b16",
+      "note": "Four gaps the first run of references on a real repository found (onehub-inventory, the unit record), fixed on the owner's word of 2026-12-12 («Sửa ở đây»): plugs --reask asks the sockets it names and no other, another socket newly askable waiting for a plain run; a record of references may give the kind's name as people call it, and the questions and the sheet name the kind by it, else by the heading of its page, else by its code; the skill references draws a screen review cannot reach (no screen list, a panel opened on another screen, a sign-in) with the repository's own browser tests, and builds a behaviour's trial page on the kit's own component. The tool is the same."
+    },
+    {
+      "version": "0.143.0",
+      "templates": "712d7ed53870404337ed6849ad8a13149e8e94db",
+      "scripts": "f25d9db8a4e0c03082784c0179757b75162f7bcb",
+      "tool": "acc559253bd36d89c8a4ee6e247fa04cdc100b16",
+      "note": "Spec 0037, approved by the owner on 2026-12-12 («Theo khuyến nghị»: 1, 2a, 3a): the review reaches a screen the way a person does. A new file of the repository, design/reach.json, says how each state of a screen is reached where src/screens.ts says nothing (an address with its query, a scenario, steps, the words it shows), a record opened as a panel by ?record= on a list included, and names the session file the repository's own browser tests write once signed in. The review loads that session into its browser, made to fit the name and port of the stage, and never reads a password or writes a session; a session git keeps is refused (session-tracked), a file that says something wrong is refused with what is wrong (reach-refused), and a screen that opens on a sign-in page is refused with signed-out, never drawn under its name. The skill references draws its pictures this way. Scripts and skills only: the tool a repository copies is the same."
     }
   ]
 }
