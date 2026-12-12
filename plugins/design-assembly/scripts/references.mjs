@@ -16,9 +16,12 @@ import { today } from "./asking.mjs";
 import { finish, readCall, refuse, start } from "./command.mjs";
 import { readState } from "./decide.mjs";
 import { askAll, standing } from "./queue.mjs";
+import { toolPredates } from "./tool-knows.mjs";
 import {
   breadthOf,
   isKind,
+  isPictured,
+  questionId,
   readRecord,
   recordFile,
   REFERENCES_FOLDER,
@@ -32,8 +35,6 @@ const USAGE =
   "usage: node references.mjs --kind KIND [--target DIR] [--write] [--dry-run] [--on DATE] [--json]\n";
 const FLAGS = { "--kind": "value", "--write": "switch", "--dry-run": "switch", "--on": "value" };
 const ASKED = ["contradicts", "missing"];
-
-const questionId = (kind, point) => `reference-${kind}-${point.id}`;
 
 // The words of the questions and of the sheet, in the language the record names (M12). The report
 // of the command stays in English, like every command of the plugin.
@@ -171,6 +172,27 @@ function askOf(kind, page, point, items, language) {
       words.everyReference(sheetFile(kind)),
     ].join(" "),
     hard_to_undo: false,
+    shown: shownOf(point, items),
+  };
+}
+
+// What the question shows the owner beside its words (spec 0036): the pictures of its sources, the
+// pictures of the screen as it stands and of the change, which one is recommended, and a page to
+// click or why there is no change.
+function shownOf(point, items) {
+  const sources = point.items
+    .map((id) => items.find((entry) => entry.id === id))
+    .filter((entry) => isPictured(entry) && entry.picture)
+    .map((entry) => entry.picture);
+  return {
+    pictures: {
+      sources,
+      keep: point.shots.keep,
+      ...(point.shots.change ? { change: point.shots.change } : {}),
+      recommends: point.recommends,
+    },
+    ...(point.trial ? { trial: { path: point.trial.path, file: point.trial.file } } : {}),
+    ...(point.no_trial ? { no_trial: point.no_trial } : {}),
   };
 }
 
@@ -357,6 +379,16 @@ async function main(args) {
   let points = sortedPoints(call.target, kind, read);
   let files = [];
   if (write) {
+    // A gate whose copy of the tool predates the pictures of a question would read it as broken.
+    const predates = points.some((point) => point.question?.state === "new")
+      ? toolPredates(call.target, {
+          file: "waiting.mjs",
+          word: "picturesProblem",
+          part: "the pictures of a question of references (spec 0036)",
+          what: "question",
+        })
+      : null;
+    if (predates) return refuse(`${predates}, then run this again`);
     // The questions are made first: one that cannot be asked leaves nothing behind.
     const asked = askAll(
       call.target,

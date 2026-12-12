@@ -93,6 +93,7 @@ export function askAll(target, asks, { on, who }) {
       item: ask.item,
       id: ask.id,
       replaces: ask.replaces,
+      shown: ask.shown,
       on,
     });
     if (existsSync(path.join(target, asked.file))) {

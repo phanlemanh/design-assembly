@@ -6091,9 +6091,22 @@
       "severity": "low",
       "plan": "fix",
       "opened": "2026-12-12",
-      "where": ["spec", "d0195"],
-      "status": "open",
+      "where": ["spec", "d0195", "d0196"],
+      "status": "closed",
       "note": "A question the references command puts on the waiting list names its sources in words and points to the reference sheet, where the pictures are; the decision sheet itself shows no picture of the references, so the owner chooses by reading unless they open the sheet.",
+      "closed": "2026-12-12",
+      "closed_by": "spec 0036 and decision 0196 (plugin 0.142.0), approved by the owner on 2026-12-12 («Theo khuyến nghị»): a point that becomes a question shows the pictures of its sources, the pictures of the repository's own screen as it stands and with the change, the recommended group marked, and a page to click for a behaviour; the answer takes the pictures it chose into design/shots. Held by tests/test-references.mjs, seen red before the code. What it does not hold is in limit reference-pictures-not-drawn-by-the-command"
+    },
+    {
+      "id": "reference-pictures-not-drawn-by-the-command",
+      "area": "capabilities",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "fix",
+      "opened": "2026-12-12",
+      "where": ["spec", "d0196"],
+      "status": "open",
+      "note": "The pictures of the screen and the page to click are the agent's work, by the skill: the command checks that they are named and on disk, not that they show the screen of the kind, the change the point recommends, or that the page opens on the machine the owner looks from. Whether the pictures make the owner answer faster, or the next screen be taken at once, is not measured yet.",
       "slice": "plugs-board-and-sessions"
     },
     {

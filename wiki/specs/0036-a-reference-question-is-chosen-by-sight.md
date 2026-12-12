@@ -1,7 +1,7 @@
 ---
 type: spec
 title: "Câu hỏi tham khảo được chọn bằng mắt — ảnh nguồn cạnh ảnh khuyến nghị trên màn của repo, bản bấm được cho điểm về hành vi"
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -17,13 +17,15 @@ sources:
   - plugins/design-assembly/references/limits.json
   - "chủ repo, 2026-12-12: «Tôi nghĩ thiếu về ảnh mà thu thập được cùng ảnh khuyến nghị?», sau khi máy kể đầu ra của skill references"
   - "chủ repo, 2026-12-12: «Tôi nghĩ thử luôn đi rồi tôi quyết định», rồi «Thêm bản bấm được», sau khi xem bản thử thẻ câu hỏi có ảnh"
+  - "chủ repo, 2026-12-12: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0036 với ba câu theo khuyến nghị (1, 2a, 3a)?»"
 ---
 
 # 0036 Câu hỏi tham khảo được chọn bằng mắt — ảnh nguồn cạnh ảnh khuyến nghị trên màn của repo, bản bấm được cho điểm về hành vi
 
-Máy viết ngày 2026-12-12, theo lời chủ repo cùng ngày, sau đề bài [0035](0035-references-from-many-sources.md). **Chưa
-duyệt.** Việc này ngoài kế hoạch, như 0035: gần giai đoạn 31 và mục tiêu G1, G2; nó làm mục 30.1 chậm thêm một PR. Đề bài
-này chưa dựng: dựng sau lời duyệt, vì nó đổi hợp đồng của hàng chờ.
+Máy viết ngày 2026-12-12, theo lời chủ repo cùng ngày, sau đề bài [0035](0035-references-from-many-sources.md). **Chủ repo
+duyệt cùng ngày: «Theo khuyến nghị»**, đáp câu «Duyệt đề bài 0036 với ba câu theo khuyến nghị (1, 2a, 3a)?»: M1–M10, ảnh màn
+của repo chỉ vào git khi lời đáp dùng (2a), bản bấm được chỉ cho điểm về hành vi (3a). Dựng trong cùng PR. Đã dựng: plugin 0.142.0, [quyết định 0196](../decisions/0196-a-reference-question-carries-its-pictures.md); còn lượt thử đầu ở onehub-inventory (tiêu chí 8). Việc này ngoài kế
+hoạch, như 0035: gần giai đoạn 31 và mục tiêu G1, G2; nó làm mục 30.1 chậm thêm một PR.
 
 ## Intent
 
@@ -128,6 +130,8 @@ Không đổi `ontology/`. Đổi hợp đồng của công cụ trong repo: hai
 Tier 1: máy viết và dựng sau lời duyệt, anh duyệt trên PR. Đổi hợp đồng của hàng chờ là lời anh.
 
 ## Open questions
+
+Đã đáp ngày 2026-12-12: «Theo khuyến nghị» nhận câu 1 (duyệt, M1–M10), 2a và 3a.
 
 1. **Duyệt đề bài 0036 với M1–M10?** Khuyến nghị: duyệt. Lý do: đúng điều anh chỉ ra và đã chọn trên bản thử, và dùng lại
    hai đường ảnh đã có. Sai khi: anh muốn ảnh chỉ trên tờ tham khảo, không trên tờ quyết.
