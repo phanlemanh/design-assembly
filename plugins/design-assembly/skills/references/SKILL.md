@@ -79,7 +79,17 @@ Write `design/references/<kind>.json`:
       "line": 9,
       "quote": "the words of that line of the page",
       "recommend": "what you recommend the owner do",
-      "because": "what that rests on"
+      "because": "what that rests on",
+      "about": "look | behaviour",
+      "recommends": "keep | change",
+      "shots": {
+        "keep": ["keep-360.png", "keep-1440.png"],
+        "change": ["change-360.png", "change-1440.png"]
+      },
+      "trial": {
+        "path": "/proto/ho-so-can?thu=edit-in-place",
+        "file": "src/app/proto/ho-so-can/page.tsx"
+      }
     }
   ]
 }
@@ -89,8 +99,11 @@ Write `design/references/<kind>.json`:
   `vi`. Write it as the repository writes its documents, and write `question`, `asked`, `says`,
   `recommend` and `because` in that language, so the owner never reads half of a question in one
   language and half in another.
-- `access` is for a `product` only. A `picture` is optional and lives under
-  `design/references/<kind>/`; crop it to the part that shows the point.
+- `access` is for a `product` only. A `picture` lives under `design/references/<kind>/`; crop it to
+  the part that shows the point. An item that shows a screen anyone can open (a `product` with
+  public access, a `library` screen, a `kit` block) keeps its picture when a point that becomes a
+  question rests on it; elsewhere a picture is optional. What is behind the person's own sign-in
+  is described in words, never kept as a picture.
 - A point is a **shared pattern** when its items come from two origins or more; from one origin it
   is an **idea**, kept apart and never asked. Two blocks of one kit, or two screens of one product,
   are one origin.
@@ -100,6 +113,29 @@ Write `design/references/<kind>.json`:
   as an adviser, and the owner chooses. Recommend keeping the page where the references do not
   show something better for this product's users.
 - Without a page of the kind, leave `page` out or say `missing`: nothing is asked point by point.
+
+### What a question shows the owner (spec 0036)
+
+The owner chooses by sight: every point that becomes a question (`contradicts` or `missing`) shows
+pictures of the repository's own screen, not only words.
+
+- `about`: `look` when order, place or density is the point (pictures are enough), `behaviour` when
+  editing, a flow or a state that changes on a click is (the owner also gets a page to click).
+- `recommends`: which group of pictures your recommendation is, `keep` (the screen as it stands)
+  or `change`.
+- `shots.keep`: draw the screen of this kind as it stands, as review draws it
+  (`review.mjs <screen id> --out DIR`), at the narrowest and the widest width the page declares,
+  in light. `shots.change`: build the change on the same screen with the repository's own
+  components and tokens, draw it the same way, then put the change back. Never redraw a screen in
+  separate HTML or an artifact: the owner approves what will be built.
+- Put both groups in the folder git shares between worktrees, never in the tree:
+  `$(git rev-parse --git-common-dir)/design-assembly/shots/reference-<kind>-<point id>/`, and name
+  the files in `shots`. The command checks each one is there.
+- Where the change cannot be built yet (data the repository does not keep, a component it does
+  not have), leave `shots.change` out and say why in `no_trial`. One of the two, always.
+- A `behaviour` point also gets a page to click: build it under the repository's own `proto`
+  route, or the route its prototypes use, with the repository's components, and name its route
+  and file in `trial`. Where there is no change to build, `no_trial` covers it.
 
 ## 4. Run it
 
@@ -117,7 +153,9 @@ data. It ends with:
 
 Then `--write` (with `--dry-run` first to see the files) writes the reference sheet,
 `design/references/<kind>.md`, and puts each `contradicts` and `missing` shared pattern on the
-waiting list as a question. Asking again writes nothing new. Tell the owner the questions wait on
+waiting list as a question, with its pictures and its trial page. Asking again writes nothing new.
+A repository whose copy of the tool predates the pictures of a question is refused: upgrade it
+first. Tell the owner the questions wait on
 the decision sheet (`/design-assembly:decide`), and that the sheet of references shows every
 source and picture.
 
@@ -126,6 +164,8 @@ owner's call: ask it with `decide --ask --item pattern:<kind>` and do not write 
 
 ## 5. After the owner answers
 
-Run it again: an answered question is named with its answer. Carry each answer to the page of the
+The answer takes its pictures into `design/shots/<question id>/`, and the trial page goes where
+the answer kept the screen as it stands. Run it again: an answered question is named with its
+answer. Carry each answer to the page of the
 kind yourself, in its own words, then sort that point again (it now matches). A refused point stays
 on the sheet as refused, and is not asked again.

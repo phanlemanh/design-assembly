@@ -83,6 +83,11 @@ whatever its layer, a question of the waiting list about one, whatever its row s
 of the waiting list that says so. The second line of the sheet counts the marks and says how many rows do not say: silence
 is not "easy to undo".
 
+A question of references (spec 0036) also shows what it asks about: `pictures of the sources`, the
+pictures of the repository's screen `as it stands` and `the change`, the recommended group marked,
+or `no trial of the change` and why, and `to click`, a page of the repository and its file. The
+pictures of the screen wait in the folder git shares, `<git-common-dir>/design-assembly/shots/<id>/`.
+
 Two more kinds are listed and take no answer here:
 
 - `waiting too, answered with another command`: a call only a person can make that the ledger has
@@ -117,6 +122,11 @@ The last line names what this sheet cannot see, by the id of each limit in
   stays on the sheet.
 - A question of taste has no specimen in this version: say so, and offer to draw the options with
   the guide's specimen sheet before they answer.
+- A question that shows pictures is put to the owner by sight: open the pictures of the sources
+  and the two groups of the screen side by side, the recommended one first, and say how to open
+  the page to click (the repository's dev server, then the path). Never ask them to choose on the
+  words alone. The answer takes its pictures into `design/shots/<id>/`; `giữ` on a recommendation
+  to keep the screen deletes the page to click.
 - A list of what was chosen alone is answered with the screen, in one touch: the owner looks at the
   screen and the choices shown, and says «nhận» (taken) or «chưa nhận» with why. Never ask them to
   judge each choice: taken agrees every choice shown, and their words say what was wrong.

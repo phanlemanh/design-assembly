@@ -120,6 +120,9 @@ import { listLines, listsPart, markQuiet, READING, ruledBy } from "./verdict.mjs
 import { listVerdicts } from "./verdict-record.mjs";
 import { picturesAtVerdict } from "./verdict-pictures.mjs";
 import { waitingShots } from "./kept-shots.mjs";
+import { picturesAtAnswer, shownLines } from "./reference-pictures.mjs";
+// The keys a question of references shows the owner with, as the waiting list keeps them.
+const shownOf = ({ pictures, trial, no_trial }) => ({ pictures, trial, no_trial });
 
 // What this command says to a person keeps the codes of the plugin's limits with the machine.
 const finish = speaking(finishText);
@@ -380,6 +383,8 @@ function sheetOf({
         ...(row.exemptions ? { exemptions: row.exemptions } : {}),
         // The decided sources that say two things, where the question asks which stands.
         ...(row.conflict ? { conflict: row.conflict } : {}),
+        // What a question of references shows the owner (spec 0036).
+        ...(row.pictures ? shownOf(row) : {}),
         // An answer no file of answers holds: asked again, the new answer replaces it.
         ...(row.answer ? { asked_again: true } : {}),
       });
@@ -1027,6 +1032,7 @@ export function report(result) {
       `      because: ${item.basis ?? "the waiting list gives no basis apart from the recommendation"}`,
     );
     if (item.source !== "ledger" && item.where) lines.push(`      where: ${item.where}`);
+    lines.push(...shownLines(item));
     if (item.conflict)
       lines.push(`      two decided sources say two things: ${item.conflict.join("; ")}`);
     if (item.candidates) {
@@ -1639,6 +1645,8 @@ export function askOf(root, state, ask) {
       : {}),
     ...(replaces ? { replaces } : {}),
     ...(ask.conflict !== undefined ? { conflict: ask.conflict } : {}),
+    // What a question of references shows the owner (spec 0036).
+    ...ask.shown,
     asked_on: on,
   });
   const problems = rowProblems(row, id);
@@ -2342,8 +2350,9 @@ function main(args) {
   const written = writeFiles(root, recorded.files, dryRun);
   // The pictures of the lists judged go where a row of the repository uses them (spec 0034).
   const shots = picturesAtVerdict(root, recorded, dryRun);
-  written.push(...shots.lines);
-  Object.assign(recorded.changes, shots.changes);
+  const shown = picturesAtAnswer(root, recorded, state.list?.rows ?? [], dryRun);
+  written.push(...shots.lines, ...shown.lines);
+  Object.assign(recorded.changes, shots.changes, shown.changes);
   // The owner's word on a rule every screen follows reaches the rules page at once.
   const rules = (recorded.moved ?? []).some((item) =>
     (state.list?.rows ?? []).some(

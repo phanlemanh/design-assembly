@@ -9,6 +9,7 @@ import path from "node:path";
 import { LEDGERS } from "../templates/tools/design-assembly/contract.mjs";
 import { isDay } from "../templates/tools/design-assembly/waiting.mjs";
 import { Refusal } from "./command.mjs";
+import { sharedShots } from "./kept-shots.mjs";
 
 // The kinds of source, each answering its own question. `library` only adds to the others: it
 // never makes a gathering wide (M3).
@@ -22,6 +23,15 @@ export const SHARED_AT = 2;
 // The languages the questions and the sheet are written in; the record names its own (M12).
 export const LANGUAGES = ["en", "vi"];
 const ACCESS = ["public", "own-account"];
+// What an asked point is about (spec 0036, M4): a look a picture shows, or a behaviour a page to
+// click shows. Which of the two pictures of the repository's screen the point recommends.
+export const ABOUT = ["look", "behaviour"];
+export const RECOMMENDS = ["keep", "change"];
+// The items that show a screen anyone can open: an asked point shows their picture (M1).
+const SCREEN_KINDS = ["product", "library", "kit"];
+export const isPictured = (entry) =>
+  SCREEN_KINDS.includes(entry.source) && entry.access !== "own-account";
+export const questionId = (kind, point) => `reference-${kind}-${point.id}`;
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 export const REFERENCES_FOLDER = "design/references";
@@ -104,6 +114,65 @@ function placeProblem(entry, shared, lines, page) {
   return null;
 }
 
+// Why the pictures of the repository's screen an asked point names do not hold, or null: names of
+// files in the folder git shares (spec 0034), each one there.
+function shotsProblem(at, shots, folder) {
+  const plain = (value) =>
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((name) => text(name) && !/[\\/]/.test(name) && !name.startsWith("."));
+  if (!shots || typeof shots !== "object" || !plain(shots.keep)) {
+    return `${at}: shots.keep names the pictures of the screen as it stands, drawn as review draws it`;
+  }
+  if (shots.change !== undefined && !plain(shots.change)) {
+    return `${at}: shots.change names the pictures of the change`;
+  }
+  if (folder === null) {
+    return `${at}: the pictures of the screen wait in the folder git shares between worktrees, and the repository is no git copy`;
+  }
+  const gone = [...shots.keep, ...(shots.change ?? [])].find(
+    (name) => !existsSync(path.join(folder, name)),
+  );
+  return gone ? `${at}: the picture ${gone} is not in ${folder}` : null;
+}
+
+// Why what an asked point shows the owner does not hold, or null (spec 0036): the pictures of its
+// sources, of the screen as it stands and of the change, and a page to click for a behaviour.
+function shownProblem(entry, byId, root, kind) {
+  const at = `point ${entry.id} becomes a question`;
+  const bare = list(entry.items).find(
+    (id) => isPictured(byId.get(id)) && byId.get(id).picture === undefined,
+  );
+  if (bare) return `${at}, so the item ${bare} it rests on keeps its picture`;
+  if (!ABOUT.includes(entry.about)) {
+    return `${at}, so it says whether it is about ${ABOUT.join(" or ")} (about)`;
+  }
+  if (!RECOMMENDS.includes(entry.recommends)) {
+    return `${at}, so it says which pictures it recommends, ${RECOMMENDS.join(" or ")} (recommends)`;
+  }
+  const shared = sharedShots(root);
+  const folder = shared === null ? null : path.join(shared, questionId(kind, entry));
+  const shots = shotsProblem(at, entry.shots, folder);
+  if (shots) return shots;
+  const why = entry.no_trial;
+  if (
+    (entry.shots.change === undefined) === (why === undefined) ||
+    (why !== undefined && !text(why))
+  ) {
+    return `${at}: it shows the change (shots.change), or says why it does not (no_trial); one of the two`;
+  }
+  if (entry.trial === undefined) {
+    return entry.about === "behaviour" && why === undefined
+      ? `${at} about a behaviour, so it names a page to click (trial), or why there is none (no_trial)`
+      : null;
+  }
+  const { path: route, file } = entry.trial ?? {};
+  if (!text(route) || !text(file) || file.includes("..") || !existsSync(path.join(root, file))) {
+    return `${at}: trial names the path of the page to click and its file, a file of the repository`;
+  }
+  return null;
+}
+
 // The record of a kind, read and checked, with each point sorted; a Refusal when it does not hold.
 export function readRecord(root, kind) {
   const file = recordFile(kind);
@@ -161,6 +230,9 @@ export function readRecord(root, kind) {
     const shared = origins.length >= SHARED_AT;
     const problem = placeProblem(entry, shared, lines, page);
     if (problem) throw refuse(problem);
+    const asked = shared && lines && entry.page !== "matches";
+    const shown = asked ? shownProblem(entry, byId, root, kind) : null;
+    if (shown) throw refuse(shown);
     points.push({
       ...entry,
       state: shared ? "shared" : "idea",

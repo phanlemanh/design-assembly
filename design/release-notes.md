@@ -2,6 +2,19 @@
 
 What changed in this repository's design system, newest first.
 
+## 2026-12-12: upgraded to design-assembly 0.142.0
+
+<!-- design-assembly: upgrade 0.141.0 -> 0.142.0 -->
+
+- changed: the tool copy from 0.141.0 to 0.142.0: tools/design-assembly/waiting.mjs reads the pictures of a question (spec 0036)
+- why: a question of references shows the owner the pictures of its sources and of the screen, kept and changed, and a page to click, approved by the owner on 2026-12-12; a question without them reads as before
+- screens to bring over: none
+- tool files: 1
+- checks added: none
+- rows added: none
+- left to do: design/book-words.json lacks 31 word(s) of the book: contents, open, brandTitle, brandQuestion, brandLede, brandMark, brandIcons, brandFloorText, …
+- plugin: design-assembly 0.142.0
+
 ## 2026-12-12: upgraded to design-assembly 0.141.0
 
 <!-- design-assembly: upgrade 0.140.2 -> 0.141.0 -->

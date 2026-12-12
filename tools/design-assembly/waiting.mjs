@@ -47,6 +47,11 @@ export const ROW_KEYS = [
   "exemptions",
   // The decided sources that say two things, where the question asks which one stands.
   "conflict",
+  // What the owner sees beside a question of references (spec 0036): the pictures of its sources,
+  // of the screen as it stands and of the change, a page to click, or why there is no change.
+  "pictures",
+  "trial",
+  "no_trial",
   "answer",
   "said",
   "by",
@@ -54,7 +59,17 @@ export const ROW_KEYS = [
   // The mark the plugin's writers put on a question they file: see filedMark.
   "filed",
 ];
-const ROW_TEXTS = ["group", "question", "recommendation", "basis", "where", "if_refused", "said"];
+const SHOWN = ["pictures", "trial", "no_trial"];
+const ROW_TEXTS = [
+  "group",
+  "question",
+  "recommendation",
+  "basis",
+  "where",
+  "if_refused",
+  "no_trial",
+  "said",
+];
 export const ANSWERS = ["keep", "refuse", "value"];
 
 // The mark a writer of the plugin puts on what it files to the waiting list (item 26.8): a question
@@ -85,7 +100,11 @@ const markedWords = (row) => {
     return [row.id ?? null, row.kind, row.item ?? null, choices];
   }
   const keys = row?.kind === "proposal" ? PROPOSAL_KEYS : ROW_KEYS;
-  return keys.filter((key) => !LATER.includes(key)).map((key) => row?.[key] ?? null);
+  // The keys a question of references shows with (spec 0036) are marked only where it has them, so
+  // that the mark of every question filed before them stays what it was.
+  return keys
+    .filter((key) => !LATER.includes(key) && !(SHOWN.includes(key) && row?.[key] === undefined))
+    .map((key) => row?.[key] ?? null);
 };
 export const filedMark = (row) =>
   createHash("sha256")
@@ -603,6 +622,8 @@ export function rowProblems(row, at) {
   if (row.asked_on !== undefined && !isDay(row.asked_on)) {
     found.push(`${at}: asked_on is a day written YYYY-MM-DD`);
   }
+  const seen = picturesProblem(row);
+  if (seen) found.push(`${at}: ${seen}`);
   const mark = markProblem(row, at);
   if (mark) found.push(mark);
   const named = row.by !== undefined || row.on !== undefined;
@@ -629,6 +650,43 @@ export function rowProblems(row, at) {
     }
   }
   return found;
+}
+
+// Why what a question shows the owner cannot be read, or null (spec 0036): pictures of its sources,
+// of the screen as it stands (keep) and of the change, which of the two is recommended, and a page
+// to click or why there is no change. A question with none of them is read as before.
+const names = (value) =>
+  Array.isArray(value) && value.every((name) => typeof name === "string" && name.trim() !== "");
+export function picturesProblem(row) {
+  const { pictures, trial } = row;
+  if (pictures === undefined) {
+    return trial === undefined ? null : "a trial page with no pictures";
+  }
+  if (typeof pictures !== "object" || pictures === null || Array.isArray(pictures)) {
+    return "pictures are the pictures of the sources, keep, change and the one recommended";
+  }
+  for (const key of Object.keys(pictures)) {
+    if (!["sources", "keep", "change", "recommends"].includes(key)) {
+      return `pictures: unknown key '${key}'`;
+    }
+  }
+  if (!names(pictures.sources) || !names(pictures.keep) || pictures.keep.length === 0) {
+    return "pictures name the pictures of the sources, and of the screen as it stands";
+  }
+  if (pictures.change !== undefined && !(names(pictures.change) && pictures.change.length > 0)) {
+    return "pictures: change names the pictures of the change";
+  }
+  if (!["keep", "change"].includes(pictures.recommends)) {
+    return "pictures: recommends is keep or change";
+  }
+  if ((pictures.change === undefined) === (row.no_trial === undefined)) {
+    return "a question shows the change, or says why it does not (no_trial); one of the two";
+  }
+  const page = (key) => typeof trial?.[key] === "string" && trial[key].trim() !== "";
+  if (trial !== undefined && !(page("path") && page("file"))) {
+    return "trial names the path of the page to click and its file";
+  }
+  return null;
 }
 
 // Why one choice of a list cannot be read, or null: a kind of the closed list, and what was chosen,

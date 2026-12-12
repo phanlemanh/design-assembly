@@ -24,8 +24,10 @@ import { fileURLToPath } from "node:url";
 
 import { sheet } from "../scripts/decide.mjs";
 import {
+  filedMark,
   itemProblem,
   mustAsk,
+  rowProblems,
   readWaiting,
   WAITING_FOLDER,
   WAITING_LIST,
@@ -500,4 +502,64 @@ test("a question can name the block of a need that is to be retired or merged", 
   for (const bad of ["block:", "block:Many", "block:a/b"])
     assert.notEqual(itemProblem(bad), null, bad);
   assert.equal(mustAsk("block:many-rows"), false);
+});
+
+test("a question may show pictures and a page to click (spec 0036); one without them reads as before", () => {
+  const question = {
+    id: "reference-ho-so-a",
+    question: "Có đổi trang không?",
+    recommendation: "Giữ.",
+    basis: "Vì sao.",
+  };
+  const pictures = {
+    sources: ["design/references/ho-so/p1.png"],
+    keep: ["k.png"],
+    recommends: "keep",
+  };
+  assert.deepEqual(rowProblems(question, "q"), []);
+  const shown = { ...question, pictures: { ...pictures, change: ["c.png"] } };
+  assert.deepEqual(
+    rowProblems({ ...shown, trial: { path: "/proto/x", file: "src/x.tsx" } }, "q"),
+    [],
+  );
+  assert.deepEqual(rowProblems({ ...question, pictures, no_trial: "Chưa có dữ liệu." }, "q"), []);
+  for (const [why, row, said] of [
+    ["neither a change nor why there is none", { ...question, pictures }, /no_trial/],
+    ["a change and why there is none", { ...shown, no_trial: "x" }, /no_trial/],
+    [
+      "no picture of the screen as it stands",
+      { ...shown, pictures: { ...shown.pictures, keep: [] } },
+      /as it stands/,
+    ],
+    [
+      "a recommendation that is neither group",
+      { ...shown, pictures: { ...shown.pictures, recommends: "both" } },
+      /recommends/,
+    ],
+    ["a trial page with no pictures", { ...question, trial: { path: "/x", file: "x" } }, /trial/],
+    ["a trial page with no file", { ...shown, trial: { path: "/x" } }, /trial/],
+    [
+      "an unknown key of the pictures",
+      { ...shown, pictures: { ...shown.pictures, more: [] } },
+      /more/,
+    ],
+  ]) {
+    assert.match(rowProblems(row, "q").join("; "), said, why);
+  }
+});
+
+test("the keys of the pictures leave the mark of a question filed before them as it was", () => {
+  const row = {
+    id: "q1",
+    question: "Có đổi trang không?",
+    recommendation: "Giữ.",
+    basis: "Vì sao.",
+    hard_to_undo: false,
+    item: "pattern:board",
+    asked_on: "2026-12-12",
+  };
+  // The mark the tool of 0.141.0 put on this question.
+  assert.equal(filedMark(row), "180d5e1a7331e4ba");
+  const shown = { pictures: { sources: [], keep: ["k.png"], recommends: "keep" }, no_trial: "x" };
+  assert.notEqual(filedMark({ ...row, ...shown }), filedMark(row));
 });

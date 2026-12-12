@@ -953,6 +953,13 @@
       "scripts": "55adb0887c1e005e0a9f9a371e43623ed966dfba",
       "tool": "9e5c82443e947b4c35c2157a88489859a3d7613a",
       "note": "Spec 0035, references from many sources, off the plan on the owner's word of 2026-12-12: the reference socket gets the plugin's own plug, the command references and its skill. An agent gathers references for one kind of screen from several kinds of source (product, research, kit, library as a supplement, users) into design/references/<kind>.json; the command checks the record, counts a point as a shared pattern only when two independent origins show it, sets each beside design/patterns/<kind>.md, and with --write writes the reference sheet and puts each point the page says otherwise or nothing of on the waiting list. It never writes the page of the kind or the sources ledger. The record names its language (en or vi), and the questions and the sheet are written in it. Limit capability-reference-has-no-plug closes; three limits open."
+    },
+    {
+      "version": "0.142.0",
+      "templates": "712d7ed53870404337ed6849ad8a13149e8e94db",
+      "scripts": "97dcac3fc9870b742264d937168fc602ba20d359",
+      "tool": "acc559253bd36d89c8a4ee6e247fa04cdc100b16",
+      "note": "Spec 0036, a question of references is chosen by sight, approved by the owner on 2026-12-12 («Theo khuyến nghị»): a point that becomes a question declares whether it is about a look or a behaviour, which group of pictures it recommends, the pictures of the repository's own screen as it stands and with the change (waiting in the folder git shares), and a page to click for a behaviour, or why there is no change. The question carries pictures, trial and no_trial, new optional keys of the waiting list that waiting.mjs reads, marked only where a question has them so that every mark filed before stays; the decision sheet prints them, and the answer takes the pictures it chose into design/shots/<question id>/ and deletes the trial page where it kept the screen. A repository whose copy of the tool predates them is asked to upgrade first. Limit reference-question-has-no-picture closes; one opens."
     }
   ]
 }

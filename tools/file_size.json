@@ -8,7 +8,7 @@
     "plugins/design-assembly/scripts/brief-readers.mjs": 1472,
     "plugins/design-assembly/scripts/bring-in.mjs": 1048,
     "plugins/design-assembly/scripts/capabilities.mjs": 879,
-    "plugins/design-assembly/scripts/decide.mjs": 2390,
+    "plugins/design-assembly/scripts/decide.mjs": 2399,
     "plugins/design-assembly/scripts/init.mjs": 951,
     "plugins/design-assembly/scripts/intake.mjs": 1177,
     "plugins/design-assembly/scripts/inventory.mjs": 920,
@@ -21,7 +21,7 @@
     "plugins/design-assembly/templates/tools/design-assembly/contract.mjs": 2396,
     "plugins/design-assembly/templates/tools/design-assembly/owner-calls.mjs": 1860,
     "plugins/design-assembly/templates/tools/design-assembly/sources-ledger.mjs": 973,
-    "plugins/design-assembly/templates/tools/design-assembly/waiting.mjs": 1031,
+    "plugins/design-assembly/templates/tools/design-assembly/waiting.mjs": 1089,
     "tools/scoreboard_run.mjs": 831
   }
 }

@@ -1079,6 +1079,18 @@ waits at a time; a change refused is not proposed again. A list of what was chos
 verdict's row replaces a row an earlier verdict wrote has `repeats`, the id of that row: a complaint
 repeated.
 
+Since plugin 0.142.0 (spec 0036) a question may show the owner what it asks about, beside its words.
+The keys are optional, and a question without them reads as before. `pictures` has `sources` (the
+pictures of the references it rests on, under `design/references/<kind>/`), `keep` (the pictures of
+the repository's screen as it stands), `change` (the pictures of the change drawn on that screen)
+and `recommends` (`keep` or `change`). A question has `change` or `no_trial`, why there is no
+change to see; one of the two. `trial` has `path`, a page of the repository to click, and `file`,
+its file. The pictures of the screen wait in the folder git shares between worktrees,
+`<git-common-dir>/design-assembly/shots/<question id>/`, as the pictures of a verdict do (spec
+0034). When the owner answers, `decide` copies the group the answer took into
+`design/shots/<question id>/`, lets the folder go, and deletes the trial page where the answer kept
+the screen as it stands and no other question still uses the page.
+
 The list also keeps the owner's verdict on its screen, once the decision sheet records it (spec
 0024, answer 7a): `verdict` is `taken` or `not-taken`, with `by` and `on`, and `said`, the owner's
 words, which a screen not taken always has. Each choice then carries its own `verdict`: `agreed`

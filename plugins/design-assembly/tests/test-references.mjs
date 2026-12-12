@@ -24,6 +24,7 @@ import { EXIT } from "../scripts/command.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = path.join(PLUGIN, "scripts/references.mjs");
+const DECIDE = path.join(PLUGIN, "scripts/decide.mjs");
 const DAY = "2026-12-12";
 const KIND = "ho-so";
 const RECORD = `design/references/${KIND}.json`;
@@ -43,6 +44,12 @@ const PAGE_TEXT = [
   "Sửa một mục mở một trang sửa riêng.",
   "",
 ].join("\n");
+
+const shot = (id) => `design/references/${KIND}/${id}.png`;
+const TRIAL = "src/proto/ho-so-trial.tsx";
+// The folder git shares between worktrees, where the pictures of the repository's own screen wait.
+const SHARED = (dir, point) =>
+  path.join(dir, ".git", "design-assembly", "shots", `reference-${KIND}-${point}`);
 
 const item = (id, source, origin, extra = {}) => ({
   id,
@@ -67,12 +74,12 @@ function goodRecord() {
       library: "Which screens of real products show one record?",
     },
     items: [
-      item("p1", "product", "Batdongsan.com.vn"),
-      item("p2", "product", "Chotot Nha"),
+      item("p1", "product", "Batdongsan.com.vn", { picture: shot("p1") }),
+      item("p2", "product", "Chotot Nha", { picture: shot("p2") }),
       item("r1", "research", "Nielsen Norman Group"),
       item("k1", "kit", "@reui", { where: "@reui/solution-inventory-8" }),
       item("k2", "kit", "@REUI", { where: "@reui/solution-crm-9" }),
-      item("l1", "library", "Zillow"),
+      item("l1", "library", "Zillow", { picture: shot("l1") }),
     ],
     points: [
       {
@@ -92,6 +99,10 @@ function goodRecord() {
         quote: "Sửa một mục mở một trang sửa riêng.",
         recommend: "Keep the separate edit page until a second screen needs editing in place.",
         because: "Brokers edit one field at a time in both products.",
+        about: "behaviour",
+        recommends: "keep",
+        shots: { keep: ["keep-1440.png"], change: ["change-1440.png"] },
+        trial: { path: `/proto/${KIND}?thu=edit-in-place`, file: TRIAL },
       },
       {
         id: "history-tab",
@@ -100,6 +111,10 @@ function goodRecord() {
         page: "missing",
         recommend: "Add a history tab to the page of this kind.",
         because: "Both brokerage products show it.",
+        about: "look",
+        recommends: "change",
+        shots: { keep: ["keep-1440.png"] },
+        no_trial: "The history tab needs data the repository does not keep yet.",
       },
       { id: "kit-only", says: "Tabs across the top of the panel", items: ["k1", "k2"] },
       { id: "one-product", says: "A map beside the details", items: ["p2"] },
@@ -115,9 +130,24 @@ const put = (dir, file, text) => {
   writeFileSync(path.join(dir, file), text);
 };
 
+// The files the good record names: the pictures of its sources, the pictures of the repository's
+// screen in the shared folder, and the trial page.
+function plant(dir) {
+  for (const entry of goodRecord().items) if (entry.picture) put(dir, entry.picture, "png");
+  for (const entry of goodRecord().points) {
+    for (const name of [...(entry.shots?.keep ?? []), ...(entry.shots?.change ?? [])]) {
+      mkdirSync(SHARED(dir, entry.id), { recursive: true });
+      writeFileSync(path.join(SHARED(dir, entry.id), name), "png");
+    }
+  }
+  put(dir, TRIAL, "export default function Trial() { return null; }\n");
+}
+
 function repo({ record = goodRecord(), page = PAGE_TEXT, raw = null } = {}) {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "design-references-")));
   made.push(dir);
+  spawnSync("git", ["init", "-q", dir]);
+  plant(dir);
   if (page !== null) put(dir, PAGE, page);
   if (raw !== null) put(dir, RECORD, raw);
   else if (record !== null) put(dir, RECORD, `${JSON.stringify(record, null, 2)}\n`);
@@ -134,6 +164,7 @@ const json = (dir, args = []) => {
 // Every file under a folder, with its bytes, to see that nothing changed.
 function snapshot(dir, at = "") {
   return readdirSync(path.join(dir, at), { withFileTypes: true })
+    .filter((entry) => !(at === "" && entry.name === ".git"))
     .flatMap((entry) => {
       const file = path.join(at, entry.name);
       return entry.isDirectory()
@@ -370,6 +401,79 @@ const BROKEN = [
   ["not JSON", { raw: "{ not json" }, /JSON/],
   ["another kind", { change: (r) => ({ ...r, kind: "list" }) }, /kind/],
   ["no question", { change: (r) => ({ ...r, question: "" }) }, /question/],
+  ...[
+    [
+      "an asked point whose public source has no picture",
+      "items",
+      "p2",
+      { picture: undefined },
+      /p2.*picture/,
+    ],
+    [
+      "an asked point that says not whether it is about look or behaviour",
+      "points",
+      "edit-in-place",
+      { about: undefined },
+      /about/,
+    ],
+    [
+      "an asked point that names no group of pictures as recommended",
+      "points",
+      "edit-in-place",
+      { recommends: "both" },
+      /recommends/,
+    ],
+    [
+      "a point about behaviour with no trial page and no reason",
+      "points",
+      "edit-in-place",
+      { trial: undefined },
+      /trial/,
+    ],
+    [
+      "a trial page that is not a file of the repository",
+      "points",
+      "edit-in-place",
+      { trial: { path: "/proto/x", file: "src/none.tsx" } },
+      /trial/,
+    ],
+    [
+      "a picture of the screen as it stands that is not in the shared folder",
+      "points",
+      "edit-in-place",
+      { shots: { keep: ["gone.png"], change: ["change-1440.png"] } },
+      /gone\.png/,
+    ],
+    [
+      "no picture of the change and no reason",
+      "points",
+      "history-tab",
+      { no_trial: undefined },
+      /no_trial/,
+    ],
+    [
+      "pictures of the change and a reason there are none",
+      "points",
+      "edit-in-place",
+      { no_trial: "none" },
+      /no_trial/,
+    ],
+  ].map(([name, list, id, patch, said]) => [
+    name,
+    {
+      change: (r) => ({
+        ...r,
+        [list]: r[list].map((e) =>
+          e.id === id
+            ? Object.fromEntries(
+                Object.entries({ ...e, ...patch }).filter(([, value]) => value !== undefined),
+              )
+            : e,
+        ),
+      }),
+    },
+    said,
+  ]),
   [
     "a language the sheet is not written in",
     { change: (r) => ({ ...r, language: "fr" }) },
@@ -490,7 +594,7 @@ const BROKEN = [
       change: (r) => ({
         ...r,
         items: r.items.map((e) =>
-          e.id === "p1" ? { ...e, picture: `design/references/${KIND}/p1.png` } : e,
+          e.id === "p1" ? { ...e, picture: `design/references/${KIND}/p9.png` } : e,
         ),
       }),
     },
@@ -529,6 +633,78 @@ for (const [name, { change, raw = null, record, picture }, said] of BROKEN) {
     assert.deepEqual(snapshot(dir), before);
   });
 }
+
+test("an asked question carries the pictures of its sources, of the screen as it stands and of the change, and the trial page", () => {
+  const dir = repo();
+  const { status, stderr } = json(dir, ["--write"]);
+  assert.equal(status, EXIT.work, stderr);
+  const asked = (id) =>
+    JSON.parse(readFileSync(path.join(dir, `design/waiting/reference-${KIND}-${id}.json`), "utf8"));
+  const edit = asked("edit-in-place");
+  assert.deepEqual(edit.pictures, {
+    sources: [shot("p2"), shot("l1")],
+    keep: ["keep-1440.png"],
+    change: ["change-1440.png"],
+    recommends: "keep",
+  });
+  assert.deepEqual(edit.trial, { path: `/proto/${KIND}?thu=edit-in-place`, file: TRIAL });
+  assert.equal(edit.no_trial, undefined);
+  const history = asked("history-tab");
+  assert.deepEqual(history.pictures, {
+    sources: [shot("p1"), shot("p2")],
+    keep: ["keep-1440.png"],
+    recommends: "change",
+  });
+  assert.equal(history.no_trial, goodRecord().points[2].no_trial);
+  assert.equal(history.trial, undefined);
+  // The decision sheet shows them under the question.
+  const sheet = spawnSync(execPath, [DECIDE, "--target", dir], { encoding: "utf8" }).stdout;
+  assert.match(sheet, new RegExp(`pictures of the sources: ${shot("p2")}, ${shot("l1")}`));
+  assert.match(sheet, /as it stands \(recommended\): keep-1440\.png/);
+  assert.match(sheet, /the change: change-1440\.png/);
+  assert.match(sheet, new RegExp(`to click: /proto/${KIND}\\?thu=edit-in-place \\(${TRIAL}\\)`));
+  assert.match(sheet, /no trial of the change: The history tab needs data/);
+});
+
+test("an answer takes the pictures it chose into design/shots and empties the shared folder", () => {
+  const dir = repo();
+  json(dir, ["--write"]);
+  const answers = path.join(dir, "answers.txt");
+  writeFileSync(
+    answers,
+    `reference-${KIND}-edit-in-place giữ\nreference-${KIND}-history-tab bác Chưa cần lịch sử\n`,
+  );
+  const done = spawnSync(
+    execPath,
+    [DECIDE, "--target", dir, "--by", "Owner Name", "--on", DAY, "--answers", answers],
+    { encoding: "utf8" },
+  );
+  assert.equal(done.status, EXIT.done, done.stderr);
+  const kept = path.join(dir, `design/shots/reference-${KIND}-edit-in-place`);
+  // «giữ» takes the recommendation, here the screen as it stands: its pictures, not the change.
+  assert.deepEqual(readdirSync(kept), ["keep-1440.png"]);
+  assert.equal(existsSync(SHARED(dir, "edit-in-place")), false);
+  // «bác» refuses a recommended change that has no picture: the screen as it stands is kept.
+  assert.deepEqual(readdirSync(path.join(dir, `design/shots/reference-${KIND}-history-tab`)), [
+    "keep-1440.png",
+  ]);
+  assert.equal(existsSync(SHARED(dir, "history-tab")), false);
+  assert.match(
+    done.stdout,
+    new RegExp(`design/shots/reference-${KIND}-edit-in-place/keep-1440\\.png`),
+  );
+  assert.match(done.stdout, new RegExp(`the trial page ${TRIAL} goes`));
+});
+
+test("a repository whose copy of the tool predates the pictures of a question is asked to upgrade first", () => {
+  const dir = repo();
+  put(dir, "tools/design-assembly/waiting.mjs", "// an older copy\n");
+  const before = snapshot(dir);
+  const done = run(dir, ["--kind", KIND, "--write"]);
+  assert.equal(done.status, EXIT.wrong, done.stdout);
+  assert.match(done.stderr, /upgrade/);
+  assert.deepEqual(snapshot(dir), before);
+});
 
 test("a call with no kind, or a kind that is no name of a file, is wrong", () => {
   const dir = repo();
