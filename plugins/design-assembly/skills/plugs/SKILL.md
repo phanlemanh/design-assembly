@@ -89,7 +89,9 @@ the socket is asked again when a measured plug is here once more.
 Only when the person asks to choose again for a socket whose choice is recorded, run this with
 `--reask <socket>` (the
 socket's id, as the board prints it). The row `plug-<socket>` is taken out of the decision ledger
-and the socket is asked again in its turn, on the decision sheet; nothing else changes.
+and the socket is asked again in its turn, on the decision sheet; nothing else changes. That run
+asks only the sockets it names: another socket that could be asked waits for a plain run, and the
+run names it in `Asked in a later round`.
 
 ## 4. When a chosen plug is not here
 

@@ -3957,7 +3957,7 @@
       "opened": "2026-11-20",
       "where": ["spec", "d0071", "d0157"],
       "status": "open",
-      "note": "A review draws every state of a screen only where the application keeps a screen list that says how each is reached and the build can load it; elsewhere it draws the one state the screen opens in and names the others as not drawn. Kept on the owner's word (d0157): it is bound to one stack (a build, a package manager, a way of declaring a workspace) and no real repository on another stack uses the plugin yet; reopened when one does."
+      "note": "A review draws every state of a screen only where the application keeps a screen list that says how each is reached and the build can load it; elsewhere it draws the one state the screen opens in and names the others as not drawn. Kept on the owner's word (d0157): it is bound to one stack (a build, a package manager, a way of declaring a workspace) and no real repository on another stack uses the plugin yet; reopened when one does. Seen at the first run of references (d0196): a record opened as a panel on a list by ?record= could not be drawn, so the skill references draws such a screen with the repository's own browser tests."
     },
     {
       "id": "review-dark-reach-read-from-source",

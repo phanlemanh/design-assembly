@@ -191,6 +191,9 @@ export function readRecord(root, kind) {
   const refuse = (why) => new Refusal(`${file}: ${why}. Nothing was written`);
   if (record?.kind !== kind) throw refuse(`kind is ${record?.kind}, not ${kind}`);
   if (!text(record.question)) throw refuse("no question the references answer");
+  if (record.name !== undefined && !text(record.name)) {
+    throw refuse("name is the kind of screen as people call it, written out");
+  }
   if (record.language !== undefined && !LANGUAGES.includes(record.language)) {
     throw refuse(
       `language ${record.language} is none the sheet is written in (${LANGUAGES.join(", ")})`,
@@ -241,7 +244,10 @@ export function readRecord(root, kind) {
     });
   }
   const language = record.language ?? "en";
-  return { record, language, items, points, page: lines ? page : null, lines };
+  // The kind as people call it: the record's name, else the heading of its page, else its code.
+  const heading = (lines ?? []).find((line) => /^# \S/.test(line));
+  const name = text(record.name) ? record.name.trim() : (heading?.slice(2).trim() ?? kind);
+  return { record, language, name, items, points, page: lines ? page : null, lines };
 }
 
 // How many items of each kind of source, whether the gathering is wide, and which kinds it lacks.

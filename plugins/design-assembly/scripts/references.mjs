@@ -149,7 +149,7 @@ function questionState(words, question) {
 }
 
 // The question a shared pattern asks of the owner, where the page says otherwise or nothing of it.
-function askOf(kind, page, point, items, language) {
+function askOf(kind, name, page, point, items, language) {
   const words = WORDS[language];
   const shown = point.items.map((id) =>
     sourceLine(
@@ -161,7 +161,7 @@ function askOf(kind, page, point, items, language) {
   const against = contradicts ? words.otherwise(page, point.line, point.quote) : words.silent(page);
   return {
     id: questionId(kind, point),
-    question: [words.show(kind, point.says), against, contradicts ? words.change : words.add].join(
+    question: [words.show(name, point.says), against, contradicts ? words.change : words.add].join(
       " ",
     ),
     recommendation: point.recommend,
@@ -212,7 +212,7 @@ function sortedPoints(target, kind, read) {
   return read.points.map((point) => {
     const asks = read.page && point.state === "shared" && ASKED.includes(point.page);
     if (!asks) return { ...point, question: null, ask: null };
-    const ask = askOf(kind, read.page, point, read.items, read.language);
+    const ask = askOf(kind, read.name, read.page, point, read.items, read.language);
     const known = state ? standing(state, ask) : null;
     const said = known?.said === undefined ? {} : { said: known.said };
     const question = !known
@@ -235,7 +235,7 @@ function sortedPoints(target, kind, read) {
 function sheetOf(kind, read, breadth, points) {
   const words = WORDS[read.language];
   const lines = [
-    words.title(kind),
+    words.title(read.name),
     "",
     words.written(recordFile(kind)),
     "",

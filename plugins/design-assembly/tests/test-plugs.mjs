@@ -988,6 +988,34 @@ test("review: a recorded choice is asked again with --reask, without a hand edit
   assert.match(skill, /--reask <socket>/);
 });
 
+test("--reask asks the socket it names and no other: a socket newly askable waits for a plain run", () => {
+  const dir = fixtureRepo();
+  // Every question of the repository answered, round after round, until none is left to ask.
+  for (let round = 0; round < 5; round += 1) {
+    const done = run(dir);
+    for (const id of waitingIds(dir)) answer(dir, id, { answer: "keep" });
+    if (done.questions.length === 0 && done.later.length === 0) break;
+  }
+  run(dir);
+  assert.deepEqual(waitingIds(dir), []);
+  // A measured plug comes into the repository: its socket could be asked now.
+  put(dir, "fixtures/far-eye-is-not-here", "here\n");
+  const again = carryOut(
+    dir,
+    plan(dir, { caps: fixtureCaps(), on: ON, reask: ["direction"] }),
+    false,
+  );
+  assert.deepEqual(
+    again.questions.map((question) => question.id),
+    ["plug-direction"],
+  );
+  assert.deepEqual(waitingIds(dir), ["plug-direction"]);
+  assert.deepEqual(again.later, ["plug-design-review"]);
+  // A plain run asks it.
+  run(dir);
+  assert.ok(waitingIds(dir).includes("plug-design-review"));
+});
+
 test("review: --reask says which row left, with the plug, name and day it carried, and the pages say when to use it", () => {
   const dir = fixtureRepo();
   run(dir);

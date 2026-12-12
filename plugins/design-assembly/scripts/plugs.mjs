@@ -510,7 +510,11 @@ export function plan(
     board = boardOf(root, caps, rows, session);
   }
   const room = declare ? 0 : Math.max(0, ROUND - open.length);
-  const asked = toAsk.slice(0, room).map(({ socket, asked: one }) => questionOf(socket, one, on));
+  // A run that asks again asks the sockets it names and no other: the owner asked to choose again
+  // for those, and any other socket waits for a plain run.
+  const named = ({ socket }) => reask.length === 0 || reask.includes(socket.id);
+  const askable = toAsk.filter(named);
+  const asked = askable.slice(0, room).map(({ socket, asked: one }) => questionOf(socket, one, on));
   if (shared && (asked.length > 0 || answered.length > 0)) {
     throw new Refusal(
       `the waiting list is one shared file, ${WAITING_LIST}, and this would change it: split it first, with decide --split. Nothing was written`,
@@ -524,7 +528,11 @@ export function plan(
     session_listed: listed,
     session_read: read,
     questions: [...open, ...asked],
-    later: declare ? [] : toAsk.slice(room).map(({ socket }) => plugRowId(socket.id)),
+    later: declare
+      ? []
+      : [...askable.slice(room), ...toAsk.filter((entry) => !named(entry))].map(({ socket }) =>
+          plugRowId(socket.id),
+        ),
     declared: declared.map((entry) => entry.line),
     withdrawn,
     reasked,

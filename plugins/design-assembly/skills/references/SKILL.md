@@ -57,6 +57,7 @@ Write `design/references/<kind>.json`:
   "kind": "ho-so-can",
   "question": "What must the broker see on opening one listing, and how do they edit it?",
   "language": "en",
+  "name": "Unit record",
   "asked": { "product": "…", "research": "…", "kit": "…" },
   "items": [
     {
@@ -99,6 +100,9 @@ Write `design/references/<kind>.json`:
   `vi`. Write it as the repository writes its documents, and write `question`, `asked`, `says`,
   `recommend` and `because` in that language, so the owner never reads half of a question in one
   language and half in another.
+- `name` is the kind as the owner calls it, in the record's language («Hồ sơ căn», not
+  `ho-so-can`): the questions and the sheet name the kind by it. Without it they use the first
+  `# ` heading of the page of the kind, and without one the kind's code.
 - `access` is for a `product` only. A `picture` lives under `design/references/<kind>/`; crop it to
   the part that shows the point. An item that shows a screen anyone can open (a `product` with
   public access, a `library` screen, a `kit` block) keeps its picture when a point that becomes a
@@ -128,6 +132,12 @@ pictures of the repository's own screen, not only words.
   in light. `shots.change`: build the change on the same screen with the repository's own
   components and tokens, draw it the same way, then put the change back. Never redraw a screen in
   separate HTML or an artifact: the owner approves what will be built.
+- Where review cannot reach the screen (the repository keeps no screen list review reads, the
+  kind opens as a panel on another screen, as a record opened by `?record=` on a list does, or
+  the screen needs a sign-in review cannot give: limits `review-states-need-the-screen-list` and
+  `review-draws-the-sign-in-page-under-the-screens-name`), draw it with the repository's own
+  browser tests instead, at the same widths and in light, opened the way a person opens it. Say
+  in `because` how the pictures were drawn. Never draw the sign-in page under the kind's name.
 - Put both groups in the folder git shares between worktrees, never in the tree:
   `$(git rev-parse --git-common-dir)/design-assembly/shots/reference-<kind>-<point id>/`, and name
   the files in `shots`. The command checks each one is there.
@@ -135,7 +145,11 @@ pictures of the repository's own screen, not only words.
   not have), leave `shots.change` out and say why in `no_trial`. One of the two, always.
 - A `behaviour` point also gets a page to click: build it under the repository's own `proto`
   route, or the route its prototypes use, with the repository's components, and name its route
-  and file in `trial`. Where there is no change to build, `no_trial` covers it.
+  and file in `trial`. Where there is no change to build, `no_trial` covers it. Build the behaviour
+  on the kit's own component for it (a collapsible part on the kit's Collapsible, a menu on its
+  menu), never by hand on a plain button: a kit's button may paint itself when it carries an
+  attribute such as `aria-expanded`, and the trial then shows a look the change would not have.
+  Leave the screen itself as it is: the trial page shows the change beside it.
 
 ## 4. Run it
 

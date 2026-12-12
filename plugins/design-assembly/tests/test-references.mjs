@@ -322,6 +322,22 @@ test("the sheet names each origin once, and a quote that ends a sentence gets no
   assert.match(asked.question, /«Sửa một mục mở một trang sửa riêng\.» Should the page change\?/);
 });
 
+test("a kind is named by the name its record gives, else its page's heading, else its code", () => {
+  const asked = (dir) =>
+    JSON.parse(
+      readFileSync(path.join(dir, `design/waiting/reference-${KIND}-edit-in-place.json`), "utf8"),
+    ).question;
+  const named = repo({ record: { ...goodRecord(), language: "vi", name: "Hồ sơ căn" } });
+  json(named, ["--write"]);
+  assert.match(asked(named), /^Tham khảo cho các màn Hồ sơ căn cho thấy: /);
+  assert.match(readFileSync(path.join(named, SHEET), "utf8"), /^# Tham khảo cho Hồ sơ căn\n/);
+  const bare = repo({ page: PAGE_TEXT.replace("# Hồ sơ\n", "Hồ sơ\n") });
+  json(bare, ["--write"]);
+  assert.match(asked(bare), new RegExp(`^The references for the ${KIND} screens show: `));
+  const broken = repo({ record: { ...goodRecord(), name: "  " } });
+  assert.equal(run(broken, ["--kind", KIND]).status, EXIT.wrong);
+});
+
 test("a record written in Vietnamese gets its questions and its sheet in Vietnamese", () => {
   const dir = repo({ record: { ...goodRecord(), language: "vi" } });
   const { status, stderr } = json(dir, ["--write"]);
@@ -329,7 +345,8 @@ test("a record written in Vietnamese gets its questions and its sheet in Vietnam
   const asked = JSON.parse(
     readFileSync(path.join(dir, `design/waiting/reference-${KIND}-edit-in-place.json`), "utf8"),
   );
-  assert.match(asked.question, /^Tham khảo cho các màn ho-so cho thấy: /);
+  // The kind is named by its page's heading, not by its code.
+  assert.match(asked.question, /^Tham khảo cho các màn Hồ sơ cho thấy: /);
   assert.match(
     asked.question,
     /dòng 10 nói khác: «Sửa một mục mở một trang sửa riêng\.» Có đổi trang không\?$/,
@@ -341,7 +358,7 @@ test("a record written in Vietnamese gets its questions and its sheet in Vietnam
   );
   assert.match(missing.question, /chưa nói điều này\. Có thêm vào trang không\?$/);
   const sheet = readFileSync(path.join(dir, SHEET), "utf8");
-  assert.match(sheet, /^# Tham khảo cho ho-so\n/);
+  assert.match(sheet, /^# Tham khảo cho Hồ sơ\n/);
   assert.match(sheet, /\n## Mẫu chung\n/);
   assert.match(sheet, /\*\*edit-in-place\*\* \(khác, dòng 10: /);
   assert.match(sheet, /\n## Ý\n/);
