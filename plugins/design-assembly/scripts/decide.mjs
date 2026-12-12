@@ -115,6 +115,7 @@ import * as carrying from "./carried-answers.mjs";
 import { proposalAnswers, proposalLines, proposalsPart, proposeOf } from "./propose.mjs";
 import { status } from "./status.mjs";
 import { TOOL_COPY, VERSION } from "./stamp.mjs";
+import { withPlugRows } from "./plug-rows.mjs";
 import { toolHome, toolPredates, upgradeFirst } from "./tool-knows.mjs";
 import { listLines, listsPart, markQuiet, READING, ruledBy } from "./verdict.mjs";
 import { listVerdicts } from "./verdict-record.mjs";
@@ -2084,17 +2085,16 @@ function recordCall(root, state, call, only) {
   }
 }
 
-// The answers as they are recorded, with the file of the owner's answers that says them (spec
-// 0031, mechanism 1): one new file of design/answers/ for the words this call writes at the five
-// places, which the gate reads. Never one where the call writes no such word.
-// In a repository whose main branch holds the owner's keys (the signed layer), the file names the
-// code of the repository and is signed with the key of the person who answered, said on the error
-// stream first; where it cannot be signed, nothing is written.
+// The answers as recorded, with the file of the owner's answers that says them (spec 0031): one
+// new file of design/answers/ for the words this call writes at the five places and in the rows
+// plugs writes from them (decision 0198), never one where it writes none. Where the main branch
+// holds the owner's keys, the file names the repository's code and is signed with the key of the
+// person who answered, said on the error stream first; where it cannot be, nothing is written.
 function withChannel(root, { again = [], ...recorded }, by, on, dryRun) {
   const before = diskReader(root);
   const channel = answersFileFor({
     before,
-    after: diskReader(root, recorded.files),
+    after: diskReader(root, withPlugRows(root, recorded.files)),
     by,
     on,
     names: before.names,

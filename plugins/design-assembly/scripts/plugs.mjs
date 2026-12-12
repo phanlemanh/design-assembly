@@ -23,6 +23,7 @@ import { stdout } from "node:process";
 import { LEDGERS } from "../templates/tools/design-assembly/contract.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { mergeLedger, readLedger } from "../templates/tools/design-assembly/ledger.mjs";
+import { notesWith, RELEASE_NOTES } from "../templates/tools/design-assembly/release-notes.mjs";
 import {
   readPinnedSources,
   sourceOfPlug,
@@ -55,13 +56,13 @@ import { sourcesByPlace, STORES } from "./find.mjs";
 import { documentOf } from "./plugs-page.mjs";
 import { rolesOf } from "./plug-file.mjs";
 import { filed } from "./filed.mjs";
+import { plugRowOf, plugsEntry } from "./plug-rows.mjs";
 
 // At most this many questions about plugs wait at once; the rest are asked in a later round.
 export const ROUND = 4;
 // The file a plug's measure and the owner's word come from, as a question names it.
 const PLUG_FILE = (id) => `references/plugs/${id}.json of the plugin`;
 // What an answer says of the row it becomes, as the decision sheet stamps a row.
-const VERBS = { keep: "confirmed", value: "answered", refuse: "refused" };
 const DECISIONS = LEDGERS.decisions.file;
 
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -291,31 +292,6 @@ function questionOf(socket, asked, on) {
   };
 }
 
-// The plug an answered question chose: the first candidate kept, the one named, or on a refusal
-// what the socket keeps.
-function chosenBy(question, socket) {
-  if (question.answer === "keep") return question.candidates[0].name;
-  if (question.answer === "value") return String(question.said).trim();
-  return socket.plugin ?? NONE;
-}
-
-// The row of the decision ledger an answered question becomes, with the owner's name and day, and
-// the plug it chose.
-function rowOf(question, socket) {
-  const plug = chosenBy(question, socket);
-  const said = question.answer === "refuse" && question.said ? `: ${question.said}` : "";
-  return {
-    row: {
-      id: question.id,
-      layer: "governance",
-      kind: "judgment",
-      source: plugSource(plug),
-      note: `${VERBS[question.answer]} by ${question.by} on ${question.on}${said}`,
-    },
-    chose: { id: question.id, plug, by: question.by, on: question.on },
-  };
-}
-
 // The waiting list as this command reads it: its questions about plugs, each about a socket and
 // recommending only what may be recommended, and whether it is one shared file, which a question
 // would change.
@@ -447,10 +423,7 @@ export function plan(
   const written = answered
     .filter((question) => !rows.some((row) => String(row.id) === question.id))
     .map((question) =>
-      rowOf(
-        question,
-        before.find((socket) => socket.id === socketOfId(question.id)),
-      ),
+      plugRowOf(question, before.find((socket) => socket.id === socketOfId(question.id))?.plugin),
     );
   const files = {};
   const dropped = reaskedRows(reask, before);
@@ -469,6 +442,9 @@ export function plan(
       dropped,
       caps,
     );
+    // The rows are rules: the release notes say which plugs the owner chose, and which left.
+    const changed = Object.keys(files);
+    files[RELEASE_NOTES] = notesWith(root, plugsEntry({ written, reasked, on, files: changed }));
   }
   let board = boardOf(root, caps, rows, session);
   const gone = goneOf(board, caps, listed);
