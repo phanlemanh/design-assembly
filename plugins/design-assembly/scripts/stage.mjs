@@ -2,7 +2,7 @@
 // from the repository's own packages. Used by the scripts that show instead of describe.
 import { createRequire } from "node:module";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, URL } from "node:url";
 
 import { ADAPTERS, buildOf } from "../templates/tools/design-assembly/adapters/index.mjs";
 
@@ -107,14 +107,38 @@ export async function openStage(target, { modules = {}, transform = null } = {})
 export const MAIN_MS = 5000;
 const SHOWS_MS = 8000;
 
-// Brings a page to one state of a screen the way a person reaches it: the screen is opened, with
-// the scenario its data source answers by, then each step is taken, a button pressed by its name
-// or a field filled by its label. The state is on the page once its own text is; a state that
-// names no text, as a screen opened at its route, once the main region is. Gives whether it is
-// shown; a state whose own text never comes throws, and the caller says which state it was.
-export async function reachState(page, origin, screen, state) {
-  const url = state.scenario ? `${screen.path}?scenario=${state.scenario}` : screen.path;
+// A page that opened on a sign-in page instead of the screen asked for: the session is missing or
+// out of date. It is said, never drawn under the screen's name.
+export class SignedOut extends Error {}
+
+// Whether the page went somewhere else than the address asked for and asks for a password there:
+// both together are a sign-in page, where a screen of its own with a password field stays at its
+// address.
+async function signInPage(page, asked) {
+  const at = new URL(page.url());
+  if (at.pathname === new URL(asked, at.origin).pathname) return null;
+  return (await page.locator('input[type="password"]').count()) > 0 ? at.pathname : null;
+}
+
+// Brings a page to one state of a screen the way a person reaches it: the screen is opened at the
+// state's own address where it has one (a record opened as a panel by its address), else at the
+// screen's, with the scenario its data source answers by, then each step is taken, a button
+// pressed by its name or a field filled by its label. The state is on the page once its own text
+// is; a state that names no text, as a screen opened at its route, once the main region is. Gives
+// whether it is shown; a state whose own text never comes throws, and the caller says which state
+// it was. A page that opens on a sign-in page throws `SignedOut`, with `signedOut` the reason.
+export async function reachState(page, origin, screen, state, signedOut = null) {
+  const at = state.path ?? screen.path;
+  const url = state.scenario
+    ? `${at}${at.includes("?") ? "&" : "?"}scenario=${state.scenario}`
+    : at;
   await page.goto(`${origin}${url}`, { waitUntil: "networkidle" });
+  const login = await signInPage(page, url);
+  if (login) {
+    throw new SignedOut(
+      `it opened on a sign-in page (${login}) instead${signedOut ? `: ${signedOut}` : ""}`,
+    );
+  }
   for (const step of state.steps ?? []) {
     if ("press" in step) {
       await page.getByRole("button", { name: step.press, exact: true }).click();

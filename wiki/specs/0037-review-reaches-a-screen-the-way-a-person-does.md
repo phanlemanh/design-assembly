@@ -1,7 +1,7 @@
 ---
 type: spec
 title: "Lệnh soát màn tới màn như người tới: ngăn mở trên màn khác, và màn sau đăng nhập"
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -14,11 +14,12 @@ sources:
   - plugins/design-assembly/references/limits.json
   - "lượt thử thật đầu của references ở onehub-inventory, 2026-12-12: tấm hồ sơ căn mở bằng `?record=` trên `/inventory` không vẽ được bằng review"
   - "chủ repo, 2026-12-12: «Sửa ngay», đáp câu sửa bốn chỗ hở ngay hay để sau; chỗ hở 1 «viết đề bài ngắn trước»"
+  - "chủ repo, 2026-12-12: «Theo khuyến nghị», đáp câu «Duyệt đề bài 0037 với ba câu theo khuyến nghị (1, 2a, 3a)?»"
 ---
 
 # 0037 Lệnh soát màn tới màn như người tới: ngăn mở trên màn khác, và màn sau đăng nhập
 
-Máy viết ngày 2026-12-12, theo lời chủ repo cùng ngày («Sửa ngay»; chỗ hở 1 viết đề bài ngắn trước). **Chờ duyệt, chưa dựng.**
+Máy viết ngày 2026-12-12, theo lời chủ repo cùng ngày («Sửa ngay»; chỗ hở 1 viết đề bài ngắn trước). **Chủ repo duyệt cùng ngày: «Theo khuyến nghị»**, đáp câu «Duyệt đề bài 0037 với ba câu theo khuyến nghị (1, 2a, 3a)?»: M1–M6, đăng nhập bằng tệp phiên do bài kiểm của repo tạo (2a), cách tới ở `design/reach.json` (3a). Dựng trong cùng PR 345: plugin 0.143.0, [quyết định 0197](../decisions/0197-review-reaches-a-screen-through-reach-json-and-a-session.md); còn lượt thử ở onehub-inventory (tiêu chí 6).
 Ngoài kế hoạch, như 0035 và 0036; làm mục 30.1 chậm thêm một PR.
 
 ## Intent
@@ -105,6 +106,8 @@ Không đổi `ontology/`. Thêm một tệp tuỳ chọn của repo (`design/re
 Tier 1: máy viết và dựng sau lời duyệt, anh duyệt trên PR.
 
 ## Open questions
+
+Đã đáp ngày 2026-12-12: «Theo khuyến nghị» nhận câu 1 (duyệt, M1–M6), 2a và 3a.
 
 1. **Duyệt đề bài 0037 với M1–M6?** Khuyến nghị: duyệt. Lý do: sửa đúng chỗ lượt thử vấp, và dùng lại cách tới của chính repo.
    Sai khi: anh muốn repo chuyển sang danh sách màn của bộ khung thay vì một tệp mới.

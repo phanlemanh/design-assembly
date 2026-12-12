@@ -1,5 +1,6 @@
 // Draws one screen of a repository for a review: at every width, in light and in dark, in the
-// state it opens in or in every state the application's own screen list reaches. Each picture is
+// state it opens in or in every state the application's own screen list, or design/reach.json,
+// reaches. Each picture is
 // read by the probe of the measures while its page is still open, so what is measured is what was
 // drawn. Nothing is written here: a picture is handed back as bytes with the name its file would
 // have, and the caller writes it once the whole review stands.
@@ -10,7 +11,8 @@ import { readSources } from "../templates/tools/design-assembly/governance.mjs";
 import { REGISTRY } from "../templates/tools/design-assembly/patterns.mjs";
 import { Refusal } from "./command.mjs";
 import { probe } from "./measure.mjs";
-import { openStage, reachState, setDark } from "./stage.mjs";
+import { REACH_FILE, readReach, readSession, sessionFor, tracked } from "./reach.mjs";
+import { openStage, reachState, setDark, SignedOut } from "./stage.mjs";
 
 export const SHOTS_FOLDER = "shots";
 export const THEMES = ["light", "dark"];
@@ -58,9 +60,10 @@ function atRest(limit) {
 }
 
 // The states to draw and how each is reached: read from the application's own screen list where
-// the build can load it, else the one state the screen opens in at its route. What is asked for
-// and cannot be reached is said, never guessed at.
-async function statesOf(stage, target, screen, all) {
+// the build can load it, then from design/reach.json for what that list does not say (spec 0037),
+// else the one state the screen opens in at its route. What is asked for and cannot be reached is
+// said, never guessed at.
+async function statesOf(stage, target, screen, all, reach) {
   const [opens = "ready"] = screen.states;
   const listed = existsSync(path.join(target, REGISTRY));
   const entry =
@@ -69,24 +72,25 @@ async function statesOf(stage, target, screen, all) {
           (item) => item.path === screen.route,
         )
       : null;
-  if (!entry || entry.states.length === 0) {
-    const why = !listed
-      ? `there is no ${REGISTRY} to say how it is reached`
-      : !stage.can.load
-        ? `${REGISTRY} cannot be loaded on this build`
-        : `${REGISTRY} does not list ${screen.route}`;
-    return {
-      states: [{ name: opens, shows: null }],
-      left: all ? screen.states.slice(1).map((name) => ({ state: name, why })) : [],
-    };
-  }
-  const names = entry.states.map((state) => state.name);
+  const fromList = entry?.states ?? [];
+  const named = fromList.map((state) => state.name);
+  const fromReach = reach.statesOf(screen.id).filter((state) => !named.includes(state.name));
+  const known = [...fromList, ...fromReach];
+  // Where the list says nothing, the screen as it opens at its route comes first.
+  const states =
+    fromList.length === 0 && !known.some((state) => state.name === opens)
+      ? [{ name: opens, shows: null }, ...known]
+      : known;
+  const names = states.map((state) => state.name);
+  const why = !listed
+    ? `neither ${REGISTRY} nor ${REACH_FILE} says how it is reached`
+    : !stage.can.load
+      ? `${REGISTRY} cannot be loaded on this build, and ${REACH_FILE} does not say how it is reached`
+      : `neither ${REGISTRY} nor ${REACH_FILE} says how it is reached`;
   return {
-    states: all ? entry.states : entry.states.slice(0, 1),
+    states: all ? states : [states.find((state) => state.name === opens) ?? states[0]],
     left: all
-      ? screen.states
-          .filter((name) => !names.includes(name))
-          .map((name) => ({ state: name, why: `${REGISTRY} does not say how it is reached` }))
+      ? screen.states.filter((name) => !names.includes(name)).map((name) => ({ state: name, why }))
       : [],
   };
 }
@@ -137,7 +141,7 @@ function reachOf({ exists, follows }, target) {
 async function shoot(stage, context, { screen, state, width, theme, first, keep }, seen, left) {
   const page = await context.newPage();
   try {
-    const shown = await reachState(page, stage.origin, { path: screen.route }, state);
+    const shown = await reachState(page, stage.origin, { path: screen.route }, state, seen.why);
     if (!shown) throw new Error("it shows no main region");
     await page.waitForTimeout(SETTLE_MS);
     await page.evaluate(atRest, REST_MS);
@@ -164,7 +168,13 @@ async function shoot(stage, context, { screen, state, width, theme, first, keep 
       bytes: keep ? await page.screenshot({ fullPage: true }) : null,
     };
   } catch (error) {
-    left.push({ state: state.name, width, theme, why: firstLine(error) });
+    left.push({
+      state: state.name,
+      width,
+      theme,
+      why: firstLine(error),
+      ...(error instanceof SignedOut ? { signedOut: true } : {}),
+    });
     return null;
   } finally {
     await page.close();
@@ -183,6 +193,7 @@ async function shootAll(stage, screen, plan, { widths, keep }, seen, left) {
         deviceScaleFactor: 1,
         reducedMotion: "reduce",
         colorScheme: theme,
+        ...(seen.session ? { storageState: sessionFor(seen.session, stage.origin) } : {}),
       });
       try {
         for (const state of plan.states) {
@@ -196,9 +207,10 @@ async function shootAll(stage, screen, plan, { widths, keep }, seen, left) {
           );
           if (shot) shots.push(shot);
           else if (first && theme === "light" && seen.light === null) {
+            const { why, signedOut } = left.at(-1);
             throw new Refusal(
-              `${screen.id} could not be drawn at ${screen.route}: ${left.at(-1).why}`,
-              "screen-not-drawn",
+              `${screen.id} could not be drawn at ${screen.route}: ${why}`,
+              signedOut ? "signed-out" : "screen-not-drawn",
             );
           }
           if (!seen.exists) break;
@@ -215,6 +227,15 @@ async function shootAll(stage, screen, plan, { widths, keep }, seen, left) {
 // with what the probe read on it, the themes with whether a user can reach each, and what was
 // asked for and not drawn. A repository with nothing to draw with is refused.
 export async function drawScreen(target, screen, { widths, all = false, keep = false }) {
+  const reach = readReach(target);
+  if (reach.problem) throw new Refusal(reach.problem, "reach-refused");
+  if (reach.session && tracked(target, reach.session)) {
+    throw new Refusal(
+      `the session ${reach.session} is kept by git: a session is a secret of this machine; take it out of git and ignore it`,
+      "session-tracked",
+    );
+  }
+  const { session, why } = readSession(target, reach.session);
   const stage = await openStage(target);
   if (stage.problem) {
     throw new Refusal(
@@ -222,11 +243,11 @@ export async function drawScreen(target, screen, { widths, all = false, keep = f
       "no-build",
     );
   }
-  const seen = { light: null, exists: true, follows: false };
+  const seen = { light: null, exists: true, follows: false, session, why };
   let shots;
   let plan;
   try {
-    plan = await statesOf(stage, target, screen, all);
+    plan = await statesOf(stage, target, screen, all, reach);
     shots = await shootAll(stage, screen, plan, { widths, keep }, seen, plan.left);
   } catch (error) {
     if (error instanceof Refusal) throw error;

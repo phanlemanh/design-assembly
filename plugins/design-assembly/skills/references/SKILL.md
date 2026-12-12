@@ -132,12 +132,13 @@ pictures of the repository's own screen, not only words.
   in light. `shots.change`: build the change on the same screen with the repository's own
   components and tokens, draw it the same way, then put the change back. Never redraw a screen in
   separate HTML or an artifact: the owner approves what will be built.
-- Where review cannot reach the screen (the repository keeps no screen list review reads, the
-  kind opens as a panel on another screen, as a record opened by `?record=` on a list does, or
-  the screen needs a sign-in review cannot give: limits `review-states-need-the-screen-list` and
-  `review-draws-the-sign-in-page-under-the-screens-name`), draw it with the repository's own
-  browser tests instead, at the same widths and in light, opened the way a person opens it. Say
-  in `because` how the pictures were drawn. Never draw the sign-in page under the kind's name.
+- Where review cannot reach the screen by its route alone (the kind opens as a panel on another
+  screen, as a record opened by `?record=` on a list does, or the screen needs a sign-in), say how
+  a person reaches it in the repository's `design/reach.json`, with the session its own browser
+  tests write (review skill, spec 0037), and draw it with `review.mjs <screen id> --states --out DIR`.
+  Where that cannot be done yet (the repository's tests write no session), draw it with the
+  repository's own browser tests instead, at the same widths and in light, and say in `because`
+  how the pictures were drawn. Never draw the sign-in page under the kind's name.
 - Put both groups in the folder git shares between worktrees, never in the tree:
   `$(git rev-parse --git-common-dir)/design-assembly/shots/reference-<kind>-<point id>/`, and name
   the files in `shots`. The command checks each one is there.

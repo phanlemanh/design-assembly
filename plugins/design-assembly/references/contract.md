@@ -1227,6 +1227,20 @@ the plugin's version. The labels are English unless `design/book-words.json` giv
 decisions or structure ledger, a choice of the blueprint, a block retired, merged or widened, the
 tool stamp) and adds no entry, or that changes an entry the main branch has.
 
+## Not a ledger: how a screen is reached
+
+`design/reach.json` (since 0.143.0, spec 0037) is the repository's own, written by a person or an
+agent, and optional: the gate reads none of it, and only the review draws with it. It says how a
+person reaches a state the review cannot reach by the screen's route alone: `version` 1,
+`session` (optional, the path inside the repository of the storage state its own browser tests
+write once signed in) and `screens`, each screen of the ledger by its `id` with a list of states,
+each with `name` and any of `path` (an address starting with `/`), `scenario`, `steps` and `shows`,
+as in `src/screens.ts`. Where `src/screens.ts` says how a state is reached, it goes first. The
+review loads the session into its browser, with this machine's names made to fit the stage, and
+never writes it; git must not keep that file. A file that says something wrong is refused with
+`reach-refused`, a session git keeps with `session-tracked`, and a screen that opens on a sign-in
+page with `signed-out`.
+
 ## Seams: the commands a delivery loop calls
 
 A seam is a command another tool calls instead of reading a ledger's file itself, so the caller

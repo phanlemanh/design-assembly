@@ -157,14 +157,22 @@ const lines = (planted) =>
     )
     .join("");
 
-const main = (
-  planted,
-  { toggle },
-) => `const scenario = new URLSearchParams(location.search).get("scenario");
+// A screen behind a sign-in sends a visitor with no session cookie to its sign-in page, as an
+// application's own guard does; a record opens as a panel on the list, by the address alone.
+const SIGN_IN = `if (!document.cookie.includes("signed=yes")) {
+  history.replaceState(null, "", "/login");
+  app.innerHTML = '<main><h1>Sign in</h1><label>Password <input type="password" /></label></main>';
+  throw new Error("signed out");
+}
+`;
+const main = (planted, { toggle, signIn }) => `const params = new URLSearchParams(location.search);
+const scenario = params.get("scenario");
+const record = params.get("record");
 const app = document.querySelector("#app");
-const ready = ${JSON.stringify(`<main><h1>Orders</h1>${lines(planted)}${FINE}<button type="button">Refresh</button></main>`)};
+${signIn ? SIGN_IN : ""}const ready = ${JSON.stringify(`<main><h1>Orders</h1>${lines(planted)}${FINE}<button type="button">Refresh</button></main>`)};
 const empty = "<main><h1>Orders</h1><p>No orders yet</p></main>";
-app.innerHTML = scenario === "empty" ? empty : ready;
+const panel = (id) => \`<main><h1>Orders</h1><aside><h2>Record \${id}</h2><p>Opened as a panel</p></aside></main>\`;
+app.innerHTML = record ? panel(record) : scenario === "empty" ? empty : ready;
 ${
   toggle
     ? 'document.querySelector("button")?.addEventListener("click", () => {\n  document.documentElement.classList.toggle("dark");\n});\n'
@@ -248,7 +256,7 @@ const BLUEPRINT = {
 // leaves every colour to the browser; `listed: false` leaves it with no screen list, so nothing
 // says how a state is reached; `ledger` keeps a decisions ledger with the contrast row; `unheld`
 // adds a section of the rules page no check holds, and `unchecked` a row of the ledger with no
-// check. The copy is
+// check. `signIn` puts the screen behind a sign-in; `files` adds files, by path, as they are. The copy is
 // a repository of its own with no commit, so a record made of it is the same whatever state the
 // repository around it is in.
 export function reviewRepository({
@@ -261,6 +269,8 @@ export function reviewRepository({
   ledger = true,
   unheld = false,
   unchecked = false,
+  signIn = false,
+  files: more = {},
 } = {}) {
   mkdirSync(PARENT, { recursive: true });
   const dir = mkdtempSync(path.join(PARENT, "app-"));
@@ -279,7 +289,7 @@ export function reviewRepository({
     "index.html":
       '<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8" /><title>Review sample</title><link rel="stylesheet" href="/src/index.css" /></head>\n<body><div id="app"></div><script type="module" src="/src/main.js"></script></body>\n</html>\n',
     "src/index.css": ownPage ? OWN_PAGE : `${STYLES}${dark ? DARK : ""}${follows ? FOLLOWS : ""}`,
-    "src/main.js": main(planted, { toggle }),
+    "src/main.js": main(planted, { toggle, signIn }),
     [listed ? "src/screens.ts" : "src/notes.ts"]:
       'export const SCREENS = [\n  {\n    path: "/",\n    states: [\n      { name: "ready", shows: "Orders" },\n      { name: "empty", scenario: "empty", shows: "No orders yet" },\n    ],\n  },\n];\n',
     "design/screens.yaml": renderScreenLedger({
@@ -307,6 +317,7 @@ export function reviewRepository({
     "design/blueprint.json": `${JSON.stringify(BLUEPRINT, null, 2)}\n`,
     ".claude/rules/design-assembly.md": `${RULES}${unheld ? UNHELD : ""}`,
     ...(ledger ? { "design/decisions.yaml": `${LEDGER}${unchecked ? UNCHECKED : ""}` } : {}),
+    ...more,
   };
   for (const [file, text] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
