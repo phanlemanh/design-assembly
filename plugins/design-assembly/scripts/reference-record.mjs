@@ -19,6 +19,8 @@ export const WIDE_AT = 3;
 export const PLACES = ["matches", "contradicts", "missing"];
 // A point is a shared pattern from this many independent origins on (M5).
 export const SHARED_AT = 2;
+// The languages the questions and the sheet are written in; the record names its own (M12).
+export const LANGUAGES = ["en", "vi"];
 const ACCESS = ["public", "own-account"];
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -120,6 +122,11 @@ export function readRecord(root, kind) {
   const refuse = (why) => new Refusal(`${file}: ${why}. Nothing was written`);
   if (record?.kind !== kind) throw refuse(`kind is ${record?.kind}, not ${kind}`);
   if (!text(record.question)) throw refuse("no question the references answer");
+  if (record.language !== undefined && !LANGUAGES.includes(record.language)) {
+    throw refuse(
+      `language ${record.language} is none the sheet is written in (${LANGUAGES.join(", ")})`,
+    );
+  }
   const items = list(record.items);
   if (items.length === 0) throw refuse("no item");
   const seen = new Set();
@@ -161,7 +168,8 @@ export function readRecord(root, kind) {
       kinds: [...new Set(named.map((id) => byId.get(id).source))],
     });
   }
-  return { record, items, points, page: lines ? page : null, lines };
+  const language = record.language ?? "en";
+  return { record, language, items, points, page: lines ? page : null, lines };
 }
 
 // How many items of each kind of source, whether the gathering is wide, and which kinds it lacks.

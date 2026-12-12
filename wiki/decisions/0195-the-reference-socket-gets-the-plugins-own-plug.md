@@ -22,8 +22,10 @@ sources:
 
 ## Status
 
-Proposed, 2026-12-12. Máy chọn và dựng trong PR của [đề bài 0035](../specs/0035-references-from-many-sources.md); chờ anh
-duyệt cùng đề bài.
+Accepted, 2026-12-12. Máy chọn và dựng trong PR của [đề bài 0035](../specs/0035-references-from-many-sources.md); anh duyệt
+cùng ngày: «Theo khuyến nghị», đáp bốn câu của PR 343 — đề bài với M1–M11, mẫu chung là hai nguồn độc lập loại nào cũng được
+(2a), phích ngoài Mobbin giữ chỗ trên bảng như hôm nay cho tới lượt đo đầu (3a), và ở onehub-inventory chọn lại ổ bằng
+`plugs --reask reference` sau khi công cụ ở đó được nâng, tấm hồ sơ căn là lượt đo đầu (4a).
 
 ## Context
 

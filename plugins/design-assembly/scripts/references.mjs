@@ -35,21 +35,141 @@ const ASKED = ["contradicts", "missing"];
 
 const questionId = (kind, point) => `reference-${kind}-${point.id}`;
 
+// The words of the questions and of the sheet, in the language the record names (M12). The report
+// of the command stays in English, like every command of the plugin.
+const WORDS = {
+  en: {
+    source: {
+      product: "product",
+      research: "research",
+      kit: "kit",
+      library: "library",
+      users: "users",
+    },
+    access: { public: "public", "own-account": "own-account" },
+    place: { matches: "matches", contradicts: "contradicts", missing: "missing" },
+    show: (kind, says) => `The references for the ${kind} screens show: ${sentence(says)}`,
+    otherwise: (page, line, quote) => `${page} line ${line} says otherwise: ${quoted(quote)}`,
+    silent: (page) => `${page} says nothing of it.`,
+    change: "Should the page change?",
+    add: "Should the page say it?",
+    shownBy: (count, shown) => `Shown by ${count} independent sources: ${shown}.`,
+    pageLine: (line, quote) => `The page, line ${line}: ${quoted(quote)}`,
+    pageSilent: "The page does not say it.",
+    everyReference: (sheet) => `Every reference is on ${sheet}.`,
+    title: (kind) => `# References for ${kind}`,
+    written: (record) =>
+      `Written by the plugin's references command from ${record}; change the record, not this page.`,
+    question: "Question",
+    sources: "Sources",
+    wide: "Wide",
+    narrow: (lacks) => `Narrow: lacks ${lacks}`,
+    shared: "Shared patterns",
+    sharedLede: (at, page) =>
+      `Shown by ${at} independent sources or more, set beside ${page ?? "no page of this kind yet"}.`,
+    none: "None.",
+    unsorted: "not sorted",
+    line: "line",
+    from: (origins) => `From ${origins}.`,
+    asked: (id, state) => `Question ${id}: ${state}.`,
+    states: { new: "not asked yet", waits: "waits on the owner" },
+    answers: {
+      keep: "the owner took the recommendation",
+      refuse: "the owner refused the recommendation",
+      value: (said) => `the owner answered ${quoted(said)}`,
+    },
+    ideas: "Ideas",
+    ideasLede: "From one source only, kept apart: no question is asked of them.",
+  },
+  vi: {
+    source: {
+      product: "sản phẩm",
+      research: "nghiên cứu",
+      kit: "kit",
+      library: "thư viện màn",
+      users: "người dùng",
+    },
+    access: { public: "công khai", "own-account": "tài khoản riêng" },
+    place: { matches: "trùng", contradicts: "khác", missing: "thiếu" },
+    show: (kind, says) => `Tham khảo cho các màn ${kind} cho thấy: ${sentence(says)}`,
+    otherwise: (page, line, quote) => `${page} dòng ${line} nói khác: ${quoted(quote)}`,
+    silent: (page) => `${page} chưa nói điều này.`,
+    change: "Có đổi trang không?",
+    add: "Có thêm vào trang không?",
+    shownBy: (count, shown) => `${count} nguồn độc lập cho thấy: ${shown}.`,
+    pageLine: (line, quote) => `Trang, dòng ${line}: ${quoted(quote)}`,
+    pageSilent: "Trang chưa nói điều này.",
+    everyReference: (sheet) => `Mọi tham khảo nằm ở ${sheet}.`,
+    title: (kind) => `# Tham khảo cho ${kind}`,
+    written: (record) =>
+      `Lệnh references của plugin viết trang này từ ${record}; sửa bản ghi, đừng sửa trang này.`,
+    question: "Câu hỏi",
+    sources: "Nguồn",
+    wide: "Rộng",
+    narrow: (lacks) => `Hẹp: thiếu ${lacks}`,
+    shared: "Mẫu chung",
+    sharedLede: (at, page) =>
+      `Từ ${at} nguồn độc lập trở lên, đặt cạnh ${page ?? "trang loại màn này (chưa có)"}.`,
+    none: "Không có.",
+    unsorted: "chưa xếp",
+    line: "dòng",
+    from: (origins) => `Nguồn: ${origins}.`,
+    asked: (id, state) => `Câu hỏi ${id}: ${state}.`,
+    states: { new: "chưa hỏi", waits: "chờ chủ repo" },
+    answers: {
+      keep: "chủ repo theo khuyến nghị",
+      refuse: "chủ repo bác khuyến nghị",
+      value: (said) => `chủ repo đáp ${quoted(said)}`,
+    },
+    ideas: "Ý",
+    ideasLede: "Chỉ từ một nguồn, để riêng: không hỏi gì về chúng.",
+  },
+};
+
+// A sentence ends once: words that end with a full stop, a question or an exclamation mark, alone
+// or inside closing quotes, take no second one.
+const ENDED = /[.!?…]["'»”)]*$/;
+function sentence(words) {
+  const trimmed = words.trim();
+  return ENDED.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+// A quote of the page, as a sentence of its own.
+const quoted = (quote) => sentence(`«${quote.trim()}»`);
+
 // Where an item came from, in words: its origin, its kind of source and where it is.
-const sourceLine = (entry) => `${entry.origin} (${entry.source}, ${entry.where})`;
+const sourceLine = (words, entry) =>
+  `${entry.origin} (${words.source[entry.source]}, ${entry.where})`;
+
+// What became of a question, in the words of the sheet.
+function questionState(words, question) {
+  if (question.state !== "answered") return words.states[question.state];
+  const said = words.answers[question.answer] ?? words.answers.value;
+  return typeof said === "function" ? said(question.said ?? question.answer) : said;
+}
 
 // The question a shared pattern asks of the owner, where the page says otherwise or nothing of it.
-function askOf(kind, page, point, items) {
-  const shown = point.items.map((id) => sourceLine(items.find((entry) => entry.id === id)));
-  const against =
-    point.page === "contradicts"
-      ? `${page} line ${point.line} says otherwise: «${point.quote}».`
-      : `${page} says nothing of it.`;
+function askOf(kind, page, point, items, language) {
+  const words = WORDS[language];
+  const shown = point.items.map((id) =>
+    sourceLine(
+      words,
+      items.find((entry) => entry.id === id),
+    ),
+  );
+  const contradicts = point.page === "contradicts";
+  const against = contradicts ? words.otherwise(page, point.line, point.quote) : words.silent(page);
   return {
     id: questionId(kind, point),
-    question: `The references for the ${kind} screens show: ${point.says}. ${against} Should the page ${point.page === "contradicts" ? "change" : "say it"}?`,
+    question: [words.show(kind, point.says), against, contradicts ? words.change : words.add].join(
+      " ",
+    ),
     recommendation: point.recommend,
-    basis: `${point.because} Shown by ${point.origins.length} independent sources: ${shown.join("; ")}. ${point.page === "contradicts" ? `The page, line ${point.line}: «${point.quote}».` : "The page does not say it."} Every reference is on ${sheetFile(kind)}.`,
+    basis: [
+      sentence(point.because),
+      words.shownBy(point.origins.length, shown.join("; ")),
+      contradicts ? words.pageLine(point.line, point.quote) : words.pageSilent,
+      words.everyReference(sheetFile(kind)),
+    ].join(" "),
     hard_to_undo: false,
   };
 }
@@ -70,68 +190,77 @@ function sortedPoints(target, kind, read) {
   return read.points.map((point) => {
     const asks = read.page && point.state === "shared" && ASKED.includes(point.page);
     if (!asks) return { ...point, question: null, ask: null };
-    const ask = askOf(kind, read.page, point, read.items);
+    const ask = askOf(kind, read.page, point, read.items, read.language);
     const known = state ? standing(state, ask) : null;
+    const said = known?.said === undefined ? {} : { said: known.said };
     const question = !known
       ? { id: ask.id, state: "new" }
       : known.answer
-        ? { id: ask.id, state: "answered", answer: known.answer }
+        ? {
+            id: ask.id,
+            state: "answered",
+            answer: known.answer,
+            recommendation: ask.recommendation,
+            ...said,
+          }
         : { id: ask.id, state: "waits" };
     return { ...point, question, ask };
   });
 }
 
-// The reference sheet: what the owner and the next builder read, beside the page of the kind.
+// The reference sheet: what the owner and the next builder read, beside the page of the kind, in
+// the language of the record.
 function sheetOf(kind, read, breadth, points) {
-  const byId = new Map(read.items.map((entry) => [entry.id, entry]));
-  const origins = (point) => point.items.map((id) => byId.get(id).origin).join(", ");
+  const words = WORDS[read.language];
   const lines = [
-    `# References for ${kind}`,
+    words.title(kind),
     "",
-    `Written by the plugin's references command from ${recordFile(kind)}; change the record, not this page.`,
+    words.written(recordFile(kind)),
     "",
-    `Question: ${read.record.question}`,
+    `${words.question}: ${read.record.question}`,
     "",
     ...Object.entries(read.record.asked ?? {})
       .filter(([, asked]) => asked)
-      .map(([source, asked]) => `- ${source}: ${asked}`),
+      .map(([source, asked]) => `- ${words.source[source] ?? source}: ${asked}`),
     "",
-    `Sources: ${Object.entries(breadth.sources)
-      .map(([source, count]) => `${source} ${count}`)
-      .join(
-        ", ",
-      )}. ${breadth.wide ? "Wide" : `Narrow: lacks ${breadth.missing_kinds.join(", ")}`}.`,
+    `${words.sources}: ${Object.entries(breadth.sources)
+      .map(([source, count]) => `${words.source[source]} ${count}`)
+      .join(", ")}. ${
+      breadth.wide
+        ? words.wide
+        : words.narrow(breadth.missing_kinds.map((source) => words.source[source]).join(", "))
+    }.`,
     "",
-    `## Shared patterns`,
+    `## ${words.shared}`,
     "",
-    `Shown by ${SHARED_AT} independent sources or more, set beside ${read.page ?? "no page of this kind yet"}.`,
+    words.sharedLede(SHARED_AT, read.page),
     "",
   ];
   const shared = points.filter((point) => point.state === "shared");
-  if (shared.length === 0) lines.push("None.", "");
+  if (shared.length === 0) lines.push(words.none, "");
   for (const point of shared) {
-    const where = point.line ? `, line ${point.line}: «${point.quote}»` : "";
-    const asked = point.question ? ` Question ${point.question.id}: ${point.question.state}.` : "";
+    const where = point.line ? `, ${words.line} ${point.line}: «${point.quote.trim()}»` : "";
+    const place = point.page ? words.place[point.page] : words.unsorted;
+    const asked = point.question
+      ? ` ${words.asked(point.question.id, questionState(words, point.question))}`
+      : "";
     lines.push(
-      `- **${point.id}** (${point.page ?? "not sorted"}${where}): ${point.says}. From ${origins(point)}.${asked}`,
+      `- **${point.id}** (${place}${where}): ${sentence(point.says)} ${words.from(point.origins.join(", "))}${asked}`,
     );
   }
-  lines.push(
-    "",
-    "## Ideas",
-    "",
-    "From one source only, kept apart: no question is asked of them.",
-    "",
-  );
+  lines.push("", `## ${words.ideas}`, "", words.ideasLede, "");
   const ideas = points.filter((point) => point.state === "idea");
-  if (ideas.length === 0) lines.push("None.", "");
-  for (const point of ideas)
-    lines.push(`- **${point.id}**: ${point.says}. From ${origins(point)}.`);
-  lines.push("", "## Sources", "");
-  for (const entry of read.items) {
-    const access = entry.access ? `, ${entry.access}` : "";
+  if (ideas.length === 0) lines.push(words.none, "");
+  for (const point of ideas) {
     lines.push(
-      `- **${entry.id}**, ${entry.source}: ${entry.origin}, ${entry.where} (${entry.on}${access}). ${entry.shows}`,
+      `- **${point.id}**: ${sentence(point.says)} ${words.from(point.origins.join(", "))}`,
+    );
+  }
+  lines.push("", `## ${words.sources}`, "");
+  for (const entry of read.items) {
+    const access = entry.access ? `, ${words.access[entry.access]}` : "";
+    lines.push(
+      `- **${entry.id}**, ${words.source[entry.source]}: ${entry.origin}, ${entry.where} (${entry.on}${access}). ${sentence(entry.shows)}`,
     );
     if (entry.picture) {
       lines.push(
@@ -145,6 +274,18 @@ function sheetOf(kind, read, breadth, points) {
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trimEnd()}\n`;
+}
+
+// Where a question stands, in the words of the report.
+function asked(question) {
+  if (question.state === "waits") return "waits on the owner";
+  if (question.state === "new") return "not asked yet";
+  if (question.answer === "keep")
+    return `answered: took the recommendation: «${question.recommendation}»`;
+  if (question.answer === "refuse") {
+    return `answered: refused the recommendation: «${question.recommendation}»`;
+  }
+  return `answered in their own words: «${question.said ?? question.answer}»`;
 }
 
 // The report for a person.
@@ -162,13 +303,9 @@ function report(result) {
   lines.push(`Shared patterns (${SHARED_AT} independent sources or more): ${shared.length}`);
   for (const point of shared) {
     const line = point.line ? `, line ${point.line}` : "";
-    const question = !point.question
-      ? ""
-      : point.question.state === "answered"
-        ? `; question ${point.question.id} answered «${point.question.answer}»: carry it to the page`
-        : point.question.state === "waits"
-          ? `; question ${point.question.id} waits on the owner`
-          : `; question ${point.question.id} not asked yet`;
+    const question = point.question
+      ? `; question ${point.question.id} ${asked(point.question)}`
+      : "";
     lines.push(
       `  ${(point.page ?? "unsorted").padEnd(11)} ${point.id}: ${point.says} (${point.origins.join(", ")})${line}${question}`,
     );
@@ -182,6 +319,11 @@ function report(result) {
   if (result.page === null && shared.length > 0) {
     lines.push(
       `No page of the kind ${result.kind}: nothing is asked point by point. A new page is the owner's call: decide --ask --item pattern:${result.kind}, with these shared patterns as its material.`,
+    );
+  }
+  if (shared.some((point) => point.question?.state === "answered") && result.page) {
+    lines.push(
+      `next: change ${result.page} where an answer asks it to; an answer that keeps the page as it is changes nothing.`,
     );
   }
   const fresh = shared.filter((point) => point.question?.state === "new").length;

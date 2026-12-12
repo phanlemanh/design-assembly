@@ -246,6 +246,81 @@ test("an answered question is named with its answer, and a wide gathering with n
   assert.match(text.stdout, /answered/);
 });
 
+// Answer each of the two questions as given, after --write asked them.
+function answered(answers) {
+  const dir = repo();
+  json(dir, ["--write"]);
+  for (const [id, answer] of Object.entries(answers)) {
+    const file = path.join(dir, `design/waiting/reference-${KIND}-${id}.json`);
+    const asked = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(file, `${JSON.stringify({ ...asked, ...answer, by: "Owner Name", on: DAY })}\n`);
+  }
+  return dir;
+}
+
+test("an answer is said as what the owner chose: the recommendation taken, refused, or their own words", () => {
+  const said = "Edit the price in place, the rest on the edit page.";
+  const dir = answered({
+    "edit-in-place": { answer: "keep" },
+    "history-tab": { answer: "value", said },
+  });
+  const { result } = json(dir);
+  const kept = point(result, "edit-in-place").question;
+  assert.equal(kept.recommendation, goodRecord().points[1].recommend);
+  assert.equal(point(result, "history-tab").question.said, said);
+  const text = run(dir, ["--kind", KIND]).stdout;
+  // A kept recommendation that keeps the page asks no change of it.
+  assert.doesNotMatch(text, /carry it to the page/);
+  assert.match(text, /took the recommendation: «Keep the separate edit page/);
+  assert.match(text, new RegExp(`answered in their own words: «${said}»`));
+  const refused = answered({ "edit-in-place": { answer: "refuse" } });
+  assert.match(run(refused, ["--kind", KIND]).stdout, /refused the recommendation: «Keep/);
+});
+
+test("the sheet names each origin once, and a quote that ends a sentence gets no second full stop", () => {
+  const dir = repo();
+  json(dir, ["--write"]);
+  const sheet = readFileSync(path.join(dir, SHEET), "utf8");
+  assert.match(sheet, /\*\*kit-only\*\*: Tabs across the top of the panel\. From @reui\.\n/);
+  const asked = JSON.parse(
+    readFileSync(path.join(dir, `design/waiting/reference-${KIND}-edit-in-place.json`), "utf8"),
+  );
+  for (const words of [asked.question, asked.basis, sheet]) {
+    assert.doesNotMatch(words, /[.!?]»\./);
+  }
+  assert.match(asked.question, /«Sửa một mục mở một trang sửa riêng\.» Should the page change\?/);
+});
+
+test("a record written in Vietnamese gets its questions and its sheet in Vietnamese", () => {
+  const dir = repo({ record: { ...goodRecord(), language: "vi" } });
+  const { status, stderr } = json(dir, ["--write"]);
+  assert.equal(status, EXIT.work, stderr);
+  const asked = JSON.parse(
+    readFileSync(path.join(dir, `design/waiting/reference-${KIND}-edit-in-place.json`), "utf8"),
+  );
+  assert.match(asked.question, /^Tham khảo cho các màn ho-so cho thấy: /);
+  assert.match(
+    asked.question,
+    /dòng 10 nói khác: «Sửa một mục mở một trang sửa riêng\.» Có đổi trang không\?$/,
+  );
+  assert.match(asked.basis, /2 nguồn độc lập cho thấy: Chotot Nha \(sản phẩm, /);
+  assert.match(asked.basis, /Zillow \(thư viện màn, /);
+  const missing = JSON.parse(
+    readFileSync(path.join(dir, `design/waiting/reference-${KIND}-history-tab.json`), "utf8"),
+  );
+  assert.match(missing.question, /chưa nói điều này\. Có thêm vào trang không\?$/);
+  const sheet = readFileSync(path.join(dir, SHEET), "utf8");
+  assert.match(sheet, /^# Tham khảo cho ho-so\n/);
+  assert.match(sheet, /\n## Mẫu chung\n/);
+  assert.match(sheet, /\*\*edit-in-place\*\* \(khác, dòng 10: /);
+  assert.match(sheet, /\n## Ý\n/);
+  assert.match(sheet, /\n## Nguồn\n/);
+  for (const english of ["The references", "Shown by", "Shared patterns", "Sources:", "From "]) {
+    assert.ok(!asked.question.includes(english) && !asked.basis.includes(english), english);
+    assert.ok(!sheet.includes(english), english);
+  }
+});
+
 test("a gathering with fewer than three kinds of product, research, kit and users is narrow, and a library does not count", () => {
   const record = goodRecord();
   const narrow = {
@@ -295,6 +370,11 @@ const BROKEN = [
   ["not JSON", { raw: "{ not json" }, /JSON/],
   ["another kind", { change: (r) => ({ ...r, kind: "list" }) }, /kind/],
   ["no question", { change: (r) => ({ ...r, question: "" }) }, /question/],
+  [
+    "a language the sheet is not written in",
+    { change: (r) => ({ ...r, language: "fr" }) },
+    /language/,
+  ],
   [
     "a kind of source the plugin does not know",
     { change: (r) => ({ ...r, items: [...r.items, item("x1", "blog", "Somebody")] }) },

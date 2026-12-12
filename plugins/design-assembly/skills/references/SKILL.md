@@ -56,6 +56,7 @@ Write `design/references/<kind>.json`:
 {
   "kind": "ho-so-can",
   "question": "What must the broker see on opening one listing, and how do they edit it?",
+  "language": "en",
   "asked": { "product": "…", "research": "…", "kit": "…" },
   "items": [
     {
@@ -84,6 +85,10 @@ Write `design/references/<kind>.json`:
 }
 ```
 
+- `language` is the language the questions and the sheet are written in: `en` (the default) or
+  `vi`. Write it as the repository writes its documents, and write `question`, `asked`, `says`,
+  `recommend` and `because` in that language, so the owner never reads half of a question in one
+  language and half in another.
 - `access` is for a `product` only. A `picture` is optional and lives under
   `design/references/<kind>/`; crop it to the part that shows the point.
 - A point is a **shared pattern** when its items come from two origins or more; from one origin it

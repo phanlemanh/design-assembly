@@ -1,7 +1,7 @@
 ---
 type: spec
 title: "Tham khảo từ nhiều nguồn — ổ tham khảo có phích của chính plugin, gom và tổng hợp, không dựa một phích"
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -23,13 +23,18 @@ sources:
   - docs/trials/mobbin-reference-measured.md
   - "onehub-inventory, design/decisions.yaml, dòng plug-reference: «plug:none», chủ repo xác nhận ngày 2026-12-02 (chỉ đọc)"
   - "phiên của onehub-inventory, 2026-12-12: lượt thử tay cho tấm hồ sơ một mục — khối ＠reui (solution-inventory-8, solution-crm-9) dựng được và đúng kit nhưng là bản mẫu của nhà bán (giày, giao dịch SaaS), không nói gì về cách môi giới bất động sản ở Việt Nam làm việc; Mobbin yếu; chạy bằng tay, không skill nào phủ cả luồng"
+  - "chủ repo, 2026-12-12: «Theo khuyến nghị», đáp bốn câu của PR 343 (1 duyệt với M1–M11; 2a; 3a; 4a)"
+  - "chủ repo, 2026-12-12: «Sửa trong PR 343», đáp câu «Sửa bốn lỗi nhỏ này trong PR 343?» sau lượt chạy thử trên tấm hồ sơ căn"
   - "chủ repo, 2026-12-12, ở phiên của onehub-inventory (tóm tắt): Mobbin quá ít mẫu, nhất là B2B, và tìm ra kết quả không khớp loại màn đang nghiên cứu; tham khảo cho một màn phải từ nhiều nguồn và được tổng hợp, không lấy từ một nguồn"
 ---
 
 # 0035 Tham khảo từ nhiều nguồn — ổ tham khảo có phích của chính plugin, gom và tổng hợp, không dựa một phích
 
 Máy viết ngày 2026-12-12, theo lời chủ repo cùng ngày ở phiên của onehub-inventory, và dựng luôn trong cùng PR để anh duyệt
-trên bản chạy được. **Chưa duyệt.** Việc này ngoài kế hoạch: nó gần giai đoạn 31 (đo trên ca thật) và mục tiêu G1, G4, và nó
+trên bản chạy được. **Chủ repo duyệt ngày 2026-12-12: «Theo khuyến nghị»**, đáp bốn câu của PR 343: đề bài với mười một
+điều máy chọn M1–M11 như đã dựng, 2a, 3a, 4a (mục Open questions). Cùng ngày, sau lượt chạy thử trên tấm hồ sơ căn, anh đáp
+«Sửa trong PR 343»; bốn lỗi nhỏ được sửa, và M12 (bản ghi khai ngôn ngữ) là cách máy chọn để sửa lỗi câu nửa Anh nửa Việt:
+khai ở đây, dễ đổi lại, anh gạch được. Việc này ngoài kế hoạch: nó gần giai đoạn 31 (đo trên ca thật) và mục tiêu G1, G4, và nó
 làm mục 30.1 chậm lại một PR.
 
 ## Intent
@@ -115,6 +120,9 @@ một nguồn; khi ấy ổ trở về trống, như trước.
 - **M10.** Script chỉ ghi tờ `design/references/<loại>.md` và tệp mới của hàng chờ, và chỉ với `--write`; không gì gửi ra
   ngoài từ script. Skill chỉ gửi ra ngoài chữ tìm và địa chỉ trang, như lượt đo Mobbin (0109).
 - **M11.** Plugin lên 0.141.0 (thêm một lệnh). Không đổi hợp đồng, không đổi công cụ của repo, không đổi `plugs.mjs`.
+- **M12.** Bản ghi khai ngôn ngữ của nó (`language`: `en`, mặc định, hay `vi`); câu hỏi, căn cứ và tờ tham khảo viết bằng
+  ngôn ngữ ấy, để anh không đọc câu nửa Anh nửa Việt. Máy không đoán ngôn ngữ từ chữ. Báo cáo của lệnh vẫn bằng tiếng Anh như
+  mọi lệnh của plugin.
 
 ## Charter fit
 
@@ -154,10 +162,13 @@ một nguồn; khi ấy ổ trở về trống, như trước.
    qua mã của tờ quyết; ý và `matches` không thành câu; chạy lại không thêm tệp. `--dry-run` nêu đúng các tệp lần chạy thật ghi.
 7. Lệnh không bao giờ ghi trang loại màn hay sổ nguồn.
 8. Repo không có trang loại màn K: không câu nào được hỏi, và lệnh nói câu hỏi trang mới là `--item pattern:K`.
-9. Câu hỏi đã được anh đáp thì lệnh nêu lời đáp, để tác tử sửa trang theo; còn chờ thì nói đang chờ.
+9. Câu hỏi đã được anh đáp thì lệnh nêu đúng điều anh chọn (theo khuyến nghị, bác khuyến nghị, hay lời của anh), để tác tử
+   sửa trang khi lời đáp đòi; còn chờ thì nói đang chờ.
 10. Mã 0 khi lượt rộng và không câu nào chưa hỏi hay đang chờ; mã 1 khi còn việc.
 11. Skill `references` nói đủ luồng: câu hỏi, năm loại nguồn và câu riêng của chúng, đăng nhập chỉ qua tài khoản của người
     dùng do người ấy tự làm, không ảnh sau đăng nhập, không gửi gì của repo ra ngoài ngoài chữ tìm, không áp gì trước lời đáp.
+12. Bản ghi `language: "vi"` cho câu hỏi, căn cứ và tờ bằng tiếng Việt; ngôn ngữ khác `en`, `vi` là bản ghi hỏng (mã 2).
+    Câu trích đã có dấu chấm thì không thêm dấu chấm thứ hai; mỗi nguồn chỉ in một lần trên tờ.
 
 ## Domain impact
 
@@ -187,6 +198,9 @@ Tier 1: máy viết và dựng, anh duyệt trên PR. Luôn là lời anh: bốn
 đổi chọn «none» ở onehub-inventory.
 
 ## Open questions
+
+Đã đáp ngày 2026-12-12: «Theo khuyến nghị» nhận câu 1 (duyệt, M1–M11), 2a, 3a và 4a. Câu 4 làm ở onehub-inventory, sau khi
+PR này vào và công cụ ở đó được nâng.
 
 1. **Duyệt đề bài 0035 với M1–M11 như đã dựng?** Khuyến nghị: duyệt. Lý do: ổ đã có lối trong bảng mà không có phích, và
    cách (a) không đổi hợp đồng, công cụ của repo hay luật chọn phích. Sai khi: anh muốn ổ này đi kiểu khác hẳn (b hay c).
