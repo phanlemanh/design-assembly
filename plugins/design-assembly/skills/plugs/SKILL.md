@@ -79,8 +79,12 @@ board and `status` name the source. `--reask components` is refused, since no qu
 
 Tell the user the questions wait on the decision sheet (`/design-assembly:decide`). After they
 answer, run this command again: it writes each answer as a row `plug-<socket>` of the decision
-ledger and takes the answered question off the waiting list. Running it again with the same answers
-asks nothing.
+ledger, adds an entry on top of the release notes (the rows are rules), and takes the answered
+question off the waiting list. Running it again with the same answers asks nothing. The owner
+answers once: the file of answers `decide` writes for a question of plugs also holds the answer for
+the row this command writes from it, so the gate takes the row on that one answer. Never ask the
+owner again for a `decision:plug-*` row this command wrote from their answer. `--reask` adds an
+entry too, naming the rows it took out.
 
 A waiting question whose plugs from outside are known to be gone (not in the repository, and not in
 the session listed) is taken away, and the run says so with a line that starts with `Taken away`;

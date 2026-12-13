@@ -1217,7 +1217,8 @@ kind of key.
 (spec 0029). It is no ledger: several commands write it, and each adds one entry on top and keeps
 every byte of the entries below. `init --finish` writes its first entry; `upgrade` (not a preview)
 writes one for each upgrade; `decide` for each answer to a proposal and for the answers that change
-a rule; `change` for a change the owner kept; `structure-record` for the owner's words. An entry is a
+a rule; `change` for a change the owner kept; `structure-record` for the owner's words; `plugs` (since
+0.143.1) for the rows of plugs it writes from the owner's answers or takes out with `--reask`. An entry is a
 heading `## <day>: <title>`, a line `<!-- design-assembly: <kind> [<from> -> <to> | <to>] -->` that
 says what kind of change it records (`setup`, `upgrade`, `rule`, `refusal`, `verdict`, `answers`,
 `change`), then one item each for what changed, why, who answered, the screens to bring over and

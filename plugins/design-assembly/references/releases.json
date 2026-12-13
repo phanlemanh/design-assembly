@@ -974,6 +974,13 @@
       "scripts": "f25d9db8a4e0c03082784c0179757b75162f7bcb",
       "tool": "acc559253bd36d89c8a4ee6e247fa04cdc100b16",
       "note": "Spec 0037, approved by the owner on 2026-12-12 («Theo khuyến nghị»: 1, 2a, 3a): the review reaches a screen the way a person does. A new file of the repository, design/reach.json, says how each state of a screen is reached where src/screens.ts says nothing (an address with its query, a scenario, steps, the words it shows), a record opened as a panel by ?record= on a list included, and names the session file the repository's own browser tests write once signed in. The review loads that session into its browser, made to fit the name and port of the stage, and never reads a password or writes a session; a session git keeps is refused (session-tracked), a file that says something wrong is refused with what is wrong (reach-refused), and a screen that opens on a sign-in page is refused with signed-out, never drawn under its name. The skill references draws its pictures this way. Scripts and skills only: the tool a repository copies is the same."
+    },
+    {
+      "version": "0.143.1",
+      "templates": "712d7ed53870404337ed6849ad8a13149e8e94db",
+      "scripts": "a8ac5cb148c8c5820cb2c7493c0b65e0e02b7101",
+      "tool": "acc559253bd36d89c8a4ee6e247fa04cdc100b16",
+      "note": "The owner chooses a plug once (decision 0198; the owner's «Theo khuyến nghị» of 2026-12-13, after the first real choice of plugs at onehub-inventory needed two answers): the file of answers decide writes for a question of plugs also holds the answer for the row plugs writes from it, so the gate's decision sheet takes the row on that one answer, and plugs adds an entry on top of the release notes when it writes the rows from the owner's answers or takes them out with --reask. The row is built in one place, scripts/plug-rows.mjs, for both commands. Scripts and skills only: the tool a repository copies is the same."
     }
   ]
 }

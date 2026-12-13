@@ -477,8 +477,10 @@ test("criterion 6: the command writes the rows, --dry-run names the same files a
   assert.equal(preview.status, 0, preview.stderr);
   const planned = JSON.parse(preview.stdout);
   assert.equal(planned.dry_run, true);
+  // The row is a rule: the release notes say which plug the owner chose.
   assert.deepEqual(planned.files, [
     { path: "design/decisions.yaml", change: "create" },
+    { path: "design/release-notes.md", change: "create" },
     { path: "design/waiting/plug-handoff.json", change: "delete" },
   ]);
   assert.ok(!existsSync(path.join(dir, "design/decisions.yaml")));
@@ -486,6 +488,10 @@ test("criterion 6: the command writes the rows, --dry-run names the same files a
   assert.equal(real.status, 0, real.stderr);
   assert.deepEqual(JSON.parse(real.stdout).files, planned.files);
   assert.match(read(dir, "design/decisions.yaml"), /- id: plug-handoff\n/);
+  assert.match(
+    read(dir, "design/release-notes.md"),
+    /plugs the owner chose[^]*plug-handoff: claude-design/,
+  );
   assert.ok(!existsSync(path.join(dir, "design/waiting/plug-handoff.json")));
   // The choice is not in the repository: the board says so.
   const shown = cli("--target", dir);
