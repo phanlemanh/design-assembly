@@ -1,6 +1,6 @@
 CHECK_TARGETS += design-assembly
 
-.PHONY: design-assembly design-derived design-affected design-screen-facts design-rate design-tokens design-exports design-components design-columns
+.PHONY: design-assembly design-derived design-affected design-screen-facts design-template-uses design-rate design-tokens design-exports design-components design-columns
 design-assembly: ## Check every design decision this tool holds, and show each check failing on a changed copy
 	@node tools/design-assembly/check.mjs
 
@@ -23,6 +23,9 @@ design-affected: ## Say which screens a change reaches, and at which widths; FIL
 
 design-screen-facts: ## Print each screen with the states it must have and the roles of its actions; SCREENS=a,b to name them
 	@node tools/design-assembly/screen-facts.mjs $(if $(SCREENS),--screens $(SCREENS))
+
+design-template-uses: ## Print every place that draws each template, and the props the places do not pass alike; FILES=a,b for the templates a change touches
+	@node tools/design-assembly/template-uses.mjs $(if $(FILES),--files $(FILES))
 
 design-rate: ## Print the determinism rate: decisions held by a check that can fail
 	@node tools/design-assembly/check.mjs --rate

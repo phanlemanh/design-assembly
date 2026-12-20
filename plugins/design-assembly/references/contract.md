@@ -1247,7 +1247,8 @@ page with `signed-out`.
 A seam is a command another tool calls instead of reading a ledger's file itself, so the caller
 writes down no path and no key. Each seam has a version; a change to its flags or its JSON is a
 change of the contract, approved by the owner, and the version goes up. A test holds each shape
-with a pinned answer (`tests/helpers/structure-facts-v2.json`).
+with a pinned answer (`tests/helpers/structure-facts-v2.json`,
+`tests/helpers/template-uses-v1.json`).
 
 ### structure-facts, version 2
 
@@ -1324,3 +1325,34 @@ value flag, an ID the waiting list does not hold, a question whose item is not `
 one the owner answered, no task left to ask, and a proposal with no surface or mode for a task.
 With `--json` it gives `rows` in place of `row`. The owner's answer is then written row by row with
 `--entity "*" --task TASK … --said`, which replaces `waiting:ID`.
+
+### template-uses, version 1
+
+`node tools/design-assembly/template-uses.mjs [--base REF | --files FILE,...] [--json] [--target
+DIR]`. It only reads, and keeps no file: the answer is read from the source each time (spec 0038,
+slice 1). A template is a component a page of a screen kind names at `khuon.ten`; its file is found
+through the import the page writes at `khuon.nhap`, through the files that only hand it on. A place
+is one drawing of the template in one file of the source, whether or not a page lists the file.
+With neither flag every template is answered; with `--files` (repeated or split by commas) or
+`--base`, the templates the change touches: the template's file, a file it loads from its own
+folder, or a file of a place. With `--json`:
+
+- `version` (1), `base` (the commit measured from, or null), `changed` (the files of the change,
+  or null), `screens_known` (false where the repository has no ledger of screens) and `not_found`
+  (the templates a page names whose file was not found: their places are not known);
+- `templates`, each with `name`, `kinds` (the pages that name it), `file`, `touched_by` (the changed
+  files that touch it, or null where no change was named), `uses`, `differs`, `unread` and
+  `new_single_use`;
+- each of `uses` with `file`, `render` (the drawing's number in the file, from 1), `screens` (the
+  ids of the screens whose imports reach the file, or null where the screens are not known),
+  `props` and `spread` (true where the place spreads an object, which may pass more than is
+  listed). A prop is `{ "value": … }` where its value is written out (a string, a number, true,
+  false or null) and `{ "given": true }` where it is computed;
+- `differs` names the props the places do not pass alike: passed at one place and not at another,
+  written out with two values, or written out here and computed there. `unread` names the props
+  every place computes, which this command cannot compare;
+- `new_single_use` names the props one place passes that no place passed at `--base`; null where no
+  commit to compare with was named.
+
+It ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read. What it
+does not read is in `limits.json` (`template-use-*`).

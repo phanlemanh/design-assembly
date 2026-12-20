@@ -612,6 +612,39 @@ design-screen-facts SCREENS=a,b`. Without it, every screen of the ledger.
   no state table ends with 0, each `must_have` null. It ends with 2, and prints nothing on its
   standard output, on a wrong call or a repository it cannot read.
 
+## Every place that draws a template
+
+`node tools/design-assembly/template-uses.mjs`, or `make design-template-uses`, says, for each
+template a page of a screen kind names, every place of the source that draws it, and what the
+places do not pass alike (spec 0038, slice 1). It only reads and keeps no file. It is for a person
+about to change a template or one of its places, and for a tool that asks which places a change
+must reach, such as an acceptance kit; nothing here turns the gate red.
+
+- The unit is the template, not the kind. A template is the component a page names at `khuon.ten`,
+  and its file is found through the import the page writes at `khuon.nhap`, through the files that
+  only hand it on (`export { X } from`, `export * from`); a page that writes no import that reads
+  gets the one file of the source that declares and exports the name. Two pages that name one
+  template are one template.
+- A place is one drawing of the template in one file, under whatever name the file imports it by,
+  whether or not a page of a kind lists the file. Two drawings in one file are two places. Many
+  screens drawn through one wrapping file are one place. A file of tests or of a component
+  workbench (`.test.`, `.spec.`, `.stories.`, `__tests__/`) is no place.
+- A prop's value is kept where it is written out: a string, a number, `true`, `false`, `null`, and
+  a prop with no value, which is `true`. Anything computed is `given`. A place that spreads an
+  object may pass more than is listed, and says so. `key` and `ref` are not the template's.
+- A screen reaches a place when its imports do, as the reach command reads them: where a file
+  hands many modules on, more screens reach a place than draw it.
+- With `--files a,b` or `--base REF` it answers for the templates the change touches: the
+  template's file, a file it loads from its own folder, or a file of a place. It answers one place
+  at a time even where the reach command says run everything. With `--base` it also says the props
+  one place passes that no place passed at that commit.
+- For a person: one block per template, one line per place, then the props not passed alike and
+  the props every place computes. With `--json`: `version`, `base`, `changed`, `screens_known`,
+  `not_found` and `templates`, each with `name`, `kinds`, `file`, `touched_by`, `uses` (each with
+  `file`, `render`, `screens`, `props` and `spread`), `differs`, `unread` and `new_single_use`. The
+  shape is a seam of the contract, version 1 (`contract.md`).
+- It ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read.
+
 ## Kinds of screen
 
 A screen is of one kind: a list, a record, a form. A kind has one page under `design/patterns`,

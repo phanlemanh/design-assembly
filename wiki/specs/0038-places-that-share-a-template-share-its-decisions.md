@@ -29,7 +29,8 @@ sources:
 
 # 0038 Cùng khuôn, cùng cách
 
-Máy viết ngày 2026-12-20, theo lời chủ repo cùng ngày («Đồng ý»). **Đã duyệt ngày 2026-12-20** («Duyệt cả năm»). Chưa dựng gì.
+Máy viết ngày 2026-12-20, theo lời chủ repo cùng ngày («Đồng ý»). **Đã duyệt ngày 2026-12-20** («Duyệt cả năm»). Lát 1
+đã dựng ở 0.144.0; lát 2 và 3 chưa.
 Lát 1 và lát 2 dựng ngoài kế hoạch, như 0035 tới 0037, và làm mục 30.1 chậm hai PR; lát 3 là mục 30.4 của kế hoạch.
 Phần của kit nghiệm thu nằm ở [trang đề nghị](../../docs/proposal-delivery-loop-places-that-share-a-template.md).
 
@@ -184,6 +185,11 @@ kiểu màn là của kit: mọi khoá mới nằm trong `khuon`, phần kit kh�
 4. **Lượt thử** ở onehub-inventory sau mỗi lát; đưa bản mới vào repo ấy qua vòng nghiệm thu của chính nó.
 
 Mỗi lát: bài kiểm đỏ trước, rồi mã, `contract.md`, `checks.md`, `limits.json`, một quyết định mới.
+
+**Lát 1 đã dựng ngày 2026-12-20, plugin 0.144.0**
+([quyết định 0199](../decisions/0199-template-uses-are-read-from-the-source-on-each-call.md)): lệnh kể chỗ dùng (M1, M3),
+dòng đếm ở `audit`, sáu dòng giới hạn (M10). Khác chữ của M2: lát 1 không ghi tệp sổ; lệnh đọc mã mỗi lần hỏi. Tệp sổ và phép
+kiểm lệch (tiêu chí 1 và 9) dời sang lát 2. Số đo ở onehub-inventory: 33 tuỳ chọn truyền khác nhau, không phải khoảng 11.
 
 ## Test plan
 

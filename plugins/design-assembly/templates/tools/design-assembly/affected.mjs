@@ -280,7 +280,7 @@ function grepOf(screens) {
 
 // The changed files git gives: what differs from where the branch left the main one, or from
 // `base`, with what is not committed and what git does not know yet.
-function changedFiles(root, base) {
+export function changedFiles(root, base) {
   const git = (...args) =>
     spawnSync("git", ["-C", root, ...args], {
       encoding: "utf8",

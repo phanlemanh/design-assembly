@@ -9224,6 +9224,72 @@
       "where": ["spec 0034", "scripts/verdict-pictures.mjs"],
       "status": "open",
       "note": "The gate does not check whether a screen is built like the pictures a row from the owner's verdict carries: pictures are not the same to the pixel between two machines, and «like the picture» is no thing a command can check. The brief hands the pictures to the builder, the decision sheet refuses a reading of such a row that names none of them, and the review pack lists them for the eyes the owner chose; the owner's next verdict on the screen is the test."
+    },
+    {
+      "id": "template-use-computed-values",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-20",
+      "where": ["spec 0038", "d0199"],
+      "status": "open",
+      "note": "The template uses command keeps a prop's value only where it is written out: a string, a number, true, false or null. A value that is computed is listed as given, and a prop every place computes is named as not compared, so two places that compute different values read as alike to nothing and as different to nothing."
+    },
+    {
+      "id": "template-use-spread-object",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-20",
+      "where": ["spec 0038", "d0199"],
+      "status": "open",
+      "note": "A place that spreads an object into a template may pass props the template uses command does not list. The place says it spreads, and nothing behind the spread is read."
+    },
+    {
+      "id": "template-use-wrapper-is-one-place",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-20",
+      "where": ["spec 0038", "d0199"],
+      "status": "open",
+      "note": "Many screens drawn through one wrapping file are one place of the template. What the wrapping file lets each screen change, through props of its own, is not followed back to the template."
+    },
+    {
+      "id": "template-use-reach-is-by-imports",
+      "area": "checks",
+      "kind": "wrong-signal",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-20",
+      "where": ["spec 0038", "d0199"],
+      "status": "open",
+      "note": "The template uses command says a screen reaches a place when its imports do, as the reach command reads them. Where a file hands many modules on, or the frame imports a module's whole folder, more screens are listed at a place than draw it. Seen on a product repository of the first family: five places of one template each listed every screen."
+    },
+    {
+      "id": "template-use-tag-only",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-20",
+      "where": ["spec 0038", "d0199"],
+      "status": "open",
+      "note": "A place is found where the template is written as a tag under a name the file imports. A template called as a function, held in a variable under another name, or loaded while the code runs is not found as a place, and a file of tests or of a component workbench is left out on purpose."
+    },
+    {
+      "id": "template-uses-kept-in-no-file",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-20",
+      "where": ["spec 0038", "d0199"],
+      "status": "open",
+      "note": "The uses of a template are read from the source on each call and no file keeps them, so the gate holds nothing about them yet: no check compares the places, and a place that passes a prop no other place passes turns nothing red. Spec 0038 lays the declaration of what a template decides and the check that holds it in its second slice."
     }
   ]
 }

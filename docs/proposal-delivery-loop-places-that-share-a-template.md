@@ -1,6 +1,6 @@
 # Đề nghị gửi delivery-loop: thẻ phạm vi kể mọi chỗ dùng cùng khuôn, và chỗ tách riêng phải hiện ra
 
-Ngày 2026-12-20, **bản một**. Trang này dành cho phiên làm việc của kho **delivery-loop** (kit nghiệm thu). Nó đi cùng
+Ngày 2026-12-20, **bản hai** (bản một cùng ngày; bản hai chép lời đáp thật của lệnh đã dựng). Trang này dành cho phiên làm việc của kho **delivery-loop** (kit nghiệm thu). Nó đi cùng
 [đề bài 0038](../wiki/specs/0038-places-that-share-a-template-share-its-decisions.md), viết theo lời chủ repo cùng ngày
 («Đồng ý», đáp câu viết đề bài cho Design Assembly và soạn tín hiệu gửi Kit).
 
@@ -8,8 +8,10 @@ Ngày 2026-12-20, **bản một**. Trang này dành cho phiên làm việc của
 ([quyết định 0141](../wiki/decisions/0141-the-kit-only-reads-the-ledgers-here.md)). Kit nhận hay không, nhận lúc nào và dựng
 ra sao là lời chủ repo ở phiên của kho ấy.
 
-**Phần của plugin chưa dựng.** Đề bài 0038 đang chờ duyệt, nên mọi lời đáp mẫu dưới đây là bản nháp viết tay, không chép từ
-lệnh thật. Trang đối chiếu với kit 3.10.0 (commit `526cad2b1`), chỉ đọc.
+**Phần của plugin mà trang này dựa vào đã dựng ở bản 0.144.0** (lát 1 của đề bài 0038, chủ repo duyệt ngày 2026-12-20,
+[quyết định 0199](../wiki/decisions/0199-template-uses-are-read-from-the-source-on-each-call.md)): lệnh kể chỗ dùng, chỉ đọc. Lời
+đáp mẫu dưới đây chép từ lệnh thật. Phần giữ (khuôn khai điều nó quyết, cổng đỏ khi một chỗ khác đi) là lát 2, chưa dựng.
+Trang đối chiếu với kit 3.10.0 (commit `526cad2b1`), chỉ đọc.
 
 ## Vì sao
 
@@ -76,48 +78,89 @@ thì kit chuyển nó cho plugin thành một đề xuất đổi luật (làn �
 
 ## Phần của plugin mà D1 và D2 dựa vào
 
-Lát 1 của đề bài 0038, chỉ đọc. Một lệnh mới của bản công cụ trong repo:
+Lát 1 của đề bài 0038, chỉ đọc, có từ bản 0.144.0. Một lệnh của bản công cụ trong repo, là một chỗ nối của hợp đồng, bản 1
+(`contract.md`, mục «template-uses, version 1»):
 
 ```
-node tools/design-assembly/template-uses.mjs --json --files <tệp nhánh đổi…>
+node tools/design-assembly/template-uses.mjs --json --files <tệp nhánh đổi, cách nhau bằng dấu phẩy>
+node tools/design-assembly/template-uses.mjs --json --base <commit nhánh tách ra>
 ```
 
-Lời đáp nháp, cho một nhánh sửa tệp của khuôn `Table` ở một repo có ba danh sách:
+Lời đáp thật của `--base`, cho một nhánh thêm tuỳ chọn `resizable` ở một trong ba danh sách cùng vẽ khuôn `Table` (repo mẫu
+của bài kiểm, `tests/helpers/template-uses-repo.mjs`; chỉ gộp dòng cho gọn):
 
 ```json
 {
   "version": 1,
+  "base": "<commit của main>",
+  "changed": ["src/lists/Orders.tsx"],
+  "screens_known": true,
   "templates": [
     {
       "name": "Table",
-      "kind": "list",
+      "kinds": ["list"],
       "file": "src/components/table.tsx",
+      "touched_by": ["src/lists/Orders.tsx"],
       "uses": [
         {
-          "file": "src/lists/Orders.tsx",
-          "screens": ["orders"],
-          "props": { "title": "given", "resizable": true }
+          "file": "src/lists/Customers.tsx",
+          "render": 1,
+          "screens": ["customers"],
+          "props": {
+            "density": { "value": "compact" },
+            "rows": { "given": true },
+            "title": { "given": true }
+          },
+          "spread": false
         },
         {
-          "file": "src/lists/Customers.tsx",
-          "screens": ["customers"],
-          "props": { "title": "given" }
+          "file": "src/lists/Orders.tsx",
+          "render": 1,
+          "screens": ["orders"],
+          "props": {
+            "density": { "value": "compact" },
+            "resizable": { "value": true },
+            "rows": { "given": true },
+            "title": { "given": true }
+          },
+          "spread": false
         },
-        { "file": "src/lists/Returns.tsx", "screens": ["returns"], "props": { "title": "given" } }
+        {
+          "file": "src/lists/Returns.tsx",
+          "render": 1,
+          "screens": ["returns"],
+          "props": {
+            "density": { "value": "roomy" },
+            "rows": { "given": true },
+            "title": { "given": true }
+          },
+          "spread": true
+        }
       ],
-      "differs": ["resizable"],
+      "differs": ["density", "resizable"],
+      "unread": ["rows", "title"],
       "new_single_use": ["resizable"]
     }
-  ]
+  ],
+  "not_found": []
 }
 ```
 
-- `uses` kể mọi chỗ dùng, kể cả chỗ nằm ngoài glob `nhan_dien` của trang kiểu.
-- `differs`: tuỳ chọn mà các chỗ dùng đang truyền khác nhau. `new_single_use`: tuỳ chọn nhánh vừa thêm mà chỉ một chỗ truyền.
-- Mã thoát 0 khi có lời đáp, 2 khi gọi sai hay không đọc được repo. Lệnh chỉ đọc.
+- `uses` kể mọi chỗ dùng, kể cả chỗ nằm ngoài glob `nhan_dien` của trang kiểu (ở đây trang chỉ kê hai tệp, lệnh kể đủ ba). Một
+  chỗ dùng là một lần vẽ khuôn trong một tệp; `render` là lần vẽ thứ mấy trong tệp ấy.
+- `props`: tuỳ chọn chỗ ấy truyền; `value` khi giá trị viết thẳng, `given` khi là biểu thức. `spread` là chỗ ấy truyền gộp một
+  đối tượng, nên có thể truyền nhiều hơn danh sách.
+- `screens`: các màn tới được tệp ấy theo import; `null` khi repo chưa có sổ màn (`screens_known` nói điều đó). Ở repo có tệp
+  gom nhiều mô-đun, số màn kể ra rộng hơn số màn thật sự vẽ chỗ ấy (giới hạn `template-use-reach-is-by-imports`).
+- `differs`: tuỳ chọn mà các chỗ dùng đang truyền khác nhau. `unread`: tuỳ chọn mọi chỗ đều truyền bằng biểu thức, lệnh không so
+  được. `new_single_use`: tuỳ chọn một chỗ truyền mà ở `--base` chưa chỗ nào truyền; `null` khi gọi bằng `--files`, vì không có
+  commit để so.
+- `touched_by`: tệp nhánh đổi mà chạm khuôn này (tệp của khuôn, tệp khuôn nạp từ thư mục của nó, hay tệp của một chỗ dùng).
+  Khuôn không bị chạm thì không có trong `templates`. `not_found`: khuôn trang kiểu nêu tên mà không tìm ra tệp.
+- Mã thoát 0 khi có lời đáp, 2 khi gọi sai hay không đọc được repo. Lệnh chỉ đọc, và đáp được cả khi lệnh tầm chạm nói «chạy hết».
 - Kit không cần biết tên tuỳ chọn nào và không phải diễn giải gì: nó in danh sách, hỏi, và ghi lời đáp.
 
-Tên lệnh và tên khoá có thể đổi lúc dựng; trang này sẽ sửa theo lời đáp thật, như trang đề nghị trước.
+Repo chưa lên bản 0.144.0 thì không có tệp lệnh này; kit nên im lặng như với `screen-facts.mjs` hôm nay.
 
 ## Điều không đề nghị
 

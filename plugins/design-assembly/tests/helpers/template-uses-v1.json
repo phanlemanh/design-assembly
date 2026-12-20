@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "base": null,
+  "changed": null,
+  "screens_known": true,
+  "templates": [
+    {
+      "name": "Table",
+      "kinds": ["list"],
+      "file": "src/components/table.tsx",
+      "touched_by": null,
+      "uses": [
+        {
+          "file": "src/lists/Customers.tsx",
+          "render": 1,
+          "screens": ["customers"],
+          "props": {
+            "density": {
+              "value": "compact"
+            },
+            "rows": {
+              "given": true
+            },
+            "title": {
+              "given": true
+            }
+          },
+          "spread": false
+        },
+        {
+          "file": "src/lists/Orders.tsx",
+          "render": 1,
+          "screens": ["orders"],
+          "props": {
+            "density": {
+              "value": "compact"
+            },
+            "resizable": {
+              "value": true
+            },
+            "rows": {
+              "given": true
+            },
+            "title": {
+              "given": true
+            }
+          },
+          "spread": false
+        },
+        {
+          "file": "src/lists/Returns.tsx",
+          "render": 1,
+          "screens": ["returns"],
+          "props": {
+            "density": {
+              "value": "roomy"
+            },
+            "rows": {
+              "given": true
+            },
+            "title": {
+              "given": true
+            }
+          },
+          "spread": true
+        }
+      ],
+      "differs": ["density", "resizable"],
+      "unread": ["rows", "title"],
+      "new_single_use": null
+    }
+  ],
+  "not_found": []
+}

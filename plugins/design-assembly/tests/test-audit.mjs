@@ -357,8 +357,11 @@ const withoutVersions = (value) =>
     : value !== null && typeof value === "object"
       ? Object.fromEntries(
           Object.entries(value)
-            // Item 16.1 added two keys of coverage the script before the rename never had.
-            .filter(([key]) => !["version", "complete", "structure_open"].includes(key))
+            // Item 16.1 added two keys of coverage the script before the rename never had, and
+            // spec 0038 the count of template uses.
+            .filter(
+              ([key]) => !["version", "complete", "structure_open", "template_uses"].includes(key),
+            )
             .map(([key, inner]) => [key, withoutVersions(inner)]),
         )
       : value;
