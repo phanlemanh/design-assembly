@@ -983,9 +983,16 @@
       "note": "The owner chooses a plug once (decision 0198; the owner's «Theo khuyến nghị» of 2026-12-13, after the first real choice of plugs at onehub-inventory needed two answers): the file of answers decide writes for a question of plugs also holds the answer for the row plugs writes from it, so the gate's decision sheet takes the row on that one answer, and plugs adds an entry on top of the release notes when it writes the rows from the owner's answers or takes them out with --reask. The row is built in one place, scripts/plug-rows.mjs, for both commands. Scripts and skills only: the tool a repository copies is the same."
     },
     {
+      "version": "0.143.2",
+      "templates": "712d7ed53870404337ed6849ad8a13149e8e94db",
+      "scripts": "72f2ed213e8e8cea18fb56f4ca96c1e55c31ead8",
+      "tool": "acc559253bd36d89c8a4ee6e247fa04cdc100b16",
+      "note": "The draft of init copies no secret and no file git ignores (issue #347; the owner's «Sửa #347 trước» of 2026-12-20): the copy the draft runs on in the system's temporary folder leaves out every file that looks like a secret (.env and its kin, keys, files named for credentials) and, in a git work tree, every file git ignores, except the installed packages and the files the setup merges into (.claude/settings.json, .mcp.json). The secret names and the merged files live in one place, scripts/setup-files.mjs, for the draft, --finish and --abandon. Scripts and skills only: the tool a repository copies is the same."
+    },
+    {
       "version": "0.144.0",
       "templates": "4bb4f79323e3611095afd899a58c4f2a9b7d2821",
-      "scripts": "c35500b1f0d1151f68a292925a0e1756bb985a98",
+      "scripts": "0bcd817966cb3b149238b4558ef16df3b2ef9787",
       "tool": "e13b6f49b4ec2b8766e534acf9c8039a4d3bd854",
       "note": "Every place that draws a template (spec 0038, slice 1; decision 0199; the owner's «Duyệt cả năm» of 2026-12-20): the tool gains template-uses.mjs, a command that only reads and keeps no file. For each template a page of a screen kind names it lists every place of the source that draws it, the screens whose imports reach the place, the props the place passes, the props the places do not pass alike, and with --base the props a branch added that one place passes. Its --json is a seam of the contract, version 1, for an acceptance kit. The audit prints one line of counts where a template is drawn. No check, no ledger row and no file of a repository changes."
     }

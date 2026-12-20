@@ -4,9 +4,9 @@ What changed in this repository's design system, newest first.
 
 ## 2026-12-20: upgraded to design-assembly 0.144.0
 
-<!-- design-assembly: upgrade 0.143.1 -> 0.144.0 -->
+<!-- design-assembly: upgrade 0.143.2 -> 0.144.0 -->
 
-- changed: the tool stamp from 0.143.1 to 0.144.0; the tool gains template-uses.mjs and the reach command exports how it reads a branch's changed files
+- changed: the tool stamp from 0.143.2 to 0.144.0; the tool gains template-uses.mjs and the reach command exports how it reads a branch's changed files
 - why: every place that draws a template can be listed (spec 0038, slice 1, decision 0199): a command that only reads; it changes no rule this repository's gate holds
 - screens to bring over: none
 - tool files: 2
@@ -14,6 +14,19 @@ What changed in this repository's design system, newest first.
 - rows added: none
 - left to do: design/book-words.json lacks 31 word(s) of the book: contents, open, brandTitle, brandQuestion, brandLede, brandMark, brandIcons, brandFloorText, …
 - plugin: design-assembly 0.144.0
+
+## 2026-12-20: upgraded to design-assembly 0.143.2
+
+<!-- design-assembly: upgrade 0.143.1 -> 0.143.2 -->
+
+- changed: the tool stamp from 0.143.1 to 0.143.2; the tool files are the same
+- why: the draft of init no longer copies a secret or a file git ignores into the temporary folder (issue #347); it changes no rule this repository's gate holds
+- screens to bring over: none
+- tool files: 0
+- checks added: none
+- rows added: none
+- left to do: design/book-words.json lacks 31 word(s) of the book: contents, open, brandTitle, brandQuestion, brandLede, brandMark, brandIcons, brandFloorText, …
+- plugin: design-assembly 0.143.2
 
 ## 2026-12-13: upgraded to design-assembly 0.143.1
 

@@ -17,6 +17,7 @@ import path from "node:path";
 import { env } from "node:process";
 
 import { Refusal } from "./command.mjs";
+import { MERGED_IGNORED } from "./setup-files.mjs";
 import { changedNow, gitDirOf, leaveSetupBranch } from "./setup-finish.mjs";
 import { closeJournal, copiesOf, openSetup, otherRoot } from "./setup-journal.mjs";
 import {
@@ -29,10 +30,6 @@ import {
   SETUP_BRANCH,
   setupCommitOf,
 } from "./setup-marks.mjs";
-
-// Files at the root git may pass over that the setup merges into: a commit cannot hold them, so
-// a commit that undoes the setup cannot take them back, and they are named for a person to see.
-const MERGED_IGNORED = [".claude/settings.json", ".mcp.json"];
 
 const git = (root, args, input) =>
   spawnSync("git", ["-C", root, ...args], { encoding: "utf8", env, input });

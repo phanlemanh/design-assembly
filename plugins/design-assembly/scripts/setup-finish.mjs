@@ -29,6 +29,7 @@ import { adapterOf } from "../templates/tools/design-assembly/adapters/index.mjs
 import { writeFiles, writtenFiles } from "./apply.mjs";
 import { Refusal } from "./command.mjs";
 import { checkAtFinish, findCheck, partsLine } from "./setup-check.mjs";
+import { looksSecret } from "./setup-files.mjs";
 import { answersInput, inputLines, inputsHash } from "./setup-inputs.mjs";
 import { lengthsPlan, lengthsSet } from "./setup-lengths.mjs";
 import {
@@ -230,16 +231,7 @@ export function finishFiles(root, { on, logKept }) {
   return files;
 }
 
-// A file no setup commits: a secret, or what a tool writes as it runs. Examples kept beside a
-// secret (.env.example) are the repository's own and go in.
-const SECRET_NAMES = [
-  /^\.env(\..+)?$/,
-  /\.(pem|key|p12|pfx|jks|keystore)$/i,
-  /^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$/,
-  /^\.?(credentials|secrets?)(\.[^/]+)?$/i,
-  /^\.npmrc$/,
-];
-const KEPT_EXAMPLES = /^\.env\.(example|sample|template)$/;
+// A file no setup commits: a secret (setup-files.mjs), or what a tool writes as it runs.
 const TOOL_OUTPUT = [
   "playwright-report/",
   "test-results/",
@@ -249,8 +241,7 @@ const TOOL_OUTPUT = [
   "node_modules/",
 ];
 export function notToCommit(file) {
-  const name = path.posix.basename(file);
-  if (!KEPT_EXAMPLES.test(name) && SECRET_NAMES.some((pattern) => pattern.test(name))) return true;
+  if (looksSecret(file)) return true;
   return TOOL_OUTPUT.some((folder) => file.startsWith(folder) || file.includes(`/${folder}`));
 }
 
