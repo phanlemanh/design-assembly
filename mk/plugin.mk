@@ -24,7 +24,7 @@ REFERENCE_SCREEN_KEYS ?= entry=vao,actions=nut,frame=khung
 # keeps running: only 2 fails them. design-status came with the contract and passes the 1 on.
 done-or-work = || [ $$? -eq 1 ]
 
-.PHONY: plugin-version plugin-version-check design-upgrade design-upgrade-plan design-upgrade-reference design-decide design-status design-ladder design-screen-actions-reference design-screen-fragments-reference plugin-test design-specimen design-book design-apply design-plan design-audit design-adopt design-adopt-plan design-adopt-reference
+.PHONY: plugin-version plugin-version-check design-upgrade design-upgrade-plan design-upgrade-reference design-template-uses-reference design-decide design-status design-ladder design-screen-actions-reference design-screen-fragments-reference plugin-test design-specimen design-book design-apply design-plan design-audit design-adopt design-adopt-plan design-adopt-reference
 
 design-audit: ## Audit this repository: each standard decision's state, and the tier it has reached
 	@node plugins/design-assembly/scripts/audit.mjs --target . $(done-or-work)
@@ -43,6 +43,9 @@ design-upgrade: ## Bring the installed plugin's tool in here. Stops and writes n
 
 design-upgrade-reference: ## Preview the upgrade of the reference repository. Never writes there
 	@node plugins/design-assembly/scripts/upgrade.mjs --target $(REFERENCE_LEDGER) --dry-run $(done-or-work)
+
+design-template-uses-reference: ## List every place that draws each template of the reference repository, and the props the places do not pass alike. Never writes there
+	@node plugins/design-assembly/templates/tools/design-assembly/template-uses.mjs --target $(REFERENCE_LEDGER)
 
 # The version the plugin is recorded at, such as VERSION=0.1.1.
 VERSION ?=
