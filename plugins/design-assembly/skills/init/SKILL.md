@@ -45,7 +45,9 @@ the session knows, each as a flag of its own, never several names in one value:
   another, run again with `--default-branch`.
 
 The draft makes the run on a copy of the repository in the temporary folder and says what it did
-there, so what it promises is what the run does. Show the first lines to the user as they are, in
+there, so what it promises is what the run does. The copy never holds a file that looks like a
+secret (`.env` and its kin, keys) nor one git ignores, except the installed packages and the files
+the setup merges into, and it is removed when the draft ends. Show the first lines to the user as they are, in
 one message:
 
 - `destination:` the seven parts, each with where it stands today and where this route takes it

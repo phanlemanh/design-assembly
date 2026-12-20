@@ -4,6 +4,10 @@
 // the system's temporary folder, never one of the repository's: it holds the repository's files,
 // without its git folder, and of each installed package only what is read of it (its package.json,
 // its licence file and its stylesheets). No link is made, and links are not followed except to read a package.
+// It never holds a file that looks like a secret, nor one git ignores (issue #347): the run reads
+// neither, and a copy in the temporary folder must not carry them. Of the files git ignores, only
+// the installed packages and the files the setup merges into are copied.
+import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   mkdirSync,
@@ -16,6 +20,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { env } from "node:process";
+
+import { looksSecret, MERGED_IGNORED } from "./setup-files.mjs";
 
 // Never copied: the repository's history.
 const SKIPPED = new Set([".git"]);
@@ -86,16 +93,49 @@ function copyPackages(from, to) {
   }
 }
 
-function copyTree(from, to) {
+// What git ignores in a repository, by path from its root: a folder git ignores whole is one entry
+// that ends in "/". Outside git, nothing.
+function ignoredOf(root) {
+  const ran = spawnSync(
+    "git",
+    ["-C", root, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"],
+    { encoding: "utf8", env, maxBuffer: 64 * 1024 * 1024 },
+  );
+  if (ran.status !== 0) return new Set();
+  return new Set(ran.stdout.split("\0").filter(Boolean));
+}
+
+// Whether a file of the repository goes in the copy. Inside a folder git ignores whole, only a file
+// the setup merges into does.
+function kept(file, isDirectory, { ignored, insideIgnored }) {
+  if (looksSecret(file)) return { copy: false };
+  if (isDirectory) {
+    const whole = insideIgnored || ignored.has(`${file}/`);
+    if (!whole) return { copy: true, insideIgnored: false };
+    const holdsMerged = MERGED_IGNORED.some((merged) => merged.startsWith(`${file}/`));
+    return { copy: holdsMerged, insideIgnored: true };
+  }
+  if (MERGED_IGNORED.includes(file)) return { copy: true };
+  return { copy: !insideIgnored && !ignored.has(file) };
+}
+
+function copyTree(from, to, where = { ignored: new Set(), insideIgnored: false, at: "" }) {
   mkdirSync(to, { recursive: true });
   for (const entry of entriesOf(from)) {
     if (SKIPPED.has(entry.name) || entry.isSymbolicLink()) continue;
     const source = path.join(from, entry.name);
     const target = path.join(to, entry.name);
+    const file = where.at ? `${where.at}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      if (entry.name === PACKAGES) copyPackages(source, target);
-      else copyTree(source, target);
-    } else if (entry.isFile()) {
+      if (entry.name === PACKAGES) {
+        copyPackages(source, target);
+        continue;
+      }
+      const verdict = kept(file, true, where);
+      if (verdict.copy) {
+        copyTree(source, target, { ...where, insideIgnored: verdict.insideIgnored, at: file });
+      }
+    } else if (entry.isFile() && kept(file, false, where).copy) {
       copyFileSync(source, target);
     }
   }
@@ -104,7 +144,7 @@ function copyTree(from, to) {
 // A copy of the repository for the draft, in a new temporary folder.
 export function draftCopy(root) {
   const dir = mkdtempSync(path.join(tmpdir(), "design-assembly-draft-"));
-  copyTree(root, dir);
+  copyTree(root, dir, { ignored: ignoredOf(root), insideIgnored: false, at: "" });
   return dir;
 }
 
