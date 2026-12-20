@@ -1,7 +1,7 @@
 ---
 type: spec
 title: "Cùng khuôn, cùng cách: điều khuôn quyết thì mọi chỗ dùng nhận, chỗ khác đi là lời chủ repo"
-status: needs-approval
+status: approved
 tier: 1
 links:
   - wiki/charter.md
@@ -24,12 +24,13 @@ sources:
   - "chủ repo, 2026-12-19: «Thống nhất hết về một nguyên tắc và nằm bên phải… Hãy rà soát tìm nguyên nhân cốt lõi»"
   - "chủ repo, 2026-12-20: «Mục đích của phiên này để giải quyết tránh tình lặp lại của inventory và các repo khác. Nên trọng tâm là phân tích tìm nguyên nhân từ đó đề xuất giải pháp cho kit và design assembly.»"
   - "chủ repo, 2026-12-20: «Đồng ý», đáp câu «Viết đề bài cho Design Assembly và soạn tín hiệu gửi Kit theo hướng đã chỉnh này chứ?»"
+  - "chủ repo, 2026-12-20: «Duyệt cả năm», đáp câu «Duyệt đề bài 0038 theo cả năm khuyến nghị?»"
 ---
 
 # 0038 Cùng khuôn, cùng cách
 
-Máy viết ngày 2026-12-20, theo lời chủ repo cùng ngày («Đồng ý»). **Chờ duyệt.** Chưa dựng gì.
-Ngoài kế hoạch, như 0035 tới 0037. Nếu dựng ngay thì mục 30.1 chậm thêm; câu 2 ở cuối hỏi dựng lúc nào.
+Máy viết ngày 2026-12-20, theo lời chủ repo cùng ngày («Đồng ý»). **Đã duyệt ngày 2026-12-20** («Duyệt cả năm»). Chưa dựng gì.
+Lát 1 và lát 2 dựng ngoài kế hoạch, như 0035 tới 0037, và làm mục 30.1 chậm hai PR; lát 3 là mục 30.4 của kế hoạch.
 Phần của kit nghiệm thu nằm ở [trang đề nghị](../../docs/proposal-delivery-loop-places-that-share-a-template.md).
 
 ## Intent
@@ -197,6 +198,8 @@ Mỗi lát: bài kiểm đỏ trước, rồi mã, `contract.md`, `checks.md`, `
 Tier 1: máy viết và dựng sau lời duyệt, anh duyệt trên PR.
 
 ## Open questions
+
+Đã đáp ngày 2026-12-20: «Duyệt cả năm» nhận câu 1 (duyệt, M1–M10), 2a, 3a, 4a và 5a.
 
 1. **Duyệt đề bài 0038 với M1–M10?** Khuyến nghị: duyệt. Lý do: nó đưa nguyên tắc từ mức 4 lên mức 1 và 2, và dựng ở plugin
    nên mọi repo nhận qua lên bản. Sai khi: anh muốn giữ nhất quán bằng bộ kiểm riêng của từng repo.

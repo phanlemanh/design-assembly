@@ -1487,6 +1487,12 @@
           "state": "todo",
           "what": "Bước cài trình duyệt của bài kiểm trên CI có thử lại",
           "ref": "Gồm mục 25.3 của kế hoạch bản 1. Chủ repo ngày 2026-12-05: «Theo khuyến nghị», đáp năm câu của tờ duyệt kế hoạch bản 2 (docs/trials/plan-v2-sheet.md, 1a đến 5a)."
+        },
+        {
+          "id": "30.4",
+          "state": "todo",
+          "what": "Tầm phủ của một dòng claimed: dòng khai applies_to, công cụ nói bài kiểm tới mấy trên mấy tệp trong tầm; nhánh thêm một tệp vào tầm mà bài kiểm không tới thì cổng đỏ (lát 3 của đề bài 0038)",
+          "ref": "wiki/specs/0038-places-that-share-a-template-share-its-decisions.md, M9 và câu 2a, 5a. Chủ repo ngày 2026-12-20: «Duyệt cả năm», đáp năm câu của đề bài 0038. Lát 1 và lát 2 của đề bài ấy đi trước, ngoài kế hoạch."
         }
       ]
     },
