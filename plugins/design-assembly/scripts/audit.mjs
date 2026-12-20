@@ -33,7 +33,7 @@ import {
   readSources,
   SLIPS_FILE,
 } from "../templates/tools/design-assembly/governance.mjs";
-import { readKinds, readPages } from "../templates/tools/design-assembly/screens.mjs";
+import { kindCounts, kindPages } from "../templates/tools/design-assembly/template-uses.mjs";
 import { readBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { libraryTest } from "../templates/tools/design-assembly/components.mjs";
 import { bypasses as sourceBypasses } from "../templates/tools/design-assembly/owner-calls.mjs";
@@ -329,8 +329,7 @@ function departures(root) {
   } catch {
     excused = 0;
   }
-  const left = readKinds(readPages(root)).reduce((sum, kind) => sum + kind.exceptions, 0);
-  return { lint, unexplained, excused, left };
+  return { lint, unexplained, excused, ...kindCounts(root) };
 }
 
 // The highest tier with every tier below it in place, and the first one that is not.
@@ -414,7 +413,7 @@ export function audit(root) {
   facts.proofs = findProofs(root);
   // Whether the repository lists its screens, and whether any kind of screen has a page.
   facts.screens = existsSync(path.join(root, "src/screens.ts"));
-  facts.kinds = Object.keys(readPages(root)).length > 0;
+  facts.kinds = kindPages(root) > 0;
   const held = new Set(
     state.theme
       ? runChecks(state)
@@ -707,6 +706,7 @@ export function report(result, { all = false } = {}) {
       `departures on purpose: ${d.lint} lint exception(s) in its own source${d.unexplained > 0 ? ` (${d.unexplained} with no reason after --, so not shown to be on purpose)` : ""}, ${d.excused} screen(s) excused from the states, ${d.left} file(s) left out of a kind of screen`,
     );
   }
+  if (d.template_uses.templates > 0) lines.push(d.template_uses.said);
   if (result.slips) {
     lines.push(
       result.slips.count === 0

@@ -1,5 +1,9 @@
 # Bàn giao phiên làm việc
 
+**Ghi ngày 2026-12-20:** trang này viết lần cuối ngày 2026-11-24 và đã cũ; kế hoạch hiện hành xem `make plan`. Việc «Cùng
+khuôn, cùng cách» (đề bài 0038) có trang bàn giao riêng, đủ để làm tiếp ở máy khác:
+[`handoff-places-that-share-a-template.md`](handoff-places-that-share-a-template.md).
+
 Viết lại ngày 2026-11-22, lúc chủ kho đổi tài khoản Claude trên cùng máy này, và cập nhật ngày 2026-11-23 theo lời chủ
 kho («Cập nhật cả hai»), rồi lần nữa cùng ngày khi giai đoạn 6 đóng theo lời chủ kho («Đóng và mở PR»), và cuối ngày ấy theo lời chủ kho («Cập nhật»), khi giai đoạn 10 đã dựng xong ba trên năm mục. Trang này đủ để một phiên Claude Code mới tiếp tục mà không cần bản ghi của phiên cũ. Phiên mới không thấy cuộc trò chuyện cũ, không thấy các phiên phụ đã lưu
 trữ, không có thư mục tạm của phiên cũ, và **không thừa hưởng quyền nào chủ kho đã cho bằng lời**.
