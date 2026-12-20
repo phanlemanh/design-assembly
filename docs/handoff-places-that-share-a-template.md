@@ -20,7 +20,7 @@ Phiên ở repo **delivery-loop** (kit nghiệm thu):
 > kế ở kit») và `docs/proposal-delivery-loop-places-that-share-a-template.md`. Đây là một lời đề nghị gửi kho này; nhận
 > hay không và dựng ra sao theo luật của kho này và lời chủ repo. Trả lời bằng tiếng Việt.
 
-Trước khi #351 và #352 gộp, hai trang nằm ở nhánh `claude/template-uses-read-only`; sau khi gộp, ở `main`.
+Hai PR #351 và #352 đã gộp ngày 2026-12-20, nên cả hai trang nằm ở `main`.
 
 ## Chuyện gì đã xảy ra
 
@@ -71,14 +71,14 @@ câu hỏi tại cổng, không phải câu thêm vào trang hướng dẫn.
 
 ## Đã xong
 
-| Việc                                             | Ở đâu                                                                                                                   | Trạng thái ngày 2026-12-20                    |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Đề bài 0038, mười điều máy chọn (M1–M10), ba lát | [`wiki/specs/0038-…`](../wiki/specs/0038-places-that-share-a-template-share-its-decisions.md)                           | Đã duyệt; PR #351, chưa gộp                   |
-| Trang đề nghị gửi kit, bốn điều (D1–D4), bản hai | [`docs/proposal-delivery-loop-places-that-share-a-template.md`](proposal-delivery-loop-places-that-share-a-template.md) | Trong PR #351 và #352; kit chưa đọc           |
-| Lát 1, chỉ đọc: lệnh kể chỗ dùng, plugin 0.144.0 | [quyết định 0199](../wiki/decisions/0199-template-uses-are-read-from-the-source-on-each-call.md)                        | Đã dựng, `make check` xanh; PR #352, chưa gộp |
-| Mục 30.4 của kế hoạch (lát 3)                    | `docs/plan/plan.json`                                                                                                   | Đã thêm, chưa làm                             |
+| Việc                                             | Ở đâu                                                                                                                   | Trạng thái ngày 2026-12-20        |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Đề bài 0038, mười điều máy chọn (M1–M10), ba lát | [`wiki/specs/0038-…`](../wiki/specs/0038-places-that-share-a-template-share-its-decisions.md)                           | Đã duyệt; PR #351, đã gộp         |
+| Trang đề nghị gửi kit, bốn điều (D1–D4), bản hai | [`docs/proposal-delivery-loop-places-that-share-a-template.md`](proposal-delivery-loop-places-that-share-a-template.md) | Ở `main`; kit chưa đọc            |
+| Lát 1, chỉ đọc: lệnh kể chỗ dùng, plugin 0.144.0 | [quyết định 0199](../wiki/decisions/0199-template-uses-are-read-from-the-source-on-each-call.md)                        | Đã dựng, CI xanh; PR #352, đã gộp |
+| Mục 30.4 của kế hoạch (lát 3)                    | `docs/plan/plan.json`                                                                                                   | Đã thêm, chưa làm                 |
 
-PR #352 xếp trên #351: gộp #351 trước.
+Cả hai PR gộp bằng commit gộp, theo lời chủ repo («Gộp cả hai»). Plugin trên `main` là 0.144.0.
 
 ### Lát 1 cho gì
 
@@ -108,9 +108,10 @@ chỗ truyền. Lời đáp dạng JSON là một chỗ nối của hợp đồn
 | 2026-12-20 | «Mở PR»                      | Mở PR #351                                                                                                   |
 | 2026-12-20 | «Duyệt cả năm»               | Đề bài 0038 với M1–M10; lát 1 ngay và lát 2 kế đó, ngoài kế hoạch; lát 3 là mục 30.4; ba lựa chọn 3a, 4a, 5a |
 | 2026-12-20 | «Đẩy và mở PR», «Ở máy khác» | Đẩy lát 1, mở PR #352, viết trang này                                                                        |
+| 2026-12-20 | «Gộp cả hai»                 | Gộp PR #351 và PR #352                                                                                       |
 
 Lời «Duyệt cả năm» nằm trong đề bài đã duyệt, nên **lát 2 không cần xin duyệt lại**. Phiên mới vẫn phải xin lời chủ repo
-cho: gộp một PR; đẩy một nhánh mới và mở PR của nó; mọi việc ở repo khác. Chưa có lời nào cho việc gộp #351 hay #352.
+cho: gộp một PR; đẩy một nhánh mới và mở PR của nó; mọi việc ở repo khác.
 
 Hai điều máy chọn lúc dựng lát 1, khác chữ của đề bài, chủ repo chưa nói nhận hay gạch:
 
@@ -121,7 +122,7 @@ Hai điều máy chọn lúc dựng lát 1, khác chữ của đề bài, chủ 
 
 Theo thứ tự:
 
-1. **Xin lời chủ repo để gộp #351 rồi #352**, khi CI của chúng xanh.
+1. **Bắt đầu từ `main`.** Hai PR #351 và #352 đã gộp; không còn nhánh nào dở của việc này.
 2. **Lát 2, giữ** (M4 tới M8 của đề bài; ngoài kế hoạch, thuộc giai đoạn 30, làm chậm mục 30.1). Khuôn khai tuỳ chọn nào
    nó quyết và tuỳ chọn nào màn tự điền; phép kiểm đỏ khi một chỗ truyền khác điều khuôn quyết; chỗ khác đi là lời chủ repo
    qua kênh lời đáp; lần đầu, mỗi tuỳ chọn đang khác là một câu trên tờ quyết. Lát 2 phải giải bốn điều lát 1 để lại:
@@ -159,9 +160,9 @@ plugin. `make check` xanh trước khi nói xong. Lát 1 đã không giữ thứ
   `--base <commit>` trong repo sản phẩm, in danh sách, hỏi, và ghi lời đáp. Kit không diễn giải tên tuỳ chọn nào. Lời đáp
   thật, từng khoá, nằm trong trang đề nghị.
 - **Repo chưa có lệnh thì kit im lặng**, như với các lệnh khác của plugin hôm nay. Một repo có lệnh khi nó lên bản công cụ
-  0.144.0 trở lên; bản ấy có sau khi #352 gộp.
+  0.144.0 trở lên; bản ấy đã ở `main`.
 - **In chỗ dùng là chính, màn là phụ.** Số đo ở repo thử cho thấy «màn tới được» kể quá rộng.
-- **D3 và D4 không dựa vào lệnh mới**, dựng được trước khi #352 gộp.
+- **D3 và D4 không dựa vào lệnh mới**: dựng được dù repo sản phẩm chưa lên bản.
 - Trang đề nghị kết bằng bốn câu hỏi cho phiên của kit; lời đáp của kit về hình của lời đáp (cần thêm khoá nào, khoá nào
   thừa) nên quay về repo này trước khi lát 2 đổi số bản của chỗ nối.
 - Trang đối chiếu với kit 3.10.0, chỉ đọc. Kit đã đổi từ đó thì đọc lại mục «Kit hôm nay» của trang ấy trước.
@@ -170,6 +171,6 @@ plugin. `make check` xanh trước khi nói xong. Lát 1 đã không giữ thứ
 
 - Các repo đặt cạnh nhau dưới một thư mục (`~/dev` ở các máy trước): `design-assembly`, `delivery-loop`,
   `onehub-inventory`. Bộ kiểm của plugin tìm hai repo kia ở bên cạnh; thiếu thì bài kiểm ấy bị bỏ qua và dòng đếm nói rõ.
-- `git fetch` rồi chuyển sang nhánh `claude/template-uses-read-only` nếu #352 chưa gộp.
+- `git pull` ở `main`.
 - `make setup`, rồi `make check` phải xanh. `make plan` nói giai đoạn đang mở.
 - Luật của repo ở `AGENTS.md`. Repo này công khai: không ghi vào repo, PR hay wiki điều gì riêng của một repo khác.

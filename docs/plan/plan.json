@@ -1924,6 +1924,13 @@
       "stage": 30,
       "why_not_now": "Thấy ở một lượt rà chỉ đọc, chưa có bài kiểm đỏ nào dựng lại. Cùng loại với mục 30.1 (cổng xanh mà màn sai) nhưng không nằm trong các chỗ đã thấy ở giai đoạn 26 mà mục ấy kể. Mở lại khi mục 30.1 làm tới phép kiểm sau hành động, hay khi chủ repo đưa nó vào mục 30.1.",
       "group": "screen-layout"
+    },
+    {
+      "on": "2026-12-20",
+      "what": "Một bài kiểm của plugin trượt một lần vì đường ống: ở một lượt `make check` trên máy đang tải nặng, bài «decide --ask --candidate trên bản công cụ 0.74.0» (test-mark-choice) báo `spawnSync tar EPIPE` lúc đưa bản lưu của git cho tar bung, dù tar thoát 0. Chạy riêng ba lần đều qua; lượt `make check` trước đó và CI đều xanh.",
+      "stage": 30,
+      "why_not_now": "Thấy một lần, không dựng lại được, và không chặn điều «xong khi» nào của giai đoạn 30. Mở lại khi nó trượt lần thứ hai, ở máy hay ở CI: lúc ấy cho bài kiểm bung bản lưu qua một tệp tạm thay vì qua đường ống.",
+      "group": "small"
     }
   ]
 }
