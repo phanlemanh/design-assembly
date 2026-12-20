@@ -1904,6 +1904,20 @@
       "stage": 31,
       "why_not_now": "Một lượt, một màn, và lượt chấm không kín hẳn; chủ repo không chê, nên chưa có lời nào nói luật hay ảnh phải thắng. Mở lại khi lượt đo của giai đoạn 31 thấy lại một bản dựng theo hình đi khác một luật chữ của sổ, hay khi chủ repo chê một chỗ như thế.",
       "group": "screen-build"
+    },
+    {
+      "on": "2026-12-20",
+      "what": "Giá trị đo trong trình duyệt theo chỗ đặt không được so giữa các màn: ở lượt rà onehub-inventory ngày 2026-12-19, nút ở đầu màn cao 28 px ở màn này và 32 px ở màn kia, mà phép so của repo ấy chỉ so trong một màn nên không bao giờ đỏ. Đề bài 0038 so cách các chỗ dùng truyền tuỳ chọn cho một khuôn, không so giá trị đo.",
+      "stage": 31,
+      "why_not_now": "Đề bài 0038 chưa duyệt, và phần đo trong trình duyệt cần lát 1 của nó (danh sách chỗ dùng cùng khuôn) để biết so màn nào với màn nào. Mở lại khi lát 2 của đề bài 0038 đã dựng, hay khi một lượt đo thấy lại hai màn cùng kiểu lệch cỡ ở cùng một chỗ đặt.",
+      "group": "screen-layout"
+    },
+    {
+      "on": "2026-12-20",
+      "what": "Phép kiểm màn trống của plugin chỉ nhận một cách viết: nó tìm thẻ liên kết mang kiểu nút bên trong khối màn trống, nên một nút vẽ ra liên kết (ở lượt rà onehub-inventory ngày 2026-12-19, bảng «đã gửi») qua cổng trong khi luật empty-state-actions bị phạm. Cổng xanh mà màn sai.",
+      "stage": 30,
+      "why_not_now": "Thấy ở một lượt rà chỉ đọc, chưa có bài kiểm đỏ nào dựng lại. Cùng loại với mục 30.1 (cổng xanh mà màn sai) nhưng không nằm trong các chỗ đã thấy ở giai đoạn 26 mà mục ấy kể. Mở lại khi mục 30.1 làm tới phép kiểm sau hành động, hay khi chủ repo đưa nó vào mục 30.1.",
+      "group": "screen-layout"
     }
   ]
 }
