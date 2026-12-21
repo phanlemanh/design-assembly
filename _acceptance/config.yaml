@@ -61,6 +61,8 @@ dev_server:
 # (quyết định 0141).
 feature_loop:
   suite_keys: [executors.test.api]
+  # Lượt chấm (S4) soát diff theo quy trình soát độc lập của kho thay cho quy ước chung; xoá dòng này là tắt.
+  review_skill: .claude/skills/review-change/SKILL.md
 # Phần thiết kế của kho, để kit đọc bậc của sàn thiết kế. Chủ kho cho khai ngày 2026-11-24
 # (docs/owner-decision-sheet-2026-11-23.md, câu 3.3).
 design:
