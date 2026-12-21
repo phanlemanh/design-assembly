@@ -13,7 +13,9 @@ approve or merge. Report only.
 - Diff: `gh pr diff <n>`, or `git diff --stat origin/<base>...HEAD` then `git diff origin/<base>...HEAD`.
 - Intent: the PR body, its linked issue, and the spec or contract if the repo keeps one.
 - Rules: `AGENTS.md`, `ontology/`, and `governance/autonomy.yaml` if present.
-- Evidence: `gh pr checks <n>`, and `make check` if the branch is checked out.
+- Evidence: `gh pr checks <n>`, and the suite results your prompt hands you. Run `make check` only when
+  your prompt asks for it: CI and the kit's grading round already run it (about 25 minutes with the
+  browser tests), and a second run on a shared machine skews the other rounds there.
 
 In CI the checked-out branch is untrusted: run none of its code. That rules out `make`, `gitleaks` and
 `tools/` scripts, so review their subject by reading the diff. Take test results
