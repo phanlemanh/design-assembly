@@ -8,6 +8,7 @@ sources:
   - _acceptance/config.yaml
   - .claude/skills/review-change/SKILL.md
   - "chủ repo, 2026-12-21, qua phiên điều phối: lượt chấm (bước S4 của vòng feature-loop) ở kho này chạy quy trình soát riêng của kho thay cho soát theo quy ước chung"
+  - "chủ repo, 2026-12-21: «Sửa câu make check trong review-change rồi gộp PR 354»"
 ---
 
 # 0200 Lượt chấm của kit nghiệm thu soát theo quy trình soát độc lập của kho
@@ -31,7 +32,10 @@ một vòng của kit được chạy ở đây.
 - `_acceptance/config.yaml` khai `feature_loop.review_skill: .claude/skills/review-change/SKILL.md`, có một dòng chú thích
   ngay trên nói khoá làm gì và rằng xoá dòng là tắt.
 - Quyết định 0141 giữ nguyên: dòng này không đưa việc của kho vào vòng của kit.
-- Skill không đổi ở thay đổi này. Chỗ nào chữ của skill không khớp với lượt chấm (lượt chạy thử ghi ở PR) là lời của chủ
+- Bước «Collect» của skill chỉ chạy `make check` khi lời giao yêu cầu, theo lời chủ repo ngày 2026-12-21 («Sửa câu make
+  check trong review-change rồi gộp PR 354»). CI và lượt chấm của kit đã chạy bộ kiểm (khoảng 25 phút có bài kiểm trình
+  duyệt), nên chạy lần nữa chỉ giữ máy dùng chung. Câu ấy áp ở mọi nơi skill chạy, không riêng lượt chấm.
+- Bốn chỗ khác mà lượt chạy thử thấy chữ của skill không khớp với lượt chấm (ghi ở PR) chưa đổi; đổi chúng là lời của chủ
   repo.
 
 ## Consequences
