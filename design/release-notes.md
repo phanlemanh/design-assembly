@@ -2,6 +2,19 @@
 
 What changed in this repository's design system, newest first.
 
+## 2026-12-21: upgraded to design-assembly 0.144.1
+
+<!-- design-assembly: upgrade 0.144.0 -> 0.144.1 -->
+
+- changed: the tool stamp from 0.144.0 to 0.144.1; the tool files are the same
+- why: the draft of init refuses when git cannot list the files it ignores, counts a capture of browser traffic (*.har) as a secret, and copies a folder named secrets/ and a file of code named for credentials (the faults of PR #350, issue #347); it changes no rule this repository's gate holds
+- who answered: the owner, «Sửa ba lỗi PR 350 ở design-assembly», 2026-12-21
+- screens to bring over: none
+- tool files: 0
+- checks added: none
+- rows added: none
+- plugin: design-assembly 0.144.1
+
 ## 2026-12-20: upgraded to design-assembly 0.144.0
 
 <!-- design-assembly: upgrade 0.143.2 -> 0.144.0 -->
