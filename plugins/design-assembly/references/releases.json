@@ -995,6 +995,13 @@
       "scripts": "0bcd817966cb3b149238b4558ef16df3b2ef9787",
       "tool": "e13b6f49b4ec2b8766e534acf9c8039a4d3bd854",
       "note": "Every place that draws a template (spec 0038, slice 1; decision 0199; the owner's «Duyệt cả năm» of 2026-12-20): the tool gains template-uses.mjs, a command that only reads and keeps no file. For each template a page of a screen kind names it lists every place of the source that draws it, the screens whose imports reach the place, the props the place passes, the props the places do not pass alike, and with --base the props a branch added that one place passes. Its --json is a seam of the contract, version 1, for an acceptance kit. The audit prints one line of counts where a template is drawn. No check, no ledger row and no file of a repository changes."
+    },
+    {
+      "version": "0.144.1",
+      "templates": "4bb4f79323e3611095afd899a58c4f2a9b7d2821",
+      "scripts": "80e47bae74428ae3b466044fa83bfa8e9124468c",
+      "tool": "e13b6f49b4ec2b8766e534acf9c8039a4d3bd854",
+      "note": "The draft of init holds its promise on three more cases (the faults of PR #350, issue #347): it refuses with a named reason when git cannot list the files it ignores, instead of copying them all; a capture of browser traffic (*.har) is a secret; a folder named secrets/ and a file of code named for credentials are the repository's own and are copied. It changes no rule a repository's gate holds."
     }
   ]
 }

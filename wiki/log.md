@@ -7,6 +7,7 @@ title: Change log of the wiki and notable code changes
 
 Newest first. One line each: `YYYY-MM-DD — what changed — link`.
 
+- 2026-12-21 — Theo lời chủ repo «Sửa ba lỗi PR 350 ở design-assembly» (ngoài kế hoạch, thuộc giai đoạn 30, làm chậm mục 30.1): bản nháp của init dừng hẳn khi git không liệt kê được tệp nó bỏ qua thay vì chép hết; tệp `.har` là bí mật; thư mục `secrets/` và tệp mã như `credentials.tsx` không còn bị bỏ khỏi bản nháp; plugin 0.144.1 — [PR #350](https://github.com/phanlemanh/design-assembly/pull/350)
 - 2026-12-21 — Theo lời chủ repo («Sửa câu make check trong review-change rồi gộp PR 354»): quy trình soát độc lập chỉ chạy `make check` khi lời giao yêu cầu, vì CI và lượt chấm của kit đã chạy nó (khoảng 25 phút có bài kiểm trình duyệt) — [PR #354](https://github.com/phanlemanh/design-assembly/pull/354)
 - 2026-12-21 — Theo lời chủ repo (ngoài kế hoạch): `_acceptance/config.yaml` khai `feature_loop.review_skill`, nên lượt chấm của kit nghiệm thu soát theo quy trình soát độc lập của kho thay cho quy ước chung; quyết định 0141 giữ nguyên — [0200](decisions/0200-the-kits-review-round-uses-this-repos-review-skill.md)
 - 2026-12-20 — Theo lời chủ repo «Gộp cả hai», PR #351 (đề bài 0038) và PR #352 (lát 1, plugin 0.144.0, trang bàn giao) đã gộp vào `main`; trang bàn giao sửa cho đúng hiện trạng ấy, và một bài kiểm trượt một lần vì đường ống được gác lại trong kế hoạch — [PR #352](https://github.com/phanlemanh/design-assembly/pull/352)
