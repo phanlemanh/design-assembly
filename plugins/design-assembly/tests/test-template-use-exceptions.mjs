@@ -235,6 +235,35 @@ test("a prop a branch newly puts in content on a page that said something is sai
   });
 });
 
+test("a new prop left to each screen and passed at one place of several is asked; at two, at none, or where the page starts to say it is not", () => {
+  const before = page({ props: says("resizable") });
+  const opened = page({ props: says("resizable", "title, rows, sortKey") });
+  const one = { places: { orders: 'sortKey="date"' } };
+  const { asked, opened: notes } = added(before, opened, one);
+  assert.deepEqual(Object.keys(asked), ["kind:list#sortKey"]);
+  assert.match(asked["kind:list#sortKey"], /at one place of 3 \(src\/lists\/Orders\.tsx\)/);
+  // Asked, so not said beside it.
+  assert.deepEqual(notes, []);
+  // No place passes it yet: said.
+  assert.deepEqual(items(before, opened), []);
+  assert.match(added(before, opened).opened.join(), /0 of 3 places/);
+  // The page said nothing before, or spoke for another template: here it says it the first time.
+  assert.deepEqual(items(page(), opened, one), []);
+  const other = before.replace("ten: Table", "ten: Grid").replace("same: [resizable]", "same: []");
+  assert.deepEqual(items(other, opened, one), []);
+  // The page has it already: the place that first passes it opens nothing.
+  assert.deepEqual(items(opened, opened, one), []);
+  // The same prop held at every place asks nothing of the owner: the check of places judges it.
+  assert.deepEqual(items(before, page({ props: says("resizable, sortKey") }), one), []);
+  // A template drawn at one place only has no other place to differ from.
+  const alone = factsFrom({
+    pages: { [LIST]: opened },
+    sources: { [TEMPLATE]: TABLE, [ORDERS]: place("Orders", 'sortKey="date"') },
+    aliases: [["@/", "src/"]],
+  }).templates;
+  assert.deepEqual(items(before, opened, { templates: alone }), []);
+});
+
 test("a page renamed on the branch is compared with its old self", () => {
   const before = page({ props: says(letOff(RETURNS)) });
   const at = (now) =>
@@ -357,6 +386,19 @@ test("with the owner's keys on the main branch, only a signed answer opens it", 
   // The same answer without its signature is no answer.
   rmSync(path.join(dir, "design/answers/2026-12-06-1.json.sig"));
   assert.match(wall(dir), /returns/);
+});
+
+test("a new prop one list alone passes is red until the owner keeps it, and the same prop at a second list is not", () => {
+  const dir = repository();
+  put(dir, ORDERS, place("Orders", 'resizable sortKey="date"'));
+  put(dir, LIST, page({ props: says("resizable", "title, rows, sortKey") }));
+  // The check of places has nothing against it: the prop is each screen's own.
+  assert.equal(row(dir, "ledger-shapes").problem, null);
+  assert.match(wall(dir), /kind:list#sortKey: .* at one place of 3 .* is the owner's call/);
+  assert.ok(decide(dir, ASK("kind:list#sortKey", "--id", "sort")).status < 2);
+  assert.match(wall(dir), /sort waits on the owner's answer/);
+  assert.ok(answer(dir, ["sort giữ"]).status < 2);
+  assert.equal(wall(dir), null);
 });
 
 test("a new prop two places pass is said and not asked", () => {

@@ -1254,9 +1254,9 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
              bring-in asks about that value no more). A new kind of screen, the brand colour,
              the mark and the icon set are the owner's calls: the agent stops, and the gate
              stays red until the owner keeps it. kind:PAGE/FILE, with #PART or #PROP after it
-             (a file, or one place, a page of a kind of screen lets off), kind:PAGE#PROP (a prop
-             the page held the same at every place, and lets go) and kind:PAGE (all of them):
-             the gate stays red the same way, and the agent goes on with the rest.
+             (a file, or one place, a page of a kind lets off), kind:PAGE#PROP (a prop it held the
+             same and lets go, or a new one that one place alone passes) and kind:PAGE (all it
+             says of its template): the gate stays red the same way, and the agent goes on.
   --candidate With --item logo:ID, a mark the owner chooses from, by its name; once per mark, the
              recommended one first. Keeping takes the first; the owner answers with the name of
              another to choose it, and the gate reads either as the owner's choice.

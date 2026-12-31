@@ -349,11 +349,15 @@ More flags of `--ask`:
 - `--item 'kind:PAGE/FILE'` for a file a page of a kind of screen leaves out (`ngoai_le`), with
   `#PART` after it where the file departs on one part only; `--item 'kind:PAGE/FILE#PROP'` for a
   place let off a prop the template decides (`except`, under `khuon.props.same`);
-  `--item 'kind:PAGE#PROP'` for a prop the page held the same at every place and lets go; and
-  `--item 'kind:PAGE'` where all the page says of its template is taken away. PAGE is the page's
-  file name without `.md`. Bring the place back into line first; ask only where it must differ,
-  with the reason in `--because`. The agent goes on with the rest, and the gate stays red on the
-  branch until the owner keeps that very item: it names each item as it is to be asked.
+  `--item 'kind:PAGE#PROP'` for a prop the page held the same at every place and lets go, or one
+  new under `khuon.props.content` that one place alone passes; and `--item 'kind:PAGE'` where all
+  the page says of its template is taken away. PAGE is the page's file name without `.md`.
+  First give the setting to every place; ask only where one place must stay apart, with a
+  recommendation and the reason in `--because`, and go on with the rest. Where the owner is to
+  sign a card for this piece of work, put the question on that card as one line, instead of
+  calling the owner for it alone. The gate stays red on the branch until the owner keeps that
+  very item, and names each item as it is to be asked; refused, it stays red until the setting
+  is at every place or taken out.
 - `--item hold:KEY:VALUE` when the owner keeps a value of the repository against an outside source
   (KEY is one bring-in compares: `source-color`, `dark-source-color`, `type-scale`, `type-ratio`,
   `corner-radius`, `text-font`, `heading-font`; VALUE as bring-in's question says it). Kept, it

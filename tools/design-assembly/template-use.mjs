@@ -374,8 +374,9 @@ const says = (kind) =>
 
 // What a branch takes out of what the pages of kinds hold (spec 0038, M7): `asked`, the words of each
 // item only the owner lets go, by the item; `opened`, what is said and not asked. An exception the
-// branch adds is asked, and so is what goes around one: a prop held as the same and let go, and the
-// words of a template taken away, with their page or without it.
+// branch adds is asked, and so is what goes around one: a prop held as the same and let go, a new
+// prop left to each screen that one place alone passes, and the words of a template taken away, with
+// their page or without it.
 //
 // `before` and `now` hold the pages the branch changed, by path, as its base and this checkout have
 // them; `renamed`, the pages renamed, { from, to } by name; `templates`, what the check read of each
@@ -441,13 +442,26 @@ export function exceptionsOf({ before, now, renamed = [], templates = {}, there,
         prop.name,
       );
     }
-    // Where the places could not be read the page is red already: there is no count to give.
+    // A prop new to the page and left to each screen: where one place of several passes it, it is a
+    // setting of that one place, and the owner is asked; else it is said. A page that speaks for
+    // another template now says it for the first time. Where the places could not be read the page is
+    // red already: there is no count to give.
     const had = new Set([...old.props.content, ...old.props.same.map((prop) => prop.name)]);
     const opened = new Set(kind.props.content.filter((one) => one && !had.has(one)));
     for (const prop of known ? opened : []) {
       const at = known.uses.filter((use) => prop in use.props);
+      const of = known.uses.length;
+      if (at.length === 1 && of > 1 && old.template.name === template) {
+        ask(
+          `${prop}, which this branch puts under ${CONTENT} of ${kind.file} and passes to ${template} at one place of ${of} (${at[0].file}),`,
+          name,
+          null,
+          prop,
+        );
+        continue;
+      }
       found.opened.push(
-        `${kind.file}, ${template}: this branch puts ${prop} under ${CONTENT}, passed at ${at.length} of ${known.uses.length} places; the gate cannot tell a prop each screen fills from one its template should decide`,
+        `${kind.file}, ${template}: this branch puts ${prop} under ${CONTENT}, passed at ${at.length} of ${of} places; the gate cannot tell a prop each screen fills from one its template should decide`,
       );
     }
   }
