@@ -9313,7 +9313,7 @@
       "opened": "2026-12-31",
       "where": ["spec 0038", "d0201"],
       "status": "open",
-      "note": "A prop filed under khuon.props.content may differ at every place, and the gate cannot tell a prop each screen fills from one its template should decide. A page that files every prop there has nothing held. After the first declaration a new one passed at one place of several is asked of the owner; one passed at two places is only said, and a prototype that passes it beside one screen makes two. A first declaration asks nothing, whatever it files where."
+      "note": "A prop filed under khuon.props.content may differ at every place, and the gate cannot tell a prop each screen fills from one its template should decide. A page that files every prop there has nothing held. After the first declaration a new one passed at one place of several is asked of the owner; one passed at two places is only said, and a prototype that passes it beside one screen makes two. A first declaration asks nothing of what it files under content; each place it lets off under except is asked."
     },
     {
       "id": "template-use-inside-the-template",

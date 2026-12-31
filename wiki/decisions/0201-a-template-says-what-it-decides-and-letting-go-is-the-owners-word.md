@@ -63,7 +63,7 @@ plugin, đúng ở những lần gộp đã sinh lỗi, lộ hai chỗ hở củ
   trong năm nơi đã có. Siết lại thì không hỏi; điều nhánh chính đã có thì không hỏi lại.
 - **Thêm vào đề bài: tuỳ chọn mới chỉ một chỗ dùng thì hỏi.** Ở trang đã khai từ trước, tên mới dưới `content` mà đúng một
   trong nhiều chỗ truyền thì tường đỏ như trên. Hai chỗ trở lên, hay chưa chỗ nào, thì cổng nói ra và không hỏi. Lần khai đầu
-  không hỏi gì. Khuôn chỉ có một chỗ dùng thì không hỏi, vì chưa có chỗ nào để lệch.
+  không hỏi gì về nhóm `content`. Khuôn chỉ có một chỗ dùng thì không hỏi, vì chưa có chỗ nào để lệch.
 - **Luồng hỏi, chủ repo chốt ngày 2026-12-31 («Chốt luồng này»).** Phiên thử đưa thiết lập cho mọi chỗ trước. Chỉ khi muốn để
   riêng một chỗ thì nó xếp câu hỏi, kèm khuyến nghị và lý do, rồi làm tiếp việc khác. Câu hỏi nằm thành một dòng trên thẻ chủ
   repo vốn đã ký cho việc ấy, không phải một lần gọi riêng. Chủ repo giữ thì nhánh xanh. Chủ repo bác thì nhánh còn đỏ cho tới
@@ -79,12 +79,17 @@ plugin, đúng ở những lần gộp đã sinh lỗi, lộ hai chỗ hở củ
 
 - Repo lên bản nhận một phép kiểm mới, chưa đỏ vì chưa trang nào khai. Phần tường cho `ngoai_le` có hiệu lực ngay: nhánh nào
   thêm một tệp ngoài kiểu cũng phải có lời chủ repo.
-- Lời khai đầu tiên do người hay phiên viết tay. Chưa có tờ quyết hỏi từng tuỳ chọn bằng ảnh (M8), nên lần khai đầu không
-  được cổng hỏi lại, dù nó xếp gì vào đâu.
+- Lời khai đầu tiên do người hay phiên viết tay. Chưa có tờ quyết hỏi từng tuỳ chọn bằng ảnh (M8), nên lần khai đầu xếp
+  gì vào `content` cổng cũng không hỏi lại. Chỗ nào được miễn (`except`) thì vẫn hỏi, kể cả ở lần khai đầu: trang bảng của
+  repo đã thử có năm chỗ như vậy, thành năm câu.
+- Mục `ngoai_le` hay được dùng cho mảnh nhỏ bên trong màn, không phải màn lệch. Ở repo đã thử, hơn một tháng có 18 tệp như
+  vậy qua chín lần gộp; từ bản này mỗi tệp là một câu hỏi.
 - Phép kiểm chỉ nhìn khuôn mà một trang đã khai. Khối dùng chung mà không trang nào nêu thì không được so
   (`template-use-only-where-a-page-declares`). Tuỳ chọn mới có ở hai chỗ, kể cả một màn trưng bày cộng một màn thật, thì chỉ
   được nói ra (`template-use-content-is-the-pages-word`). Khuôn tự rẽ nhánh bên trong thì không thấy
   (`template-use-inside-the-template`).
 - Trên mã cũ của repo đã thử, với trang bảng khai sẵn, phép so đỏ ở cả ba lần gộp đã sinh lỗi và xanh ở mã hôm nay, mỗi lượt
   0,4 tới 0,7 giây. Tuỳ chọn mới xếp vào `content` thì phép so im lặng; câu hỏi thêm vào ở trên giữ chỗ ấy.
+- Lên từ 0.142.0 trên một bản sao đúng mã hôm nay của repo ấy: cổng xanh, không thêm chỗ đỏ. Sau khi trang bảng khai và năm
+  câu có lời đáp, cổng xanh; một thiết lập mới chỉ truyền ở một trong 11 chỗ thì đỏ, xếp vào `content` cũng đỏ.
 - Dòng `template-uses-kept-in-no-file` đóng. Còn lại của đề bài: M6 (khuôn tự giữ giá trị), M8 (tờ quyết lần đầu), và lát 3.
