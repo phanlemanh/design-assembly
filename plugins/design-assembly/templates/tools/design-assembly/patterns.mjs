@@ -269,25 +269,6 @@ function anchors(text) {
   }));
 }
 
-// An empty state never dresses a link as a button: it offers a button only where a person can fill
-// the list from that screen, and at most a link inside its words (design/behaviors.md, empty
-// state). Found where a link inside an `<Empty>` takes the classes of a button.
-export function emptyStateProblem(files, skip = []) {
-  const found = [];
-  for (const [file, text] of Object.entries(files)) {
-    if (skip.some((prefix) => file.startsWith(prefix)) || !/\.[jt]sx$/.test(file)) continue;
-    for (const empty of text.matchAll(/<Empty(?=[\s>])/g)) {
-      const end = text.indexOf("</Empty>", empty.index);
-      const inside = text.slice(empty.index, end === -1 ? text.length : end);
-      if (anchors(inside).some((link) => /\bbuttonVariants\s*\(/.test(link.attributes))) {
-        found.push(`${file}: an empty state dresses a link as a button`);
-      }
-    }
-  }
-  if (found.length === 0) return null;
-  return `${found.slice(0, 5).join("; ")}: an empty state offers a button only where the person can fill the list here, and never a link dressed as one`;
-}
-
 // The paths of the screens there are.
 export function screenPaths(registryText, ledgerText = null) {
   return listedScreens(registryText, ledgerText).map((screen) => screen.path);

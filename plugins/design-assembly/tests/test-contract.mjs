@@ -303,6 +303,10 @@ test("adopting holds the shapes of the ledgers it leaves, and says why when one 
     state.theme.checks["ledger-shapes"].some((check) => check.kind === "template-use"),
     "adopt writes the check of what a template decides",
   );
+  assert.ok(
+    state.theme.checks["ledger-shapes"].some((check) => check.kind === "rule-places"),
+    "adopt writes the check of the places of a rule",
+  );
   // A ledger added after adopting is held too: one that leaves its shape turns the gate red, and
   // the gate says which file and how.
   writeFileSync(path.join(dir, "design/screens.yaml"), "version: 1\nscreens:\n  - id: a\n");

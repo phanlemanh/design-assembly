@@ -41,8 +41,9 @@ export const LAYER_ALIASES = {
 export const KINDS = ["standard", "formula", "closed", "judgment"];
 // `serves` (shape 2, spec 0029): one sentence of what the rule keeps for the people who use the
 // product. The plugin writes it on the rows it holds; a row a person wrote need not have it.
-export const KEYS = ["id", "layer", "kind", "source", "check", "note", "serves"];
-const QUOTED = ["source", "check", "note", "serves"];
+// `applies_to` (spec 0038): the components the rule applies at, as rule-places.mjs reads them.
+export const KEYS = ["id", "layer", "kind", "source", "check", "note", "serves", "applies_to"];
+const QUOTED = ["source", "check", "note", "serves", "applies_to"];
 // The shape a row with `serves` needs: a ledger is born at shape 1, which a copy of the tool older
 // than spec 0029 still reads, and is raised to 2 the first time a row with `serves` is written.
 export const LEDGER_VERSION = 2;

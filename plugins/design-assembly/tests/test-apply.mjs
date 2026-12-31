@@ -552,10 +552,15 @@ test("criterion 8: the guide writes what each row it holds serves, from the stan
   }
   assert.match(text(dir, "design/decisions.yaml"), /^version: 2$/m);
   const theme = JSON.parse(text(dir, "design/theme.json"));
-  for (const kind of ["release-notes", "template-use"])
+  for (const kind of ["release-notes", "template-use", "rule-places"])
     assert.ok(
       theme.checks["ledger-shapes"].some((check) => check.kind === kind),
       kind,
     );
+  // Whoever writes a rule is told, on the page they read first, to say where it applies.
+  assert.match(
+    text(dir, ".claude/rules/design-assembly.md"),
+    /says where the rule applies, in `applies_to`/,
+  );
   assert.equal(check(dir).status, 0);
 });

@@ -124,7 +124,6 @@ import {
 import {
   channelsProblem,
   CORE_STATES,
-  emptyStateProblem,
   errorCopyProblem,
   RECORD_LINE,
   REGISTRY as SCREENS,
@@ -136,6 +135,7 @@ import {
   wordsProblem,
 } from "../templates/tools/design-assembly/patterns.mjs";
 import { mergeLedger, parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
+import { emptyStateAt } from "../templates/tools/design-assembly/empty-state.mjs";
 import { SHAPES_CHECKS } from "./shapes-checks.mjs";
 import { FAMILY_CORE_CHECK, readPinnedCore } from "../templates/tools/design-assembly/contract.mjs";
 import { familyQuestion } from "./core-list.mjs";
@@ -1505,7 +1505,7 @@ export function patternsPlan(target, { starter, code = false, pending = {} }) {
       },
       checks: [{ kind: "channels", folder: "src", sources: "src", skip }],
     });
-    propose("empty-state-actions", emptyStateProblem(readSources(target, "src"), skip), {
+    propose("empty-state-actions", emptyStateAt(target, skip), {
       what: "no empty state dresses a link as a button",
       row: {
         layer: "patterns",
@@ -2388,7 +2388,7 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
   section(UNHELD_SECTION, [
     has("ontology/glossary.md") &&
       "A screen that needs a concept or an action the data model does not name adds it to `ontology/` first, in the same change, and says in the change's description that the data model changed and a person reviews it before it merges. Only where the repository forbids an agent to change the data model does the agent stop and ask. It never names the concept in a screen alone.",
-    "A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen.",
+    "A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen. The row says where the rule applies, in `applies_to`: the components the screens draw, such as `Button disabled`, or `block:FormDialog` where the component keeps the rule itself. In the same change run `node tools/design-assembly/rule-places.mjs --base main` and look at every place it names: fix the one that breaks the rule, or write it in the file `rule-places.json` of the folder `design/`, made with the first place it holds, under `debt` with the item of work that pays it, or under `except` with the reason the rule does not hold there. The gate says how many places the check of a row reaches, and is not red for the others.",
     held("page-layouts") &&
       "One item changing never sends the whole list back to its loading state: the row stays until the answer, then the list changes in place.",
     held("page-layouts") &&

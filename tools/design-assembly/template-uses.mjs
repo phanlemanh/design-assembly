@@ -31,7 +31,7 @@ import { readKinds, readPages } from "./screens.mjs";
 import { settingsPrefixes, sourceFolder } from "./source-folders.mjs";
 
 // A file of tests or of a component workbench: it draws a template to try it, not to show it.
-const NOT_A_PLACE = /(?:\.(?:test|spec|stories)\.[cm]?[jt]sx?$)|(?:^|\/)__tests__\//;
+export const NOT_A_PLACE = /(?:\.(?:test|spec|stories)\.[cm]?[jt]sx?$)|(?:^|\/)__tests__\//;
 // Props of the library that draws, not of the template.
 const NOT_A_PROP = new Set(["key", "ref"]);
 const NAME = /^[A-Za-z_$][\w$]*/;
@@ -297,7 +297,7 @@ const defaultIs = (code, name) =>
 // component the template's file declares is not the template.
 function isTemplate(file, name, template, read, seen = new Set()) {
   if (file === null) return false;
-  const key = `${template.file}\n${file}\n${name}`;
+  const key = `${template.file}\n${template.name}\n${file}\n${name}`;
   if (read.known.has(key)) return read.known.get(key);
   if (seen.has(key)) return false;
   seen.add(key);
@@ -315,7 +315,7 @@ function isTemplate(file, name, template, read, seen = new Set()) {
 
 // The names a file calls a template by: through a named import, a default import, or the whole of
 // a module that hands the template on (`UI.Template`).
-function localNames(file, template, read) {
+export function localNames(file, template, read) {
   const found = new Set();
   for (const entry of importsAt(file, read)) {
     const from = fileOf(file, entry.spec, read);

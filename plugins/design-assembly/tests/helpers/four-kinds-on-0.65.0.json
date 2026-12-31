@@ -133,15 +133,15 @@
   "adopted_files": [
     ".claude/",
     ".claude/rules/",
-    ".claude/rules/design-assembly.md 76222f46b2ce690a97c50f70f371cfc6b509fb412d9bcc957bc701bb60ab2fc0",
+    ".claude/rules/design-assembly.md e883fed5d1ed2968fccaa355c572b5b4a7ad83d1ccd7c01e84b3bdf758f0d028",
     "Makefile 767e6fa05b990ea3efc885db73ed4618a2c93290163b634d3e237559de4ec2b3",
     "design/",
     "design/decisions.yaml c0f1a9da507d9f9b17459cee13b6878c70ccb6d18c401ae2bb2f148b865025e1",
-    "design/theme.json 23f0b3c974de74ae0b493df04cfd7a6e36a2a3afb13d10702c12d9d83506fd54",
+    "design/theme.json 7fd7849375261a80ee7350a2f9e12c21c316082b5f51b5594ac7d4878ae0e3fd",
     "design/tokens.json 077473b6bfe59243b3f9f83d2a023d1dd12d0fd21836be5b874b472eb9129b15",
     "design/tool-stamp.json db2521e38955cb6a9b87a6214c7ca3b8662e860ecdb7b73a1628663ed9fa6893",
     "mk/",
-    "mk/design-assembly.mk 75727979a53d29146d6de1b96a3ea541ee57fb56190f0728d830e381aeb26f5e",
+    "mk/design-assembly.mk 45f3c00ea9b18ad445b1ffd8d354d47cf2335798e3992efe080d95c32c3d1a97",
     "src/",
     "src/index.css 5532cbb2abf5092c2418e15448d642f642312931772787e10d70430a577cf3bd"
   ]

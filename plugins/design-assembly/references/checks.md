@@ -685,6 +685,52 @@ the check in turns nothing red.
 What a branch lets go of a page is the owner's: the wall `owner-calls` holds it (below, "Questions
 only the owner answers").
 
+## Where a rule applies, and how far its check reaches
+
+A row whose check is a test of the repository's own says that the test exists, not how much of the
+product it looks at. A row may say where it applies, under `applies_to` (spec 0038, slice 3; the
+words are in `contract.md`), and the tool then says how many of those places the check reaches:
+
+```yaml
+- id: submit-says-why
+  layer: patterns
+  kind: closed
+  source: "a submit button is never held for a missing field"
+  check: "test:tests/submit.test.tsx"
+  applies_to: "Button disabled, block:FormDialog"
+```
+
+A place is a file of the source that draws the component so; tests, workbench files, the component's
+own file and the component library are none. A place is reached in one of four ways: the test imports
+the file, through whatever it imports; the test reads the source as text, by a folder, a pattern or
+a file it names; the check is a lint rule; or the item is a `block:` and the test tries that
+component. A rule only a person judges lists its places too, and none is reached. A rule this tool
+holds itself is not counted.
+
+`node tools/design-assembly/rule-places.mjs`, or `make design-rule-places`, prints every place of
+every such rule. With `--base REF` it also says what the branch does: the places it adds that nothing
+reaches, a new rule that says nothing of where it applies, and each place it lets off, owes or
+leaves to a block. With `--json`: `version`, `base`, `rules` (each with `id`, `check`, `scope`,
+`total`, `kept`, `places` (each with `file` and `by`), `open`, `unread`, `let_off`, `owed` and
+`stale`), `problems`, `own` and `branch` (`new_rules`, `new_open`, `no_scope`, `let_off`, `owed` and
+`blocks`); `contract.md` says each. It ends with 0 with an answer, and with 2 on a wrong call or a
+repository it cannot read.
+
+The `ledger-shapes` row reads it with the check `rule-places`, which adopt, the guide and upgrade lay
+on every repository. The gate prints one line for each rule with a place not reached: «6 of 7
+places», and the files. It is **not red** for them. On the repository this was tried on, at most 23 of
+85 places not reached broke their rule (decision 0202), so a red gate would have been wrong nearly three times in four. It is red only for what is written wrong: an `applies_to` that does not read or
+names a component no file knows, a place let off with no reason, a place owed with no item of work,
+a file named twice. A repository whose rows say nothing has no source read for this and no line more.
+
+- A place that must not keep the rule goes under `except` of `design/rule-places.json` with `why`, and
+  one that breaks it today goes under `debt` with the `item` of work that pays it. The machine writes
+  both. The owner is not asked for each: `--base` lists them for the card the owner signs anyway.
+- `check.mjs --rate` says the count beside each claimed row, and the audit counts the rules reached at
+  every place, at only some, and judged by a person, apart.
+- Write the scope as narrow as the rule: `Button disabled` for a rule on held buttons, not `Button`.
+  A surface that came after the rule counts only once the row names it.
+
 ## Kinds of screen
 
 A screen is of one kind: a list, a record, a form. A kind has one page under `design/patterns`,
@@ -1520,39 +1566,41 @@ Its tool reads the real files (the stylesheet, the gate), not a copy of what was
 run also changes a copy of those files so that the check must fail, and reports a check that still
 passes: a check that cannot fail proves nothing.
 
-| Kind                | Passes when                                                                                                                                                                                  |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `generated`         | The block in the stylesheet is exactly what the source color gives                                                                                                                           |
-| `contrast`          | Two color roles reach the contrast ratio of the conformance level; with `waits`, named, and no worse than the ratio `measured` when the pair began to wait                                   |
-| `tones`             | Each status tone the owner chose is a colour in every mode, and no role of a tone left out is declared                                                                                       |
-| `font-row`          | The font of the sources ledger a typeface names can still be chosen                                                                                                                          |
-| `value`             | A variable resolves to the decided value, whatever is written after it                                                                                                                       |
-| `absent`            | The stylesheet does not redeclare variables that the floor's scale owns                                                                                                                      |
-| `scale`             | Every step of the type scale is larger than the one before                                                                                                                                   |
-| `tokens`            | The design tokens file is exactly what the stylesheet gives                                                                                                                                  |
-| `components`        | The component manifest is exactly what the component source gives                                                                                                                            |
-| `untracked`         | A derived file the repository keeps out of git is not tracked by git, and is ignored                                                                                                         |
-| `screen-fragments`  | A ledger kept as one file per entry: each file is named after its id, or its need                                                                                                            |
-| `target-size`       | Every control declares a height that reaches the target size of the conformance level                                                                                                        |
-| `column-types`      | The table of column types is well formed, and every field names one of its types                                                                                                             |
-| `columns`           | The file code reads is exactly what the table and the data model give                                                                                                                        |
-| `cells`             | No screen sets on a table what the column type decides                                                                                                                                       |
-| `states`            | Every screen of the registry declares the required states, or is excused with a reason                                                                                                       |
-| `words`             | No screen writes its own words                                                                                                                                                               |
-| `error-copy`        | Every error message a screen shows has a title and a description                                                                                                                             |
-| `channels`          | No screen opens a browser dialog or calls a toast library itself                                                                                                                             |
-| `screen-kinds`      | Every screen is of exactly one kind, and each kind's page names its task and its files                                                                                                       |
-| `reference-screens` | Each kind's reference is a listed screen of that kind with every required state                                                                                                              |
-| `screen-sizes`      | The widths reach down to 320 CSS pixels, and the browser test reads them                                                                                                                     |
-| `import-direction`  | No source file imports a file of a part listed above its own                                                                                                                                 |
-| `slips`             | Every line of the record names a date, what slipped, a layer and what was done                                                                                                               |
-| `slips-closed`      | Every line of the record is closed by a check of the gate, a row of the decision ledger, or the owner's acceptance with a day and words                                                      |
-| `decision-sheet`    | Every judgment the branch writes is answered or asked; nothing goes around a decision                                                                                                        |
-| `owner-calls`       | A new kind of screen, root colour, mark or icon set on the branch, and what it lets go of a page of a kind, has the owner's kept answer; a root colour solved from the owner's answer passes |
-| `template-use`      | Where a page of a kind says what its template decides, every place that draws the template passes it alike                                                                                   |
-| `structure-first`   | A screen or an action the branch adds has a row of the structure ledger, a surface and a mode, before it is built                                                                            |
-| `record-states`     | A draft row names an entity with draft states, and the browser test reads the record state wherever an action runs only in some                                                              |
-| `gate`              | `make check` runs the tool in a way that can fail; with `script`, that script of `package.json` runs the check and nothing else                                                              |
+| Kind                | Passes when                                                                                                                                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `generated`         | The block in the stylesheet is exactly what the source color gives                                                                                                                                                    |
+| `contrast`          | Two color roles reach the contrast ratio of the conformance level; with `waits`, named, and no worse than the ratio `measured` when the pair began to wait                                                            |
+| `tones`             | Each status tone the owner chose is a colour in every mode, and no role of a tone left out is declared                                                                                                                |
+| `font-row`          | The font of the sources ledger a typeface names can still be chosen                                                                                                                                                   |
+| `value`             | A variable resolves to the decided value, whatever is written after it                                                                                                                                                |
+| `absent`            | The stylesheet does not redeclare variables that the floor's scale owns                                                                                                                                               |
+| `scale`             | Every step of the type scale is larger than the one before                                                                                                                                                            |
+| `tokens`            | The design tokens file is exactly what the stylesheet gives                                                                                                                                                           |
+| `components`        | The component manifest is exactly what the component source gives                                                                                                                                                     |
+| `untracked`         | A derived file the repository keeps out of git is not tracked by git, and is ignored                                                                                                                                  |
+| `screen-fragments`  | A ledger kept as one file per entry: each file is named after its id, or its need                                                                                                                                     |
+| `target-size`       | Every control declares a height that reaches the target size of the conformance level                                                                                                                                 |
+| `column-types`      | The table of column types is well formed, and every field names one of its types                                                                                                                                      |
+| `columns`           | The file code reads is exactly what the table and the data model give                                                                                                                                                 |
+| `cells`             | No screen sets on a table what the column type decides                                                                                                                                                                |
+| `states`            | Every screen of the registry declares the required states, or is excused with a reason                                                                                                                                |
+| `words`             | No screen writes its own words                                                                                                                                                                                        |
+| `error-copy`        | Every error message a screen shows has a title and a description                                                                                                                                                      |
+| `channels`          | No screen opens a browser dialog or calls a toast library itself                                                                                                                                                      |
+| `empty-state`       | No link inside an empty state looks like a button, whether written there, drawn by a button that renders it, or handed over through a prop; an empty state with the page's own `h1` is a whole page and is left alone |
+| `screen-kinds`      | Every screen is of exactly one kind, and each kind's page names its task and its files                                                                                                                                |
+| `reference-screens` | Each kind's reference is a listed screen of that kind with every required state                                                                                                                                       |
+| `screen-sizes`      | The widths reach down to 320 CSS pixels, and the browser test reads them                                                                                                                                              |
+| `import-direction`  | No source file imports a file of a part listed above its own                                                                                                                                                          |
+| `slips`             | Every line of the record names a date, what slipped, a layer and what was done                                                                                                                                        |
+| `slips-closed`      | Every line of the record is closed by a check of the gate, a row of the decision ledger, or the owner's acceptance with a day and words                                                                               |
+| `decision-sheet`    | Every judgment the branch writes is answered or asked; nothing goes around a decision                                                                                                                                 |
+| `owner-calls`       | A new kind of screen, root colour, mark or icon set on the branch, and what it lets go of a page of a kind, has the owner's kept answer; a root colour solved from the owner's answer passes                          |
+| `template-use`      | Where a page of a kind says what its template decides, every place that draws the template passes it alike                                                                                                            |
+| `rule-places`       | What a row says of where it applies reads, a place let off has a reason and a place owed an item; the places the row's check does not reach are said, never red                                                       |
+| `structure-first`   | A screen or an action the branch adds has a row of the structure ledger, a surface and a mode, before it is built                                                                                                     |
+| `record-states`     | A draft row names an entity with draft states, and the browser test reads the record state wherever an action runs only in some                                                                                       |
+| `gate`              | `make check` runs the tool in a way that can fail; with `script`, that script of `package.json` runs the check and nothing else                                                                                       |
 
 The tool also checks that it and the ledger agree in both directions: every row that points at it
 has checks behind it, and every decision it holds is a row.

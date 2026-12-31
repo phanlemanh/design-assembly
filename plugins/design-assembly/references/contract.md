@@ -41,7 +41,7 @@ a screen kind, must have its shape.
 
 Block-style YAML: `version`, then `decisions`, a list of rows. A row has `id`, `layer`, `kind` (one
 of `standard`, `formula`, `closed`, `judgment`) and `source`, and may have `check` (written
-`test:`, `e2e:`, `tool:` or `eslint:` and a target), `note` and `serves`. No other key. What each
+`test:`, `e2e:`, `tool:` or `eslint:` and a target), `note`, `serves` and `applies_to`. No other key. What each
 row means is in `checks.md`.
 
 `serves` (shape 2, spec 0029, choice 3a) is one sentence of what the rule keeps for the people who
@@ -50,6 +50,19 @@ decisions, and raises the file's `version` to 2 the first time it does; a row a 
 not have it, and a proposal to change such a row says how the machine reads its purpose instead. A
 file of shape 1 reads as before, a new file is born at shape 1 so that an older copy of the tool still
 reads it, and `upgrade` writes no `serves` into a row already there.
+
+`applies_to` (spec 0038, slice 3) says where the rule applies, quoted: a list, split by commas, of
+components as the screens draw them. An item is `Component`; `Component prop` or
+`Component prop=value` where only the drawings that pass the prop, or that value, count; or
+`block:Component` where the component keeps the rule itself. Optional: a row without it reads as
+before, and the shape stays 2. A copy of the tool older than 0.146.0 reads the key as unknown and is
+red, so bring the tool up before the first row says it.
+
+The places a rule is let off and the places that owe it stand beside the ledger, in
+`design/rule-places.json`: `version` (1) and `rules`, each id of a row that says `applies_to` with
+`except`, a list of `{ "file", "why" }`, and `debt`, a list of `{ "file", "item" }` where the item is
+the work that pays it. The machine writes both; no answer of the owner is asked for either. The file
+is no ledger of the table above: it is read by the check `rule-places` alone, which holds its shape.
 
 The decision sheet also writes one row for each answer of the owner to a proposal to change a rule
 (spec 0029): refused, a `judgment` whose id is the proposal's without `propose-` and with
@@ -1263,7 +1276,7 @@ A seam is a command another tool calls instead of reading a ledger's file itself
 writes down no path and no key. Each seam has a version; a change to its flags or its JSON is a
 change of the contract, approved by the owner, and the version goes up. A test holds each shape
 with a pinned answer (`tests/helpers/structure-facts-v2.json`,
-`tests/helpers/template-uses-v1.json`).
+`tests/helpers/template-uses-v1.json`) or with its list of keys (`tests/test-rule-places-command.mjs`).
 
 ### structure-facts, version 2
 
@@ -1371,3 +1384,29 @@ folder, or a file of a place. With `--json`:
 
 It ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read. What it
 does not read is in `limits.json` (`template-use-*`).
+
+### rule-places, version 1
+
+`node tools/design-assembly/rule-places.mjs [--base REF] [--json] [--target DIR]`. It only reads,
+and keeps no file (spec 0038, slice 3). It is for a person who writes a rule, and for a tool that
+lays before the owner what a branch does to the rules, such as an acceptance kit. A place is one
+file of the source that draws what the row's `applies_to` names. With `--json`:
+
+- `version` (1), `base` (the commit measured from, or null), `problems` (what is written wrong, a
+  line each) and `own` (the rows this tool holds itself, which are not counted);
+- `rules`, each with `id`, `check` (the row's, or null for a rule a person judges), `scope` (the
+  words of `applies_to`), `total`, `kept` (how many places are reached), `places`, `open` (the files
+  not reached, not let off and not owed), `unread` (the files where a computed value hides whether
+  the rule applies), `let_off`, `owed` and `stale` (entries nothing needs any more);
+- each of `places` with `file` and `by`: `import` (the test imports it), `text` (the test reads it as
+  text), `lint` (a lint rule reads every file), `block` (the component keeps the rule, and the test
+  tries that component), or null;
+- `branch`, null without `--base`: `new_rules` (the rules that say or change where they apply),
+  `new_open` (the places not reached that the branch adds, and every one of a new rule), `no_scope`
+  (the rules the branch adds that say nothing of where they apply), `let_off` and `owed` (each entry
+  the branch writes, with its reason or its item) and `blocks` (each component the branch says keeps
+  a rule itself). These are the lines the owner's card shows for the owner to strike.
+
+It ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read. A place
+not reached is not a place that breaks the rule. What it cannot tell is in `limits.json`
+(`rule-places-*`).

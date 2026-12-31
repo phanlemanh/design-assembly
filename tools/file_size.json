@@ -16,7 +16,7 @@
     "plugins/design-assembly/scripts/specimen.mjs": 1109,
     "plugins/design-assembly/scripts/status.mjs": 1324,
     "plugins/design-assembly/scripts/upgrade.mjs": 1034,
-    "plugins/design-assembly/templates/tools/design-assembly/check.mjs": 2274,
+    "plugins/design-assembly/templates/tools/design-assembly/check.mjs": 2273,
     "plugins/design-assembly/templates/tools/design-assembly/components.mjs": 801,
     "plugins/design-assembly/templates/tools/design-assembly/contract.mjs": 2396,
     "plugins/design-assembly/templates/tools/design-assembly/owner-calls.mjs": 1855,

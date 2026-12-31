@@ -94,7 +94,10 @@ const kindsOf = (dir) =>
   (JSON.parse(text(dir, "design/theme.json")).checks["ledger-shapes"] ?? [])
     .map((item) => item.kind)
     .filter(
-      (kind) => !["taken-down", "choose-first", "release-notes", "template-use"].includes(kind),
+      (kind) =>
+        !["taken-down", "choose-first", "release-notes", "template-use", "rule-places"].includes(
+          kind,
+        ),
     );
 // The data of a ledger with its screens by id, so two ledgers compare whatever their order.
 const dataOf = (ledgerAsText) => {

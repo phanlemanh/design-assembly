@@ -9336,6 +9336,105 @@
       "where": ["spec 0038", "d0201"],
       "status": "open",
       "note": "The owner decided on 2026-12-31 that a question about what a page of a kind lets go is put to the owner as one line on the card the owner already signs for that piece of work. The gate holds the answer and no check holds the line: the plugin knows no card. Where the line is forgotten the branch is red all the same, and the owner is asked separately; what is lost is a call of the owner's time, not a departure."
+    },
+    {
+      "id": "rule-places-reached-is-not-tried",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-31",
+      "where": ["spec 0038", "d0202"],
+      "status": "open",
+      "note": "A place counts as reached once the test of a rule imports its file, through whatever it imports. The test may never try the rule there: a file brought in for another reason, or through a screen that draws it, counts the same. The count says how far a check can see, not what it looked at."
+    },
+    {
+      "id": "rule-places-not-red",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-31",
+      "where": ["spec 0038", "d0202"],
+      "status": "open",
+      "note": "A place the check of a rule does not reach is said by the gate and never red, one a branch adds and one that breaks the rule today alike. On the repository this was tried on, at most 23 of 85 such places broke their rule, so the red the spec asked for is held back until a comparison of the screens can tell which of them do."
+    },
+    {
+      "id": "rule-places-text-is-a-guess",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-31",
+      "where": ["spec 0038", "d0202"],
+      "status": "open",
+      "note": "A test that reads the source as text is taken to read every file under the folders, the patterns and the files it names in quotes. A folder put together from variables is not seen, and a file the test then leaves out for a reason of its own counts as reached."
+    },
+    {
+      "id": "rule-places-block-is-the-rows-word",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-31",
+      "where": ["spec 0038", "d0202"],
+      "status": "open",
+      "note": "A row that says block:NAME says the component keeps the rule itself, and the count takes its word once a test of the row brings that component in. A place that turns the rule off through a prop of the component counts as kept. The branch report names each block a branch adds, so a person can strike it."
+    },
+    {
+      "id": "rule-places-scope-is-the-rows-word",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-31",
+      "where": ["spec 0038", "d0202"],
+      "status": "open",
+      "note": "What a row does not name is not a place. A new kind of surface that came after the rule, and a control a screen draws by hand from plain elements, are outside the scope until someone names them, and nothing says that a scope is too narrow. A new rule that says nothing of where it applies is named only by the branch report."
+    },
+    {
+      "id": "rule-places-computed-values",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-31",
+      "where": ["spec 0038", "d0202"],
+      "status": "open",
+      "note": "Where a scope asks for a prop or its value, a place that spreads an object or computes the value is told apart as one the reading cannot tell, and is counted neither as a place nor as reached."
+    },
+    {
+      "id": "rule-places-debt-item-is-not-looked-up",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-31",
+      "where": ["spec 0038", "d0202"],
+      "status": "open",
+      "note": "A place owed must name the item of work that pays it. Nothing checks that the item exists, is open or was done: a debt whose item closed without the fix stays a debt with a name. An exception must have a reason, and nothing judges the reason."
+    },
+    {
+      "id": "empty-state-link-through-another-name",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2026-12-31",
+      "where": ["spec 0038", "d0202"],
+      "status": "open",
+      "note": "A link dressed as a button is followed into an empty state where it is written in place, or handed over through the props of the blocks between. One kept in a variable first, drawn by a small component of its own, or taken out of the props inside the body of the block is not followed."
+    },
+    {
+      "id": "empty-state-whole-page",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2026-12-31",
+      "where": ["spec 0038", "d0202"],
+      "status": "open",
+      "note": "An empty state that holds the page's own heading (h1) is taken for the state of a whole page, such as not found, and its link may look like a button. A list whose empty state holds an h1 passes the same way, and a whole page state with a lower heading is red: list its file under skip of the check."
     }
   ]
 }

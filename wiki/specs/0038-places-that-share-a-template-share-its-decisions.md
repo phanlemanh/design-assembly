@@ -25,12 +25,14 @@ sources:
   - "chủ repo, 2026-12-20: «Mục đích của phiên này để giải quyết tránh tình lặp lại của inventory và các repo khác. Nên trọng tâm là phân tích tìm nguyên nhân từ đó đề xuất giải pháp cho kit và design assembly.»"
   - "chủ repo, 2026-12-20: «Đồng ý», đáp câu «Viết đề bài cho Design Assembly và soạn tín hiệu gửi Kit theo hướng đã chỉnh này chứ?»"
   - "chủ repo, 2026-12-20: «Duyệt cả năm», đáp câu «Duyệt đề bài 0038 theo cả năm khuyến nghị?»"
+  - "chủ repo, 2026-12-31: «Duyệt thứ tự», về thứ tự bốn việc chữa gốc và hai điểm đổi của lát 3"
 ---
 
 # 0038 Cùng khuôn, cùng cách
 
 Máy viết ngày 2026-12-20, theo lời chủ repo cùng ngày («Đồng ý»). **Đã duyệt ngày 2026-12-20** («Duyệt cả năm»). Lát 1
-đã dựng ở 0.144.0; phần báo đỏ của lát 2 (M4, M5, M7) ở 0.145.0; M6, M8 và lát 3 chưa.
+đã dựng ở 0.144.0; phần báo đỏ của lát 2 (M4, M5, M7) ở 0.145.0; lát 3 ở 0.146.0, chỉ kể ra; M6 và M8 chưa. Ngày 2026-12-31
+chủ repo đổi hai điểm của M9 và câu 5 («Duyệt thứ tự»): xem mục Plan.
 Lát 1 và lát 2 dựng ngoài kế hoạch, như 0035 tới 0037, và làm mục 30.1 chậm hai PR; lát 3 là mục 30.4 của kế hoạch.
 Phần của kit nghiệm thu nằm ở [trang đề nghị](../../docs/proposal-delivery-loop-places-that-share-a-template.md).
 
@@ -123,7 +125,10 @@ Anh gạch được mỗi điều khi duyệt. Tên tệp và tên lệnh có th
 - **M9. Tầm phủ của một dòng `claimed`.** Dòng sổ trỏ tới bài kiểm của repo được khai `applies_to`: một linh kiện, kèm giá trị
   một tuỳ chọn khi cần («mọi chỗ vẽ nút với kiểu gửi»). Công cụ tính ra các tệp ấy từ sổ cách dùng, rồi đọc theo import xem tệp
   bài kiểm tới được những tệp nào. Dòng tới thiếu thì hiện «6 trên 7» kèm tên tệp thiếu, và `audit` đếm nó riêng khỏi dòng
-  `claimed` trọn. Nhánh thêm một tệp vào tầm mà bài kiểm không tới thì cổng đỏ; nợ có từ trước chỉ được kể ra.
+  `claimed` trọn. Nhánh thêm một tệp vào tầm mà bài kiểm không tới thì cổng đỏ. Chỗ cũ đang trái luật cũng đỏ, tới khi được sửa
+  hay ghi nợ kèm việc sẽ trả (sửa ngày 2026-12-31, «Duyệt thứ tự»; bản 2026-12-20 viết «nợ có từ trước chỉ được kể ra»). Ngoại
+  lệ do máy ghi lý do và hiện trên thẻ chủ repo vốn phải ký để gạch, không hỏi từng cái. Dòng «người xét» cũng kê được chỗ. Quá
+  nửa số chỗ bị kể mà không thật sự trái luật thì chỉ kể ra, không đỏ: lượt thử ngày 2026-12-31 rơi vào trường hợp này.
 - **M10. Giới hạn nói trước.** Thêm dòng vào `limits.json` cho: giá trị không viết thẳng; tuỳ chọn truyền gộp (`{...props}`);
   chỗ dùng đi qua một tệp bọc (nhiều màn qua một tệp bọc là một chỗ dùng); bài kiểm «tới» một tệp chưa chắc đã thử điều luật
   nói. Plugin lên bậc nhỏ.
@@ -164,7 +169,8 @@ Anh gạch được mỗi điều khi duyệt. Tên tệp và tên lệnh có th
    `khuon.props` và trang vẫn đọc được bằng bộ đọc của kit.
 7. `audit` nói một tuỳ chọn `same` mà mọi chỗ truyền cùng một giá trị là bỏ được.
 8. Dòng có `applies_to`, tầm bảy tệp, bài kiểm tới sáu: hiện «6 trên 7» kèm tên tệp thiếu. Nhánh thêm tệp thứ tám mà bài kiểm
-   không tới: đỏ; tới thì xanh.
+   không tới: tệp ấy được nêu tên, cổng vẫn xanh; tới thì không còn gì để nói. Nợ thiếu việc sẽ trả, hay ngoại lệ thiếu lý do:
+   đỏ. (Bản 2026-12-20 viết «đỏ» cho tệp thứ tám; phần đỏ không bật, theo kết quả lượt thử.)
 9. Repo không có trang kiểu màn, hay chưa khai gì: lên bản không thêm chỗ đỏ nào; bản xem trước của `upgrade` nêu tệp sổ mới.
 10. Lệnh chỉ đọc, trừ tệp sổ suy ra và điều `decide` ghi; không gửi gì ra ngoài.
 11. Lượt thử chỉ đọc trên một bản sao của onehub-inventory: tám bảng hiện ra là chỗ dùng của một khuôn; ghi số tuỳ chọn đang
@@ -205,6 +211,15 @@ Luồng hỏi, chủ repo chốt ngày 2026-12-31 («Chốt luồng này»): phi
 thì xếp câu hỏi kèm khuyến nghị và lý do rồi làm tiếp việc khác; câu hỏi là một dòng trên thẻ chủ repo vốn đã ký cho việc ấy;
 nhánh đỏ tới khi có lời giữ, và bị bác thì đỏ tới khi thiết lập có ở mọi chỗ hoặc được gỡ. Cổng giữ lời đáp; việc đưa câu hỏi
 lên thẻ là cách làm ở repo dùng plugin, không phép kiểm nào ở đây giữ.
+
+**Lát 3 đã dựng ngày 2026-12-31, plugin 0.146.0**
+([quyết định 0202](../decisions/0202-a-rule-lists-its-places-and-the-gate-only-tells.md)), mục 30.4 của kế hoạch. Dòng sổ kê chỗ
+bằng `applies_to`; lệnh `rule-places` nói bài kiểm tới mấy trên mấy; nợ và ngoại lệ ở `design/rule-places.json`; phép canh màn
+trống nhận mọi cách viết liên kết mặc áo nút. Khác chữ của đề bài:
+
+- **Chỉ kể ra, không đỏ.** Lượt thử: 85 chỗ bị kể, 5 chỗ chắc chắn trái luật, nhiều nhất 23. Dưới nửa, nên phần đỏ của M9, cũ
+  lẫn mới, không bật. Mở lại khi phép so giữa các màn cho biết chỗ nào thật sự trái.
+- **Tính cả bài đọc mã nguồn, luật lint và khối tự giữ luật**, không chỉ bài nhập tới tệp.
 
 **Chưa dựng của lát 2:** M6 (tiêu chí 7) và M8 (tiêu chí 6). Lời khai đầu tiên còn viết tay.
 
@@ -251,3 +266,6 @@ Tier 1: máy viết và dựng sau lời duyệt, anh duyệt trên PR.
    - (b) Chỉ hiện «mấy trên mấy».
 
    Sai khi (a): «tới theo import» báo nhầm nhiều ở lượt thử.
+
+   Sửa ngày 2026-12-31 («Duyệt thứ tự»): ngoại lệ do máy ghi lý do và hiện trên thẻ chủ repo vốn phải ký, không đi qua kênh lời.
+   Lượt thử cùng ngày rơi đúng vào «sai khi», nên lát 3 dựng như (b) kèm phần ghi nợ và ngoại lệ.

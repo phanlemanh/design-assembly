@@ -580,6 +580,27 @@ test("upgrade adds the check of what a template decides, said before it is writt
   );
 });
 
+test("upgrade adds the check of the places of a rule, said before it is written; a repository whose rows say no place stays green with nothing more to read (spec 0038, slice 3)", () => {
+  const dir = older();
+  const theme = json(dir, "design/theme.json");
+  theme.checks["ledger-shapes"] = theme.checks["ledger-shapes"].filter(
+    (check) => check.kind !== "rule-places",
+  );
+  put(dir, "design/theme.json", `${JSON.stringify(theme, null, 2)}\n`);
+  const plan = JSON.parse(upgrade(dir, "--dry-run", "--json").stdout);
+  assert.deepEqual(plan.checks_added, [{ row: "ledger-shapes", kind: "rule-places" }]);
+  assert.equal(plan.gate.green, true);
+  assert.match(
+    upgrade(dir, "--dry-run").stdout,
+    /^check: ledger-shapes gains rule-places, which turns the gate red when a row says in applies_to where it applies and what it says does not read, .*a place the check of the row does not reach is said, not red, and a row that says nothing is read as before$/m,
+  );
+  const done = upgrade(dir);
+  assert.equal(done.status, 0, done.stderr);
+  const gate = run(path.join(dir, TOOL_COPY, "check.mjs"), "--target", dir);
+  assert.equal(gate.status, 0, gate.stderr);
+  assert.doesNotMatch(gate.stdout, /applies|not reached/);
+});
+
 // The browser test of the floating parts, as upgrade brings it (spec 0015, addendum, criterion 21).
 const FLOATING = "tests/e2e/floating-parts.spec.ts";
 const FLOATING_TEMPLATE = text(PLUGIN, "templates/owned/floating-parts.spec.ts.template");
