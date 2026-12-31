@@ -199,6 +199,7 @@ ngoại lệ qua lời chủ repo (M7). Đạt tiêu chí 3, 4, 5 và phần kh�
 - **Không có nơi thứ sáu của kênh lời** (M7): lời đáp đứng ở câu hỏi của hàng chờ, một trong năm nơi đã có.
 - **Thêm `value: own`:** tuỳ chọn mọi chỗ phải truyền, mỗi chỗ một giá trị riêng.
 - **Thêm một câu hỏi:** ở trang đã khai, tuỳ chọn mới dưới `content` mà chỉ một trong nhiều chỗ truyền thì phải có lời chủ repo.
+- **Hẹp hơn M7:** mục `ngoai_le` mới chỉ bị hỏi ở trang đã khai `props` (chủ repo, 2026-12-31: «Chỉ trang đã khai»).
 
 Luồng hỏi, chủ repo chốt ngày 2026-12-31 («Chốt luồng này»): phiên thử đưa thiết lập cho mọi chỗ trước; muốn để riêng một chỗ
 thì xếp câu hỏi kèm khuyến nghị và lý do rồi làm tiếp việc khác; câu hỏi là một dòng trên thẻ chủ repo vốn đã ký cho việc ấy;

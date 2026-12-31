@@ -9302,7 +9302,7 @@
       "opened": "2026-12-31",
       "where": ["spec 0038", "d0201"],
       "status": "open",
-      "note": "The check template-use compares the places of a template only once the page of its kind declares khuon.props. A page that declares nothing, and a shared block no page of a kind names, are compared by nothing: their places may differ and the gate stays green. The audit counts the props the places of a named template do not pass alike, and says nothing of a block no page names. The owner is not yet asked, prop by prop, what a template decides (spec 0038, M8): a person writes the first declaration."
+      "note": "The check template-use compares the places of a template only once the page of its kind declares khuon.props. A page that declares nothing, and a shared block no page of a kind names, are compared by nothing: their places may differ and the gate stays green. The audit counts the props the places of a named template do not pass alike, and says nothing of a block no page names. The owner is not yet asked, prop by prop, what a template decides (spec 0038, M8): a person writes the first declaration. A file a branch adds to ngoai_le of a page that declares nothing is not asked of the owner either, as the owner decided on 2026-12-31, so a whole screen drawn outside its template passes there on the word of the session that wrote it; and what a page left out before its first declaration is not asked once it declares."
     },
     {
       "id": "template-use-content-is-the-pages-word",

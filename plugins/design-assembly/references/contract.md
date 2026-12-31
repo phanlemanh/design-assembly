@@ -730,7 +730,7 @@ one word `own`: every place passes the prop, each with a value of its own) and `
 let off this prop, each `{ file, why }`, both required). One page speaks for a template: two pages
 that declare `props` for one template are red. The check `template-use` holds it, `checks.md` says
 how; a page without the key is read as before. What a branch lets go of such a page is the owner's
-word: a question of the waiting list under the item `kind:<page>/<file>` (a file of `ngoai_le`),
+word: a question of the waiting list under the item `kind:<page>/<file>` (a file of `ngoai_le`, on a page that has the key),
 `kind:<page>/<file>#<part or prop>` (one part of it, or one entry of `except`), `kind:<page>#<prop>`
 (a prop of `same` let go, or a new one under `content` that one place alone passes) or
 `kind:<page>` (all the page says of its template), which the wall `owner-calls` waits for.

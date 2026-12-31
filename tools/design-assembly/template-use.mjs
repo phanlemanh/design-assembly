@@ -395,7 +395,11 @@ export function exceptionsOf({ before, now, renamed = [], templates = {}, there,
     const old = then.get(from) ?? null;
     then.delete(from);
     const template = kind.template.name;
-    for (const { file, part } of broughtIn(outsideOf(old), outsideOf(kind), { there, was })) {
+    // A file left out of the kind is asked only where the page says what its template decides, now or
+    // until this branch: elsewhere it is mostly a piece of a screen the page took for a screen.
+    const told = says(old) || says(kind);
+    const left = told ? broughtIn(outsideOf(old), outsideOf(kind), { there, was }) : [];
+    for (const { file, part } of left) {
       const on = part === null ? "" : ` on ${part}`;
       ask(
         `${file} ${part === null ? "leaving" : "departing from"} the kind ${name}${on}`,

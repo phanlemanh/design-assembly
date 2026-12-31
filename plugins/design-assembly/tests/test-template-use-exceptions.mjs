@@ -111,14 +111,17 @@ const items = (...args) => Object.keys(added(...args).asked);
 
 test("each exception a branch adds is one item: a file that leaves the kind, a part of it, and a prop a place is let off", () => {
   const bare = page();
+  const props = says("resizable");
+  const told = page({ props });
   assert.deepEqual(items(bare, bare), []);
-  assert.deepEqual(items(bare, page({ left: [`{ tep: ${RETURNS}, ly_do: a report }`] })), [
+  assert.deepEqual(items(told, page({ props, left: [`{ tep: ${RETURNS}, ly_do: a report }`] })), [
     `kind:list/${RETURNS}`,
   ]);
   assert.deepEqual(
     items(
-      bare,
+      told,
       page({
+        props,
         left: [
           `{ tep: ${RETURNS}, khoi: [filter-bar, footer], ly_do: a report }`,
           `{ tep: ${ORDERS}, khoi: tabs, ly_do: one tab }`,
@@ -127,20 +130,34 @@ test("each exception a branch adds is one item: a file that leaves the kind, a p
     ),
     [`kind:list/${RETURNS}#filter-bar`, `kind:list/${RETURNS}#footer`, `kind:list/${ORDERS}#tabs`],
   );
-  const { asked } = added(
-    page({ props: says("resizable") }),
-    page({ props: says(letOff(RETURNS)) }),
-  );
+  const { asked } = added(told, page({ props: says(letOff(RETURNS)) }));
   assert.deepEqual(Object.keys(asked), [`kind:list/${RETURNS}#resizable`]);
   assert.match(asked[`kind:list/${RETURNS}#resizable`], /Table/);
   // A page that says for the first time what its template decides still asks for each place it lets
-  // off, and a page that is new asks for all it leaves out.
+  // off, and a page that is new and says it asks for all it leaves out.
   assert.deepEqual(items(bare, page({ props: says(letOff(RETURNS)) })), [
     `kind:list/${RETURNS}#resizable`,
   ]);
-  assert.deepEqual(items(null, page({ left: [`{ tep: ${RETURNS}, ly_do: a report }`] })), [
+  assert.deepEqual(items(null, page({ props, left: [`{ tep: ${RETURNS}, ly_do: a report }`] })), [
     `kind:list/${RETURNS}`,
   ]);
+});
+
+test("a file left out of a kind is asked only where its page says what the template decides", () => {
+  const left = [
+    `{ tep: ${RETURNS}, ly_do: a report }`,
+    `{ tep: ${ORDERS}, khoi: tabs, ly_do: one }`,
+  ];
+  const both = [`kind:list/${RETURNS}`, `kind:list/${ORDERS}#tabs`];
+  const props = says("resizable");
+  // The page says nothing of its template, before or now, or is new and says nothing.
+  assert.deepEqual(items(page(), page({ left })), []);
+  assert.deepEqual(items(null, page({ left })), []);
+  // It says it now, or said it until this branch.
+  assert.deepEqual(items(page(), page({ props, left })), both);
+  assert.deepEqual(items(page({ props }), page({ left })), [...both, "kind:list"]);
+  // What it left out before it said anything is not asked once it does.
+  assert.deepEqual(items(page({ left }), page({ props, left })), []);
 });
 
 test("an exception the base had is not asked again, nor one narrowed, nor one whose words change", () => {
@@ -150,14 +167,15 @@ test("an exception the base had is not asked again, nor one narrowed, nor one wh
     items(page({ props }), page({ props: says(letOff(RETURNS, "printed, and mailed too")) })),
     [],
   );
-  const whole = page({ left: [`{ tep: ${RETURNS}, ly_do: a report }`] });
-  const part = page({ left: [`{ tep: ${RETURNS}, khoi: footer, ly_do: a report }`] });
+  const held = says("resizable");
+  const whole = page({ props: held, left: [`{ tep: ${RETURNS}, ly_do: a report }`] });
+  const part = page({ props: held, left: [`{ tep: ${RETURNS}, khoi: footer, ly_do: a report }`] });
   assert.deepEqual(items(whole, part), []);
   // The other way it widens: the file kept one part apart, and now leaves the kind.
   assert.deepEqual(items(part, whole), [`kind:list/${RETURNS}`]);
   // Taking an exception away asks nothing.
   assert.deepEqual(items(page({ props }), page({ props: says("resizable") })), []);
-  assert.deepEqual(items(whole, page()), []);
+  assert.deepEqual(items(whole, page({ props: held })), []);
 });
 
 test("an exception whose file was only moved is not asked again; a second one, another reason or a file still there is", () => {

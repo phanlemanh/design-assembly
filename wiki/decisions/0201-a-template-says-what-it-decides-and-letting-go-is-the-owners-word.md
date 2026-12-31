@@ -23,6 +23,7 @@ sources:
   - "chủ repo, 2026-12-20: «Duyệt cả năm», đáp câu «Duyệt đề bài 0038 theo cả năm khuyến nghị?»"
   - "chủ repo, 2026-12-31: «Làm gói này», đáp câu «Dựng phần báo đỏ của lát 2 ngay, hạn 20:00, gộp khi CI xanh?»"
   - "chủ repo, 2026-12-31: «Chốt luồng này», đáp câu «Chốt luồng này, với câu hỏi nằm trên thẻ anh vẫn ký?»"
+  - "chủ repo, 2026-12-31: «Chỉ trang đã khai», đáp câu «Chỉ hỏi việc để tệp ngoài khuôn ở trang đã khai khuôn quyết gì?»"
   - "lượt đọc lại lịch sử một tháng của một repo dùng plugin, chỉ đọc, trên bản sao, 2026-12-31: 88 trạng thái, 12 lần một nhánh mở một tuỳ chọn cho đúng một chỗ, ba lần thành lỗi"
 ---
 
@@ -56,11 +57,16 @@ plugin, đúng ở những lần gộp đã sinh lỗi, lộ hai chỗ hở củ
   đều tính, kể cả màn trưng bày.
 - **Đọc thẳng mã, không có tệp sổ.** Câu quyết định 0199 để lại cho lát này: phép kiểm không cần bản ghi nào, và không có tệp
   thì không có gì để lệch. Repo không có trang nào khai thì không đọc mã, và lên bản không thêm chỗ đỏ nào.
-- **Chỗ khác đi là lời chủ repo** (M7), giữ bởi tường `owner-calls`. Nhánh thêm một mục `ngoai_le` hay `except`, thả một tuỳ
-  chọn đang giữ, hay bỏ điều trang nói về khuôn, thì đỏ cho tới khi hàng chờ có lời giữ của chủ repo cho đúng điều ấy
+- **Chỗ khác đi là lời chủ repo** (M7), giữ bởi tường `owner-calls`. Nhánh thêm một mục `except`, hay một mục
+  `ngoai_le` ở trang đã khai, thả một tuỳ chọn đang giữ, hay bỏ điều trang nói về khuôn, thì đỏ cho tới khi hàng chờ có lời giữ của chủ repo cho đúng điều ấy
   (`kind:<trang>/<tệp>`, thêm `#<tuỳ chọn>`; `kind:<trang>#<tuỳ chọn>`; `kind:<trang>`). Lời đáp đi qua kênh sẵn có và được giữ
   như mọi lời khác, chữ ký cũng vậy. Khác chữ của M7: không thêm nơi thứ sáu cho kênh; lời đáp đứng ở câu hỏi của hàng chờ, một
   trong năm nơi đã có. Siết lại thì không hỏi; điều nhánh chính đã có thì không hỏi lại.
+- **Hẹp hơn đề bài: tệp ngoài khuôn chỉ hỏi ở trang đã khai.** M7 hỏi mọi mục `ngoai_le` mới. Ở repo đã thử, hơn một tháng có
+  18 tệp như vậy qua chín lần gộp: 16 phần con nằm trong màn, một tệp không vẽ gì, một hộp thoại, không màn nào bỏ khuôn. Chủ
+  repo chốt ngày 2026-12-31 («Chỉ trang đã khai»): trang có `props`, hay vừa bỏ nó ở nhánh này, thì hỏi; trang khác thì không.
+  Cái giá: ở trang chưa khai, cả một màn vẽ ngoài khuôn vẫn qua bằng lời phiên tự viết
+  (`template-use-only-where-a-page-declares`). Xét lại khi các trang kiểu thôi nhận nhầm phần con là màn.
 - **Thêm vào đề bài: tuỳ chọn mới chỉ một chỗ dùng thì hỏi.** Ở trang đã khai từ trước, tên mới dưới `content` mà đúng một
   trong nhiều chỗ truyền thì tường đỏ như trên. Hai chỗ trở lên, hay chưa chỗ nào, thì cổng nói ra và không hỏi. Lần khai đầu
   không hỏi gì về nhóm `content`. Khuôn chỉ có một chỗ dùng thì không hỏi, vì chưa có chỗ nào để lệch.
@@ -77,13 +83,11 @@ plugin, đúng ở những lần gộp đã sinh lỗi, lộ hai chỗ hở củ
 
 ## Consequences
 
-- Repo lên bản nhận một phép kiểm mới, chưa đỏ vì chưa trang nào khai. Phần tường cho `ngoai_le` có hiệu lực ngay: nhánh nào
-  thêm một tệp ngoài kiểu cũng phải có lời chủ repo.
+- Repo lên bản nhận một phép kiểm mới, chưa đỏ vì chưa trang nào khai. Tường cũng chưa hỏi gì cho tới lúc
+  ấy.
 - Lời khai đầu tiên do người hay phiên viết tay. Chưa có tờ quyết hỏi từng tuỳ chọn bằng ảnh (M8), nên lần khai đầu xếp
   gì vào `content` cổng cũng không hỏi lại. Chỗ nào được miễn (`except`) thì vẫn hỏi, kể cả ở lần khai đầu: trang bảng của
   repo đã thử có năm chỗ như vậy, thành năm câu.
-- Mục `ngoai_le` hay được dùng cho mảnh nhỏ bên trong màn, không phải màn lệch. Ở repo đã thử, hơn một tháng có 18 tệp như
-  vậy qua chín lần gộp; từ bản này mỗi tệp là một câu hỏi.
 - Phép kiểm chỉ nhìn khuôn mà một trang đã khai. Khối dùng chung mà không trang nào nêu thì không được so
   (`template-use-only-where-a-page-declares`). Tuỳ chọn mới có ở hai chỗ, kể cả một màn trưng bày cộng một màn thật, thì chỉ
   được nói ra (`template-use-content-is-the-pages-word`). Khuôn tự rẽ nhánh bên trong thì không thấy

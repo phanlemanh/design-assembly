@@ -1367,8 +1367,10 @@ with what is not committed yet.
   its own ledger only, never a file of a delivery loop.
 - **What a page of a kind lets go is the owner's too** (spec 0038, M7). The wall also fails, until a
   question of the waiting list names that very item and the owner kept it, on:
-  - a file a branch adds to `ngoai_le` (`kind:PAGE/FILE`), or one part of it (`#PART` after it), and
-    a place it lets off a prop under `except` (`kind:PAGE/FILE#PROP`);
+  - a file a branch adds to `ngoai_le` (`kind:PAGE/FILE`), or one part of it (`#PART` after it), on
+    a page that declares `props`, now or until this branch; a page that says nothing of its template
+    leaves files out unasked, as before;
+  - a place it lets off a prop under `except` (`kind:PAGE/FILE#PROP`);
   - a prop the page held under `same` that the branch moves to `content`, gives `value: own`, or
     drops while the template still takes it (`kind:PAGE#PROP`);
   - a prop new to a page that already declared `props`, put under `content` and passed at one place

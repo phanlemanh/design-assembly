@@ -346,8 +346,8 @@ More flags of `--ask`:
   itself when it writes the row of a set the owner has not kept, so ask it by hand only before
   the row is written. Never ask a licence: an outside package's licence is read from the package
   (or «không nêu»), and a mark of the repository is licensed by rule (spec 0028).
-- `--item 'kind:PAGE/FILE'` for a file a page of a kind of screen leaves out (`ngoai_le`), with
-  `#PART` after it where the file departs on one part only; `--item 'kind:PAGE/FILE#PROP'` for a
+- `--item 'kind:PAGE/FILE'` for a file left out (`ngoai_le`) by a page of a kind of screen that
+  declares `khuon.props`, with `#PART` after it where the file departs on one part only; `--item 'kind:PAGE/FILE#PROP'` for a
   place let off a prop the template decides (`except`, under `khuon.props.same`);
   `--item 'kind:PAGE#PROP'` for a prop the page held the same at every place and lets go, or one
   new under `khuon.props.content` that one place alone passes; and `--item 'kind:PAGE'` where all
