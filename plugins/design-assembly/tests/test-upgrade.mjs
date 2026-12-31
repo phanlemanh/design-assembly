@@ -538,6 +538,48 @@ test("upgrade adds the check that holds the choice to the ledger-shapes row, sai
   );
 });
 
+test("upgrade adds the check of what a template decides, said before it is written; a repository whose pages declare nothing stays green, and one page that declares is held from then on (spec 0038, M4)", () => {
+  const dir = older();
+  const theme = json(dir, "design/theme.json");
+  theme.checks["ledger-shapes"] = theme.checks["ledger-shapes"].filter(
+    (check) => check.kind !== "template-use",
+  );
+  put(dir, "design/theme.json", `${JSON.stringify(theme, null, 2)}\n`);
+  // Two lists that draw one table, one of them with a prop the other lacks: they already differ.
+  const page = (props) =>
+    `---\nnhom: list\nkhuon:\n  ten: Table\n  nhap: "@/components/table"\n${props}---\n\n## Dùng khi\n\nA list.\n`;
+  const list = (name, attributes) =>
+    `import { Table } from "@/components/table";\nexport const ${name} = () => <Table${attributes} />;\n`;
+  put(dir, "design/patterns/list.md", page(""));
+  put(dir, "src/components/table.tsx", "export function Table({ wide }) {\n  return wide;\n}\n");
+  put(dir, "src/lists/one.tsx", list("One", " wide"));
+  put(dir, "src/lists/two.tsx", list("Two", ""));
+  const plan = JSON.parse(upgrade(dir, "--dry-run", "--json").stdout);
+  assert.deepEqual(plan.checks_added, [{ row: "ledger-shapes", kind: "template-use" }]);
+  assert.equal(plan.gate.green, true);
+  assert.match(
+    upgrade(dir, "--dry-run").stdout,
+    /^check: ledger-shapes gains template-use, which turns the gate red when a page of a kind of screen says in khuon\.props what its template decides and a place that draws the template departs from it; a page that says nothing is read as before$/m,
+  );
+  const done = upgrade(dir);
+  assert.equal(done.status, 0, done.stderr);
+  assert.deepEqual(
+    json(dir, "design/theme.json").checks["ledger-shapes"].filter(
+      (check) => check.kind === "template-use",
+    ),
+    [{ kind: "template-use" }],
+  );
+  const gate = () => run(path.join(dir, TOOL_COPY, "check.mjs"), "--target", dir);
+  assert.equal(gate().status, 0, gate().stderr);
+  put(dir, "design/patterns/list.md", page("  props:\n    same: [wide]\n"));
+  const red = gate();
+  assert.equal(red.status, 1);
+  assert.match(
+    red.stderr,
+    /wide is passed at src\/lists\/one\.tsx and not at src\/lists\/two\.tsx/,
+  );
+});
+
 // The browser test of the floating parts, as upgrade brings it (spec 0015, addendum, criterion 21).
 const FLOATING = "tests/e2e/floating-parts.spec.ts";
 const FLOATING_TEMPLATE = text(PLUGIN, "templates/owned/floating-parts.spec.ts.template");

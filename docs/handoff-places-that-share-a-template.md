@@ -4,6 +4,8 @@ Viết ngày 2026-12-20, theo lời chủ repo («Đẩy và mở PR, tôi muố
 kit», rồi «Ở máy khác»). Một phiên ở máy khác không có cuộc trò chuyện này, không có ghi nhớ của máy này, và **không thừa
 hưởng quyền nào chủ repo đã cho bằng lời**. Trang này là thứ nó cần đọc; mọi thứ trang nêu đều nằm trên GitHub.
 
+**Cập nhật ngày 2026-12-31:** phần báo đỏ của lát 2 đã dựng ở plugin 0.145.0; các mục dưới đã sửa theo.
+
 Trang chỉ nói về một việc: giữ cho các chỗ dùng chung một khuôn không đi lệch nhau. Việc khác của repo xem `make plan`.
 Trang bàn giao chung [`HANDOFF.md`](HANDOFF.md) viết lần cuối ngày 2026-11-24 và đã cũ.
 
@@ -71,12 +73,13 @@ câu hỏi tại cổng, không phải câu thêm vào trang hướng dẫn.
 
 ## Đã xong
 
-| Việc                                             | Ở đâu                                                                                                                   | Trạng thái ngày 2026-12-20        |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| Đề bài 0038, mười điều máy chọn (M1–M10), ba lát | [`wiki/specs/0038-…`](../wiki/specs/0038-places-that-share-a-template-share-its-decisions.md)                           | Đã duyệt; PR #351, đã gộp         |
-| Trang đề nghị gửi kit, bốn điều (D1–D4), bản hai | [`docs/proposal-delivery-loop-places-that-share-a-template.md`](proposal-delivery-loop-places-that-share-a-template.md) | Ở `main`; kit chưa đọc            |
-| Lát 1, chỉ đọc: lệnh kể chỗ dùng, plugin 0.144.0 | [quyết định 0199](../wiki/decisions/0199-template-uses-are-read-from-the-source-on-each-call.md)                        | Đã dựng, CI xanh; PR #352, đã gộp |
-| Mục 30.4 của kế hoạch (lát 3)                    | `docs/plan/plan.json`                                                                                                   | Đã thêm, chưa làm                 |
+| Việc                                                                     | Ở đâu                                                                                                                   | Trạng thái ngày 2026-12-20        |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Đề bài 0038, mười điều máy chọn (M1–M10), ba lát                         | [`wiki/specs/0038-…`](../wiki/specs/0038-places-that-share-a-template-share-its-decisions.md)                           | Đã duyệt; PR #351, đã gộp         |
+| Trang đề nghị gửi kit, bốn điều (D1–D4), bản hai                         | [`docs/proposal-delivery-loop-places-that-share-a-template.md`](proposal-delivery-loop-places-that-share-a-template.md) | Ở `main`; kit chưa đọc            |
+| Lát 1, chỉ đọc: lệnh kể chỗ dùng, plugin 0.144.0                         | [quyết định 0199](../wiki/decisions/0199-template-uses-are-read-from-the-source-on-each-call.md)                        | Đã dựng, CI xanh; PR #352, đã gộp |
+| Lát 2, phần báo đỏ: khai `khuon.props`, phép kiểm, tường, plugin 0.145.0 | [quyết định 0201](../wiki/decisions/0201-a-template-says-what-it-decides-and-letting-go-is-the-owners-word.md)          | Đã dựng ngày 2026-12-31           |
+| Mục 30.4 của kế hoạch (lát 3)                                            | `docs/plan/plan.json`                                                                                                   | Đã thêm, chưa làm                 |
 
 Cả hai PR gộp bằng commit gộp, theo lời chủ repo («Gộp cả hai»). Plugin trên `main` là 0.144.0.
 
@@ -109,6 +112,8 @@ chỗ truyền. Lời đáp dạng JSON là một chỗ nối của hợp đồn
 | 2026-12-20 | «Duyệt cả năm»               | Đề bài 0038 với M1–M10; lát 1 ngay và lát 2 kế đó, ngoài kế hoạch; lát 3 là mục 30.4; ba lựa chọn 3a, 4a, 5a |
 | 2026-12-20 | «Đẩy và mở PR», «Ở máy khác» | Đẩy lát 1, mở PR #352, viết trang này                                                                        |
 | 2026-12-20 | «Gộp cả hai»                 | Gộp PR #351 và PR #352                                                                                       |
+| 2026-12-31 | «Làm gói này»                | Dựng phần báo đỏ của lát 2, mở PR, gộp khi CI xanh                                                           |
+| 2026-12-31 | «Chốt luồng này»             | Chỗ để riêng chờ lời chủ repo; câu hỏi là một dòng trên thẻ chủ repo vốn đã ký                               |
 
 Lời «Duyệt cả năm» nằm trong đề bài đã duyệt, nên **lát 2 không cần xin duyệt lại**. Phiên mới vẫn phải xin lời chủ repo
 cho: gộp một PR; đẩy một nhánh mới và mở PR của nó; mọi việc ở repo khác.
@@ -123,16 +128,15 @@ Hai điều máy chọn lúc dựng lát 1, khác chữ của đề bài, chủ 
 Theo thứ tự:
 
 1. **Bắt đầu từ `main`.** Hai PR #351 và #352 đã gộp; không còn nhánh nào dở của việc này.
-2. **Lát 2, giữ** (M4 tới M8 của đề bài; ngoài kế hoạch, thuộc giai đoạn 30, làm chậm mục 30.1). Khuôn khai tuỳ chọn nào
-   nó quyết và tuỳ chọn nào màn tự điền; phép kiểm đỏ khi một chỗ truyền khác điều khuôn quyết; chỗ khác đi là lời chủ repo
-   qua kênh lời đáp; lần đầu, mỗi tuỳ chọn đang khác là một câu trên tờ quyết. Lát 2 phải giải bốn điều lát 1 để lại:
-   - **Gom câu hỏi.** 33 câu là quá nhiều cho một lần ngồi. Gom theo khuôn và theo nhóm tuỳ chọn, và đề nghị sẵn nhóm «màn
-     tự điền» cho thứ rõ là nội dung, trước khi đưa lên tờ quyết.
-   - **Tệp sổ hay đọc thẳng mã.** Phép kiểm mới là thứ đầu tiên cần một bản ghi. Quyết ở lát này có cần tệp
-     `design/template-uses.json` cùng phép kiểm lệch của nó, hay phép kiểm đọc mã như lệnh đang làm (tiêu chí 1 và 9).
+2. **Lát 2, phần còn lại** (M6 và M8 của đề bài; ngoài kế hoạch, thuộc giai đoạn 30). Phần báo đỏ (M4, M5, M7) đã dựng ở
+   0.145.0 ([quyết định 0201](../wiki/decisions/0201-a-template-says-what-it-decides-and-letting-go-is-the-owners-word.md)): khuôn khai điều nó quyết, cổng đỏ khi một chỗ truyền khác, chỗ khác
+   đi chờ lời chủ repo. Phép kiểm đọc thẳng mã, không có tệp sổ. Còn lại:
+   - **Tờ quyết lần đầu (M8).** Hôm nay lời khai đầu tiên viết tay. Tờ quyết nên hỏi mỗi tuỳ chọn đang khác một câu, có ảnh
+     các chỗ dùng. 33 câu là quá nhiều cho một lần ngồi: gom theo khuôn và theo nhóm tuỳ chọn, và đề nghị sẵn nhóm «màn tự
+     điền» cho thứ rõ là nội dung.
+   - **Khuôn tự giữ giá trị (M6).** `audit` nói tuỳ chọn nào mọi chỗ truyền như nhau, nên bỏ được khỏi các màn.
    - **Trần số dòng.** Các tệp của cổng, của lệnh lên bản và của lệnh áp đều đang ở đúng trần (quyết định 0190): thêm một
      dòng phải trả bằng một dòng.
-   - **Người dựng chưa bị buộc gọi lệnh** trước khi sửa một khuôn. Phép kiểm của lát này là thứ buộc.
 3. **Lát 3, tầm phủ** (M9, mục 30.4): một dòng sổ trỏ tới bài kiểm của repo khai nó phủ những chỗ nào; công cụ nói «6 trên
    7» kèm tên chỗ thiếu; nhánh thêm một chỗ mà bài kiểm không tới thì đỏ.
 4. **Lượt thử chỉ đọc ở onehub-inventory sau mỗi lát.** Đưa bản mới vào repo ấy đi qua vòng nghiệm thu của chính nó.

@@ -1002,6 +1002,13 @@
       "scripts": "80e47bae74428ae3b466044fa83bfa8e9124468c",
       "tool": "e13b6f49b4ec2b8766e534acf9c8039a4d3bd854",
       "note": "The draft of init holds its promise on three more cases (the faults of PR #350, issue #347): it refuses with a named reason when git cannot list the files it ignores, instead of copying them all; a capture of browser traffic (*.har) is a secret; a folder named secrets/ and a file of code named for credentials are the repository's own and are copied. It changes no rule a repository's gate holds."
+    },
+    {
+      "version": "0.145.0",
+      "templates": "a946439df30ac3ef0fe15a4c52cfdf5d95f097ff",
+      "scripts": "a6a7fe028da430a0e5fe01edd3128e96b1b0924d",
+      "tool": "6c331bc3f37af6fce599cae8190c4ae968b8d701",
+      "note": "What a template decides, held at every place that draws it (spec 0038, slice 2; decision 0201; the owner's «Làm gói này» and «Chốt luồng này» of 2026-12-31): a page of a kind of screen may declare khuon.props, the props its template decides (same) and the ones each screen fills (content). The new check template-use, under the row ledger-shapes, is red where a place departs, and the wall owner-calls is red where a branch lets something of such a page go, or gives one place alone a new setting, until the owner keeps that very item (kind:PAGE/FILE, #PROP after it). A file added to ngoai_le is asked on a page that declares, and on no other. A repository whose pages declare nothing stays as green as it was. No file is kept."
     }
   ]
 }

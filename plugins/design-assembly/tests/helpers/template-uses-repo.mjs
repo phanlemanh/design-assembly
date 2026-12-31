@@ -103,3 +103,29 @@ export const FILES = {
     'import { Table } from "@/components/table";\nexport const tried = <Table title="t" rows={[]} resizable />;\n',
   "src/lib/money.ts": "export const money = (n: number) => String(n);\n",
 };
+
+// The page of the kind with what its template decides (spec 0038, slice 2): the lines given go
+// under `khuon`, after the import.
+export const listPage = (block) =>
+  FILES[LIST_PAGE].replace(/^( {2}nhap: .*\n)/m, (line) => `${line}${block}`);
+
+// A list that draws the template once, passing `attributes` besides its title and its rows.
+export const place = (name, attributes = "") =>
+  [
+    'import { Table } from "@/components/table";',
+    "",
+    `export function ${name}({ rows, t, ...rest }) {`,
+    `  return <Table title={t("${name}")} rows={rows}${attributes ? ` ${attributes}` : ""} />;`,
+    "}",
+    "",
+  ].join("\n");
+
+// The repository with what the page declares and what each of the three lists passes.
+export const drawn = ({ block, orders = "", customers = "", returns = "", ...files }) => ({
+  ...FILES,
+  [LIST_PAGE]: listPage(block),
+  [ORDERS]: place("Orders", orders),
+  "src/lists/Customers.tsx": place("Customers", customers),
+  "src/lists/Returns.tsx": place("Returns", returns),
+  ...files,
+});

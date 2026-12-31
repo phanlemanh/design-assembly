@@ -620,6 +620,9 @@
       },
       {
         "kind": "release-notes"
+      },
+      {
+        "kind": "template-use"
       }
     ],
     "target-size": [

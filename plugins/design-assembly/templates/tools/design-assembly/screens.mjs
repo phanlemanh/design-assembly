@@ -6,6 +6,7 @@ import path from "node:path";
 
 import { CORE_STATES, listedScreens, readScreens, REGISTRY, withoutComments } from "./patterns.mjs";
 import { builtScreens, MODES, readScreenLedger, SCREEN_LEDGER } from "./screen-ledger.mjs";
+import { readProps } from "./template-props.mjs";
 import { readSource, sourceProblems, TEMPLATE_SOURCE } from "./template-sources.mjs";
 import { readYaml } from "./yaml.mjs";
 
@@ -31,6 +32,7 @@ export const KEY = {
   // which reads only the frame's name, import and presentation layers, reads the page as before.
   modes: "modes", // [read | edit | draft]: the modes the template opens in
   slots: "slots", // [{ name, place, files }]: the template's named slots and the files that fill them
+  props: "props", // { content, same }: the props each screen fills, and the ones the template decides
   unit: "don_vi", // man (a screen, the default) | phan-tu (a part drawn by every screen of a kind)
 };
 // A page about a part, not a whole screen: the frame, or the record sheet.
@@ -100,8 +102,9 @@ export function readKinds(pages) {
       .filter((item) => !list(item[KEY.part]).length)
       .map((item) => item[KEY.file]);
     // An exception is a departure on purpose: it says why.
+    const why = (item) => (typeof item[KEY.why] === "string" ? item[KEY.why].trim() : "");
     const unexplained = exceptions
-      .filter((item) => typeof item[KEY.why] !== "string" || item[KEY.why].trim() === "")
+      .filter((item) => why(item) === "")
       .map((item) => String(item[KEY.file] ?? "an unnamed file"));
     const frame = data[KEY.frame] && typeof data[KEY.frame] === "object" ? data[KEY.frame] : {};
     return {
@@ -120,11 +123,20 @@ export function readKinds(pages) {
       modes: declared(frame, KEY.modes) ? list(frame[KEY.modes]).map(String) : null,
       slots: declared(frame, KEY.slots) ? list(frame[KEY.slots]).map(readSlot) : null,
       empty: [KEY.modes, KEY.slots].filter((key) => key in frame && !declared(frame, key)),
+      // Null where the page says nothing of its template's props: read as it always was.
+      props: KEY.props in frame ? readProps(frame[KEY.props]) : null,
       kind: typeof data[KEY.kind] === "string" ? data[KEY.kind] : "",
       task: typeof data[KEY.task] === "string" ? data[KEY.task].trim() : "",
       globs,
       left,
       exceptions: exceptions.length,
+      // Each exception on its own: the file, the one part it departs on or null where it leaves the
+      // kind, and why.
+      outside: exceptions.flatMap((item) =>
+        (list(item[KEY.part]).length > 0 ? list(item[KEY.part]).map(String) : [null]).map(
+          (part) => ({ file: String(item[KEY.file] ?? ""), part, why: why(item) }),
+        ),
+      ),
       unexplained,
       reference:
         typeof data[KEY.reference] === "object" ? (data[KEY.reference][KEY.file] ?? "") : "",

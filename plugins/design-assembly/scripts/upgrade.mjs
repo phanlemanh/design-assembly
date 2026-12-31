@@ -61,8 +61,8 @@ import {
   labelsOf,
   parseNotes,
   RELEASE_NOTES,
-  RELEASE_NOTES_CHECK,
 } from "../templates/tools/design-assembly/release-notes.mjs";
+import { SHAPES_CHECKS, SHAPES_CHECKS_RED } from "./shapes-checks.mjs";
 import { isForward, notedSteps, stampVersions, uncoveredSteps } from "./release-parts.mjs";
 import { ICONS_ROW, iconsDecision } from "./icon-use.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
@@ -107,7 +107,7 @@ const ADDED_CHECKS = {
     "when a file of the mark a logo row of the sources ledger pins has another hash, is gone, or leads out of the repository",
   [LOGO_USE_CHECK.kind]:
     "when a page icon the build declares, or an image the app frame imports, is no file of a logo row",
-  [RELEASE_NOTES_CHECK.kind]: `when a branch changes a rule and adds no entry on top of ${RELEASE_NOTES}, or changes an entry already there`,
+  ...SHAPES_CHECKS_RED,
 };
 // How many of the book's words a repository's own words file still lacks are named in the entry.
 const WORDS_SHOWN = 8;
@@ -494,8 +494,8 @@ export async function upgradePlan(root, accept = {}) {
         // What the rows of the sources ledger call for: the pins of the mark and the mark's use,
         // the pin of each icon set (spec 0017). Asked of the one place that says so.
         ...sourceRowChecks(root),
-        // A branch that changes a rule adds an entry to the release notes (spec 0029).
-        RELEASE_NOTES_CHECK,
+        // The release notes a changed rule needs, and what a template decides at every place.
+        ...SHAPES_CHECKS,
       ].filter((added) => !shapes.some((check) => check?.kind === added.kind))
     : [];
   const checksAdded = missing.map((added) => ({ row: "ledger-shapes", kind: added.kind }));

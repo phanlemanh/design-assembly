@@ -70,6 +70,7 @@ import {
 import { readIntakeLedger } from "./intake-ledger.mjs";
 import { notesFacts, RELEASE_NOTES_CHECK, releaseNotesProblem } from "./release-notes.mjs";
 import { FOUNDATION_KEY } from "./template-sources.mjs";
+import { TEMPLATE_USE, TEMPLATE_USE_CHECK, templateUseFacts } from "./template-use.mjs";
 import { SOURCES_FOLDER } from "./sources-ledger.mjs";
 import {
   kindsProblem,
@@ -163,6 +164,7 @@ import {
   sheetProblem,
   taggedTests,
   gateLines,
+  wallNotes,
   wallProblem,
 } from "./owner-calls.mjs";
 import { readWaiting } from "./waiting.mjs";
@@ -208,6 +210,19 @@ function measuredPair(state, check) {
 // wrote before it did keeps hearing a font's fault from the generated block.
 const fontRowHeld = (state) =>
   (state.theme?.checks?.typeface ?? []).some((check) => check.kind === "font-row");
+
+// What the wall reads of the state: the branch, the waiting list and the structure ledger.
+const wallParts = ({ branch = null, waiting, structure = null }) => ({
+  branch,
+  waiting,
+  structure,
+});
+
+// The first three of what a check found wrong, and how many more there are; null for none.
+const firstThree = (problems) =>
+  problems.length === 0
+    ? null
+    : `${problems.slice(0, 3).join("; ")}${problems.length > 3 ? `; and ${problems.length - 3} more` : ""}`;
 
 // One entry per kind of check. `run` returns null when the check passes, else what is wrong.
 // `change` returns the same state altered so that the check must fail.
@@ -547,9 +562,7 @@ const KINDS = {
   "logo-pins": {
     run(state) {
       const problems = (state.logoSources ?? []).flatMap((mark) => mark.drift);
-      if (problems.length === 0) return null;
-      const more = problems.length > 3 ? `; and ${problems.length - 3} more` : "";
-      return `${problems.slice(0, 3).join("; ")}${more}`;
+      return firstThree(problems);
     },
     // A logo row whose one file is no longer the file it was pinned with.
     change(state) {
@@ -572,9 +585,7 @@ const KINDS = {
   [LOGO_USE_CHECK.kind]: {
     run(state) {
       const problems = state.markUse ?? [];
-      if (problems.length === 0) return null;
-      const more = problems.length > 3 ? `; and ${problems.length - 3} more` : "";
-      return `${problems.slice(0, 3).join("; ")}${more}`;
+      return firstThree(problems);
     },
     // A page icon no logo row pins.
     change(state) {
@@ -759,9 +770,8 @@ const KINDS = {
           problems.push(...shapeProblems(kind, text, file));
         }
       }
-      if (problems.length === 0) return null;
-      const more = problems.length > 3 ? `; and ${problems.length - 3} more` : "";
-      return `${problems.slice(0, 3).join("; ")}${more}: see the design-assembly plugin's references/contract.md`;
+      const said = firstThree(problems);
+      return said && `${said}: see the design-assembly plugin's references/contract.md`;
     },
     // The first ledger read says it has a newer shape than this tool knows; where none carries a
     // version yet, the decisions ledger does.
@@ -811,9 +821,7 @@ const KINDS = {
           }
         }
       }
-      if (problems.length === 0) return null;
-      const more = problems.length > 3 ? `; and ${problems.length - 3} more` : "";
-      return `${problems.slice(0, 3).join("; ")}${more}`;
+      return firstThree(problems);
     },
     // An item taken down for a need nobody took in, and a page of the repository that imports it.
     change(state, check) {
@@ -900,9 +908,7 @@ const KINDS = {
           components: choice.components,
         }),
       ];
-      if (problems.length === 0) return null;
-      const more = problems.length > 3 ? `; and ${problems.length - 3} more` : "";
-      return `${problems.slice(0, 3).join("; ")}${more}`;
+      return firstThree(problems);
     },
     notes: (state) => (state.choice?.note ? [state.choice.note] : []),
     // A component this branch adds that no row records, compared with a base that had nothing.
@@ -938,6 +944,8 @@ const KINDS = {
       };
     },
   },
+  // What a page says its template decides holds at every place that draws it (spec 0038).
+  [TEMPLATE_USE_CHECK.kind]: TEMPLATE_USE,
   // The locked answers of the family core the repository pinned (spec 0016, criterion 8): a value
   // the repository holds otherwise, with no exception recorded against the pin, is red, and so is a
   // copy of the core that differs from its hashes. A default never is. Laid only on a repository
@@ -945,9 +953,7 @@ const KINDS = {
   [FAMILY_CORE_CHECK.kind]: {
     run(state) {
       const problems = lockedCoreProblems(state.familyCore, state.ledger ?? []);
-      if (problems.length === 0) return null;
-      const more = problems.length > 3 ? `; and ${problems.length - 3} more` : "";
-      return `${problems.slice(0, 3).join("; ")}${more}`;
+      return firstThree(problems);
     },
     // A core that locks a value the repository holds otherwise.
     change(state) {
@@ -1605,26 +1611,16 @@ const KINDS = {
   },
   // The wall: a new kind of screen, the brand colour, the mark and the icon set are the owner's
   // calls. A branch that adds a page of a kind of screen, changes the root colour line, adds or
-  // changes a mark, or adds an icon set row or makes one name another set, fails until the waiting
-  // list holds the owner's answer that keeps that very item.
+  // changes a mark, adds an icon set row or makes one name another set, or takes something out of a
+  // page of a kind, fails until the waiting list holds the owner's answer that keeps that very item.
   "owner-calls": {
-    run(state) {
-      return wallProblem({
-        branch: state.branch ?? null,
-        waiting: state.waiting,
-        structure: state.structure ?? null,
-      });
-    },
-    notes: (state) => branchNotes(state.branch ?? null),
+    run: (state) => wallProblem(wallParts(state)),
+    notes: (state) => wallNotes(state.branch ?? null),
     // What the wall read, beside the history fetched: the mark the owner chose among candidates.
     done: (state) => [
       ...branchDone(state.branch ?? null),
-      ...choiceLines({ branch: state.branch ?? null, waiting: state.waiting }),
-      ...gateLines({
-        branch: state.branch ?? null,
-        waiting: state.waiting,
-        structure: state.structure ?? null,
-      }),
+      ...choiceLines(wallParts(state)),
+      ...gateLines(wallParts(state)),
     ],
     // The branch adds a page of a kind of screen that nobody asked the owner about.
     change(state) {
@@ -1890,9 +1886,7 @@ export function fragmentsProblem(found, check, copy = null) {
       problems.push(rest !== null && at.test(rest) ? rest.replace(at, `${fragment.file}: `) : line);
     }
   }
-  if (problems.length === 0) return null;
-  const more = problems.length > 3 ? `; and ${problems.length - 3} more` : "";
-  return `${problems.slice(0, 3).join("; ")}${more}`;
+  return firstThree(problems);
 }
 
 // What git says of the files a repository keeps out of it: which it tracks, and which it ignores.
@@ -2018,6 +2012,9 @@ export function readState(root, { fetch = true } = {}) {
   // What this branch adds, read once, for the checks that ask.
   const asking = checks.filter((check) => BRANCH_KINDS.includes(check.kind));
   const pagesOf = asking.find((check) => check.pages)?.pages ?? "design/patterns";
+  const laid = (...kinds) => checks.some((check) => kinds.includes(check.kind));
+  // The places of each template a page declares the props of, for their check and for the wall.
+  const templateUse = laid(TEMPLATE_USE_CHECK.kind, "owner-calls") ? templateUseFacts(root) : null;
   const branch =
     asking.length === 0
       ? null
@@ -2025,6 +2022,7 @@ export function readState(root, { fetch = true } = {}) {
           pages: pagesOf,
           stylesheet,
           ledger: FILES.ledger,
+          templates: templateUse?.templates,
           main: asking.find((check) => check.main)?.main ?? null,
           fetch,
         });
@@ -2045,9 +2043,7 @@ export function readState(root, { fetch = true } = {}) {
     // stylesheet file alone; `base` is the framework's theme, read only when a value points into it.
     ...styles,
     // What loads a typeface, as the adapter of the repository's build reads it.
-    fonts: checks.some((check) => check.kind === "font-loaded")
-      ? readLoads(root, styles.css, stylesheet)
-      : null,
+    fonts: laid("font-loaded") ? readLoads(root, styles.css, stylesheet) : null,
     // The fonts of the sources ledger, each with how its pin differs from the repository today,
     // and how the repository's build writes what loads one.
     fontSources: readFontSources(root),
@@ -2058,7 +2054,7 @@ export function readState(root, { fetch = true } = {}) {
     logoSources: readLogoSources(root),
     // The page icons and the images of the app frame that no logo row pins: read only where the
     // check of the mark's use is laid.
-    markUse: checks.some((check) => check.kind === LOGO_USE_CHECK.kind)
+    markUse: laid(LOGO_USE_CHECK.kind)
       ? markUseProblems(root, buildOf(root), readLogoSources(root))
       : null,
     files: Object.fromEntries(named),
@@ -2093,7 +2089,7 @@ export function readState(root, { fetch = true } = {}) {
     choice: choosing ? readChoice(root, choosing, { fetch }) : null,
     // The release notes and the rules where this branch left the main one: read only where the
     // check of the release notes is laid.
-    releaseNotes: checks.some((check) => check.kind === RELEASE_NOTES_CHECK.kind)
+    releaseNotes: laid(RELEASE_NOTES_CHECK.kind)
       ? notesFacts(root, { main: checks.find((check) => check.main)?.main ?? null, fetch })
       : null,
     // The ledger of screens and the model where this branch left the main one: read only where
@@ -2105,9 +2101,8 @@ export function readState(root, { fetch = true } = {}) {
       : null,
     // The family core the repository pinned, and how it holds each answer: read only where the
     // check of its locked answers is laid.
-    familyCore: checks.some((check) => check.kind === FAMILY_CORE_CHECK.kind)
-      ? familyCoreOf(root, rows)
-      : null,
+    familyCore: laid(FAMILY_CORE_CHECK.kind) ? familyCoreOf(root, rows) : null,
+    templateUse,
     tagged: testsOf ? taggedTests(root, testsOf) : [],
   };
 }

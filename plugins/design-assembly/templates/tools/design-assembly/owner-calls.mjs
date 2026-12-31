@@ -11,7 +11,9 @@
 //                   owner's answer that keeps that very item; for a mark asked with candidates,
 //                   the answer that chooses one of them, and a row that says it is that
 //                   candidate's, or names none for the first. A root colour line the tool solved
-//                   from the owner's answer on the decision ledger passes too (root-colour.mjs)
+//                   from the owner's answer on the decision ledger passes too (root-colour.mjs).
+//                   Red too for what a branch takes out of a page of a kind: a file or a place let
+//                   off, or a prop its template held alike let go (template-use.mjs)
 //
 // What a branch adds is read from git, against where the branch left the main one, with what is
 // not committed yet. A shallow checkout fetches the history it needs from the remote named origin.
@@ -42,6 +44,7 @@ import {
   SCREEN_LEDGER,
 } from "./screen-ledger.mjs";
 import { rootColourFacts } from "./root-colour.mjs";
+import { exceptionsOf } from "./template-use.mjs";
 import { NOT_A_KIND, screenFiles } from "./screens.mjs";
 import { commitQuestions, newQuestions, placeOf, questionLine } from "./questions.mjs";
 import { branchLists, unusedPlugs } from "./plug-pairs.mjs";
@@ -60,6 +63,7 @@ import {
   isFiled,
   logoItem,
   markChoices,
+  mustAsk,
   STAMP,
   UNCONFIRMED,
   WAITING_FOLDER,
@@ -598,31 +602,17 @@ export function fileAtBase(git, base, file) {
 // no decision ledger, and nothing else. `main` names the main branch where it has another name.
 // `history` is how a shallow checkout's history is fetched, as for HISTORY; with `fetch` false
 // nothing is fetched, for a reader that must leave the repository's git folder as it found it.
-export function branchFacts(
-  root,
-  { pages, stylesheet, ledger, main: named = null, history, fetch = true },
-) {
+export function branchFacts(root, { main: named = null, history, fetch = true, ...asked }) {
   const found = branchBase(root, { main: named, fetch, ...(history ? { history } : {}) });
   if (found === null || found.problem) return found;
   // No commit yet: the repository starts here, with the person who answers, and there is nothing
   // before it to compare with.
   if (found.unborn) return unborn(null, null);
-  const { git, base, main, tip, keysTip, fetched } = found;
+  const { git, base, tip, keysTip, fetched } = found;
   const atBase = (file) => fileAtBase(git, base, file);
   const trusted = trustedReader(git, tip, keysTip);
   try {
-    const facts = compare({
-      root,
-      git,
-      base,
-      main,
-      keysTip,
-      trusted,
-      pages,
-      stylesheet,
-      ledger,
-      atBase,
-    });
+    const facts = compare({ ...found, ...asked, root, trusted, atBase });
     return fetched && !facts.problem ? { ...facts, fetched } : facts;
   } catch (error) {
     return { problem: error.message };
@@ -719,7 +709,9 @@ function fetchMain(git, named, { step, rounds }) {
 }
 
 // What the branch adds, once its base is known.
-function compare({ root, git, base, main, keysTip, trusted, pages, stylesheet, ledger, atBase }) {
+function compare(given) {
+  const { root, git, base, main, keysTip, trusted, atBase } = given;
+  const { pages, stylesheet, ledger, templates = {} } = given;
   const read = (file) =>
     existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), "utf8") : null;
 
@@ -817,6 +809,13 @@ function compare({ root, git, base, main, keysTip, trusted, pages, stylesheet, l
   const sourcesChanged = filesChanged(git, base);
   if (!Array.isArray(sourcesChanged)) return sourcesChanged;
 
+  // The pages of kinds this branch changes, as the base and this checkout have them.
+  const touched = new Set([...sourcesChanged, ...gone.map((name) => `${pages}/${name}`)]);
+  const texts = (names, textOf) => {
+    const files = [...names].map((name) => `${pages}/${name}`).filter((file) => touched.has(file));
+    return Object.fromEntries(files.map((file) => [file, textOf(file) ?? ""]));
+  };
+
   // The owner's words this branch adds or changes, each against the channel of answers (spec 0031,
   // mechanism 2), and the questions to the owner it writes outside the waiting list, on a branch
   // that builds a screen or runs the setup (mechanism 5).
@@ -851,6 +850,15 @@ function compare({ root, git, base, main, keysTip, trusted, pages, stylesheet, l
     sources_changed: sourcesChanged,
     pages_added: pagesAdded,
     pages_renamed: pagesRenamed,
+    // What this branch takes out of those pages: asked of the owner, or said (spec 0038, M7).
+    exceptions: exceptionsOf({
+      before: texts(before, atBase),
+      now: texts(now, read),
+      renamed: pagesRenamed,
+      templates,
+      there: (file) => existsSync(path.join(root, file)),
+      was: (file) => atBase(file) !== null,
+    }),
     colour: rootColourFacts({ root, stylesheet, ledger, atBase, answers }),
     judgments,
     marks: {
@@ -1156,12 +1164,10 @@ function screensTouched({ root, git, base }) {
   };
 }
 
-// Which set each icon set row names, by the row's id: the package its pin names, else the folder
-// of the repository its files are kept in. What a branch changes when it takes another icon set:
-// a version, a licence, sizes, or a file drawn into the folder, is the same set. A file that is
-// not JSON, or not an icon set, is no row here.
-function iconSetsNamed(files) {
-  const named = {};
+// What the rows of one kind of the sources ledger say, by the row's id. A file that is not JSON, or
+// of another kind, is no row here.
+function saidByRow(files, kind, said) {
+  const found = {};
   for (const [file, text] of files) {
     let row;
     try {
@@ -1169,55 +1175,36 @@ function iconSetsNamed(files) {
     } catch {
       continue;
     }
-    if (row?.kind !== ICON_SET_KIND) continue;
-    const pack = row.pin?.package;
-    named[path.posix.basename(file, ".json")] =
-      typeof pack === "string" && pack.trim() !== ""
-        ? `package ${pack}`
-        : `folder ${typeof row.folder === "string" ? row.folder : ""}`;
+    if (row?.kind === kind) found[path.posix.basename(file, ".json")] = said(row);
   }
-  return named;
+  return found;
 }
 
-// The files each logo row pins, as one line per file of its hash and path, by the row's id: what a
-// branch changes when it changes the mark. A file that is not JSON, or not a logo, is no row here.
-function markPins(files) {
-  const pins = {};
-  for (const [file, text] of files) {
-    let row;
-    try {
-      row = JSON.parse(text ?? "null");
-    } catch {
-      continue;
-    }
-    if (row?.kind !== LOGO_KIND) continue;
-    const entries = Array.isArray(row.pin?.files) ? row.pin.files : [];
-    pins[path.posix.basename(file, ".json")] = entries
+// Which set each icon set row names: the package its pin names, else the folder of the repository
+// its files are kept in. What a branch changes when it takes another icon set: a version, a licence,
+// sizes, or a file drawn into the folder, is the same set.
+const iconSetsNamed = (files) =>
+  saidByRow(files, ICON_SET_KIND, ({ pin, folder }) =>
+    typeof pin?.package === "string" && pin.package.trim() !== ""
+      ? `package ${pin.package}`
+      : `folder ${typeof folder === "string" ? folder : ""}`,
+  );
+
+// The files each logo row pins, as one line per file of its hash and path: what a branch changes
+// when it changes the mark.
+const markPins = (files) =>
+  saidByRow(files, LOGO_KIND, ({ pin }) =>
+    (Array.isArray(pin?.files) ? pin.files : [])
       .map((entry) => `${entry?.sha256 ?? ""} ${entry?.file ?? ""}`)
       .sort()
-      .join("\n");
-  }
-  return pins;
-}
+      .join("\n"),
+  );
 
-// The candidate each logo row says its package holds (its made.candidate), or null where it names
-// none, by the row's id.
-function markCandidates(files) {
-  const held = {};
-  for (const [file, text] of files) {
-    let row;
-    try {
-      row = JSON.parse(text ?? "null");
-    } catch {
-      continue;
-    }
-    if (row?.kind !== LOGO_KIND) continue;
-    const candidate = row.made?.candidate;
-    held[path.posix.basename(file, ".json")] =
-      typeof candidate === "string" && candidate.trim() !== "" ? candidate : null;
-  }
-  return held;
-}
+// The candidate each logo row says its package holds (its made.candidate), or null for none.
+const markCandidates = (files) =>
+  saidByRow(files, LOGO_KIND, ({ made }) =>
+    typeof made?.candidate === "string" && made.candidate.trim() !== "" ? made.candidate : null,
+  );
 
 // A branch that is where the repository meets the plugin, or a repository with no commit yet:
 // nothing it adds is compared.
@@ -1694,7 +1681,8 @@ export function ownersItems(branch) {
   for (const id of Object.keys(sets.now ?? {}).sort()) {
     if (sets.base?.[id] !== sets.now[id]) items.push(iconSetItem(id));
   }
-  return items;
+  // An exception of a page of a kind, or what goes around one: the owner's word on each.
+  return [...items, ...Object.keys(branch.exceptions?.asked ?? {})];
 }
 
 // The owner's words given at the scope gate of a delivery loop, as structure-record writes them
@@ -1732,14 +1720,14 @@ export function wallProblem({ branch, waiting, structure = null }) {
   if (unread) problems.push(unread);
   if (branch?.problem) {
     problems.push(
-      `what this branch adds cannot be read, so a new kind of screen, a new brand colour, a new mark or a new icon set would pass unseen: ${branch.problem}`,
+      `what this branch adds cannot be read, so a new kind of screen or an exception of one, a new brand colour, a new mark or a new icon set would pass unseen: ${branch.problem}`,
     );
   }
   for (const item of ownersItems(branch)) {
     const [kind, ...rest] = item.split(":");
     // A root colour the tool solved from the owner's answer, all else as the main branch has it.
     if (kind === "source-color" && branch.colour?.owners === true) continue;
-    const what = WHAT[kind](rest.join(":"));
+    const what = branch.exceptions?.asked[item] ?? WHAT[kind](rest.join(":"));
     // An answer this branch writes that came through no answer of the channel is no answer: the
     // question still waits (spec 0031, mechanism 2).
     const asked = (waiting?.rows ?? [])
@@ -1781,7 +1769,7 @@ export function wallProblem({ branch, waiting, structure = null }) {
       );
     } else {
       problems.push(
-        `${item}: ${what} is the owner's call, and the waiting list holds no answer for it: ask with decide --ask --item ${item}, and build on it once the owner keeps it${unread}`,
+        `${item}: ${what} is the owner's call, and the waiting list holds no answer for it: ask with decide --ask ${mustAsk(item) ? `--item ${item}, and build on it once the owner keeps it` : `--hard-to-undo --item '${item}', and go on: the gate stays red until the owner keeps it`}${unread}`,
       );
     }
   }
@@ -1853,6 +1841,13 @@ export function branchNotes(branch) {
       ];
   return born;
 }
+
+// What the wall says without failing: the same, and each prop a branch puts in what a page leaves to
+// its screens, which the gate cannot tell from one the template should decide (spec 0038).
+export const wallNotes = (branch) => [
+  ...branchNotes(branch),
+  ...(branch?.exceptions?.opened ?? []),
+];
 
 // What the checks did to compare: in a shallow checkout, the history they fetched.
 export function branchDone(branch) {
