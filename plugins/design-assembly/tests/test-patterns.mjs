@@ -14,7 +14,6 @@ import { fileURLToPath } from "node:url";
 import { parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
 import {
   channelsProblem,
-  emptyStateProblem,
   screenLinksProblem,
   screenPaths,
   CORE_STATES,
@@ -406,23 +405,6 @@ test("one module may call the toast library; a second one is found, whatever it 
   );
   // A function of the repository's own that happens to be called confirm is not a browser dialog.
   assert.equal(channelsProblem({ "src/lib/ask.ts": "export const ok = confirm(1);\n" }), null);
-});
-
-test("an empty state that dresses a link as a button is found; a button or a plain link is not", () => {
-  const skip = ["src/components/ui/"];
-  const found = emptyStateProblem(
-    {
-      "src/a.tsx":
-        'export const A = () => <Empty><EmptyContent><a href="/" className={buttonVariants({ variant: "outline" })}>{w}</a></EmptyContent></Empty>;\n',
-      "src/b.tsx": "export const B = () => <Empty><Button onClick={add}>{w}</Button></Empty>;\n",
-      "src/c.tsx": 'export const C = () => <Empty><p>{w} <a href="/help">{w}</a></p></Empty>;\n',
-      // Outside an empty state, a link may look like a button (the floor's own pages say so).
-      "src/d.tsx": 'export const D = () => <a href="/x" className={buttonVariants()}>{w}</a>;\n',
-    },
-    skip,
-  );
-  assert.match(found, /src\/a\.tsx: an empty state dresses a link as a button/);
-  assert.doesNotMatch(found, /src\/[bcd]\.tsx/);
 });
 
 test("a screen that links to another screen is found; the frame, and other links, are not", () => {

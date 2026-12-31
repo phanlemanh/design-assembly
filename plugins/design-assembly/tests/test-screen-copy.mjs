@@ -68,7 +68,10 @@ const kindsOf = (dir) =>
   shapeChecks(dir)
     .map((item) => item.kind)
     .filter(
-      (kind) => !["taken-down", "choose-first", "release-notes", "template-use"].includes(kind),
+      (kind) =>
+        !["taken-down", "choose-first", "release-notes", "template-use", "rule-places"].includes(
+          kind,
+        ),
     );
 
 // A repository the guide built, in git, with its ledger of screens split and committed.

@@ -1009,6 +1009,13 @@
       "scripts": "a6a7fe028da430a0e5fe01edd3128e96b1b0924d",
       "tool": "6c331bc3f37af6fce599cae8190c4ae968b8d701",
       "note": "What a template decides, held at every place that draws it (spec 0038, slice 2; decision 0201; the owner's «Làm gói này» and «Chốt luồng này» of 2026-12-31): a page of a kind of screen may declare khuon.props, the props its template decides (same) and the ones each screen fills (content). The new check template-use, under the row ledger-shapes, is red where a place departs, and the wall owner-calls is red where a branch lets something of such a page go, or gives one place alone a new setting, until the owner keeps that very item (kind:PAGE/FILE, #PROP after it). A file added to ngoai_le is asked on a page that declares, and on no other. A repository whose pages declare nothing stays as green as it was. No file is kept."
+    },
+    {
+      "version": "0.146.0",
+      "templates": "323bae10060197b7b479eb6563b997cb17b85eef",
+      "scripts": "0200824ed1027efd70f01c65ac9b75ba2b72accb",
+      "tool": "82bd1ed58b6956b09ad29ee7fc822557cbf2dea0",
+      "note": "A rule lists its places (spec 0038, slice 3; decision 0202; the owner's «Duyệt thứ tự» and «Mở lát 3» of 2026-12-31): a row of the decision ledger may say where its rule applies, applies_to, and the tool says how many of those places the row's check reaches, 6 of 7, with the files it does not. The gate only tells: a place not reached is never red; an applies_to that does not read, an exception with no reason and a debt with no item of work in design/rule-places.json are. A repository whose rows say nothing of their places stays as green as it was, and the rows are written after the upgrade: an older tool reads applies_to as an unknown key. The check empty-state now follows a link dressed as a button through a button that renders it and through the props of the blocks between, so it may be red on an empty state it let through before; an empty state with the page's own h1 is left alone."
     }
   ]
 }

@@ -7,6 +7,7 @@ import {
   RELEASE_NOTES_CHECK,
 } from "../templates/tools/design-assembly/release-notes.mjs";
 import { KEY } from "../templates/tools/design-assembly/screens.mjs";
+import { RULE_PLACES_CHECK, SCOPE_KEY } from "../templates/tools/design-assembly/rule-places.mjs";
 import { TEMPLATE_USE_CHECK } from "../templates/tools/design-assembly/template-use.mjs";
 import { toolPredates } from "./tool-knows.mjs";
 
@@ -26,6 +27,13 @@ const EVERYWHERE = [
     word: "TEMPLATE_USE_CHECK",
     part: "the check of what a template decides",
     red: `when a page of a kind of screen says in ${KEY.frame}.${KEY.props} what its template decides and a place that draws the template departs from it; a page that says nothing is read as before`,
+  },
+  {
+    // The places a rule applies at, and how many of them its check reaches (spec 0038, slice 3).
+    check: RULE_PLACES_CHECK,
+    word: "RULE_PLACES_CHECK",
+    part: "the check of the places of a rule",
+    red: `when a row says in ${SCOPE_KEY} where it applies and what it says does not read, or a place is let off with no reason or owed with no item; a place the check of the row does not reach is said, not red, and a row that says nothing is read as before`,
   },
 ];
 

@@ -33,6 +33,7 @@ import {
   readSources,
   SLIPS_FILE,
 } from "../templates/tools/design-assembly/governance.mjs";
+import { rulePlacesKey } from "../templates/tools/design-assembly/rule-places.mjs";
 import { kindCounts, kindPages } from "../templates/tools/design-assembly/template-uses.mjs";
 import { readBlock } from "../templates/tools/design-assembly/theme.mjs";
 import { libraryTest } from "../templates/tools/design-assembly/components.mjs";
@@ -74,8 +75,7 @@ const VERSION = JSON.parse(
 ).version;
 const TIERS = reference("tiers.json").tiers;
 const STANDARD = reference("standard-decisions.json");
-// What this plugin is known not to hold. A report that does not say where it is blind reads as a
-// stronger report than it is.
+// What this plugin is known not to hold: a report silent about it reads stronger than it is.
 const LIMITS = reference("limits.json").limits;
 
 // Named from the plugin's own folder: installed elsewhere, the plugin has no `plugins/` around it.
@@ -85,16 +85,14 @@ const SKIP_DIRS = new Set(["node_modules", "dist", "coverage", "test-results", "
 // A decision is answered when the ledger has a row for it that is held, claimed or recorded, not
 // refused (spec 0033, M8). What the audit sees without a row is said beside it, and is no answer.
 const ANSWERED = ["held", "claimed", "recorded"];
-// A row whose note says this is an answer nobody made theirs yet (proposed, or read off the
-// repository): the audit names it, the status lists it as waiting; written once, in the tool.
+// The note of an answer nobody made theirs yet: the audit names it, the status lists it as waiting.
 export { UNCONFIRMED };
 // The command that lists each decision's state, and the one that takes a person's answers.
 export const AUDIT = "/design-assembly:audit";
 export const DECIDE = "/design-assembly:decide";
-// The calls only a person can make, each with the layer of the row its answer writes. They are
-// answered on the one sheet of decide, which writes the row (spec 0028, mechanism 3); the product
-// type and the conformance level are easy to change again: the setup chooses and declares them,
-// and nobody is asked (choice 1a).
+// The calls only a person can make, each with the layer of the row its answer writes on the one
+// sheet of decide (spec 0028, mechanism 3). The product type and the conformance level are easy to
+// change again: the setup chooses and declares them, and nobody is asked (choice 1a).
 export const PERSON_CALLS = {
   "source-color": { layer: "foundations" },
 };
@@ -531,6 +529,7 @@ export function audit(root) {
     missing: missingOf(tiers, facts.decisions, tier.next),
     tiers,
     departures: departures(root),
+    ...rulePlacesKey(root, rows),
     slips: slips(root),
     // What the brand assets lack, which no check holds: only where there is something to say.
     ...brandKey(root),
@@ -707,6 +706,7 @@ export function report(result, { all = false } = {}) {
     );
   }
   if (d.template_uses.templates > 0) lines.push(d.template_uses.said);
+  if (result.rule_places) lines.push(result.rule_places.said);
   if (result.slips) {
     lines.push(
       result.slips.count === 0

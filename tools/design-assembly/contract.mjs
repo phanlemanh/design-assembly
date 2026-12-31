@@ -85,8 +85,7 @@ const ATOMIC_LEVELS = ["atom", "molecule", "organism", "template"];
 // second kind is not.
 export const BORN = { floor: "with-the-floor", firstEntry: "with-its-first-entry" };
 
-// The folder of conform records: one file per need, for an item of an outside source taken down
-// and conformed before it is taken in (spec 0015).
+// The conform records: one file per need, for an outside item conformed before use (spec 0015).
 export const CONFORM_FOLDER = "design/conform";
 // The rules an exemption may name for a whole folder of an item rather than one of its files: the
 // formatter's ignore list, the lint configuration, the type check's. Such an exemption names the file
@@ -122,8 +121,9 @@ export const LEDGERS = {
             source: required(text),
             check: { ...text, pattern: `^(test|e2e|tool|${adapterOf("lint").prefix}):` },
             note: text,
-            // Shape 2 (spec 0029): what the rule keeps for the people who use the product.
+            // What the rule keeps for people (shape 2), and the components it applies at (spec 0038).
             serves: text,
+            applies_to: text,
           },
         }),
       ),

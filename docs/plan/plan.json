@@ -1490,9 +1490,9 @@
         },
         {
           "id": "30.4",
-          "state": "todo",
+          "state": "done",
           "what": "Tầm phủ của một dòng claimed: dòng khai applies_to, công cụ nói bài kiểm tới mấy trên mấy tệp trong tầm; nhánh thêm một tệp vào tầm mà bài kiểm không tới thì cổng đỏ (lát 3 của đề bài 0038)",
-          "ref": "wiki/specs/0038-places-that-share-a-template-share-its-decisions.md, M9 và câu 2a, 5a. Chủ repo ngày 2026-12-20: «Duyệt cả năm», đáp năm câu của đề bài 0038. Lát 1 và lát 2 của đề bài ấy đi trước, ngoài kế hoạch."
+          "ref": "wiki/specs/0038-places-that-share-a-template-share-its-decisions.md, M9 và câu 2a, 5a. Chủ repo ngày 2026-12-20: «Duyệt cả năm», đáp năm câu của đề bài 0038. Lát 1 và lát 2 của đề bài ấy đi trước, ngoài kế hoạch. Dựng ngày 2026-12-31 ở plugin 0.146.0, quyết định wiki/decisions/0202-a-rule-lists-its-places-and-the-gate-only-tells.md; chủ repo cùng ngày: «Duyệt thứ tự» và «Mở lát 3». Phần đỏ không bật, theo điều khoản đặt sẵn trong việc này: ở lượt thử, nhiều nhất 23 trên 85 chỗ bài kiểm không tới là trái luật, nên cổng chỉ kể ra. Kèm phép canh màn trống nhận mọi cách viết, đóng dòng gác ngày 2026-12-20 về phép ấy. Bằng chứng: các bài kiểm test-rule-places, test-rule-places-command, test-rule-places-gate và test-empty-state."
         }
       ]
     },
@@ -1915,14 +1915,7 @@
       "on": "2026-12-20",
       "what": "Giá trị đo trong trình duyệt theo chỗ đặt không được so giữa các màn: ở lượt rà onehub-inventory ngày 2026-12-19, nút ở đầu màn cao 28 px ở màn này và 32 px ở màn kia, mà phép so của repo ấy chỉ so trong một màn nên không bao giờ đỏ. Đề bài 0038 so cách các chỗ dùng truyền tuỳ chọn cho một khuôn, không so giá trị đo.",
       "stage": 31,
-      "why_not_now": "Đề bài 0038 chưa duyệt, và phần đo trong trình duyệt cần lát 1 của nó (danh sách chỗ dùng cùng khuôn) để biết so màn nào với màn nào. Mở lại khi lát 2 của đề bài 0038 đã dựng, hay khi một lượt đo thấy lại hai màn cùng kiểu lệch cỡ ở cùng một chỗ đặt.",
-      "group": "screen-layout"
-    },
-    {
-      "on": "2026-12-20",
-      "what": "Phép kiểm màn trống của plugin chỉ nhận một cách viết: nó tìm thẻ liên kết mang kiểu nút bên trong khối màn trống, nên một nút vẽ ra liên kết (ở lượt rà onehub-inventory ngày 2026-12-19, bảng «đã gửi») qua cổng trong khi luật empty-state-actions bị phạm. Cổng xanh mà màn sai.",
-      "stage": 30,
-      "why_not_now": "Thấy ở một lượt rà chỉ đọc, chưa có bài kiểm đỏ nào dựng lại. Cùng loại với mục 30.1 (cổng xanh mà màn sai) nhưng không nằm trong các chỗ đã thấy ở giai đoạn 26 mà mục ấy kể. Mở lại khi mục 30.1 làm tới phép kiểm sau hành động, hay khi chủ repo đưa nó vào mục 30.1.",
+      "why_not_now": "Đứng thứ tư trong thứ tự chủ repo duyệt ngày 2026-12-31 («Duyệt thứ tự»): sau bản 0.145.0, khối dùng chung tự giữ luật ở repo dùng plugin, và lát 3 của đề bài 0038. Mở lại sau lát 3 ấy (plugin 0.146.0, quyết định 0202), bằng một đề bài riêng; lượt thử của lát 3 nói nên làm phép so này kế tiếp, vì phần đỏ của lát 3 chờ nó cho biết chỗ nào thật sự trái luật.",
       "group": "screen-layout"
     },
     {

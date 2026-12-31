@@ -2,6 +2,19 @@
 
 What changed in this repository's design system, newest first.
 
+## 2026-12-31: upgraded to design-assembly 0.146.0
+
+<!-- design-assembly: upgrade 0.145.0 -> 0.146.0 -->
+
+- changed: the tool stamp from 0.145.0 to 0.146.0; the gate gains the check rule-places under the row ledger-shapes
+- why: a row of the decision ledger may say where its rule applies, and the tool then says how many of those places the row's check reaches (spec 0038, slice 3, decision 0202); no row here says so yet, so nothing this repository's gate holds changes today
+- who answered: the owner, «Duyệt thứ tự» and «Mở lát 3», 2026-12-31
+- screens to bring over: none
+- tool files: 7
+- checks added: ledger-shapes: rule-places
+- rows added: none
+- plugin: design-assembly 0.146.0
+
 ## 2026-12-31: upgraded to design-assembly 0.145.0
 
 <!-- design-assembly: upgrade 0.144.1 -> 0.145.0 -->

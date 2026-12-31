@@ -40,7 +40,6 @@ import {
 import { toPx, toRatio, TYPE_STEPS } from "./scale.mjs";
 import {
   channelsProblem,
-  emptyStateProblem,
   errorCopyProblem,
   RECORD_LINE,
   screenLinksProblem,
@@ -71,7 +70,9 @@ import { readIntakeLedger } from "./intake-ledger.mjs";
 import { notesFacts, RELEASE_NOTES_CHECK, releaseNotesProblem } from "./release-notes.mjs";
 import { FOUNDATION_KEY } from "./template-sources.mjs";
 import { TEMPLATE_USE, TEMPLATE_USE_CHECK, templateUseFacts } from "./template-use.mjs";
+import { reachedWords, RULE_PLACES, RULE_PLACES_CHECK, rulePlacesAt } from "./rule-places.mjs";
 import { SOURCES_FOLDER } from "./sources-ledger.mjs";
+import { emptyStateKind } from "./empty-state.mjs";
 import {
   kindsProblem,
   readPages,
@@ -946,6 +947,8 @@ const KINDS = {
   },
   // What a page says its template decides holds at every place that draws it (spec 0038).
   [TEMPLATE_USE_CHECK.kind]: TEMPLATE_USE,
+  // Where a rule says it applies reads; the places its check does not reach are said, never red.
+  [RULE_PLACES_CHECK.kind]: RULE_PLACES,
   // The locked answers of the family core the repository pinned (spec 0016, criterion 8): a value
   // the repository holds otherwise, with no exception recorded against the pin, is red, and so is a
   // copy of the core that differs from its hashes. A default never is. Laid only on a repository
@@ -1384,18 +1387,7 @@ const KINDS = {
     },
   },
   // No empty state dresses a link as a button.
-  "empty-state": {
-    run(state, check) {
-      return emptyStateProblem(state.sources?.[check.sources] ?? {}, liveSkip(state, check));
-    },
-    change(state, check) {
-      const added = path.posix.join(check.sources, "changed-copy.tsx");
-      const source =
-        'export const ChangedCopy = () => <Empty><a href="/" className={buttonVariants()}>{word}</a></Empty>;\n';
-      const files = { ...state.sources?.[check.sources], [added]: source };
-      return { ...state, sources: { ...state.sources, [check.sources]: files } };
-    },
-  },
+  "empty-state": emptyStateKind(liveSkip),
   // No screen links to another screen: moving between them is the frame's.
   "screen-links": {
     run(state, check) {
@@ -2103,6 +2095,7 @@ export function readState(root, { fetch = true } = {}) {
     // check of its locked answers is laid.
     familyCore: laid(FAMILY_CORE_CHECK.kind) ? familyCoreOf(root, rows) : null,
     templateUse,
+    rulePlaces: laid(RULE_PLACES_CHECK.kind) ? rulePlacesAt(root, rows) : null,
     tagged: testsOf ? taggedTests(root, testsOf) : [],
   };
 }
@@ -2182,6 +2175,7 @@ function crossProblems(state, results) {
 // Every row of the ledger with how it is held.
 export function ledgerView(state) {
   const results = runChecks(state);
+  const reached = reachedWords(state.rulePlaces);
   return (state.ledger ?? []).map((row) => {
     const id = String(row.id);
     if (!row.check)
@@ -2192,7 +2186,12 @@ export function ledgerView(state) {
       return { id, kind: row.kind, state: mine?.held ? "held" : "FAILING", ...(by ? { by } : {}) };
     }
     const broken = pointerProblem(state.root, id, row.check, state.gate);
-    return { id, kind: row.kind, state: broken ? "FAILING" : "claimed", by: row.check };
+    return {
+      id,
+      kind: row.kind,
+      state: broken ? "FAILING" : "claimed",
+      by: row.check + reached(id),
+    };
   });
 }
 
