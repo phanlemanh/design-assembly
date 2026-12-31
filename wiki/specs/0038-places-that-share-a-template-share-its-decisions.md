@@ -30,7 +30,7 @@ sources:
 # 0038 Cùng khuôn, cùng cách
 
 Máy viết ngày 2026-12-20, theo lời chủ repo cùng ngày («Đồng ý»). **Đã duyệt ngày 2026-12-20** («Duyệt cả năm»). Lát 1
-đã dựng ở 0.144.0; lát 2 và 3 chưa.
+đã dựng ở 0.144.0; phần báo đỏ của lát 2 (M4, M5, M7) ở 0.145.0; M6, M8 và lát 3 chưa.
 Lát 1 và lát 2 dựng ngoài kế hoạch, như 0035 tới 0037, và làm mục 30.1 chậm hai PR; lát 3 là mục 30.4 của kế hoạch.
 Phần của kit nghiệm thu nằm ở [trang đề nghị](../../docs/proposal-delivery-loop-places-that-share-a-template.md).
 
@@ -190,6 +190,22 @@ Mỗi lát: bài kiểm đỏ trước, rồi mã, `contract.md`, `checks.md`, `
 ([quyết định 0199](../decisions/0199-template-uses-are-read-from-the-source-on-each-call.md)): lệnh kể chỗ dùng (M1, M3),
 dòng đếm ở `audit`, sáu dòng giới hạn (M10). Khác chữ của M2: lát 1 không ghi tệp sổ; lệnh đọc mã mỗi lần hỏi. Tệp sổ và phép
 kiểm lệch (tiêu chí 1 và 9) dời sang lát 2. Số đo ở onehub-inventory: 33 tuỳ chọn truyền khác nhau, không phải khoảng 11.
+
+**Phần báo đỏ của lát 2 đã dựng ngày 2026-12-31, plugin 0.145.0**
+([quyết định 0201](../decisions/0201-a-template-says-what-it-decides-and-letting-go-is-the-owners-word.md)), theo lời chủ repo «Làm gói này»: khai `props` (M4), phép kiểm `template-use` (M5) và
+ngoại lệ qua lời chủ repo (M7). Đạt tiêu chí 3, 4, 5 và phần không thêm chỗ đỏ của tiêu chí 9. Khác chữ của đề bài:
+
+- **Không có tệp sổ** (M2): phép kiểm đọc thẳng mã, nên phần tệp sổ của tiêu chí 1 và 9 không còn đối tượng.
+- **Không có nơi thứ sáu của kênh lời** (M7): lời đáp đứng ở câu hỏi của hàng chờ, một trong năm nơi đã có.
+- **Thêm `value: own`:** tuỳ chọn mọi chỗ phải truyền, mỗi chỗ một giá trị riêng.
+- **Thêm một câu hỏi:** ở trang đã khai, tuỳ chọn mới dưới `content` mà chỉ một trong nhiều chỗ truyền thì phải có lời chủ repo.
+
+Luồng hỏi, chủ repo chốt ngày 2026-12-31 («Chốt luồng này»): phiên thử đưa thiết lập cho mọi chỗ trước; muốn để riêng một chỗ
+thì xếp câu hỏi kèm khuyến nghị và lý do rồi làm tiếp việc khác; câu hỏi là một dòng trên thẻ chủ repo vốn đã ký cho việc ấy;
+nhánh đỏ tới khi có lời giữ, và bị bác thì đỏ tới khi thiết lập có ở mọi chỗ hoặc được gỡ. Cổng giữ lời đáp; việc đưa câu hỏi
+lên thẻ là cách làm ở repo dùng plugin, không phép kiểm nào ở đây giữ.
+
+**Chưa dựng của lát 2:** M6 (tiêu chí 7) và M8 (tiêu chí 6). Lời khai đầu tiên còn viết tay.
 
 ## Test plan
 

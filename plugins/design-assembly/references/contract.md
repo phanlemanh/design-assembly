@@ -722,7 +722,22 @@ template it sits, in the page's own words) and `files` (a glob or a list of glob
 fill it). A page without them is read as before; `page-layouts` reads them where they are, as
 `checks.md` says.
 
-The template's source (spec 0026) is the third key of that part: `source`, a map with `kind`, one
+What the template decides of its own props (spec 0038, slice 2) is another optional key of that
+part: `props`, a map with two lists, each optional. `content` names the props each screen fills,
+which may differ. `same` names the props the template decides, which every place that draws it passes
+alike, or none does: each entry is a name, or a map with `name` and, where they apply, `value` (the
+one word `own`: every place passes the prop, each with a value of its own) and `except` (the places
+let off this prop, each `{ file, why }`, both required). One page speaks for a template: two pages
+that declare `props` for one template are red. The check `template-use` holds it, `checks.md` says
+how; a page without the key is read as before. What a branch lets go of such a page is the owner's
+word: a question of the waiting list under the item `kind:<page>/<file>` (a file of `ngoai_le`),
+`kind:<page>/<file>#<part or prop>` (one part of it, or one entry of `except`), `kind:<page>#<prop>`
+(a prop of `same` let go, or a new one under `content` that one place alone passes) or
+`kind:<page>` (all the page says of its template), which the wall `owner-calls` waits for.
+`decide --ask`, on a repository whose own copy of the tool predates the item, writes nothing and
+names `upgrade` first.
+
+The template's source (spec 0026) is a further key of that part: `source`, a map with `kind`, one
 of `named` (the source the owner named), `running` (the repository's running code), `registry` (a
 registry the repository declares and the owner did not name) and `plugin` (the plugin's owned
 template, the fallback), in the order the foundation walks them, the first present winning; and

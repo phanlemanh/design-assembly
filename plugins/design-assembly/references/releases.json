@@ -1007,7 +1007,8 @@
       "version": "0.145.0",
       "templates": "2271c4cd3ef049f1eb7a98278275b189f1c1ecbd",
       "scripts": "162dbfe18e78ac09e5151221ac183cfd2a63f283",
-      "tool": "ad47e1365f8e62a3f81a89fb2f602c8ccee6e299"
+      "tool": "ad47e1365f8e62a3f81a89fb2f602c8ccee6e299",
+      "note": "What a template decides, held at every place that draws it (spec 0038, slice 2; decision 0201; the owner's «Làm gói này» and «Chốt luồng này» of 2026-12-31): a page of a kind of screen may declare khuon.props, the props its template decides (same) and the ones each screen fills (content). The new check template-use, under the row ledger-shapes, is red where a place departs, and the wall owner-calls is red where a branch lets something of such a page go, or gives one place alone a new setting, until the owner keeps that very item (kind:PAGE/FILE, #PROP after it). A file added to ngoai_le is asked on every repository, one that declares nothing included. A repository whose pages declare nothing and that adds no exception stays as green as it was. No file is kept."
     }
   ]
 }

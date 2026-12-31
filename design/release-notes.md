@@ -6,9 +6,9 @@ What changed in this repository's design system, newest first.
 
 <!-- design-assembly: upgrade 0.144.1 -> 0.145.0 -->
 
-- changed: the tool stamp from 0.144.1 to 0.145.0; the gate gains the check template-use under the row ledger-shapes
+- changed: the tool stamp from 0.144.1 to 0.145.0; the gate gains the check template-use under the row ledger-shapes, and the wall owner-calls holds what a branch lets go of a page of a kind of screen
 - why: a page of a kind of screen may say what its template decides of its own props, and the gate then holds every place that draws the template to it (spec 0038, slice 2, decision 0201); no page here says so yet, so nothing this repository's gate holds changes today
-- who answered: the owner, «Làm gói này», 2026-12-31
+- who answered: the owner, «Làm gói này» and «Chốt luồng này», 2026-12-31
 - screens to bring over: none
 - tool files: 6
 - checks added: ledger-shapes: template-use
