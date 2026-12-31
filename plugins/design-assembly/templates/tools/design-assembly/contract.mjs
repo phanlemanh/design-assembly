@@ -41,6 +41,7 @@ import { parseLedger } from "./ledger.mjs";
 import { ledgerText, readFragments } from "./screen-fragments.mjs";
 import { FRAGMENTS_SHARED, fragmentsFolder, readScreenLedger } from "./screen-ledger.mjs";
 import { frontMatter } from "./screens.mjs";
+import { PROPS_SHAPE } from "./template-props.mjs";
 import {
   MODES,
   SAVE,
@@ -734,24 +735,23 @@ export const LEDGERS = {
   "screen-kinds": {
     folder: "design/patterns",
     question: "how a screen of each kind is built",
-    // From the floor (spec 0026): the plugin's owned frame and templates, where no other source
-    // gives them, are laid with the other ledgers a repository has from birth.
+    // From the floor (spec 0026): the owned frame and templates, laid where no source gives them.
     born: BORN.floor,
     writer: "a person",
-    // The acceptance kit defines the page and has no version for it.
-    version: null,
+    version: null, // the acceptance kit defines the page and has no version for it
     format: "pages",
     // The eight keys the kit requires, and the ones it reads when they are there.
     head: {
       nhom: required(text),
       doi_tuong: required(text),
-      // `modes` and `slots` are the plugin's own machine-read part of the template.
+      // `modes`, `slots` and `props` are the plugin's own machine-read part of the template.
       khuon: required({
         type: "object",
         fields: {
           ten: required(text),
           modes: { type: "array" },
           slots: { type: "array" },
+          props: PROPS_SHAPE,
           // Where the template comes from (spec 0026): one of the four kinds, and what it names.
           source: {
             type: "object",

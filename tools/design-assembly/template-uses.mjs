@@ -105,7 +105,7 @@ export function tagProps(tag) {
 }
 
 // The index just past the type arguments that open at `at` (`<Row>`), or `at` when none open there.
-function pastTypeArguments(text, at) {
+export function pastTypeArguments(text, at) {
   if (text[at] !== "<") return at;
   let depth = 0;
   for (let i = at; i < text.length; i += 1) {
@@ -679,13 +679,18 @@ async function main(args) {
 }
 
 // Runs only when this file is the script. Anything it cannot read ends with 2, never with a trace.
+// Not awaited here: the command loads the gate late, and the gate reads this file, so it would wait
+// for a line that waits for it.
 if (argv[1] && realpathSync(argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  try {
-    process.exitCode = await main(argv.slice(2));
-  } catch (error) {
-    stderr.write(
-      `design-assembly: ${error instanceof Refusal ? error.message : `this repository cannot be read: ${String(error.message).split("\n")[0]}`}\n`,
-    );
-    process.exitCode = 2;
-  }
+  main(argv.slice(2)).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error) => {
+      stderr.write(
+        `design-assembly: ${error instanceof Refusal ? error.message : `this repository cannot be read: ${String(error.message).split("\n")[0]}`}\n`,
+      );
+      process.exitCode = 2;
+    },
+  );
 }

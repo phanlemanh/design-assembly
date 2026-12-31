@@ -537,7 +537,7 @@ test("criterion 6: the rules page teaches the lane of proposals: build the compl
   assert.match(page, /never .*quietly|quietly/);
 });
 
-test("criterion 8: the guide writes what each row it holds serves, from the standard decisions, and lays the check of the release notes", () => {
+test("criterion 8: the guide writes what each row it holds serves, from the standard decisions, and lays the check of the release notes and the one of what a template decides", () => {
   const dir = repository();
   assert.equal(apply(dir).status, 0);
   const standard = JSON.parse(
@@ -552,6 +552,10 @@ test("criterion 8: the guide writes what each row it holds serves, from the stan
   }
   assert.match(text(dir, "design/decisions.yaml"), /^version: 2$/m);
   const theme = JSON.parse(text(dir, "design/theme.json"));
-  assert.ok(theme.checks["ledger-shapes"].some((check) => check.kind === "release-notes"));
+  for (const kind of ["release-notes", "template-use"])
+    assert.ok(
+      theme.checks["ledger-shapes"].some((check) => check.kind === kind),
+      kind,
+    );
   assert.equal(check(dir).status, 0);
 });

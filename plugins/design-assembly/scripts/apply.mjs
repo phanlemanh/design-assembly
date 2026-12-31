@@ -136,7 +136,7 @@ import {
   wordsProblem,
 } from "../templates/tools/design-assembly/patterns.mjs";
 import { mergeLedger, parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
-import { RELEASE_NOTES_CHECK } from "../templates/tools/design-assembly/release-notes.mjs";
+import { SHAPES_CHECKS } from "./shapes-checks.mjs";
 import { FAMILY_CORE_CHECK, readPinnedCore } from "../templates/tools/design-assembly/contract.mjs";
 import { familyQuestion } from "./core-list.mjs";
 import {
@@ -3054,8 +3054,8 @@ export function plan(target, blueprint) {
             ? { intake: ledgerFiles.intake }
             : {}),
         },
-        // A branch that changes a rule adds an entry to the release notes (spec 0029).
-        RELEASE_NOTES_CHECK,
+        // The release notes a changed rule needs, and what a template decides at every place.
+        ...SHAPES_CHECKS,
         // The floating parts of each item of an outside source are opened by a browser test.
         ...floating.checks,
         // A repository of a family: the locked answers of the core it pinned.
