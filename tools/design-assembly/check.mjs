@@ -164,6 +164,7 @@ import {
   sheetProblem,
   taggedTests,
   gateLines,
+  wallNotes,
   wallProblem,
 } from "./owner-calls.mjs";
 import { readWaiting } from "./waiting.mjs";
@@ -209,6 +210,13 @@ function measuredPair(state, check) {
 // wrote before it did keeps hearing a font's fault from the generated block.
 const fontRowHeld = (state) =>
   (state.theme?.checks?.typeface ?? []).some((check) => check.kind === "font-row");
+
+// What the wall reads of the state: the branch, the waiting list and the structure ledger.
+const wallParts = ({ branch = null, waiting, structure = null }) => ({
+  branch,
+  waiting,
+  structure,
+});
 
 // The first three of what a check found wrong, and how many more there are; null for none.
 const firstThree = (problems) =>
@@ -1603,26 +1611,16 @@ const KINDS = {
   },
   // The wall: a new kind of screen, the brand colour, the mark and the icon set are the owner's
   // calls. A branch that adds a page of a kind of screen, changes the root colour line, adds or
-  // changes a mark, or adds an icon set row or makes one name another set, fails until the waiting
-  // list holds the owner's answer that keeps that very item.
+  // changes a mark, adds an icon set row or makes one name another set, or takes something out of a
+  // page of a kind, fails until the waiting list holds the owner's answer that keeps that very item.
   "owner-calls": {
-    run(state) {
-      return wallProblem({
-        branch: state.branch ?? null,
-        waiting: state.waiting,
-        structure: state.structure ?? null,
-      });
-    },
-    notes: (state) => branchNotes(state.branch ?? null),
+    run: (state) => wallProblem(wallParts(state)),
+    notes: (state) => wallNotes(state.branch ?? null),
     // What the wall read, beside the history fetched: the mark the owner chose among candidates.
     done: (state) => [
       ...branchDone(state.branch ?? null),
-      ...choiceLines({ branch: state.branch ?? null, waiting: state.waiting }),
-      ...gateLines({
-        branch: state.branch ?? null,
-        waiting: state.waiting,
-        structure: state.structure ?? null,
-      }),
+      ...choiceLines(wallParts(state)),
+      ...gateLines(wallParts(state)),
     ],
     // The branch adds a page of a kind of screen that nobody asked the owner about.
     change(state) {
@@ -2014,6 +2012,9 @@ export function readState(root, { fetch = true } = {}) {
   // What this branch adds, read once, for the checks that ask.
   const asking = checks.filter((check) => BRANCH_KINDS.includes(check.kind));
   const pagesOf = asking.find((check) => check.pages)?.pages ?? "design/patterns";
+  const laid = (...kinds) => checks.some((check) => kinds.includes(check.kind));
+  // The places of each template a page declares the props of, for their check and for the wall.
+  const templateUse = laid(TEMPLATE_USE_CHECK.kind, "owner-calls") ? templateUseFacts(root) : null;
   const branch =
     asking.length === 0
       ? null
@@ -2021,6 +2022,7 @@ export function readState(root, { fetch = true } = {}) {
           pages: pagesOf,
           stylesheet,
           ledger: FILES.ledger,
+          templates: templateUse?.templates,
           main: asking.find((check) => check.main)?.main ?? null,
           fetch,
         });
@@ -2028,7 +2030,6 @@ export function readState(root, { fetch = true } = {}) {
   const choosing = checks.find((check) => check.kind === "choose-first") ?? null;
   const structuring = checks.find((check) => check.kind === STRUCTURE_FIRST) ?? null;
   const styles = loadStyles(root, stylesheet);
-  const laid = (kind) => checks.some((check) => check.kind === kind);
   return {
     root,
     // The component library's parts, read from its settings now, where it keeps them.
@@ -2101,8 +2102,7 @@ export function readState(root, { fetch = true } = {}) {
     // The family core the repository pinned, and how it holds each answer: read only where the
     // check of its locked answers is laid.
     familyCore: laid(FAMILY_CORE_CHECK.kind) ? familyCoreOf(root, rows) : null,
-    // The places of each template a page declares the props of: no source is read where none does.
-    templateUse: laid(TEMPLATE_USE_CHECK.kind) ? templateUseFacts(root) : null,
+    templateUse,
     tagged: testsOf ? taggedTests(root, testsOf) : [],
   };
 }

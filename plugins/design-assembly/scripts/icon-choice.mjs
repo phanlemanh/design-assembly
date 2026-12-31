@@ -8,7 +8,7 @@
 // its row.
 import { iconSetItem } from "../templates/tools/design-assembly/waiting.mjs";
 import { Refusal } from "./command.mjs";
-import { iconItemPredates } from "./decide.mjs";
+import { itemPredates } from "./decide.mjs";
 import { askAll } from "./queue.mjs";
 
 // Why the set is recommended, in the words of the question: the set the code already imports, or
@@ -54,7 +54,7 @@ function questionOf({ row, file, from, reason, on, who }) {
 // answered in other words, and where the repository's copy of the tool predates the item.
 export function ownersChoice(root, { row, file, from, reason, on, who }) {
   const item = iconSetItem(row.id);
-  const predates = iconItemPredates(root);
+  const predates = itemPredates(root, item);
   if (predates) throw new Refusal(`${predates}, then run this again. Nothing was written`);
   const { files, queued, list } = askAll(root, [questionOf({ row, file, from, reason, on, who })], {
     on,

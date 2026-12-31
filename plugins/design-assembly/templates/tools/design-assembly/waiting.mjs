@@ -11,6 +11,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { choiceMarksProblem, CHOICE_VERDICTS, repeatsProblem } from "./judged-list.mjs";
+import { KIND_ITEM } from "./template-props.mjs";
 
 export { CHOICE_VERDICTS };
 
@@ -295,11 +296,11 @@ const SHARED = new RegExp(
 );
 
 // What a builder asks before it builds (spec 0024): only what is hard to undo, by this closed list
-// of items, each named by how its item starts, or what two decided sources say two ways. Where a
-// thing is done, a new kind of screen, the root colour, the mark and the icon set; and a change to
-// the data model where it changes or drops what the main branch has, which only a command that
-// reads the main branch can tell.
-export const HARD_TO_UNDO = ["screens:layout:", "pattern:", "source-color:", "logo:", "icon-set:"];
+// of items, each named by how its item starts: where a thing is done, a new kind of screen, the root
+// colour, the mark, the icon set and what a page of a kind lets go; a change or a drop of what the
+// main branch's data model has, which only a command can tell; or what two decided sources say twice.
+const HARD = "screens:layout: pattern: source-color: logo: icon-set: kind:";
+export const HARD_TO_UNDO = HARD.split(" ");
 export const MODEL_CHANGES = "screens:model-changes:";
 // The layout slot of one screen, as a tool older than the shared layout item names it, is the same
 // layer of the structure, and as hard to undo.
@@ -378,19 +379,17 @@ export const HOLD_KEYS = [
 // The items a question can name, each written `kind:which`. A row of the decision ledger, a page of
 // a kind of screen (its file name, without .md), the root colour line (its value, as written), a
 // need a block is taken in for (its key), what a ledger lists as made before it (the ledger's
-// name), the block of a need that is retired or merged (the need's key), or one slot of the brief
-// of one screen (the screen's id in the ledger of screens, a colon, the slot's id), or the mark of
-// the product (the id of its logo row in the sources ledger), or the icon set the product takes
-// (the id of its icon set row there), or a value the repository holds against an outside source
-// (a key the bridge in compares, a colon, the value as its question says it): a hold, which the
-// owner makes by keeping it, and which the bridge then never asks about again for any source.
-// Pattern, colour, mark and icon set are the owner's calls: an
-// agent that asks one does not go on. One slot asked for every
-// screen it concerns is written `screens:principles`, `screens:model-changes:NAMES`, or
-// `screens:layout:PAIRS` (each pair `Entity.task`). A slot of a
-// screen is not:
-// nothing a branch changes tells the gate that a screen was built on an open slot, so the gate
-// could not hold the stop; the agent goes on with its recommendation, as for any question.
+// name), the block of a need that is retired or merged (the need's key), one slot of the brief of
+// one screen (the screen's id in the ledger of screens, a colon, the slot's id), the mark of the
+// product (the id of its logo row in the sources ledger), the icon set the product takes (the id of
+// its icon set row there), or a value the repository holds against an outside source (a key the
+// bridge in compares, a colon, the value as its question says it): a hold, which the owner makes by
+// keeping it, and which the bridge then never asks about again for any source.
+// Pattern, colour, mark and icon set are the owner's calls: an agent that asks one does not go on.
+// What a page of a kind lets go (template-props.mjs) is the owner's too, held by the same wall, and
+// the agent goes on meanwhile. One slot for every screen it concerns is `screens:principles`,
+// `screens:model-changes:NAMES` or `screens:layout:PAIRS` (each pair `Entity.task`). A slot stops
+// nobody: nothing a branch changes tells the gate that a screen was built on an open one.
 export const ITEMS = {
   decision: { which: /^[a-z0-9][a-z0-9-]*$/, owners: false },
   pattern: { which: /^[a-z0-9][a-z0-9._-]*$/i, owners: true },
@@ -400,6 +399,7 @@ export const ITEMS = {
   // A new icon set row, or a row that names another set (spec 0017 as amended): the owner chooses
   // which icon set the product takes.
   "icon-set": { which: /^[a-z0-9]+(-[a-z0-9]+)*$/, owners: true },
+  kind: { which: KIND_ITEM, owners: false },
   need: { which: /^[a-z0-9]+(-[a-z0-9]+)*$/, owners: false },
   before: { which: /^[a-z0-9]+(-[a-z0-9]+)*$/, owners: false },
   block: { which: /^[a-z0-9]+(-[a-z0-9]+)*$/, owners: false },

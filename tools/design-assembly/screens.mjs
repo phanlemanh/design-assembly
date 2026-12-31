@@ -102,8 +102,9 @@ export function readKinds(pages) {
       .filter((item) => !list(item[KEY.part]).length)
       .map((item) => item[KEY.file]);
     // An exception is a departure on purpose: it says why.
+    const why = (item) => (typeof item[KEY.why] === "string" ? item[KEY.why].trim() : "");
     const unexplained = exceptions
-      .filter((item) => typeof item[KEY.why] !== "string" || item[KEY.why].trim() === "")
+      .filter((item) => why(item) === "")
       .map((item) => String(item[KEY.file] ?? "an unnamed file"));
     const frame = data[KEY.frame] && typeof data[KEY.frame] === "object" ? data[KEY.frame] : {};
     return {
@@ -129,6 +130,13 @@ export function readKinds(pages) {
       globs,
       left,
       exceptions: exceptions.length,
+      // Each exception on its own: the file, the one part it departs on or null where it leaves the
+      // kind, and why.
+      outside: exceptions.flatMap((item) =>
+        (list(item[KEY.part]).length > 0 ? list(item[KEY.part]).map(String) : [null]).map(
+          (part) => ({ file: String(item[KEY.file] ?? ""), part, why: why(item) }),
+        ),
+      ),
       unexplained,
       reference:
         typeof data[KEY.reference] === "object" ? (data[KEY.reference][KEY.file] ?? "") : "",

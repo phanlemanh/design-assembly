@@ -308,10 +308,11 @@ each thing chosen alone:
 
 - The closed list of items: `screens:layout:*` or `screens:layout:PAIRS` (where a thing is done:
   surface, mode, template, slots, what follows a save, how it saves, the way in), `pattern:NAME`,
-  `source-color:VALUE`, `logo:ID`, `icon-set:ID`, and `screens:model-changes:NAMES` where the
-  branch changes or drops what the data model of the main branch has. Adding to the data model is
-  declared, not asked. And `decision:primary-action`, `decision:action-not-allowed` for the rules
-  every screen follows, where the repository writes none (below).
+  `source-color:VALUE`, `logo:ID`, `icon-set:ID`, `kind:…` where a page of a kind of screen lets
+  something go (below), and `screens:model-changes:NAMES` where the branch changes or drops what
+  the data model of the main branch has. Adding to the data model is declared, not asked. And
+  `decision:primary-action`, `decision:action-not-allowed` for the rules every screen follows,
+  where the repository writes none (below).
 - `--easy-to-undo`, `--hard-to-undo` with no `--item`, and an item off the list are refused, with
   the `--chosen` call to use instead. Do not build the part a question of this list is about until
   the owner answers.
@@ -345,6 +346,14 @@ More flags of `--ask`:
   itself when it writes the row of a set the owner has not kept, so ask it by hand only before
   the row is written. Never ask a licence: an outside package's licence is read from the package
   (or «không nêu»), and a mark of the repository is licensed by rule (spec 0028).
+- `--item 'kind:PAGE/FILE'` for a file a page of a kind of screen leaves out (`ngoai_le`), with
+  `#PART` after it where the file departs on one part only; `--item 'kind:PAGE/FILE#PROP'` for a
+  place let off a prop the template decides (`except`, under `khuon.props.same`);
+  `--item 'kind:PAGE#PROP'` for a prop the page held the same at every place and lets go; and
+  `--item 'kind:PAGE'` where all the page says of its template is taken away. PAGE is the page's
+  file name without `.md`. Bring the place back into line first; ask only where it must differ,
+  with the reason in `--because`. The agent goes on with the rest, and the gate stays red on the
+  branch until the owner keeps that very item: it names each item as it is to be asked.
 - `--item hold:KEY:VALUE` when the owner keeps a value of the repository against an outside source
   (KEY is one bring-in compares: `source-color`, `dark-source-color`, `type-scale`, `type-ratio`,
   `corner-radius`, `text-font`, `heading-font`; VALUE as bring-in's question says it). Kept, it

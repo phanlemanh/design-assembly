@@ -3,8 +3,9 @@
 // passes alike, or none does, each a name, or { name, value, except: [{ file, why }] }: `value: own`
 // where every place passes it with a value of its own, and `except` with the places let off it.
 //
-// The keys, the one shape the contract reads a page with, and the reading. This file imports nothing:
-// the contract and the reader of pages, which import each other, both take the shape from here.
+// The keys, the one shape the contract reads a page with, the reading, and the item a question names
+// an exception of a page by. This file imports nothing: the contract and the reader of pages, which
+// import each other, both take the shape from here.
 export const PROPS_KEY = {
   content: "content",
   same: "same",
@@ -64,3 +65,11 @@ export function readProps(value) {
     })),
   };
 }
+
+// The item of the waiting list for what a page of a kind lets go, which only the owner gives: the
+// page's name, then the file that leaves the kind, or that departs on one part or one prop; or the
+// prop the page held as the same and lets go; or the page alone, whose words of its template go.
+//   kind:PAGE/FILE   kind:PAGE/FILE#PART   kind:PAGE#PROP   kind:PAGE
+export const KIND_ITEM = /^[^\s:,/\\#]+(?:\/[^\s/#](?:[^#]*[^\s#])?)?(?:#\S(?:.*\S)?)?$/;
+export const kindItem = (page, file = null, part = null) =>
+  `kind:${page}${file === null ? "" : `/${file}`}${part === null ? "" : `#${part}`}`;

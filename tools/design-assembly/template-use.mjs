@@ -22,13 +22,15 @@
 // turns nothing red.
 //
 // The places and what each passes are read from the source as template-uses.mjs reads them; nothing
-// is kept in a file.
+// is kept in a file. A page lets nothing go but by the owner: `exceptionsOf` says what a branch takes
+// out of what the pages of kinds hold, and the wall (owner-calls.mjs) holds each until the owner
+// keeps it.
 import path from "node:path";
 
 import { closing } from "./components.mjs";
 import { readSources } from "./governance.mjs";
 import { KEY, readKinds, readPages } from "./screens.mjs";
-import { OWN_VALUE, PROPS_KEY } from "./template-props.mjs";
+import { kindItem, OWN_VALUE, PROPS_KEY } from "./template-props.mjs";
 import { aliasesAt, pastTypeArguments, readingFrom, usesOf } from "./template-uses.mjs";
 
 // The check, as the ledger-shapes row holds it wherever the row is written.
@@ -38,8 +40,9 @@ const PROPS = `${KEY.frame}.${KEY.props}`;
 const SAME = `${PROPS}.${PROPS_KEY.same}`;
 const CONTENT = `${PROPS}.${PROPS_KEY.content}`;
 // What the check knows of the pages that declare: what is red, whether a place is among it, what is
-// said without failing, and the counts. This one, where no page declares anything.
-const nothing = () => ({ problems: [], departs: false, notes: [], done: [] });
+// said without failing, the counts, and the template of each page with its places and its own code.
+// This one, where no page declares anything.
+const nothing = () => ({ problems: [], departs: false, notes: [], done: [], templates: {} });
 // How many faults one line of the gate says, and how many places one fault names.
 const SHOWN = 3;
 
@@ -173,6 +176,9 @@ function tellsItsProps(template, code) {
   return end !== -1 && !first.slice(0, end).includes("...");
 }
 
+// Whether a name stands nowhere in the template's own file.
+const unwritten = (name, code) => !new RegExp(`(?<![\\w$-])${escaped(name)}(?![\\w$-])`).test(code);
+
 // What is wrong with what one page declares, whatever the places pass.
 function faultsOf({ page, props, template, uses, code }) {
   const found = [];
@@ -207,11 +213,8 @@ function faultsOf({ page, props, template, uses, code }) {
     }
   }
   // A name no place passes is only a mistake where the template's own file shows it takes none such.
-  const unused = [...props.content, ...same].filter(
-    (name) => name && !uses.some((use) => name in use.props),
-  );
-  const absent = unused.filter(
-    (name) => !new RegExp(`(?<![\\w$-])${escaped(name)}(?![\\w$-])`).test(code),
+  const absent = [...props.content, ...same].filter(
+    (name) => name && !uses.some((use) => name in use.props) && unwritten(name, code),
   );
   const told = absent.length > 0 && tellsItsProps(template, code);
   if (told) found.push(...absent.map((name) => `${page}: ${template} takes no ${name}`));
@@ -301,13 +304,9 @@ export function factsFrom({ pages, sources, aliases }) {
         `${page} declares ${PROPS} for ${template.name}, and no file of the source that declares ${template.name} was found: write ${KEY.frame}.${KEY.frameImport} as the screens import it`,
       );
     } else {
-      const one = judged({
-        page,
-        template: template.name,
-        props,
-        uses: template.uses,
-        code: read.code[template.file],
-      });
+      const code = read.code[template.file];
+      const one = judged({ page, template: template.name, props, uses: template.uses, code });
+      found.templates[page] = { name: template.name, uses: template.uses, code };
       for (const key of ["problems", "notes", "done"]) found[key].push(...one[key]);
       found.departs ||= one.departs;
     }
@@ -329,7 +328,7 @@ export function templateUseProblem(facts) {
   if (problems.length === 0) return null;
   const more = problems.length > SHOWN ? `; and ${problems.length - SHOWN} more` : "";
   const way = facts.departs
-    ? ` What ${SAME} names is passed alike at every place, or at none: change the places left.`
+    ? ` What ${SAME} names is passed alike at every place, or at none: change the places left. A place that must differ goes under ${PROPS_KEY.except} of that prop with its reason, and the owner is asked: decide --ask --hard-to-undo --item '${kindItem("PAGE", "FILE", "PROP")}'.`
     : "";
   return `${problems.slice(0, SHOWN).join("; ")}${more}.${way} node tools/design-assembly/template-uses.mjs lists every place`;
 }
@@ -341,6 +340,121 @@ export const templateUseNotes = (facts) => facts?.notes ?? [];
 // What the check read on its way, one line for each template a page speaks for: how much of it is
 // held at every place, and how much is left to each screen.
 export const templateUseDone = (facts) => facts?.done ?? [];
+
+// The exceptions of `now` that `before` lacks, each { file, part, why }: a part where the whole file
+// was out already is narrower, and is none. One whose file was only moved (the same part and words,
+// the old file gone, the new file new) is the old one, and an old one is moved to one file.
+function broughtIn(before, now, { there, was }) {
+  const gone = before.filter((one) => !there(one.file));
+  return now
+    .filter((one) => one.file !== "")
+    .filter(
+      (one) =>
+        !before.some(
+          (old) => old.file === one.file && (old.part === one.part || old.part === null),
+        ),
+    )
+    .filter((one) => {
+      const at = was(one.file)
+        ? -1
+        : gone.findIndex((old) => old.part === one.part && old.why === one.why);
+      if (at !== -1) gone.splice(at, 1);
+      return at === -1;
+    });
+}
+
+// What a page leaves out of its kind, and the places it lets off a prop its template decides.
+const outsideOf = (kind) => (kind?.outside ?? []).map((one) => ({ ...one, file: plain(one.file) }));
+const letOffOf = (kind) =>
+  (kind?.props?.same ?? []).flatMap(({ name, except }) =>
+    except.map(({ file, why }) => ({ file: plain(file), part: name, why })),
+  );
+const says = (kind) =>
+  Boolean(kind?.props) && kind.props.content.length + kind.props.same.length > 0;
+
+// What a branch takes out of what the pages of kinds hold (spec 0038, M7): `asked`, the words of each
+// item only the owner lets go, by the item; `opened`, what is said and not asked. An exception the
+// branch adds is asked, and so is what goes around one: a prop held as the same and let go, and the
+// words of a template taken away, with their page or without it.
+//
+// `before` and `now` hold the pages the branch changed, by path, as its base and this checkout have
+// them; `renamed`, the pages renamed, { from, to } by name; `templates`, what the check read of each
+// page's template; `there` and `was`, whether a file is in this checkout, and was in the base.
+export function exceptionsOf({ before, now, renamed = [], templates = {}, there, was }) {
+  const named = (pages) => new Map(readKinds(pages).map((kind) => [kind.name, kind]));
+  const [then, today] = [named(before), named(now)];
+  const found = { asked: {}, opened: [] };
+  const ask = (words, ...item) => {
+    found.asked[kindItem(...item)] ??= words;
+  };
+  const silenced = (name, old) =>
+    ask(`taking away what ${old.file} says ${old.template.name} decides (${PROPS})`, name);
+  for (const [name, kind] of today) {
+    const from = renamed.find((pair) => pair.to === name)?.from ?? name;
+    const old = then.get(from) ?? null;
+    then.delete(from);
+    const template = kind.template.name;
+    for (const { file, part } of broughtIn(outsideOf(old), outsideOf(kind), { there, was })) {
+      const on = part === null ? "" : ` on ${part}`;
+      ask(
+        `${file} ${part === null ? "leaving" : "departing from"} the kind ${name}${on}`,
+        name,
+        file,
+        part,
+      );
+    }
+    for (const { file, part } of broughtIn(letOffOf(old), letOffOf(kind), { there, was }))
+      ask(
+        `${file} passing ${part} to ${template} otherwise than its other places`,
+        name,
+        file,
+        part,
+      );
+    if (!says(old)) continue;
+    if (!says(kind)) {
+      silenced(name, old);
+      continue;
+    }
+    const known = templates[kind.file] ?? null;
+    const same = new Map(kind.props.same.map((prop) => [prop.name, prop]));
+    for (const prop of old.props.same.filter((one) => one.name)) {
+      const next = same.get(prop.name);
+      const own = next?.value === OWN_VALUE && prop.value !== OWN_VALUE;
+      if (next && !own) continue;
+      const content = kind.props.content.includes(prop.name);
+      // A prop the template surely takes no more holds nothing: the page had to drop its name.
+      const taken =
+        old.template.name !== template ||
+        !known ||
+        !unwritten(prop.name, known.code) ||
+        !tellsItsProps(template, known.code);
+      if (!next && !content && !taken) continue;
+      const how = own
+        ? "now given a value of each place's own"
+        : content
+          ? "now left to each screen"
+          : "now named nowhere";
+      ask(
+        `${prop.name}, which ${old.file} held the same at every place of ${old.template.name}, ${how},`,
+        name,
+        null,
+        prop.name,
+      );
+    }
+    // Where the places could not be read the page is red already: there is no count to give.
+    const had = new Set([...old.props.content, ...old.props.same.map((prop) => prop.name)]);
+    const opened = new Set(kind.props.content.filter((one) => one && !had.has(one)));
+    for (const prop of known ? opened : []) {
+      const at = known.uses.filter((use) => prop in use.props);
+      found.opened.push(
+        `${kind.file}, ${template}: this branch puts ${prop} under ${CONTENT}, passed at ${at.length} of ${known.uses.length} places; the gate cannot tell a prop each screen fills from one its template should decide`,
+      );
+    }
+  }
+  // What is left in `then` went with its page.
+  for (const [name, old] of then) if (says(old)) silenced(name, old);
+  return found;
+}
 
 // A page that declares one prop its two places do not pass alike, for the gate to see the check fail
 // on every repository, one that declares nothing included.

@@ -1253,7 +1253,10 @@ const USAGE = `usage: node decide.mjs [--target DIR] [--only ID[,ID]] [--answers
              outside sources, KEY one bring-in compares, such as dark-source-color; once kept,
              bring-in asks about that value no more). A new kind of screen, the brand colour,
              the mark and the icon set are the owner's calls: the agent stops, and the gate
-             stays red until the owner keeps it.
+             stays red until the owner keeps it. kind:PAGE/FILE, with #PART or #PROP after it
+             (a file, or one place, a page of a kind of screen lets off), kind:PAGE#PROP (a prop
+             the page held the same at every place, and lets go) and kind:PAGE (all of them):
+             the gate stays red the same way, and the agent goes on with the rest.
   --candidate With --item logo:ID, a mark the owner chooses from, by its name; once per mark, the
              recommended one first. Keeping takes the first; the owner answers with the name of
              another to choose it, and the gate reads either as the owner's choice.
@@ -1334,6 +1337,9 @@ const slug = (words) =>
 // from its words, two agents that ask two questions on two branches write two files.
 export function askedIdOf({ question, item, id }) {
   if (id !== undefined) return id;
+  // An exception of a page of a kind names a file: its folders would fill the id, and two files of
+  // one name would share it.
+  if (item?.startsWith("kind:")) return `${slug(item.replace(/\/.*\//, "/"))}-${hash(item)}`;
   if (item !== undefined) return slug(item) || `q-${hash(item)}`;
   return `q-${hash(question.normalize("NFC").trim())}`;
 }
@@ -1489,16 +1495,23 @@ function strangerScreen(root, item) {
     : `${id} is not a screen of the ledger of screens; it has: ${screens.join(", ")}. No sheet would read a question about it`;
 }
 
-// Why a question about the icon set the product takes is not asked here, or null: the repository's
-// copy of the tool, the one its gate reads the waiting list with, predates the item, and would
-// read the question as broken. A command that asks one for the builder looks here first.
-export const iconItemPredates = (root) =>
-  toolPredates(root, {
-    file: "waiting.mjs",
-    word: "iconSetItem",
-    part: "the item icon-set:<id> of the waiting list",
-    what: "question",
-  });
+// The items a later tool added, by how each starts: the word of waiting.mjs each is read by, and
+// its name.
+const LATER_ITEMS = [
+  ["logo:", "logoItem", "logo:<id>"],
+  ["icon-set:", "iconSetItem", "icon-set:<id>"],
+  ["kind:", "KIND_ITEM", "kind:<page>/<file>"],
+  [REPOSITORY_LAYOUT, "REPOSITORY_LAYOUT", REPOSITORY_LAYOUT],
+];
+
+// Why a question about `item` is not asked here, or null: the repository's copy of the tool, the one
+// its gate reads the waiting list with, predates the item, and would read the question as broken. A
+// command that asks one for the builder looks here first.
+export function itemPredates(root, item) {
+  const [, word, name] = LATER_ITEMS.find(([start]) => item?.startsWith(start)) ?? [];
+  const part = `the item ${name} of the waiting list`;
+  return word ? toolPredates(root, { file: "waiting.mjs", word, part, what: "question" }) : null;
+}
 
 // A question an agent asks, as one new file of the waiting list, made in memory: its file, what
 // the file holds, the list once it is in, and the sheet after. Refused, and nothing written, when
@@ -1522,22 +1535,8 @@ export function askOf(root, state, ask) {
   if (ask.item !== undefined && itemProblem(ask.item)) {
     throw refused(`--item: ${itemProblem(ask.item)}`);
   }
-  // A question about the mark, on a repository whose gate reads the waiting list with a copy of the
-  // tool that predates the item: the gate would read the question as broken.
-  if (String(ask.item ?? "").startsWith("logo:")) {
-    const predates = toolPredates(root, {
-      file: "waiting.mjs",
-      word: "logoItem",
-      part: "the item logo:<id> of the waiting list",
-      what: "question",
-    });
-    if (predates) throw refused(`${predates}, then ask again`);
-  }
-  // The same for a question about the icon set the product takes.
-  if (String(ask.item ?? "").startsWith("icon-set:")) {
-    const predates = iconItemPredates(root);
-    if (predates) throw refused(`${predates}, then ask again`);
-  }
+  const older = itemPredates(root, ask.item);
+  if (older) throw refused(`${older}, then ask again`);
   // The candidates of a mark: the gate reads which one the owner chose only from a copy of the tool
   // that knows it, and an older one stays red for any but the first.
   if (ask.candidates !== undefined) {
@@ -1559,15 +1558,7 @@ export function askOf(root, state, ask) {
   }
   // The layout decided once for the repository: a question about it, waiting or answered, holds the
   // layout of every pair, so no pair's own layout question is asked beside it (spec 0023).
-  if (ask.item === REPOSITORY_LAYOUT) {
-    const predates = toolPredates(root, {
-      file: "waiting.mjs",
-      word: "REPOSITORY_LAYOUT",
-      part: `the item ${REPOSITORY_LAYOUT} of the waiting list`,
-      what: "question",
-    });
-    if (predates) throw refused(`${predates}, then ask again`);
-  } else if (sharedNames(ask.item, "layout") !== null) {
+  if (ask.item !== REPOSITORY_LAYOUT && sharedNames(ask.item, "layout") !== null) {
     const newer = replacedBy(state.list?.rows ?? []);
     const holding = (state.list?.rows ?? []).find(
       (row) => row.item === REPOSITORY_LAYOUT && (row.answer || !newer.has(row.id)),
