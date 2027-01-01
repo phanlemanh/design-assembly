@@ -6,8 +6,8 @@
 // A place is where a thing stands, told by the machine: the kind of surface (page, record, layer),
 // the nearest named block around it (`data-slot`, or the region of the page where nothing nearer
 // has a name) and the kind of element, `page/page-header/button`. Places are compared at one width
-// at a time. A block that never holds more than the one element is a wrapper, not a place, and the
-// block around it names the place instead.
+// at a time. A block that is never the nearest one to hold two things is a wrapper, not a place,
+// and the block around it names the place instead.
 //
 // A screen that is meant to differ at a place, and one that owes the change, stand in
 // design/rule-places.json beside the places of the rules, each written by whoever builds:
@@ -112,29 +112,33 @@ const close = (a, b) =>
 const has = (values, value) => values.some((one) => close(one, value));
 const alike = (a, b) => a.every((one) => has(b, one)) && b.every((one) => has(a, one));
 
-// The names of blocks that never hold more than the one element measured in them.
-function wrappersOf(readings) {
-  const names = new Map();
+// The blocks that name a place: each is, for something measured on some screen, the nearest block
+// that holds more than that one thing. Every other is a wrapper, also where one is put around a
+// whole group: what stands in the group has the group nearer.
+function blocksOf(readings) {
+  const names = new Set();
   for (const { parts } of readings)
-    for (const { chain } of parts)
-      for (const { name, alone } of chain) names.set(name, (names.get(name) ?? true) && alone);
-  return new Set([...names].filter(([, alone]) => alone).map(([name]) => name));
+    for (const { chain } of parts) {
+      const nearest = chain.find((block) => !block.alone);
+      if (nearest) names.add(nearest.name);
+    }
+  return names;
 }
-const placeOf = (part, wrappers) =>
+const placeOf = (part, blocks) =>
   [
     part.surface,
-    part.chain.find((block) => !wrappers.has(block.name))?.name ?? part.region,
+    part.chain.find((block) => blocks.has(block.name))?.name ?? part.region,
     part.kind,
   ].join("/");
 
 // Every value measured at each place: by place, width, address and measure.
 function gather(readings) {
-  const wrappers = wrappersOf(readings);
+  const blocks = blocksOf(readings);
   const places = new Map();
   const under = (map, key, make) => map.get(key) ?? map.set(key, make()).get(key);
   for (const { address, width, parts } of readings)
     for (const part of parts) {
-      const widths = under(places, placeOf(part, wrappers), () => new Map());
+      const widths = under(places, placeOf(part, blocks), () => new Map());
       const at = under(
         under(widths, width, () => new Map()),
         address,

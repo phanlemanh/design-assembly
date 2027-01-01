@@ -751,9 +751,9 @@ the decision ledger does. It fails only where `measured` in `design/rule-places.
 
 - **The place is told by the machine**: the kind of surface (`page`, `record`, `layer`), the nearest
   block around the element that has a name (`data-slot`), and the kind of element. With no named
-  block, the region of the page (`header`, `main`, `dialog`) stands for it. A block that holds
-  nothing but the one element, on every screen, is a wrapper and names no place; a block around the
-  whole page is its frame and names none either.
+  block, the region of the page (`header`, `main`, `dialog`) stands for it. A block that is,
+  on no screen, the nearest one to hold two things is a wrapper and names no place; a block around
+  the whole page is its frame and names none either.
 - **What is compared** is the shape: height, letter size and weight, corner radius, padding, the gap
   between picture and words, and the width of a button with a picture only. More than 1px apart is a
   difference. Colour, border and the distance to an edge are not compared.

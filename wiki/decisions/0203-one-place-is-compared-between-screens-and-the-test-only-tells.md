@@ -37,8 +37,10 @@ khác nhau thật, thay cho chỗ chưa ai thử.
 - **Một bài kiểm trình duyệt mới, giao cho repo:** `tests/e2e/measured-places.spec.ts`. Repo nói cách mở từng trạng thái, plugin đo
   và so. Nó chạy trong một bài duy nhất, vì phải có đủ các màn mới so được.
 - **Chỗ do máy nhận ra:** loại bề mặt, khối có tên gần nhất, loại phần tử. Hai điều chốt lúc dựng, đề bài chưa nói:
-  - **Vỏ được xét trên cả lượt đo, không theo từng màn.** Một khối chỉ là vỏ khi ở mọi màn nó không bọc gì ngoài một phần tử. Lượt
-    thử xét theo kích thước từng chỗ, nên cùng nút đầu màn mang hai tên ở hai bề rộng.
+  - **Vỏ được xét trên cả lượt đo, không theo từng màn.** Một khối đặt tên cho chỗ khi ở ít nhất một màn nó là khối gần nhất bọc từ
+    hai thứ trở lên; còn lại là vỏ. Lượt thử xét theo kích thước từng chỗ, nên cùng nút đầu màn mang hai tên ở hai bề rộng. Bản dựng
+    đầu đòi vỏ không bao giờ bọc hơn một phần tử; lượt chạy lại cho thấy thế là sai: một vỏ có lúc bọc cả nhóm nút, và hai nguyên
+    nhân đã biết biến mất.
   - **Khối bọc cả trang là khung,** không đặt tên cho chỗ nào bên trong.
 - **Chiều cao của chữ xuống dòng và của ô tự giãn không được so:** số ấy nói nội dung dài ngắn.
 - **Kể ra, không đỏ.** Một chỗ lệch là một dòng, dù lệch ở mấy bề rộng, mấy giá trị. Cổng không đòi bài đo này.

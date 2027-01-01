@@ -123,6 +123,31 @@ test("criterion 5: a wrapper of one element names no place, and the block around
   assert.deepEqual(places(both), ["page/touch-target/button"]);
 });
 
+test("criterion 5: a wrapper put around a whole group somewhere is still a wrapper: the group names the place, and both causes stay told", () => {
+  // As it was on the newer code of the trial: one box for the thumb around one button on most
+  // screens, and around three joined buttons on one. Every button of those has the group nearer.
+  const target = (alone) => ({ name: "touch-target", alone });
+  const grouped = part({
+    chain: [
+      { name: "button-group", alone: false },
+      target(false),
+      { name: "toolbar", alone: false },
+    ],
+  });
+  const button = (outer, height, wrapped) =>
+    part({
+      height,
+      chain: [...(wrapped ? [target(true)] : []), { name: outer, alone: false }],
+    });
+  const found = comparePlaces([
+    { address: "/stock", width: 360, parts: [grouped, grouped, button("empty", 32, false)] },
+    { address: "/contacts", width: 360, parts: [button("empty", 28, true)] },
+    { address: "/people", width: 360, parts: [button("item", 44, false)] },
+    { address: "/fees", width: 360, parts: [button("item", 28, true)] },
+  ]);
+  assert.deepEqual(places(found), ["page/empty/button", "page/item/button"]);
+});
+
 test("criterion 5: what has no value for a measure is not asked of it: a box to tick has no letters", () => {
   const tick = (font) => part({ kind: "checkbox", font, weight: font && 400 });
   const found = comparePlaces([

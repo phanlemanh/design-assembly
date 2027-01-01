@@ -9489,7 +9489,7 @@
       "opened": "2027-01-01",
       "where": ["spec 0039", "d0203"],
       "status": "open",
-      "note": "A place is named by the nearest block with a data-slot. Two different things of one kind in one block, such as the main and the second button of a header, are one place, and a screen that shows only one of them may be told as different. A repository that names no block falls back on the regions of the page, which is coarser and was not tried."
+      "note": "A place is named by the nearest block with a data-slot. Two different things of one kind in one block, such as the main and the second button of a header, are one place, and a screen that shows only one of them may be told as different. Run again on two copies of a real repository on 2027-01-01, this gave lines that are no fault: the button of a column filter beside the titles of the columns on both, and two picture buttons of one toolbar on the older. So did buttons joined in a group, whose inner corners are square, beside a button alone in its group: two lines on the newer. A repository that names no block falls back on the regions of the page, which is coarser and was not tried."
     },
     {
       "id": "measured-places-wrapper-told-over-the-run",
@@ -9500,7 +9500,7 @@
       "opened": "2027-01-01",
       "where": ["spec 0039", "d0203"],
       "status": "open",
-      "note": "Whether a block is a wrapper of one element is told from all the screens of the run. The first screen that puts a second thing in it makes the block a place of its own, and an entry of design/rule-places.json under the old name is then told as not needed or not measured."
+      "note": "Whether a block is a wrapper is told from all the screens of the run: it is one while on no screen it is the nearest block to hold two things. The first screen that puts a second thing right inside it makes the block a place of its own, things alone in it elsewhere are then no longer compared with those the same outer block holds bare, and an entry of design/rule-places.json under the old name is told as not needed or not measured."
     },
     {
       "id": "measured-places-one-pixel",
