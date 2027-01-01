@@ -757,6 +757,12 @@ the decision ledger does. It fails only where `measured` in `design/rule-places.
 - **What is compared** is the shape: height, letter size and weight, corner radius, padding, the gap
   between picture and words, and the width of a button with a picture only. More than 1px apart is a
   difference. Colour, border and the distance to an edge are not compared.
+- **Two sizes drawn together are two things.** Where one state shows both, on two screens or more,
+  they are two things in one block, such as the titles of a table's columns and the button of its
+  filter, and neither is set against the other. Two sizes that only ever stand in two states, or
+  together on one screen alone, are told.
+- **The corner of a joined group** is read by its roundest corner: the corners between two buttons
+  that touch are square, and a button with none but those is not asked for its corners.
 - **Before it reads**, nothing has focus and the pointer is away; a button whose layer is open is
   left out. The height of text on two lines, and of a field that grows, is left out too.
 - **The addresses come from the ledger of screens**: one the list of states leaves out is opened as

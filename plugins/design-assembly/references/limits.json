@@ -9487,9 +9487,31 @@
       "severity": "medium",
       "plan": "keep",
       "opened": "2027-01-01",
-      "where": ["spec 0039", "d0203"],
+      "where": ["spec 0039", "d0203", "d0204"],
       "status": "open",
-      "note": "A place is named by the nearest block with a data-slot. Two different things of one kind in one block, such as the main and the second button of a header, are one place, and a screen that shows only one of them may be told as different. Run again on two copies of a real repository on 2027-01-01, this gave lines that are no fault: the button of a column filter beside the titles of the columns on both, and two picture buttons of one toolbar on the older. So did buttons joined in a group, whose inner corners are square, beside a button alone in its group: two lines on the newer. A repository that names no block falls back on the regions of the page, which is coarser and was not tried."
+      "note": "A place is named by the nearest block with a data-slot. Two different things of one kind in one block, such as the main and the second button of a header, are one place, and a screen that shows only one of them is told as different until two screens have drawn both together in one state. A repository that names no block falls back on the regions of the page, which is coarser and was not tried."
+    },
+    {
+      "id": "measured-places-together-is-two-things",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0204"],
+      "status": "open",
+      "note": "Two sizes one state draws together on two screens or more are taken for two things of that place, at every width, and are not set against each other on any screen. Where two screens make the same mistake side by side, one button of a header too tall beside one that is right, the difference between those two sizes is told nowhere. A size that is neither of the two is still told."
+    },
+    {
+      "id": "measured-places-joined-corners",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0204"],
+      "status": "open",
+      "note": "A button whose four corners are square and that touches another thing measured in the same box is not asked for its corners. Square buttons stacked without a gap where the design wants them round are not told by their corners, and a control joined to something that is not a button, a field or a heading is not seen to be joined."
     },
     {
       "id": "measured-places-wrapper-told-over-the-run",

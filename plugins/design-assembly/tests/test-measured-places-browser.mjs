@@ -59,6 +59,14 @@ const PAGES = {
     `<header><button>Menu</button></header><main><button>Plain</button>
      <div role="dialog" aria-label="Sheet"><div data-slot="record-panel"><button>Edit</button></div><button>Close</button></div></main>`,
   ),
+  // Joined buttons: the corners between them are square. Then square buttons that stand apart.
+  "/joined": page(
+    `<main><div data-slot="group" style="display:flex"><button style="border-radius:6px 0 0 6px">First</button>
+     <button style="border-radius:0">Middle</button><button style="border-radius:0 6px 6px 0">Last</button></div>
+     <div data-slot="group" style="display:flex;flex-direction:column"><button style="border-radius:6px 6px 0 0">Top</button>
+     <button style="border-radius:0;margin-top:-1px">Under</button></div>
+     <div data-slot="apart" style="display:flex;gap:8px"><button style="border-radius:0">Square</button><button>Round</button></div></main>`,
+  ),
   "/steps": page(
     `<main data-slot="page"><div data-slot="bar"><button onclick="document.getElementById('more').hidden=false">Open</button><i>x</i></div>
      <div id="more" data-slot="more" hidden>here<button class="big">Send</button></div></main>`,
@@ -133,6 +141,15 @@ test("each kind is told, with the measures that say something of it and no other
   // Not drawn, or hidden from a person's tools: not there.
   assert.equal(named(parts, "No"), undefined);
   assert.equal(named(parts, "Behind"), undefined);
+});
+
+test("buttons joined in a group are read by their outer corners, and one with none is not asked for its corners", async () => {
+  const parts = await read("/joined");
+  const corner = (name) => named(parts, name).radius;
+  assert.deepEqual(["First", "Middle", "Last"].map(corner), [6, null, 6]);
+  assert.deepEqual(["Top", "Under"].map(corner), [6, null]);
+  // A square button that touches nothing is square by its own shape.
+  assert.deepEqual(["Square", "Round"].map(corner), [0, 6]);
 });
 
 test("the surface is the nearest record or layer, and the frame around the page names no place", async () => {

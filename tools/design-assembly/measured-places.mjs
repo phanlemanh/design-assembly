@@ -7,7 +7,8 @@
 // the nearest named block around it (`data-slot`, or the region of the page where nothing nearer
 // has a name) and the kind of element, `page/page-header/button`. Places are compared at one width
 // at a time. A block that is never the nearest one to hold two things is a wrapper, not a place,
-// and the block around it names the place instead.
+// and the block around it names the place instead. Two sizes drawn together in one state, on two
+// screens or more, are two things that stand there, and neither is set against the other.
 //
 // A screen that is meant to differ at a place, and one that owes the change, stand in
 // design/rule-places.json beside the places of the rules, each written by whoever builds:
@@ -110,7 +111,17 @@ const close = (a, b) =>
     ? a.every((side, index) => Math.abs(side - b[index]) <= TOLERANCE)
     : Math.abs(a - b) <= TOLERANCE;
 const has = (values, value) => values.some((one) => close(one, value));
-const alike = (a, b) => a.every((one) => has(b, one)) && b.every((one) => has(a, one));
+// Whether two screens show the same at a place. `pairs` are the values that are two things there: a
+// screen that draws only one of a pair is not one that draws the other wrong.
+const alike = (a, b, pairs = []) => {
+  const met = (one, others) =>
+    has(others, one) ||
+    pairs.some(([x, y]) => (close(x, one) && has(others, y)) || (close(y, one) && has(others, x)));
+  return a.every((one) => met(one, b)) && b.every((one) => met(one, a));
+};
+// On how many screens two sizes stand together before they are two things. One screen alone may
+// have drawn one of the two wrong.
+const TOGETHER = 2;
 
 // The blocks that name a place: each is, for something measured on some screen, the nearest block
 // that holds more than that one thing. Every other is a wrapper, also where one is put around a
@@ -131,11 +142,43 @@ const placeOf = (part, blocks) =>
     part.kind,
   ].join("/");
 
+const under = (map, key, make) => map.get(key) ?? map.set(key, make()).get(key);
+
+// The pairs of values that are two things of one place, by place and measure: those one reading
+// shows together, on enough screens. Two states of one screen are two readings: a button that is
+// one size in the empty state and another in the failed one is never a pair by that.
+function pairsOf(readings, blocks) {
+  const seen = new Map();
+  for (const { address, parts } of readings) {
+    const here = new Map();
+    for (const part of parts)
+      for (const measure of MEASURES) {
+        const value = part[measure];
+        if (value === null || value === undefined) continue;
+        const values = under(here, `${placeOf(part, blocks)} ${measure}`, () => []);
+        if (!has(values, value)) values.push(value);
+      }
+    for (const [key, values] of here)
+      for (const [index, one] of values.entries())
+        for (const other of values.slice(index + 1)) {
+          const known = under(seen, key, () => []);
+          const same = known.find(
+            ({ pair: [x, y] }) =>
+              (close(x, one) && close(y, other)) || (close(x, other) && close(y, one)),
+          );
+          if (same) same.at.add(address);
+          else known.push({ pair: [one, other], at: new Set([address]) });
+        }
+  }
+  return (place, measure) =>
+    (seen.get(`${place} ${measure}`) ?? [])
+      .filter(({ at }) => at.size >= TOGETHER)
+      .map(({ pair }) => pair);
+}
+
 // Every value measured at each place: by place, width, address and measure.
-function gather(readings) {
-  const blocks = blocksOf(readings);
+function gather(readings, blocks) {
   const places = new Map();
-  const under = (map, key, make) => map.get(key) ?? map.set(key, make()).get(key);
   for (const { address, width, parts } of readings)
     for (const part of parts) {
       const widths = under(places, placeOf(part, blocks), () => new Map());
@@ -156,11 +199,12 @@ function gather(readings) {
 
 // One measure at one place and width, or null where every address shows the same: each value with
 // the addresses that show it. An address with no such value, a button with no text, is not asked.
-function differing(addresses, measure) {
+function differing(addresses, measure, pairs) {
   const asked = [...addresses].filter(([, values]) => values[measure] !== undefined);
   if (asked.length < 2) return null;
-  const first = asked[0][1][measure];
-  if (asked.every(([, values]) => alike(first, values[measure]))) return null;
+  const sets = asked.map(([, values]) => values[measure]);
+  if (sets.every((one, index) => sets.slice(index + 1).every((other) => alike(one, other, pairs))))
+    return null;
   const values = [];
   for (const [address, seen] of asked)
     for (const value of seen[measure]) {
@@ -195,7 +239,9 @@ export function comparePlaces(readings, said = readMeasured()) {
     stale: [],
     unseen: [],
   };
-  const places = gather(readings);
+  const blocks = blocksOf(readings);
+  const pairs = pairsOf(readings, blocks);
+  const places = gather(readings, blocks);
   for (const [place, widths] of [...places].sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (![...widths.values()].some((addresses) => addresses.size > 1)) {
       found.single += 1;
@@ -207,7 +253,7 @@ export function comparePlaces(readings, said = readMeasured()) {
       const left = off(place, width);
       const addresses = new Map([...all].filter(([address]) => !left.has(address)));
       for (const measure of MEASURES) {
-        const values = differing(addresses, measure);
+        const values = differing(addresses, measure, pairs(place, measure));
         if (values === null) continue;
         const sets = measures.get(measure) ?? measures.set(measure, []).get(measure);
         const same = sets.find((one) => JSON.stringify(one.values) === JSON.stringify(values));
@@ -232,7 +278,10 @@ export function comparePlaces(readings, said = readMeasured()) {
         const own = addresses.get(entry.at);
         return (
           address !== entry.at &&
-          MEASURES.some((one) => own[one] && values[one] && !alike(own[one], values[one]))
+          MEASURES.some(
+            (one) =>
+              own[one] && values[one] && !alike(own[one], values[one], pairs(entry.place, one)),
+          )
         );
       }),
     );
