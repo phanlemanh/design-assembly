@@ -211,8 +211,11 @@ và giá trị; một phần mới trong `design/rule-places.json`; `rule-places
 1. **Lát 1, chỉ kể ra:** bài đo, phép so, dòng kê chỗ lệch, phần cố ý và nợ (M1 tới M6, M9). Không thêm chỗ đỏ nào. **Đã dựng ngày 2027-01-01** ở 0.147.0,
    [0203](../decisions/0203-one-place-is-compared-between-screens-and-the-test-only-tells.md). Tiêu chí 1, 3 tới
    7, 9, 10.
-2. **Lát 2, đỏ ở nơi chắc:** dòng sổ khai giá trị, nối với `applies_to` của lát 3 (M7). Tiêu chí 2 và 8.
-3. **Sau đó chỉ đếm:** đủ ngưỡng M8 thì trình anh một câu, không tự bật.
+2. **Trước khi bắt đầu lát 2, lọc dòng thừa.** Chủ repo, 2027-01-01: «Đẩy luôn khi kiểm xanh, lọc dòng thừa trước lát 2». Xong khi chạy
+   lại trên trình duyệt ở cả hai bản sao, không phải so lại số đo cũ: mọi nguyên nhân đã biết vẫn được nêu, và mã 2026-12-31 ra đúng
+   hai dòng như tiêu chí 10.
+3. **Lát 2, đỏ ở nơi chắc:** dòng sổ khai giá trị, nối với `applies_to` của lát 3 (M7). Tiêu chí 2 và 8.
+4. **Sau đó chỉ đếm:** đủ ngưỡng M8 thì trình anh một câu, không tự bật.
 
 Mỗi lát: bài kiểm đỏ trước, rồi mã, `contract.md`, `checks.md`, `limits.json`, một quyết định mới. Đưa vào onehub-inventory qua vòng
 nghiệm thu của chính repo ấy; khi ấy phép canh riêng cho nút đầu màn của họ bỏ được.
