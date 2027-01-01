@@ -22,13 +22,18 @@
 //       "except": [{ "file": "src/a.tsx", "why": "it sends nothing" }],
 //       "debt": [{ "file": "src/b.tsx", "item": "NQ-F" }] } } }
 //
+// The same file keeps, under `measured`, where a screen is meant to measure differently from the
+// others at one place (measured-places.mjs). This file holds that what is written there reads, and
+// lists what a branch adds to it; whether a screen differs is for the browser test to say.
+//
 // To reach a place is not to try the rule there, and a place not reached may keep the rule all the
 // same: what this reading cannot tell is in references/limits.json (`rule-places-*`).
 //
 // Usage: node tools/design-assembly/rule-places.mjs [--base REF] [--json] [--target DIR]
 //   --base   also say what the branch does since REF: the places it adds that nothing reaches, the
 //            rules that say where they apply for the first time or say nothing of it, and what it
-//            lets off, owes or leaves to a block, each with its words, for the owner's card
+//            lets off, owes or leaves to a block, each with its words, for the owner's card; what
+//            it lets off and owes of the measured places too
 // Ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read. It only
 // reads.
 import { spawnSync } from "node:child_process";
@@ -40,6 +45,7 @@ import { fileURLToPath } from "node:url";
 import { adapterOf } from "./adapters/index.mjs";
 import { libraryTest } from "./components.mjs";
 import { importClosure, importsOf, readSources, resolveImport } from "./governance.mjs";
+import { measuredSaid, newMeasured, readMeasured } from "./measured-places.mjs";
 import { LEDGER, literally, parseLedger, readLedger, TOOL } from "./ledger.mjs";
 import { AS_IT_IS, fileAtBase } from "./owner-calls.mjs";
 import {
@@ -218,7 +224,7 @@ const GROUPS = {
   debt: { says: "item", lacks: "no item of work that pays it (item)" },
 };
 function readSaid(text, rules) {
-  const found = { of: new Map(), problems: [] };
+  const found = { of: new Map(), measured: readMeasured(), problems: [] };
   if (text === null || text === undefined) return found;
   let data;
   try {
@@ -228,11 +234,14 @@ function readSaid(text, rules) {
     return found;
   }
   const isMap = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-  if (!isMap(data) || !isMap(data.rules)) {
+  const only = isMap(data) && data.rules === undefined && data.measured !== undefined;
+  if (!isMap(data) || !(isMap(data.rules) || only)) {
     found.problems.push(`${PLACES_FILE} holds no rules`);
     return found;
   }
-  for (const [id, entry] of Object.entries(data.rules)) {
+  found.measured = readMeasured(data.measured);
+  found.problems.push(...found.measured.problems.map((line) => `${PLACES_FILE}, ${line}`));
+  for (const [id, entry] of Object.entries(data.rules ?? {})) {
     const wrong = (words) => found.problems.push(`${PLACES_FILE}, ${id}: ${words}`);
     if (!rules.has(id)) {
       wrong(`no row of the decision ledger by that name says ${SCOPE_KEY}`);
@@ -265,10 +274,11 @@ function readSaid(text, rules) {
 // the files the tests are made of, the text of the file of places, the prefixes the build reads as
 // a folder, and which files are the component library's. No source is read where no row says it.
 export function rulePlacesFrom(given) {
-  const found = { rules: [], problems: [], own: [] };
+  const found = { rules: [], problems: [], own: [], measured: { let_off: [], owed: [] } };
   const saying = given.rows.filter((row) => row[SCOPE_KEY] !== undefined);
   const said = readSaid(given.said, new Set(saying.map((row) => String(row.id))));
   found.problems.push(...said.problems);
+  found.measured = { let_off: said.measured.except, owed: said.measured.debt };
   if (saying.length === 0) return found;
   const { sources, tests = {}, aliases, library = () => false } = given;
   const read = readingFrom({ ...sources, ...tests }, aliases);
@@ -426,6 +436,18 @@ function givenAt(root, ledger = readLedger(root)) {
 }
 export const rulePlacesAt = (root, ledger) => rulePlacesFrom(givenAt(root, ledger));
 
+// What the file of places says of the measured ones, for the browser test that compares them. What
+// is wrong in the words of a rule is the gate's to say, not that test's.
+export function measuredAt(root) {
+  const text = textAt(root, PLACES_FILE);
+  if (text === null) return readMeasured();
+  try {
+    return readMeasured(JSON.parse(text)?.measured);
+  } catch {
+    return { ...readMeasured(), problems: [`${PLACES_FILE} is not valid JSON`] };
+  }
+}
+
 // The check under the ledger-shapes row, as the gate runs it: red only for what is written wrong. A
 // place not reached is said and never red: on the repository this was tried on, far fewer than half
 // of those places break the rule (decision 0202, which says when that is to be asked again).
@@ -535,12 +557,16 @@ export function branchPlaces(root, ref) {
           .filter((name) => !old.includes(name))
           .map((block) => ({ rule: rule.id, block }));
       }),
+      measured: newMeasured(
+        { except: now.measured.let_off, debt: now.measured.owed },
+        saidThen.measured,
+      ),
     },
   };
 }
 
 const USAGE = "Usage: rule-places.mjs [--base REF] [--json] [--target DIR]\n";
-export const RULE_PLACES_VERSION = 1;
+export const RULE_PLACES_VERSION = 2;
 
 function readCall(args) {
   if (args.includes("--help") || args.includes("-h")) return { help: true };
@@ -568,7 +594,7 @@ const HOW = {
 };
 
 // What a person reads: one block a rule, one line a place, then what the branch does.
-function textOf({ rules, problems, own, branch }) {
+function textOf({ rules, problems, own, measured, branch }) {
   const lines = [
     `rule places: ${rules.length} rule${rules.length === 1 ? "" : "s"} say${rules.length === 1 ? "s" : ""} where ${rules.length === 1 ? "it applies" : "they apply"}`,
   ];
@@ -585,6 +611,11 @@ function textOf({ rules, problems, own, branch }) {
     for (const file of rule.unread) lines.push(`    ${file}: cannot tell whether the rule applies`);
   }
   for (const id of own) lines.push(`  ${id}: this tool holds the rule itself; not counted`);
+  const counts = [
+    measured.let_off.length > 0 && `${measured.let_off.length} let off`,
+    measured.owed.length > 0 && `${measured.owed.length} owed`,
+  ].filter(Boolean);
+  if (counts.length > 0) lines.push(`measured places: ${counts.join(", ")}`);
   for (const line of problems) lines.push(`  does not read: ${line}`);
   for (const { rule, file } of branch?.new_open ?? [])
     lines.push(`this branch adds ${file} to the places of ${rule} that nothing reaches`);
@@ -594,6 +625,8 @@ function textOf({ rules, problems, own, branch }) {
     lines.push(`this branch owes ${file} to ${rule}: ${item}`);
   for (const { rule, block } of branch?.blocks ?? [])
     lines.push(`this branch says the block ${block} keeps ${rule} at every place that draws it`);
+  lines.push(...(branch?.measured.let_off ?? []).map(measuredSaid.letOff));
+  lines.push(...(branch?.measured.owed ?? []).map(measuredSaid.owed));
   for (const id of branch?.no_scope ?? [])
     lines.push(
       `this branch adds the rule ${id}, which does not say where it applies (${SCOPE_KEY})`,

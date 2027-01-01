@@ -64,6 +64,13 @@ The places a rule is let off and the places that owe it stand beside the ledger,
 the work that pays it. The machine writes both; no answer of the owner is asked for either. The file
 is no ledger of the table above: it is read by the check `rule-places` alone, which holds its shape.
 
+The same file may keep `measured` (spec 0039), beside `rules` or alone: where a screen is meant to
+measure differently from the others at one place, `except`, a list of `{ "place", "at", "why" }`, and
+where it owes the change, `debt`, a list of `{ "place", "at", "item" }`. `place` is the name the
+browser test prints, `page/page-header/button`; `at` is the address of the screen; `widths`,
+optional, keeps the entry to those widths, whole numbers. The machine writes both. A copy of the
+tool older than 0.147.0 does not read `measured`, and is red on a file that has it and no `rules`.
+
 The decision sheet also writes one row for each answer of the owner to a proposal to change a rule
 (spec 0029): refused, a `judgment` whose id is the proposal's without `propose-` and with
 `-refused`, whose `source` is the proposal's file and whose note is `refused by <name> on <day>:
@@ -185,7 +192,9 @@ Block-style YAML: `version`, then `screens`, a list. A screen has `id`, `route` 
 page of its kind, or null), `status` (`built` or `planned`), and may have `audience` and `states`,
 the names of the states it shows. Beside the screens the file may name `families`, `audiences` and
 `statuses`. A screen may also have `sizes`, the widths it is checked at when they are not the ones
-of `screen-sizes` (whole numbers). A repository may keep keys of its own, on a screen or beside the
+of `screen-sizes` (whole numbers), and `addresses`, the addresses of a screen that has more than one
+or whose route has a part to fill in: a list, each written from `/`. The browser test of the measured
+places opens every one of them; nothing else reads the key. A repository may keep keys of its own, on a screen or beside the
 screens, such as who may open it: they are its extension, and are read without complaint.
 
 Three more keys of a screen join the ledger with the repository's domain model: `shows`, the
@@ -194,7 +203,7 @@ entities it shows; `entry`, the action a role must hold to open it, or null for 
 Beside the screens, `frame` says the same (`shows`, `actions`) for the frame around every screen;
 `no_screen` lists each action that has no screen, as `{ later: <where> }` or
 `{ never: <reason>, decided_by: <the person> }`; and `keys` gives the repository's own spelling of
-these keys, such as `{ entry: vao, actions: nut, frame: khung }`. Once a screen declares any of
+these keys, such as `{ entry: vao, actions: nut, frame: khung }`, and of `addresses`. Once a screen declares any of
 them and the repository declares actions, the gate holds that every action is offered to every role
 that may run it, that no screen shows a record to a role that may not view it, and that no button
 is one no role that opens its screen may press. What the model or the ledger plans for later is
@@ -1385,15 +1394,18 @@ folder, or a file of a place. With `--json`:
 It ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read. What it
 does not read is in `limits.json` (`template-use-*`).
 
-### rule-places, version 1
+### rule-places, version 2
 
 `node tools/design-assembly/rule-places.mjs [--base REF] [--json] [--target DIR]`. It only reads,
 and keeps no file (spec 0038, slice 3). It is for a person who writes a rule, and for a tool that
 lays before the owner what a branch does to the rules, such as an acceptance kit. A place is one
 file of the source that draws what the row's `applies_to` names. With `--json`:
 
-- `version` (1), `base` (the commit measured from, or null), `problems` (what is written wrong, a
+- `version` (2), `base` (the commit measured from, or null), `problems` (what is written wrong, a
   line each) and `own` (the rows this tool holds itself, which are not counted);
+- `measured` (since version 2, spec 0039), what the file of places says of the measured ones:
+  `let_off`, each with `place`, `at`, `why` and, where it has them, `widths`; and `owed`, each with
+  `item` in place of `why`. Whether the screens differ there is the browser test's to say;
 - `rules`, each with `id`, `check` (the row's, or null for a rule a person judges), `scope` (the
   words of `applies_to`), `total`, `kept` (how many places are reached), `places`, `open` (the files
   not reached, not let off and not owed), `unread` (the files where a computed value hides whether
@@ -1404,8 +1416,9 @@ file of the source that draws what the row's `applies_to` names. With `--json`:
 - `branch`, null without `--base`: `new_rules` (the rules that say or change where they apply),
   `new_open` (the places not reached that the branch adds, and every one of a new rule), `no_scope`
   (the rules the branch adds that say nothing of where they apply), `let_off` and `owed` (each entry
-  the branch writes, with its reason or its item) and `blocks` (each component the branch says keeps
-  a rule itself). These are the lines the owner's card shows for the owner to strike.
+  the branch writes, with its reason or its item), `blocks` (each component the branch says keeps
+  a rule itself) and `measured` (`let_off` and `owed`, the entries of the measured places the branch
+  writes or words anew). These are the lines the owner's card shows for the owner to strike.
 
 It ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read. A place
 not reached is not a place that breaks the rule. What it cannot tell is in `limits.json`

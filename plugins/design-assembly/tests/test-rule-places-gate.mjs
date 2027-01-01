@@ -116,6 +116,21 @@ test("a debt with no item, a reason left out and a scope that does not read are 
   assert.match(shapes(dir).problem, /applies_to .*every button.* does not read/);
 });
 
+test("spec 0039, criterion 3: a measured place let off with no reason, or owed with no item, is red in a repository whose rows say nothing of their places too", () => {
+  const one = { place: "page/page-header/button", at: "/fees" };
+  const measured = (entry) => `${JSON.stringify({ version: 1, measured: entry })}\n`;
+  const dir = folder({
+    "design/decisions.yaml": ledger(says(null)),
+    "design/rule-places.json": measured({ except: [one] }),
+  });
+  assert.match(shapes(dir).problem, /rule-places\.json, measured: .*at \/fees has no reason/);
+  put(dir, { "design/rule-places.json": measured({ debt: [one] }) });
+  assert.match(shapes(dir).problem, /at \/fees has no item of work that pays it/);
+  put(dir, { "design/rule-places.json": measured({ except: [{ ...one, why: "a" }] }) });
+  assert.equal(shapes(dir).problem, null);
+  assert.deepEqual(shapes(dir).notes, []);
+});
+
 test("a repository that declares nothing gains no red place and no line; the check can still fail there", () => {
   const kind = KINDS_FOR_TEST[RULE_PLACES_CHECK.kind];
   for (const [name, files] of Object.entries({

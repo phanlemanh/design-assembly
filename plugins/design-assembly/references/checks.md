@@ -712,8 +712,8 @@ every such rule. With `--base REF` it also says what the branch does: the places
 reaches, a new rule that says nothing of where it applies, and each place it lets off, owes or
 leaves to a block. With `--json`: `version`, `base`, `rules` (each with `id`, `check`, `scope`,
 `total`, `kept`, `places` (each with `file` and `by`), `open`, `unread`, `let_off`, `owed` and
-`stale`), `problems`, `own` and `branch` (`new_rules`, `new_open`, `no_scope`, `let_off`, `owed` and
-`blocks`); `contract.md` says each. It ends with 0 with an answer, and with 2 on a wrong call or a
+`stale`), `problems`, `own`, `measured` and `branch` (`new_rules`, `new_open`, `no_scope`, `let_off`,
+`owed`, `blocks` and `measured`); `contract.md` says each. It ends with 0 with an answer, and with 2 on a wrong call or a
 repository it cannot read.
 
 The `ledger-shapes` row reads it with the check `rule-places`, which adopt, the guide and upgrade lay
@@ -730,6 +730,53 @@ a file named twice. A repository whose rows say nothing has no source read for t
   every place, at only some, and judged by a person, apart.
 - Write the scope as narrow as the rule: `Button disabled` for a rule on held buttons, not `Button`.
   A surface that came after the rule counts only once the row names it.
+
+## What one place measures on every screen
+
+A button 32px high is wrong on no screen by itself. It is wrong beside the screens where the same
+button is 28px. The browser test `tests/e2e/measured-places.spec.ts` sets the screens side by side
+(spec 0039, slice 1): it opens every state of every screen at every width of
+`design/screen-sizes.json`, reads every button, field and heading, and prints each place that
+measures differently on two screens, one line a place however many widths and measures differ:
+
+```text
+measured-places: 54 places compared between screens, 1 measuring differently; 61 more on one screen only
+measured-places: measured 20 of 21 states of the screens
+measured-places: not measured: /orders/:id, as it opens: the route has a part to fill in: list one address of it in addresses of the screen order
+measured-places: differs: page/page-header/button: height 28px at /orders, /people, 32px at /fees (on a screen 1440px, 320px wide); also font, padding
+```
+
+It **tells, and is never red** for a difference. Nothing says which of the two sizes is right until
+the decision ledger does. It fails only where `measured` in `design/rule-places.json` does not read.
+
+- **The place is told by the machine**: the kind of surface (`page`, `record`, `layer`), the nearest
+  block around the element that has a name (`data-slot`), and the kind of element. With no named
+  block, the region of the page (`header`, `main`, `dialog`) stands for it. A block that is,
+  on no screen, the nearest one to hold two things is a wrapper and names no place; a block around
+  the whole page is its frame and names none either.
+- **What is compared** is the shape: height, letter size and weight, corner radius, padding, the gap
+  between picture and words, and the width of a button with a picture only. More than 1px apart is a
+  difference. Colour, border and the distance to an edge are not compared.
+- **Before it reads**, nothing has focus and the pointer is away; a button whose layer is open is
+  left out. The height of text on two lines, and of a field that grows, is left out too.
+- **The addresses come from the ledger of screens**: one the list of states leaves out is opened as
+  it first shows. What could not be opened is named with why, and the count says how many were.
+- **A screen that is meant to differ** goes under `measured.except` of `design/rule-places.json` with
+  `place`, `at` and `why`, and one that owes the change under `measured.debt` with the `item` of work
+  that pays it; `widths` keeps an entry to those widths. The machine writes both, the
+  `rule-places` command with `--base` lists them for the card the owner signs anyway, and an entry
+  nothing needs any more is named by the test.
+
+The guide writes the test beside the test of the pages, and `upgrade` writes it where the repository
+lists how its states are reached (`tests/e2e/routes.ts`) and has no such test; never over one. A
+repository that opens its screens its own way copies
+`templates/owned/measured-places.spec.ts.template` and gives each state a function:
+
+```ts
+measurePlaces(page, [{ title: "/orders empty", url: "/orders", open: (page) => openEmpty(page) }]);
+```
+
+What the comparison cannot see is in `limits.json` (`measured-places-*`).
 
 ## Kinds of screen
 
@@ -1597,7 +1644,7 @@ passes: a check that cannot fail proves nothing.
 | `decision-sheet`    | Every judgment the branch writes is answered or asked; nothing goes around a decision                                                                                                                                 |
 | `owner-calls`       | A new kind of screen, root colour, mark or icon set on the branch, and what it lets go of a page of a kind, has the owner's kept answer; a root colour solved from the owner's answer passes                          |
 | `template-use`      | Where a page of a kind says what its template decides, every place that draws the template passes it alike                                                                                                            |
-| `rule-places`       | What a row says of where it applies reads, a place let off has a reason and a place owed an item; the places the row's check does not reach are said, never red                                                       |
+| `rule-places`       | What a row says of where it applies reads, a place let off has a reason and a place owed an item, the measured ones too; the places the row's check does not reach are said, never red                                |
 | `structure-first`   | A screen or an action the branch adds has a row of the structure ledger, a surface and a mode, before it is built                                                                                                     |
 | `record-states`     | A draft row names an entity with draft states, and the browser test reads the record state wherever an action runs only in some                                                                                       |
 | `gate`              | `make check` runs the tool in a way that can fail; with `script`, that script of `package.json` runs the check and nothing else                                                                                       |

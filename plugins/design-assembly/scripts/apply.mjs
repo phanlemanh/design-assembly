@@ -136,6 +136,7 @@ import {
 } from "../templates/tools/design-assembly/patterns.mjs";
 import { mergeLedger, parseLedger, TOOL } from "../templates/tools/design-assembly/ledger.mjs";
 import { emptyStateAt } from "../templates/tools/design-assembly/empty-state.mjs";
+import { MEASURED_TEST } from "../templates/tools/design-assembly/measured-places.mjs";
 import { SHAPES_CHECKS } from "./shapes-checks.mjs";
 import { FAMILY_CORE_CHECK, readPinnedCore } from "../templates/tools/design-assembly/contract.mjs";
 import { familyQuestion } from "./core-list.mjs";
@@ -264,6 +265,21 @@ export function floatingParts(target) {
   if (!hasTestBrowser(target)) return { checks: [], files: {} };
   const there = existsSync(path.join(target, FLOATING_TEST));
   return { checks: [FLOATING_CHECK], files: there ? {} : { [FLOATING_TEST]: floatingTest() } };
+}
+// The browser test that measures what stands at one place on every screen (spec 0039), where the
+// repository lists how each state is reached and has no such test; nothing anywhere else. It tells
+// what differs and is never red for it, so no check of the gate asks for it.
+export function measuredPlaces(target) {
+  if (existsSync(path.join(target, MEASURED_TEST))) return { change: "kept", files: {} };
+  const routes = path.join(target, ROUTES);
+  const listed =
+    browserTestHere(target) && /^export const ROUTES\b/m.test(readFileSync(routes, "utf8"));
+  if (!listed) return { change: "none", files: {} };
+  const text = readFileSync(
+    path.join(PLUGIN, "templates/owned/measured-places.spec.ts.template"),
+    "utf8",
+  );
+  return { change: "create", files: { [MEASURED_TEST]: text } };
 }
 export const BLUEPRINT = "design/blueprint.json";
 const STANDARD_DECISIONS = JSON.parse(
@@ -1734,6 +1750,7 @@ export function templatesPlan(
       test = readFileSync(path.join(PLUGIN, "templates/owned/templates.spec.ts.template"), "utf8");
       files[PAGES_TEST] = test;
     }
+    if (code) Object.assign(files, measuredPlaces(target).files);
     const folder = componentsFolder(target);
     if (
       code &&
@@ -2389,6 +2406,8 @@ export function rulesPage(checks, has, blueprint = null, facts = {}) {
     has("ontology/glossary.md") &&
       "A screen that needs a concept or an action the data model does not name adds it to `ontology/` first, in the same change, and says in the change's description that the data model changed and a person reviews it before it merges. Only where the repository forbids an agent to change the data model does the agent stop and ask. It never names the concept in a screen alone.",
     "A row of `design/decisions.yaml` is for a rule a second screen must follow. A choice that only one screen makes stays in that screen. The row says where the rule applies, in `applies_to`: the components the screens draw, such as `Button disabled`, or `block:FormDialog` where the component keeps the rule itself. In the same change run `node tools/design-assembly/rule-places.mjs --base main` and look at every place it names: fix the one that breaks the rule, or write it in the file `rule-places.json` of the folder `design/`, made with the first place it holds, under `debt` with the item of work that pays it, or under `except` with the reason the rule does not hold there. The gate says how many places the check of a row reaches, and is not red for the others.",
+    has(MEASURED_TEST) &&
+      `\`${MEASURED_TEST}\` prints each place, such as the button of a screen's header, that measures differently on two screens, as \`page/page-header/button: height 28px at /orders, 32px at /fees\`, and is never red for it. Read those lines after you build or change a screen. Where your change made one, give the screen the size the others have; where it is meant to differ, write it in the file \`rule-places.json\` of the folder \`design/\`, under \`measured\`, in \`except\` with \`place\`, \`at\` and \`why\`, or in \`debt\` with the \`item\` of work that pays it.`,
     held("page-layouts") &&
       "One item changing never sends the whole list back to its loading state: the row stays until the answer, then the list changes in place.",
     held("page-layouts") &&

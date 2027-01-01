@@ -68,7 +68,8 @@ import { ICONS_ROW, iconsDecision } from "./icon-use.mjs";
 import { lineWidth, renderJson } from "../templates/tools/design-assembly/json.mjs";
 import { regenerated as tokensNow } from "../templates/tools/design-assembly/tokens.mjs";
 import { actionRulesOf, withSameSection } from "./action-rules.mjs";
-import { floatingTest, RULES_PAGE, sameContent, stylesheetOf } from "./apply.mjs";
+import { floatingTest, measuredPlaces, RULES_PAGE, sameContent, stylesheetOf } from "./apply.mjs";
+import { MEASURED_TEST } from "../templates/tools/design-assembly/measured-places.mjs";
 import { lengthsFiles, listRowIn, RULES_TITLE, withoutOldRowRule } from "./lengths.mjs";
 import { fileChange, finish, readCall, Refusal, refuse, start } from "./command.mjs";
 import { noteBefore, noteWritten } from "./setup-journal.mjs";
@@ -357,6 +358,17 @@ function floatingLines(said) {
   return lines;
 }
 
+// What a person reads of the browser test that measures the places of the screens.
+function measuredLinesOf({ change }) {
+  return [
+    {
+      create: `measured places: ${MEASURED_TEST} is written: it opens every state of every screen at every width and prints where one place measures differently on two screens; what differs is said, and never red`,
+      kept: `measured places: ${MEASURED_TEST} is the repository's, and is not written over`,
+      none: `measured places: the repository has no list of how its states are reached (tests/e2e/routes.ts), so ${MEASURED_TEST}, the browser test that compares what one place measures on every screen, is not added. To have it, copy templates/owned/measured-places.spec.ts.template of the plugin there and give it the repository's own way to open each screen`,
+    }[change],
+  ];
+}
+
 // Everything the upgrade of the repository at `root` would do, and what stops it. Nothing written.
 export async function upgradePlan(root, accept = {}) {
   // Read first, whatever comes next: a repository that cannot be read is said to be so.
@@ -481,6 +493,9 @@ export async function upgradePlan(root, accept = {}) {
   // sources comes with its browser test, written only where the repository has none.
   const floating = floatingPlan(root);
   if (floating.write) written[FLOATING_TEST] = floatingTest();
+  // The one that compares what one place measures on every screen: no check asks for it.
+  const measured = measuredPlaces(root);
+  Object.assign(written, measured.files);
   const missing = Array.isArray(shapes)
     ? [
         TAKEN_DOWN_CHECK,
@@ -549,6 +564,7 @@ export async function upgradePlan(root, accept = {}) {
     gateChange !== null ||
     checksAdded.length > 0 ||
     floating.write ||
+    measured.change === "create" ||
     lengths.length > 0;
   const blocked = [];
   const accepted = [];
@@ -612,6 +628,7 @@ export async function upgradePlan(root, accept = {}) {
     rows_added: rowsAdded,
     rows_kept: rowsKept,
     floating_parts: floating.said,
+    measured_places: { test: MEASURED_TEST, change: measured.change },
     not_seen: unseen,
     release_note: notes?.entry ?? null,
     files,
@@ -799,6 +816,7 @@ export function report(plan, dryRun) {
     );
   }
   lines.push(...floatingLines(plan.floating_parts));
+  if (plan.measured_places) lines.push(...measuredLinesOf(plan.measured_places));
   for (const item of plan.accepted) lines.push(`accepted by the person: ${item}`);
   lines.push("", "files:");
   if (plan.files.length === 0) lines.push("  nothing to write");

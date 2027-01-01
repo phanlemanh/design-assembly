@@ -102,6 +102,29 @@ Từng nguyên nhân, đã đối chiếu với mã:
 **Giới hạn của lượt thử:** một repo, một người đăng nhập đủ mọi vai, hai mốc cách nhau chín ngày; Hộp thư không có cuộc trò chuyện
 nào để mở; chưa thử ở repo không đặt tên khối trong trang.
 
+## Chạy lại bằng công cụ đã dựng, ngày 2027-01-01
+
+Cùng hai bản sao, đo bằng bài đo của 0.147.0 (tiêu chí 10). Một dòng là một chỗ lệch.
+
+| Điều đo                            | Mã 2026-12-22 | Mã 2026-12-31   |
+| ---------------------------------- | ------------- | --------------- |
+| Bề rộng đã đo                      | 1440, 360     | 1440, 1024, 360 |
+| Chỗ so được giữa các màn           | 24            | 27              |
+| Chỗ chỉ có ở một màn               | 43            | 43              |
+| Dòng lệch                          | 5             | 5               |
+| Là nguyên nhân đã biết ở bảng trên | 3 trên 3      | 2 trên 2        |
+| Dòng thừa, không phải lỗi          | 2             | 3               |
+
+- **Mọi nguyên nhân đã biết đều được nêu,** gồm cả màn cấu hình mà bản kê tay bỏ sót.
+- **Tiêu chí 10 chưa đạt trọn:** mã 2026-12-31 phải ra đúng hai dòng, nhưng ra năm. Dòng thừa có ba loại:
+  - Nút của bộ lọc cột (28 px) đứng chung khối với tên cột (24 px): hai thứ khác nhau mà máy coi là một chỗ. Có ở cả hai mã.
+  - Hai nút chỉ có hình của một thanh công cụ, rộng 28 và 36 px. Chỉ ở mã 2026-12-22.
+  - Nút dính nhau trong một nhóm thì góc bên trong vuông, nút đứng một mình thì bo 8 px: hai dòng. Chỉ ở mã 2026-12-31.
+- **Lượt này bắt được một lỗi của chính công cụ.** Lần so đầu làm mất cả hai nguyên nhân của mã 2026-12-31, vì một lớp vỏ có lúc bọc
+  cả nhóm nút. Đã sửa, có bài kiểm giữ. Các số ở bảng là phép so đã sửa, chạy trên chính số đo của lượt ấy, không đo lại trình duyệt.
+- **Giới hạn:** vẫn một repo và hai mốc như lượt thử; các dòng thừa nằm ở `limits.json`. Chúng không làm đỏ gì, nhưng mỗi dòng thừa
+  làm danh sách khó đọc hơn, và không được đếm là lỗi thật khi xét ngưỡng M8.
+
 ## Điều máy chọn
 
 Anh gạch được mỗi điều khi duyệt. Tên tệp và tên lệnh có thể đổi lúc dựng.
@@ -185,10 +208,14 @@ và giá trị; một phần mới trong `design/rule-places.json`; `rule-places
 
 ## Plan
 
-1. **Lát 1, chỉ kể ra:** bài đo, phép so, dòng kê chỗ lệch, phần cố ý và nợ (M1 tới M6, M9). Không thêm chỗ đỏ nào. Tiêu chí 1, 3 tới
+1. **Lát 1, chỉ kể ra:** bài đo, phép so, dòng kê chỗ lệch, phần cố ý và nợ (M1 tới M6, M9). Không thêm chỗ đỏ nào. **Đã dựng ngày 2027-01-01** ở 0.147.0,
+   [0203](../decisions/0203-one-place-is-compared-between-screens-and-the-test-only-tells.md). Tiêu chí 1, 3 tới
    7, 9, 10.
-2. **Lát 2, đỏ ở nơi chắc:** dòng sổ khai giá trị, nối với `applies_to` của lát 3 (M7). Tiêu chí 2 và 8.
-3. **Sau đó chỉ đếm:** đủ ngưỡng M8 thì trình anh một câu, không tự bật.
+2. **Trước khi bắt đầu lát 2, lọc dòng thừa.** Chủ repo, 2027-01-01: «Đẩy luôn khi kiểm xanh, lọc dòng thừa trước lát 2». Xong khi chạy
+   lại trên trình duyệt ở cả hai bản sao, không phải so lại số đo cũ: mọi nguyên nhân đã biết vẫn được nêu, và mã 2026-12-31 ra đúng
+   hai dòng như tiêu chí 10.
+3. **Lát 2, đỏ ở nơi chắc:** dòng sổ khai giá trị, nối với `applies_to` của lát 3 (M7). Tiêu chí 2 và 8.
+4. **Sau đó chỉ đếm:** đủ ngưỡng M8 thì trình anh một câu, không tự bật.
 
 Mỗi lát: bài kiểm đỏ trước, rồi mã, `contract.md`, `checks.md`, `limits.json`, một quyết định mới. Đưa vào onehub-inventory qua vòng
 nghiệm thu của chính repo ấy; khi ấy phép canh riêng cho nút đầu màn của họ bỏ được.

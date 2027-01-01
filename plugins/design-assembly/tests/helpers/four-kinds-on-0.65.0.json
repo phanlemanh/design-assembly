@@ -61,7 +61,7 @@
       },
       "upgrade --dry-run": {
         "exit": 0,
-        "out": "from: version <version>, as stamped\nto: version <version>\n\ntool: the repository's copy is already the installed plugin's tool\n\ngate after upgrading: green (the design-assembly step of the repository's gate)\nfloating parts: the repository lists no test browser (@playwright/test), so the browser test that opens the floating parts of items of outside sources is not added\n\nfiles:\n  nothing to write\nupgrade does not see: <list>\npreview only: nothing was written\n",
+        "out": "from: version <version>, as stamped\nto: version <version>\n\ntool: the repository's copy is already the installed plugin's tool\n\ngate after upgrading: green (the design-assembly step of the repository's gate)\nfloating parts: the repository lists no test browser (@playwright/test), so the browser test that opens the floating parts of items of outside sources is not added\nmeasured places: the repository has no list of how its states are reached (tests/e2e/routes.ts), so tests/e2e/measured-places.spec.ts, the browser test that compares what one place measures on every screen, is not added. To have it, copy templates/owned/measured-places.spec.ts.template of the plugin there and give it the repository's own way to open each screen\n\nfiles:\n  nothing to write\nupgrade does not see: <list>\npreview only: nothing was written\n",
         "err": ""
       }
     },
@@ -93,7 +93,7 @@
       },
       "upgrade --dry-run": {
         "exit": 0,
-        "out": "from: version <version>, as stamped\nto: version <version>\n\ntool: the repository's copy is already the installed plugin's tool\n\ngate after upgrading: green (the design-assembly step of the repository's gate)\nfloating parts: the repository lists no test browser (@playwright/test), so the browser test that opens the floating parts of items of outside sources is not added\n\nfiles:\n  nothing to write\nupgrade does not see: <list>\npreview only: nothing was written\n",
+        "out": "from: version <version>, as stamped\nto: version <version>\n\ntool: the repository's copy is already the installed plugin's tool\n\ngate after upgrading: green (the design-assembly step of the repository's gate)\nfloating parts: the repository lists no test browser (@playwright/test), so the browser test that opens the floating parts of items of outside sources is not added\nmeasured places: the repository has no list of how its states are reached (tests/e2e/routes.ts), so tests/e2e/measured-places.spec.ts, the browser test that compares what one place measures on every screen, is not added. To have it, copy templates/owned/measured-places.spec.ts.template of the plugin there and give it the repository's own way to open each screen\n\nfiles:\n  nothing to write\nupgrade does not see: <list>\npreview only: nothing was written\n",
         "err": ""
       }
     },
