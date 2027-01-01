@@ -1021,7 +1021,8 @@
       "version": "0.147.0",
       "templates": "78d6517720642dd3940b059d72bc2413aa7bfd7c",
       "scripts": "99699fc1279ad679d2dc38a279ae8b256d2cf438",
-      "tool": "26703339ada1827754412ae4b50516161802fe7c"
+      "tool": "26703339ada1827754412ae4b50516161802fe7c",
+      "note": "What one place measures is compared between the screens (spec 0039, slice 1; decision 0203; the owner's «Duyệt đề bài 0039 theo cả ba khuyến nghị» of 2027-01-01): a new browser test, tests/e2e/measured-places.spec.ts, opens every state of every screen at every width, reads the shape of each button, field and heading, and prints each place that measures differently on two screens, one line a place. It tells and is never red for a difference, and no check of the gate asks for it. upgrade writes it where the repository lists how its states are reached (tests/e2e/routes.ts) and has none, never over one; anywhere else it says how to have it. A screen of the ledger may list its addresses. design/rule-places.json may keep measured, where a screen is meant to differ and where it owes the change: an entry with no reason or no item of work is red, and an older tool is red on a file with measured and no rules. The answer of rule-places is version 2: it gains measured, and branch.measured."
     }
   ]
 }
