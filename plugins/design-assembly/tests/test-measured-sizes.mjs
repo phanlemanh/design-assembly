@@ -78,6 +78,14 @@ test("every screen wrong alike, and a place of one screen only, are red once the
   assert.equal(measuredFailures(compare(heights({ "/a": [32] }))).length, 1);
 });
 
+test("two screens that draw the wrong size beside the right one are red: two sizes seen together are two things only where no row states the size", () => {
+  const both = heights({ "/a": [28, 32], "/b": [28, 32], "/c": [28] });
+  assert.deepEqual(comparePlaces(both).differ, []);
+  assert.deepEqual(measuredFailures(compare(both)), [
+    `${RULE}: ${HEADER} is to have height 28px, and has 32px at /a, /b (on a screen 1440px wide)`,
+  ]);
+});
+
 test("one rule broken at two widths is one line; another size at another width is said apart", () => {
   const same = compare([...heights({ "/a": [32] }, 1440), ...heights({ "/a": [32] }, 360)]);
   assert.deepEqual(measuredFailures(same), [
