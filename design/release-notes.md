@@ -2,6 +2,19 @@
 
 What changed in this repository's design system, newest first.
 
+## 2027-01-01: upgraded to design-assembly 0.147.0
+
+<!-- design-assembly: upgrade 0.146.0 -> 0.147.0 -->
+
+- changed: the tool stamp from 0.146.0 to 0.147.0; the browser tests gain one that compares what one place measures on every screen, and prints where two screens differ
+- why: a button 32px high is wrong only beside the screens where it is 28px, and every check so far read one screen at a time (spec 0039, slice 1, decision 0203); the new test tells and is never red for a difference, so nothing this repository's gate holds changes today
+- who answered: the owner, «Duyệt đề bài 0039 theo cả ba khuyến nghị», 2027-01-01
+- screens to bring over: none
+- tool files: 6
+- checks added: none
+- rows added: none
+- plugin: design-assembly 0.147.0
+
 ## 2026-12-31: upgraded to design-assembly 0.146.0
 
 <!-- design-assembly: upgrade 0.145.0 -> 0.146.0 -->

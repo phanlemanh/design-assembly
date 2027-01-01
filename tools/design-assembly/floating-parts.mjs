@@ -236,7 +236,7 @@ function listControls(selector) {
 }
 
 // Lets what is changing finish: the page quiet for a while, then every animation that ends.
-async function settleIn({ quiet, most }) {
+export async function settleIn({ quiet, most }) {
   const { document, MutationObserver, setTimeout, clearTimeout } = globalThis;
   await new Promise((done) => {
     let timer = null;

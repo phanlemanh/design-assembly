@@ -601,6 +601,44 @@ test("upgrade adds the check of the places of a rule, said before it is written;
   assert.doesNotMatch(gate.stdout, /applies|not reached/);
 });
 
+// The browser test that compares what one place measures on every screen (spec 0039).
+const MEASURED = "tests/e2e/measured-places.spec.ts";
+const ROUTES_FILE = "tests/e2e/routes.ts";
+
+test("spec 0039, criterion 9: upgrade writes the browser test of the measured places only where the repository lists how its states are reached, never over one, and lays no check for it", () => {
+  const bare = older();
+  const none = JSON.parse(upgrade(bare, "--dry-run", "--json").stdout);
+  assert.deepEqual(none.measured_places, { test: MEASURED, change: "none" });
+  assert.ok(!none.files.some((file) => file.path === MEASURED));
+  assert.equal(none.gate.green, true);
+  assert.match(
+    upgrade(bare, "--dry-run").stdout,
+    /^measured places: .* is not added\. To have it/m,
+  );
+
+  const dir = older();
+  const devDependencies = { "@playwright/test": "^1", "@axe-core/playwright": "^4" };
+  put(dir, "package.json", JSON.stringify({ devDependencies }));
+  // A list of another shape is not one the test could read.
+  put(dir, ROUTES_FILE, "export default [];\n");
+  const change = () =>
+    JSON.parse(upgrade(dir, "--dry-run", "--json").stdout).measured_places.change;
+  assert.equal(change(), "none");
+  put(dir, ROUTES_FILE, "export const ROUTES = [];\n");
+  const plan = JSON.parse(upgrade(dir, "--dry-run", "--json").stdout);
+  assert.equal(plan.measured_places.change, "create");
+  assert.equal(plan.gate.green, true);
+  assert.ok(!plan.checks_added.some((item) => /measured/.test(item.kind)));
+  assert.equal(upgrade(dir).status, 0);
+  assert.equal(
+    text(dir, MEASURED),
+    text(PLUGIN, "templates/owned/measured-places.spec.ts.template"),
+  );
+  put(dir, MEASURED, "// the repository's own\n");
+  assert.equal(change(), "kept");
+  assert.equal(text(dir, MEASURED), "// the repository's own\n");
+});
+
 // The browser test of the floating parts, as upgrade brings it (spec 0015, addendum, criterion 21).
 const FLOATING = "tests/e2e/floating-parts.spec.ts";
 const FLOATING_TEMPLATE = text(PLUGIN, "templates/owned/floating-parts.spec.ts.template");

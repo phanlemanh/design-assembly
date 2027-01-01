@@ -9435,6 +9435,116 @@
       "where": ["spec 0038", "d0202"],
       "status": "open",
       "note": "An empty state that holds the page's own heading (h1) is taken for the state of a whole page, such as not found, and its link may look like a button. A list whose empty state holds an h1 passes the same way, and a whole page state with a lower heading is red: list its file under skip of the check."
+    },
+    {
+      "id": "measured-places-only-told",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "A place that measures differently on two screens is printed by the browser test and never red: nothing says which size is right. The first slice has no red at all; a place whose size the decision ledger declares is to be red in the second. Lines nobody reads let the difference stay."
+    },
+    {
+      "id": "measured-places-one-screen-only",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "A thing that stands at a place of one screen only has nothing to be compared with. On the repository this was tried on, more than half of the places were such. What is missing on a screen, or there and nowhere else, is not seen, nor are words, order and behaviour."
+    },
+    {
+      "id": "measured-places-all-wrong-alike",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "Where every screen draws a place with the same wrong size there is no difference to tell. Only a size written in the decision ledger could say it, and this slice reads none."
+    },
+    {
+      "id": "measured-places-colour-and-edges",
+      "area": "checks",
+      "kind": "no-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "Colour, border and the distance to an edge of the page or the block are not compared, nor the width of a page, a column or a button with words. On the trial they differed by content in most places and added no certain fault. Two faults of this kind were known there; a shared block that keeps the rule itself is what stops them."
+    },
+    {
+      "id": "measured-places-place-by-its-nearest-block",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "A place is named by the nearest block with a data-slot. Two different things of one kind in one block, such as the main and the second button of a header, are one place, and a screen that shows only one of them may be told as different. A repository that names no block falls back on the regions of the page, which is coarser and was not tried."
+    },
+    {
+      "id": "measured-places-wrapper-told-over-the-run",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "Whether a block is a wrapper of one element is told from all the screens of the run. The first screen that puts a second thing in it makes the block a place of its own, and an entry of design/rule-places.json under the old name is then told as not needed or not measured."
+    },
+    {
+      "id": "measured-places-one-pixel",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "Sizes up to 1px apart count as one, letter sizes too: 13px beside 14px is not told unless another measure differs with it."
+    },
+    {
+      "id": "measured-places-states-the-repository-reaches",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "Only the states the repository's own list reaches are measured, and only the layers and records its steps open. An address the ledger names is opened as it first shows. What is not reached is named; a layer no step opens is not."
+    },
+    {
+      "id": "measured-places-let-off-is-the-address",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "An entry lets a whole address off at a place, at every width unless it names widths, and in every measure. A later change of that screen at that place is not told."
+    },
+    {
+      "id": "measured-places-links-drawn-as-buttons",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0203"],
+      "status": "open",
+      "note": "A link that looks like a button is measured only where it has the role of a button or its data-slot is button. The height of text on two lines and of a field that grows is not compared."
     }
   ]
 }

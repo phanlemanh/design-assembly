@@ -84,7 +84,7 @@ test("the command prints each rule with its count and every place not reached", 
   assert.match(said.stdout, /submit-says-why.*2 of 3/);
   assert.match(said.stdout, /src\/forms\/C\.tsx.*not reached/);
   const json = run(dir, "--json").json();
-  assert.equal(json.version, 1);
+  assert.equal(json.version, 2);
   assert.equal(json.base, null);
   assert.equal(json.branch, null);
   assert.deepEqual(json.rules[0].open, ["src/forms/C.tsx"]);
@@ -161,6 +161,29 @@ test("what the branch lets off and owes is listed with its reason, for the owner
   assert.match(said.stdout, /this branch owes src\/forms\/E\.tsx.*NQ-F/);
 });
 
+test("what the branch lets off and owes of the measured places is listed with its words, for the same card", () => {
+  const one = (at, more) => ({ place: "page/item/icon-button", at, ...more });
+  const old = one("/people", { widths: [360], why: "worked with the thumb" });
+  const says = (measured) => JSON.stringify({ version: 1, measured });
+  const { dir } = repo({ "design/rule-places.json": says({ except: [old] }) });
+  const off = one("/fees", { why: "a page of its own" });
+  const owed = one("/contacts", { item: "NQ-F" });
+  put(dir, { "design/rule-places.json": says({ except: [old, off], debt: [owed] }) });
+  const answer = run(dir, "--base", "main", "--json").json();
+  assert.deepEqual(answer.measured, { let_off: [old, off], owed: [owed] });
+  assert.deepEqual(answer.branch.measured, { let_off: [off], owed: [owed] });
+  const said = run(dir, "--base", "main").stdout;
+  assert.match(said, /^measured places: 2 let off, 1 owed$/m);
+  assert.match(
+    said,
+    /^this branch lets off page\/item\/icon-button at \/fees: a page of its own$/m,
+  );
+  assert.match(said, /^this branch owes page\/item\/icon-button at \/contacts: NQ-F$/m);
+  // An entry whose words changed is one the branch writes.
+  put(dir, { "design/rule-places.json": says({ except: [{ ...old, why: "other words" }] }) });
+  assert.equal(run(dir, "--base", "main", "--json").json().branch.measured.let_off.length, 1);
+});
+
 test("a block the branch says keeps its rule is listed too: nothing else shows that word", () => {
   const { dir } = repo();
   put(dir, {
@@ -183,9 +206,9 @@ test("a wrong call, a base git does not know and no ledger end with 2", () => {
 
 // The shape of the answer is a seam of the contract: a key more or less is a new version of it.
 const KEYS = {
-  answer: ["version", "base", "rules", "problems", "own", "branch"],
+  answer: ["version", "base", "rules", "problems", "own", "measured", "branch"],
   rule: "id check scope total kept places open unread let_off owed stale".split(" "),
-  branch: ["new_rules", "new_open", "no_scope", "let_off", "owed", "blocks"],
+  branch: ["new_rules", "new_open", "no_scope", "let_off", "owed", "blocks", "measured"],
 };
 
 test("the shape of the answer is pinned, and the make step, the contract and the reference page say it", () => {
@@ -199,7 +222,7 @@ test("the shape of the answer is pinned, and the make step, the contract and the
   const step = text("templates/mk/design-assembly.mk");
   assert.match(step, /^design-rule-places:.*##/m);
   assert.match(step, /node tools\/design-assembly\/rule-places\.mjs/);
-  assert.match(text("references/contract.md"), /^### rule-places, version 1$/m);
+  assert.match(text("references/contract.md"), /^### rule-places, version 2$/m);
   for (const page of [text("references/contract.md"), text("references/checks.md")])
     for (const key of new Set(Object.values(KEYS).flat()))
       assert.match(page, new RegExp(`\`${key}\``), key);

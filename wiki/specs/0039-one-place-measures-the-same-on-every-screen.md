@@ -185,7 +185,8 @@ và giá trị; một phần mới trong `design/rule-places.json`; `rule-places
 
 ## Plan
 
-1. **Lát 1, chỉ kể ra:** bài đo, phép so, dòng kê chỗ lệch, phần cố ý và nợ (M1 tới M6, M9). Không thêm chỗ đỏ nào. Tiêu chí 1, 3 tới
+1. **Lát 1, chỉ kể ra:** bài đo, phép so, dòng kê chỗ lệch, phần cố ý và nợ (M1 tới M6, M9). Không thêm chỗ đỏ nào. **Đã dựng ngày 2027-01-01** ở 0.147.0,
+   [0203](../decisions/0203-one-place-is-compared-between-screens-and-the-test-only-tells.md). Tiêu chí 1, 3 tới
    7, 9, 10.
 2. **Lát 2, đỏ ở nơi chắc:** dòng sổ khai giá trị, nối với `applies_to` của lát 3 (M7). Tiêu chí 2 và 8.
 3. **Sau đó chỉ đếm:** đủ ngưỡng M8 thì trình anh một câu, không tự bật.
