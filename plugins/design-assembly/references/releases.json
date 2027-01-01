@@ -1023,6 +1023,20 @@
       "scripts": "99699fc1279ad679d2dc38a279ae8b256d2cf438",
       "tool": "26703339ada1827754412ae4b50516161802fe7c",
       "note": "What one place measures is compared between the screens (spec 0039, slice 1; decision 0203; the owner's «Duyệt đề bài 0039 theo cả ba khuyến nghị» of 2027-01-01): a new browser test, tests/e2e/measured-places.spec.ts, opens every state of every screen at every width, reads the shape of each button, field and heading, and prints each place that measures differently on two screens, one line a place. It tells and is never red for a difference, and no check of the gate asks for it. upgrade writes it where the repository lists how its states are reached (tests/e2e/routes.ts) and has none, never over one; anywhere else it says how to have it. A screen of the ledger may list its addresses. design/rule-places.json may keep measured, where a screen is meant to differ and where it owes the change: an entry with no reason or no item of work is red, and an older tool is red on a file with measured and no rules. The answer of rule-places is version 2: it gains measured, and branch.measured."
+    },
+    {
+      "version": "0.147.1",
+      "templates": "3179029f933cfab15fb3366c09d4d3998e3fa786",
+      "scripts": "99699fc1279ad679d2dc38a279ae8b256d2cf438",
+      "tool": "69432cb38bbc6e042fbff17735eac1c54dbce321",
+      "note": "The comparison of one place between the screens tells fewer lines that are no fault (spec 0039, before slice 2; decision 0204; the owner's «Gộp xong thì lọc dòng thừa rồi mở lát 2» of 2027-01-01): two sizes one state draws together on two screens or more are two things in one block and are not set against each other, and a button joined to another is read by its roundest corner, or not asked for its corners where it has none but square ones. It still tells and is never red for a difference. An entry under measured of design/rule-places.json that only covered such a line is said to be needed no longer."
+    },
+    {
+      "version": "0.148.0",
+      "templates": "7ca1e66af0f677effcbbc75e37f4f5aefc7928dd",
+      "scripts": "5bb0bea9008a6551c6ed1232041809f81833307c",
+      "tool": "1aa6c48930e761323ac91f411c6cfde645e2428f",
+      "note": "A row of the decision ledger may state the size of a place (spec 0039, slice 2; decision 0205; the owner's «Gộp xong thì lọc dòng thừa rồi mở lát 2» of 2027-01-01): measures, such as page/page-header/button height=28, and the browser test tests/e2e/measured-places.spec.ts is red where a screen draws another size, on one screen as on many. A ledger that states none is compared as before, and a difference no row speaks of is still only told. An entry under measured of design/rule-places.json lets a screen off or owes the change. A copy of the tool older than this one reads measures as an unknown key and is red: upgrade before the first row says it. The answer of rule-places is version 3: it gains sizes, branch.sizes and the way measured."
     }
   ]
 }

@@ -26,7 +26,7 @@ export interface MeasuredPart {
   width: number | null;
   font: number | null;
   weight: number | null;
-  radius: number;
+  radius: number | null;
   padding: [number, number, number, number];
   gap: number | null;
 }

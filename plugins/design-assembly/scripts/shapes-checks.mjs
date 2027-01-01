@@ -7,6 +7,7 @@ import {
   RELEASE_NOTES_CHECK,
 } from "../templates/tools/design-assembly/release-notes.mjs";
 import { KEY } from "../templates/tools/design-assembly/screens.mjs";
+import { SIZES_KEY } from "../templates/tools/design-assembly/measured-sizes.mjs";
 import { RULE_PLACES_CHECK, SCOPE_KEY } from "../templates/tools/design-assembly/rule-places.mjs";
 import { TEMPLATE_USE_CHECK } from "../templates/tools/design-assembly/template-use.mjs";
 import { toolPredates } from "./tool-knows.mjs";
@@ -33,7 +34,7 @@ const EVERYWHERE = [
     check: RULE_PLACES_CHECK,
     word: "RULE_PLACES_CHECK",
     part: "the check of the places of a rule",
-    red: `when a row says in ${SCOPE_KEY} where it applies and what it says does not read, or a place is let off with no reason or owed with no item; a place the check of the row does not reach is said, not red, and a row that says nothing is read as before`,
+    red: `when a row says in ${SCOPE_KEY} where it applies and what it says does not read, a place is let off with no reason or owed with no item, or a size a row states in ${SIZES_KEY} does not read; a place the check of the row does not reach is said, not red, and a row that says nothing is read as before`,
   },
 ];
 

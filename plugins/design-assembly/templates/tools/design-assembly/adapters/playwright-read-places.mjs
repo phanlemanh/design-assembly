@@ -83,6 +83,42 @@ function readHere() {
     return count === 1 && words === (node.innerText ?? "").replace(/\s+/g, " ").trim();
   };
 
+  // Whether another thing measured in the same box stands against this one, side by side or one under
+  // the other, as the buttons of a joined group do: each with the wrappers of its own taken off. A
+  // border they share makes them meet by a pixel.
+  const boxIn = (node) => {
+    let up = node.parentElement;
+    while (up?.parentElement && aloneIn(up, node)) up = up.parentElement;
+    return up;
+  };
+  const boxes = new Map(measured.map((node) => [node, node.getBoundingClientRect()]));
+  const joined = (node) => {
+    const a = boxes.get(node);
+    const meets = (end, start) => Math.abs(end - start) <= 1.5;
+    const beside = (from, to, otherFrom, otherTo) =>
+      Math.min(to, otherTo) - Math.max(from, otherFrom) > (to - from) / 2;
+    return [...boxes].some(([other, b]) => {
+      if (other === node || boxIn(other) !== boxIn(node)) return false;
+      const across = meets(a.right, b.left) || meets(b.right, a.left);
+      const down = meets(a.bottom, b.top) || meets(b.bottom, a.top);
+      return (
+        (across && beside(a.top, a.bottom, b.top, b.bottom)) ||
+        (down && beside(a.left, a.right, b.left, b.right))
+      );
+    });
+  };
+  // The roundest corner of a box. A corner where two joined things meet is square, which says where
+  // the thing stands in its group and not how it is drawn: one with no other corner has none to say.
+  const cornerOf = (node, style, box) => {
+    const most = Math.min(box.width, box.height) / 2;
+    const corners = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map((corner) => {
+      const said = style[`border${corner}Radius`];
+      return said.endsWith("%") ? (number(said) / 100) * 2 * most : Math.min(number(said), most);
+    });
+    const roundest = round(Math.max(...corners));
+    return roundest === 0 && joined(node) ? null : roundest;
+  };
+
   return measured
     .filter((node) => {
       // A button whose layer is open is drawn as pressed.
@@ -111,8 +147,6 @@ function readHere() {
         const frame = up.matches("main, [role=main]") || up.querySelector("main, [role=main]");
         if (name && !frame) chain.push({ name, alone: aloneIn(up, node) });
       }
-      const radius = style.borderTopLeftRadius;
-      const most = Math.min(box.width, box.height) / 2;
       const icon = node.querySelector("svg, img") !== null;
       return {
         surface: surface === null ? "page" : surface.matches(RECORD) ? "record" : "layer",
@@ -128,9 +162,7 @@ function readHere() {
         width: kind === "icon-button" ? round(box.width) : null,
         font: text ? number(style.fontSize) : null,
         weight: text ? number(style.fontWeight) : null,
-        radius: round(
-          radius.endsWith("%") ? (number(radius) / 100) * 2 * most : Math.min(number(radius), most),
-        ),
+        radius: cornerOf(node, style, box),
         padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft].map(
           (side) => round(number(side)),
         ),

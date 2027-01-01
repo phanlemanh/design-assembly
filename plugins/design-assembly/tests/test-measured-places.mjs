@@ -90,6 +90,67 @@ test("one screen showing a size the others do not have beside the one they do is
   assert.match(differWords(found.differ[0]), /28px at \/b, 32px at \/a, \/b, \/c/);
 });
 
+// Two kinds of thing in one block, as the trial met them: the titles of a table's columns and the
+// button of its filter. Only the screens whose filter is set draw the button.
+const TITLES = { chain: [{ name: "sheet-header", alone: false }] };
+
+test("two sizes drawn together in one state on two screens are two things at the place, and no difference", () => {
+  const filtered = heights(
+    { "/people": [24, 28], "/stock": [24, 28], "/sent": [24] },
+    1440,
+    TITLES,
+  );
+  assert.deepEqual(places(comparePlaces(filtered)), []);
+  // Seen together at one width, they are two things at every width.
+  const narrow = heights({ "/people": [24, 28], "/sent": [24] }, 360, TITLES);
+  assert.deepEqual(places(comparePlaces([...filtered, ...narrow])), []);
+  // A screen that draws only the second of the two is not told either.
+  const second = heights({ "/fees": [28] }, 1440, TITLES);
+  assert.deepEqual(places(comparePlaces([...filtered, ...second])), []);
+});
+
+test("a third size beside two things of one place is still told, and so is each measure of its own", () => {
+  const two = heights({ "/people": [24, 28], "/stock": [24, 28] }, 1440, TITLES);
+  const third = comparePlaces([...two, ...heights({ "/fees": [24, 32] }, 1440, TITLES)]);
+  assert.match(
+    differWords(third.differ[0]),
+    /24px at \/fees, \/people, \/stock, 28px at \/people, \/stock, 32px at \/fees/,
+  );
+  const rounder = heights({ "/fees": [24] }, 1440, { ...TITLES, radius: 12 });
+  assert.match(differWords(comparePlaces([...two, ...rounder]).differ[0]), /button: radius 6px/);
+});
+
+test("sizes of one place in two states of a screen, and sizes together on one screen only, are still a difference", () => {
+  // The empty and the failed state of one screen, never on the page together: a fault of the trial.
+  const empty = { chain: [{ name: "empty", alone: false }] };
+  const states = [
+    ...heights({ "/contacts": [28], "/people": [28] }, 1440, empty),
+    ...heights({ "/contacts": [32], "/people": [32], "/orders": [32] }, 1440, empty),
+  ];
+  assert.deepEqual(places(comparePlaces(states)), ["page/empty/button"]);
+  const once = heights({ "/people": [24, 28], "/sent": [24] }, 1440, TITLES);
+  assert.deepEqual(places(comparePlaces(once)), ["page/sheet-header/button"]);
+  // The same screen read at two widths is one screen.
+  const again = heights({ "/people": [24, 28], "/sent": [24] }, 360, TITLES);
+  assert.deepEqual(places(comparePlaces([...once, ...again])), ["page/sheet-header/button"]);
+});
+
+test("an entry let off for a size that is no difference any more is said to be needed no longer", () => {
+  const readings = heights(
+    { "/people": [24, 28], "/stock": [24, 28], "/sent": [24] },
+    1440,
+    TITLES,
+  );
+  const off = { place: "page/sheet-header/button", at: "/sent", why: "no filter here" };
+  assert.deepEqual(comparePlaces(readings, readMeasured({ except: [off] })).stale, [off]);
+});
+
+test("what is told does not hang on the order the screens are read in", () => {
+  const readings = heights({ "/a": [29], "/b": [28], "/c": [30] });
+  assert.deepEqual(places(comparePlaces(readings)), [HEADER]);
+  assert.deepEqual(places(comparePlaces([...readings].reverse())), [HEADER]);
+});
+
 test("the same size in any order, two states of one address, and two widths are never set against each other", () => {
   assert.deepEqual(places(comparePlaces(heights({ "/a": [28, 32], "/b": [32, 28] }))), []);
   const states = [...heights({ "/a": [28] }), ...heights({ "/a": [32] })];

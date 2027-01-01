@@ -41,7 +41,7 @@ a screen kind, must have its shape.
 
 Block-style YAML: `version`, then `decisions`, a list of rows. A row has `id`, `layer`, `kind` (one
 of `standard`, `formula`, `closed`, `judgment`) and `source`, and may have `check` (written
-`test:`, `e2e:`, `tool:` or `eslint:` and a target), `note`, `serves` and `applies_to`. No other key. What each
+`test:`, `e2e:`, `tool:` or `eslint:` and a target), `note`, `serves`, `applies_to` and `measures`. No other key. What each
 row means is in `checks.md`.
 
 `serves` (shape 2, spec 0029, choice 3a) is one sentence of what the rule keeps for the people who
@@ -58,6 +58,16 @@ components as the screens draw them. An item is `Component`; `Component prop` or
 before, and the shape stays 2. A copy of the tool older than 0.146.0 reads the key as unknown and is
 red, so bring the tool up before the first row says it.
 
+`measures` (spec 0039, slice 2) states the size the browser draws at a place, quoted: a list, split
+by commas, of a place as the browser test prints it and its sizes, such as
+`page/page-header/button height=28 radius=6, page/item/icon-button height=28|44`. The place is
+`page`, `record` or `layer`, a block or a region, and a kind of element. A size is one of `height`,
+`width` (of an `icon-button` only), `font`, `weight`, `radius` and `gap`, in CSS pixels, and `|`
+allows one more. The browser test `tests/e2e/measured-places.spec.ts` is red where a screen draws
+another size; two rows that state one measure of one place, and words that do not read, are red in
+the gate. Optional, and the shape stays 2. A copy of the tool older than 0.148.0 reads the key as
+unknown and is red, so bring the tool up before the first row says it.
+
 The places a rule is let off and the places that owe it stand beside the ledger, in
 `design/rule-places.json`: `version` (1) and `rules`, each id of a row that says `applies_to` with
 `except`, a list of `{ "file", "why" }`, and `debt`, a list of `{ "file", "item" }` where the item is
@@ -68,7 +78,8 @@ The same file may keep `measured` (spec 0039), beside `rules` or alone: where a 
 measure differently from the others at one place, `except`, a list of `{ "place", "at", "why" }`, and
 where it owes the change, `debt`, a list of `{ "place", "at", "item" }`. `place` is the name the
 browser test prints, `page/page-header/button`; `at` is the address of the screen; `widths`,
-optional, keeps the entry to those widths, whole numbers. The machine writes both. A copy of the
+optional, keeps the entry to those widths, whole numbers. An entry also lets that address off a size
+a row states under `measures`. The machine writes both. A copy of the
 tool older than 0.147.0 does not read `measured`, and is red on a file that has it and no `rules`.
 
 The decision sheet also writes one row for each answer of the owner to a proposal to change a rule
@@ -1394,31 +1405,35 @@ folder, or a file of a place. With `--json`:
 It ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read. What it
 does not read is in `limits.json` (`template-use-*`).
 
-### rule-places, version 2
+### rule-places, version 3
 
 `node tools/design-assembly/rule-places.mjs [--base REF] [--json] [--target DIR]`. It only reads,
 and keeps no file (spec 0038, slice 3). It is for a person who writes a rule, and for a tool that
 lays before the owner what a branch does to the rules, such as an acceptance kit. A place is one
 file of the source that draws what the row's `applies_to` names. With `--json`:
 
-- `version` (2), `base` (the commit measured from, or null), `problems` (what is written wrong, a
+- `version` (3), `base` (the commit measured from, or null), `problems` (what is written wrong, a
   line each) and `own` (the rows this tool holds itself, which are not counted);
 - `measured` (since version 2, spec 0039), what the file of places says of the measured ones:
   `let_off`, each with `place`, `at`, `why` and, where it has them, `widths`; and `owed`, each with
   `item` in place of `why`. Whether the screens differ there is the browser test's to say;
+- `sizes` (since version 3, spec 0039), what the rows state under `measures`: each with `rule`,
+  `place` and `sizes`, a list of the sizes allowed for each measure. Whether the screens keep them is
+  the browser test's to say;
 - `rules`, each with `id`, `check` (the row's, or null for a rule a person judges), `scope` (the
   words of `applies_to`), `total`, `kept` (how many places are reached), `places`, `open` (the files
   not reached, not let off and not owed), `unread` (the files where a computed value hides whether
   the rule applies), `let_off`, `owed` and `stale` (entries nothing needs any more);
 - each of `places` with `file` and `by`: `import` (the test imports it), `text` (the test reads it as
   text), `lint` (a lint rule reads every file), `block` (the component keeps the rule, and the test
-  tries that component), or null;
+  tries that component), `measured` (since version 3: the row states a size, its check is the browser
+  test that measures, and the file is drawn by a screen that test opens), or null;
 - `branch`, null without `--base`: `new_rules` (the rules that say or change where they apply),
   `new_open` (the places not reached that the branch adds, and every one of a new rule), `no_scope`
   (the rules the branch adds that say nothing of where they apply), `let_off` and `owed` (each entry
   the branch writes, with its reason or its item), `blocks` (each component the branch says keeps
-  a rule itself) and `measured` (`let_off` and `owed`, the entries of the measured places the branch
-  writes or words anew). These are the lines the owner's card shows for the owner to strike.
+  a rule itself), `measured` (`let_off` and `owed`, the entries of the measured places the branch
+  writes or words anew) and `sizes` (each size the branch states or states anew). These are the lines the owner's card shows for the owner to strike.
 
 It ends with 0 with an answer, and with 2 on a wrong call or a repository it cannot read. A place
 not reached is not a place that breaks the rule. What it cannot tell is in `limits.json`

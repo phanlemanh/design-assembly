@@ -2,6 +2,32 @@
 
 What changed in this repository's design system, newest first.
 
+## 2027-01-01: upgraded to design-assembly 0.148.0
+
+<!-- design-assembly: upgrade 0.147.1 -> 0.148.0 -->
+
+- changed: the tool stamp from 0.147.1 to 0.148.0; a row of the decision ledger may state the size of a place under `measures`, and the browser test that compares the screens is red where one draws another size
+- why: where the size is decided, telling a departure is not enough (spec 0039, slice 2, decision 0205); no row of this repository states a size yet, so nothing its gate holds changes today
+- who answered: the owner, «Gộp xong thì lọc dòng thừa rồi mở lát 2», 2027-01-01
+- screens to bring over: none
+- tool files: 8
+- checks added: none
+- rows added: none
+- plugin: design-assembly 0.148.0
+
+## 2027-01-01: upgraded to design-assembly 0.147.1
+
+<!-- design-assembly: upgrade 0.147.0 -> 0.147.1 -->
+
+- changed: the tool stamp from 0.147.0 to 0.147.1; the comparison of one place between the screens tells fewer lines that are no fault
+- why: two sizes drawn together in one state are two things in one block, and the corners between joined buttons are square because they are joined (spec 0039, decision 0204); nothing this repository's gate holds changes
+- who answered: the owner, «Gộp xong thì lọc dòng thừa rồi mở lát 2», 2027-01-01
+- screens to bring over: none
+- tool files: 3
+- checks added: none
+- rows added: none
+- plugin: design-assembly 0.147.1
+
 ## 2027-01-01: upgraded to design-assembly 0.147.0
 
 <!-- design-assembly: upgrade 0.146.0 -> 0.147.0 -->

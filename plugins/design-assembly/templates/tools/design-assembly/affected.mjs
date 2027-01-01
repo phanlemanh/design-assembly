@@ -29,7 +29,8 @@ import {
   readScreenLedger,
   SCREEN_LEDGER,
 } from "./screen-ledger.mjs";
-import { globPattern, screenFiles, SIZES_FILE } from "./screens.mjs";
+import { pagesOf } from "./screen-pages.mjs";
+import { globPattern, SIZES_FILE } from "./screens.mjs";
 
 const THEME = "design/theme.json";
 const CODE = /\.(?:[cm]?[jt]sx?)$/;
@@ -128,9 +129,11 @@ export function screensOf(root, theme = themeOf(root)) {
   if (text === null) return { ledger, screens: null };
   const data = readScreenLedger(text);
   const sources = readSources(root, SOURCE_FOLDER);
-  const listed = Object.fromEntries(
-    screenFiles(read(root, registry), sources, text).map((screen) => [screen.path, screen.file]),
-  );
+  const pageFiles = pagesOf(root, {
+    registryText: read(root, registry),
+    sources,
+    ledgerText: text,
+  });
   const routes = adapterOf("routes");
   const byFolders = routes.detect(root);
   const widths = widthsOf(root);
@@ -149,10 +152,7 @@ export function screensOf(root, theme = themeOf(root)) {
     : [];
   const own = Object.fromEntries((data.screens ?? []).map((screen) => [screen.id, screen]));
   const screens = builtScreens(data).map((screen) => {
-    const pages = [
-      ...(listed[screen.path] ? [listed[screen.path]] : []),
-      ...(byFolders ? routes.pageFiles(screen.path, sources) : []),
-    ];
+    const pages = pageFiles(screen.path);
     const sizes = Array.isArray(own[screen.id]?.sizes)
       ? own[screen.id].sizes.map(Number).filter(Number.isFinite)
       : widths;

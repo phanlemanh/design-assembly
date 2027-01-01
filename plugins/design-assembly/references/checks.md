@@ -701,10 +701,11 @@ words are in `contract.md`), and the tool then says how many of those places the
 ```
 
 A place is a file of the source that draws the component so; tests, workbench files, the component's
-own file and the component library are none. A place is reached in one of four ways: the test imports
+own file and the component library are none. A place is reached in one of five ways: the test imports
 the file, through whatever it imports; the test reads the source as text, by a folder, a pattern or
-a file it names; the check is a lint rule; or the item is a `block:` and the test tries that
-component. A rule only a person judges lists its places too, and none is reached. A rule this tool
+a file it names; the check is a lint rule; the item is a `block:` and the test tries that
+component; or the row states a size under `measures`, its check is the browser test that measures,
+and a screen that test opens is drawn from the file. A rule only a person judges lists its places too, and none is reached. A rule this tool
 holds itself is not counted.
 
 `node tools/design-assembly/rule-places.mjs`, or `make design-rule-places`, prints every place of
@@ -712,8 +713,8 @@ every such rule. With `--base REF` it also says what the branch does: the places
 reaches, a new rule that says nothing of where it applies, and each place it lets off, owes or
 leaves to a block. With `--json`: `version`, `base`, `rules` (each with `id`, `check`, `scope`,
 `total`, `kept`, `places` (each with `file` and `by`), `open`, `unread`, `let_off`, `owed` and
-`stale`), `problems`, `own`, `measured` and `branch` (`new_rules`, `new_open`, `no_scope`, `let_off`,
-`owed`, `blocks` and `measured`); `contract.md` says each. It ends with 0 with an answer, and with 2 on a wrong call or a
+`stale`), `problems`, `own`, `measured`, `sizes` and `branch` (`new_rules`, `new_open`, `no_scope`,
+`let_off`, `owed`, `blocks`, `measured` and `sizes`); `contract.md` says each. It ends with 0 with an answer, and with 2 on a wrong call or a
 repository it cannot read.
 
 The `ledger-shapes` row reads it with the check `rule-places`, which adopt, the guide and upgrade lay
@@ -746,8 +747,34 @@ measured-places: not measured: /orders/:id, as it opens: the route has a part to
 measured-places: differs: page/page-header/button: height 28px at /orders, /people, 32px at /fees (on a screen 1440px, 320px wide); also font, padding
 ```
 
-It **tells, and is never red** for a difference. Nothing says which of the two sizes is right until
-the decision ledger does. It fails only where `measured` in `design/rule-places.json` does not read.
+It **tells, and is never red** for a difference no rule speaks of: nothing says which of the two
+sizes is right until the decision ledger does. Once a row does, a screen that departs is **red**
+(spec 0039, slice 2; decision 0205):
+
+```yaml
+- id: header-button-size
+  check: "e2e:tests/e2e/measured-places.spec.ts"
+  measures: "page/page-header/button height=28 radius=6, page/item/icon-button height=28|44"
+```
+
+```text
+measured-places: header-button-size: page/page-header/button has height 28px on 2 of 3 screens
+measured-places: breaks header-button-size: page/page-header/button is to have height 28px, and has 32px at /fees (on a screen 1440px, 320px wide)
+```
+
+- **Copy the place from the line the test prints.** Name `decision:<id>` in the test file, as every
+  test a row points at does. What a row can state is `height`, `width` of a button with a picture
+  only, `font`, `weight`, `radius` and `gap`; `|` allows a second size, for two things that stand in
+  one block or a taller button for the thumb. A size counts for every width.
+- **A stated size is held on one screen as on many**, and where every screen is wrong alike. It is
+  not told as a difference a second time.
+- **A screen let off or owed** under `measured` of `design/rule-places.json` is not red, and the
+  owner's card lists the entry. So does a size a branch states or changes.
+- **A place no screen was seen to draw** is said, `cannot tell`, and is not red. The gate says, and
+  is not red, where a row states a size and no browser test of the repository measures.
+
+The test also fails where `measures` of a row or `measured` of `design/rule-places.json` does not
+read.
 
 - **The place is told by the machine**: the kind of surface (`page`, `record`, `layer`), the nearest
   block around the element that has a name (`data-slot`), and the kind of element. With no named
@@ -757,6 +784,12 @@ the decision ledger does. It fails only where `measured` in `design/rule-places.
 - **What is compared** is the shape: height, letter size and weight, corner radius, padding, the gap
   between picture and words, and the width of a button with a picture only. More than 1px apart is a
   difference. Colour, border and the distance to an edge are not compared.
+- **Two sizes drawn together are two things.** Where one state shows both, on two screens or more,
+  they are two things in one block, such as the titles of a table's columns and the button of its
+  filter, and neither is set against the other. Two sizes that only ever stand in two states, or
+  together on one screen alone, are told.
+- **The corner of a joined group** is read by its roundest corner: the corners between two buttons
+  that touch are square, and a button with none but those is not asked for its corners.
 - **Before it reads**, nothing has focus and the pointer is away; a button whose layer is open is
   left out. The height of text on two lines, and of a field that grows, is left out too.
 - **The addresses come from the ledger of screens**: one the list of states leaves out is opened as

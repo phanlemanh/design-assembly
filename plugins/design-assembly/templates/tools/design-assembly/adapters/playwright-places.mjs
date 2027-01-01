@@ -12,8 +12,9 @@ import { fileURLToPath, URL } from "node:url";
 import { expect, test } from "@playwright/test";
 
 import { settleIn } from "../floating-parts.mjs";
-import { comparePlaces, measuredLines, stopsOf } from "../measured-places.mjs";
-import { measuredAt, PLACES_FILE } from "../rule-places.mjs";
+import { comparePlaces, measuredFailures, measuredLines, stopsOf } from "../measured-places.mjs";
+import { LEDGER } from "../ledger.mjs";
+import { measuredAt, PLACES_FILE, sizesAt } from "../rule-places.mjs";
 import { ledgerText } from "../screen-fragments.mjs";
 import { builtScreens, readScreenLedger } from "../screen-ledger.mjs";
 import { SIZES_FILE } from "../screens.mjs";
@@ -125,14 +126,17 @@ export async function walkPlaces(page, stops, widths) {
 }
 
 // The whole comparison, in a test: what differs is said beside the result and is never a failure.
-// It fails only where the repository's own file of places does not read.
+// It fails where a screen departs from a size a rule of the decision ledger states, and where what
+// the repository says of its places or sizes does not read.
 export async function measurePlaces(page, routes, root = ROOT) {
   const widths = widthsAt(root);
   const { stops, missed } = stopsOf(screensAt(root), routes);
   test.setTimeout(60_000 + stops.length * widths.length * STOP_MS);
   const walked = await walkPlaces(page, stops, widths);
   const said = measuredAt(root);
-  const lines = measuredLines(comparePlaces(walked.readings, said), {
+  const { sizes, problems } = sizesAt(root);
+  const found = comparePlaces(walked.readings, said, sizes);
+  const lines = measuredLines(found, {
     file: PLACES_FILE,
     reached: {
       measured: stops.length - walked.missed.length,
@@ -145,4 +149,9 @@ export async function measurePlaces(page, routes, root = ROOT) {
     stdout.write(`measured-places: ${line}\n`);
   }
   expect(said.problems, `${PLACES_FILE} does not read`).toEqual([]);
+  expect(problems, `${LEDGER} states a size that does not read`).toEqual([]);
+  expect(
+    measuredFailures(found),
+    `a screen departs from a size ${LEDGER} states: give it that size, or write it in ${PLACES_FILE} under measured`,
+  ).toEqual([]);
 }
