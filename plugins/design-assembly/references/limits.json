@@ -9443,9 +9443,9 @@
       "severity": "medium",
       "plan": "keep",
       "opened": "2027-01-01",
-      "where": ["spec 0039", "d0203"],
+      "where": ["spec 0039", "d0203", "d0205"],
       "status": "open",
-      "note": "A place that measures differently on two screens is printed by the browser test and never red: nothing says which size is right. The first slice has no red at all; a place whose size the decision ledger declares is to be red in the second. Lines nobody reads let the difference stay."
+      "note": "A place that measures differently on two screens is printed by the browser test and is red only where a row of the decision ledger states its size under measures. Where no row does, nothing says which size is right, and lines nobody reads let the difference stay. When that part is to be red too is asked again at the threshold of spec 0039 (M8): five new causes on real repositories, more than half of them faults."
     },
     {
       "id": "measured-places-one-screen-only",
@@ -9465,9 +9465,9 @@
       "severity": "medium",
       "plan": "keep",
       "opened": "2027-01-01",
-      "where": ["spec 0039", "d0203"],
+      "where": ["spec 0039", "d0203", "d0205"],
       "status": "open",
-      "note": "Where every screen draws a place with the same wrong size there is no difference to tell. Only a size written in the decision ledger could say it, and this slice reads none."
+      "note": "Where every screen draws a place with the same wrong size there is no difference to tell. Only a size a row states under measures says it, and a repository that states none is not told."
     },
     {
       "id": "measured-places-colour-and-edges",
@@ -9512,6 +9512,50 @@
       "where": ["spec 0039", "d0204"],
       "status": "open",
       "note": "A button whose four corners are square and that touches another thing measured in the same box is not asked for its corners. Square buttons stacked without a gap where the design wants them round are not told by their corners, and a control joined to something that is not a button, a field or a heading is not seen to be joined."
+    },
+    {
+      "id": "measured-sizes-place-no-screen-draws",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0205"],
+      "status": "open",
+      "note": "A row that states the size of a place no screen was seen to draw is said by the browser test and is not red, so a block that is renamed takes the rule's hold away with one line to show for it. A wrong name, of a block or of a kind, is said the same way."
+    },
+    {
+      "id": "measured-sizes-one-for-every-width",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0205"],
+      "status": "open",
+      "note": "A size a row states counts for every width. A button that is taller for the thumb on a narrow screen needs both sizes, 28|44, and is then right with either at any width; where one block holds two things, each is right with the size of the other. Padding cannot be stated."
+    },
+    {
+      "id": "measured-sizes-let-off-by-the-builder",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "medium",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0205"],
+      "status": "open",
+      "note": "The machine that builds may write a screen off a size the ledger states, with a reason or the work that pays it, and the test is green. Nothing asks the owner first: the entry is listed by rule-places with --base, for the card the owner signs anyway. A branch that changes the size in the row is listed the same way."
+    },
+    {
+      "id": "measured-sizes-reached-by-its-screen",
+      "area": "checks",
+      "kind": "partial-check",
+      "severity": "low",
+      "plan": "keep",
+      "opened": "2027-01-01",
+      "where": ["spec 0039", "d0205"],
+      "status": "open",
+      "note": "A place of a rule that states a size counts as reached where a screen the browser test opens is drawn from the file. A part that only a state nobody opens shows, or that stands in another block than the one the row names, counts as reached and was not measured."
     },
     {
       "id": "measured-places-wrapper-told-over-the-run",

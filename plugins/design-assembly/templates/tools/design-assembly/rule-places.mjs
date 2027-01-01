@@ -9,10 +9,12 @@
 // `block:` says the component keeps the rule itself, so a place that draws it has nothing left to
 // get wrong. The unit is the file: a file that draws the component so is one place of the rule.
 //
-// What holds the row reaches a place in one of four ways, and the count says how many of them it
+// What holds the row reaches a place in one of five ways, and the count says how many of them it
 // reaches: a test that imports the file, through whatever it imports; a test that reads the source
 // as text, by the folder, the pattern or the file it names; a lint rule, which reads every file; and
-// the block, once a test the row names tries the block itself. A row with no check is one a person
+// the block, once a test the row names tries the block itself; and, for a row that states a size
+// (measured-sizes.mjs), the browser test that measures it, at every file a screen it opens is drawn
+// from. A row with no check is one a person
 // judges: its places are listed, and nothing reaches them.
 //
 // A place let off, and a place owed, stand in design/rule-places.json, each written by whoever
@@ -45,9 +47,20 @@ import { fileURLToPath } from "node:url";
 import { adapterOf } from "./adapters/index.mjs";
 import { libraryTest } from "./components.mjs";
 import { importClosure, importsOf, readSources, resolveImport } from "./governance.mjs";
-import { measuredSaid, newMeasured, readMeasured } from "./measured-places.mjs";
+import {
+  isFilled,
+  MEASURED_TEST,
+  measuredSaid,
+  newMeasured,
+  readMeasured,
+} from "./measured-places.mjs";
+import { measuresHere, SIZES_KEY, sizesOf } from "./measured-sizes.mjs";
 import { LEDGER, literally, parseLedger, readLedger, TOOL } from "./ledger.mjs";
 import { AS_IT_IS, fileAtBase } from "./owner-calls.mjs";
+import { REGISTRY } from "./patterns.mjs";
+import { ledgerText } from "./screen-fragments.mjs";
+import { builtScreens, readScreenLedger } from "./screen-ledger.mjs";
+import { pagesOf } from "./screen-pages.mjs";
 import {
   aliasesAt,
   drawings,
@@ -211,6 +224,7 @@ function reachOf(check, read, { tests, aliases }) {
 // How a place is reached, or null.
 function wayOf(file, items, components, reach) {
   if (reach === null) return null;
+  if (reach.measured?.has(file)) return "measured";
   if (reach.lint) return "lint";
   const kept = (item) => item.block && reach.tries(components.get(item.name));
   if (items.every(kept)) return "block";
@@ -274,7 +288,9 @@ function readSaid(text, rules) {
 // the files the tests are made of, the text of the file of places, the prefixes the build reads as
 // a folder, and which files are the component library's. No source is read where no row says it.
 export function rulePlacesFrom(given) {
-  const found = { rules: [], problems: [], own: [], measured: { let_off: [], owed: [] } };
+  const { sizes, problems } = sizesOf(given.rows);
+  const found = { rules: [], problems, own: [], measured: { let_off: [], owed: [] }, sizes };
+  found.measuring = given.measuring ?? false;
   const saying = given.rows.filter((row) => row[SCOPE_KEY] !== undefined);
   const said = readSaid(given.said, new Set(saying.map((row) => String(row.id))));
   found.problems.push(...said.problems);
@@ -310,6 +326,9 @@ export function rulePlacesFrom(given) {
     }
     const { places, unread } = placesOf(items, components, read, isPlace);
     const reach = row.check ? reachOf(row.check, read, { tests, aliases }) : null;
+    // The size is held by measuring, so what the test itself imports is no place it tries.
+    if (reach && sizes.some((one) => one.rule === id) && measuresHere(tests[testOf(row)]))
+      reach.measured = given.opened ?? new Set();
     const listed = [...places].map(([file, of]) => ({
       file,
       by: wayOf(file, of, components, reach),
@@ -364,7 +383,13 @@ export function rulePlacesNotes(facts) {
   const own = (facts?.own ?? []).map(
     (id) => `${id}: this tool holds the rule itself, so its places are not counted`,
   );
-  return [...lines.filter(Boolean), ...own];
+  // A size is held only by drawing the screens: with no test that does, the row holds nothing.
+  const idle = facts?.measuring
+    ? []
+    : [...new Set((facts?.sizes ?? []).map((one) => one.rule))].map(
+        (id) => `${id}: states a size, and no browser test here measures it (${MEASURED_TEST})`,
+      );
+  return [...lines.filter(Boolean), ...own, ...idle];
 }
 
 // How many of its places the check of a rule reaches, as the rate says it beside the check.
@@ -395,6 +420,8 @@ export function rulePlacesKey(root, ledger) {
   return { rule_places: { in_full: inFull, in_part: inPart, judged: judged.length, said } };
 }
 
+// The file of the test a row names, or undefined where a lint rule or nobody holds it.
+const testOf = (row) => /^(?:test|e2e|tool):(.+)$/.exec(String(row.check ?? ""))?.[1];
 const textAt = (root, file) => {
   const full = path.join(root, file);
   return existsSync(full) && statSync(full).isFile() ? readFileSync(full, "utf8") : null;
@@ -404,9 +431,7 @@ const textAt = (root, file) => {
 // and what it imports from beside the source, file by file, as long as the names lead to one.
 function testsAt(root, rows, sources, aliases) {
   const tests = {};
-  const waiting = rows
-    .map((row) => /^(?:test|e2e|tool):(.+)$/.exec(String(row.check ?? ""))?.[1])
-    .filter((file) => file && file !== TOOL.slice("tool:".length));
+  const waiting = rows.map(testOf).filter((file) => file && file !== TOOL.slice("tool:".length));
   // Whether a file is there is asked of the disk, one name at a time.
   const onDisk = new Proxy({}, { has: (_, file) => textAt(root, String(file)) !== null });
   while (waiting.length > 0) {
@@ -423,18 +448,45 @@ function testsAt(root, rows, sources, aliases) {
   return tests;
 }
 
+// The files the screens the browser test opens are drawn from. A screen whose route has a part to
+// fill in and that lists no address is not opened, so its files are not among them.
+function openedAt(root, sources, aliases) {
+  const text = ledgerText(root);
+  const ledger = text === null || text === undefined ? null : readScreenLedger(text);
+  const addresses = new Map((ledger?.screens ?? []).map((one) => [one.id, one.addresses]));
+  const pages = pagesOf(root, { registryText: textAt(root, REGISTRY), sources, ledgerText: text });
+  const opened = builtScreens(ledger).filter(
+    ({ id, path: route }) => !isFilled(route) || (addresses.get(id) ?? []).length > 0,
+  );
+  return importClosure(
+    opened.flatMap((screen) => pages(screen.path)),
+    sources,
+    aliases,
+  ).files;
+}
+
 // What the repository on disk gives the reading above. The source is read where a row asks for it.
 function givenAt(root, ledger = readLedger(root)) {
   const rows = ledger ?? [];
   const given = { rows, said: textAt(root, PLACES_FILE), sources: {}, tests: {}, aliases: [] };
+  const sized = rows.filter((row) => row[SIZES_KEY] !== undefined);
+  given.measuring = [MEASURED_TEST, ...sized.map(testOf).filter(Boolean)].some((file) =>
+    measuresHere(textAt(root, file)),
+  );
   const saying = rows.filter((row) => row[SCOPE_KEY] !== undefined);
   if (saying.length === 0) return given;
   const aliases = aliasesAt(root);
   const sources = readSources(root);
   const tests = testsAt(root, saying, sources, aliases);
-  return { ...given, sources, tests, aliases, library: libraryTest(root) };
+  const opened = saying.some((row) => sized.includes(row))
+    ? openedAt(root, sources, aliases)
+    : new Set();
+  return { ...given, sources, tests, aliases, opened, library: libraryTest(root) };
 }
 export const rulePlacesAt = (root, ledger) => rulePlacesFrom(givenAt(root, ledger));
+
+// The sizes the rows state, for the browser test that holds the screens to them.
+export const sizesAt = (root) => sizesOf(readLedger(root));
 
 // What the file of places says of the measured ones, for the browser test that compares them. What
 // is wrong in the words of a rule is the gate's to say, not that test's.
@@ -510,6 +562,7 @@ export function branchPlaces(root, ref) {
   const rowsThen = new Map(
     (ledgerThen === null ? [] : parseLedger(ledgerThen)).map((row) => [String(row.id), row]),
   );
+  const sizesThen = sizesOf([...rowsThen.values()]).sizes;
   // Read with the rows of today: where each rule applies now, in the source as it was.
   const was = new Map(
     rulePlacesFrom({ ...given, sources: before, said: null }).rules.map((rule) => [
@@ -561,12 +614,16 @@ export function branchPlaces(root, ref) {
         { except: now.measured.let_off, debt: now.measured.owed },
         saidThen.measured,
       ),
+      // A size a branch states, or states anew, is what every screen is then held to.
+      sizes: now.sizes.filter(
+        (one) => !sizesThen.some((was) => JSON.stringify(was) === JSON.stringify(one)),
+      ),
     },
   };
 }
 
 const USAGE = "Usage: rule-places.mjs [--base REF] [--json] [--target DIR]\n";
-export const RULE_PLACES_VERSION = 2;
+export const RULE_PLACES_VERSION = 3;
 
 function readCall(args) {
   if (args.includes("--help") || args.includes("-h")) return { help: true };
@@ -591,10 +648,16 @@ const HOW = {
   text: "the test reads it as text",
   lint: "the lint rule reads it",
   block: "the block keeps the rule",
+  measured: "the browser test measures its screen",
 };
 
+const sizeWords = ({ rule, place, sizes }) =>
+  `${place} ${Object.entries(sizes)
+    .map(([measure, want]) => `${measure}=${want.join("|")}`)
+    .join(" ")} (${rule})`;
+
 // What a person reads: one block a rule, one line a place, then what the branch does.
-function textOf({ rules, problems, own, measured, branch }) {
+function textOf({ rules, problems, own, measured, sizes, branch }) {
   const lines = [
     `rule places: ${rules.length} rule${rules.length === 1 ? "" : "s"} say${rules.length === 1 ? "s" : ""} where ${rules.length === 1 ? "it applies" : "they apply"}`,
   ];
@@ -616,6 +679,7 @@ function textOf({ rules, problems, own, measured, branch }) {
     measured.owed.length > 0 && `${measured.owed.length} owed`,
   ].filter(Boolean);
   if (counts.length > 0) lines.push(`measured places: ${counts.join(", ")}`);
+  lines.push(...sizes.map((one) => `stated size: ${sizeWords(one)}`));
   for (const line of problems) lines.push(`  does not read: ${line}`);
   for (const { rule, file } of branch?.new_open ?? [])
     lines.push(`this branch adds ${file} to the places of ${rule} that nothing reaches`);
@@ -627,6 +691,7 @@ function textOf({ rules, problems, own, measured, branch }) {
     lines.push(`this branch says the block ${block} keeps ${rule} at every place that draws it`);
   lines.push(...(branch?.measured.let_off ?? []).map(measuredSaid.letOff));
   lines.push(...(branch?.measured.owed ?? []).map(measuredSaid.owed));
+  lines.push(...(branch?.sizes ?? []).map((one) => `this branch states ${sizeWords(one)}`));
   for (const id of branch?.no_scope ?? [])
     lines.push(
       `this branch adds the rule ${id}, which does not say where it applies (${SCOPE_KEY})`,
@@ -649,6 +714,8 @@ function main(args) {
       ? { now: rulePlacesAt(call.target), base: null, branch: null }
       : branchPlaces(call.target, call.base);
   const answer = { version: RULE_PLACES_VERSION, base, ...now, branch };
+  // For the gate to say, not a key of the answer.
+  delete answer.measuring;
   stdout.write(call.json ? `${JSON.stringify(answer, null, 2)}\n` : textOf(answer));
   return 0;
 }

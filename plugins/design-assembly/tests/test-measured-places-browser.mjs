@@ -18,8 +18,10 @@ import { walkPlaces } from "../templates/tools/design-assembly/adapters/playwrig
 import {
   comparePlaces,
   differWords,
+  measuredFailures,
   stopsOf,
 } from "../templates/tools/design-assembly/measured-places.mjs";
+import { sizesOf } from "../templates/tools/design-assembly/measured-sizes.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(path.join(PLUGIN, "../..", "package.json"));
@@ -207,6 +209,13 @@ test("criterion 7: every address and state is opened at every width, and what do
     differWords(found),
     "page/page-header/button: height 28px at /orders, /people, 32px at /fees (on a screen 1440px, 360px wide)",
   );
+  // Slice 2, criterion 2, drawn: red once a row of the ledger states the size, and for that screen.
+  const { sizes } = sizesOf([{ id: "header", measures: "page/page-header/button height=28" }]);
+  const held = comparePlaces(readings, undefined, sizes);
+  assert.deepEqual(held.differ, []);
+  assert.deepEqual(measuredFailures(held), [
+    "header: page/page-header/button is to have height 28px, and has 32px at /fees (on a screen 1440px, 360px wide)",
+  ]);
 });
 
 test("the browser test a repository is given calls the measure with its own list of states", () => {

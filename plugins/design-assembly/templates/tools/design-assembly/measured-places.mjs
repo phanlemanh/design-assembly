@@ -18,7 +18,9 @@
 //                    "why": "a list of people is worked with the thumb" }],
 //       "debt": [{ "place": "page/empty/button", "at": "/contacts", "item": "NQ-F" }] } }
 //
-// A difference is only told. What this comparison cannot see is in references/limits.json
+// A difference is only told. Where a rule of the decision ledger states the size of a place
+// (measured-sizes.mjs), a screen that draws another one is red, and that size is not told as a
+// difference a second time. What this comparison cannot see is in references/limits.json
 // (`measured-places-*`).
 
 // The browser test that measures, beside the repository's other browser tests.
@@ -218,11 +220,49 @@ function differing(addresses, measure, pairs) {
     .sort((a, b) => order(a) - order(b));
 }
 
+// The values of one width, put with the widths that show the same.
+function addSet(sets, width, values) {
+  const same = sets.find((one) => JSON.stringify(one.values) === JSON.stringify(values));
+  if (same) same.widths.push(width);
+  else sets.push({ widths: [width], values });
+}
+
+// One measure of one place held to the sizes a rule states: on how many addresses it was seen, on
+// how many of those it is right at every width, and the other sizes with the addresses that draw
+// them. An address let off, or that owes the change, is not asked.
+function heldTo(widths, measure, want, off) {
+  const [seen, wrong, sets] = [new Set(), new Set(), []];
+  for (const [width, addresses] of [...(widths ?? [])].sort(([a], [b]) => b - a)) {
+    const left = off(width);
+    const others = [];
+    for (const [address, values] of [...addresses].sort(([a], [b]) => (a < b ? -1 : 1))) {
+      if (values[measure] === undefined || left.has(address)) continue;
+      seen.add(address);
+      for (const value of values[measure]) {
+        if (has(want, value)) continue;
+        wrong.add(address);
+        const known = others.find((one) => one.value === value);
+        if (!known) others.push({ value, at: [address] });
+        else known.at.push(address);
+      }
+    }
+    if (others.length > 0)
+      addSet(
+        sets,
+        width,
+        others.sort((a, b) => a.value - b.value),
+      );
+  }
+  return { seen: seen.size, right: seen.size - wrong.size, sets };
+}
+
 // What the readings say: how many places were compared, the ones that stand at one address only,
 // and each place that differs, once however many widths and measures it differs in; then which
 // entries of the file of places hold something, and which hold nothing any more. A reading is
-// { address, width, parts }, one for each state of each screen at each width.
-export function comparePlaces(readings, said = readMeasured()) {
+// { address, width, parts }, one for each state of each screen at each width. `stated` are the sizes
+// the rules of the ledger state, each { rule, place, sizes }: what is measured of them is held to
+// them, on one screen as on many, and is not compared between the screens.
+export function comparePlaces(readings, said = readMeasured(), stated = []) {
   const entries = [...said.except, ...said.debt];
   const off = (place, width) =>
     new Set(
@@ -238,10 +278,25 @@ export function comparePlaces(readings, said = readMeasured()) {
     owed: [],
     stale: [],
     unseen: [],
+    held: [],
+    broken: [],
+    unmeasured: [],
   };
   const blocks = blocksOf(readings);
   const pairs = pairsOf(readings, blocks);
   const places = gather(readings, blocks);
+  const statedOf = (place, measure) =>
+    stated.find((one) => one.place === place && measure in one.sizes)?.sizes[measure];
+  for (const { rule, place, sizes } of stated)
+    for (const [measure, want] of Object.entries(sizes)) {
+      const one = { rule, place, measure, want };
+      const { seen, right, sets } = heldTo(places.get(place), measure, want, (width) =>
+        off(place, width),
+      );
+      if (seen === 0) found.unmeasured.push(one);
+      else found.held.push({ ...one, right, seen });
+      if (sets.length > 0) found.broken.push({ ...one, sets });
+    }
   for (const [place, widths] of [...places].sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (![...widths.values()].some((addresses) => addresses.size > 1)) {
       found.single += 1;
@@ -253,12 +308,14 @@ export function comparePlaces(readings, said = readMeasured()) {
       const left = off(place, width);
       const addresses = new Map([...all].filter(([address]) => !left.has(address)));
       for (const measure of MEASURES) {
+        if (statedOf(place, measure)) continue;
         const values = differing(addresses, measure, pairs(place, measure));
         if (values === null) continue;
-        const sets = measures.get(measure) ?? measures.set(measure, []).get(measure);
-        const same = sets.find((one) => JSON.stringify(one.values) === JSON.stringify(values));
-        if (same) same.widths.push(width);
-        else sets.push({ widths: [width], values });
+        addSet(
+          under(measures, measure, () => []),
+          width,
+          values,
+        );
       }
     }
     if (measures.size > 0)
@@ -273,6 +330,12 @@ export function comparePlaces(readings, said = readMeasured()) {
     const seen = [...(places.get(entry.place) ?? [])].filter(
       ([width, addresses]) => (entry.widths ?? [width]).includes(width) && addresses.has(entry.at),
     );
+    const breaks = seen.some(([, addresses]) =>
+      Object.entries(addresses.get(entry.at)).some(([measure, values]) => {
+        const want = statedOf(entry.place, measure);
+        return want !== undefined && values.some((value) => !has(want, value));
+      }),
+    );
     const differs = seen.some(([, addresses]) =>
       [...addresses].some(([address, values]) => {
         const own = addresses.get(entry.at);
@@ -280,13 +343,16 @@ export function comparePlaces(readings, said = readMeasured()) {
           address !== entry.at &&
           MEASURES.some(
             (one) =>
-              own[one] && values[one] && !alike(own[one], values[one], pairs(entry.place, one)),
+              own[one] &&
+              values[one] &&
+              !statedOf(entry.place, one) &&
+              !alike(own[one], values[one], pairs(entry.place, one)),
           )
         );
       }),
     );
     if (seen.length === 0) found.unseen.push(entry);
-    else if (!differs) found.stale.push(entry);
+    else if (!differs && !breaks) found.stale.push(entry);
     else found["why" in entry ? "let_off" : "owed"].push(entry);
   }
   return found;
@@ -298,19 +364,30 @@ const px = (value, unit = "px") => `${Math.round(value * 10) / 10}${unit}`;
 const valueWords = (measure, value) =>
   Array.isArray(value) ? value.map((side) => px(side)).join(" ") : px(value, UNIT[measure] ?? "px");
 
-// One line for a place that differs: the first measure with its values and where each was seen,
-// then the names of the others.
-export function differWords({ place, measures }) {
-  const [{ measure, sets }, ...others] = measures;
-  const said = sets
+const setsWords = (measure, sets) =>
+  sets
     .map(({ widths, values }) => {
       const each = values.map((one) => `${valueWords(measure, one.value)} at ${few(one.at)}`);
       return `${each.join(", ")} (on a screen ${widths.map((width) => `${width}px`).join(", ")} wide)`;
     })
     .join("; ");
+
+// One line for a place that differs: the first measure with its values and where each was seen,
+// then the names of the others.
+export function differWords({ place, measures }) {
+  const [{ measure, sets }, ...others] = measures;
+  const said = setsWords(measure, sets);
   const more = others.length > 0 ? `; also ${others.map((one) => one.measure).join(", ")}` : "";
   return `${place}: ${measure} ${said}${more}`;
 }
+
+const wantWords = ({ measure, want }) => want.map((size) => valueWords(measure, size)).join(" or ");
+// What makes the browser test red, a line for each size a rule states that some screen departs from.
+export const measuredFailures = (found) =>
+  found.broken.map(
+    (one) =>
+      `${one.rule}: ${one.place} is to have ${one.measure} ${wantWords(one)}, and has ${setsWords(one.measure, one.sets)}`,
+  );
 
 // What the browser test prints: the counts, what it did not reach, each place that differs, and
 // the entries of the file of places that hold nothing.
@@ -324,6 +401,15 @@ export function measuredLines(found, { file, reached, missed = [] } = {}) {
     );
   }
   for (const one of missed) lines.push(`not measured: ${one.at}, ${one.state}: ${one.why}`);
+  for (const one of found.held)
+    lines.push(
+      `${one.rule}: ${one.place} has ${one.measure} ${wantWords(one)} on ${one.right} of ${counted(one.seen, "screen")}`,
+    );
+  for (const one of measuredFailures(found)) lines.push(`breaks ${one}`);
+  for (const one of found.unmeasured)
+    lines.push(
+      `cannot tell: ${one.rule} states ${one.measure} of ${one.place}, which was measured on no screen`,
+    );
   for (const one of found.differ) lines.push(`differs: ${differWords(one)}`);
   if (found.let_off.length > 0) lines.push(`${found.let_off.length} let off with a reason`);
   for (const one of found.owed) lines.push(`owed: ${where(one)} (${one.item})`);
@@ -337,6 +423,8 @@ export function measuredLines(found, { file, reached, missed = [] } = {}) {
 
 // A part of a route that is filled in with a value: `:id`, `[id]`, `$id`, `*`, `{id}`.
 const FILLED = /(?:^|\/)(?::|\[|\$|\*|\{)/;
+// Whether a route cannot be opened as the ledger of screens writes it.
+export const isFilled = (route) => FILLED.test(String(route));
 const pathOf = (url) => String(url).split("?")[0];
 
 // The states to open, and what is known before opening that it cannot be. `screens` are the built
@@ -360,7 +448,7 @@ export function stopsOf(screens, routes) {
     for (const address of addresses) {
       if (walked.some((stop) => stop.address === address)) continue;
       const first = { address, state: "as it opens" };
-      if (FILLED.test(address))
+      if (isFilled(address))
         missed.push({
           at: address,
           state: first.state,

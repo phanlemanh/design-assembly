@@ -121,9 +121,9 @@ export const LEDGERS = {
             source: required(text),
             check: { ...text, pattern: `^(test|e2e|tool|${adapterOf("lint").prefix}):` },
             note: text,
-            // What the rule keeps for people (shape 2), and the components it applies at (spec 0038).
             serves: text,
             applies_to: text,
+            measures: text,
           },
         }),
       ),

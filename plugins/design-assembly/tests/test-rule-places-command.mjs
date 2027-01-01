@@ -84,7 +84,7 @@ test("the command prints each rule with its count and every place not reached", 
   assert.match(said.stdout, /submit-says-why.*2 of 3/);
   assert.match(said.stdout, /src\/forms\/C\.tsx.*not reached/);
   const json = run(dir, "--json").json();
-  assert.equal(json.version, 2);
+  assert.equal(json.version, 3);
   assert.equal(json.base, null);
   assert.equal(json.branch, null);
   assert.deepEqual(json.rules[0].open, ["src/forms/C.tsx"]);
@@ -184,6 +184,29 @@ test("what the branch lets off and owes of the measured places is listed with it
   assert.equal(run(dir, "--base", "main", "--json").json().branch.measured.let_off.length, 1);
 });
 
+test("a size the branch states, or states anew, is listed for the same card; one that stood is not", () => {
+  const sized = (height) =>
+    ledger(
+      row(RULE, SAYS),
+      row("field-size", ['    measures: "page/form/field height=32"']),
+      row("button-size", [`    measures: "page/page-header/button height=${height}"`]),
+    );
+  const { dir } = repo({ "design/decisions.yaml": sized(28) });
+  put(dir, { "design/decisions.yaml": sized(32) });
+  const answer = run(dir, "--base", "main", "--json").json();
+  const size = (height) => ({
+    rule: "button-size",
+    place: "page/page-header/button",
+    sizes: { height: [height] },
+  });
+  assert.deepEqual(answer.sizes[1], size(32));
+  assert.deepEqual(answer.branch.sizes, [size(32)]);
+  assert.match(
+    run(dir, "--base", "main").stdout,
+    /^this branch states page\/page-header\/button height=32 \(button-size\)$/m,
+  );
+});
+
 test("a block the branch says keeps its rule is listed too: nothing else shows that word", () => {
   const { dir } = repo();
   put(dir, {
@@ -206,9 +229,9 @@ test("a wrong call, a base git does not know and no ledger end with 2", () => {
 
 // The shape of the answer is a seam of the contract: a key more or less is a new version of it.
 const KEYS = {
-  answer: ["version", "base", "rules", "problems", "own", "measured", "branch"],
+  answer: ["version", "base", "rules", "problems", "own", "measured", "sizes", "branch"],
   rule: "id check scope total kept places open unread let_off owed stale".split(" "),
-  branch: ["new_rules", "new_open", "no_scope", "let_off", "owed", "blocks", "measured"],
+  branch: ["new_rules", "new_open", "no_scope", "let_off", "owed", "blocks", "measured", "sizes"],
 };
 
 test("the shape of the answer is pinned, and the make step, the contract and the reference page say it", () => {
@@ -222,7 +245,7 @@ test("the shape of the answer is pinned, and the make step, the contract and the
   const step = text("templates/mk/design-assembly.mk");
   assert.match(step, /^design-rule-places:.*##/m);
   assert.match(step, /node tools\/design-assembly\/rule-places\.mjs/);
-  assert.match(text("references/contract.md"), /^### rule-places, version 2$/m);
+  assert.match(text("references/contract.md"), /^### rule-places, version 3$/m);
   for (const page of [text("references/contract.md"), text("references/checks.md")])
     for (const key of new Set(Object.values(KEYS).flat()))
       assert.match(page, new RegExp(`\`${key}\``), key);
