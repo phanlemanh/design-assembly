@@ -9245,7 +9245,7 @@
       "opened": "2026-12-20",
       "where": ["spec 0038", "d0199"],
       "status": "open",
-      "note": "A place that spreads an object into a template may pass props the template uses command does not list. The place says it spreads, and nothing behind the spread is read."
+      "note": "A place that spreads an object into a template may pass props the template uses command does not list. The place says it spreads, and nothing behind the spread is read. The object may also replace what is written before it, so since 0.148.1 such a value is given, not read (d0206): a template whose places write a prop of khuon.props.same before the object is told as unread there, and is held once the prop is written after it."
     },
     {
       "id": "template-use-wrapper-is-one-place",

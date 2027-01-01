@@ -631,7 +631,10 @@ must reach, such as an acceptance kit; the command itself turns nothing red.
   workbench (`.test.`, `.spec.`, `.stories.`, `__tests__/`) is no place.
 - A prop's value is kept where it is written out: a string, a number, `true`, `false`, `null`, and
   a prop with no value, which is `true`. Anything computed is `given`. A place that spreads an
-  object may pass more than is listed, and says so. `key` and `ref` are not the template's.
+  object may pass more than is listed, and says so; what it writes before the object is `given`
+  too, since the object may replace it. `key` and `ref` are not the template's.
+- The words a screen shows are not code: a quote, a bracket or a slash in them opens nothing. A
+  bracket of a tag that is never closed is said the way a spread object is: more may be passed.
 - A screen reaches a place when its imports do, as the reach command reads them: where a file
   hands many modules on, more screens reach a place than draw it.
 - With `--files a,b` or `--base REF` it answers for the templates the change touches: the
@@ -676,8 +679,8 @@ and keeps no file. On a page that declares `props` it is red, naming the place a
   which draws no such template, a prop the template surely does not take, two pages that declare for
   one template, or a template whose file is not found.
 
-A value that is computed, and a prop missing at a place that spreads an object, cannot be read: the
-gate says so and does not count the prop as held. An exception whose place no longer differs is said,
+A value that is computed or written before an object the place spreads, and a prop missing at a
+place that spreads one, cannot be read: the gate says so and does not count the prop as held. An exception whose place no longer differs is said,
 not red. Every place counts, whether or not a page lists its file, a prototype included. A page that
 declares nothing is not compared, and where no page declares anything no source is read, so bringing
 the check in turns nothing red.

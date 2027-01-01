@@ -1037,6 +1037,13 @@
       "scripts": "5bb0bea9008a6551c6ed1232041809f81833307c",
       "tool": "1aa6c48930e761323ac91f411c6cfde645e2428f",
       "note": "A row of the decision ledger may state the size of a place (spec 0039, slice 2; decision 0205; the owner's «Gộp xong thì lọc dòng thừa rồi mở lát 2» of 2027-01-01): measures, such as page/page-header/button height=28, and the browser test tests/e2e/measured-places.spec.ts is red where a screen draws another size, on one screen as on many. A ledger that states none is compared as before, and a difference no row speaks of is still only told. An entry under measured of design/rule-places.json lets a screen off or owes the change. A copy of the tool older than this one reads measures as an unknown key and is red: upgrade before the first row says it. The answer of rule-places is version 3: it gains sizes, branch.sizes and the way measured."
+    },
+    {
+      "version": "0.148.1",
+      "templates": "aeccbe305cc23aa7ec91d9a8d9a2126c2ac474a5",
+      "scripts": "5bb0bea9008a6551c6ed1232041809f81833307c",
+      "tool": "43db3937d9c79ba0bfe32d2ff3a4be386dccf172",
+      "note": "Two faults of the reading of the places that draw a template, told by a repository that uses this plugin (decision 0206; the owner's «Chữa rồi gắn thẻ» of 2027-01-01). An apostrophe, a bracket or a slash in the words a screen shows no longer hides the props written after it, so template-use may be red on a place it let through, and is no longer red on one it misread. A value written before an object the place spreads may be replaced by it: template-uses lists it as given, and template-use says it cannot be read and does not count it as held. Both matter where a page of a kind declares khuon.props, or a row's applies_to asks for the value of a prop. The answer of template-uses keeps its shape and its version, 1."
     }
   ]
 }

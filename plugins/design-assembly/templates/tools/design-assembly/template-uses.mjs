@@ -27,6 +27,7 @@ import { fileURLToPath } from "node:url";
 
 import { closing, withoutComments } from "./components.mjs";
 import { importsOf, readSources, resolveImport } from "./governance.mjs";
+import { pastTypeArguments, withoutTextMarks } from "./jsx-text.mjs";
 import { readKinds, readPages } from "./screens.mjs";
 import { settingsPrefixes, sourceFolder } from "./source-folders.mjs";
 
@@ -54,10 +55,16 @@ function written(text) {
 
 // The props of one opening tag, from the text after the tag's name: each name with `{ value }`
 // where the value is written out and `{ given: true }` where it is computed, and whether the tag
-// spreads an object, which may pass props this reading does not see.
+// spreads an object, which may pass props this reading does not see. The object may also replace
+// what is written before it, so such a value is `given` too. A bracket that never closes hides the
+// rest of the tag: what stands behind it is not seen either.
 export function tagProps(tag) {
   const props = {};
   let spread = false;
+  const unseen = () => {
+    spread = true;
+    for (const name of Object.keys(props)) props[name] = { given: true };
+  };
   let at = 0;
   const skipSpace = () => {
     while (at < tag.length && /\s/.test(tag[at])) at += 1;
@@ -67,8 +74,10 @@ export function tagProps(tag) {
     if (at >= tag.length) break;
     if (tag[at] === "{") {
       const end = closing(tag, at);
+      if (end === -1 || /^\{\s*\.\.\./.test(tag.slice(at, end))) {
+        unseen();
+      }
       if (end === -1) break;
-      if (/^\{\s*\.\.\./.test(tag.slice(at, end + 1))) spread = true;
       at = end + 1;
       continue;
     }
@@ -85,7 +94,11 @@ export function tagProps(tag) {
       skipSpace();
       if (tag[at] === "{") {
         const end = closing(tag, at);
-        if (end === -1) break;
+        if (end === -1) {
+          props[name[0]] = { given: true };
+          unseen();
+          break;
+        }
         const read = written(tag.slice(at + 1, end));
         value = read === undefined ? { given: true } : { value: read };
         at = end + 1;
@@ -104,20 +117,6 @@ export function tagProps(tag) {
   };
 }
 
-// The index just past the type arguments that open at `at` (`<Row>`), or `at` when none open there.
-export function pastTypeArguments(text, at) {
-  if (text[at] !== "<") return at;
-  let depth = 0;
-  for (let i = at; i < text.length; i += 1) {
-    if (text[i] === "<") depth += 1;
-    else if (text[i] === ">" && text[i - 1] !== "=") {
-      depth -= 1;
-      if (depth === 0) return i + 1;
-    }
-  }
-  return at;
-}
-
 // The text of an opening tag's attributes from `from`, to the `>` that closes the tag.
 function attributes(text, from) {
   let end = from;
@@ -134,6 +133,11 @@ function attributes(text, from) {
   }
   return text.slice(from, end).replace(/\/\s*$/, "");
 }
+
+// A file's text as the readers below take it: no comment, and no quote, bracket or slash of the
+// words a screen shows. A plain TypeScript file holds no tag, whatever its text looks like.
+export const codeOf = (file, text) =>
+  withoutComments(/\.[cm]?ts$/.test(file) ? text : withoutTextMarks(text));
 
 // Every drawing of the component a file calls `local`, in the order written: the props of each.
 // A name written as a type (`useRef<Name>`) is not a drawing.
@@ -341,7 +345,7 @@ export function readingOf(root, aliases) {
 // The same reading from sources already in hand, as the gate has them.
 export function readingFrom(sources, aliases) {
   const code = Object.fromEntries(
-    Object.entries(sources).map(([file, text]) => [file, withoutComments(text)]),
+    Object.entries(sources).map(([file, text]) => [file, codeOf(file, text)]),
   );
   return {
     sources,
@@ -509,7 +513,7 @@ function addedAtOnePlace(template, changed, textAtBase) {
   for (const file of files) {
     const text = textAtBase(file);
     if (text === null) continue;
-    const code = withoutComments(text);
+    const code = codeOf(file, text);
     const names = new Set([
       template.name,
       ...importedFrom(code).flatMap((entry) =>

@@ -90,12 +90,12 @@ export const FILES = {
     "",
   ].join("\n"),
   // Through the file that hands the template on, under another name, with type arguments, a value
-  // in braces and an object spread whole.
+  // in braces and an object spread whole, before the one value that is written out.
   "src/lists/Returns.tsx": [
     'import { Table as Grid } from "@/components";',
     "",
     "export function Returns({ rows, t, ...rest }) {",
-    '  return <Grid<unknown> title={t("returns")} rows={rows} density={"roomy"} {...rest} />;',
+    '  return <Grid<unknown> title={t("returns")} rows={rows} {...rest} density={"roomy"} />;',
     "}",
     "",
   ].join("\n"),

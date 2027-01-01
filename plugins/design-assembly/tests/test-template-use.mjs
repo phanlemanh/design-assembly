@@ -219,6 +219,46 @@ test("a value that is computed cannot be read: said, not red, and not counted as
   );
 });
 
+test("a quote, a bracket or a slash in the words of a screen hides no prop written after it", () => {
+  for (const words of ["Don't", '5" wide', "one) two", "see http://a.test", "a `tick"]) {
+    const title = `title={<b>${words}</b>}`;
+    const alike = {
+      orders: `${title} density="compact"`,
+      customers: 'density="compact"',
+      returns: 'density="compact"',
+    };
+    assert.equal(problem(alike), null, words);
+    assert.match(templateUseDone(facts(alike)).join("\n"), /2 of 2 under same read alike/, words);
+    // A place that does differ behind the same words is red.
+    assert.match(
+      problem({ ...alike, orders: `${title} density="roomy"` }) ?? "",
+      /density is written .*"roomy" at src\/lists\/Orders\.tsx/,
+      words,
+    );
+  }
+});
+
+test("a value written before an object that is spread may be replaced by it: it is not read", () => {
+  const behind = {
+    orders: 'density="compact" {...rest}',
+    customers: 'density="compact"',
+    returns: 'density="compact"',
+  };
+  assert.equal(problem(behind), null);
+  assert.match(
+    templateUseNotes(facts(behind))[0] ?? "",
+    /cannot be read: resizable, density at src\/lists\/Orders\.tsx/,
+  );
+  assert.match(templateUseDone(facts(behind)).join("\n"), /0 of 2 under same read alike/);
+  // Written after the object, the value stands whatever the object holds.
+  const ahead = { ...behind, orders: '{...rest} density="compact"' };
+  assert.match(templateUseNotes(facts(ahead))[0], /cannot be read: resizable at /);
+  assert.match(
+    problem({ ...ahead, orders: '{...rest} density="roomy"' }) ?? "",
+    /"roomy" at src\/lists\/Orders\.tsx/,
+  );
+});
+
 test("a prop the page puts in neither group is red on a page that declares its props", () => {
   const said = problem({ orders: 'tone="calm"' });
   assert.match(said, /tone/);

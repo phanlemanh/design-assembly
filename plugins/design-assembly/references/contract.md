@@ -1395,7 +1395,8 @@ folder, or a file of a place. With `--json`:
   ids of the screens whose imports reach the file, or null where the screens are not known),
   `props` and `spread` (true where the place spreads an object, which may pass more than is
   listed). A prop is `{ "value": … }` where its value is written out (a string, a number, true,
-  false or null) and `{ "given": true }` where it is computed;
+  false or null) and `{ "given": true }` where it is computed, or where it is written before an
+  object the place spreads, which may replace it;
 - `differs` names the props the places do not pass alike: passed at one place and not at another,
   written out with two values, or written out here and computed there. `unread` names the props
   every place computes, which this command cannot compare;

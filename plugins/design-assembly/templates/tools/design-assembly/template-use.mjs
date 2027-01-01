@@ -16,9 +16,9 @@
 // The check `template-use`, under the ledger-shapes row, is red on such a page, naming the place and
 // the prop: a prop of `same` passed at one place and not at another, or written with two values
 // where it does not say `value: own`; a prop a place passes that is in neither group; and a
-// declaration that is not whole. A value that is computed, and a prop missing at a place that
-// spreads an object, cannot be read: the gate says so, and never counts it as checked. A page with
-// no `props` is read as before, and where no page has any, no source is read at all, so an upgrade
+// declaration that is not whole. A value that is computed or written before an object the place
+// spreads, and a prop missing at a place that spreads one, cannot be read: the gate says so, and
+// never counts it as checked. A page with no `props` is read as before, and where no page has any, no source is read at all, so an upgrade
 // turns nothing red.
 //
 // The places and what each passes are read from the source as template-uses.mjs reads them; nothing
@@ -29,9 +29,10 @@ import path from "node:path";
 
 import { closing } from "./components.mjs";
 import { readSources } from "./governance.mjs";
+import { pastTypeArguments } from "./jsx-text.mjs";
 import { KEY, readKinds, readPages } from "./screens.mjs";
 import { kindItem, OWN_VALUE, PROPS_KEY } from "./template-props.mjs";
-import { aliasesAt, pastTypeArguments, readingFrom, usesOf } from "./template-uses.mjs";
+import { aliasesAt, readingFrom, usesOf } from "./template-uses.mjs";
 
 // The check, as the ledger-shapes row holds it wherever the row is written.
 export const TEMPLATE_USE_CHECK = { kind: "template-use" };
