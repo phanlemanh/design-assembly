@@ -14,8 +14,9 @@ import path from "node:path";
 
 import { closing, openingTag } from "./components.mjs";
 import { readSources } from "./governance.mjs";
+import { pastTypeArguments } from "./jsx-text.mjs";
 import { literally } from "./ledger.mjs";
-import { aliasesAt, localNames, pastTypeArguments, readingFrom } from "./template-uses.mjs";
+import { aliasesAt, localNames, readingFrom } from "./template-uses.mjs";
 
 const MARKUP = /\.[jt]sx$/;
 

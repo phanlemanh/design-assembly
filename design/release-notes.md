@@ -2,6 +2,19 @@
 
 What changed in this repository's design system, newest first.
 
+## 2027-01-01: upgraded to design-assembly 0.148.1
+
+<!-- design-assembly: upgrade 0.148.0 -> 0.148.1 -->
+
+- changed: the tool stamp from 0.148.0 to 0.148.1; the reading of the places that draw a template takes the words of a screen for words, and a value written before a spread object for one it cannot read
+- why: an apostrophe in a sentence hid every prop written after it, and a value an object may replace was counted as alike (decision 0206); no page of this repository declares `khuon.props`, so nothing its gate holds changes today
+- who answered: the owner, «Chữa rồi gắn thẻ», 2027-01-01
+- screens to bring over: none
+- tool files: 4
+- checks added: none
+- rows added: none
+- plugin: design-assembly 0.148.1
+
 ## 2027-01-01: upgraded to design-assembly 0.148.0
 
 <!-- design-assembly: upgrade 0.147.1 -> 0.148.0 -->

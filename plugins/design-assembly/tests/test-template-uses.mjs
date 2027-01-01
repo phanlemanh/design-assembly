@@ -13,7 +13,9 @@ import { execPath } from "node:process";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { withoutTextMarks } from "../templates/tools/design-assembly/jsx-text.mjs";
 import {
+  codeOf,
   compared,
   drawings,
   tagProps,
@@ -301,6 +303,58 @@ test("the props of a tag: written out, computed, spread, and what is not a drawi
     [["one"], ["two"], ["four", "last"]],
   );
   assert.deepEqual(drawings("<UI.Table x />", "UI.Table").length, 1);
+});
+
+test("a value before a spread is not read, and a tag whose brackets never close says more may be passed", () => {
+  assert.deepEqual(tagProps(' a="x" {...rest} b="y" '), {
+    props: { a: { given: true }, b: { value: "y" } },
+    spread: true,
+  });
+  assert.deepEqual(tagProps(' a="x" b={f( c="y"'), {
+    props: { a: { given: true }, b: { given: true } },
+    spread: true,
+  });
+});
+
+test("the words of a screen are not code: a comment after them is still a comment", () => {
+  const file = (body) =>
+    `import { Table } from "./table";\nexport const A = () => (\n${body}\n);\n`;
+  const drawn = (body) =>
+    drawings(codeOf("A.tsx", file(body)), "Table").map((item) => Object.keys(item.props));
+  assert.deepEqual(drawn("<div><p>Don't</p>{/* <Table old /> */}<Table now /><p>it's</p></div>"), [
+    ["now"],
+  ]);
+  assert.deepEqual(drawn("<div>see http://a.test <Table now /></div>"), [["now"]]);
+  // A note to the next person just before a tag is not what stands before it.
+  assert.deepEqual(
+    drawn("on ? null : (\n// the small picture\n<p>Don't {/* <Table old /> */}<Table now /></p>)"),
+    [["now"]],
+  );
+  assert.deepEqual(drawn("<>{on && <p>Don't {n} <b>won't</b></p>}<Table a b='c' /></>"), [
+    ["a", "b"],
+  ]);
+});
+
+test("what only looks like a tag is left as it is written", () => {
+  for (const text of [
+    "const a = i < n && m > i ? 'x' : \"y\";",
+    "const held = useRef<HTMLDivElement>(null); // don't",
+    "const f = <T,>(x: T) => x['a'];",
+    "const f = <T extends object>(x: T) => x['a'];",
+    "type F = <T>(x: T, y: 'a' | 'b') => void;\nconst c = ['it'];",
+    "const r = s.replace(/[<'\"]/g, '(').split('<b>');",
+    "const t = `<b>${n < 2 ? 'one' : \"it's\"}</b>`;",
+    "/* <b>don't</b> */ const q = '<b>';",
+  ]) {
+    assert.equal(withoutTextMarks(text), text);
+  }
+  // A file whose name says it holds no tags is not read for any.
+  assert.equal(codeOf("a.ts", "const a = <b>'x'</b>;"), "const a = <b>'x'</b>;");
+  // Each index stays where it was.
+  assert.equal(
+    withoutTextMarks("return <b a='c'>I'm (x) {f('y')}</b>;"),
+    "return <b a='c'>I m  x  {f('y')}</b>;",
+  );
 });
 
 test("what differs across places, and the count the audit prints", () => {
